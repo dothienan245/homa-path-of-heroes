@@ -3187,17 +3187,31 @@ function EncyclopediaModal({onClose,run}){
           {monsterDetail.aoe&&<span style={{fontSize:11,color:"#aa8822"}}>AoE</span>}
           {monsterDetail.eff&&<span style={{fontSize:11,color:"#ffaa88"}}>[{EFFECTS[monsterDetail.eff]?.name||monsterDetail.eff}] {monsterDetail.effChance}%</span>}
         </div>
-        {monsterDetail.tier===2&&<div style={{marginTop:4,padding:"6px 8px",background:"rgba(170,100,255,.06)",borderRadius:4,border:"1px solid rgba(170,100,255,.12)"}}>
-          <div style={{fontSize:10,color:"#aa88ff",fontWeight:600,marginBottom:4}}>Upgrade Milestones</div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4}}>
-            {[5,10,15].map(lv=><div key={lv} style={{padding:"4px 6px",background:"rgba(0,0,0,.15)",borderRadius:3,textAlign:"center"}}>
-              <div style={{fontSize:10,color:C.gold,fontWeight:700}}>+{lv}</div>
-              <div style={{fontSize:8,color:C.muted}}>
-                {lv===5?"Refine (+20%) or Synergy (+12% EFF)":lv===10?"Mastery (+35%) or Harmony (+15% CRT)":"Transcend (+55%) or Pinnacle (+30% CDM -2CD)"}
-              </div>
-            </div>)}
-          </div>
-        </div>}
+        {monsterDetail.tier===2&&(()=>{
+          // v1.0.1: show the branches the game really applies. A fused T2 art keeps the school of the art
+          // placed in "Art A", and Skill Books use that school's T1 branch tree for the same slot.
+          const slotIdx=monsterDetail.parentA?.slot||0;
+          const parents=[monsterDetail.parentA?.school,monsterDetail.parentB?.school]
+            .map(i=>MARTIAL_SCHOOLS[i]).filter((sc,k,arr)=>sc&&arr.findIndex(x=>x&&x.id===sc.id)===k);
+          return <div style={{marginTop:4,padding:"6px 8px",background:"rgba(170,100,255,.06)",borderRadius:4,border:"1px solid rgba(170,100,255,.12)"}}>
+            <div style={{fontSize:10,color:"#aa88ff",fontWeight:600,marginBottom:2}}>Upgrade Branches (+5/+10/+15)</div>
+            <div style={{fontSize:9,color:C.muted,marginBottom:4}}>Skill Books follow the branch tree of the school placed in Art A when fusing.</div>
+            {parents.map(sc=>{const branches=sc.branches?.[slotIdx];
+              return <div key={sc.id} style={{marginBottom:4}}>
+                <div style={{fontSize:9,color:sc.color,fontWeight:700,marginBottom:2}}>If Art A = {sc.name}</div>
+                {branches?<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4}}>
+                  {[5,10,15].map(lv=>{const opts=branches[lv];
+                    return <div key={lv} style={{padding:"4px 6px",background:"rgba(0,0,0,.15)",borderRadius:3}}>
+                      <div style={{fontSize:10,color:C.gold,fontWeight:700,textAlign:"center",marginBottom:3}}>+{lv}</div>
+                      {opts?opts.map((b,bi)=><div key={bi} style={{fontSize:8,color:bi===0?"#88aacc":"#cc88ff",padding:"2px 4px",marginBottom:2,
+                        background:"rgba(255,255,255,.02)",borderRadius:2,border:`1px solid ${bi===0?"rgba(136,170,204,.15)":"rgba(204,136,255,.15)"}`}}>
+                        <div style={{fontWeight:700}}>{b.n}</div>
+                        <div style={{color:C.muted,fontSize:7}}>{b.d}</div>
+                      </div>):<div style={{fontSize:8,color:C.muted}}>—</div>}
+                    </div>})}
+                </div>:<div style={{fontSize:9,color:C.muted}}>No branch data for this slot.</div>}
+              </div>})}
+          </div>})()}
         {monsterDetail.tier!==2&&monsterDetail.schoolName&&(()=>{
           // v6.6.7: Show actual branch trees for T1 skills
           const school=MARTIAL_SCHOOLS.find(s=>s.name===monsterDetail.schoolName);
