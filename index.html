@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v6.6.7</title>
+<title>HoMa: Path of Heroes v1.0.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap"/>
 <style>
@@ -155,17 +155,17 @@ input:focus-visible{outline:2px solid #dcb450;outline-offset:1px}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v6.6.7 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.0 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#16182a;color:#dcb450;font-family:sans-serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div>Loading HoMa v6.6.7...</div><div style="font-size:11px;color:#6a6a80;margin-top:5px">Compiling scripts... (may take 5-10s)</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#16182a;color:#dcb450;font-family:sans-serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div>Loading HoMa v1.0.0...</div><div style="font-size:11px;color:#6a6a80;margin-top:5px">Compiling scripts... (may take 5-10s)</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] Babel compilation may have failed - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(current.indexOf("Loading")>-1){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v6.6.7 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to compile within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.0 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to compile within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2777,7 +2777,7 @@ function MainMenu({player,onSelectMode,onNewChar,onSave,onLoad,onExport,onResume
   return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:580}}>
     <div style={{fontSize:30,color:C.gold,marginBottom:2,letterSpacing:2}}>HoMa: Path of Heroes</div>
     <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:12}}>
-      <span style={{fontSize:13,color:C.muted,letterSpacing:2}}>v6.6.7<span style={{color:"#ff6644",marginLeft:4}}>⚔MP</span></span>
+      <span style={{fontSize:13,color:C.muted,letterSpacing:2}}>v1.0.0<span style={{color:"#ff6644",marginLeft:4}}>⚔MP</span></span>
       <button onClick={onChangelog} className="btn" style={{fontSize:10,color:"#88aacc",background:"rgba(136,170,204,.08)",border:"1px solid rgba(136,170,204,.2)",padding:"2px 8px",borderRadius:3}}>📋 Change Logs</button>
     </div>
     <div style={{background:"rgba(0,0,0,.2)",borderRadius:6,padding:"6px 10px",marginBottom:8,border:"1px solid rgba(220,180,80,.1)",display:"flex",gap:8,alignItems:"center"}}>
@@ -2824,6 +2824,9 @@ function MainMenu({player,onSelectMode,onNewChar,onSave,onLoad,onExport,onResume
 // v6.6.5: Changelog Modal
 function ChangelogModal({onClose}){
   const LOGS=[
+    {ver:"v1.0.0",date:"14/12/2026",changes:[
+      {cat:"Release",items:["First public release on GitHub (internal build v6.6.7). No gameplay changes."]},
+    ]},
     {ver:"v6.6.7",date:"2026",changes:[
       {cat:"UI/UX",items:["Turn order: carousel display with ▶ACT indicator + Round counter (R1, R2...)","Battle results: all 5 tabs show per-entity actual combat data (DMG dealt/received/healed/SPD)","Entity icons unified to 36px — player, clone, enemies same size","Effect badges moved below entity icons to prevent overlap","Effect tooltips rewritten — clear distinct descriptions (Burn vs Poison disambiguated)","New effects in FX encyclopedia: Enraged, Provoke, Immortality"]},
       {cat:"Bug Fixes",items:["SPD ordering: higher tier/SPD entities correctly act first (buildRoundOrder replaces findNextTurn)","CRT% no longer recalculates on speed button click (previewDmg — no RNG mutation)","Clone battle log shows attacker name + skill name","Phantom AI: S3→S3 blocked, S1 prioritized after summon, _lastPhantomSkill tracking"]},
