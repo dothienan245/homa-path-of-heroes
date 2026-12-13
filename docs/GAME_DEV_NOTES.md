@@ -123,7 +123,7 @@
 
 | Phiên bản | Tên | Phạm vi | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
-| 1.0.0 | Baseline public | Đưa v6.6.7 lên GitHub, chơi được qua GitHub Pages, không đổi gameplay | — | 📋 |
+| 1.0.0 | Baseline public | Đưa v6.6.7 lên GitHub, chơi được qua GitHub Pages, không đổi gameplay | — | ✅ 14/12/2026 |
 | 1.0.1 | Sửa lỗi | Lỗi #1–3 và #6–10 ở mục 1.3; #4–5 chờ quyết định (Q6) | 1.0.0 | 📋 |
 | 1.1.0 | Build và cấu trúc | Vite, tách module, tự host font, design tokens, bỏ Babel lúc chạy, `saveVersion` | 1.0.0 | 📋 (còn chờ Q3) |
 | 1.2.0 | Song ngữ | Hệ thống i18n EN/VI, màn chọn ngôn ngữ | 1.1.0 | 📋 |
@@ -141,7 +141,9 @@
 
 > Mỗi prompt theo khung chung ở mục 7. Phần trong `<...>` là chỗ cần điền.
 
-### 4.1 Đưa công khai lên Git — v1.0.0
+### 4.1 Đưa công khai lên Git — v1.0.0 ✅
+
+> Đã xong ngày 14/12/2026. Kết quả xem mục 8, v1.0.0.
 
 **Mục tiêu:** repo công khai, ai cũng chơi được qua một đường link, lịch sử thay đổi minh bạch.
 
@@ -528,13 +530,31 @@ Làm 2 bước để kiểm soát chất lượng:
 
 ## 8. Nhật ký phiên bản
 
-### v1.0.0 — Baseline (14/12/2026) · 📋 chờ đưa lên Git
-**Mục tiêu:** chốt mốc gốc để mọi thay đổi sau này so sánh được.
-**Thay đổi:** chưa có. Nguồn là `HoMa_v667.html` (nội bộ v6.6.7).
-**Quyết định và lý do:** đánh số lại từ 1.0.0 khi public, để người chơi mới thấy số phiên bản gọn và có nghĩa.
-**Ảnh hưởng save:** không.
-**Lỗi đã biết:** xem mục 1.3 (10 lỗi) và 1.4 (nợ kỹ thuật).
-**Kiểm thử:** chưa chạy; danh sách lỗi đến từ việc đọc code.
+### v1.0.0 — Baseline public (14/12/2026) · ✅
+**Mục tiêu:** chốt mốc gốc để mọi thay đổi sau này so sánh được, và cho mọi người chơi qua một đường link.
+
+**Liên kết**
+- Repo: https://github.com/dothienan245/homa-path-of-heroes
+- Chơi: https://dothienan245.github.io/homa-path-of-heroes/
+- Release: https://github.com/dothienan245/homa-path-of-heroes/releases/tag/v1.0.0
+
+**Thay đổi**
+- chore: nhập `HoMa_v667.html` làm `index.html` (commit gốc, giữ nguyên để so sánh).
+- chore(release): đổi số phiên bản hiển thị thành v1.0.0 ở 5 chỗ (title, màn lỗi, màn loading, màn timeout, Main Menu); thêm mục v1.0.0 vào Change Logs trong game.
+- docs: giấy phép MIT, README song ngữ, CHANGELOG, `.gitignore`, mẫu báo lỗi, dev note này.
+- Bật GitHub Pages: nhánh `main`, thư mục gốc.
+
+**Quyết định và lý do**
+- Đánh số lại từ 1.0.0 khi public, để người chơi mới thấy số phiên bản gọn và có nghĩa.
+- Gốc là v6.6.7 (Q1); mở hoàn toàn theo MIT (Q2); quy tắc viết tắt/tên đầy đủ (Q4) áp dụng từ bản 1.2.0.
+
+**Ảnh hưởng save:** không; vẫn dùng khoá `homa_v640`. Save gắn theo tên miền, nên người chơi từ bản cũ cần Export rồi Load (đã ghi trong README và Release).
+
+**Ghi chú quy trình:** tag `v1.0.0` được tạo trên web GitHub cùng lúc với Release (chỉ tới commit `690a1ff`), vì môi trường làm việc không cho đẩy tag bằng git. Các bản sau có thể tạo tag theo cùng cách.
+
+**Kiểm thử (14/12/2026, trình duyệt Chromium trên máy tính):** link Pages tải được; tạo nhân vật (Fire + Flame Palm); vào Story, bật AUTO, qua wave 1, đồ rơi vào túi; console không có lỗi.
+
+**Lỗi đã biết:** xem mục 1.3 (10 lỗi) và 1.4 (nợ kỹ thuật). Phát hiện thêm khi thử: một số emoji (icon Mountain Wall, các nút trên header) hiện thành ô vuông trên máy thử, minh chứng cho bản 1.5.0.
 
 **Lịch sử nội bộ trước 1.0.0** (tóm tắt từ changelog trong game)
 - v6.6.5: Phantom Severance và Phantom Clone, afterimage; seeded RNG thay toàn bộ `Math.random()`; sửa sách kỹ năng, nút đổi hệ.
