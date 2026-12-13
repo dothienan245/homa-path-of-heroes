@@ -70,7 +70,9 @@
 - **Chiến đấu:** theo vòng, SPD chia tier T1–T4, nhiều hiệu ứng (burn, poison cộng dồn, stun, shield, afterimage…), AUTO 1×/2×, AI GOAP chấm điểm theo kỳ vọng (EV) hoặc thứ tự ưu tiên tự đặt.
 - **Tiện ích:** Encyclopedia 8 tab, Equipment Rec có auto-equip, thống kê trận 5 tab, changelog trong game.
 
-### 1.3 Lỗi phát hiện khi đọc code (cần xác minh bằng chạy thử)
+### 1.3 Lỗi phát hiện khi đọc code
+
+> **Cập nhật 1.0.1:** đã sửa #1, #2, #3, #6, #7, #8, #9, #10 (có kiểm thử tự động, xem `tests/e2e`). #4, #5, #11, #12 là quyết định thiết kế, chờ Q6 và Q9.
 
 | # | Lỗi | Vị trí (khoảng dòng) | Ảnh hưởng |
 |---|---|---|---|
@@ -79,11 +81,13 @@
 | 3 | Upgrade Box: Reforge và Enhance cho đồ **trong túi** bị bỏ qua, dù nút vẫn hiện. | 4339–4340 | Bấm không có tác dụng |
 | 4 | **Pierce không có tác dụng:** `calcMoveDmg` không đọc DEF của quái (`e.def` không được dùng ở đâu cả), nên pierce, và cả DEF của quái, là chỉ số "chết". Encyclopedia lại ghi công thức có `(1 − DefReduce)`. | 1289, 3314 | Set Dragon/Phantom, Metal mastery, buff Armor Break mất giá trị |
 | 5 | Nhiều chỉ số **chỉ hiển thị, không có hiệu lực**: counterChance, dodgeChance, hpRegen (từ set, mastery, Iron Skin), nullifyOnDodge, burnDmg, healPow, dotDmg (mastery), elemDmg/Heal/Dot/Crit, defAtk, hpShield, lifesteal và dmgReduce từ mastery. Penalty Hatred của faction cũng chỉ còn là chữ, vì hàm áp dụng đã bị gỡ ở v6.6.7. | nhiều chỗ | Người chơi chọn build dựa trên chỉ số không có thật |
-| 6 | Retry Stage không truyền `huntDiff` vào `makeWave`, nên boss Hunt khi retry luôn ở độ khó Easy. | 3730 | Lách được độ khó |
-| 7 | Encyclopedia mô tả mốc T2 là Refine/Synergy…, trong khi nhánh thật là Sharpen/Swift… | 3183 và 772 | Thông tin sai |
+| 6 | Retry Stage không truyền `huntDiff` vào `makeWave`, nên **wave đầu** sau khi retry ở Hunt luôn dùng độ khó Easy (đo được: máu quái trung bình 9.561 → 443). Từ wave 2 và boss vẫn đúng độ khó. | 3730 | Lách được độ khó |
+| 7 | Encyclopedia mô tả mốc T2 là Refine/Synergy…, không khớp với game. Khi sửa mới thấy nhánh thật là cây nhánh T1 của môn đặt ở ô Art A lúc dung hợp (xem #11). | 3183 | Thông tin sai |
 | 8 | Bảng FACTION_HATRED bị chép ở 2 nơi. | 2120 và 3296 | Dễ lệch khi sửa |
 | 9 | Bulk sell vẫn tính `goldGain` nhưng không dùng (vàng đã bị bỏ). | 3934 | Code thừa |
 | 10 | Khoá save `homa_v640` không khớp phiên bản; save chưa có trường `saveVersion` để migrate. | 1015 | Khó nâng cấp save về sau |
+| 11 | *(phát hiện ở 1.0.1)* Bảng nhánh riêng cho T2 (`genBranches`: Sharpen/Swift/Precision…) được sinh ra nhưng không nơi nào dùng. Sách kỹ năng trên công pháp T2 áp nhánh T1 của môn ở ô Art A. | 769–797, 1624 | Thiết kế T2 chưa được nối vào game — chờ Q9 |
+| 12 | *(phát hiện ở 1.0.1)* Enhance tăng `mainVal` 8%, nhưng main stat được tính theo bảng `MAINSTAT_TABLE` theo cấp, không đọc `mainVal`, nên phần +8% main stat không có tác dụng (substat +10% thì có). | Enhance, `getEquipStats` | Mô tả Enhance hứa nhiều hơn thực tế — gộp vào Q6 |
 
 ### 1.4 Nợ kỹ thuật cản trực tiếp 3 mục tiêu sắp tới
 
@@ -124,7 +128,7 @@
 | Phiên bản | Tên | Phạm vi | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
 | 1.0.0 | Baseline public | Đưa v6.6.7 lên GitHub, chơi được qua GitHub Pages, không đổi gameplay | — | ✅ 14/12/2026 |
-| 1.0.1 | Sửa lỗi | Lỗi #1–3 và #6–10 ở mục 1.3; #4–5 chờ quyết định (Q6) | 1.0.0 | 📋 |
+| 1.0.1 | Sửa lỗi | Lỗi #1–3 và #6–10 ở mục 1.3; #4–5 chờ quyết định (Q6) | 1.0.0 | ✅ 14/12/2026 |
 | 1.1.0 | Build và cấu trúc | Vite, tách module, tự host font, design tokens, bỏ Babel lúc chạy, `saveVersion` | 1.0.0 | 📋 (còn chờ Q3) |
 | 1.2.0 | Song ngữ | Hệ thống i18n EN/VI, màn chọn ngôn ngữ | 1.1.0 | 📋 |
 | 1.3.0 | Responsive | Máy tính, tablet, điện thoại; thao tác cảm ứng | 1.1.0, nên sau 1.2.0 | 📋 |
@@ -196,7 +200,9 @@
 [HỎI LẠI] Nếu chưa có tên tài khoản hoặc giấy phép thì hỏi trước khi tạo repo.
 ```
 
-### 4.2 Sửa lỗi baseline — v1.0.1
+### 4.2 Sửa lỗi baseline — v1.0.1 ✅
+
+> Đã xong ngày 14/12/2026. Kết quả xem mục 8, v1.0.1.
 
 **Mục tiêu:** sửa các lỗi rõ ràng mà không đổi cân bằng game.
 
@@ -485,7 +491,8 @@ Làm 2 bước để kiểm soát chất lượng:
 | Q3 | Bản phát hành cuối vẫn là 1 file HTML, hay chấp nhận thư mục build? | 4.3 |
 | Q4 | ✅ **Đã chốt:** tên đầy đủ viết bằng tiếng Việt; viết tắt giữ tiếng Anh (ATK, DEF, HP, SPD, CRT, CDM, EFF, RES). Trong cùng một khối giao diện phải đồng nhất: bảng trạng thái đã dùng viết tắt thì mọi dòng trong bảng đều viết tắt, không trộn với tên đầy đủ. | 4.4 |
 | Q5 | Chốt các thuật ngữ còn ❓ ở bảng 4.4 (Spirit Severing, Undying, Martial Art, Mastery) | 4.4 |
-| Q6 | Pierce và các chỉ số chưa có hiệu lực: kích hoạt trong công thức (thay đổi cân bằng), hay gỡ khỏi mô tả? | 1.0.1 hoặc một bản cân bằng riêng |
+| Q6 | Pierce và các chỉ số chưa có hiệu lực (lỗi #4, #5, #12): kích hoạt trong công thức (thay đổi cân bằng), hay gỡ khỏi mô tả? | Một bản cân bằng riêng (đề xuất 1.0.2 hoặc 1.1.x) |
+| Q9 | Nâng cấp công pháp T2: giữ như hiện tại (dùng nhánh T1 của môn ở ô Art A), hay nối bảng nhánh T2 riêng đã thiết kế sẵn (lỗi #11)? | Cân bằng T2; Encyclopedia đã mô tả đúng hành vi hiện tại |
 | Q7 | Có định kiếm tiền hoặc nhận ủng hộ không? | Chọn giấy phép asset (tránh NC) |
 | Q8 | Có thêm tiếng Trung sau này không? | Chọn font từ 1.2.0 |
 
@@ -529,6 +536,45 @@ Làm 2 bước để kiểm soát chất lượng:
 ---
 
 ## 8. Nhật ký phiên bản
+
+### v1.0.1 — Sửa lỗi (14/12/2026) · ✅
+**Mục tiêu:** sửa các lỗi rõ ràng ở bản 1.0.0, không đổi cân bằng.
+
+**Liên kết:** Release https://github.com/dothienan245/homa-path-of-heroes/releases/tag/v1.0.1
+
+**Thay đổi** (mỗi lỗi một commit trên nhánh `dev`, gộp vào `main`)
+- fix(ai) #1: AUTO dùng mục tiêu do GOAP chọn. Biến lưu mục tiêu được đưa ra ngoài khối chấm điểm; có kiểm tra mục tiêu còn sống.
+- fix(save) #10: khoá save mới `homa_save`, không gắn số phiên bản; thêm trường `saveVersion` (= 1) và hàm `migrateSave` dùng chung cho đọc localStorage, Load và Import. Vẫn đọc được `homa_v640`, `homa_v630`, `homa_v626` và không xoá chúng. Export ghi kèm `saveVersion`.
+- fix(menu) #2: Import truyền thẳng dữ liệu file vào `applyLoadedSave`. Load và Import chỉ nhận file save nhân vật (từ chối hồ sơ PvP) và xoá trận đang tạm dừng của nhân vật cũ.
+- fix(gear) #3: một đường xử lý chung `doEnhanceAt` / `doReforgeAt` cho đồ đang mặc và đồ trong túi. Upgrade box bám theo món đồ bằng `id` (trước là vị trí trong túi, dễ lệch khi viên đá bị dùng hết).
+- fix(hunt) #6: Retry Stage truyền `huntDiff`.
+- fix(encyclopedia) #7: chi tiết kỹ năng T2 hiển thị nhánh thật (cây T1 của từng môn cha, ghi rõ "If Art A = …").
+- refactor #8: một bảng `FACTION_HATRED` dùng chung. refactor #9: bỏ biến `goldGain`.
+- test: thêm `tests/e2e` (Playwright, chạy offline với React/Babel cài qua npm).
+- chore: số phiên bản hiển thị 1.0.1; thêm mục v1.0.1 vào Change Logs trong game.
+
+**Quyết định và lý do**
+- Đổi tên khoá save sang `homa_save`: khoá không còn phải đổi theo phiên bản; việc nâng cấp save do `saveVersion` đảm nhiệm.
+- #7 sửa phần hiển thị cho đúng hành vi hiện tại thay vì đổi hành vi, vì đổi hành vi là thay đổi cân bằng (để lại Q9).
+- #1 làm AUTO đổi cách chọn mục tiêu (ưu tiên boss/elite, mục tiêu dưới 30% máu) đúng như thiết kế GOAP. Đây là sửa lỗi, nhưng người chơi dùng AUTO sẽ thấy khác.
+
+**Ảnh hưởng save:** có, tương thích ngược. Save cũ được tự chuyển sang khoá mới ở lần mở đầu tiên. Quay lại bản 1.0.0 sẽ không thấy tiến trình chơi ở 1.0.1 (1.0.0 chỉ đọc `homa_v640`).
+
+**Kiểm thử** (Chrome headless, 1440×900): chạy cùng bộ test trên 1.0.0 và 1.0.1.
+
+| Test | 1.0.0 | 1.0.1 |
+|---|---|---|
+| Smoke: tạo nhân vật, AUTO qua wave 1 | Đạt | Đạt |
+| #1 Mục tiêu AUTO (150 lượt) | Sai: 28/28 lần lệch đi theo luật cũ | Đúng: 39/39 lần theo GOAP |
+| #2 Import save Lv.37 | Sai: vẫn Lv.1, mở hộp chọn file lần 2 | Đúng: Lv.37 |
+| #3 Enhance/Reforge đồ trong túi, đá nằm trước món đồ | Sai: không có tác dụng | Đúng; Upgrade box vẫn bám đúng món |
+| #6 Retry Hunt Insane, máu quái TB wave 1 | Sai: 9.561 → 443 | Đúng: 6.374 → 5.828 |
+| #7/#8 Encyclopedia | Sai: mô tả T2 sai | Đúng |
+| #10 Save cũ `homa_v640` Lv.42 | Đọc được, chưa có `saveVersion` | Đọc được, chuyển sang `homa_save`, `saveVersion` = 1, giữ khoá cũ |
+
+Không có lỗi JavaScript trong console ở mọi test.
+
+**Lỗi đã biết:** #4, #5 (chờ Q6); #11 (chờ Q9); #12 (gộp vào Q6). Nợ kỹ thuật ở mục 1.4 vẫn còn, sẽ xử lý từ 1.1.0.
 
 ### v1.0.0 — Baseline public (14/12/2026) · ✅
 **Mục tiêu:** chốt mốc gốc để mọi thay đổi sau này so sánh được, và cho mọi người chơi qua một đường link.

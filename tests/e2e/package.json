@@ -1,0 +1,10 @@
+{
+  "name": "homa-e2e-tests",
+  "private": true,
+  "description": "Local copies of the CDN scripts used by index.html, so end-to-end tests run offline.",
+  "devDependencies": {
+    "@babel/standalone": "7.23.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

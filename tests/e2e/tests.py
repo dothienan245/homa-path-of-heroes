@@ -1,0 +1,230 @@
+import json, sys, time, os, tempfile
+from harness import run_tests, GET_STATE_JS
+
+RING = {"id": "t_eq1", "type": "equip", "slot": "ring", "slotName": "Ring", "rarity": "legend", "icon": "💍",
+        "displayName": "Legendary Ring", "mainStat": "critD", "mainVal": 20,
+        "allSubStats": [{"key": "atkPct", "val": 10, "rolls": 0}, {"key": "spd", "val": 5, "rolls": 0},
+                        {"key": "critR", "val": 6, "rolls": 0}, {"key": "hpPct", "val": 8, "rolls": 0}],
+        "level": 15, "cp": 16, "setId": "shadow", "locked": False}
+ENH = {"id": "t_st1", "type": "special", "subtype": "enhance_stone", "stackable": True, "name": "Enhance Stone",
+       "icon": "💎", "rarity": "epic", "desc": "", "cp": 0, "count": 1}
+REF = {"id": "t_st2", "type": "special", "subtype": "reforge_stone", "stackable": True, "name": "Reforge Stone",
+       "icon": "🔄", "rarity": "rare", "desc": "", "cp": 0, "count": 1}
+
+
+def save_key(g):
+    ls = g.ls()
+    for k in ("homa_save", "homa_v640"):
+        if k in ls:
+            return k, json.loads(ls[k])
+    raise RuntimeError(f"no save key in localStorage: {list(ls)}")
+
+
+def to_menu_with(g, mutate):
+    """Create a character, edit its save, reload and continue from it."""
+    g.create_char()
+    g.page.wait_for_timeout(300)
+    k, p = save_key(g)
+    mutate(p)
+    g.page.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
+    g.page.reload(); g.page.wait_for_function("window.homaLoaded===true", timeout=60000); g.page.wait_for_timeout(400)
+    g.page.get_by_role("button", name="Continue", exact=False).click()
+    g.page.wait_for_timeout(300)
+
+
+def play_until_loot_ready(g, timeout=60):
+    g.page.get_by_role("button", name="AUTO").click()
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        st = g.state()
+        if st and st.get("run") and st["run"]["phase"] in ("loot_ready", "dead", "victory"):
+            return st["run"]["phase"]
+        g.page.wait_for_timeout(300)
+    return "timeout"
+
+
+# ---------------------------------------------------------------- tests
+
+def t_smoke(g):
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click()
+    phase = play_until_loot_ready(g)
+    st = g.state()
+    ok = phase == "loot_ready" and not g.errors
+    return {"pass": ok, "detail": f"phase={phase}, inventory={len(st['run']['inventory'])} items"}
+
+
+def t_goap_target(g):
+    """#1 — record every AUTO action and compare its target with the GOAP rule and the old fallback rule."""
+    g.create_char()
+    typ = g.page.evaluate("typeof window.executeSkill")
+    if typ != "function":
+        return {"pass": False, "detail": f"executeSkill not reachable ({typ})"}
+    g.page.evaluate("""() => { window.__log=[]; const orig=window.executeSkill;
+      window.executeSkill=function(s,mi){ try{ window.__log.push({t:s.targetIdx,
+        en:s.enemies.map(e=>({hp:e.hp,max:e.maxHp,boss:!!e.isBoss,elite:!!e.isElite,enr:!!e.enraged}))}) }catch(e){}
+        return orig.apply(this,arguments) } }""")
+    g.page.get_by_text("Story", exact=True).click()
+    g.page.get_by_role("button", name="AUTO").click()
+    t0 = time.time()
+    while time.time() - t0 < 120:
+        n = g.page.evaluate("window.__log.length")
+        if n >= 150: break
+        st = g.state()
+        if st["run"]["phase"] == "loot_ready":
+            g.page.locator("button:has-text('Next')").first.click()
+        if st["run"]["phase"] == "dead":
+            g.page.get_by_role("button", name="🔄 Retry Stage").click()
+        if st["run"]["phase"] == "victory": break
+        g.page.wait_for_timeout(300)
+    log = g.page.evaluate("window.__log")
+    def goap(en):
+        best, bi = -1e9, None
+        for i, e in enumerate(en):
+            if e["hp"] <= 0: continue
+            thr = (1.5 if e["boss"] else 1.2 if e["elite"] else 1.0) * (1.4 if e["enr"] else 1.0)
+            v = 1.0 + thr * 0.35 + (0.4 if e["boss"] else 0) + (0.25 if e["hp"] / e["max"] < 0.3 else 0)
+            if v > best: best, bi = v, i
+        return bi
+    def fallback(en):
+        alive = [i for i, e in enumerate(en) if e["hp"] > 0]
+        bi = alive[0]
+        for i in alive[1:]:
+            a, b = en[i], en[bi]
+            if a["boss"] and not b["boss"]: bi = i; continue
+            if b["boss"] and not a["boss"]: continue
+            if a["hp"] / a["max"] < b["hp"] / b["max"]: bi = i
+        return bi
+    differ = [r for r in log if goap(r["en"]) != fallback(r["en"])]
+    match_goap = sum(1 for r in differ if r["t"] == goap(r["en"]))
+    match_fb = sum(1 for r in differ if r["t"] == fallback(r["en"]))
+    ok = len(differ) > 0 and match_goap == len(differ)
+    return {"pass": ok, "detail": f"{len(log)} AUTO actions; {len(differ)} where the two rules disagree → "
+                                  f"followed GOAP {match_goap}, followed old fallback {match_fb}"}
+
+
+def t_import(g):
+    """#2 — Import button in the main menu."""
+    g.create_char()
+    st = g.state(); p = st["player"]; p["cl"] = 37
+    path = os.path.join(tempfile.gettempdir(), "homa_import_test.json"); json.dump(p, open(path, "w"))
+    chooser = []
+    g.page.on("filechooser", lambda fc: chooser.append(1))
+    g.page.locator("label:has-text('Import') input[type=file]").set_input_files(path)
+    g.page.wait_for_timeout(800)
+    cl = g.state()["player"]["cl"]
+    return {"pass": cl == 37, "detail": f"level after import = {cl} (file had 37); extra file dialog opened = {bool(chooser)}"}
+
+
+def t_upgrade_inventory(g):
+    """#3 — Enhance and Reforge on an inventory item, with stones placed before the item (index shift)."""
+    to_menu_with(g, lambda p: p.__setitem__("inventory", [dict(ENH), dict(REF), dict(RING)] + p.get("inventory", [])))
+    g.page.get_by_text("Story", exact=True).click()
+    phase = play_until_loot_ready(g)
+    if phase != "loot_ready":
+        return {"pass": False, "detail": f"could not reach a non-combat phase ({phase})"}
+    g.page.get_by_role("button", name="AUTO").click()  # stop auto
+    right = g.page.locator(".right-col")
+    cell = right.locator("div[style*='aspect-ratio']", has_text="+15").filter(has_text="Ring").first
+    cell.click()
+    right.get_by_role("button", name="⚒ Upgrade").click()
+    left = g.page.locator(".left-col")
+    left.get_by_role("button", name="💎 Enhance").click()
+    g.page.wait_for_timeout(300)
+    inv = g.state()["run"]["inventory"]
+    ring = next((x for x in inv if x["id"] == "t_eq1"), None)
+    enh_ok = bool(ring and ring.get("enhanced")) and not any(x.get("subtype") == "enhance_stone" for x in inv)
+    box_text = left.inner_text()
+    box_follows = "Legendary Ring" in box_text
+    # Reforge the first substat (Reroll keeps the stat, changes the value)
+    ref_ok = False
+    try:
+        left.locator("div", has_text="ATK%").filter(has_text="🔄").last.click()
+        left.get_by_role("button", name="Reroll").click()
+        g.page.wait_for_timeout(300)
+        inv = g.state()["run"]["inventory"]
+        ring = next((x for x in inv if x["id"] == "t_eq1"), None)
+        ref_ok = bool(ring and ring.get("reforgedSub") == 0) and not any(x.get("subtype") == "reforge_stone" for x in inv)
+    except Exception as e:
+        ref_detail = str(e)[:80]
+    ok = enh_ok and ref_ok and box_follows
+    return {"pass": ok, "detail": f"enhanced={enh_ok}, reforged={ref_ok}, upgrade box still shows the ring={box_follows}"}
+
+
+def t_retry_hunt(g):
+    """#6 — Retry Stage in Hunt (Insane) keeps the difficulty for wave 1."""
+    to_menu_with(g, lambda p: p.__setitem__("storyCleared", True))
+    g.page.locator("select").first.select_option("3")  # Insane
+    g.page.get_by_text("Dragon's Lair", exact=True).click()
+    g.page.wait_for_timeout(300)
+    first = g.state()["run"]["enemies"]
+    hp_first = sum(e["maxHp"] for e in first) / len(first)
+    phase = g.state()["run"]["phase"]
+    if phase != "dead":  # enemies at Insane usually act first and win before the player moves
+        phase = play_until_loot_ready(g, timeout=60)
+    if phase != "dead":
+        return {"pass": False, "detail": f"character did not die ({phase})"}
+    g.page.get_by_role("button", name="🔄 Retry Stage").click()
+    g.page.wait_for_timeout(300)
+    retry = g.state()["run"]["enemies"]
+    hp_retry = sum(e["maxHp"] for e in retry) / len(retry)
+    ratio = hp_retry / hp_first
+    return {"pass": ratio > 0.5, "detail": f"avg enemy max HP: first wave {hp_first:.0f}, after retry {hp_retry:.0f} (ratio {ratio:.2f})"}
+
+
+def t_encyclopedia(g):
+    """#7, #8 — T2 skill detail branches and faction Hatred milestones."""
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click()
+    g.page.wait_for_timeout(300)
+    g.page.get_by_role("button", name="📖").click()
+    g.page.get_by_role("button", name="Skills", exact=True).click()
+    g.page.get_by_role("button", name="T2 Skills", exact=False).click()
+    g.page.locator("div[style*='grid-template-columns: repeat(9']>div").first.click()
+    g.page.wait_for_timeout(200)
+    txt = g.page.inner_text("body")
+    t2_ok = "If Art A =" in txt and "Refine (+20%)" not in txt
+    g.page.get_by_role("button", name="Elem", exact=True).click()
+    g.page.locator("svg[viewBox='0 0 60 82']").first.click()
+    g.page.wait_for_timeout(200)
+    txt = g.page.inner_text("body")
+    hat_ok = "Hatred Milestones" in txt and "Lv.10: DEF -3%, pierce -3%" in txt  # Fire hates Metal
+    return {"pass": t2_ok and hat_ok, "detail": f"T2 branches accurate={t2_ok}, hatred table shown={hat_ok}"}
+
+
+def t_save_version(g):
+    """#10 — legacy key is read, migrated, saved under the new key with saveVersion; export carries saveVersion."""
+    g.create_char()
+    g.page.wait_for_timeout(300)
+    k, p = save_key(g)
+    p["cl"] = 42; p.pop("saveVersion", None)
+    g.page.evaluate("(v) => { localStorage.clear(); localStorage.setItem('homa_v640', v) }", json.dumps(p))
+    g.page.reload(); g.page.wait_for_function("window.homaLoaded===true", timeout=60000); g.page.wait_for_timeout(400)
+    g.page.get_by_role("button", name="Continue", exact=False).click()
+    g.page.wait_for_timeout(500)
+    cl = g.state()["player"]["cl"]
+    ls = g.ls()
+    new_key = json.loads(ls["homa_save"]).get("saveVersion") if "homa_save" in ls else None
+    legacy_kept = "homa_v640" in ls
+    with g.page.expect_download() as d:
+        g.page.get_by_role("button", name="📤 Export").click()
+    exported = json.load(open(d.value.path()))
+    ok = cl == 42 and new_key == 1 and legacy_kept and exported.get("saveVersion") == 1
+    return {"pass": ok, "detail": f"loaded Lv.{cl} from homa_v640; homa_save.saveVersion={new_key}; "
+                                  f"old key kept={legacy_kept}; export saveVersion={exported.get('saveVersion')}"}
+
+
+TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
+         ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
+         ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version)]
+
+if __name__ == "__main__":
+    only = sys.argv[1:] or None
+    tests = [t for t in TESTS if not only or any(o in t[0] for o in only)]
+    here = os.path.dirname(os.path.abspath(__file__))
+    versions = [("current", os.path.join(here, "..", "..", "index.html"))]
+    if os.environ.get("HOMA_COMPARE"):  # e.g. HOMA_COMPARE=old.html to show a bug before and after a fix
+        versions.insert(0, ("compare", os.environ["HOMA_COMPARE"]))
+    res = run_tests(tests, versions)
+    failed = [f"{v}:{n}" for v, r in res.items() for n, x in r.items() if not x["pass"]]
+    sys.exit(1 if failed and not os.environ.get("HOMA_COMPARE") else 0)
