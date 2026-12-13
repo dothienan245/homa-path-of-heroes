@@ -508,6 +508,15 @@ function getMasteryBonuses(elemId,masteryLv){
 // v6.6.5: Negative path does NOT affect element damage multiplier (elemMult stays 1.28/0.80)
 // Negative penalties only affect flat stats (ATK%, DEF%, etc.) at milestone levels
 const ELEM_COUNTER_MAP={fire:"metal",metal:"wood",wood:"earth",earth:"water",water:"fire"};
+// v1.0.1: faction Hatred milestone text, keyed by the hated (countered) element. Display only for now.
+const FACTION_HATRED={
+        fire:{10:"ATK -3%, burn resist -10%",20:"SPD -3, CRT -3%",30:"CDM -8%, EFF -5%",40:"ATK -5%, pierce -5%",50:"All DMG -8%, SPD -5"},
+        water:{10:"HP Regen -3%, heal -5%",20:"HP -3%, DEF -2%",30:"DMG reduce -4%, RES -5%",40:"HP -5%, lifesteal -3%",50:"Heal power -12%, SPD -3"},
+        wood:{10:"EFF -4%, DoT DMG -5%",20:"ATK -3%, RES -3%",30:"EFF -8%, SPD -2",40:"DoT DMG -10%, CRT -3%",50:"EFF -12%, ATK -5%, debuff dur -1t"},
+        metal:{10:"DEF -3%, pierce -3%",20:"DEF -5%, CRT -3%",30:"DEF→ATK -5%, RES -4%",40:"DEF -8%, armor shred resist -5%",50:"DEF -12%, pierce -8%, SPD -3"},
+        earth:{10:"HP -3%, lifesteal -2%",20:"DEF -3%, counter -3%",30:"HP -5%, DMG reduce -3%",40:"HP -8%, lifesteal -5%",50:"HP -10%, DEF -6%, Regen -5%"}
+      };
+const FACTION_HATRED_FALLBACK={10:"ATK -3%, DEF -2%",20:"HP -3%, SPD -2",30:"EFF -5%, RES -3%",40:"CRT -3%, ATK -4%",50:"HP -5%, DEF -4%, SPD -3"};
 function getNegativeElemLevel(elemId,masteryLv){
   // Every 10 mastery levels = 10 levels of negative effect on countered element
   // Max negative level: 50 (at mastery 50+)
@@ -2126,15 +2135,8 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
     {el&&(()=>{
       const fl=run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0};
       const counteredElem=ELEM_COUNTER_MAP[elemId];
-      // v6.6.7: Differentiated hatred effects per faction
-      const FACTION_HATRED={
-        fire:{10:"ATK -3%, burn resist -10%",20:"SPD -3, CRT -3%",30:"CDM -8%, EFF -5%",40:"ATK -5%, pierce -5%",50:"All DMG -8%, SPD -5"},
-        water:{10:"HP Regen -3%, heal -5%",20:"HP -3%, DEF -2%",30:"DMG reduce -4%, RES -5%",40:"HP -5%, lifesteal -3%",50:"Heal power -12%, SPD -3"},
-        wood:{10:"EFF -4%, DoT DMG -5%",20:"ATK -3%, RES -3%",30:"EFF -8%, SPD -2",40:"DoT DMG -10%, CRT -3%",50:"EFF -12%, ATK -5%, debuff dur -1t"},
-        metal:{10:"DEF -3%, pierce -3%",20:"DEF -5%, CRT -3%",30:"DEF→ATK -5%, RES -4%",40:"DEF -8%, armor shred resist -5%",50:"DEF -12%, pierce -8%, SPD -3"},
-        earth:{10:"HP -3%, lifesteal -2%",20:"DEF -3%, counter -3%",30:"HP -5%, DMG reduce -3%",40:"HP -8%, lifesteal -5%",50:"HP -10%, DEF -6%, Regen -5%"}
-      };
-      const NEG_DESC=FACTION_HATRED[counteredElem]||{10:"ATK -3%, DEF -2%",20:"HP -3%, SPD -2",30:"EFF -5%, RES -3%",40:"CRT -3%, ATK -4%",50:"HP -5%, DEF -4%, SPD -3"};
+      // v1.0.1: single shared table (FACTION_HATRED, module level)
+      const NEG_DESC=FACTION_HATRED[counteredElem]||FACTION_HATRED_FALLBACK;
       const FlagSVG=({eData,level,isActive,isCountered})=>{
         const lv=level||0;const col=eData?.color||"#888";
         const tipLines=[];
@@ -3320,14 +3322,7 @@ function EncyclopediaModal({onClose,run}){
         <div>
           <div style={{fontSize:10,color:"#ff6666",fontWeight:700,marginBottom:2}}>⚠ Hatred Milestones ({ELEM_MAP[ELEM_COUNTER_MAP[monsterDetail.id]]?.icon} {ELEM_MAP[ELEM_COUNTER_MAP[monsterDetail.id]]?.name})</div>
           {(()=>{const hatedElem=ELEM_COUNTER_MAP[monsterDetail.id];
-            const FACTION_HATRED_ENC={
-              fire:{10:"ATK -3%, burn resist -10%",20:"SPD -3, CRT -3%",30:"CDM -8%, EFF -5%",40:"ATK -5%, pierce -5%",50:"All DMG -8%, SPD -5"},
-              water:{10:"HP Regen -3%, heal -5%",20:"HP -3%, DEF -2%",30:"DMG reduce -4%, RES -5%",40:"HP -5%, lifesteal -3%",50:"Heal power -12%, SPD -3"},
-              wood:{10:"EFF -4%, DoT DMG -5%",20:"ATK -3%, RES -3%",30:"EFF -8%, SPD -2",40:"DoT DMG -10%, CRT -3%",50:"EFF -12%, ATK -5%, debuff dur -1t"},
-              metal:{10:"DEF -3%, pierce -3%",20:"DEF -5%, CRT -3%",30:"DEF→ATK -5%, RES -4%",40:"DEF -8%, armor shred resist -5%",50:"DEF -12%, pierce -8%, SPD -3"},
-              earth:{10:"HP -3%, lifesteal -2%",20:"DEF -3%, counter -3%",30:"HP -5%, DMG reduce -3%",40:"HP -8%, lifesteal -5%",50:"HP -10%, DEF -6%, Regen -5%"}
-            };
-            const negDesc=FACTION_HATRED_ENC[hatedElem]||{10:"ATK -3%",20:"HP -3%",30:"EFF -5%",40:"CRT -3%",50:"HP -5%"};
+            const negDesc=FACTION_HATRED[hatedElem]||FACTION_HATRED_FALLBACK;
             return Object.entries(negDesc).map(([lv,d],i)=>
               <div key={i} style={{fontSize:9,color:"#ff8888",padding:"1px 4px",lineHeight:1.5}}>Lv.{lv}: {d}</div>)})()}
         </div>
