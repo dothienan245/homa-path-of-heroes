@@ -1012,27 +1012,37 @@ const STAT_PRESETS=[
 ];
 
 // SAVE / LOAD
-const SAVE_KEY="homa_v640";
-function saveToLS(p){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p));return true}catch(e){return false}}
-function loadFromLS(){
-  try{
-    const d=localStorage.getItem(SAVE_KEY);if(!d)return null;
-    const p=JSON.parse(d);
-    // Migrate old saves
-    if(p&&!p.masteryLv)p.masteryLv=0;
-    if(p&&!p.achievements)p.achievements={kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0};
-    if(p&&!p.masteryExp)p.masteryExp=0;
-    if(p&&!p.resetPills)p.resetPills=0;if(p&&!p.factionLevels){const fl={fire:0,water:0,wood:0,earth:0,metal:0};if(p.elemId&&p.masteryLv){fl[p.elemId]=p.masteryLv||0;const ct=ELEM_COUNTER_MAP[p.elemId];if(ct)fl[ct]=-(p.masteryLv||0)}p.factionLevels=fl}
-    if(p&&!p.lockedGear)p.lockedGear={};
-    if(p&&!p.dustStore)p.dustStore={helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0};
-    // Migrate inventory items without id
-    if(p&&p.inventory)p.inventory=p.inventory.map(it=>it.id?it:{...it,id:uid()});
-    // Migrate equips without id
-    if(p&&p.equips)p.equips=p.equips.map(eq=>eq?(eq.id?eq:{...eq,id:uid()}):null);
-    return p;
-  }catch(e){return null}
+// v1.0.1: version-independent key, saveVersion field, one shared migration path
+const SAVE_KEY="homa_save";
+const LEGACY_SAVE_KEYS=["homa_v640","homa_v630","homa_v626"]; // read-only fallbacks, never deleted
+const SAVE_VERSION=1;
+function migrateSave(raw){
+  if(!raw||typeof raw!=="object")return null;
+  const p={...raw};
+  const from=p.saveVersion||0;
+  if(from<1){
+    if(!p.masteryLv)p.masteryLv=0;
+    if(!p.masteryExp)p.masteryExp=0;
+    if(!p.resetPills)p.resetPills=0;
+    if(!p.achievements)p.achievements={kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0};
+    if(!p.factionLevels){const fl={fire:0,water:0,wood:0,earth:0,metal:0};if(p.elemId&&p.masteryLv){fl[p.elemId]=p.masteryLv||0;const ct=ELEM_COUNTER_MAP[p.elemId];if(ct)fl[ct]=-(p.masteryLv||0)}p.factionLevels=fl}
+    if(!p.lockedGear)p.lockedGear={};
+    if(!p.dustStore)p.dustStore={helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0};
+    p.inventory=(Array.isArray(p.inventory)?p.inventory:[]).map(it=>it.id?it:{...it,id:uid()});
+    p.equips=(Array.isArray(p.equips)?p.equips:Array(6).fill(null)).map(eq=>eq?(eq.id?eq:{...eq,id:uid()}):null);
+  }
+  p.saveVersion=SAVE_VERSION;
+  return p;
 }
-function exportJSON(p){const b=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
+function isPlayerSave(p){return !!(p&&typeof p==="object"&&p.elemId&&ELEM_MAP[p.elemId]&&!p._pvp)}
+function saveToLS(p){try{localStorage.setItem(SAVE_KEY,JSON.stringify({...p,saveVersion:SAVE_VERSION}));return true}catch(e){return false}}
+function loadFromLS(){
+  for(const key of [SAVE_KEY,...LEGACY_SAVE_KEYS]){
+    try{const d=localStorage.getItem(key);if(!d)continue;const p=migrateSave(JSON.parse(d));if(isPlayerSave(p))return p}catch(e){}
+  }
+  return null;
+}
+function exportJSON(p){const b=new Blob([JSON.stringify({...p,saveVersion:SAVE_VERSION},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
 
 // ═══ v6.4.4.2_mp: PVP SYSTEM ═══
 // ═══ v6.4.4.3 MP: BALANCED PVP SYSTEM ═══
@@ -3696,9 +3706,7 @@ function App(){
   const onCreateChar=useCallback((elemId,art)=>{
     const p=newPlayer(elemId);p.martial=art;// v6.4.2: No pre-existing equipment
     setPlayer(p);setScreen("menu");SFX.levelUp()},[]);
-  const onLoadSave=useCallback(()=>{const p=loadFromLS();
-      // Also try old save keys
-      if(!p){try{const old=localStorage.getItem("homa_v630")||localStorage.getItem("homa_v626");if(old){const op=JSON.parse(old);if(op){op.masteryLv=0;op.masteryExp=0;op.resetPills=0;op.lockedGear={};if(!op.dustStore)op.dustStore={helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0};if(op.inventory)op.inventory=op.inventory.map(it=>it.id?it:{...it,id:uid()});if(op.equips)op.equips=op.equips.map(eq=>eq?(eq.id?eq:{...eq,id:uid()}):null);setPlayer(op);setScreen("menu");return}}}catch(ex){}}
+  const onLoadSave=useCallback(()=>{const p=loadFromLS(); // v1.0.1: legacy keys handled inside loadFromLS
       if(p){setPlayer(p);setScreen("menu")}},[]);
   const onSelectMode=useCallback((mode,huntDiff)=>{if(!player)return;
     const p=mode?.startsWith?.("hunt_")?{...player,_huntDiff:huntDiff||0}:player;
@@ -3747,18 +3755,14 @@ function App(){
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
     setPlayer(p);const r=newRun(p,"endless");setRun(r)},[run]);
   const doSave=useCallback(()=>{if(player){saveToLS(player);flash("💾 Saved!");SFX.save()}},[player,flash]);
+  // v1.0.1: one entry point for save files (Load button and Import button)
+  const applyLoadedSave=useCallback(raw=>{const p=migrateSave(raw);
+    if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
+    setPausedRun(null);setPlayer(p);setScreen("menu");flash("📂 Loaded!");return true},[flash]);
   const doLoad=useCallback(()=>{const inp=document.createElement("input");inp.type="file";inp.accept=".json";
     inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-      r.onload=ev=>{try{const p=JSON.parse(ev.target.result);
-        // v6.4.4.2: Preserve stage & achievements from import
-        if(!p.achievements)p.achievements={kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0};
-        if(!p.masteryLv)p.masteryLv=0;if(!p.masteryExp)p.masteryExp=0;
-        if(!p.resetPills)p.resetPills=0;if(!p.lockedGear)p.lockedGear={};
-        if(!p.dustStore)p.dustStore={helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0};
-        if(p.inventory)p.inventory=p.inventory.map(it=>it.id?it:{...it,id:uid()});
-        if(p.equips)p.equips=p.equips.map(eq=>eq?(eq.id?eq:{...eq,id:uid()}):null);
-        setPlayer(p);setScreen("menu");flash("📂 Loaded!")}catch(err){flash("❌ Invalid file")}};r.readAsText(f)};
-    inp.click()},[flash]);
+      r.onload=ev=>{try{applyLoadedSave(JSON.parse(ev.target.result))}catch(err){flash("❌ Invalid file")}};r.readAsText(f)};
+    inp.click()},[flash,applyLoadedSave]);
   const doExport=useCallback(()=>{if(player)exportJSON(player)},[player]);
 
     const doEquip=useCallback(idx=>setRun(s=>{
