@@ -185,7 +185,8 @@ def t_encyclopedia(g):
     g.page.locator("div[style*='grid-template-columns: repeat(9']>div").first.click()
     g.page.wait_for_timeout(200)
     txt = g.page.inner_text("body")
-    t2_ok = "If Art A =" in txt and "Refine (+20%)" not in txt
+    # v1.0.3 option B: one shared T2 branch table per slot (genBranches), shown as such
+    t2_ok = "share one branch table" in txt and any(n in txt for n in ("Sharpen", "Expand", "Charge")) and "If Art A =" not in txt
     g.page.get_by_role("button", name="Elem", exact=True).click()
     g.page.locator("svg[viewBox='0 0 60 82']").first.click()
     g.page.wait_for_timeout(200)
@@ -217,7 +218,7 @@ def t_save_version(g):
 
 
 def t_stat_formulas(g):
-    """v1.0.2 — formulas behind #4, #5, #12 and CR order, checked directly against the game's functions."""
+    """v1.0.2/1.0.3 — formulas behind #4, #5, #12 and the CR gauge, checked directly against the game's functions."""
     r = g.page.evaluate("""()=>{
       const mv={type:"atk",power:1}, pmv={type:"pierce",power:1};
       const out={};
@@ -231,16 +232,18 @@ def t_stat_formulas(g):
       const w=getMasteryBonuses("water",60); out.waterHighHpAtk=w.highHpAtk; out.waterAtkPct=w.atkPct; out.waterBurnTaken=w.burnTaken;
       out.earth100Shield=combatStats([],[],getMasteryBonuses("earth",100)).shieldPct;
       out.enhMain=mainStatValue({mainStat:"atkFlat",level:15,enhanced:true}); out.plainMain=mainStatValue({mainStat:"atkFlat",level:15});
-      const ord=buildRoundOrder(100,[{id:"a",hp:1,spd:300,crLast:true},{id:"b",hp:1,spd:10,crFirst:true}],1);
-      out.order=ord.map(a=>a.type==="player"?"P":["a","b"][a.idx]).join("");
-      const ordDelay=buildRoundOrder(300,[{id:"a",hp:1,spd:10}],1,{playerLast:true});
-      out.orderDelay=ordDelay.map(a=>a.type==="player"?"P":"a").join("");
+      // v1.0.3 CR gauge: SPD 200 enemy acts twice per SPD 100 player turn; ties go to the player
+      out.order=predictTurns({equips:[],buffs:[],mastery:{},_adjustedPSpd:100,pCR:0,pfx:{},enemies:[{id:"a",hp:1,spd:200,cr:0}]},6)
+        .map(k=>k==="player"?"P":k).join("");
+      const ic=initCR(100,[{id:"a",hp:1,spd:200}]); out.initCR=[ic.pCR,ic.enemies[0].cr].join("/");
+      out.cap150=capEnemySpd(150); out.cap250=capEnemySpd(250);
+      out.crDelay=applyEnemyEffect({id:"a",hp:1,maxHp:1,cr:10,res:0},"cr_delay",100,0,{}).cr;
       const pf=applyPlayerEffect(makePfx({}),"stun",100); out.stun=pf.stun;
       out.fortify=makePfx({fortify:1}).fortify;
       return out}""")
     exp = {"def1200": 0.5, "def1200p50": round(1 - 600 / 1800, 6), "pierceSkill": 1, "defUpCap": 0.5, "soft35": 32.5, "soft90": 40,
            "buffDodge": 6, "buffShield": 10, "waterHighHpAtk": 11, "waterAtkPct": -8, "waterBurnTaken": 10, "earth100Shield": 38,  # 25% × late-mastery boost 1.5
-           "enhMain": 540, "plainMain": 500, "order": "bPa", "orderDelay": "aP", "stun": True, "fortify": 1}
+           "enhMain": 540, "plainMain": 500, "order": "aPaaPa", "initCR": "30/60", "cap150": 132, "cap250": 172, "crDelay": -15, "stun": True, "fortify": 1}
     bad = {k: (r.get(k), v) for k, v in exp.items() if (round(r.get(k), 6) if isinstance(r.get(k), float) else r.get(k)) != v}
     return {"pass": not bad, "detail": "all formulas match" if not bad else f"mismatch (got, expected): {bad}"}
 

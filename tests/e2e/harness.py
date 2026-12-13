@@ -34,12 +34,15 @@ GET_STATE_JS = r"""
 
 
 class Game:
-    def __init__(self, pw, html_path, label):
+    def __init__(self, pw, html_path, label, lang="en", viewport=None):
         self.label = label
         self.html = open(html_path, "rb").read()
         chrome = os.environ.get("CHROME_PATH")  # optional: use an installed Chrome instead of Playwright's Chromium
         self.browser = pw.chromium.launch(executable_path=chrome, args=["--no-sandbox"]) if chrome else pw.chromium.launch()
-        self.ctx = self.browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+        self.ctx = self.browser.new_context(viewport=viewport or {"width": 1440, "height": 900}, accept_downloads=True)
+        # v1.0.3: skip the first-launch language picker (lang=None keeps it)
+        if lang:
+            self.ctx.add_init_script(f"try{{if(!localStorage.getItem('homa_lang'))localStorage.setItem('homa_lang','{lang}')}}catch(e){{}}")
         self.page = self.ctx.new_page()
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))

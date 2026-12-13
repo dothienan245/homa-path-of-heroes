@@ -35,13 +35,13 @@ GEN_PLAYER_JS = r"""
 SIM_JS = r"""
 (cfg) => {
   const PAT = {evaded:/Evaded|Dodged/, counter:/Counter →/, regen:/Regen \+/, enemyEffect:/ from /, stunSkip:/turn skipped/,
-    fortify:/Fortify blocks/, defUp:/DEF Up\)/, crPush:/acts first next round/, playerDot:/You burn|^☠️ Poison/};
+    fortify:/Fortify blocks/, defUp:/DEF Up\)/, crPush:/acts first next round|CR \+50/, playerDot:/You burn|^☠️ Poison/};
   const hasNew = typeof combatStats === "function";
   function next(s) {
     let {stage, wave, tw, mode, cl} = s; wave++; const newStage = wave > tw;
     if (newStage) { if (mode === "normal" && stage >= 10) return {...s, phase: "victory"}; stage++; wave = 1; tw = stageWaves(mode, stage); }
     const maxHp = calcMaxHp(s.equips, stage, cl || 1, s.buffs, s.mastery);
-    const enemies = makeWave(stage, wave, tw, mode, 0); const pSpd = calcSpd(s.equips, s.buffs, s.mastery);
+    const enemies = makeWave(stage, wave, tw, mode, 0); const pSpd = typeof playerSpdOf === "function" ? playerSpdOf(s.equips, s.buffs, s.mastery, s.martial) : calcSpd(s.equips, s.buffs, s.mastery);
     const v = applyWaveSpdVariance(enemies, pSpd); const c = initCR(v.adjustedPSpd, v.enemies);
     const martial = s.martial ? {...s.martial, moves: s.martial.moves.map(m => ({...m, currentCd: 0}))} : s.martial;
     let shieldPct = 0, pfx;
@@ -51,6 +51,7 @@ SIM_JS = r"""
     const ns = {...s, stage, wave, tw, hp: newStage ? maxHp : Math.min(s.hp, maxHp), maxHp, martial, enemies: c.enemies, pCR: c.pCR,
       phase: "combat", shield: sh, maxShield: sh, _roundNum: 0, _roundAfter: null, pfx, combatSeq: 0, clone: null,
       _adjustedPSpd: v.adjustedPSpd, defBuff: 0, reflectActive: false, dodge: false, targetIdx: 0, pendingLoot: []};
+    if (typeof buildRoundOrder !== "function") return resolveEnemyPhase(ns);   // 1.0.3+: CR gauge
     const fo = buildRoundOrder(v.adjustedPSpd, c.enemies, 0);
     if (fo[0].type !== "player") { const r = resolveEnemyPhase(ns); return {...r, pCR: 100}; }
     return {...ns, pCR: 100};
@@ -78,13 +79,15 @@ SIM_JS = r"""
           waves++;
           // invariant: no enemy acted more often than the number of rounds played in the wave (+1 for the opening round)
           const et = s._enemyTurns || {};
-          s.enemies.forEach(e => { if ((et[e.id] || 0) > (s._roundNum || 0) + 1) doubleActs++; });
+          if (typeof buildRoundOrder === "function") s.enemies.forEach(e => { if ((et[e.id] || 0) > (s._roundNum || 0) + 1) doubleActs++; });
           s = next({...s, phase: "loot_ready"}); scan(); continue;
         }
         break; // dead or victory
       }
     } catch (e) { errors++; counts.error = String(e).slice(0, 120); }
-    runs.push({seed: cfg.seedBase + k, waves, stage: s.stage, wave: s.wave, phase: s.phase, actions, doubleActs, errors, counts});
+    const eTurns = Object.values(s._enemyTurns || {}).reduce((a, b) => a + b, 0);
+    runs.push({seed: cfg.seedBase + k, waves, stage: s.stage, wave: s.wave, phase: s.phase, actions, doubleActs, errors, counts,
+      eRatio: actions ? eTurns / actions : 0});
   }
   return runs;
 }
@@ -130,7 +133,7 @@ def main():
                 for k, v in x["counts"].items():
                     if isinstance(v, int): tot[k] = tot.get(k, 0) + v
             print(f"{sc['scenario']:<38} waves median {statistics.median(w):>5}  mean {statistics.mean(w):6.1f}  "
-                  f"died {dead}/{len(r)}  double-acts {dbl}  errors {err}")
+                  f"died {dead}/{len(r)}  double-acts {dbl}  enemy-turns/action {statistics.mean(x.get('eRatio',0) for x in r):.2f}  errors {err}")
             print("    events:", {k: v for k, v in tot.items() if v})
             errs = [x["counts"].get("error") for x in r if x["counts"].get("error")]
             if errs: print("    first error:", errs[0])

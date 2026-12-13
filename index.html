@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.2</title>
+<title>HoMa: Path of Heroes v1.0.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&subset=vietnamese&display=swap"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -31,7 +32,7 @@
   --stat-text:#1a1510;--stat-bg:transparent;
 }
 html,body{width:100%;min-height:100%;background:var(--bg-primary)}
-body{color:var(--text-primary);font-family:'Be Vietnam Pro',sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+body{color:var(--text-primary);font-family:'Noto Serif','Times New Roman',serif;font-size:16px;-webkit-tap-highlight-color:transparent}
 #root{width:100%;min-height:100vh}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:3px}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -48,7 +49,7 @@ body{color:var(--text-primary);font-family:'Be Vietnam Pro',sans-serif;font-size
 @keyframes goldPulse{0%,100%{text-shadow:0 0 8px rgba(220,180,80,.25)}50%{text-shadow:0 0 24px rgba(220,180,80,.85)}}
 @keyframes crPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes enragePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) saturate(1.4)}}
-.btn{cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;border-radius:8px;transition:all .14s;touch-action:manipulation}
+.btn{cursor:pointer;font-family:'Noto Serif','Times New Roman',serif;border-radius:8px;transition:all .14s;touch-action:manipulation}
 .btn:disabled{opacity:.22;cursor:not-allowed}.btn:not(:disabled):active{transform:scale(.96);filter:brightness(.88)}
 .fade-in{animation:fadeIn .25s ease-out}.pop-in{animation:popIn .35s ease-out forwards}
 /* v6.5.5 Layout: 3-column grid dashboard */
@@ -69,7 +70,7 @@ body{color:var(--text-primary);font-family:'Be Vietnam Pro',sans-serif;font-size
 .card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:10px;padding:12px 14px;position:relative}
 .arena{background:linear-gradient(180deg,#141428,#181830,#1c1c38);border:1px solid rgba(220,180,80,.1);border-radius:12px;position:relative;overflow:hidden;min-height:140px}
 .skill-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.skill-btn{padding:10px 6px 8px;border-radius:10px;cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;font-size:13px;transition:all .14s;text-align:center;border:1px solid;min-height:70px}
+.skill-btn{padding:10px 6px 8px;border-radius:10px;cursor:pointer;font-family:'Noto Serif','Times New Roman',serif;font-size:13px;transition:all .14s;text-align:center;border:1px solid;min-height:70px}
 .skill-btn:disabled{opacity:.18;cursor:not-allowed}.skill-btn:not(:disabled):active{transform:scale(.95)}
 .auto-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;letter-spacing:1px;border:1px solid;min-width:80px;justify-content:center}
 .auto-btn.on{background:rgba(68,200,120,.15);border-color:rgba(68,200,120,.45);color:#44cc88;animation:autoFlash 1.8s infinite}
@@ -144,6 +145,116 @@ body{color:var(--text-primary);font-family:'Be Vietnam Pro',sans-serif;font-size
 .btn:focus-visible{outline:2px solid #dcb450;outline-offset:2px}
 select:focus-visible{outline:2px solid #dcb450;outline-offset:1px}
 input:focus-visible{outline:2px solid #dcb450;outline-offset:1px}
+/* ===== v1.0.3 layout: top icon bar + one view at a time ===== */
+.app2{display:flex;flex-direction:column;min-height:100vh}
+.topnav{display:flex;align-items:center;gap:4px;padding:6px 12px;border-bottom:1px solid var(--border-main);background:var(--bg-primary);position:sticky;top:0;z-index:100}
+.topnav .logo{font-size:18px;color:var(--gold);letter-spacing:1px;margin-right:8px;font-weight:700}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid transparent;background:none;color:var(--text-secondary);font-size:14px}
+.nav-btn:hover{color:var(--gold-light);background:var(--bg-hover)}
+.nav-btn.on{color:var(--gold);border-color:var(--border-main);background:rgba(220,180,80,.08)}
+.nav-btn .nav-l{white-space:nowrap}
+.nav-meta{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary)}
+.view{flex:1;padding:10px 14px;min-height:0}
+.panel{background:var(--bg-card);border:1px solid var(--border-card);border-radius:10px;padding:12px}
+.panel-t{font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1.5px;margin-bottom:8px;text-transform:uppercase}
+.grid-gear{display:grid;grid-template-columns:minmax(260px,320px) minmax(240px,300px) 1fr;gap:10px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat-cell{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:8px;background:rgba(0,0,0,.15);border:1px solid var(--border-subtle)}
+.stat-k{font-size:11px;color:var(--text-secondary);font-weight:700}
+.stat-v{font-size:17px;font-weight:700}
+.stat-d{font-size:11px;font-weight:700}
+.sum-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+.sum-table th,.sum-table td{padding:4px 6px;border-bottom:1px solid var(--border-subtle);text-align:right}
+.sum-table th:first-child,.sum-table td:first-child{text-align:left}
+/* battle */
+.battle{display:flex;flex-direction:column;gap:8px}
+.turnbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.round-tag{font-size:13px;font-weight:700;color:var(--gold);border:1px solid var(--border-main);border-radius:6px;padding:2px 10px;background:rgba(220,180,80,.08)}
+.stage-tag{font-size:13px}
+.turn-icons{display:flex;gap:4px;margin-left:auto}
+.turn-ic{font-size:20px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.2);border:2px solid transparent;opacity:.75}
+.turn-ic.now{opacity:1;transform:scale(1.12);background:rgba(220,180,80,.12)}
+.battle-main{display:grid;grid-template-columns:1fr 300px;gap:10px;align-items:start}
+.battle-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.arena2{position:relative;height:min(46vh,420px);min-height:240px;border-radius:12px;overflow:hidden;border:1px solid var(--border-main);background:linear-gradient(180deg,#141426,#1a1a30);display:flex;align-items:flex-end;justify-content:space-between;padding:0 4% 6%}
+.ink-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.side{position:relative;display:flex;gap:16px;align-items:flex-end;z-index:2}
+.side-r{flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+.unit{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:10px;border:1px solid transparent;transition:all .2s}
+.unit .u-hp{width:84px}
+.unit .u-sprite{font-size:64px;line-height:1;transform-origin:center bottom}
+.unit .u-name{font-size:12px;font-weight:700;text-shadow:0 1px 3px #000;max-width:110px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit.enemy .u-sprite{font-size:56px}
+.unit.target{border-color:rgba(220,180,80,.5);background:rgba(220,180,80,.06)}
+.unit.acted .u-name::before{content:"⚡ "}
+.unit.active .u-sprite{filter:drop-shadow(0 0 12px var(--gold))}
+.unit.clone .u-sprite{font-size:46px}
+.flash{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-size:30px;font-weight:700;text-shadow:0 2px 12px #000,0 0 24px rgba(0,0,0,.8);white-space:nowrap;animation:flashIn .9s ease-out forwards}
+.flash.small{font-size:18px;top:22%}
+@keyframes flashIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.wait{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);color:var(--text-secondary);z-index:3}
+.hpbar{position:relative;width:100%;background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden}
+.hpbar>div{position:absolute;top:0;left:0;height:100%;border-radius:4px;transition:width .25s}
+.hpbar .hpbar-sh{background:rgba(90,150,255,.6)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actor-card{position:relative;border:1px solid;border-radius:10px;padding:8px 10px;background:var(--bg-card);display:flex;flex-direction:column;gap:5px}
+.actor-card.acting{box-shadow:0 0 0 1px var(--gold) inset}
+.actor-card.empty{display:flex;align-items:center;justify-content:center;color:var(--text-secondary);border-color:var(--border-subtle)}
+.ac-head{display:flex;align-items:center;gap:8px}
+.ac-icon{font-size:24px}
+.ac-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-sub{font-size:11px;color:var(--text-secondary)}
+.ac-turn{color:var(--gold);font-size:12px}
+.ac-info{width:24px;height:24px;border-radius:50%;border:1px solid var(--border-btn);background:var(--bg-hover);color:var(--text-primary);font-weight:700;font-style:italic;font-size:13px;padding:0}
+.ac-nums{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary)}
+.ac-badges{display:flex;gap:3px;flex-wrap:wrap;min-height:18px}
+.ac-none{font-size:11px;color:var(--text-muted)}
+.ac-pop{position:absolute;bottom:calc(100% + 6px);z-index:30;background:var(--bg-primary);border:1px solid var(--border-main);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:12px;box-shadow:0 8px 24px var(--shadow);min-width:220px}
+.actor-card.left .ac-pop{left:0}.actor-card.right .ac-pop{right:0}
+.ac-pop>div{display:flex;justify-content:space-between;gap:8px}.ac-pop span{color:var(--text-secondary)}
+.skills2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skill2{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 8px;border:1px solid;border-radius:10px;background:var(--bg-card);cursor:pointer;font-family:'Noto Serif','Times New Roman',serif;min-height:78px}
+.skill2:disabled{cursor:not-allowed;opacity:.5}
+.skill2:not(:disabled):hover{background:rgba(220,180,80,.08)}
+.sk-key{position:absolute;top:5px;left:7px;font-size:10px;color:var(--text-secondary);border:1px solid var(--border-btn);border-radius:4px;padding:0 4px}
+.sk-key.in{position:static;margin-left:6px}
+.sk-icon{font-size:22px}.sk-name{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-meta{font-size:11px;color:var(--text-secondary)}.sk-est{color:#ffcc66}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctl{display:flex;align-items:center;gap:6px;padding:7px 12px;font-size:13px;background:var(--bg-card);border:1px solid var(--border-btn);color:var(--text-primary)}
+.ctl.small{padding:7px 9px}
+.ctl.on{border-color:var(--gold);color:var(--gold);background:rgba(220,180,80,.1)}
+.ctl .dot{width:7px;height:7px;border-radius:50%;background:#555}.ctl.on .dot{background:#44ff88}
+.ctl.hot{border-color:#9922bb;color:#ffaaff;background:rgba(153,34,187,.2)}
+.ctl.go{border-color:#44cc66;color:#aaffcc;background:rgba(40,136,64,.25);font-weight:700;animation:readyGlow 1.5s infinite}
+.logpanel{border:1px solid var(--border-main);border-radius:10px;background:var(--bg-card);display:flex;flex-direction:column;height:calc(min(46vh,420px) + 280px);min-height:300px}
+.log-title{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--gold);padding:8px 12px;border-bottom:1px solid var(--border-subtle)}
+.log-body{flex:1;overflow-y:auto;padding:6px 12px}
+.log-l{font-size:12px;line-height:1.55;color:var(--text-secondary)}
+.log-l.sys{color:#7a8aaa}.log-l.boss{color:#e0603a}.log-l.aoe{color:#c8a02a}.log-l.skill{color:#5aa0e0}.log-l.dot{color:#b07a2a}.log-l.merge{color:#b060e0}.log-l.loot{color:#50c060}
+.theme-light .log-l.sys{color:#4a5a7a}.theme-light .log-l.skill{color:#1a5a9a}.theme-light .log-l.boss{color:#a02a10}
+.theme-light .arena2{background:linear-gradient(180deg,#e6e0d4,#d8d0c0)}
+.theme-light .turn-ic,.theme-light .stat-cell{background:rgba(0,0,0,.05)}
+.lang-pick{display:flex;gap:8px;flex-wrap:wrap}
+.lang-pick .btn{padding:10px 18px;font-size:15px;border:1px solid var(--border-btn);background:var(--bg-card);color:var(--text-primary)}
+.lang-pick .btn.on{border-color:var(--gold);color:var(--gold);background:rgba(220,180,80,.1)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-subtle)}
+@media(max-width:1100px){.battle-main{grid-template-columns:1fr}.logpanel{height:220px;min-height:0}.grid-gear{grid-template-columns:1fr 1fr}.grid-gear>:last-child{grid-column:1/-1}}
+@media(max-width:720px){
+  .topnav{padding:4px 6px;gap:2px;overflow-x:auto}.topnav .logo{display:none}
+  .nav-btn{padding:8px 9px}.nav-btn .nav-l{display:none}.nav-meta{display:none}
+  .view{padding:8px}
+  .arena2{height:34vh;min-height:200px;padding:0 2% 5%}
+  .unit .u-sprite{font-size:44px}.unit.enemy .u-sprite{font-size:36px}.unit .u-hp{width:58px}.unit .u-name{font-size:10px;max-width:70px}
+  .side{gap:6px}.side-r{max-width:66%}
+  .turn-icons{margin-left:0}.turn-ic{width:28px;height:28px;font-size:16px}
+  .cards{gap:6px}.actor-card{padding:6px 7px}.ac-name{font-size:13px}
+  .skill2{min-height:66px;padding:8px 4px}.sk-name{font-size:11px}
+  .grid-gear,.grid-2{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(4,1fr)}
+  .flash{font-size:20px}
+}
+
 </style>
 </head>
 <body>
@@ -155,23 +266,134 @@ input:focus-visible{outline:2px solid #dcb450;outline-offset:1px}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.2 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.3 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#16182a;color:#dcb450;font-family:sans-serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div>Loading HoMa v1.0.2...</div><div style="font-size:11px;color:#6a6a80;margin-top:5px">Compiling scripts... (may take 5-10s)</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#16182a;color:#dcb450;font-family:sans-serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div>Loading HoMa v1.0.3...</div><div style="font-size:11px;color:#6a6a80;margin-top:5px">Compiling scripts... (may take 5-10s)</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] Babel compilation may have failed - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(current.indexOf("Loading")>-1){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.2 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to compile within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.3 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to compile within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
 </script>
 <script type="text/babel">
 const{useState,useEffect,useCallback,useRef,useMemo}=React;
+// ===================== v1.0.3: LANGUAGE (EN / VI) =====================
+// The game is written in English. In Vietnamese mode a translation layer rewrites every text node,
+// title, placeholder and aria-label on screen: exact phrases (I18N_VI), number templates ("Stage #")
+// and sentence patterns (I18N_VI_PAT, mostly battle-log lines). Switching back restores the originals.
+// Glossary rule (Q4): full names in Vietnamese; stat abbreviations stay English (ATK, DEF, HP, SPD, CRT, CDM, EFF, RES).
+const LANGS=[{k:"en",l:"English"},{k:"vi",l:"Tiếng Việt"}];
+let _lang=(()=>{try{return localStorage.getItem("homa_lang")}catch(e){return null}})();
+const I18N_VI={};const I18N_VI_NUM={};const I18N_VI_PAT=[];
+const _trCache=new Map();
+const _hasLetters=/[A-Za-z]/;
+const _num=/[+-]?\d+(?:[.,]\d+)?/g;
+function trExact(core){
+  if(I18N_VI[core]!==undefined)return I18N_VI[core];
+  const nums=core.match(_num);
+  if(nums){const key=core.replace(_num,"#");const tpl=I18N_VI_NUM[key];
+    if(tpl!==undefined){let i=0;return tpl.replace(/#/g,()=>nums[i++]??"")}}
+  return null;
+}
+// translate one phrase (no surrounding whitespace)
+function T(core){
+  if(!core||!_hasLetters.test(core))return core;
+  let r=trExact(core);if(r!==null)return r;
+  for(const[re,fn]of I18N_VI_PAT){const m=core.match(re);if(m){const out=typeof fn==="function"?fn(m):fn;if(out!=null)return out}}
+  // compound text: translate each part around common separators
+  for(const sep of[" · "," — "," | ",": ",", "," / "," → "," - "]){
+    if(core.includes(sep)){const parts=core.split(sep);const tp=parts.map(x=>{const y=x.trim();return y?x.replace(y,T(y)):x});
+      if(tp.some((x,i)=>x!==parts[i]))return tp.join(sep)}}
+  // leading emoji / symbols, trailing punctuation
+  const m=core.match(/^([^A-Za-z]*?)([A-Za-z].*?)([^A-Za-z]*)$/s);
+  if(m&&(m[1]||m[3])){const inner=trExact(m[2]);if(inner!==null)return m[1]+inner+m[3]}
+  return core;
+}
+function trText(str){
+  if(_lang!=="vi"||!str||!_hasLetters.test(str))return str;
+  const c=_trCache.get(str);if(c!==undefined)return c;
+  const lead=str.match(/^\s*/)[0],trail=str.match(/\s*$/)[0];
+  const core=str.slice(lead.length,str.length-trail.length);
+  const out=lead+T(core)+trail;
+  if(_trCache.size>20000)_trCache.clear();
+  _trCache.set(str,out);return out;
+}
+const _origText=new WeakMap();const _origAttr=new WeakMap();
+const _TR_ATTRS=["title","placeholder","aria-label"];
+function _skipNode(n){const p=n.parentElement;return!p||p.closest("script,style,textarea,input,[data-notr]")}
+function _trTextNode(n){
+  if(_skipNode(n))return;
+  const v=n.nodeValue;const rec=_origText.get(n);
+  if(rec&&rec.vi===v)return;                     // already translated by us
+  const vi=trText(v);
+  if(vi!==v){_origText.set(n,{en:v,vi});n.nodeValue=vi}
+}
+function _trAttrs(el){
+  for(const a of _TR_ATTRS){if(!el.hasAttribute||!el.hasAttribute(a))continue;
+    const v=el.getAttribute(a);let rec=_origAttr.get(el);if(!rec){rec={};_origAttr.set(el,rec)}
+    if(rec[a]&&rec[a].vi===v)continue;
+    const vi=trText(v);if(vi!==v){rec[a]={en:v,vi};el.setAttribute(a,vi)}}
+}
+function _trTree(root){
+  if(root.nodeType===3){_trTextNode(root);return}
+  if(root.nodeType!==1)return;
+  if(root.closest&&root.closest("script,style,[data-notr]"))return;
+  _trAttrs(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
+  let n;while((n=w.nextNode())){if(n.nodeType===3)_trTextNode(n);else _trAttrs(n)}
+}
+let _trObs=null;
+function startTranslator(){
+  if(_trObs)return;
+  _trTree(document.body);
+  _trObs=new MutationObserver(muts=>{if(_lang!=="vi")return;
+    for(const m of muts){
+      if(m.type==="characterData")_trTextNode(m.target);
+      else if(m.type==="attributes")_trAttrs(m.target);
+      else m.addedNodes.forEach(_trTree)}});
+  _trObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:_TR_ATTRS});
+}
+function stopTranslator(){
+  if(_trObs){_trObs.disconnect();_trObs=null}
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while((n=w.nextNode())){
+    if(n.nodeType===3){const r=_origText.get(n);if(r&&n.nodeValue===r.vi)n.nodeValue=r.en;_origText.delete(n)}
+    else{const r=_origAttr.get(n);if(r){for(const a in r)if(n.getAttribute(a)===r[a].vi)n.setAttribute(a,r[a].en);_origAttr.delete(n)}}}
+}
+function applyLang(l){
+  _lang=l;try{localStorage.setItem("homa_lang",l)}catch(e){}
+  document.documentElement.lang=l==="vi"?"vi":"en";
+  document.title=l==="vi"?"HoMa: Con Đường Anh Hùng":"HoMa: Path of Heroes";
+  if(l==="vi")startTranslator();else stopTranslator();
+}
+// v1.0.3: language picker (first launch) and the Settings view
+function LangPickModal({onPick}){
+  return <div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:420}} data-notr>
+    <div style={{fontSize:22,color:C.gold,marginBottom:6}}>Language · Ngôn ngữ</div>
+    <div style={{fontSize:13,color:C.muted,marginBottom:14}}>Choose a language. You can change it later in Settings.<br/>Chọn ngôn ngữ. Có thể đổi lại trong Cài đặt.</div>
+    <div className="lang-pick" style={{justifyContent:"center"}}>
+      {LANGS.map(x=><button key={x.k} className="btn" onClick={()=>onPick(x.k)}>{x.l}</button>)}</div>
+  </div></div>;
+}
+function SettingsView({lang,setLang,themeMode,toggleTheme,sfxOn,setSfxOn}){
+  return <div className="panel" style={{maxWidth:640,margin:"0 auto"}}>
+    <div className="panel-t">Settings</div>
+    <div className="set-row"><span>Language</span>
+      <div className="lang-pick" data-notr>{LANGS.map(x=><button key={x.k} className={`btn${lang===x.k?" on":""}`} onClick={()=>setLang(x.k)}>{x.l}</button>)}</div></div>
+    <div className="set-row"><span>Theme</span>
+      <button className="btn ctl" onClick={toggleTheme}>{themeMode==="light"?"☀️ Light":"🌙 Dark"}</button></div>
+    <div className="set-row"><span>Sound</span>
+      <button className={`btn ctl${sfxOn?" on":""}`} onClick={()=>{SFX.setSfxMuted(sfxOn);setSfxOn(!sfxOn)}}>{sfxOn?"🔊 On":"🔇 Off"}</button></div>
+    <div className="set-row" style={{borderBottom:"none"}}><span>Version</span><span style={{color:C.muted}}>HoMa v1.0.3</span></div>
+  </div>;
+}
+
 
 // v6.4.2 — SOUND (SFX only, BGM removed)
 const SFX=(()=>{
@@ -632,7 +854,7 @@ const MARTIAL_SCHOOLS=[
     {id:"b1",name:"Blood Bite",icon:"🩸",type:"drain",power:0.14,cd:0,aoe:false,desc:"Drain 18% DMG (HP). Pre-heal 3%",eff:null,proactiveHeal:3},
     {id:"b2",name:"Blood Wave",icon:"🌊",type:"aoe_drain",power:0.08,cd:5,aoe:true,desc:"AoE drain (maxHP)",eff:null},
     {id:"b3",name:"Sacrifice",icon:"❤️‍🔥",type:"sacrifice",power:3.5,cd:8,aoe:false,desc:"Sacrifice 20% HP → big DMG",eff:null}],
-    branches:{0:{5:[{n:"Fang",d:"+18% power",f:m=>({...m,power:+(m.power*1.18).toFixed(3)})},{n:"Bleed",d:"+5% drain",f:m=>({...m,drainPct:(m.drainPct||18)+5})}],10:[{n:"Predator",d:"+28% power",f:m=>({...m,power:+(m.power*1.28).toFixed(3)})},{n:"Hunger",d:"+10% drain",f:m=>({...m,drainPct:(m.drainPct||18)+10})}],15:[{n:"Apex",d:"+50% power",f:m=>({...m,power:+(m.power*1.5).toFixed(3)})},{n:"Vampiric",d:"Full heal on kill",f:m=>({...m,healOnKill:true})}]},
+    branches:{0:{5:[{n:"Fang",d:"+18% power",f:m=>({...m,power:+(m.power*1.18).toFixed(3)})},{n:"Bleed",d:"+5% drain",f:m=>({...m,drainPct:(m.drainPct||18)+5})}],10:[{n:"Predator",d:"+28% power",f:m=>({...m,power:+(m.power*1.28).toFixed(3)})},{n:"Hunger",d:"+10% drain",f:m=>({...m,drainPct:(m.drainPct||18)+10})}],15:[{n:"Apex",d:"+50% power",f:m=>({...m,power:+(m.power*1.5).toFixed(3)})},{n:"Vampiric",d:"Heal 20% HP per kill",f:m=>({...m,healOnKill:true})}]},
     1:{5:[{n:"Crimson",d:"+15% power",f:m=>({...m,power:+(m.power*1.15).toFixed(3)})},{n:"Tide",d:"+8% drain",f:m=>({...m,drainPct:(m.drainPct||12)+8})}],10:[{n:"Blood Bath",d:"+25% power",f:m=>({...m,power:+(m.power*1.25).toFixed(3)})},{n:"Life Tap",d:"Self heal 8%",f:m=>({...m,selfHeal:8})}],15:[{n:"Tsunami",d:"+45% power",f:m=>({...m,power:+(m.power*1.45).toFixed(3)})},{n:"Bloodlust",d:"-2CD",f:m=>({...m,cd:Math.max(1,m.cd-2)})}]},
     2:{5:[{n:"Offering",d:"+15% power",f:m=>({...m,power:+(m.power*1.15).toFixed(3)})},{n:"Blood Price",d:"-5% HP cost",f:m=>({...m,hpCostReduce:5})}],10:[{n:"Immolate",d:"+30% power",f:m=>({...m,power:+(m.power*1.3).toFixed(3)})},{n:"Martyr",d:"+20% CDM",f:m=>({...m,bonusCritD:(m.bonusCritD||0)+20})}],15:[{n:"Ragnarok",d:"+50% power",f:m=>({...m,power:+(m.power*1.5).toFixed(3)})},{n:"Phoenix Blood",d:"Revive 30%",f:m=>({...m,revive:true})}]}}},
   {id:"chaos",name:"Chaos Void",color:"#aa44ff",scaleStat:"atk",tags:["tag-cc","tag-eff"],
@@ -1359,23 +1581,28 @@ function enemyDefMult(tgt,move,cs){
   let d=tgt.def;
   if((tgt.defBuff||0)>0)d*=1.5;                                             // enemy DEF Up
   if((tgt.shred||0)>0)d*=Math.max(0,1-tgt.shred*(cs?.armorShred||0)/100);    // Metal mastery armor shred
-  d*=1-(cs?.pierce||0)/100;
+  if((tgt.defDown||0)>0)d*=1-tgt.defDown/100;                               // v1.0.3: Melt / Ash branches
+  d*=1-Math.min(50,(cs?.pierce||0)+(move?.defIgnore||0))/100;               // v1.0.3: Crush adds DEF ignore
   return 1-Math.min(0.5,d/(d+DEF_K));
 }
 // Shared base for calcMoveDmg and previewDmg (scale stat × power × rarity), plus mastery ATK effects
 function moveBaseDmg(equips,stage,move,school,tElem,pElem,maxHp,cl,buffs,mastery,cs,hpPct){
-  let atk=calcAtk(equips,stage,cl,buffs,mastery);const spd=calcSpd(equips,buffs,mastery);const def=calcDef(equips,cl,buffs,mastery);
+  let atk=calcAtk(equips,stage,cl,buffs,mastery);const spd=calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus;const def=calcDef(equips,cl,buffs,mastery);
   if(cs.defAtk>0)atk=Math.floor(atk+def*cs.defAtk/100);                          // v1.0.2: DEF→ATK conversion
   if(cs.highHpAtk>0&&(hpPct??1)>0.8)atk=Math.floor(atk*(1+cs.highHpAtk/100));    // v1.0.2: Water 60
   const ss=school?.scaleStat||"atk";const sm=SCALE_MULT[ss]||1.0;
   // v6.6.7: Rarity multiplier applied to all damage
   const rm=RARITY_MULT[school?.rarity]||1.0;
   if(ss==="spd")return Math.floor(spd*move.power*sm*rm);
-  if(ss==="def")return Math.floor((def*sm+atk*0.3)*move.power*rm);
+  if(ss==="def")return Math.floor((def*sm*(move.defScale||1)+atk*0.3+(move.hpScale?maxHp*SCALE_MULT.hp*move.hpScale/100:0))*move.power*rm);  // v1.0.3: Fortify / Colossus
   if(ss==="hp"){const convRate=Math.min(1.0,1.0-Math.max(0,(maxHp-1000)/6000)*0.25);return Math.floor(maxHp*move.power*sm*convRate*rm)}
   if(ss==="atk_elem"){const em=elemMult(pElem,tElem);return Math.floor(atk*move.power*Math.max(em*sm,1.05)*rm)}
   return Math.floor(atk*move.power*sm*rm);
 }
+// v1.0.3: per-skill crit from branches (+CRT; Echo Accumulation when the target has 2+ Afterimage)
+function branchCritBonus(move,tgt){return(move.bonusCrit||0)+((move.echoCritBonus&&(tgt?.afterimageStacks||0)>=2)?move.echoCritBonus:0)}
+// v1.0.3: Execute branch — bonus damage against targets under 30% HP
+function executeMult(move,tgt){return(move.execute&&tgt&&tgt.maxHp&&tgt.hp/tgt.maxHp<0.3)?1+move.execute/100:1}
 // opts: {tgt: enemy object, cs: combatStats, hpPct: player HP ratio, atkDown: true if the player has ATK Down}
 function calcMoveDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,mastery,opts={}){
   const cs=opts.cs||combatStats(equips,buffs,mastery);
@@ -1383,10 +1610,11 @@ function calcMoveDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,maste
   const critR=Math.min(calcCritR(equips,buffs,mastery),100);const critD=calcCritD(equips,buffs,mastery);
   let effCritR=critR;if(isCountered(pElem,tElem))effCritR=Math.max(0,effCritR-20);
   if(elemMult(pElem,tElem)>1)effCritR+=cs.elemCrit;                               // v1.0.2: Fire 40
+  effCritR+=branchCritBonus(move,opts.tgt);                                        // v1.0.3: +CRT branches, Echo Accumulation
   // v6.6.7: Use combat-frozen RNG for crit
-  const isCrit=combatChance(effCritR);if(isCrit)base=Math.floor(base*critD/100);
+  const isCrit=combatChance(effCritR);if(isCrit)base=Math.floor(base*(critD+(move.bonusCritD||0))/100);
   const em2=elemMult(pElem,tElem);base=Math.floor(base*em2);
-  base=Math.floor(base*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*enemyDefMult(opts.tgt,move,cs));
+  base=Math.floor(base*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs));
   return{dmg:Math.max(1,base+combatInt(-2,3)),isCrit};
 }
 
@@ -1397,16 +1625,17 @@ function previewDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,master
   let critR=Math.min(calcCritR(equips,buffs,mastery),100);
   if(isCountered(pElem,tElem))critR=Math.max(0,critR-20);
   if(elemMult(pElem,tElem)>1)critR+=cs.elemCrit;
-  critR=Math.min(critR,100)/100;const critD=calcCritD(equips,buffs,mastery)/100;
+  critR+=branchCritBonus(move,opts.tgt);
+  critR=Math.min(critR,100)/100;const critD=(calcCritD(equips,buffs,mastery)+(move.bonusCritD||0))/100;
   base=Math.floor(base*(1+critR*(critD-1)));
-  base=Math.floor(base*elemMult(pElem,tElem)*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*enemyDefMult(opts.tgt,move,cs));
+  base=Math.floor(base*elemMult(pElem,tElem)*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs));
   return Math.max(1,base);
 }
 
 // v6.6.7: Round-based turn order — build ordered list of all actors in a round
 // v1.0.3: CR gauge (ATB). Every unit's CR fills at SPD/1000 per tick; at 100 it acts and drops to 0.
 // Higher SPD = more turns. CR Push / CR Delay add or remove CR directly (CR can go down to −50).
-const ENEMY_SPD_SOFT=150;   // enemy SPD above this counts 40% (keeps late Endless from out-turning the player 2:1)
+const ENEMY_SPD_SOFT=120;   // enemy SPD above this counts 40% (keeps late Endless from out-turning the player 2:1)
 function capEnemySpd(spd){return spd<=ENEMY_SPD_SOFT?spd:Math.floor(ENEMY_SPD_SOFT+(spd-ENEMY_SPD_SOFT)*0.4)}
 function enemyEffSpd(e,dotSlow){
   let v=e.spd*((e.spdDown||0)>0?0.8:1);
@@ -1500,8 +1729,8 @@ function resolveEnemyPhase(state){
   let pcr=Math.min(100,pCR||0);
   let reviveStage=state._reviveStage;
   let statDmgDealt=state._statDmgDealt||0,statHealed=state._statHealed||0;
-  let lastActor=state._lastActor||null;
-  const deadState=()=>({...state,pfx,hp:0,shield:0,enemies,log,phase:"dead",pCR:0,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:0,
+  let lastActor=state._lastActor||null;let eFlash=state._eFlash||null;
+  const deadState=()=>({...state,pfx,hp:0,shield:0,enemies,log,phase:"dead",pCR:0,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:0,_eFlash:eFlash,
     _roundNum:roundNum,_statDmgDealt:statDmgDealt,_statHealed:statHealed,_lastActor:lastActor});
   // v1.0.3: Rebirth / Phoenix Blood — revive once per stage at 30% HP
   const tryRevive=()=>{if(hp>0||!mp.revive||reviveStage===state.stage)return false;
@@ -1545,7 +1774,7 @@ function resolveEnemyPhase(state){
     const si=provoked?0:chooseEnemySkill(ne,skills,cds);
     if(provoked)log.push({id:uid(),msg:`❗ ${ne.name} is provoked — basic attack only`,cls:"skill"});
     const sk=skills[si];const newCds=cds.map((c,j)=>j===si?(sk.cd||0):Math.max(0,c-1));
-    const skName=sk.name||"Action";
+    const skName=sk.name||"Action";eFlash={id:e.id,by:e.name,name:skName,k:uid()};
     // Buff skills
     if(sk.buff==="def_up"){ne.defBuff=3;ne.skillCds=newCds;
       log.push({id:uid(),msg:`🛡 ${ne.name} uses ${skName}! (DEF Up)`,cls:"boss"});
@@ -1607,7 +1836,7 @@ function resolveEnemyPhase(state){
       if(!eStats[e.id])eStats[e.id]={dmg:0,name:e.name,defId:e.defId,spd:e.spd};
       eStats[e.id].dmg+=fd;state._entityStats=eStats;
       state._statDmgReceived=(state._statDmgReceived||0)+fd;
-      if(fd>0)log.push({id:uid(),msg:`${e.name.slice(0,7)} [${skName}]: ${fd}`,cls:"boss"});
+      if(fd>0)log.push({id:uid(),msg:`${e.name} [${skName}]: ${fd}`,cls:"boss"});
       // v1.0.2: enemy effects land on the player. Chance = skill chance − RES, never below 15% (or the skill chance if lower).
       if(sk.eff&&!cloneHit){const res=calcEffRes(equips,buffs,mastery);const base=sk.effC||0;
         if(combatChance(Math.max(Math.min(base,15),base-res))){
@@ -1682,7 +1911,7 @@ function resolveEnemyPhase(state){
   }
   log=log.slice(-80);
   return{...state,pfx,hp,shield:pShield,enemies,log,pCR:100,defBuff:defLeft,defBuffAmt:defAmt,reflectActive:ref,dodge:dg,martial,
-    _roundNum:roundNum,_reviveStage:reviveStage,_lastActor:lastActor,_statDmgReceived:state._statDmgReceived||0,_statDmgDealt:statDmgDealt,_statHealed:statHealed};
+    _roundNum:roundNum,_reviveStage:reviveStage,_lastActor:lastActor,_eFlash:eFlash,_statDmgReceived:state._statDmgReceived||0,_statDmgDealt:statDmgDealt,_statHealed:statHealed};
 }
 
 function makeEnemy(stage,wave,isBoss,defIdx=0,mode="normal"){
@@ -1797,8 +2026,6 @@ function fuseSchools(a,b){
     moves:resultMoves,baseMoves:resultMoves.map(m=>({...m})),
     level:0,cp:Math.round((R_CP[maxRar]||1)*6),
     color:SCHOOL_MAP[b.schoolId]?.color||a.color};
-  // T2 branches
-  result._t2Branches=T2_SKILL_LIB._branches(result);
   const flog=`✦ T2 FUSION! ${newCount} new skill${newCount>1?"s":""}: ${slots.map(s=>"S"+(s+1)).join("+")}`;
   SFX.fuse();return{success:true,result,log:flog};
 }
@@ -1869,8 +2096,8 @@ function applyEnemyEffect(ne,eff,chance,hitDmg,cs){
   const dotMul=k=>1+((cs?.dotDmg||0)+(k==="burn"?(cs?.burnDmg||0):0))/100;
   switch(eff){
     case"stun":return{...ne,stunned:true};
-    case"burn":return{...ne,dotTurns:dotDur(3,cs),dotDmg:Math.max(ne.dotDmg||0,Math.max(1,Math.floor(hitDmg*.18*dotMul("burn"))))};
-    case"poison":return{...ne,poisonStacks:Math.min(5,(ne.poisonStacks||0)+1),poisonDur:dotDur(3,cs),dotDmg:Math.max(ne.dotDmg||0,Math.max(1,Math.floor(hitDmg*.18*dotMul("poison"))))};
+    case"burn":return{...ne,dotTurns:dotDur(cs?.burnDurBase||3,cs),dotDmg:Math.max(ne.dotDmg||0,Math.max(1,Math.floor(hitDmg*.18*dotMul("burn"))))};
+    case"poison":return{...ne,poisonStacks:Math.min(5,(ne.poisonStacks||0)+1),poisonDur:dotDur(cs?.poisonDurBase||3,cs),dotDmg:Math.max(ne.dotDmg||0,Math.max(1,Math.floor(hitDmg*.18*dotMul("poison"))))};
     case"spd_down":return{...ne,spdDown:dotDur(2,cs)};
     case"cr_delay":return{...ne,cr:Math.max(-50,(ne.cr||0)-25)};   // v1.0.3: CR −25
     case"atk_down":return{...ne,atkDown:2};
@@ -1879,6 +2106,9 @@ function applyEnemyEffect(ne,eff,chance,hitDmg,cs){
   }
   return ne;
 }
+// v1.0.3 (option B): which upgrade-branch table a martial art uses
+function martialBranches(martial){if(!martial)return null;
+  return(martial.tier||1)>=2?T2_SKILL_LIB._branches(martial):SCHOOL_MAP[martial.schoolId]?.branches||null}
 function executeSkill(s,mi){
   const mart=s.martial;const move=mart?mart.moves[mi]:DEFAULT_S1;
   if(!move||(move.currentCd||0)>0)return s;
@@ -1894,17 +2124,59 @@ function executeSkill(s,mi){
   let pTurns=(s._playerTurns||0)+1; // count player turns
   const type=move.type||"";const{bonuses}=getSetBonuses(equips);
   // v1.0.2: damage now accounts for the target's DEF, pierce and the player's mastery/debuff state
-  const cs=combatStats(equips,buffs,mastery);let pfx={...(s.pfx||makePfx(cs))};
-  const getDmg=tgt=>calcMoveDmg(equips,s.stage,move,mart,tgt?.elemId,pElem,maxHp,cl,buffs,mastery,{tgt,cs,hpPct:hp/maxHp,atkDown:(pfx.atkDown||0)>0});
+  const cs0=combatStats(equips,buffs,mastery);
+  // v1.0.3: branch DoT durations (Inferno / Toxin branches)
+  const cs={...cs0,burnDurBase:move.burnDur||3,poisonDurBase:move.poisonDur||3};let pfx={...(s.pfx||makePfx(cs))};
+  const getDmg=tgt=>calcMoveDmg(equips,s.stage,move,mart,tgt?.elemId,pElem,maxHp,cl,buffs,mastery,{tgt,cs,hpPct:hp/maxHp,atkDown:(pfx.atkDown||0)>0,atkUp:(pfx.atkUp||0)>0});
   const healAmt=a=>(pfx.healBlock||0)>0?0:Math.max(0,Math.floor(a*(1+cs.healPow/100)));  // v1.0.2: Heal Block + heal power
   const eff=calcEff(equips,buffs,mastery);
+  let kills=0;
+  // v1.0.3: upgrade-branch effects on every enemy this skill damages
+  const branchOnHit=ne=>{
+    if(ne.hp<=0){if(move.healOnKill)kills++;return ne}
+    const chance=c=>combatChance(Math.max(Math.min(c,15),c+eff-(ne.res||0)));
+    if(move.crDelay&&chance(60)){ne={...ne,cr:Math.max(-50,(ne.cr||0)-move.crDelay)};log=[...log.slice(-60),{id:uid(),msg:`⏪ ${ne.name} CR −${move.crDelay}`,cls:"skill"}]}
+    if(move.defShred)ne={...ne,defDown:Math.max(ne.defDown||0,move.defShred),defDownTurns:2};
+    if(move.atkDebuff)ne={...ne,atkDown:2,atkDownPct:Math.max(ne.atkDownPct||12,move.atkDebuff)};
+    if(move.eff2&&move.eff2Chance)ne=applyEnemyEffect(ne,move.eff2,move.eff2Chance+eff,0,cs);
+    if(move.effChance2&&move.eff&&!move.effChance)ne=applyEnemyEffect(ne,move.eff,move.effChance2+eff,0,cs);
+    if(move.multiDebuff){const pool=["spd_down","atk_down","def_break"];const pick=pool[combatInt(0,pool.length)];
+      ne=applyEnemyEffect(ne,pick,35+eff,0,cs)}
+    if(move.provoke&&combatChance(move.provoke)){ne={...ne,provoked:1};log=[...log.slice(-60),{id:uid(),msg:`❗ ${ne.name} provoked`,cls:"skill"}]}
+    if(move.detonates&&(ne.poisonStacks||0)>0){const dd=Math.floor((ne.dotDmg||5)*ne.poisonStacks*2);
+      statDmg+=dd;eRecv[ne.id]=(eRecv[ne.id]||0)+dd;
+      log=[...log.slice(-60),{id:uid(),msg:`💀 Necrosis: ${ne.poisonStacks} poison → ${dd}`,cls:"aoe"}];
+      ne={...ne,hp:Math.max(0,ne.hp-dd),poisonStacks:0,poisonDur:0}}
+    if(ne.hp<=0&&move.healOnKill)kills++;
+    return ne};
   const hitEnemy=(ne,d)=>{
     if((ne.shield||0)>0){const ab=Math.min(ne.shield,d);ne={...ne,shield:ne.shield-ab};d-=ab}
     if((ne.defBreakTurns||0)>0)d=Math.floor(d*1.5);
     if(cs.armorShred>0)ne={...ne,shred:Math.min(5,(ne.shred||0)+1)};  // v1.0.2: Metal mastery armor shred
     statDmg+=d;
     eRecv[ne.id]=(eRecv[ne.id]||0)+d; // track per-enemy recv
-    ne={...ne,hp:Math.max(0,ne.hp-d)};return ne};
+    ne={...ne,hp:Math.max(0,ne.hp-d)};return branchOnHit(ne)};
+  // v1.0.3: upgrade-branch effects on the player after the action, then the CR gauge runs
+  const selfBranch=ns=>{
+    let p={...(ns.pfx||pfx)},h=ns.hp,lg=ns.log,es=ns.enemies,sh=ns.shield||0;
+    const heal=a=>{const v=(p.healBlock||0)>0?0:Math.max(0,Math.floor(a*(1+cs.healPow/100)));const g=Math.min(maxHp-h,v);h+=g;statHeal+=g;return g};
+    if(move.selfHeal){const g=heal(maxHp*move.selfHeal/100);lg=[...lg.slice(-60),{id:uid(),msg:`💚 ${move.name}: +${g}`,cls:"skill"}]}
+    if(move.healPct){const g=heal(maxHp*move.healPct/100);lg=[...lg.slice(-60),{id:uid(),msg:`💚 Absorb +${g}`,cls:"skill"}]}
+    if(kills>0){const g=heal(maxHp*0.2*kills);lg=[...lg.slice(-60),{id:uid(),msg:`🩸 Vampiric +${g}`,cls:"skill"}]}
+    if(move.regen)p={...p,regenTurns:3,regenPct:Math.max(p.regenTurns>0?p.regenPct||0:0,move.regen)};
+    if(move.cleanse){p={...p,burnTurns:0,poisonStacks:0,poisonDur:0,spdDown:0,atkDown:0,healBlock:0,stun:false};
+      lg=[...lg.slice(-60),{id:uid(),msg:`✨ Cleansed`,cls:"skill"}]}
+    if(move.detonateAtkUp&&(move.type||"")==="detonate")p={...p,atkUp:3};
+    if(move.taunt){es=es.map(e=>e.hp>0?{...e,provoked:1}:e);lg=[...lg.slice(-60),{id:uid(),msg:`❗ Taunt: enemies may only basic attack`,cls:"skill"}]}
+    let db=ns.defBuff,dba=ns.defBuffAmt;
+    if((move.type||"").startsWith("buff")||move.type==="def_shield"){
+      if(move.buffMult&&db>0)dba=Math.floor((dba||0)*move.buffMult);
+      if(move.buffDur&&db>0)db=Math.max(db,move.buffDur)}
+    return{...ns,pfx:p,hp:h,log:lg,enemies:es,shield:sh,defBuff:db,defBuffAmt:dba,
+      pCR:Math.max(ns.pCR||0,move.crPush||0),
+      reflectPct:move.reflectPct||ns.reflectPct||28,
+      dodge:(move.doubleDodge&&ns.dodge)?2:ns.dodge,_statHealed:statHeal};
+  };
   // v6.6.5: Proactive Heal/Shield — triggers BEFORE attack, not based on damage
   if(move.proactiveHeal){const h=healAmt(maxHp*move.proactiveHeal/100);hp=Math.min(maxHp,hp+h);statHeal+=h;
     log=[...log.slice(-60),{id:uid(),msg:h>0?`💚 ${move.name} heals ${h}HP`:`🚫 ${move.name}: healing blocked`,cls:"skill"}]}
@@ -1935,7 +2207,7 @@ function executeSkill(s,mi){
     log=[...log.slice(-60),{id:uid(),msg:`${move.icon} ${move.name}: ${d}${isCrit?" CRIT!":""}`,cls:"skill"}];
     SFX.skill();const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:m.cd}:m)}:null;
     let ns={...s,enemies,hp,log,martial:newMart,pCR:0,shield:pShield,combatSeq:seq+1,_lastPhantomSkill:"s1",_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(ns);if(ns.phase==="combat")ns=checkCleared(ns);return ns}
+    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(selfBranch(ns));if(ns.phase==="combat")ns=checkCleared(ns);return ns}
   // v6.6.5: Phantom Severance S2 — single target + charge Clone HP
   if(type==="phantom_s2"){
     const clone=s.clone;if(!clone||clone.hp<=0){log=[...log.slice(-60),{id:uid(),msg:`⚠ No active Clone!`,cls:"sys"}];return s}
@@ -1954,7 +2226,7 @@ function executeSkill(s,mi){
     log=[...log.slice(-60),{id:uid(),msg:`💠 Infusion: ${d} dmg, Clone +${hpGain}HP (${newClone.hp}/${newClone.maxHp})`,cls:"skill"}];
     SFX.skill();const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:m.cd}:m)}:null;
     let ns={...s,enemies,hp,log,martial:newMart,pCR:0,shield:pShield,clone:newClone,combatSeq:seq+1,_lastPhantomSkill:"s2",_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(ns);if(ns.phase==="combat")ns=checkCleared(ns);return ns}
+    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(selfBranch(ns));if(ns.phase==="combat")ns=checkCleared(ns);return ns}
   // v6.6.5: Phantom Severance S3 — Dual-cast: Summon or Detonate
   if(type==="phantom_s3"){
     const clone=s.clone;
@@ -1969,7 +2241,7 @@ function executeSkill(s,mi){
       log=[...log.slice(-60),{id:uid(),msg:`👻 Phantom Clone summoned! ${cloneMaxHp}HP, ${dur} turns, Provoke+Immortality`,cls:"skill"}];
       SFX.skill();// No CD on summon
       let ns={...s,enemies,hp,log,pCR:0,shield:pShield,clone:newClone,combatSeq:seq+1,_lastPhantomSkill:"s3",_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-      ns=resolveEnemyPhase(ns);return ns}
+      ns=resolveEnemyPhase(selfBranch(ns));return ns}
     else{
       // DETONATE CLONE — AoE damage based on missing HP
       const bombMult=move.bombMult||1.6;const missingHp=Math.max(0,clone.maxHp-clone.hp);
@@ -1982,6 +2254,7 @@ function executeSkill(s,mi){
       enemies=enemies.map((e,idx)=>{if(e.hp<=0)return e;
         let d=baseBomb;const aiStacks=e.afterimageStacks||0;
         if(idx===targetIdx){d=Math.floor(d*(1+0.08*aiStacks))}
+        if(move.bonusCloneBombPct)d=Math.floor(d*(1+move.bonusCloneBombPct*aiStacks/100));   // v1.0.3: Phantom Mark
         statDmg+=d;
         eRecv[e.id]=(eRecv[e.id]||0)+d; // track per-enemy recv
         return{...e,hp:Math.max(0,e.hp-d),afterimageStacks:0,afterimageDur:0}});
@@ -1991,7 +2264,7 @@ function executeSkill(s,mi){
         log=[...log.slice(-60),{id:uid(),msg:`🔷 Phantom Inheritance: shield +${sh}`,cls:"skill"}]}
       SFX.skill();const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:5}:m)}:null;
       let ns={...s,enemies,hp,log,martial:newMart,pCR:0,shield:postShield,clone:null,combatSeq:seq+1,_lastPhantomSkill:"s3",_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-      ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(ns);if(ns.phase==="combat")ns=checkCleared(ns);return ns}}
+      ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(selfBranch(ns));if(ns.phase==="combat")ns=checkCleared(ns);return ns}}
   // v6.6.5: Mountain Wall S2 "def_shield" — shield based on DEF
   if(type==="def_shield"&&move.defShieldPct){
     const defVal=calcDef(equips,cl,buffs,mastery);const shAmt=Math.floor(defVal*move.defShieldPct/100);
@@ -1999,7 +2272,7 @@ function executeSkill(s,mi){
     log=[...log.slice(-60),{id:uid(),msg:`⛰️ Fortify: shield +${shAmt}, DEF Up`,cls:"skill"}];SFX.skill();
     const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:m.cd}:m)}:null;
     let ns={...s,enemies,hp,log,dodge,reflectActive,defBuff,defBuffAmt,martial:newMart,pCR:0,shield:pShield,combatSeq:seq+1,_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-    ns=resolveEnemyPhase(ns);return ns}
+    ns=resolveEnemyPhase(selfBranch(ns));return ns}
   // v6.6.5: Mountain Wall S3 "semi_aoe_stun" — hit up to N targets, stun→shield
   if(type==="semi_aoe_stun"&&move.semiAoe){
     const maxTargets=move.semiAoe||2;const alive=enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);
@@ -2015,7 +2288,7 @@ function executeSkill(s,mi){
       log=[...log.slice(-60),{id:uid(),msg:`🔷 Stun landed! Shield +${shAmt}`,cls:"skill"}]}
     SFX.skill();const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:m.cd}:m)}:null;
     let ns={...s,enemies,hp,log,dodge,reflectActive,defBuff,defBuffAmt,martial:newMart,pCR:0,shield:pShield,combatSeq:seq+1,_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(ns);if(ns.phase==="combat")ns=checkCleared(ns);return ns}
+    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(selfBranch(ns));if(ns.phase==="combat")ns=checkCleared(ns);return ns}
   // v6.6.5: Flame Palm S3 semi_aoe_burn — hit up to N targets with burn
   if(type==="semi_aoe_burn"&&move.semiAoe){
     const maxT=move.semiAoe||2;const alive=enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);
@@ -2027,7 +2300,7 @@ function executeSkill(s,mi){
       log=[...log.slice(-60),{id:uid(),msg:`🌋 ${move.name} → ${ne.name}: ${d}${isCrit?" CRIT!":""}`,cls:"skill"}]});
     SFX.skill();const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:m.cd}:m)}:null;
     let ns={...s,enemies,hp,log,dodge,reflectActive,defBuff,defBuffAmt,martial:newMart,pCR:0,shield:pShield,combatSeq:seq+1,_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(ns);if(ns.phase==="combat")ns=checkCleared(ns);return ns}
+    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(selfBranch(ns));if(ns.phase==="combat")ns=checkCleared(ns);return ns}
   // v6.6.5: Poison Mist S3 "detonate" — TRUE DAMAGE based on debuff count
   if(type==="detonate"&&move.detonateAll){
     let totalDet=0;
@@ -2043,7 +2316,7 @@ function executeSkill(s,mi){
       return ne});
     SFX.skill();const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:m.cd}:m)}:null;
     let ns={...s,enemies,hp,log,dodge,reflectActive,defBuff,defBuffAmt,martial:newMart,pCR:0,shield:pShield,combatSeq:seq+1,_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
-    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(ns);if(ns.phase==="combat")ns=checkCleared(ns);return ns}
+    ns=checkCleared(ns);if(ns.phase==="loot")return ns;ns=resolveEnemyPhase(selfBranch(ns));if(ns.phase==="combat")ns=checkCleared(ns);return ns}
   if(move.aoe){
     let tot=0;enemies=enemies.map(e=>{if(e.hp<=0)return e;let{dmg:d,isCrit}=getDmg(e);d=Math.floor(d*0.7);
       let ne=hitEnemy({...e},d);tot+=d;
@@ -2057,7 +2330,7 @@ function executeSkill(s,mi){
     SFX.skill();
   }else{
     const tgt=enemies[targetIdx];if(!tgt||tgt.hp<=0)return s;
-    if(type==="sacrifice"){const totalPool=hp+(pShield||0);const cost=Math.floor(maxHp*0.20);if(pShield>0){const shieldCost=Math.min(pShield,Math.floor(cost*0.5));pShield-=shieldCost;hp=Math.max(1,hp-(cost-shieldCost))}else{hp=Math.max(1,hp-cost)};log=[...log.slice(-60),{id:uid(),msg:`🩸 Sacrifice -${cost} HP`,cls:"boss"}]}
+    if(type==="sacrifice"){const totalPool=hp+(pShield||0);const cost=Math.floor(maxHp*(0.20-(move.hpCostReduce||0)/100));if(pShield>0){const shieldCost=Math.min(pShield,Math.floor(cost*0.5));pShield-=shieldCost;hp=Math.max(1,hp-(cost-shieldCost))}else{hp=Math.max(1,hp-cost)};log=[...log.slice(-60),{id:uid(),msg:`🩸 Sacrifice -${cost} HP`,cls:"boss"}]}
     const{dmg:d,isCrit}=getDmg(tgt);let ne=hitEnemy({...tgt},d);
     const eM=elemMult(pElem,tgt.elemId);const eSym=eM>1?"▲":eM<1?"▼":"";
     const critTag=isCrit?" CRIT!":"";
@@ -2067,6 +2340,8 @@ function executeSkill(s,mi){
     // burn-type and poison-type skills always apply their DoT (poison stacks to 5)
     if(type.includes("burn"))ne=applyEnemyEffect(ne,"burn",100,d,cs);
     if(type.includes("poison"))ne=applyEnemyEffect(ne,"poison",100,d,cs);
+    if(move.spreadPoison&&(ne.poisonStacks||0)>0){const o=enemies.findIndex((e,i)=>i!==targetIdx&&e.hp>0);
+      if(o>=0){enemies=enemies.map((e,i)=>i===o?applyEnemyEffect(e,"poison",100,d,cs):e);log=[...log.slice(-60),{id:uid(),msg:`☠️ Pandemic → ${enemies[o].name}`,cls:"skill"}]}}
     // v1.0.2: every other effect on a single-target skill now applies (it used to be stun only)
     if(move.eff&&move.eff!=="burn"&&move.eff!=="poison"&&move.effChance){const before=ne;
       ne=applyEnemyEffect(ne,move.eff,move.effChance+(move.bonusEff||0)+eff,d,cs);
@@ -2084,20 +2359,21 @@ function executeSkill(s,mi){
     if(bonuses.defBreak>0)ne={...ne,defBreakTurns:Math.max(ne.defBreakTurns||0,bonuses.defBreak)};
     enemies=enemies.map((e,i)=>i===targetIdx?ne:e);
     if(isCrit)SFX.crit();else SFX.hit();
-    if(cs.lifesteal>0){const ls=healAmt(d*cs.lifesteal/100);statHeal+=ls;hp=Math.min(maxHp,hp+ls)}  // v1.0.2: all lifesteal sources
+    if(cs.lifesteal+(move.lifestealBonus||0)>0){const ls=healAmt(d*(cs.lifesteal+(move.lifestealBonus||0))/100);statHeal+=ls;hp=Math.min(maxHp,hp+ls)}  // v1.0.2: all lifesteal sources
   }
   // v6.3: Fix — Reset CD properly (S1 always 0, others use their CD value)
   const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:i===0?0:m.cd}:m)}:null;
   let ns={...s,pfx,enemies,hp,log,dodge,reflectActive,defBuff,defBuffAmt,martial:newMart,pCR:0,shield:pShield,combatSeq:seq+1,_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};
   ns=checkCleared(ns);if(ns.phase==="loot")return ns;
-  ns=resolveEnemyPhase(ns);if(ns.phase==="combat")ns=checkCleared(ns);if(ns.phase==="loot")return ns;
+  ns=resolveEnemyPhase(selfBranch(ns));if(ns.phase==="combat")ns=checkCleared(ns);if(ns.phase==="loot")return ns;
   // v6.4.4.2: Dual attack from Immortal set (only on basic attack S1)
-  if(bonuses.dualAtk>0&&mi===0&&combatChance(bonuses.dualAtk)&&ns.phase==="combat"){
+  const dualCh=(bonuses.dualAtk||0)+(move.dualAtkBonus||0);   // v1.0.3: Dual Nature branch
+  if(dualCh>0&&(mi===0||move.dualAtkBonus)&&combatChance(dualCh)&&ns.phase==="combat"){
     ns.log=[...ns.log.slice(-60),{id:uid(),msg:"⚔️ Dual Attack!",cls:"merge"}];
     const aliveIdx=ns.enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);
     if(aliveIdx.length>0){
       const tgt=ns.enemies[ns.targetIdx]?.hp>0?ns.targetIdx:aliveIdx[0];
-      const{dmg:d2,isCrit:ic2}=calcMoveDmg(equips,s.stage,move,mart,ns.enemies[tgt]?.elemId,pElem,maxHp,cl,buffs,mastery,{tgt:ns.enemies[tgt],cs,hpPct:ns.hp/maxHp,atkDown:(pfx.atkDown||0)>0});
+      const{dmg:d2,isCrit:ic2}=calcMoveDmg(equips,s.stage,move,mart,ns.enemies[tgt]?.elemId,pElem,maxHp,cl,buffs,mastery,{tgt:ns.enemies[tgt],cs,hpPct:ns.hp/maxHp,atkDown:(pfx.atkDown||0)>0,atkUp:(pfx.atkUp||0)>0});
       let ne2=hitEnemy({...ns.enemies[tgt]},Math.floor(d2*0.7));
       ns.enemies=ns.enemies.map((e,i)=>i===tgt?ne2:e);
       ns.log=[...ns.log.slice(-60),{id:uid(),msg:`⚔️ Dual: ${Math.floor(d2*0.7)}${ic2?" CRIT!":""}`,cls:"skill"}];
@@ -2239,6 +2515,7 @@ function Tooltip({tip,pos,equipped}){
     </React.Fragment>}
     {tip.type==="special"&&<div style={{fontSize:11,color:C.muted,fontStyle:"italic"}}>{tip.desc}</div>}
   </div>)}
+const STAT_FULL={HP:"Health",ATK:"Attack",DEF:"Defense",SPD:"Speed",CRT:"Crit Rate",CDM:"Crit Damage",EFF:"Effectiveness",RES:"Effect Resistance"};
 function StatsPanel({run,hoverEquip}){
   const{equips,stage,martial,cl,buffs,mastery,elemId,masteryLv}=run;
   const calc=(eq)=>({hp:calcMaxHp(eq,stage,cl,buffs,mastery),atk:calcAtk(eq,stage,cl,buffs,mastery),def:calcDef(eq,cl,buffs,mastery),
@@ -2251,14 +2528,14 @@ function StatsPanel({run,hoverEquip}){
   const{activeNames}=getSetBonuses(equips);
   // v6.4.4.2: Dynamic max references for bar scaling
   // v6.6.5: Extended stats display
-  const maxRefs={hp:2000,atk:300,def:150,spd:250,critR:100,critD:300,eff:100,effRes:100};
+  const maxRefs={};
   const rows=[{l:"HP",v:cur.hp,c:"#44cc88",k:"hp",max:maxRefs.hp},{l:"ATK",v:cur.atk,c:"#ff8844",k:"atk",max:maxRefs.atk},
     {l:"DEF",v:cur.def,c:"#55aaff",k:"def",max:maxRefs.def},{l:"SPD",v:cur.spd,c:"#ffcc44",k:"spd",max:maxRefs.spd},
     {l:"CRT",v:`${cur.critR}%`,c:"#ff6688",k:"critR",n:cur.critR,max:maxRefs.critR},
     {l:"CDM",v:`${cur.critD}%`,c:"#ff88aa",k:"critD",n:cur.critD,max:maxRefs.critD},
     {l:"EFF",v:`${cur.eff}%`,c:"#ffaa88",k:"eff",n:cur.eff,max:maxRefs.eff},
     {l:"RES",v:`${cur.effRes}%`,c:"#aaddff",k:"effRes",n:cur.effRes,max:maxRefs.effRes}];
-  return(<div className="card" style={{fontSize:16,padding:"10px 14px"}}>
+  return(<div style={{fontSize:16}}>
     {/* CP Summary */}
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
       <span style={{fontSize:11,color:C.gold,fontWeight:700}}>CP {cur.cp}</span>
@@ -2266,24 +2543,14 @@ function StatsPanel({run,hoverEquip}){
     </div>
     {activeNames.length>0&&<div style={{display:"flex",gap:2,flexWrap:"wrap",marginBottom:4}}>
       {activeNames.map((n,i)=><span key={i} style={{fontSize:10,color:"#88ccff",background:"rgba(100,180,255,.12)",border:"1px solid rgba(100,180,255,.25)",borderRadius:4,padding:"1px 5px",fontWeight:600}}>{n}</span>)}</div>}
-    <div style={{display:"flex",flexDirection:"column",gap:3}}>
+    {/* v1.0.3: numbers only */}
+    <div className="stat-grid">
       {rows.map(r=>{const rv=typeof r.v==="number"?r.v:(r.n||0);
         const pv=pre?pre[r.k]:null;const delta=pv!==null&&pv!==undefined?(typeof r.v==="number"?pv-r.v:(pv-(r.n||0))):0;
-        const pct=Math.min(100,rv/r.max*100);
-        return(<div key={r.l} style={{display:"flex",alignItems:"center",gap:4}}>
-          <span style={{color:C.muted,fontSize:11,width:32,flexShrink:0,textAlign:"right",fontWeight:600}}>{r.l}</span>
-          <div style={{flex:1,height:8,background:"rgba(255,255,255,.04)",borderRadius:4,overflow:"hidden",position:"relative"}}>
-            {/* Tick marks at 25%, 50%, 75% */}
-            <div style={{position:"absolute",top:0,bottom:0,left:"25%",width:1,background:"rgba(255,255,255,.06)",zIndex:1}}/>
-            <div style={{position:"absolute",top:0,bottom:0,left:"50%",width:1,background:"rgba(255,255,255,.08)",zIndex:1}}/>
-            <div style={{position:"absolute",top:0,bottom:0,left:"75%",width:1,background:"rgba(255,255,255,.06)",zIndex:1}}/>
-            {/* Fill bar — v6.6.5: solid color, no gradient */}
-            <div style={{width:`${pct}%`,height:"100%",background:r.c,opacity:0.75,borderRadius:4,transition:"width .3s"}}/>
-            {/* Preview overlay */}
-            {delta!==0&&<div style={{position:"absolute",top:0,left:`${Math.min(100,(rv+(delta>0?0:delta))/r.max*100)}%`,width:`${Math.min(100,Math.abs(delta)/r.max*100)}%`,height:"100%",background:delta>0?"rgba(68,255,136,.25)":"rgba(255,68,68,.25)",borderRadius:2}}/>}
-          </div>
-          <span style={{color:r.c,fontSize:13,fontWeight:700,minWidth:40,textAlign:"right"}}>{r.v}</span>
-          {delta!==0&&<span style={{fontSize:11,color:delta>0?"#44ff88":"#ff4444",minWidth:32,fontWeight:600}}>{delta>0?`+${typeof r.v==="number"?delta:delta+"%"}`:`${typeof r.v==="number"?delta:delta+"%"}`}</span>}
+        return(<div key={r.l} className="stat-cell" title={STAT_FULL[r.l]||r.l}>
+          <span className="stat-k">{r.l}</span>
+          <span className="stat-v" style={{color:r.c}}>{r.v}</span>
+          {delta!==0&&<span className="stat-d" style={{color:delta>0?"#44ff88":"#ff4444"}}>{delta>0?"+":""}{delta}{typeof r.v==="number"?"":"%"}</span>}
         </div>)})}
     </div>
     {/* Base stats breakdown */}
@@ -2306,8 +2573,7 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
       <div style={{width:6,height:6,borderRadius:"50%",background:C.gold,boxShadow:`0 0 5px ${C.gold}`}}/>
       <div style={{flex:1}}>
         <div style={{fontSize:13,color:C.gold,fontWeight:600}}>{REALMS[rr]} · Lv.{cl||1}</div>
-        <div style={{height:3,background:"rgba(0,0,0,.3)",borderRadius:2,overflow:"hidden",marginTop:2}}>
-          <div style={{width:`${(cl||1)<MAX_CHAR_LV?Math.min((exp||0)/expNeed*100,100):100}%`,height:"100%",background:"#aa44ff",borderRadius:2}}/></div>
+        <div style={{fontSize:11,color:C.muted,marginTop:2}}>EXP {(cl||1)<MAX_CHAR_LV?`${exp||0} / ${expNeed}`:"MAX"} · Mastery Lv.{mlv}{mlv<MAX_MASTERY?` (${mexp} / ${needExp})`:""}</div>
       </div>
       {canBreak&&<button onClick={onBreakthrough} className="btn" style={{background:"linear-gradient(135deg,#4a0a70,#9922bb)",border:"1px solid #9922bb",color:"#ffaaff",borderRadius:5,padding:"3px 8px",fontSize:11}}>{pillForRank.icon} Break</button>}
     </div>
@@ -2463,9 +2729,7 @@ function EquipPanel({run,onUneq,onUpgrade,onEnhance,onReforge,tip,locked,setHove
         </div>)})}
       <div style={{display:"flex",alignItems:"center",gap:6,marginTop:6}}>
         <div style={{flex:1}}>
-          <div style={{fontSize:9,color:C.muted,marginBottom:2}}>+{forgeItem.level} / {forgeCfg?.maxLv||15}</div>
-          <div style={{height:5,background:"rgba(0,0,0,.3)",borderRadius:3,overflow:"hidden"}}>
-            <div style={{width:`${(forgeItem.level/(forgeCfg?.maxLv||15))*100}%`,height:"100%",background:"#44cc88",borderRadius:3}}/></div>
+          <div style={{fontSize:11,color:C.muted}}>Level +{forgeItem.level} / {forgeCfg?.maxLv||15}</div>
         </div>
         {/* v6.6.5: Click Upgrade opens Universal Upgrade Box (shared with inventory) */}
         <button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(forgeItem,forgeSlot)}} className="btn"
@@ -2583,9 +2847,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
           {vis<(it.allSubStats||[]).length&&<div style={{fontSize:11,color:"#2a2a3a",padding:"1px 4px"}}>· ??? (+12)</div>}
           <div style={{display:"flex",alignItems:"center",gap:6,marginTop:6}}>
             <div style={{flex:1}}>
-              <div style={{fontSize:9,color:C.muted,marginBottom:2}}>+{it.level} / {cfg?.maxLv||15}</div>
-              <div style={{height:5,background:"rgba(0,0,0,.3)",borderRadius:3,overflow:"hidden"}}>
-                <div style={{width:`${(it.level/(cfg?.maxLv||15))*100}%`,height:"100%",background:"#44cc88",borderRadius:3}}/></div>
+              <div style={{fontSize:11,color:C.muted}}>Level +{it.level} / {cfg?.maxLv||15}</div>
             </div>
             {canUp&&<button onClick={()=>onUpgradeInv(si)} className="btn" style={{background:"rgba(34,136,64,.3)",border:"1px solid rgba(34,136,64,.5)",color:"#aaffcc",fontSize:10,padding:"4px 8px",borderRadius:5}}>
               ▲ +{it.level+1} ({DUST_COST[it.level+1]})</button>}
@@ -2666,205 +2928,212 @@ function EffectBadge({icon,color,count,label,dur,desc}){
     </div>}
   </div>}
 
-function Arena({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onReturnMenu,pvePrio,pvePrioEnabled,onShowPvePrio}){
-  const{stage,wave,tw,hp,maxHp,equips,martial,phase,pCR,elem,gold,defBuff,dodge,cl,exp,pills,mode,autoMode,autoSpeed,targetIdx,buffs,mastery,masteryLv}=run;
-  const[showLog,setShowLog]=useState(false);
-  const pReady=pCR>=100;
-  const rr=REALM_RANK(cl);const expNeed=EXP_FOR(cl);
-  const atBreak=cl%10===0&&cl<MAX_CHAR_LV;const pillForRank=pills?.find(p=>p.rank===rr);const canBreak=atBreak&&pillForRank;
-  const moves=martial?.moves||[DEFAULT_S1];const s1=moves[0],s2=moves[1],s3=moves[2];
-  // v6.6.5: Show rarity mult on equipped martial
-  const mColor=martial?.color||C.gold;const elemColor=ELEM_MAP[elem?.id]?.color||C.gold;
-  const bgIdx=Math.min((stage||1)-1,9);
-  const ePal=ELEM_PALETTE[elem?.id]||ELEM_PALETTE.fire;
-  return(<div style={{display:"flex",flexDirection:"column",gap:3}}>
-    {/* HP + EXP bar */}
-    <div style={{display:"flex",alignItems:"center",gap:4,padding:"6px 10px",background:"rgba(0,0,0,.15)",borderRadius:5}}>
-      <span style={{fontSize:13,color:"#44cc88"}}>❤</span>
-      <div style={{flex:1,height:7,background:"rgba(0,0,0,.3)",borderRadius:3,overflow:"hidden",position:"relative"}}>
-        <div style={{width:`${maxHp>0?hp/maxHp*100:0}%`,height:"100%",background:"linear-gradient(90deg,#1a7a4a,#44cc88)",borderRadius:3,transition:"width .25s"}}/>
-        {/* v6.6.5: Shield overlay on top HP bar */}
-        {(run.shield||0)>0&&<div style={{position:"absolute",top:0,left:0,width:`${maxHp>0?Math.min((run.shield||0)/maxHp*100,100):0}%`,height:"100%",background:"rgba(68,136,255,.5)",borderRadius:3}}/>}
-        </div>
-      <span style={{fontSize:13,color:"#44cc88",flexShrink:0}}>{hp}{(run.shield||0)>0&&<span style={{color:"#4488ff",fontSize:10}}>+{run.shield}🔷</span>}<span style={{color:"#2a5a38",fontSize:10}}>/{maxHp}</span></span>
-      <ElemBadge elemId={elem?.id} tiny/>
-      {/* v6.6.5: gold removed */}
-      {canBreak&&<button onClick={onBreakthrough} className="btn" style={{background:"linear-gradient(135deg,#4a0a70,#9922bb)",border:"1px solid #9922bb",color:"#ffaaff",borderRadius:4,padding:"4px 8px",fontSize:12}}>
-        {pillForRank.icon} Break</button>}
-    </div>
-    {/* Stage + Controls */}
-    <div style={{display:"flex",alignItems:"center",gap:4}}>
-      <span style={{fontSize:13,color:C.gold}}>Stage {stage}</span>
-      <span style={{fontSize:12,color:C.muted}}>W{wave}/{tw}</span>
-      <span style={{fontSize:12,color:MODES[mode]?.color}}>{MODES[mode]?.icon}</span>
-      <div style={{flex:1}}/>
-      {phase==="loot_ready"&&<button onClick={onNext} className="btn" style={{padding:"2px 8px",background:"linear-gradient(135deg,#1a5020,#288840)",color:"#aaffcc",border:"1px solid #44cc66",fontSize:14,fontWeight:700,animation:"readyGlow 1.5s infinite"}}>
-        {run.mode?.startsWith?.("hunt_")&&run.wave===run.tw-1?"Boss Wave →":"Next →"}</button>}
-      {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn" style={{padding:"4px 12px",background:"linear-gradient(135deg,#4a3010,#8a6820)",color:"#ffe088",border:"1px solid #aa8833",fontSize:14,fontWeight:700,animation:"readyGlow 1.5s infinite"}}>
-          🔄 Replay Hunt</button>}
-      <div style={{display:"flex",gap:2}}>
-        {[1,2].map(s=><button key={s} onClick={()=>onAutoSpeed(s)} className={`speed-btn ${autoSpeed===s?"active":"inactive"}`}>{s}×</button>)}</div>
-      <button onClick={()=>setShowLog(!showLog)} className="btn" style={{fontSize:11,color:showLog?"#88aacc":"#444",background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.08)",padding:"4px 8px",borderRadius:4}}>📋</button>
-      <button onClick={onAutoToggle} className={`auto-btn ${autoMode?"on":"off"}`}>
-        <span style={{width:6,height:6,borderRadius:"50%",background:autoMode?"#44ff88":"#333",display:"inline-block"}}/>AUTO</button>
-      <button onClick={onShowPvePrio} className="btn" title="PvE Skill Priority"
-        style={{fontSize:10,color:pvePrioEnabled?"#aa88ff":"#44cc88",background:pvePrioEnabled?"rgba(170,136,255,.08)":"rgba(68,200,120,.08)",border:`1px solid ${pvePrioEnabled?"rgba(170,136,255,.2)":"rgba(68,200,120,.2)"}`,padding:"4px 8px",borderRadius:5}}>{pvePrioEnabled?"📋 Manual":"🤖 GOAP"}</button>
-    </div>
-    {/* v6.6.7: Turn Order Carousel */}
-    <div style={{background:"rgba(0,0,0,.15)",borderRadius:4,padding:"6px 10px"}}>
-      <div style={{display:"flex",alignItems:"center",gap:4,marginBottom:4}}>
-        <span style={{fontSize:10,color:C.muted,letterSpacing:2}}>TURN ORDER</span>
-        <span style={{fontSize:9,color:C.gold,fontWeight:700,background:"rgba(220,180,80,.1)",border:"1px solid rgba(220,180,80,.2)",borderRadius:3,padding:"1px 6px"}}>R{(run._roundNum||0)+1}</span>
-        <span style={{fontSize:8,color:"#556",marginLeft:"auto"}}>T4:160+ T3:130+ T2:100+ T1:&lt;100</span>
-      </div>
-      {(()=>{
-        // v1.0.2: preview reflects SPD Down on the player and CR Push / CR Delay
-        const pSpdBase=run._adjustedPSpd||calcSpd(equips,buffs,mastery);const pSpdVal=(run.pfx?.spdDown||0)>0?Math.floor(pSpdBase*0.8):pSpdBase;
-        const actors=[{key:"p",label:"🧙",spd:pSpdVal,tier:spdTier(pSpdVal),isPlayer:true,color:elemColor,name:"Player",pri:run.pfx?.crDelay?0:1}];
-        run.enemies.filter(e=>e.hp>0).forEach(e=>{
-          const effSpd=e.spdDown?Math.floor(e.spd*0.8):e.spd;
-          actors.push({key:e.id,label:ENEMY_EMOJI[e.defId]||"👹",spd:effSpd,tier:spdTier(effSpd),isPlayer:false,color:e.color,stunned:e.stunned,name:e.name,pri:e.crFirst?2:e.crLast?0:1})});
-        actors.sort((a,b)=>{if(b.pri!==a.pri)return b.pri-a.pri;if(b.tier!==a.tier)return b.tier-a.tier;if(b.spd!==a.spd)return b.spd-a.spd;return 0});
-        // Find who is acting now (player if pReady)
-        const actingIdx=pReady?actors.findIndex(a=>a.isPlayer):actors.findIndex(a=>!a.isPlayer&&!a.stunned);
-        const tierColors={4:"#ff6644",3:"#ffcc44",2:"#44cc88",1:"#556"};
-        return <div style={{display:"flex",gap:0,alignItems:"stretch",overflow:"hidden",borderRadius:6,border:"1px solid rgba(255,255,255,.04)"}}>
-          {actors.map((a,i)=>{
-            const isActing=i===actingIdx;
-            const isPast=i<actingIdx;
-            return <div key={a.key} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
-              padding:"4px 8px",flex:1,minWidth:0,
-              background:isActing?"rgba(220,180,80,.18)":isPast?"rgba(255,255,255,.01)":"rgba(255,255,255,.03)",
-              borderLeft:i>0?`1px solid rgba(255,255,255,.04)`:"none",
-              opacity:a.stunned?.35:isPast?.5:1,position:"relative",
-              transition:"all .2s"}}>
-              {isActing&&<div style={{position:"absolute",top:0,left:0,right:0,height:2,background:C.gold,borderRadius:"2px 2px 0 0"}}/>}
-              <div style={{fontSize:16,lineHeight:1,filter:isActing?`drop-shadow(0 0 4px ${a.color})`:undefined}}>{a.label}</div>
-              <div style={{display:"flex",alignItems:"center",gap:2,marginTop:1}}>
-                <span style={{fontSize:7,color:tierColors[a.tier],fontWeight:700}}>T{a.tier}</span>
-                <span style={{fontSize:7,color:"#556"}}>{a.spd}</span>
-              </div>
-              {isActing&&<div style={{fontSize:6,color:C.gold,fontWeight:700,marginTop:1}}>▶ ACT</div>}
-            </div>})}
-        </div>})()}
-    </div>
-    {/* Arena — reduced height */}
-    <div className="arena">
-      <div style={{position:"absolute",inset:0,background:STAGE_BG[bgIdx]||STAGE_BG[0],pointerEvents:"none"}}/>
-      {castFx&&<div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none",zIndex:20}}>
-        <div style={{fontSize:52,animation:"castBurst .45s ease-out forwards"}}>{castFx.move.icon}</div></div>}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",padding:"6px 12px",height:"100%",gap:4,overflow:"hidden"}}>
-        <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,flexShrink:0}}>
-          {getElemTitle(run.elemId,masteryLv||0)&&<div style={{fontSize:8,color:elemColor,fontWeight:700,letterSpacing:.5,textShadow:`0 0 6px ${elemColor}44`,maxWidth:72,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{getElemTitle(run.elemId,masteryLv||0)}</div>}
-          <div style={{display:"flex",gap:2,minHeight:12,flexWrap:"wrap",justifyContent:"center",maxWidth:72}}>
-            {defBuff>0&&<EffectBadge icon="🛡️" color={EFFECT_COLORS.defUp} count={defBuff} label="DEF Up" dur={defBuff} desc="Increases DEF for remaining turns"/>}
-            {dodge&&<EffectBadge icon="💨" color={EFFECT_COLORS.dodge} label="Dodge" desc="Evade next incoming attack"/>}
-            {run.reflectActive&&<EffectBadge icon="🔄" color={EFFECT_COLORS.reflect} label="Reflect" desc="Return 28% of received DMG to attacker"/>}
-            {(run.shield||0)>0&&<EffectBadge icon="🔷" color={EFFECT_COLORS.shield} label="Shield" desc={`Absorbs ${run.shield} DMG before HP`}/>}
-            {/* v1.0.2: effects on the player */}
-            {(run.pfx?.fortify||0)>0&&<EffectBadge icon="🏛️" color={EFFECT_COLORS.defUp} label="Fortify" dur={run.pfx.fortify} desc="Immune to enemy debuffs"/>}
-            {(run.pfx?.regenTurns||0)>0&&<EffectBadge icon="💚" color="#44cc88" label="Regen" dur={run.pfx.regenTurns} desc={`Heals ${run.pfx.regenPct}% max HP each round`}/>}
-            {run.pfx?.stun&&<EffectBadge icon="💫" color={EFFECT_COLORS.stunned} label="Stunned" desc="Your next turn is skipped"/>}
-            {(run.pfx?.spdDown||0)>0&&<EffectBadge icon="🐌" color={EFFECT_COLORS.spdDown} count={run.pfx.spdDown} label="SPD Down" dur={run.pfx.spdDown} desc="SPD −20%"/>}
-            {(run.pfx?.atkDown||0)>0&&<EffectBadge icon="⬇️" color="#ff8844" count={run.pfx.atkDown} label="ATK Down" dur={run.pfx.atkDown} desc="Your damage −12%"/>}
-            {(run.pfx?.healBlock||0)>0&&<EffectBadge icon="🚫" color={EFFECT_COLORS.healBlock} count={run.pfx.healBlock} label="Heal Block" dur={run.pfx.healBlock} desc="You cannot heal"/>}
-            {(run.pfx?.burnTurns||0)>0&&<EffectBadge icon="🔥" color={EFFECT_COLORS.burn} count={run.pfx.burnTurns} label="Burn" dur={run.pfx.burnTurns} desc={`${run.pfx.burnDmg} DMG at the end of each round`}/>}
-            {(run.pfx?.poisonStacks||0)>0&&<EffectBadge icon="☠️" color={EFFECT_COLORS.poison} count={run.pfx.poisonStacks} label="Poison" dur={run.pfx.poisonDur} desc={`${run.pfx.poisonDmg}×${run.pfx.poisonStacks} DMG each round`}/>}
-            {run.pfx?.crDelay&&<EffectBadge icon="⏪" color="#cc88ff" label="CR Delay" desc="You act last next round"/>}
-          </div>
-          <div style={{fontSize:36,lineHeight:1,animation:anim==="attacking"?"emojiAttack .4s ease-out":anim==="casting"?"emojiSkill .4s ease-out":"idleFloat 2.4s ease-in-out infinite",
-            filter:pReady?`drop-shadow(0 0 10px ${elemColor})`:"none",transformOrigin:"center bottom"}}>🧙</div>
-          <div style={{width:64,textAlign:"center"}}>
-            <div style={{height:5,background:"rgba(0,0,0,.4)",borderRadius:2,overflow:"hidden",position:"relative"}}>
-              <div style={{width:`${maxHp>0?hp/maxHp*100:0}%`,height:"100%",background:"#44cc88",borderRadius:2}}/>
-              {(run.shield||0)>0&&<div style={{position:"absolute",top:0,left:0,width:`${maxHp>0?Math.min((run.shield||0)/maxHp*100,100):0}%`,height:"100%",background:"rgba(68,136,255,.55)",borderRadius:2}}/>}
-            </div>
-            <div style={{fontSize:9,color:"#44cc88"}}>{hp}{(run.shield||0)>0&&<span style={{color:"#4488ff"}}>+{run.shield}</span>}<span style={{color:"#2a5a38"}}>/{maxHp}</span></div>
-          </div>
-        </div>
-        {/* v6.6.5: Phantom Clone display */}
-        {run.clone&&run.clone.hp>0&&<div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:1,opacity:.85}}>
-          <div style={{display:"flex",gap:2,minHeight:12,justifyContent:"center"}}>
-            <EffectBadge icon="❗" color={EFFECT_COLORS.provoke} label="Provoke" desc="All enemy attacks redirected to Clone"/>
-            {run.clone.immortality&&<EffectBadge icon="♾" color={EFFECT_COLORS.immortal} label="Immortality" desc="Survives first lethal hit with 1HP"/>}
-          </div>
-          <div style={{fontSize:36,lineHeight:1,filter:"hue-rotate(180deg) brightness(1.3)",animation:"idleFloat 2s ease-in-out infinite"}}>👻</div>
-          {/* HP bar + turn counter side by side */}
-          <div style={{display:"flex",alignItems:"center",gap:3,width:64}}>
-            <div style={{flex:1}}>
-              <div style={{height:4,background:"rgba(0,0,0,.4)",borderRadius:2,overflow:"hidden"}}>
-                <div style={{width:`${run.clone.maxHp>0?run.clone.hp/run.clone.maxHp*100:0}%`,height:"100%",background:"#aa66ff",borderRadius:2}}/></div>
-            </div>
-            <span style={{fontSize:11,color:"#bb88ff",fontWeight:700,flexShrink:0}}>{run.clone.turnsLeft}</span>
-          </div>
-          <div style={{fontSize:8,color:"#aa66ff"}}>{run.clone.hp}/{run.clone.maxHp}</div>
-        </div>}
-        <div style={{display:"flex",gap:5,alignItems:"center",flex:1,justifyContent:"center",flexWrap:"wrap"}}>
-          {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=i===targetIdx&&alive;
-            return(<div key={e.id} onClick={()=>alive&&onTarget(i)} style={{cursor:alive?"pointer":"default",opacity:alive?1:.12,
-              padding:3,borderRadius:5,border:isT?`1px solid ${e.color}66`:"1px solid transparent",background:isT?`${e.color}0c`:"transparent",
-              display:"flex",flexDirection:"column",alignItems:"center",gap:1,minWidth:56}}>
-              {alive&&<div style={{display:"flex",gap:1,minHeight:12,flexWrap:"wrap",justifyContent:"center",maxWidth:64}}>
-                {e.enraged&&<EffectBadge icon="🔥" color={EFFECT_COLORS.enraged} label="Enraged" desc="ATK increased by 50%"/>}
-                {e.stunned&&<EffectBadge icon="💫" color={EFFECT_COLORS.stunned} label="Stunned" desc="Lose next turn, cannot act"/>}
-                {e.dotTurns>0&&<EffectBadge icon="🔥" color={EFFECT_COLORS.burn} count={e.dotTurns} label="Burn" dur={e.dotTurns} desc="Takes %ATK fire DMG each turn"/>}
-                {(e.poisonStacks||0)>0&&<EffectBadge icon="☠️" color={EFFECT_COLORS.poison} count={e.poisonStacks} label="Poison" dur={e.poisonDur} desc={`${e.poisonStacks} stacks — DMG scales with stack count`}/>}
-                {(e.afterimageStacks||0)>0&&<EffectBadge icon="👻" color={EFFECT_COLORS.afterimage} count={e.afterimageStacks} label="Afterimage" dur={e.afterimageDur} desc="Marks target for Clone Bomb bonus DMG"/>}
-                {e.spdDown>0&&<EffectBadge icon="🐌" color={EFFECT_COLORS.spdDown} count={e.spdDown} label="SPD Down" dur={e.spdDown} desc="SPD reduced by 20%, may drop tier"/>}
-                {(e.defBreakTurns||0)>0&&<EffectBadge icon="💔" color={EFFECT_COLORS.defBreak} count={e.defBreakTurns} label="DEF Break" dur={e.defBreakTurns} desc="DEF halved — all incoming DMG +50%"/>}
-                {(e.shield||0)>0&&<EffectBadge icon="🔷" color={EFFECT_COLORS.shield} label="Shield" desc={`Absorbs ${e.shield} DMG before HP`}/>}
-                {/* v1.0.2: enemy states that now have an effect */}
-                {(e.defBuff||0)>0&&<EffectBadge icon="🛡️" color={EFFECT_COLORS.defUp} count={e.defBuff} label="DEF Up" dur={e.defBuff} desc="DEF +50%"/>}
-                {(e.atkDown||0)>0&&<EffectBadge icon="⬇️" color="#ff8844" count={e.atkDown} label="ATK Down" dur={e.atkDown} desc="Attacks deal 12% less"/>}
-                {(e.healBlock||0)>0&&<EffectBadge icon="🚫" color={EFFECT_COLORS.healBlock} count={e.healBlock} label="Heal Block" dur={e.healBlock} desc="Cannot heal"/>}
-                {(e.shred||0)>0&&<EffectBadge icon="⚒️" color="#aabbcc" count={e.shred} label="Armor Shred" desc={`DEF reduced by ${e.shred} shred stacks`}/>}
-                {e.crFirst&&<EffectBadge icon="⏩" color="#ffcc44" label="CR Push" desc="Acts first next round"/>}
-                {e.crLast&&<EffectBadge icon="⏪" color="#cc88ff" label="CR Delay" desc="Acts last next round"/>}
-              </div>}
-              <div style={{fontSize:36,lineHeight:1,
-                animation:!alive?"emojiDeath .5s ease-out forwards":e.enraged?"idleFloat 1.2s ease-in-out infinite":"idleFloat 2.6s ease-in-out infinite",
-                filter:e.enraged?"brightness(1.3) saturate(1.4)":isT?`drop-shadow(0 0 6px ${e.color})`:"none",
-                transformOrigin:"center bottom"}}>{ENEMY_EMOJI[e.defId]||"👹"}</div>
-              {alive&&<React.Fragment>
-                <div style={{width:56,height:5,background:"rgba(0,0,0,.4)",borderRadius:2,overflow:"hidden",position:"relative"}}>
-                  <div style={{width:`${e.hp/e.maxHp*100}%`,height:"100%",background:e.hp/e.maxHp>.5?"#44cc66":e.hp/e.maxHp>.25?"#ffaa22":"#ff4422",borderRadius:2}}/>
-                  {(e.shield||0)>0&&<div style={{position:"absolute",top:0,left:0,width:`${Math.min((e.shield||0)/e.maxHp*100,e.hp/e.maxHp*100)}%`,height:"100%",background:"rgba(68,136,255,.55)",borderRadius:2}}/>}
-                </div>
-                <div style={{fontSize:9,color:e.hp/e.maxHp>.5?"#55cc77":"#ff8844",textAlign:"center"}}>{e.hp}/{e.maxHp}</div>
-              </React.Fragment>}
-            </div>)})}
-        </div>
-      </div>
-    </div>
-    {/* Skills */}
-    <div className="skill-bar">
-      {[s1,s2,s3].filter(Boolean).map((m,mi)=>{const onCd=(m.currentCd||0)>0;
-        // v6.6.7: Lock S2 of Phantom Severance when clone not active
-        const cloneLock=m.type==="phantom_s2"&&(!run.clone||run.clone.hp<=0);
-        const dis=phase!=="combat"||!pReady||onCd||cloneLock;
-        // v6.6.7: Use previewDmg (no RNG mutation) instead of calcMoveDmg for preview
-        let estDmg="";if(!dis&&m.power>0){const tgt=run.enemies[targetIdx];
-          const dmg=previewDmg(equips,stage,m,martial,tgt?.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0});
-          estDmg=m.aoe?`~${dmg}/ea`:`~${dmg}`}
-        return(<button key={m.id||mi} onClick={()=>!dis&&onSkill(mi)} disabled={dis} className="skill-btn"
-          style={{background:dis?"rgba(255,255,255,.02)":`linear-gradient(145deg,${mColor}15,${mColor}30)`,
-            color:dis?"#2a2a3a":mColor,borderColor:dis?"rgba(255,255,255,.04)":mColor+"55"}}>
-          <div style={{fontSize:20,marginBottom:1}}>{m.icon}</div>
-          <div style={{fontSize:12,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",maxWidth:"100%",padding:"0 2px"}}>{m.name}</div>
-          <div style={{fontSize:10,opacity:.55}}>S{mi+1}{onCd?` CD:${m.currentCd}`:""}{m.aoe?" AoE":""}</div>
-          {estDmg&&<div style={{fontSize:12,color:"#ffcc66",fontWeight:700}}>{estDmg}</div>}
-        </button>)})}
-    </div>
-    {!pReady&&phase==="combat"&&<div style={{textAlign:"center",fontSize:12,color:"#3a3040"}}>⏳ Enemies acting...</div>}
-    {/* Battle log overlay */}
+// v1.0.3: top navigation icons — one stroke style, coloured by CSS (currentColor) so the whole row matches
+const NAV_ICON={
+  battle:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 6.5 13 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/></svg>,
+  gear:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>,
+  hero:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/><path d="M12 11v3"/></svg>,
+  arts:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6"/><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>,
+  book:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>,
+  settings:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>,
+  menu:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>,
+};
+const NAV_TABS=[{k:"battle",l:"Battle"},{k:"gear",l:"Gear"},{k:"hero",l:"Character"},{k:"arts",l:"Martial Arts"},{k:"book",l:"Encyclopedia"},{k:"settings",l:"Settings"}];
 
-    {showLog&&<div style={{position:"fixed",top:60,left:"50%",transform:"translateX(-50%)",zIndex:600,width:"55%",maxWidth:550,maxHeight:"35vh",background:"rgba(16,18,34,.97)",border:"1px solid rgba(220,180,80,.2)",borderRadius:10,padding:"12px 16px",boxShadow:"0 12px 40px rgba(0,0,0,.7)",overflow:"auto"}}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-        <span style={{fontSize:14,color:C.gold,fontWeight:600}}>Battle Log</span>
-        <button onClick={()=>setShowLog(false)} className="btn" style={{fontSize:16,color:C.muted,background:"none",border:"none",padding:"2px 6px"}}>✕</button>
+// v1.0.3: original ink-wash mountain backdrop for the arena (tinted by stage)
+function InkBackdrop({stage}){
+  const tints=["#6a8a70","#5a7898","#8a7050","#76609a","#94605a","#4f8a98","#9a8a58","#86588a","#5e6496","#a08c50"];
+  const c=tints[Math.min(Math.max((stage||1)-1,0),9)];
+  return <svg className="ink-bg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="inkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c} stopOpacity=".10"/><stop offset="1" stopColor={c} stopOpacity="0"/></linearGradient>
+      <linearGradient id="inkFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c} stopOpacity=".26"/><stop offset="1" stopColor={c} stopOpacity=".04"/></linearGradient>
+      <linearGradient id="inkNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0a0a12" stopOpacity=".55"/><stop offset="1" stopColor="#0a0a12" stopOpacity=".15"/></linearGradient>
+    </defs>
+    <rect width="800" height="300" fill="url(#inkSky)"/>
+    <circle cx="640" cy="70" r="34" fill={c} fillOpacity=".16"/>
+    <path d="M0 190 L70 120 L120 160 L190 80 L260 150 L320 110 L400 170 L470 95 L540 150 L610 100 L690 160 L760 120 L800 140 L800 300 L0 300Z" fill="url(#inkFar)"/>
+    <path d="M0 230 L90 170 L150 210 L230 150 L300 205 L380 175 L450 215 L520 165 L600 215 L680 180 L760 220 L800 200 L800 300 L0 300Z" fill={c} fillOpacity=".14"/>
+    <path d="M0 270 L120 235 L220 262 L330 240 L430 268 L560 238 L660 266 L800 245 L800 300 L0 300Z" fill="url(#inkNear)"/>
+  </svg>;
+}
+
+// v1.0.3: HP-only horizontal bar (the only bar style left in the game)
+function HpBar({hp,max,shield,h=6,color}){
+  const pct=max>0?Math.max(0,Math.min(100,hp/max*100)):0;
+  const col=color||(pct>50?"#44cc66":pct>25?"#ffaa22":"#ff4422");
+  return <div className="hpbar" style={{height:h}}>
+    <div style={{width:`${pct}%`,background:col}}/>
+    {(shield||0)>0&&<div className="hpbar-sh" style={{width:`${Math.min(100,shield/max*100)}%`}}/>}
+  </div>;
+}
+
+function playerBadges(run){
+  const p=run.pfx||{};const out=[];
+  if(run.defBuff>0)out.push(<EffectBadge key="du" icon="🛡️" color={EFFECT_COLORS.defUp} count={run.defBuff} label="DEF Up" dur={run.defBuff} desc="Increases DEF for remaining turns"/>);
+  if(run.dodge)out.push(<EffectBadge key="dg" icon="💨" color={EFFECT_COLORS.dodge} count={typeof run.dodge==="number"&&run.dodge>1?run.dodge:undefined} label="Dodge" desc="Evade the next incoming attack"/>);
+  if(run.reflectActive)out.push(<EffectBadge key="rf" icon="🔄" color={EFFECT_COLORS.reflect} label="Reflect" desc={`Return ${run.reflectPct||28}% of the next hit to the attacker`}/>);
+  if((run.shield||0)>0)out.push(<EffectBadge key="sh" icon="🔷" color={EFFECT_COLORS.shield} label="Shield" desc={`Absorbs ${run.shield} DMG before HP`}/>);
+  if((p.fortify||0)>0)out.push(<EffectBadge key="fo" icon="🏛️" color={EFFECT_COLORS.defUp} label="Fortify" dur={p.fortify} desc="Immune to enemy debuffs"/>);
+  if((p.regenTurns||0)>0)out.push(<EffectBadge key="rg" icon="💚" color="#44cc88" label="Regen" dur={p.regenTurns} desc={`Heals ${p.regenPct}% max HP at the start of each turn`}/>);
+  if((p.atkUp||0)>0)out.push(<EffectBadge key="au" icon="⚔️" color="#ffaa44" label="ATK Up" dur={p.atkUp} desc="Damage +10%"/>);
+  if(p.stun)out.push(<EffectBadge key="st" icon="💫" color={EFFECT_COLORS.stunned} label="Stunned" desc="Your next turn is skipped"/>);
+  if((p.spdDown||0)>0)out.push(<EffectBadge key="sd" icon="🐌" color={EFFECT_COLORS.spdDown} count={p.spdDown} label="SPD Down" dur={p.spdDown} desc="SPD −20%"/>);
+  if((p.atkDown||0)>0)out.push(<EffectBadge key="ad" icon="⬇️" color="#ff8844" count={p.atkDown} label="ATK Down" dur={p.atkDown} desc="Your damage −12%"/>);
+  if((p.healBlock||0)>0)out.push(<EffectBadge key="hb" icon="🚫" color={EFFECT_COLORS.healBlock} count={p.healBlock} label="Heal Block" dur={p.healBlock} desc="You cannot heal"/>);
+  if((p.burnTurns||0)>0)out.push(<EffectBadge key="bu" icon="🔥" color={EFFECT_COLORS.burn} count={p.burnTurns} label="Burn" dur={p.burnTurns} desc={`${p.burnDmg} DMG at the start of each turn`}/>);
+  if((p.poisonStacks||0)>0)out.push(<EffectBadge key="po" icon="☠️" color={EFFECT_COLORS.poison} count={p.poisonStacks} label="Poison" dur={p.poisonDur} desc={`${p.poisonDmg}×${p.poisonStacks} DMG at the start of each turn`}/>);
+  return out;
+}
+function enemyBadges(e){
+  const out=[];
+  if(e.enraged)out.push(<EffectBadge key="en" icon="🔥" color={EFFECT_COLORS.enraged} label="Enraged" desc="ATK increased by 50%"/>);
+  if(e.stunned)out.push(<EffectBadge key="st" icon="💫" color={EFFECT_COLORS.stunned} label="Stunned" desc="Loses its next turn"/>);
+  if((e.provoked||0)>0)out.push(<EffectBadge key="pv" icon="❗" color={EFFECT_COLORS.provoke} label="Provoked" desc="Basic attack only on its next turn"/>);
+  if(e.dotTurns>0)out.push(<EffectBadge key="bu" icon="🔥" color={EFFECT_COLORS.burn} count={e.dotTurns} label="Burn" dur={e.dotTurns} desc="Takes burn DMG each turn"/>);
+  if((e.poisonStacks||0)>0)out.push(<EffectBadge key="po" icon="☠️" color={EFFECT_COLORS.poison} count={e.poisonStacks} label="Poison" dur={e.poisonDur} desc={`${e.poisonStacks} stacks — DMG scales with stack count`}/>);
+  if((e.afterimageStacks||0)>0)out.push(<EffectBadge key="ai" icon="👻" color={EFFECT_COLORS.afterimage} count={e.afterimageStacks} label="Afterimage" dur={e.afterimageDur} desc="Marks the target for Clone Bomb bonus DMG"/>);
+  if(e.spdDown>0)out.push(<EffectBadge key="sd" icon="🐌" color={EFFECT_COLORS.spdDown} count={e.spdDown} label="SPD Down" dur={e.spdDown} desc="SPD −20%"/>);
+  if((e.defBreakTurns||0)>0)out.push(<EffectBadge key="db" icon="💔" color={EFFECT_COLORS.defBreak} count={e.defBreakTurns} label="DEF Break" dur={e.defBreakTurns} desc="All incoming DMG +50%"/>);
+  if((e.defDown||0)>0)out.push(<EffectBadge key="dd" icon="📉" color={EFFECT_COLORS.defBreak} count={e.defDownTurns} label="DEF Down" dur={e.defDownTurns} desc={`DEF −${e.defDown}%`}/>);
+  if((e.shield||0)>0)out.push(<EffectBadge key="sh" icon="🔷" color={EFFECT_COLORS.shield} label="Shield" desc={`Absorbs ${e.shield} DMG before HP`}/>);
+  if((e.defBuff||0)>0)out.push(<EffectBadge key="du" icon="🛡️" color={EFFECT_COLORS.defUp} count={e.defBuff} label="DEF Up" dur={e.defBuff} desc="DEF +50%"/>);
+  if((e.atkUp||0)>0)out.push(<EffectBadge key="au" icon="⚔️" color="#ffaa44" count={e.atkUp} label="ATK Up" dur={e.atkUp} desc="Damage +10%"/>);
+  if((e.atkDown||0)>0)out.push(<EffectBadge key="ad" icon="⬇️" color="#ff8844" count={e.atkDown} label="ATK Down" dur={e.atkDown} desc={`Attacks deal ${e.atkDownPct||12}% less`}/>);
+  if((e.healBlock||0)>0)out.push(<EffectBadge key="hb" icon="🚫" color={EFFECT_COLORS.healBlock} count={e.healBlock} label="Heal Block" dur={e.healBlock} desc="Cannot heal"/>);
+  if((e.shred||0)>0)out.push(<EffectBadge key="sr" icon="⚒️" color="#aabbcc" count={e.shred} label="Armor Shred" desc={`DEF reduced by ${e.shred} shred stacks`}/>);
+  return out;
+}
+
+// v1.0.3: actor card under the arena (left = your side, right = enemy side)
+function ActorCard({side,name,icon,color,hp,maxHp,shield,badges,info,cr,acting,sub}){
+  const[open,setOpen]=useState(false);
+  return <div className={`actor-card ${side}${acting?" acting":""}`} style={{borderColor:color+"55"}}>
+    <div className="ac-head">
+      <span className="ac-icon">{icon}</span>
+      <div style={{flex:1,minWidth:0}}>
+        <div className="ac-name" style={{color}}>{name}</div>
+        {sub&&<div className="ac-sub">{sub}</div>}
       </div>
-      {run.log.slice(-20).map(l=><div key={l.id} style={{fontSize:12,lineHeight:1.5,color:{sys:"#5a6a8a",boss:"#cc4422",aoe:"#aa8822",skill:"#4488cc",dot:"#996622",merge:"#9944cc",loot:"#44aa55"}[l.cls]||C.muted}}>{l.msg}</div>)}
-    </div>}
+      {acting&&<span className="ac-turn">▶</span>}
+      <button className="btn ac-info" onClick={()=>setOpen(!open)} aria-label="Info">i</button>
+    </div>
+    <HpBar hp={hp} max={maxHp} shield={shield} h={9} color={side==="left"?"#44cc88":undefined}/>
+    <div className="ac-nums"><span>HP {hp}{(shield||0)>0&&<span style={{color:"#6aa8ff"}}> +{shield}</span>} / {maxHp}</span><span>CR {Math.max(0,Math.floor(cr||0))}</span></div>
+    <div className="ac-badges">{badges.length?badges:<span className="ac-none">—</span>}</div>
+    {open&&<div className="ac-pop">{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>}
+  </div>;
+}
+
+function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onReturnMenu,pvePrioEnabled,onShowPvePrio}){
+  const{stage,wave,tw,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,mode,autoMode,autoSpeed,targetIdx,buffs,mastery,masteryLv}=run;
+  const pReady=pCR>=100;
+  const rr=REALM_RANK(cl);
+  const atBreak=cl%10===0&&cl<MAX_CHAR_LV;const pillForRank=pills?.find(p=>p.rank===rr);const canBreak=atBreak&&pillForRank;
+  const moves=martial?.moves||[DEFAULT_S1];
+  const mColor=martial?.color||C.gold;const elemColor=ELEM_MAP[elem?.id]?.color||C.gold;
+  const logRef=useRef(null);
+  useEffect(()=>{if(logRef.current)logRef.current.scrollTop=logRef.current.scrollHeight},[run.log.length]);
+  // turn order preview (CR gauge)
+  const order=phase==="combat"?predictTurns(run,8):[];
+  const iconOf=k=>{if(k==="player")return{icon:"🧙",color:elemColor,name:run.name||"Player"};const e=run.enemies.find(x=>x.id===k);
+    return e?{icon:ENEMY_EMOJI[e.defId]||"👹",color:e.color,name:e.name}:{icon:"?",color:"#888",name:"?"}};
+  const tgt=run.enemies[targetIdx]?.hp>0?run.enemies[targetIdx]:run.enemies.find(e=>e.hp>0);
+  const cs=combatStats(equips,buffs,mastery);
+  const pSpd=run._adjustedPSpd||playerSpdOf(equips,buffs,mastery,martial);
+  const pInfo=[["ATK",calcAtk(equips,stage,cl,buffs,mastery)],["DEF",calcDef(equips,cl,buffs,mastery)],["SPD",pSpd],
+    ["CRT",`${Math.min(100,calcCritR(equips,buffs,mastery))}%`],["CDM",`${calcCritD(equips,buffs,mastery)}%`],
+    ["EFF",`${calcEff(equips,buffs,mastery)}%`],["RES",`${calcEffRes(equips,buffs,mastery)}%`],["Dodge",`${cs.dodge}%`],["Counter",`${cs.counter}%`]];
+  const eInfo=e=>[["ATK",e.atk],["DEF",e.def||0],["SPD",e.spd],["RES",`${e.res||0}%`],["Element",ELEM_MAP[e.elemId]?.name||"—"],["Type",e.isBoss?"Boss":e.isElite?"Elite":"Minion"]];
+  const eFlash=run._eFlash;
+  const keyHint=["1","2","3"];
+  const hunt=run.mode?.startsWith?.("hunt_");
+  return(<div className="battle">
+    {/* top strip: round, stage, turn order */}
+    <div className="turnbar">
+      <span className="round-tag">Round {Math.max(1,run._roundNum||1)}</span>
+      <span className="stage-tag" style={{color:MODES[mode]?.color}}>{MODES[mode]?.icon} Stage {stage} · Wave {wave}/{tw}</span>
+      <div className="turn-icons">
+        {order.map((k,i)=>{const a=iconOf(k);return <span key={i} className={`turn-ic${i===0?" now":""}`} title={a.name}
+          style={{borderColor:i===0?a.color:"transparent"}}>{a.icon}</span>})}
+      </div>
+    </div>
+    <div className="battle-main">
+      <div className="battle-left">
+        {/* arena */}
+        <div className="arena2">
+          <InkBackdrop stage={stage}/>
+          <div className="side side-l">
+            <div className={`unit${pReady&&phase==="combat"?" active":""}`}>
+              <div className="u-hp"><HpBar hp={hp} max={maxHp} shield={run.shield} color="#44cc88"/></div>
+              <div className="u-sprite" style={{animation:anim==="attacking"?"emojiAttack .4s ease-out":anim==="casting"?"emojiSkill .4s ease-out":"idleFloat 2.4s ease-in-out infinite",
+                filter:pReady?`drop-shadow(0 0 12px ${elemColor})`:"none"}}>🧙</div>
+              <div className="u-name" style={{color:elemColor}}>{getElemTitle(run.elemId,masteryLv||0)||run.name||"Player"}</div>
+            </div>
+            {run.clone&&run.clone.hp>0&&<div className="unit clone">
+              <div className="u-hp"><HpBar hp={run.clone.hp} max={run.clone.maxHp} color="#aa66ff"/></div>
+              <div className="u-sprite" style={{filter:"hue-rotate(180deg) brightness(1.3)"}}>👻</div>
+              <div className="u-name" style={{color:"#bb88ff"}}>Clone · {run.clone.turnsLeft}</div>
+            </div>}
+          </div>
+          <div className="side side-r">
+            {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
+              return <div key={e.id} className={`unit enemy${isT?" target":""}${acted?" acted":""}`} onClick={()=>alive&&onTarget(i)}
+                style={{opacity:alive?1:.15,cursor:alive?"pointer":"default"}}>
+                {alive&&<div className="u-hp"><HpBar hp={e.hp} max={e.maxHp} shield={e.shield}/></div>}
+                <div className="u-sprite" style={{animation:!alive?"emojiDeath .5s ease-out forwards":e.enraged?"idleFloat 1.2s ease-in-out infinite":"idleFloat 2.6s ease-in-out infinite",
+                  filter:e.enraged?"brightness(1.3) saturate(1.4)":isT?`drop-shadow(0 0 8px ${e.color})`:"none"}}>{ENEMY_EMOJI[e.defId]||"👹"}</div>
+                <div className="u-name" style={{color:e.color}}>{e.name}</div>
+              </div>})}
+          </div>
+          {/* centre skill flash */}
+          {castFx&&<div className="flash" key={"p"+run.combatSeq}><span style={{color:mColor}}>{castFx.move.icon} {castFx.move.name}</span></div>}
+          {!castFx&&eFlash&&phase==="combat"&&<div className="flash small" key={"e"+eFlash.k}><span style={{color:"#ff8866"}}>{eFlash.by}: {eFlash.name}</span></div>}
+          {phase==="combat"&&!pReady&&<div className="wait">…</div>}
+        </div>
+        {/* actor cards: the acting unit on your side, the targeted unit on the enemy side */}
+        <div className="cards">
+          <ActorCard side="left" name={run.name||"Player"} icon="🧙" color={elemColor} hp={hp} maxHp={maxHp} shield={run.shield}
+            badges={playerBadges(run)} info={pInfo} cr={pCR} acting={pReady&&phase==="combat"} sub={`Lv.${cl} · ${REALMS[rr]}`}/>
+          {tgt?<ActorCard side="right" name={tgt.name} icon={ENEMY_EMOJI[tgt.defId]||"👹"} color={tgt.color} hp={tgt.hp} maxHp={tgt.maxHp} shield={tgt.shield}
+            badges={enemyBadges(tgt)} info={eInfo(tgt)} cr={tgt.cr} acting={order[0]===tgt.id} sub={tgt.isBoss?"Boss":tgt.isElite?"Elite":null}/>
+            :<div className="actor-card right empty">—</div>}
+        </div>
+        {/* skills */}
+        <div className="skills2">
+          {moves.filter(Boolean).map((m,mi)=>{const onCd=(m.currentCd||0)>0;
+            const cloneLock=m.type==="phantom_s2"&&(!run.clone||run.clone.hp<=0);
+            const dis=phase!=="combat"||!pReady||onCd||cloneLock;
+            let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
+              est=m.aoe?`~${d}/ea`:`~${d}`}
+            return <button key={m.id||mi} onClick={()=>!dis&&onSkill(mi)} disabled={dis} className="skill2"
+              style={{borderColor:dis?"var(--border-btn)":mColor+"88",color:dis?"var(--text-secondary)":mColor}}>
+              <span className="sk-key">{keyHint[mi]}</span>
+              <span className="sk-icon">{m.icon}</span>
+              <span className="sk-name">{m.name}</span>
+              <span className="sk-meta">{onCd?<b>CD {m.currentCd}</b>:`S${mi+1}`}{m.aoe?" · AoE":""}{est&&<b className="sk-est"> {est}</b>}</span>
+            </button>})}
+        </div>
+        {/* controls */}
+        <div className="controls">
+          <button onClick={onAutoToggle} className={`btn ctl${autoMode?" on":""}`}><span className="dot"/>Auto</button>
+          {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl small${autoSpeed===sp?" on":""}`}>{sp}×</button>)}
+          <button onClick={onShowPvePrio} className={`btn ctl${pvePrioEnabled?" on":""}`}>AI Priority</button>
+          {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot">{pillForRank.icon} Breakthrough</button>}
+          <div style={{flex:1}}/>
+          {phase==="loot_ready"&&<button onClick={onNext} className="btn ctl go">{hunt&&wave===tw-1?"Boss Wave →":"Next →"} <span className="sk-key in">Space</span></button>}
+          {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go">🔄 Replay Hunt</button>}
+          <button onClick={onReturnMenu} className="btn ctl">Retreat</button>
+        </div>
+      </div>
+      {/* log */}
+      <div className="logpanel">
+        <div className="log-title">LOG</div>
+        <div className="log-body" ref={logRef}>
+          {run.log.slice(-40).map(l=><div key={l.id} className={`log-l ${l.cls||""}`}>{l.msg}</div>)}
+        </div>
+      </div>
+    </div>
   </div>)}
 
 // MODALS
@@ -3088,14 +3357,6 @@ function ChangelogModal({onClose}){
 
 function LootModal({loots,expGain,gold,masteryGain,onCollect,battleStats}){
   const[showSummary,setShowSummary]=useState(false);
-  const[statTab,setStatTab]=useState("all");
-  const statTabs=[{k:"all",l:"All",color:C.gold},{k:"dmg",l:"DMG Dealt",color:"#ff8866"},{k:"recv",l:"DMG Recv",color:"#ff6644"},{k:"heal",l:"Healed",color:"#44cc88"},{k:"turns",l:"Turns",color:"#aa88ff"}];
-  const BarChart=({data,maxVal,color})=>{
-    const pct=maxVal>0?Math.min(data/maxVal*100,100):0;
-    return <div style={{flex:1,height:14,background:"rgba(0,0,0,.3)",borderRadius:3,overflow:"hidden",position:"relative"}}>
-      <div style={{width:`${pct}%`,height:"100%",background:color,borderRadius:3,transition:"width .3s"}}/>
-      <span style={{position:"absolute",right:4,top:0,fontSize:9,color:"#fff",lineHeight:"14px",fontWeight:600}}>{data}</span>
-    </div>};
   return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:620}}>
     <div style={{fontSize:24,color:C.gold,marginBottom:3}}>⚔ Wave Cleared</div>
     <div style={{color:C.muted,fontSize:14,marginBottom:10}}>+{expGain} EXP · +{masteryGain||0} Mastery</div>
@@ -3106,49 +3367,13 @@ function LootModal({loots,expGain,gold,masteryGain,onCollect,battleStats}){
         <div style={{fontSize:22,marginBottom:1}}>{item.type==="martial"?(item.moves?.[0]?.icon||"📜"):(item.icon||SLOT_ICON[item.slot]||"?")}</div>
         <div style={{fontSize:10,color:R_COLOR[item.rarity]}}>{item.type==="equip"?item.displayName:item.name}</div>
       </div>)})}</div>
-    {/* v6.6.7: Battle Summary with 5-tab bar charts + entity icons */}
-    {showSummary&&battleStats&&<div style={{margin:"8px 0",padding:"10px 14px",background:"rgba(0,0,0,.25)",borderRadius:8,border:"1px solid rgba(220,180,80,.15)",textAlign:"left"}}>
-      <div style={{display:"flex",gap:2,marginBottom:8,flexWrap:"wrap"}}>
-        {statTabs.map(t=><button key={t.k} onClick={()=>setStatTab(t.k)} className="btn"
-          style={{flex:1,padding:"3px 4px",fontSize:9,borderRadius:3,
-            background:statTab===t.k?t.color+"22":"rgba(255,255,255,.03)",
-            border:`1px solid ${statTab===t.k?t.color+"55":"rgba(255,255,255,.06)"}`,
-            color:statTab===t.k?t.color:C.muted,textAlign:"center"}}>{t.l}</button>)}
-      </div>
-      {(()=>{
-        const es=battleStats.entityStats||{};const eRecv=battleStats.enemyDmgRecv||{};const eTurns=battleStats.enemyTurns||{};
-        const pStats={icon:"🧙",name:"Player",dmg:battleStats.dmgDealt||0,recv:battleStats.dmgReceived||0,heal:battleStats.healed||0,turns:battleStats.playerTurns||0};
-        const eStats=(battleStats.enemies||[]).map(e=>{
-          const tracked=es[e.id]||{dmg:0};
-          return{icon:ENEMY_EMOJI[e.defId]||"👹",name:e.name,dmg:tracked.dmg||0,recv:eRecv[e.id]||0,heal:0,turns:eTurns[e.id]||0,id:e.id}});
-        const all=[pStats,...eStats];
-        const maxD=Math.max(1,...all.map(e=>e.dmg));const maxR=Math.max(1,...all.map(e=>e.recv));
-        const maxH=Math.max(1,...all.map(e=>e.heal));const maxT=Math.max(1,...all.map(e=>e.turns));
-        const colors={dmg:"#ff8866",recv:"#ff6644",heal:"#44cc88",turns:"#aa88ff"};
-        if(statTab==="all"){
-          return <div>{all.map((e,i)=><div key={i} style={{marginBottom:6,padding:"4px 6px",background:"rgba(255,255,255,.02)",borderRadius:4}}>
-            <div style={{display:"flex",alignItems:"center",gap:4,marginBottom:3}}>
-              <span style={{fontSize:14}}>{e.icon}</span>
-              <span style={{fontSize:9,color:i===0?C.gold:C.muted,fontWeight:600}}>{e.name}</span>
-            </div>
-            <div style={{display:"flex",gap:2}}>
-              <div style={{flex:1}}><div style={{fontSize:7,color:colors.dmg,marginBottom:1}}>DMG</div><BarChart data={e.dmg} maxVal={maxD} color={colors.dmg}/></div>
-              <div style={{flex:1}}><div style={{fontSize:7,color:colors.recv,marginBottom:1}}>RECV</div><BarChart data={e.recv} maxVal={maxR} color={colors.recv}/></div>
-              <div style={{flex:1}}><div style={{fontSize:7,color:colors.heal,marginBottom:1}}>HEAL</div><BarChart data={e.heal} maxVal={maxH} color={colors.heal}/></div>
-              <div style={{flex:1}}><div style={{fontSize:7,color:colors.turns,marginBottom:1}}>TURNS</div><BarChart data={e.turns} maxVal={maxT} color={colors.turns}/></div>
-            </div>
-          </div>)}</div>
-        }
-        const key=statTab;const color=colors[key]||"#888";
-        const getVal=e=>key==="dmg"?e.dmg:key==="recv"?e.recv:key==="heal"?e.heal:e.turns;
-        const maxV=Math.max(1,...all.map(e=>getVal(e)));
-        return <div>{all.map((e,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:4,marginBottom:3}}>
-          <span style={{fontSize:14,minWidth:18,textAlign:"center"}}>{e.icon}</span>
-          <span style={{fontSize:8,color:i===0?C.gold:C.muted,minWidth:40}}>{e.name}</span>
-          <BarChart data={getVal(e)} maxVal={maxV} color={color}/>
-        </div>)}</div>
-      })()}
-    </div>}
+    {/* v1.0.3: battle summary as a numbers table */}
+    {showSummary&&battleStats&&(()=>{
+      const es=battleStats.entityStats||{};const eRecv=battleStats.enemyDmgRecv||{};const eTurns=battleStats.enemyTurns||{};
+      const rows=[{icon:"🧙",name:"Player",dmg:battleStats.dmgDealt||0,recv:battleStats.dmgReceived||0,heal:battleStats.healed||0,turns:battleStats.playerTurns||0},
+        ...(battleStats.enemies||[]).map(e=>({icon:ENEMY_EMOJI[e.defId]||"👹",name:e.name,dmg:(es[e.id]||{}).dmg||0,recv:eRecv[e.id]||0,heal:0,turns:eTurns[e.id]||0}))];
+      return <table className="sum-table"><thead><tr><th></th><th>DMG Dealt</th><th>DMG Taken</th><th>Healed</th><th>Turns</th></tr></thead>
+        <tbody>{rows.map((r,i)=><tr key={i}><td>{r.icon} {r.name}</td><td>{r.dmg}</td><td>{r.recv}</td><td>{r.heal}</td><td>{r.turns}</td></tr>)}</tbody></table>})()}
     <div style={{display:"flex",gap:6,justifyContent:"center"}}>
       {battleStats&&<button onClick={()=>setShowSummary(!showSummary)} className="btn" style={{background:"rgba(255,255,255,.04)",border:"1px solid rgba(220,180,80,.15)",color:C.muted,padding:"8px 14px",borderRadius:5,fontSize:14}}>📊</button>}
       <button onClick={onCollect} className="btn" style={{background:`linear-gradient(135deg,${C.goldD},${C.gold})`,color:"#16182a",border:"none",padding:"8px 20px",borderRadius:5,fontSize:20,fontWeight:700}}>Collect →</button>
@@ -3204,7 +3429,7 @@ function SkillBranchModal({skillName,level,branches,onPick}){
       </button>))}</div>
   </div></div>)}
 
-function EncyclopediaModal({onClose,run}){
+function EncyclopediaModal({onClose,run,inline}){
   const[tab,setTab]=useState("sets");
   const[monsterDetail,setMonsterDetail]=useState(null);
   const[t2FilterA,setT2FilterA]=useState(-1);
@@ -3213,10 +3438,10 @@ function EncyclopediaModal({onClose,run}){
   const[t2Slot,setT2Slot]=useState(-1);
   // v6.4.4.2: Tabs reordered by relevance
   const tabs=[{k:"martial",l:"Martial"},{k:"skills",l:"Skills"},{k:"sets",l:"Sets"},{k:"elements",l:"Elem"},{k:"effects",l:"FX"},{k:"monsters",l:"Mobs"},{k:"stats",l:"Stats & Caps"},{k:"achieve",l:"Achieve"}];
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:960,maxHeight:"94vh",display:"flex",flexDirection:"column"}}>
+  const body=(<React.Fragment>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,flexShrink:0}}>
       <div style={{fontSize:22,color:C.gold}}>Encyclopedia</div>
-      <button onClick={onClose} className="btn" style={{fontSize:18,color:C.muted,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.1)",padding:"2px 8px",borderRadius:6}}>✕</button>
+      {!inline&&<button onClick={onClose} className="btn" style={{fontSize:18,color:C.muted,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.1)",padding:"2px 8px",borderRadius:6}}>✕</button>}
     </div>
     <div style={{display:"flex",gap:3,flexWrap:"wrap",marginBottom:8,flexShrink:0}}>
       {tabs.map(t=><button key={t.k} onClick={()=>{setTab(t.k);setMonsterDetail(null)}} className="btn"
@@ -3404,29 +3629,23 @@ function EncyclopediaModal({onClose,run}){
           {monsterDetail.eff&&<span style={{fontSize:11,color:"#ffaa88"}}>[{EFFECTS[monsterDetail.eff]?.name||monsterDetail.eff}] {monsterDetail.effChance}%</span>}
         </div>
         {monsterDetail.tier===2&&(()=>{
-          // v1.0.1: show the branches the game really applies. A fused T2 art keeps the school of the art
-          // placed in "Art A", and Skill Books use that school's T1 branch tree for the same slot.
-          const slotIdx=monsterDetail.parentA?.slot||0;
-          const parents=[monsterDetail.parentA?.school,monsterDetail.parentB?.school]
-            .map(i=>MARTIAL_SCHOOLS[i]).filter((sc,k,arr)=>sc&&arr.findIndex(x=>x&&x.id===sc.id)===k);
+          // v1.0.3 (option B): every fused T2 art uses one shared T2 branch table per slot
+          const slotIdx=monsterDetail.parentA?.slot??monsterDetail.slot??0;
+          const branches=T2_SKILL_LIB._branches(monsterDetail)[slotIdx];
           return <div style={{marginTop:4,padding:"6px 8px",background:"rgba(170,100,255,.06)",borderRadius:4,border:"1px solid rgba(170,100,255,.12)"}}>
             <div style={{fontSize:10,color:"#aa88ff",fontWeight:600,marginBottom:2}}>Upgrade Branches (+5/+10/+15)</div>
-            <div style={{fontSize:9,color:C.muted,marginBottom:4}}>Skill Books follow the branch tree of the school placed in Art A when fusing.</div>
-            {parents.map(sc=>{const branches=sc.branches?.[slotIdx];
-              return <div key={sc.id} style={{marginBottom:4}}>
-                <div style={{fontSize:9,color:sc.color,fontWeight:700,marginBottom:2}}>If Art A = {sc.name}</div>
-                {branches?<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4}}>
-                  {[5,10,15].map(lv=>{const opts=branches[lv];
-                    return <div key={lv} style={{padding:"4px 6px",background:"rgba(0,0,0,.15)",borderRadius:3}}>
-                      <div style={{fontSize:10,color:C.gold,fontWeight:700,textAlign:"center",marginBottom:3}}>+{lv}</div>
-                      {opts?opts.map((b,bi)=><div key={bi} style={{fontSize:8,color:bi===0?"#88aacc":"#cc88ff",padding:"2px 4px",marginBottom:2,
-                        background:"rgba(255,255,255,.02)",borderRadius:2,border:`1px solid ${bi===0?"rgba(136,170,204,.15)":"rgba(204,136,255,.15)"}`}}>
-                        <div style={{fontWeight:700}}>{b.n}</div>
-                        <div style={{color:C.muted,fontSize:7}}>{b.d}</div>
-                      </div>):<div style={{fontSize:8,color:C.muted}}>—</div>}
-                    </div>})}
-                </div>:<div style={{fontSize:9,color:C.muted}}>No branch data for this slot.</div>}
-              </div>})}
+            <div style={{fontSize:9,color:C.muted,marginBottom:4}}>Fused (T2) arts share one branch table per skill slot (S{slotIdx+1}).</div>
+            {branches?<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4}}>
+              {[5,10,15].map(lv=>{const opts=branches[lv];
+                return <div key={lv} style={{padding:"4px 6px",background:"rgba(0,0,0,.15)",borderRadius:3}}>
+                  <div style={{fontSize:10,color:C.gold,fontWeight:700,textAlign:"center",marginBottom:3}}>+{lv}</div>
+                  {opts?opts.map((b,bi)=><div key={bi} style={{fontSize:8,color:bi===0?"#88aacc":"#cc88ff",padding:"2px 4px",marginBottom:2,
+                    background:"rgba(255,255,255,.02)",borderRadius:2,border:`1px solid ${bi===0?"rgba(136,170,204,.15)":"rgba(204,136,255,.15)"}`}}>
+                    <div style={{fontWeight:700}}>{b.n}</div>
+                    <div style={{color:C.muted,fontSize:7}}>{b.d}</div>
+                  </div>):<div style={{fontSize:8,color:C.muted}}>—</div>}
+                </div>})}
+            </div>:<div style={{fontSize:9,color:C.muted}}>No branch data for this slot.</div>}
           </div>})()}
         {monsterDetail.tier!==2&&monsterDetail.schoolName&&(()=>{
           // v6.6.7: Show actual branch trees for T1 skills
@@ -3596,7 +3815,9 @@ function EncyclopediaModal({onClose,run}){
     </div>}
 
     </div>
-  </div></div>)}
+  </React.Fragment>);
+  return inline?<div className="panel" style={{maxWidth:1100,margin:"0 auto",textAlign:"center"}}>{body}</div>
+    :<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:960,maxHeight:"94vh",display:"flex",flexDirection:"column"}}>{body}</div></div>}
 
 function DismantleModal({item,onConfirm,onCancel}){
   const ri=RARITIES.indexOf(item.rarity);const dust=Math.max(1,(ri+1)*3+(item.level||0)*2);
@@ -3906,6 +4127,7 @@ function App(){
   const[player,setPlayer]=useState(null);const[run,setRun]=useState(null);
   const[showPvP,setShowPvP]=useState(false);
   const[anim,setAnim]=useState(null);const[castFx,setCastFx]=useState(null);
+  const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
   const[dismTarget,setDismTarget]=useState(null);const[hoverEquip,setHoverEquip]=useState(null);
   // v6.6.5: Universal Upgrade Dropbox state
   const[upgradeTarget,setUpgradeTarget]=useState(null); // {item, source:'equip'|'inv', idx}
@@ -3926,6 +4148,11 @@ function App(){
   const[showEncyclopedia,setShowEncyclopedia]=useState(false);
   const[showEquipRec,setShowEquipRec]=useState(false);const[showElemChange,setShowElemChange]=useState(false);
   const[sfxOn,setSfxOn]=useState(true);
+  // v1.0.3: language — null until the player picks one on first launch
+  const[lang,setLangState]=useState(_lang);
+  const setLang=useCallback(l=>{applyLang(l);setLangState(l)},[]);
+  useEffect(()=>{if(_lang)applyLang(_lang);
+    const on=()=>setLangState(_lang);window.addEventListener("homa-lang",on);return()=>window.removeEventListener("homa-lang",on)},[]);
   // v6.6.5: hcMode removed — replaced by themeMode (light/dark)
   // v6.6.5: Light/Dark theme mode
   const[themeMode,setThemeMode]=useState(()=>{try{return localStorage.getItem("homa_theme")||"dark"}catch(e){return"dark"}});
@@ -4017,9 +4244,10 @@ function App(){
       else{inventory=[...s.inventory];inventory.splice(idx,1)}
       const newLv=(mv.skillLv||0)+1;if(newLv>15)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:'⚠ Skill already max +15',cls:'sys'}]};const upd={...mv,skillLv:newLv,power:+(mv.power*1.08).toFixed(3)};
       // Check skill branch
-      const school=SCHOOL_MAP[martial.schoolId];
-      if(school?.branches?.[ti]?.[newLv]){
-        setSkillBranch({skillName:mv.name,tier:ti,level:newLv,branches:school.branches[ti][newLv]});
+      // v1.0.3 (option B): fused T2 arts use the T2 branch table; T1 arts use their school's table
+      const brTable=martialBranches(martial);
+      if(brTable?.[ti]?.[newLv]){
+        setSkillBranch({skillName:mv.name,tier:ti,level:newLv,branches:brTable[ti][newLv]});
         const nm=[...martial.moves];nm[ti]=upd;
         return{...s,inventory,martial:{...martial,moves:nm},log:[...s.log.slice(-60),{id:uid(),msg:`📗 ${mv.name} +${newLv}`,cls:"merge"}]}}
       const nm=[...martial.moves];nm[ti]=upd;SFX.equip();
@@ -4293,7 +4521,7 @@ function App(){
 
   const doSkill=useCallback(mi=>{
     playAnim(mi===0?"attacking":"casting");
-    if(run?.martial?.moves[mi])setCastFx({move:run.martial.moves[mi]});setTimeout(()=>setCastFx(null),450);
+    if(run?.martial?.moves[mi])setCastFx({move:run.martial.moves[mi]});setTimeout(()=>setCastFx(null),900);
     setRun(s=>{if(s.phase!=="combat"||s.phase==="transition"||s.pCR<100)return s;return executeSkill(s,mi)})},[run]);
 
   const doNext=useCallback(()=>setRun(s=>{
@@ -4535,6 +4763,14 @@ function App(){
   useEffect(()=>{if(screen==="menu"&&player){saveToLS(player);setSavedPlayer({...player})}},[screen,player]);
 
   const inCombat=run?.phase==="combat";
+  // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
+  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext};
+  useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
+    if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
+    if(["1","2","3"].includes(ev.key)&&k.run.phase==="combat"&&k.run.pCR>=100){const mi=+ev.key-1;const m=k.run.martial?.moves?.[mi]||(mi===0?DEFAULT_S1:null);
+      if(m&&!(m.currentCd>0)){ev.preventDefault();k.doSkill(mi)}}
+    else if(ev.key===" "&&k.run.phase==="loot_ready"){ev.preventDefault();k.doNext()}};
+    window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
 
   if(screen==="char_select")return<CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave}/>;
   if(screen==="menu"&&player)return(<React.Fragment>
@@ -4559,67 +4795,68 @@ function App(){
       {toast&&<div style={{position:"fixed",top:10,left:"50%",transform:"translateX(-50%)",zIndex:999,
         background:"rgba(22,24,42,.94)",border:"1px solid rgba(220,180,80,.35)",borderRadius:7,padding:"5px 16px",
         fontSize:16,color:C.gold,animation:"fadeIn .25s ease-out"}}>{toast}</div>}
-      <div className={`game-layout${themeMode==="light"?" theme-light":""}`}>
-        <div className="game-header">
-          <span style={{fontSize:18,color:C.gold,letterSpacing:1}}>HoMa</span>
-          <ElemBadge elemId={run.elem?.id} tiny/>
-          {getElemTitle(run.elemId,run.masteryLv||0)&&<span style={{fontSize:9,color:ELEM_MAP[run.elemId]?.color||'#888',fontStyle:'italic',marginRight:4}}>{getElemTitle(run.elemId,run.masteryLv||0)}</span>}
-          <span style={{fontSize:12,color:MODES[run.mode]?.color,background:`${MODES[run.mode]?.color}12`,
-            border:`1px solid ${MODES[run.mode]?.color}28`,borderRadius:3,padding:"1px 6px"}}>
-            {MODES[run.mode]?.icon} {MODES[run.mode]?.name}</span>
-          <div style={{flex:1}}/>
-          <button onClick={()=>setShowEncyclopedia(true)} className="btn"
-            style={{fontSize:16,color:"#88aacc",background:themeMode==="light"?"rgba(0,0,0,.04)":"rgba(255,255,255,.03)",border:`1px solid ${themeMode==="light"?"rgba(0,0,0,.1)":"rgba(255,255,255,.07)"}`,padding:"5px 10px"}}>📖</button>
-          <button onClick={()=>setShowEquipRec(true)} className="btn"
-            style={{fontSize:16,color:"#88ccaa",background:themeMode==="light"?"rgba(0,0,0,.04)":"rgba(255,255,255,.03)",border:`1px solid ${themeMode==="light"?"rgba(0,0,0,.1)":"rgba(255,255,255,.07)"}`,padding:"5px 10px"}}>⚙</button>
-          <button onClick={toggleTheme} className="btn" title={themeMode==="dark"?"Switch to Light Mode":"Switch to Dark Mode"}
-            style={{fontSize:16,color:themeMode==="light"?"#8a6820":"#ffcc44",background:themeMode==="light"?"rgba(0,0,0,.04)":"rgba(255,255,255,.03)",border:`1px solid ${themeMode==="light"?"rgba(0,0,0,.1)":"rgba(255,255,255,.07)"}`,padding:"5px 10px"}}>{themeMode==="light"?"🌙":"☀️"}</button>
-          <button onClick={()=>{SFX.setSfxMuted(sfxOn);setSfxOn(!sfxOn)}} className="btn"
-            style={{fontSize:16,color:sfxOn?"#44cc88":"#555",background:themeMode==="light"?"rgba(0,0,0,.04)":"rgba(255,255,255,.03)",border:`1px solid ${themeMode==="light"?"rgba(0,0,0,.1)":"rgba(255,255,255,.07)"}`,padding:"5px 10px"}}>
-            {sfxOn?"🔊":"🔇"}</button>
-          <button onClick={onReturnMenu} className="btn"
-            style={{fontSize:16,color:"#5a5a6a",background:themeMode==="light"?"rgba(0,0,0,.04)":"rgba(255,255,255,.03)",border:`1px solid ${themeMode==="light"?"rgba(0,0,0,.1)":"rgba(255,255,255,.07)"}`,padding:"5px 10px"}}>☰</button>
-        </div>
-        <div className="left-col">
-          <div style={{fontSize:12,fontWeight:700,color:C.gold,marginBottom:4,letterSpacing:1.5}}>EQUIPMENT</div>
-          <EquipPanel run={run} onUneq={doUneqEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
-            onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})}/>
-          {liveUpgradeTarget&&<UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
-            onClose={()=>setUpgradeTarget(null)}
-            onUpgrade={(eqIdx,invIdx)=>{if(eqIdx!==null)doUpgradeEquip(eqIdx);else if(invIdx!==null)doUpgradeInv(invIdx)}}
-            onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
-            onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/>}
-        </div>
-        <div className="center-col">
-          <Arena run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget}
+      <div className={`app2${themeMode==="light"?" theme-light":""}`}>
+        {/* v1.0.3: one row of icons; each opens one view */}
+        <nav className="topnav">
+          <span className="logo">HoMa</span>
+          {NAV_TABS.map(tb=><button key={tb.k} onClick={()=>setTab(tb.k)} className={`btn nav-btn${tab===tb.k?" on":""}`} title={tb.l} aria-label={tb.l}>
+            {NAV_ICON[tb.k]}<span className="nav-l">{tb.l}</span></button>)}
+          <button onClick={onReturnMenu} className="btn nav-btn" title="Main Menu" aria-label="Main Menu">{NAV_ICON.menu}<span className="nav-l">Menu</span></button>
+          <div className="nav-meta">
+            <ElemBadge elemId={run.elem?.id} tiny/>
+            <span style={{color:MODES[run.mode]?.color}}>{MODES[run.mode]?.icon} {MODES[run.mode]?.name}</span>
+            <span>Stage {run.stage} · W{run.wave}/{run.tw}</span>
+          </div>
+        </nav>
+        <div className="view">
+          {tab==="battle"&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget}
             onBreakthrough={doBreakthrough} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
             onHuntReplay={doHuntReplay} onReturnMenu={onReturnMenu}
-            pvePrio={pvePrio} pvePrioEnabled={pvePrioEnabled} onShowPvePrio={()=>setShowPvePrio(!showPvePrio)}/>
-        </div>
-        <div className="right-col">
-          <div style={{fontSize:12,fontWeight:700,color:C.gold,marginBottom:4,letterSpacing:1.5}}>INVENTORY</div>
-          <InvPanel run={run} onEquip={doEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
-            onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
-            onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-            onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})}/>
-        </div>
-        <div className="bottom-row">
-          <div className="card">
-            <div style={{fontSize:12,fontWeight:700,color:C.gold,marginBottom:6,letterSpacing:1.5}}>CHARACTER</div>
-            <StatsPanel run={run} hoverEquip={hoverEquip}/>
-          </div>
-          <div className="card">
-            <div style={{fontSize:12,fontWeight:700,color:C.gold,marginBottom:6,letterSpacing:1.5}}>MARTIAL ART</div>
-            <MartialPanel run={run} onUneq={doUneqMartial} onLockMartial={doToggleLockMartial} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} tip={tip} locked={inCombat}/>
-          </div>
-          <div className="card">
-            <div style={{fontSize:12,fontWeight:700,color:C.gold,marginBottom:6,letterSpacing:1.5}}>FUSION LAB</div>
-            <FusionBox run={run} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} locked={inCombat}/>
-          </div>
-          <div className="card">
-            <div style={{fontSize:12,fontWeight:700,color:C.gold,marginBottom:6,letterSpacing:1.5}}>FACTION & REALM</div>
-            <PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/>
-          </div>
+            pvePrioEnabled={pvePrioEnabled} onShowPvePrio={()=>setShowPvePrio(!showPvePrio)}/>}
+          {tab==="gear"&&<div className="grid-gear">
+            <div className="panel">
+              <div className="panel-t">Equipment</div>
+              <EquipPanel run={run} onUneq={doUneqEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})}/>
+              <button onClick={()=>setShowEquipRec(true)} className="btn ctl" style={{marginTop:8,width:"100%",justifyContent:"center"}}>Gear Advisor</button>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:10}}>
+              <div className="panel"><div className="panel-t">Stats</div><StatsPanel run={run} hoverEquip={hoverEquip}/></div>
+              {liveUpgradeTarget?<div className="panel"><div className="panel-t">Upgrade</div>
+                <UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
+                onClose={()=>setUpgradeTarget(null)}
+                onUpgrade={(eqIdx,invIdx)=>{if(eqIdx!==null)doUpgradeEquip(eqIdx);else if(invIdx!==null)doUpgradeInv(invIdx)}}
+                onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
+                onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/></div>
+                :<div className="panel" style={{fontSize:12,color:C.muted}}>Select an item's Upgrade button to enhance, reforge or level it here.</div>}
+            </div>
+            <div className="panel">
+              <div className="panel-t">Inventory</div>
+              <InvPanel run={run} onEquip={doEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
+                onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
+                onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})}/>
+            </div>
+          </div>}
+          {tab==="hero"&&<div className="grid-2">
+            <div className="panel"><div className="panel-t">Character</div><StatsPanel run={run} hoverEquip={null}/>
+              <div className="panel-t" style={{marginTop:14}}>Blessings</div>
+              {(run.buffs||[]).length?<div style={{display:"flex",flexDirection:"column",gap:4}}>
+                {run.buffs.map((b,i)=><div key={b.id+i} style={{display:"flex",gap:8,alignItems:"center",fontSize:13}}>
+                  <span style={{fontSize:18}}>{b.icon}</span><b>{b.name}</b><span style={{color:C.muted}}>{b.desc}</span></div>)}</div>
+                :<div style={{fontSize:12,color:C.muted}}>No blessings yet.</div>}
+            </div>
+            <div className="panel"><div className="panel-t">Realm &amp; Factions</div><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></div>
+          </div>}
+          {tab==="arts"&&<div className="grid-2">
+            <div className="panel"><div className="panel-t">Martial Art</div>
+              <MartialPanel run={run} onUneq={doUneqMartial} onLockMartial={doToggleLockMartial} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} tip={tip} locked={inCombat}/>
+              <button onClick={()=>setShowPvePrio(!showPvePrio)} className={`btn ctl${pvePrioEnabled?" on":""}`} style={{marginTop:10}}>AI Priority</button>
+            </div>
+            <div className="panel"><div className="panel-t">Fusion</div><FusionBox run={run} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} locked={inCombat}/></div>
+          </div>}
+          {tab==="book"&&<EncyclopediaModal inline onClose={()=>setTab("battle")} run={run}/>}
+          {tab==="settings"&&<SettingsView lang={lang} setLang={setLang} themeMode={themeMode} toggleTheme={toggleTheme} sfxOn={sfxOn} setSfxOn={setSfxOn}/>}
         </div>
       </div>
       {run.phase==="loot"&&<LootModal loots={run.pendingLoot} expGain={run._lootExp||0} gold={run._lootGold||0} masteryGain={run._lootMastery||0} onCollect={collectLoot}
@@ -4693,7 +4930,11 @@ class ErrorBoundary extends React.Component {
 }
 
 window.homaLoaded=true;
-ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(ErrorBoundary,null,React.createElement(App)));
+// v1.0.3: first-launch language choice sits above whatever screen is open
+function LangGate(){const[l,setL]=useState(_lang);
+  if(l)return null;
+  return <LangPickModal onPick={k=>{applyLang(k);setL(k);window.dispatchEvent(new Event("homa-lang"))}}/>}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(ErrorBoundary,null,React.createElement(React.Fragment,null,React.createElement(App),React.createElement(LangGate))));
 </script>
 </body>
 </html>
