@@ -315,6 +315,12 @@ const MAINSTAT_TABLE={
   hpFlat:[540,684,828,972,1116,1260,1404,1548,1692,1836,1980,2124,2268,2412,2556,2700],
   defFlat:[60,76,92,108,124,140,156,172,188,204,220,236,252,268,284,300],
 };
+// v1.0.2: single source for an item's main stat. Enhanced (+15) gear gets +8% main stat, as the Enhance stone promises.
+function mainStatValue(e){
+  if(!e)return 0;
+  const base=MAINSTAT_TABLE[e.mainStat]?MAINSTAT_TABLE[e.mainStat][Math.min(e.level||0,15)]:e.mainVal;
+  return e.enhanced?Math.floor(base*1.08):base;
+}
 const STAT_INCREASE={hpFlat:[160,229],hpPct:[5,9],atkFlat:[34,53],atkPct:[5,9],defFlat:[28,40],defPct:[5,9],critR:[3,6],critD:[4,8],spd:[1,5],eff:[5,9],effRes:[5,9]};
 // Level 0 base ranges per rarity (initial roll when equipment is generated)
 const BASE_MAIN={
@@ -1200,7 +1206,7 @@ function getVisibleSubCount(e){
 // v6.6.5: Gear score based on actual stat value contribution
 function calcGearScore(e){
   if(!e||e.type!=="equip")return 0;
-  const mainV=MAINSTAT_TABLE[e.mainStat]?MAINSTAT_TABLE[e.mainStat][Math.min(e.level,15)]:e.mainVal;
+  const mainV=mainStatValue(e);
   // v6.6.7: SPD valued by tier breakpoint contribution instead of linear
   const spdMult=e.mainStat==="spd"?1.5:1; // SPD less extreme than before (was 2x)
   const mainScore=["critR","critD"].includes(e.mainStat)?mainV*1.5:e.mainStat==="spd"?mainV*spdMult:mainV;
@@ -1258,7 +1264,7 @@ function getEquipStats(equips){
   equips.forEach(e=>{if(!e)return;
     // v6.6.5: Main stat uses rarity-scaled multiplier
     const add=(k,v)=>{if(s[k]!==undefined)s[k]+=v};
-    const mainAtLv=MAINSTAT_TABLE[e.mainStat]?MAINSTAT_TABLE[e.mainStat][Math.min(e.level,15)]:e.mainVal;
+    const mainAtLv=mainStatValue(e);
     add(e.mainStat,mainAtLv);
     const vis=getVisibleSubCount(e);
     (e.allSubStats||[]).slice(0,vis).forEach(sub=>add(sub.key,sub.val));
@@ -2002,7 +2008,7 @@ function Tooltip({tip,pos,equipped}){
   if(x+w>window.innerWidth)x=pos.x-w-4;
   if(y+300>window.innerHeight)y=Math.max(8,window.innerHeight-300);
   function renderGearPanel(it,label){
-    var gs=calcGearScore(it);var vis=getVisibleSubCount(it);var mm=MAINSTAT_TABLE[it.mainStat]?MAINSTAT_TABLE[it.mainStat][Math.min(it.level,15)]:it.mainVal;
+    var gs=calcGearScore(it);var vis=getVisibleSubCount(it);var mm=mainStatValue(it);
     var si=it.setId?SET_MAP[it.setId]:null;
     var children=[
       label?React.createElement("div",{key:"lb",style:{fontSize:10,color:"#dcb450",fontWeight:700,marginBottom:3}},label):null,
@@ -2218,7 +2224,7 @@ function EquipPanel({run,onUneq,onUpgrade,onEnhance,onReforge,tip,locked,setHove
   const forgeCfg=forgeItem?RARITY_CONFIG[forgeItem.rarity]:null;
   const forgeCanUp=forgeItem&&!locked&&!forgeItem.locked&&forgeItem.level<(forgeCfg?.maxLv||15)&&(run.dustStore[forgeItem.slot]||0)>=DUST_COST[forgeItem.level+1];
   const forgeVis=forgeItem?getVisibleSubCount(forgeItem):0;
-  const forgeMainDisp=forgeItem?(MAINSTAT_TABLE[forgeItem.mainStat]?MAINSTAT_TABLE[forgeItem.mainStat][Math.min(forgeItem.level,15)]:forgeItem.mainVal):0;
+  const forgeMainDisp=forgeItem?mainStatValue(forgeItem):0;
   const forgeSet=forgeItem?.setId?SET_MAP[forgeItem.setId]:null;
   return(<div className="card" style={{padding:"8px 8px 4px"}}>
     {locked&&<div style={{fontSize:11,color:"#aa8833",marginBottom:3}}>🔒 In combat</div>}
@@ -2366,7 +2372,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
       const isEq=it.type==="equip";const cfg=isEq?RARITY_CONFIG[it.rarity]:null;
       const canUp=isEq&&cfg&&it.level<cfg.maxLv&&(run.dustStore[it.slot]||0)>=DUST_COST[it.level+1];
       const vis=isEq?getVisibleSubCount(it):0;
-      const mainDisp=isEq?(MAINSTAT_TABLE[it.mainStat]?MAINSTAT_TABLE[it.mainStat][Math.min(it.level,15)]:it.mainVal):it.mainVal;
+      const mainDisp=isEq?mainStatValue(it):it.mainVal;
       const setInfo=isEq&&it.setId?SET_MAP[it.setId]:null;
       return(<div style={{padding:"8px 10px",background:"rgba(0,0,0,.2)",borderRadius:8,marginBottom:4,border:`1px solid ${isEq?R_COLOR[it.rarity]+"33":"rgba(220,180,80,.12)"}`}}>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
@@ -2891,7 +2897,7 @@ function LootModal({loots,expGain,gold,masteryGain,onCollect,battleStats}){
     <div style={{color:C.muted,fontSize:14,marginBottom:10}}>+{expGain} EXP · +{masteryGain||0} Mastery</div>
     <div style={{display:"flex",gap:4,justifyContent:"center",flexWrap:"wrap",marginBottom:12}}>
       {loots.map(item=>{
-        const tip=item.type==="equip"&&item.mainStat?`${STAT_LABEL[item.mainStat]} ${MAINSTAT_TABLE[item.mainStat]?MAINSTAT_TABLE[item.mainStat][0]:item.mainVal}`:"";
+        const tip=item.type==="equip"&&item.mainStat?`${STAT_LABEL[item.mainStat]} ${mainStatValue(item)}`:"";
         return(<div key={item.id} className="pop-in" title={tip} style={{background:"rgba(0,0,0,.3)",borderRadius:6,padding:"6px 10px",textAlign:"center",border:`1px solid ${R_COLOR[item.rarity]}44`,minWidth:50}}>
         <div style={{fontSize:22,marginBottom:1}}>{item.type==="martial"?(item.moves?.[0]?.icon||"📜"):(item.icon||SLOT_ICON[item.slot]||"?")}</div>
         <div style={{fontSize:10,color:R_COLOR[item.rarity]}}>{item.type==="equip"?item.displayName:item.name}</div>
@@ -3616,7 +3622,7 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
   const cfg=RARITY_CONFIG[item.rarity];if(!cfg)return null;
   const canUp=!locked&&!item.locked&&item.level<(cfg.maxLv||15)&&(run.dustStore[item.slot]||0)>=DUST_COST[item.level+1];
   const vis=getVisibleSubCount(item);
-  const mainDisp=MAINSTAT_TABLE[item.mainStat]?MAINSTAT_TABLE[item.mainStat][Math.min(item.level,15)]:item.mainVal;
+  const mainDisp=mainStatValue(item);
   const setInfo=item.setId?SET_MAP[item.setId]:null;
   const is15=item.level>=15;
   const hasEnh=(run.inventory||[]).some(x=>x.subtype==="enhance_stone");
@@ -4023,7 +4029,7 @@ function App(){
     setRun(s=>{if(!s||s.phase==="combat")return s;
       let inv=[...s.inventory],equips=[...s.equips];
       const scoreItem=(item,prio)=>{if(item.type!=="equip")return 0;let sc=0;
-        const ms=item.mainStat;const mv=MAINSTAT_TABLE[ms]?MAINSTAT_TABLE[ms][Math.min(item.level,15)]:item.mainVal;
+        const ms=item.mainStat;const mv=mainStatValue(item);
         // Weight both flat and % stats by priority, with % getting bonus for scaling
         const pctBonus=ms.includes("Pct")?1.3:1.0;
         sc+=mv*(prio[ms]||0)*pctBonus;
