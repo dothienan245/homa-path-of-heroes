@@ -499,7 +499,9 @@ const MAX_MASTERY=100;
 const MASTERY_EXP_FOR=lv=>Math.floor(20+lv*15+lv*lv*0.8);
 function getMasteryBonuses(elemId,masteryLv){
   const el=ELEM_MAP[elemId];if(!el)return{};
-  const b={atkPct:0,hpPct:0,defPct:0,critR:0,critD:0,eff:0,effRes:0,spd:0,pierce:0,dmgReduce:0,lifesteal:0,burnDmg:0,healPow:0,dotDmg:0,elemDmg:0,elemHeal:0,elemDot:0,elemCrit:0,defAtk:0,hpShield:0};
+  // v1.0.2: every key a milestone can grant is listed here (missing keys used to be dropped silently)
+  const b={atkPct:0,hpPct:0,defPct:0,critR:0,critD:0,eff:0,effRes:0,spd:0,pierce:0,dmgReduce:0,lifesteal:0,burnDmg:0,healPow:0,dotDmg:0,elemDmg:0,elemHeal:0,elemDot:0,elemCrit:0,defAtk:0,hpShield:0,
+    counterChance:0,dodgeChance:0,hpRegen:0,highHpAtk:0,armorShred:0,dotSlow:0,dmgPct:0,burnTaken:0,debuffDur:0};
   (el.masteryBonus||[]).forEach(mb=>{
     if(masteryLv>=mb.lv){
       if(b[mb.stat]!==undefined)b[mb.stat]+=mb.val;
@@ -508,6 +510,8 @@ function getMasteryBonuses(elemId,masteryLv){
   });
   // v6.4: Late mastery bonus (lv>50 gets 50% stronger bonuses)
   if(masteryLv>50){const boost=1+(masteryLv-50)*0.01;Object.keys(b).forEach(k=>{if(typeof b[k]==="number"&&b[k]>0)b[k]=Math.round(b[k]*boost)})}
+  // v1.0.2: faction Hatred penalties (toward the element you counter) now apply
+  Object.entries(getHatredPenalties(elemId,masteryLv)).forEach(([k,v])=>{b[k]=(b[k]||0)+v});
   return b;
 }
 // v6.4.4.2: Negative Elemental Path — picking an element weakens its counter target
@@ -519,9 +523,23 @@ const FACTION_HATRED={
         fire:{10:"ATK -3%, burn resist -10%",20:"SPD -3, CRT -3%",30:"CDM -8%, EFF -5%",40:"ATK -5%, pierce -5%",50:"All DMG -8%, SPD -5"},
         water:{10:"HP Regen -3%, heal -5%",20:"HP -3%, DEF -2%",30:"DMG reduce -4%, RES -5%",40:"HP -5%, lifesteal -3%",50:"Heal power -12%, SPD -3"},
         wood:{10:"EFF -4%, DoT DMG -5%",20:"ATK -3%, RES -3%",30:"EFF -8%, SPD -2",40:"DoT DMG -10%, CRT -3%",50:"EFF -12%, ATK -5%, debuff dur -1t"},
-        metal:{10:"DEF -3%, pierce -3%",20:"DEF -5%, CRT -3%",30:"DEF→ATK -5%, RES -4%",40:"DEF -8%, armor shred resist -5%",50:"DEF -12%, pierce -8%, SPD -3"},
+        metal:{10:"DEF -3%, pierce -3%",20:"DEF -5%, CRT -3%",30:"DEF→ATK -5%, RES -4%",40:"DEF -8%",50:"DEF -12%, pierce -8%, SPD -3"},
         earth:{10:"HP -3%, lifesteal -2%",20:"DEF -3%, counter -3%",30:"HP -5%, DMG reduce -3%",40:"HP -8%, lifesteal -5%",50:"HP -10%, DEF -6%, Regen -5%"}
       };
+// v1.0.2: the same milestones as numbers. Keys are stats the game uses. Applied in getMasteryBonuses.
+// (metal 40 "armor shred resist" was dropped: nothing in the game shreds the player's armor)
+const HATRED_STATS={
+  fire:{10:{atkPct:-3,burnTaken:10},20:{spd:-3,critR:-3},30:{critD:-8,eff:-5},40:{atkPct:-5,pierce:-5},50:{dmgPct:-8,spd:-5}},
+  water:{10:{hpRegen:-3,healPow:-5},20:{hpPct:-3,defPct:-2},30:{dmgReduce:-4,effRes:-5},40:{hpPct:-5,lifesteal:-3},50:{healPow:-12,spd:-3}},
+  wood:{10:{eff:-4,dotDmg:-5},20:{atkPct:-3,effRes:-3},30:{eff:-8,spd:-2},40:{dotDmg:-10,critR:-3},50:{eff:-12,atkPct:-5,debuffDur:-1}},
+  metal:{10:{defPct:-3,pierce:-3},20:{defPct:-5,critR:-3},30:{defAtk:-5,effRes:-4},40:{defPct:-8},50:{defPct:-12,pierce:-8,spd:-3}},
+  earth:{10:{hpPct:-3,lifesteal:-2},20:{defPct:-3,counterChance:-3},30:{hpPct:-5,dmgReduce:-3},40:{hpPct:-8,lifesteal:-5},50:{hpPct:-10,defPct:-6,hpRegen:-5}},
+};
+function getHatredPenalties(elemId,masteryLv){
+  const hated=ELEM_COUNTER_MAP[elemId];const lv=Math.min(50,Math.max(0,masteryLv||0));const out={};
+  Object.entries(HATRED_STATS[hated]||{}).forEach(([m,st])=>{if(lv>=+m)Object.entries(st).forEach(([k,v])=>{out[k]=(out[k]||0)+v})});
+  return out;
+}
 const FACTION_HATRED_FALLBACK={10:"ATK -3%, DEF -2%",20:"HP -3%, SPD -2",30:"EFF -5%, RES -3%",40:"CRT -3%, ATK -4%",50:"HP -5%, DEF -4%, SPD -3"};
 function getNegativeElemLevel(elemId,masteryLv){
   // Every 10 mastery levels = 10 levels of negative effect on countered element
@@ -1007,7 +1025,8 @@ function rollBuffChoices(){
 }
 function applyBuff(s,buff){return{...s,buffs:[...(s.buffs||[]),{...buff}]}}
 function getBuffBonuses(buffs){
-  const b={atkPct:0,hpPct:0,spd:0,defFlat:0,defPct:0,critR:0,critD:0,eff:0,effRes:0,lifesteal:0,pierce:0};
+  // v1.0.2: added dmgReduce, shieldPct, hpRegen, counterChance, dodgeChance (buffs that grant them were ignored)
+  const b={atkPct:0,hpPct:0,spd:0,defFlat:0,defPct:0,critR:0,critD:0,eff:0,effRes:0,lifesteal:0,pierce:0,dmgReduce:0,shieldPct:0,hpRegen:0,counterChance:0,dodgeChance:0};
   (buffs||[]).forEach(bf=>{if(bf.stat==="all"){b.atkPct+=bf.val;b.hpPct+=bf.val;b.spd+=5}else if(b[bf.stat]!==undefined)b[bf.stat]+=bf.val;
     // v6.4.4.2: Handle extra stats from buffs
     if(bf.extra)Object.entries(bf.extra).forEach(([k,v])=>{if(b[k]!==undefined)b[k]+=v})});
@@ -1306,6 +1325,22 @@ function calcCritD(equips,buffs,mastery){
   const es=getEquipStats(equips);const bb=getBuffBonuses(buffs);const mb=mastery||{};
   let cr=calcCritR(equips,buffs,mastery);let cd=150+es.critD+(bb.critD||0)+(mb.critD||0);
   if(cr>100)cd+=Math.floor((cr-100)*2);return cd;
+}
+// v1.0.2: caps documented in the Encyclopedia. Above the soft cap, extra points count half.
+function softCap(v,soft,hard){v=Math.max(0,v);return Math.min(hard,v<=soft?v:soft+(v-soft)*0.5)}
+// v1.0.2: secondary stats from sets + Breakthrough buffs + mastery/Hatred, in one place
+function combatStats(equips,buffs,mastery){
+  const{bonuses:sb}=getSetBonuses(equips||[]);const bb=getBuffBonuses(buffs);const mb=mastery||{};
+  const t=k=>(sb[k]||0)+(bb[k]||0)+(mb[k]||0);
+  return{
+    pierce:clamp(t("pierce"),0,50),lifesteal:softCap(t("lifesteal"),20,25),dmgReduce:softCap(t("dmgReduce"),40,50),
+    dodge:softCap(t("dodgeChance"),30,40),counter:clamp(t("counterChance"),0,100),hpRegen:Math.max(0,t("hpRegen")),
+    shieldPct:Math.max(0,t("shieldPct"))+Math.max(0,t("hpShield")),healPow:t("healPow")+t("elemHeal"),
+    dotDmg:t("dotDmg")+t("elemDot"),burnDmg:t("burnDmg"),dmgPct:t("elemDmg")+t("dmgPct"),elemCrit:t("elemCrit"),
+    defAtk:t("defAtk"),highHpAtk:t("highHpAtk"),armorShred:Math.max(0,t("armorShred")),dotSlow:Math.max(0,t("dotSlow")),
+    burnTaken:t("burnTaken"),debuffDur:t("debuffDur"),fortify:Math.max(0,t("fortify")),nullifyOnDodge:Math.max(0,t("nullifyOnDodge")),
+    defBreak:Math.max(0,t("defBreak")),dualAtk:Math.max(0,t("dualAtk")),extraTurn:Math.max(0,t("extraTurn")),reflect:Math.max(0,t("reflect")),
+  };
 }
 function calcCP(equips,martial){let cp=0;equips.forEach(e=>e&&(cp+=e.cp*(1+e.level*0.05)));if(martial)cp+=martial.cp;return Math.round(cp)}
 
