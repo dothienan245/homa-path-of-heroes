@@ -3654,12 +3654,25 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
         return canAfford?<button onClick={()=>{for(let i=0;i<ms-item.level;i++)setTimeout(()=>onUpgrade(source==="equip"?idx:null,source==="inv"?idx:null),i*50)}} className="btn"
           style={{fontSize:9,padding:"3px 5px",borderRadius:3,background:"rgba(34,170,64,.15)",border:"1px solid rgba(34,170,64,.35)",color:"#88ffaa"}}>
           ⚡→+{ms} ({totalCost})</button>:null})()}
-      {canEnh&&<button onClick={()=>onEnhance(source==="equip"?idx:null)} className="btn"
+      {canEnh&&<button onClick={()=>onEnhance(source==="equip"?idx:null,source==="inv"?idx:null)} className="btn"
         style={{flex:1,fontSize:10,padding:"4px 6px",borderRadius:4,background:"rgba(170,100,255,.15)",border:"1px solid rgba(170,100,255,.35)",color:"#ddaaff"}}>
         💎 Enhance</button>}
     </div>
     <div style={{fontSize:8,color:C.muted,marginTop:3}}>+{item.level}/{cfg.maxLv} · Dust: {run.dustStore[item.slot]||0}</div>
   </div>)}
+
+// v1.0.1: gear helpers shared by equip-slot and inventory actions
+function placeGear(s,loc,upd){
+  if(loc.source==="equip"){const equips=[...s.equips];equips[loc.idx]=upd;return{equips,inventory:s.inventory}}
+  const inventory=[...s.inventory];inventory[loc.idx]=upd;return{equips:s.equips,inventory};
+}
+// Remove one item from the first stack of `subtype`. Replace-then-consume keeps the edited item in place.
+function consumeStack(inv,subtype){
+  const i=inv.findIndex(x=>x.subtype===subtype);if(i<0)return inv;
+  const out=[...inv];const st=out[i];
+  if((st.count||1)>1)out[i]={...st,count:st.count-1};else out.splice(i,1);
+  return out;
+}
 
 // APP
 function App(){
@@ -3674,9 +3687,11 @@ function App(){
   const liveUpgradeTarget=useMemo(()=>{
     if(!upgradeTarget||!run)return null;
     const{source,idx}=upgradeTarget;
-    const liveItem=source==="equip"?run.equips[idx]:run.inventory?.[idx];
+    // v1.0.1: inventory items are tracked by id, because consuming a stone can shift indexes
+    const liveIdx=source==="inv"?(run.inventory||[]).findIndex(x=>x.id===upgradeTarget.item?.id):idx;
+    const liveItem=source==="equip"?run.equips[idx]:run.inventory?.[liveIdx];
     if(!liveItem||liveItem.type!=="equip")return null;
-    return{...upgradeTarget,item:liveItem};
+    return{...upgradeTarget,idx:liveIdx,item:liveItem};
   },[upgradeTarget,run?.equips,run?.inventory]);
   const[showTransition,setShowTransition]=useState(null);
   const[savedPlayer,setSavedPlayer]=useState(()=>loadFromLS());
@@ -3838,26 +3853,29 @@ function App(){
     return{...s,equips,dustStore,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),maxHp,
       log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${e.displayName} +${nLv}`,cls:"sys"}]}}),[]);
 
-  const doEnhance=useCallback(si=>setRun(s=>{
-    if(s.phase==="combat")return s;const e=s.equips[si];if(!e||e.level<15||e.enhanced)return s;
-    const stIdx=s.inventory.findIndex(x=>x.subtype==="enhance_stone");if(stIdx<0)return s;
-    let inv=[...s.inventory];const st=inv[stIdx];
-    if((st.count||1)>1){inv[stIdx]={...st,count:st.count-1}}else{inv.splice(stIdx,1)}
+  // v1.0.1: one code path for gear in an equip slot or in the inventory
+  // loc = {source:"equip", idx:slot} | {source:"inv", idx:inventoryIndex}
+  const doEnhanceAt=useCallback(loc=>setRun(s=>{
+    if(s.phase==="combat"||!loc)return s;
+    const e=loc.source==="equip"?s.equips[loc.idx]:s.inventory[loc.idx];
+    if(!e||e.type!=="equip"||e.level<15||e.enhanced)return s;
+    if(!s.inventory.some(x=>x.subtype==="enhance_stone"))return s;
     const upd={...e,enhanced:true,cp:Math.round(e.cp*1.15),mainVal:Math.floor(e.mainVal*1.08),
       allSubStats:(e.allSubStats||[]).map(sub=>({...sub,val:Math.floor(sub.val*1.1)}))};
-    const equips=[...s.equips];equips[si]=upd;SFX.fuse();
-    const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
+    const placed=placeGear(s,loc,upd);const inv=consumeStack(placed.inventory,"enhance_stone");
+    SFX.fuse();
+    const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
     // v6.6.5: Track enhances
     const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};ach.enhances=(ach.enhances||0)+1;
-    return{...s,equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),achievements:ach,
+    return{...s,equips:placed.equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),achievements:ach,
       log:[...s.log.slice(-60),{id:uid(),msg:`💎 Enhanced ${upd.displayName}!`,cls:"merge"}]};
   }),[]);
-  const doReforge=useCallback((si,subIdx,newKey)=>setRun(s=>{
-    if(s.phase==="combat")return s;const e=s.equips[si];if(!e||e.level<15)return s;
+  const doReforgeAt=useCallback((loc,subIdx,newKey)=>setRun(s=>{
+    if(s.phase==="combat"||!loc)return s;
+    const e=loc.source==="equip"?s.equips[loc.idx]:s.inventory[loc.idx];
+    if(!e||e.type!=="equip"||e.level<15||!e.allSubStats?.[subIdx])return s;
     if(e.reforgedSub!==undefined&&e.reforgedSub!==null&&e.reforgedSub!==subIdx)return s;
-    const stIdx=s.inventory.findIndex(x=>x.subtype==="reforge_stone");if(stIdx<0)return s;
-    let inv=[...s.inventory];const st=inv[stIdx];
-    if((st.count||1)>1){inv[stIdx]={...st,count:st.count-1}}else{inv.splice(stIdx,1)}
+    if(!s.inventory.some(x=>x.subtype==="reforge_stone"))return s;
     const upd={...e,allSubStats:[...e.allSubStats]};
     // v6.4: new value <= old value (best = equal, most = slightly lower)
     const oldVal=e.allSubStats[subIdx].val;
@@ -3874,11 +3892,14 @@ function App(){
     // v6.4.4.2: Fix — only modify the specific subIdx line, never touch others
     upd.allSubStats[subIdx]={key:finalKey,val:newVal,rolls:(upd.allSubStats[subIdx]?.rolls||0)};
     upd.reforgedSub=subIdx;
-    const equips=[...s.equips];equips[si]=upd;SFX.fuse();
-    const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
-    return{...s,equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),
+    const placed=placeGear(s,loc,upd);const inv=consumeStack(placed.inventory,"reforge_stone");
+    SFX.fuse();
+    const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
+    return{...s,equips:placed.equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),
       log:[...s.log.slice(-60),{id:uid(),msg:`🔄 Reforged ${upd.displayName} sub!`,cls:"merge"}]};
   }),[]);
+  const doEnhance=useCallback(si=>doEnhanceAt({source:"equip",idx:si}),[doEnhanceAt]);
+  const doReforge=useCallback((si,subIdx,newKey)=>doReforgeAt({source:"equip",idx:si},subIdx,newKey),[doReforgeAt]);
   const doUpgradeInv=useCallback((invIdx)=>setRun(s=>{
     if(s.phase==="combat")return s;const item=s.inventory[invIdx];
     if(!item||item.type!=="equip")return s;
@@ -4345,8 +4366,8 @@ function App(){
           {liveUpgradeTarget&&<UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
             onClose={()=>setUpgradeTarget(null)}
             onUpgrade={(eqIdx,invIdx)=>{if(eqIdx!==null)doUpgradeEquip(eqIdx);else if(invIdx!==null)doUpgradeInv(invIdx)}}
-            onEnhance={(eqIdx)=>{if(eqIdx!==null)doEnhance(eqIdx)}}
-            onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforge(eqIdx,subIdx,newKey)}}/>}
+            onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
+            onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/>}
         </div>
         <div className="center-col">
           <Arena run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget}
