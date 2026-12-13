@@ -28,3 +28,11 @@ CHROME_PATH=/usr/bin/google-chrome python tests.py   # use an installed Chrome
 | #6 Retry Hunt | Retry Stage keeps the Hunt difficulty |
 | #7 #8 Encyclopedia | T2 skill branches match the game; faction Hatred table renders |
 | #10 Save version | Old `homa_v640` saves load, are migrated to `homa_save` with `saveVersion`, and exports carry `saveVersion` |
+| 1.0.2 stat formulas | Enemy DEF/pierce, caps, buff and mastery stats, Hatred, Enhance main stat, CR order, player effects |
+
+## Balance simulation
+`sim.py` plays whole runs with the game's own engine (no UI timers): fixed characters, fixed seeds, a simple policy (highest-power ready skill, lowest-HP target). It reports waves cleared, deaths, how often new mechanics fired, and checks that no enemy acts twice in a round.
+```bash
+python sim.py                          # current build, 20 seeds per scenario
+SIM_SEEDS=40 HOMA_COMPARE=old.html python sim.py   # compare with an older build using the same characters and seeds
+```

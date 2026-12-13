@@ -72,7 +72,8 @@
 
 ### 1.3 Lỗi phát hiện khi đọc code
 
-> **Cập nhật 1.0.1:** đã sửa #1, #2, #3, #6, #7, #8, #9, #10 (có kiểm thử tự động, xem `tests/e2e`). #4, #5, #11, #12 là quyết định thiết kế, chờ Q6 và Q9.
+> **Cập nhật 1.0.1:** đã sửa #1, #2, #3, #6, #7, #8, #9, #10 (có kiểm thử tự động, xem `tests/e2e`).
+> **Cập nhật 1.0.2:** đã sửa #4, #5, #12, #15, #16. Còn mở: #11 (chờ Q9), #13 và #14 (kế hoạch 1.0.3).
 
 | # | Lỗi | Vị trí (khoảng dòng) | Ảnh hưởng |
 |---|---|---|---|
@@ -87,7 +88,11 @@
 | 9 | Bulk sell vẫn tính `goldGain` nhưng không dùng (vàng đã bị bỏ). | 3934 | Code thừa |
 | 10 | Khoá save `homa_v640` không khớp phiên bản; save chưa có trường `saveVersion` để migrate. | 1015 | Khó nâng cấp save về sau |
 | 11 | *(phát hiện ở 1.0.1)* Bảng nhánh riêng cho T2 (`genBranches`: Sharpen/Swift/Precision…) được sinh ra nhưng không nơi nào dùng. Sách kỹ năng trên công pháp T2 áp nhánh T1 của môn ở ô Art A. | 769–797, 1624 | Thiết kế T2 chưa được nối vào game — chờ Q9 |
-| 12 | *(phát hiện ở 1.0.1)* Enhance tăng `mainVal` 8%, nhưng main stat được tính theo bảng `MAINSTAT_TABLE` theo cấp, không đọc `mainVal`, nên phần +8% main stat không có tác dụng (substat +10% thì có). | Enhance, `getEquipStats` | Mô tả Enhance hứa nhiều hơn thực tế — gộp vào Q6 |
+| 12 | *(phát hiện ở 1.0.1)* Enhance tăng `mainVal` 8%, nhưng main stat được tính theo bảng `MAINSTAT_TABLE` theo cấp, không đọc `mainVal`, nên phần +8% main stat không có tác dụng (substat +10% thì có). | Enhance, `getEquipStats` | ✅ Sửa ở 1.0.2 (`mainStatValue`) |
+| 13 | *(phát hiện ở 1.0.2)* **40 hiệu ứng nhánh kỹ năng không có tác dụng**: afterimageDmgReduce, atkDebuff, bonusCloneBombPct, bonusCrit, bonusCritD, buffDur, buffMult, burnDur, cleanse, counterChance, crDelay, crPush, defIgnore, defScale, defShred, detonateAtkUp, detonates, dmgReduce, doubleDodge, dualAtkBonus, echoCritBonus, eff2, eff2Chance, effChance2, execute, healOnKill, healPct, hpCostReduce, hpScale, lifestealBonus, multiDebuff, poisonDur, provoke, reflectPct, regen, revive, selfHeal, spdBonus, spreadPoison, taunt. Người chơi chọn nhánh nhưng chỉ các nhánh "+X% power", "−CD", "+EFF" và một số nhánh của Phantom Severance có tác dụng. | `branches` của 13 môn, `genBranches` | 📋 1.0.3 |
+| 14 | *(phát hiện ở 1.0.2)* AI của quái gần như không bao giờ dùng kỹ năng buff (DEF Up, CR Push): vòng chọn kỹ năng luôn rơi về đòn đánh thường có CD 0. Ví dụ Fortify của Iron Knight, Tailwind của Wind Herald. Cơ chế đã chạy ở 1.0.2 nhưng hiếm khi được kích hoạt. | `doEnemyTurn`, chọn kỹ năng | 📋 1.0.3 |
+| 15 | *(phát hiện ở 1.0.2)* Một quái có thể **đánh hai lần trong một vòng**: thứ tự vòng được tính lại sau khi người chơi ra đòn, nên quái bị đổi tốc độ có thể lọt sang nửa sau vòng. Mô phỏng ở 1.0.1 ghi nhận 2 lần trong 20 lượt chơi Story. | `resolveEnemyPhase` | ✅ Sửa ở 1.0.2 (lưu thứ tự vòng `_roundAfter`) |
+| 16 | *(phát hiện ở 1.0.2)* Hiệu ứng của quái lên người chơi (stun, burn, SPD Down…) chỉ ghi log. RES của người chơi lại bị trừ vào tỉ lệ hiệu ứng AoE *của chính người chơi*. Kỹ năng đánh đơn chỉ áp được stun. CR push/delay không còn tác dụng từ khi đổi sang hệ lượt theo vòng. | `resolveEnemyPhase`, `executeSkill`, `buildRoundOrder` | ✅ Sửa ở 1.0.2 |
 
 ### 1.4 Nợ kỹ thuật cản trực tiếp 3 mục tiêu sắp tới
 
@@ -129,6 +134,8 @@
 |---|---|---|---|---|
 | 1.0.0 | Baseline public | Đưa v6.6.7 lên GitHub, chơi được qua GitHub Pages, không đổi gameplay | — | ✅ 14/12/2026 |
 | 1.0.1 | Sửa lỗi | Lỗi #1–3 và #6–10 ở mục 1.3; #4–5 chờ quyết định (Q6) | 1.0.0 | ✅ 14/12/2026 |
+| 1.0.2 | Chỉ số và cân bằng | Lỗi #4, #5, #12, #15, #16; gộp Load/Import; khoảng giá trị Reforge | 1.0.1 | ✅ 14/12/2026 |
+| 1.0.3 | Nhánh kỹ năng | Lỗi #13 (40 hiệu ứng nhánh), #14 (AI quái dùng buff), quyết định Q9 | 1.0.2 | 📋 |
 | 1.1.0 | Build và cấu trúc | Vite, tách module, tự host font, design tokens, bỏ Babel lúc chạy, `saveVersion` | 1.0.0 | 📋 (còn chờ Q3) |
 | 1.2.0 | Song ngữ | Hệ thống i18n EN/VI, màn chọn ngôn ngữ | 1.1.0 | 📋 |
 | 1.3.0 | Responsive | Máy tính, tablet, điện thoại; thao tác cảm ứng | 1.1.0, nên sau 1.2.0 | 📋 |
@@ -491,10 +498,37 @@ Làm 2 bước để kiểm soát chất lượng:
 | Q3 | Bản phát hành cuối vẫn là 1 file HTML, hay chấp nhận thư mục build? | 4.3 |
 | Q4 | ✅ **Đã chốt:** tên đầy đủ viết bằng tiếng Việt; viết tắt giữ tiếng Anh (ATK, DEF, HP, SPD, CRT, CDM, EFF, RES). Trong cùng một khối giao diện phải đồng nhất: bảng trạng thái đã dùng viết tắt thì mọi dòng trong bảng đều viết tắt, không trộn với tên đầy đủ. | 4.4 |
 | Q5 | Chốt các thuật ngữ còn ❓ ở bảng 4.4 (Spirit Severing, Undying, Martial Art, Mastery) | 4.4 |
-| Q6 | Pierce và các chỉ số chưa có hiệu lực (lỗi #4, #5, #12): kích hoạt trong công thức (thay đổi cân bằng), hay gỡ khỏi mô tả? | Một bản cân bằng riêng (đề xuất 1.0.2 hoặc 1.1.x) |
-| Q9 | Nâng cấp công pháp T2: giữ như hiện tại (dùng nhánh T1 của môn ở ô Art A), hay nối bảng nhánh T2 riêng đã thiết kế sẵn (lỗi #11)? | Cân bằng T2; Encyclopedia đã mô tả đúng hành vi hiện tại |
+| Q6 | ✅ **Đã chốt (14/12/2026): kích hoạt.** Làm ở 1.0.2; chỉ số đang chạy tốt (CRT, CDM, EFF) giữ nguyên, Encyclopedia sửa cho khớp. | 1.0.2 |
+| Q9 | Nâng cấp công pháp T2: giữ như hiện tại (dùng nhánh T1 của môn ở ô Art A), hay nối bảng nhánh T2 riêng đã thiết kế sẵn (lỗi #11)? Xem giải thích ở 6.1. | 1.0.3 |
 | Q7 | Có định kiếm tiền hoặc nhận ủng hộ không? | Chọn giấy phép asset (tránh NC) |
 | Q8 | Có thêm tiếng Trung sau này không? | Chọn font từ 1.2.0 |
+
+### 6.1 Giải thích Q9 — nâng cấp công pháp T2
+
+**Hiện tại game làm gì.** Dung hợp Art A + Art B ra một công pháp T2, nhưng công pháp đó vẫn mang "môn" của **Art A**. Mỗi lần dùng sách kỹ năng lên mốc +5/+10/+15, game đưa ra 2 nhánh lấy từ **cây nhánh T1 của môn Art A**, ở đúng ô kỹ năng đó. Ví dụ Thunder Sword đặt ở ô A thì ô S1 sẽ có Surge/Chain, Voltage/Paralyze, Judgment/Overload, dù kỹ năng S1 lúc này có thể là kỹ năng lai.
+
+**Trong code có sẵn một phương án khác chưa dùng.** Hàm `genBranches` dựng một bộ nhánh riêng cho T2, giống nhau cho mọi công pháp T2 và chia theo ô:
+
+| Ô | +5 | +10 | +15 |
+|---|---|---|---|
+| S1 (đánh thường) | Sharpen +20% / Swift +8 SPD | Precision +30% / Lethal +18% CRT +10% CDM | Perfect S1 +50% / Dual Nature +20% đánh đôi |
+| S2 (khống chế) | Expand +18% / Control +15% EFF | Dominate +28% và thành AoE / Lockdown CR Delay | Overwhelm +45% −2 CD / Cascade nhiều debuff |
+| S3 (tối thượng) | Charge +15% / Recover +8% lifesteal | Unleash +35% / Harmony +15% CRT +20% CDM | Transcend +55% / Pinnacle +30% CDM −3 CD |
+
+**So sánh**
+
+| | A. Giữ như hiện tại | B. Dùng bảng nhánh T2 riêng |
+|---|---|---|
+| Người chơi thấy gì | Nhánh phụ thuộc môn đặt ở ô A, một quy tắc ẩn (từ 1.0.1 Encyclopedia đã ghi rõ) | Mọi T2 nâng cấp theo một bộ nhánh rõ ràng theo ô |
+| Bản sắc | Giữ chất riêng của từng môn (Flame vẫn có nhánh burn…) | Mất chất riêng; T2 nào cũng chọn giữa sát thương / tốc / crit |
+| Độ khớp | Có nhánh không hợp với kỹ năng lai (ví dụ "Ignition: nổ burn" trên một kỹ năng không gây burn) | Thiết kế riêng cho T2 nên luôn hợp |
+| Chiến thuật | Chọn môn nào đặt ô A là một quyết định có ý nghĩa | Thứ tự A/B không còn quan trọng |
+| Chi phí làm | Không cần làm gì thêm | Nối bảng vào sách kỹ năng; nhiều nhánh của bảng (Swift, Lethal, Dual Nature, Lockdown, Cascade, Recover, Harmony…) dùng đúng các trường đang "chết" ở lỗi #13, nên phải làm cùng 1.0.3 |
+| Save | Không ảnh hưởng | Không ảnh hưởng (nhánh tra theo ô lúc dùng sách, không lưu hàm vào save) |
+
+**Phương án lai C:** +5 và +10 lấy từ bảng T2 (rõ ràng, hợp với kỹ năng lai); +15 lấy nhánh cuối của môn Art A (giữ chất riêng ở mốc lớn nhất).
+
+**Đề xuất:** B nếu ưu tiên dễ hiểu và cân bằng; C nếu muốn giữ bản sắc môn phái. Phương án nào cũng nên làm cùng 1.0.3, vì cả hai đều cần các hiệu ứng nhánh ở lỗi #13 chạy được.
 
 ---
 
@@ -536,6 +570,45 @@ Làm 2 bước để kiểm soát chất lượng:
 ---
 
 ## 8. Nhật ký phiên bản
+
+### v1.0.2 — Chỉ số và cân bằng (14/12/2026) · ✅
+**Mục tiêu:** mọi chỉ số hiển thị đều có tác dụng (Q6 = kích hoạt); dọn các vấn đề nhỏ.
+
+**Liên kết:** Release https://github.com/dothienan245/homa-path-of-heroes/releases/tag/v1.0.2
+
+**Thay đổi**
+- fix(menu): gộp Load vào Import (hai nút làm cùng một việc). fix(gear): Reforge sang chỉ số khác quy đổi giá trị theo thang của chỉ số mới (`ref = old × max_mới / max_cũ`), khoảng roll luôn hợp lệ.
+- fix(gear) #12: `mainStatValue` là nguồn duy nhất cho main stat; đồ đã Enhance ×1.08 ở mọi chỗ tính và hiển thị.
+- feat(stats): `combatStats` gom chỉ số phụ từ set + buff đột phá + mastery/Hatred, có giới hạn: pierce ≤50, lifesteal 20/25, giảm sát thương 40/50, dodge 30/40 (soft/hard; vượt soft tính một nửa), counter ≤100. `getMasteryBonuses` giữ đủ mọi khoá mốc (trước bị rơi mất highHpAtk, counter, dodge, regen, armorShred, dotSlow). `getBuffBonuses` thêm giảm sát thương, khiên, regen, counter, dodge. Bảng `HATRED_STATS` dạng số, áp vào mastery.
+- feat(combat) #4: `enemyDefMult` — sát thương × (1 − DEF/(DEF+1200)), tối đa −50%; pierce trừ phần DEF; kỹ năng loại "pierce" bỏ qua DEF; DEF Up của quái ×1.5; armor shred của Metal mastery. PvP: pierce của set áp vào DEF đối thủ.
+- feat(combat) #5: dodge bị động (+ Mirage 6 món né thêm đòn kế), counter bằng S1, regen cuối vòng (set/buff/mastery + Iron Skin), lifesteal và hồi máu nhân heal power, khiên đầu wave từ set/buff/Earth 100, mốc mastery: burn/DoT, element crit, DEF→ATK, ATK khi HP > 80%, DoT làm chậm quái.
+- feat(combat) #16: hiệu ứng quái lên người chơi (stun mất lượt tối đa 2 lần liền, burn, poison, SPD Down, ATK Down, Heal Block, CR Delay) với tỉ lệ = tỉ lệ kỹ năng − RES (không dưới 15%); Fortify chặn. Hàm `applyEnemyEffect` dùng chung cho mọi kiểu đòn của người chơi. CR Push/Delay đổi thứ tự vòng sau. Badge trạng thái cho người chơi và quái.
+- fix(combat) #15: lưu thứ tự vòng (`_roundAfter`) nên mỗi quái hành động đúng một lần mỗi vòng.
+- docs(game): Encyclopedia ghi đúng công thức DEF/RES và các giới hạn; bỏ soft cap không có thật của CRT/CDM/EFF/RES; sửa mô tả set Mirage, Sage và hiệu ứng Nullify, Fortify. Bỏ dòng "armor shred resist" khỏi Hatred (không có gì để kháng).
+- test: unit test công thức (`1.0.2 stat formulas`) và mô phỏng cân bằng `tests/e2e/sim.py`.
+
+**Quyết định và lý do**
+- Không đổi các chỉ số vốn đang chạy (CRT, CDM, EFF) để không làm yếu build cũ; Encyclopedia sửa theo hành vi thật.
+- Hằng số DEF 1200 được chọn để Story gần như không đổi (≤5%), còn Endless khó dần (stage 20 ≈ 9–15%, stage 40 ≈ 21–32%).
+- Lỗi #13 (40 hiệu ứng nhánh) để sang 1.0.3: số lượng lớn và mỗi nhánh là một cơ chế riêng, nên cần một vòng cân bằng riêng.
+
+**Ảnh hưởng save:** không đổi định dạng (vẫn `saveVersion` 1). Nhân vật cũ mạnh hay yếu đi tuỳ build (xem mô phỏng).
+
+**Kiểm thử**
+- 8/8 test e2e đạt (7 test cũ + test công thức mới).
+- Mô phỏng 20 seed mỗi kịch bản, cùng nhân vật và cùng seed trên hai bản (số wave vượt qua, trung vị):
+
+| Kịch bản | 1.0.1 | 1.0.2 |
+|---|---|---|
+| Story, đồ đầu game | 58 (về đích) | 58 (về đích) |
+| Endless 15, đồ epic | 37,5 | 39 |
+| Endless 22, kỹ năng pierce (Star Gate) | 3 | 3 |
+| Endless 22, không pierce (Fire mastery 60) | 4 | 7 |
+| Endless 15, buff dodge/counter/regen | 9 | 29 |
+
+Lượt quái đánh đôi: 1.0.1 có 2 lần ở một lượt chạy; 1.0.2 luôn bằng 0. Không có lỗi JavaScript.
+
+**Lỗi đã biết:** #11 (chờ Q9), #13, #14 (kế hoạch 1.0.3); nợ kỹ thuật ở mục 1.4.
 
 ### v1.0.1 — Sửa lỗi (14/12/2026) · ✅
 **Mục tiêu:** sửa các lỗi rõ ràng ở bản 1.0.0, không đổi cân bằng.
