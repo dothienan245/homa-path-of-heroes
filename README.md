@@ -21,7 +21,7 @@ HoMa: Path of Heroes is a turn-based cultivation RPG that runs in the browser. P
 ### How to play
 - Open the link above. No install is needed, but the first load needs internet access.
 - The first load compiles the game in your browser and can take 5–10 seconds.
-- Progress is saved in your browser (localStorage). Use **Export** in the main menu to back up your save, and **Load** to restore it on another device or browser.
+- Progress is saved in your browser (localStorage). Use **Export** in the main menu to back up your save, and **Import** to restore it on another device or browser.
 
 ### Run locally
 Download `index.html` and open it in a modern browser (Chrome, Edge, Firefox or Safari).
