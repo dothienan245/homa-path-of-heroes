@@ -129,11 +129,13 @@ def t_upgrade_inventory(g):
     cell.click()
     right.get_by_role("button", name="⚒ Upgrade").click()
     left = g.page.locator(".left-col")
+    stones = lambda inv, sub: sum(x.get("count", 1) for x in inv if x.get("subtype") == sub)
+    inv0 = g.state()["run"]["inventory"]; enh0, ref0 = stones(inv0, "enhance_stone"), stones(inv0, "reforge_stone")
     left.get_by_role("button", name="💎 Enhance").click()
     g.page.wait_for_timeout(300)
     inv = g.state()["run"]["inventory"]
     ring = next((x for x in inv if x["id"] == "t_eq1"), None)
-    enh_ok = bool(ring and ring.get("enhanced")) and not any(x.get("subtype") == "enhance_stone" for x in inv)
+    enh_ok = bool(ring and ring.get("enhanced")) and stones(inv, "enhance_stone") == enh0 - 1  # loot may add stones
     box_text = left.inner_text()
     box_follows = "Legendary Ring" in box_text
     # Reforge the first substat (Reroll keeps the stat, changes the value)
@@ -144,7 +146,7 @@ def t_upgrade_inventory(g):
         g.page.wait_for_timeout(300)
         inv = g.state()["run"]["inventory"]
         ring = next((x for x in inv if x["id"] == "t_eq1"), None)
-        ref_ok = bool(ring and ring.get("reforgedSub") == 0) and not any(x.get("subtype") == "reforge_stone" for x in inv)
+        ref_ok = bool(ring and ring.get("reforgedSub") == 0) and stones(inv, "reforge_stone") == ref0 - 1
     except Exception as e:
         ref_detail = str(e)[:80]
     ok = enh_ok and ref_ok and box_follows
