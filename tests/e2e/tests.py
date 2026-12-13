@@ -216,9 +216,39 @@ def t_save_version(g):
                                   f"old key kept={legacy_kept}; export saveVersion={exported.get('saveVersion')}"}
 
 
+def t_stat_formulas(g):
+    """v1.0.2 — formulas behind #4, #5, #12 and CR order, checked directly against the game's functions."""
+    r = g.page.evaluate("""()=>{
+      const mv={type:"atk",power:1}, pmv={type:"pierce",power:1};
+      const out={};
+      out.def1200=enemyDefMult({def:1200},mv,{pierce:0});
+      out.def1200p50=enemyDefMult({def:1200},mv,{pierce:50});
+      out.pierceSkill=enemyDefMult({def:5000},pmv,{pierce:0});
+      out.defUpCap=enemyDefMult({def:1200,defBuff:2},mv,{pierce:0});
+      out.soft35=softCap(35,30,40); out.soft90=softCap(90,30,40);
+      out.buffDodge=combatStats([],[BUFF_POOL.find(b=>b.id==="bf_dodge")],{}).dodge;
+      out.buffShield=combatStats([],[BUFF_POOL.find(b=>b.id==="bf_shield")],{}).shieldPct;
+      const w=getMasteryBonuses("water",60); out.waterHighHpAtk=w.highHpAtk; out.waterAtkPct=w.atkPct; out.waterBurnTaken=w.burnTaken;
+      out.earth100Shield=combatStats([],[],getMasteryBonuses("earth",100)).shieldPct;
+      out.enhMain=mainStatValue({mainStat:"atkFlat",level:15,enhanced:true}); out.plainMain=mainStatValue({mainStat:"atkFlat",level:15});
+      const ord=buildRoundOrder(100,[{id:"a",hp:1,spd:300,crLast:true},{id:"b",hp:1,spd:10,crFirst:true}],1);
+      out.order=ord.map(a=>a.type==="player"?"P":["a","b"][a.idx]).join("");
+      const ordDelay=buildRoundOrder(300,[{id:"a",hp:1,spd:10}],1,{playerLast:true});
+      out.orderDelay=ordDelay.map(a=>a.type==="player"?"P":"a").join("");
+      const pf=applyPlayerEffect(makePfx({}),"stun",100); out.stun=pf.stun;
+      out.fortify=makePfx({fortify:1}).fortify;
+      return out}""")
+    exp = {"def1200": 0.5, "def1200p50": round(1 - 600 / 1800, 6), "pierceSkill": 1, "defUpCap": 0.5, "soft35": 32.5, "soft90": 40,
+           "buffDodge": 6, "buffShield": 10, "waterHighHpAtk": 11, "waterAtkPct": -8, "waterBurnTaken": 10, "earth100Shield": 38,  # 25% × late-mastery boost 1.5
+           "enhMain": 540, "plainMain": 500, "order": "bPa", "orderDelay": "aP", "stun": True, "fortify": 1}
+    bad = {k: (r.get(k), v) for k, v in exp.items() if (round(r.get(k), 6) if isinstance(r.get(k), float) else r.get(k)) != v}
+    return {"pass": not bad, "detail": "all formulas match" if not bad else f"mismatch (got, expected): {bad}"}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
-         ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version)]
+         ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
+         ("1.0.2 stat formulas", t_stat_formulas)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
