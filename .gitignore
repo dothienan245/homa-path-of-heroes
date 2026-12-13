@@ -25,3 +25,5 @@ homa_pvp_*.json
 tests/e2e/node_modules/
 tests/e2e/package-lock.json
 __pycache__/
+tests/e2e/sim_results.json
+tests/e2e/results.json
