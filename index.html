@@ -2782,7 +2782,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
     <button onClick={()=>elem&&setStep(2)} disabled={!elem} className="btn" style={{width:"100%",background:elem?"linear-gradient(135deg,#8a6820,#dcb450)":"rgba(255,255,255,.03)",color:elem?"#16182a":"#2a2a3a",border:"none",borderRadius:6,padding:"9px",fontSize:20,fontWeight:700}}>Next →</button>
   </div></div>)}
 
-function MainMenu({player,onSelectMode,onNewChar,onSave,onLoad,onExport,onResume,hasPausedRun,onPvPExport,onPvPArena,onChangelog}){
+function MainMenu({player,onSelectMode,onNewChar,onSave,onLoad,onImport,onExport,onResume,hasPausedRun,onPvPExport,onPvPArena,onChangelog}){
   const[huntDiff,setHuntDiff]=useState(0);
   return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:580}}>
     <div style={{fontSize:30,color:C.gold,marginBottom:2,letterSpacing:2}}>HoMa: Path of Heroes</div>
@@ -2818,7 +2818,7 @@ function MainMenu({player,onSelectMode,onNewChar,onSave,onLoad,onExport,onResume
     <div style={{display:"flex",gap:4,justifyContent:"center",flexWrap:"wrap"}}>
       <button onClick={onSave} className="btn" style={{background:"rgba(68,204,85,.1)",border:"1px solid rgba(68,204,85,.2)",color:"#44cc55",padding:"3px 10px",borderRadius:4,fontSize:13}}>💾 Save</button>
       <button onClick={onLoad} className="btn" style={{background:"rgba(85,153,255,.1)",border:"1px solid rgba(85,153,255,.2)",color:"#5599ff",padding:"3px 10px",borderRadius:4,fontSize:13}}>📂 Load</button>
-      <label className="btn" style={{background:"rgba(170,136,255,.1)",border:"1px solid rgba(170,136,255,.2)",color:"#aa88ff",padding:"3px 10px",borderRadius:4,fontSize:13,cursor:"pointer"}}>📥 Import<input type="file" accept=".json" style={{display:"none"}} onChange={e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(!p.achievements)p.achievements={kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0};if(!p.dustStore)p.dustStore={helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0};onLoad();/* trigger load flow */}catch(ex){}};r.readAsText(f)}}/></label>
+      <label className="btn" style={{background:"rgba(170,136,255,.1)",border:"1px solid rgba(170,136,255,.2)",color:"#aa88ff",padding:"3px 10px",borderRadius:4,fontSize:13,cursor:"pointer"}}>📥 Import<input type="file" accept=".json" style={{display:"none"}} onChange={e=>{const inp=e.target;const f=inp.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{let p=null;try{p=JSON.parse(ev.target.result)}catch(ex){}onImport(p);inp.value=""};r.readAsText(f)}}/></label>
       <button onClick={onExport} className="btn" style={{background:"rgba(220,180,80,.08)",border:"1px solid rgba(220,180,80,.15)",color:C.gold,padding:"3px 10px",borderRadius:4,fontSize:13}}>📤 Export</button>
     </div>
     {/* PvP Section */}
@@ -4294,7 +4294,7 @@ function App(){
   if(screen==="menu"&&player)return(<React.Fragment>
     <MainMenu player={player} onSelectMode={onSelectMode}
     onNewChar={()=>{setPlayer(null);setPausedRun(null);setScreen("char_select")}}
-    onSave={doSave} onLoad={doLoad} onExport={doExport}
+    onSave={doSave} onLoad={doLoad} onImport={applyLoadedSave} onExport={doExport}
     onResume={onResumeGame} hasPausedRun={!!pausedRun}
     onPvPExport={()=>exportPvPProfile(player)}
     onPvPArena={()=>setShowPvP(true)}
