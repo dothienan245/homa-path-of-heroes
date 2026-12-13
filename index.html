@@ -3753,7 +3753,7 @@ function App(){
     const p={...player,achievements:run.achievements||player.achievements};
     const r=newRun(p,run.mode);setRun(r)}},[run,player]);
   const onRetryStage=useCallback(()=>{if(!run)return;
-    const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode);
+    const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode,run.huntDiff||0); // v1.0.1: keep Hunt difficulty on retry
     const pSpd=calcSpd(run.equips,run.buffs,run.mastery);
     const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
     const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEn);
