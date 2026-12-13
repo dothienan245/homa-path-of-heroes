@@ -4127,6 +4127,7 @@ function App(){
       const schoolId=s.martial?.schoolId||"";
       const aliveEnemies=aliveIdx.map(i=>s.enemies[i]);
       let chosenMi=0;
+      let goapTargetIdx=null; // v1.0.1: GOAP target kept outside the scoring block so it is actually used
       // Step 1: Check manual priority override (only when user explicitly enabled it)
       if(pvePrioEnabled&&pvePrio){
         const manualPick=pvePrio.find(idx=>idx>=0&&idx<moves.length&&(moves[idx]?.currentCd||0)===0);
@@ -4271,10 +4272,11 @@ function App(){
           }
           // v6.6.7 FIX: Assign GOAP result to chosenMi
           chosenMi=bestAction.i;
+          if(bestAction._targetIdx!==undefined)goapTargetIdx=bestAction._targetIdx;
         }
       }
       // v6.6.7: Use GOAP target selection or fallback to best target heuristic
-      const bestIdx=(typeof bestAction!=="undefined"&&bestAction._targetIdx!==undefined)?bestAction._targetIdx:
+      const bestIdx=(goapTargetIdx!==null&&s.enemies[goapTargetIdx]?.hp>0)?goapTargetIdx:
         aliveIdx.reduce((bi,i)=>{const a=s.enemies[i],b=s.enemies[bi];
           if(a.isBoss&&!b.isBoss)return i;if(b.isBoss&&!a.isBoss)return bi;
           return a.hp/a.maxHp<b.hp/b.maxHp?i:bi},aliveIdx[0]);
