@@ -939,12 +939,14 @@ function makeHuntBoss(huntGroup,diffIdx,stage){
   return{id:uid(),isBoss:true,isHuntBoss:true,defId:boss.id,name:boss.name,color:boss.color,
     elemId:BOSS_ELEMS[stage%5],specials:boss.specials||[],
     hp:Math.round(hpB*boss.hpM*em*ss),maxHp:Math.round(hpB*boss.hpM*em*ss),
-    atk:Math.round(atkB*boss.atkM*em*ss),spd:Math.round(rawSpd*boss.spdM),
+    atk:Math.round(atkB*boss.atkM*em*ss),spd:capEnemySpd(Math.round(rawSpd*boss.spdM)),
     def:Math.round((2+eqS*2.5)*em),skills:boss.skills,skillCds:boss.skills.map(()=>0),
     cr:0,dotTurns:0,dotDmg:0,poisonStacks:0,poisonDur:0,stunned:false,enraged:false,spdDown:0,shield:0,maxShield:0,defBreakTurns:0,
     // v6.4.4.2: Special abilities
     hasRevive:boss.specials?.includes("revive"),revived:false,
     hasShield:boss.specials?.includes("shield"),
+    // v1.0.3: "shield" special — starts with a shield of 20% max HP
+    ...(boss.specials?.includes("shield")?{shield:Math.round(hpB*boss.hpM*em*ss*0.2),maxShield:Math.round(hpB*boss.hpM*em*ss*0.2)}:{}),
     hasDualAtk:boss.specials?.includes("dual_atk"),
     hasAoeResist:boss.specials?.includes("aoe_resist")};
 }
@@ -1402,29 +1404,44 @@ function previewDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,master
 }
 
 // v6.6.7: Round-based turn order — build ordered list of all actors in a round
-// opts (v1.0.2): playerLast (player hit by CR Delay), dotSlow (% SPD lost by enemies with a DoT, Wood 70)
-// Priority: CR Push (crFirst) → normal → CR Delay (crLast); then SPD tier, SPD, seed.
-function buildRoundOrder(pSpd,enemies,roundSeed,opts={}){
-  const rng2=createRNG(hash32(`${_battleSeed}:round:${roundSeed}`));
-  const actors=[];
-  actors.push({type:"player",idx:-1,spd:pSpd,tier:spdTier(pSpd),seed:rng2.next(),pri:opts.playerLast?0:1});
-  enemies.forEach((e,i)=>{if(e.hp<=0)return;
-    let effSpd=e.spdDown?Math.floor(e.spd*0.8):e.spd;
-    if(opts.dotSlow&&((e.dotTurns||0)>0||(e.poisonStacks||0)>0))effSpd=Math.floor(effSpd*(1-opts.dotSlow/100));
-    actors.push({type:"enemy",idx:i,spd:effSpd,tier:spdTier(effSpd),seed:rng2.next(),pri:e.crFirst?2:e.crLast?0:1})});
-  actors.sort((a,b)=>{if(b.pri!==a.pri)return b.pri-a.pri;if(b.tier!==a.tier)return b.tier-a.tier;if(b.spd!==a.spd)return b.spd-a.spd;return a.seed-b.seed});
-  return actors;
+// v1.0.3: CR gauge (ATB). Every unit's CR fills at SPD/1000 per tick; at 100 it acts and drops to 0.
+// Higher SPD = more turns. CR Push / CR Delay add or remove CR directly (CR can go down to −50).
+const ENEMY_SPD_SOFT=150;   // enemy SPD above this counts 40% (keeps late Endless from out-turning the player 2:1)
+function capEnemySpd(spd){return spd<=ENEMY_SPD_SOFT?spd:Math.floor(ENEMY_SPD_SOFT+(spd-ENEMY_SPD_SOFT)*0.4)}
+function enemyEffSpd(e,dotSlow){
+  let v=e.spd*((e.spdDown||0)>0?0.8:1);
+  if(dotSlow&&((e.dotTurns||0)>0||(e.poisonStacks||0)>0))v*=1-dotSlow/100;
+  return Math.max(1,Math.floor(v));
 }
-
-// v6.6.7: Deterministic CR init — all start at 0, round order determines who goes first
+// v1.0.3: passive bonuses granted by the equipped martial art's upgrade branches
+function martialPassives(martial){
+  const out={spdBonus:0,counterChance:0,dmgReduce:0,revive:false,afterimageDmgReduce:0};
+  (martial?.moves||[]).forEach(m=>{if(!m)return;out.spdBonus+=m.spdBonus||0;out.counterChance+=m.counterChance||0;
+    out.dmgReduce+=m.dmgReduce||0;if(m.revive)out.revive=true;out.afterimageDmgReduce=Math.max(out.afterimageDmgReduce,m.afterimageDmgReduce||0)});
+  return out;
+}
+function playerSpdOf(equips,buffs,mastery,martial){return calcSpd(equips,buffs,mastery)+martialPassives(martial).spdBonus}
+// Starting CR: the fastest unit starts at 60, everyone else in proportion to SPD
 function initCR(pSpd,enemies){
-  const order=buildRoundOrder(pSpd,enemies,0);
-  const firstIsPlayer=order.length>0&&order[0].type==="player";
-  const pCR=firstIsPlayer?100:0;
-  return{pCR,enemies:enemies.map((e,i)=>{
-    const actorEntry=order.find(a=>a.type==="enemy"&&a.idx===i);
-    return{...e,cr:actorEntry&&order.indexOf(actorEntry)===0&&!firstIsPlayer?100:0,_roundOrder:order.findIndex(a=>a.type==="enemy"&&a.idx===i)}
-  })}}
+  const mx=Math.max(pSpd,...enemies.map(e=>enemyEffSpd(e)));
+  return{pCR:Math.floor(60*pSpd/mx),enemies:enemies.map(e=>({...e,cr:Math.floor(60*enemyEffSpd(e)/mx)}))};
+}
+// Who acts next, without changing the game state (turn preview, AI)
+function predictTurns(state,n=6){
+  const cs=combatStats(state.equips,state.buffs,state.mastery);
+  const pBase=state._adjustedPSpd||playerSpdOf(state.equips,state.buffs,state.mastery,state.martial);
+  const pSpd=(state.pfx?.spdDown||0)>0?Math.floor(pBase*0.8):pBase;
+  const units=[{key:"player",cr:Math.min(100,state.pCR||0),rate:crFillRate(pSpd),pl:true}];
+  (state.enemies||[]).forEach(e=>{if(e.hp>0)units.push({key:e.id,cr:e.cr||0,rate:crFillRate(enemyEffSpd(e,cs.dotSlow)),pl:false})});
+  const out=[];
+  for(let k=0;k<n;k++){
+    let pick=units.filter(u=>u.cr>=100).sort((a,b)=>(b.pl-a.pl)||(b.cr-a.cr))[0];
+    if(!pick){let t=Infinity;units.forEach(u=>{const tt=(100-u.cr)/u.rate;if(tt<t-1e-9||(Math.abs(tt-t)<1e-9&&u.pl)){t=tt;pick=u}});
+      units.forEach(u=>{u.cr+=u.rate*t});pick.cr=100}
+    out.push(pick.key);pick.cr=0;
+  }
+  return out;
+}
 function applyWaveSpdVariance(entities,pSpd){
   const pVar=1.0+_globalRng.next()*0.05;
   const adjustedPSpd=Math.floor(pSpd*pVar);
@@ -1444,106 +1461,123 @@ function applyPlayerEffect(pfx,eff,hitRaw){
   }
   return pfx;
 }
-// v1.0.2: if the player is stunned, the player's turn is skipped (at most twice in a row)
-function resolveEnemyPhase(state){
-  let ns=resolveEnemyPhaseOnce(state);
-  for(let k=0;k<2&&ns.phase==="combat"&&ns.pfx?.stun&&ns.enemies.some(e=>e.hp>0);k++){
-    ns={...ns,pfx:{...ns.pfx,stun:false},log:[...ns.log.slice(-60),{id:uid(),msg:"💫 You are stunned — turn skipped",cls:"boss"}]};
-    ns=resolveEnemyPhaseOnce(ns);
-  }
-  if(ns.pfx?.stun)ns={...ns,pfx:{...ns.pfx,stun:false}};
-  return ns;
+// v1.0.3: enemy skill choice. Heal when low, raise buffs that are not active, prefer AoE/strong/effect skills.
+function chooseEnemySkill(ne,skills,cds){
+  const hpPct=ne.hp/ne.maxHp;const ready=j=>(cds[j]||0)<=0;
+  for(let j=skills.length-1;j>=1;j--){const k=skills[j];if(ready(j)&&k.heal&&hpPct<0.4&&!((ne.healBlock||0)>0))return j}
+  for(let j=skills.length-1;j>=1;j--){const k=skills[j];if(!ready(j)||!k.buff)continue;
+    if(k.buff==="def_up"&&!((ne.defBuff||0)>0))return j;if(k.buff==="atk_up"&&!((ne.atkUp||0)>0))return j;if(k.buff==="cr_push")return j}
+  for(let j=skills.length-1;j>=1;j--){const k=skills[j];if(ready(j)&&(k.mult||0)>0&&(k.aoe||k.mult>1.2||k.eff||k.drain))return j}
+  return 0;
 }
-function resolveEnemyPhaseOnce(state){
-  // v6.6.7: Round-based turn system — after player acts, all remaining enemies in round act,
-  // then new round starts and all enemies before player act, then return pCR=100
+// v1.0.3: Hunt boss "revive" special — once per fight, at 30% HP
+function reviveBosses(enemies,log){
+  let changed=false;
+  const out=enemies.map(e=>{if(e.hp<=0&&e.hasRevive&&!e.revived){changed=true;
+    log.push({id:uid(),msg:`🔥 ${e.name} revives!`,cls:"boss"});
+    return{...e,hp:Math.floor(e.maxHp*0.3),revived:true,dotTurns:0,poisonStacks:0,stunned:false,cr:0}}return e});
+  return changed?out:enemies;
+}
+// Runs everything between two player turns. Returns the state at the start of the player's next turn (pCR 100),
+// or phase "dead". Called after the player acts (pCR 0) and at wave start (pCR from initCR).
+function resolveEnemyPhase(state){
   let{pCR,enemies,hp,equips,defBuff,defBuffAmt,log,dodge,reflectActive,martial,elem,buffs,mastery,shield}=state;
+  log=[...log];
   const cl=state.cl||1;const maxHp=state.maxHp;const{bonuses}=getSetBonuses(equips);
-  const cs=combatStats(equips,buffs,mastery);                     // v1.0.2: all sources, with caps
+  const mp=martialPassives(martial);
+  const cs0=combatStats(equips,buffs,mastery);
+  // v1.0.3: martial-art passives (Counter, Unbreakable) join the capped totals
+  const cs={...cs0,counter:clamp(cs0.counter+mp.counterChance,0,100),dmgReduce:Math.min(50,cs0.dmgReduce+mp.dmgReduce)};
   const dmgReduce=cs.dmgReduce/100;
   let pfx={...(state.pfx||makePfx(cs))};
-  const pSpdBase=state._adjustedPSpd||calcSpd(equips,buffs,mastery);
+  const pSpdBase=state._adjustedPSpd||playerSpdOf(equips,buffs,mastery,martial);
   const curPSpd=()=>(pfx.spdDown||0)>0?Math.floor(pSpdBase*0.8):pSpdBase;
   const healAmt=a=>(pfx.healBlock||0)>0?0:Math.max(0,Math.floor(a*(1+cs.healPow/100)));
-  let defLeft=defBuff||0,defAmt=defBuffAmt||0,dg=dodge||false,ref=reflectActive||false;
+  let defLeft=defBuff||0,defAmt=defBuffAmt||0,ref=reflectActive||false;
+  let dg=typeof dodge==="number"?dodge:(dodge?1:0);              // v1.0.3: dodge charges (Void Clone "2x dodge")
   let pShield=shield||0;
   let roundNum=state._roundNum||0;
+  let pcr=Math.min(100,pCR||0);
+  let reviveStage=state._reviveStage;
   let statDmgDealt=state._statDmgDealt||0,statHealed=state._statHealed||0;
-  const deadState=()=>({...state,pfx,hp:0,shield:0,enemies,log,phase:"dead",pCR:0,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,_roundNum:roundNum,_statDmgDealt:statDmgDealt,_statHealed:statHealed});
+  let lastActor=state._lastActor||null;
+  const deadState=()=>({...state,pfx,hp:0,shield:0,enemies,log,phase:"dead",pCR:0,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:0,
+    _roundNum:roundNum,_statDmgDealt:statDmgDealt,_statHealed:statHealed,_lastActor:lastActor});
+  // v1.0.3: Rebirth / Phoenix Blood — revive once per stage at 30% HP
+  const tryRevive=()=>{if(hp>0||!mp.revive||reviveStage===state.stage)return false;
+    hp=Math.floor(maxHp*0.3);reviveStage=state.stage;log.push({id:uid(),msg:`🔥 Rebirth! You revive with ${hp} HP`,cls:"merge"});return true};
 
   // Helper: execute one enemy turn (extracted from old loop body)
   function doEnemyTurn(eidx){
     const e=enemies[eidx];if(!e||e.hp<=0)return;
-    let ne={...e,stunned:false};
+    lastActor=e.id;
+    let ne={...e,stunned:false,cr:0};
     if(ne.spdDown)ne.spdDown=Math.max(0,ne.spdDown-1);
     if(ne.defBreakTurns>0)ne.defBreakTurns=Math.max(0,ne.defBreakTurns-1);
     if(ne.defBuff>0)ne.defBuff--;                                   // v1.0.2: enemy DEF Up lasts 3 of its turns
-    if(ne.atkDown>0)ne.atkDown--;if(ne.healBlock>0)ne.healBlock--;
+    if(ne.atkDown>0)ne.atkDown--;if(ne.healBlock>0)ne.healBlock--;if(ne.atkUp>0)ne.atkUp--;
+    if(ne.defDownTurns>0){ne.defDownTurns--;if(!ne.defDownTurns)ne.defDown=0}
+    const provoked=(ne.provoked||0)>0;if(provoked)ne.provoked--;
     // DoT ticks
     if(ne.dotTurns>0){const dd=ne.dotDmg;ne={...ne,hp:Math.max(0,ne.hp-dd),dotTurns:ne.dotTurns-1};
-      log=[...log.slice(-60),{id:uid(),msg:`🔥 ${e.name} burns ${dd}`,cls:"dot"}]}
+      log.push({id:uid(),msg:`🔥 ${e.name} burns ${dd}`,cls:"dot"})}
     if((ne.poisonStacks||0)>0&&(ne.poisonDur||0)>0){
       const pd=Math.max(1,Math.floor(ne.dotDmg||5)*ne.poisonStacks);
       ne={...ne,hp:Math.max(0,ne.hp-pd),poisonDur:ne.poisonDur-1};
       if(ne.poisonDur<=0&&ne.poisonStacks>1){ne={...ne,poisonStacks:ne.poisonStacks-1,poisonDur:3}}
       else if(ne.poisonDur<=0){ne={...ne,poisonStacks:0}}
-      log=[...log.slice(-60),{id:uid(),msg:`☠️ ${e.name} poison ${pd} (${ne.poisonStacks}x)`,cls:"dot"}]}
+      log.push({id:uid(),msg:`☠️ ${e.name} poison ${pd} (${ne.poisonStacks}x)`,cls:"dot"})}
     // Stunned units skip their action
     if(e.stunned){ne={...ne,stunned:false};enemies=enemies.map((en,j)=>j===eidx?ne:en);
-      log=[...log.slice(-60),{id:uid(),msg:`💫 ${e.name} is stunned — skip!`,cls:"boss"}];return}
+      log.push({id:uid(),msg:`💫 ${e.name} is stunned — skip!`,cls:"boss"});return}
     if(ne.hp<=0){enemies=enemies.map((en,j)=>j===eidx?ne:en);return}
     // Enrage check
     if(ne.isBoss&&!ne.enraged&&ne.hp/ne.maxHp<0.30){
       ne={...ne,enraged:true,atk:Math.floor(ne.atk*1.5)};
-      log=[...log.slice(-60),{id:uid(),msg:`🔥 ${ne.name} ENRAGED!`,cls:"boss"}];SFX.enrage()}
-    if(ne.hp<=0){enemies=enemies.map((en,j)=>j===eidx?ne:en);return}
+      log.push({id:uid(),msg:`🔥 ${ne.name} ENRAGED!`,cls:"boss"});SFX.enrage()}
     // Shield regen for bosses
     if(ne.regenShield&&ne.maxShield>0)ne.shield=Math.min(ne.maxShield,ne.shield+Math.floor(ne.maxShield*0.1));
     // v6.6.7: Count enemy turns
     const eTurns=state._enemyTurns||{};eTurns[e.id]=(eTurns[e.id]||0)+1;state._enemyTurns=eTurns;
-    // Enemy AI: pick skill
+    // Enemy AI: pick skill (v1.0.3: provoked enemies may only use their basic attack)
     const skills=ne.skills||[{name:"Action",cd:0,mult:1.0,aoe:false}];
     const cds=ne.skillCds||skills.map(()=>0);
-    let si=0;const hpPct=ne.hp/ne.maxHp;
-    for(let j=skills.length-1;j>=0;j--){
-      if(cds[j]>0)continue;const sk2=skills[j];
-      if(sk2.heal&&hpPct<0.4){si=j;break}
-      if(sk2.aoe){si=j;break}
-      if(sk2.mult>1.2){si=j;break}
-      if(cds[j]<=0)si=j;
-    }
+    const si=provoked?0:chooseEnemySkill(ne,skills,cds);
+    if(provoked)log.push({id:uid(),msg:`❗ ${ne.name} is provoked — basic attack only`,cls:"skill"});
     const sk=skills[si];const newCds=cds.map((c,j)=>j===si?(sk.cd||0):Math.max(0,c-1));
+    const skName=sk.name||"Action";
     // Buff skills
     if(sk.buff==="def_up"){ne.defBuff=3;ne.skillCds=newCds;
-      log=[...log.slice(-60),{id:uid(),msg:`🛡 ${ne.name} uses ${sk.name}! (DEF Up)`,cls:"boss"}];
+      log.push({id:uid(),msg:`🛡 ${ne.name} uses ${skName}! (DEF Up)`,cls:"boss"});
       enemies=enemies.map((en,j)=>j===eidx?ne:en);return}
     if(sk.heal){ne.skillCds=newCds;
       if((ne.healBlock||0)>0){enemies=enemies.map((en,j)=>j===eidx?ne:en);
-        log=[...log.slice(-60),{id:uid(),msg:`🚫 ${ne.name}'s heal is blocked`,cls:"skill"}];return}
+        log.push({id:uid(),msg:`🚫 ${ne.name}'s heal is blocked`,cls:"skill"});return}
       const ha=Math.floor(ne.maxHp*(sk.heal/100));
       enemies=enemies.map((en,j)=>j===eidx?ne:en);
       enemies.filter(x=>x.hp>0).forEach(x=>{x.hp=Math.min(x.maxHp,x.hp+ha)});
-      log=[...log.slice(-60),{id:uid(),msg:`💚 ${ne.name} heals ${ha}HP!`,cls:"boss"}];return}
-    if(sk.buff==="atk_up"&&ne.isBoss){ne={...ne,atk:Math.floor(ne.atk*1.3)};
-      log=[...log.slice(-60),{id:uid(),msg:`⚔️ ${ne.name.slice(0,6)} ATK Up!`,cls:"boss"}];
-      enemies=enemies.map((en,j)=>j===eidx?{...ne,skillCds:newCds}:en);return}
-    if(sk.buff==="cr_push"){ne={...ne,crFirst:true};                 // v1.0.2: acts first next round
-      log=[...log.slice(-60),{id:uid(),msg:`⏩ ${ne.name} uses ${sk.name}: acts first next round`,cls:"boss"}];
-      enemies=enemies.map((en,j)=>j===eidx?{...ne,skillCds:newCds}:en);return}
+      log.push({id:uid(),msg:`💚 ${ne.name} heals ${ha}HP!`,cls:"boss"});return}
+    if(sk.buff==="atk_up"){ne={...ne,atkUp:2,skillCds:newCds};          // v1.0.3: ATK Up +10% for 2 turns (was a stacking ×1.3)
+      log.push({id:uid(),msg:`⚔️ ${ne.name} uses ${skName}! (ATK Up)`,cls:"boss"});
+      enemies=enemies.map((en,j)=>j===eidx?ne:en);return}
+    if(sk.buff==="cr_push"){ne={...ne,cr:50,skillCds:newCds};          // v1.0.3: CR Push → starts its next turn at 50 CR
+      log.push({id:uid(),msg:`⏩ ${ne.name} uses ${skName}! (CR +50)`,cls:"boss"});
+      enemies=enemies.map((en,j)=>j===eidx?ne:en);return}
     // Attack the player
-    const baseDef=calcDef(equips,cl,buffs,mastery);
-    const totalDef=baseDef+(defLeft>0?defAmt:0);
-    let rawA=Math.floor(ne.atk*(sk.mult||1.0));if(ne.enraged)rawA=Math.floor(rawA*1.1);
-    if((ne.atkDown||0)>0)rawA=Math.floor(rawA*0.88);                // v1.0.2: ATK Down on enemies
-    const raw=Math.max(1,rawA+combatInt(-2,3));
-    const dmg=Math.max(1,Math.floor((raw-Math.floor(totalDef*0.45))*(1-dmgReduce)));
-    const skName=sk.name||"Action";
-    // v1.0.2: passive dodge chance (sets, mastery, buffs); Mirage 6pc: a dodge also evades the next hit
-    let evaded=false;
-    if(dg){evaded=true;dg=false;log=[...log.slice(-60),{id:uid(),msg:"💨 Dodged!",cls:"skill"}]}
-    else if(cs.dodge>0&&combatChance(cs.dodge)){evaded=true;log=[...log.slice(-60),{id:uid(),msg:`💨 Evaded ${skName}!`,cls:"skill"}];
-      if(cs.nullifyOnDodge>0){dg=true;log=[...log.slice(-60),{id:uid(),msg:"🌀 Mirage: the next hit will also miss",cls:"skill"}]}}
-    if(!evaded){
+    const attackOnce=scale=>{
+      const baseDef=calcDef(equips,cl,buffs,mastery);
+      const totalDef=baseDef+(defLeft>0?defAmt:0);
+      let rawA=Math.floor(ne.atk*(sk.mult||1.0)*scale);if(ne.enraged)rawA=Math.floor(rawA*1.1);
+      if((ne.atkUp||0)>0)rawA=Math.floor(rawA*1.1);
+      if((ne.atkDown||0)>0)rawA=Math.floor(rawA*(1-(ne.atkDownPct||12)/100));          // ATK Down (branches can raise it)
+      if(mp.afterimageDmgReduce&&(ne.afterimageStacks||0)>0)                          // Phantom: Residual Pressure
+        rawA=Math.floor(rawA*(1-Math.min(15,ne.afterimageStacks*mp.afterimageDmgReduce)/100));
+      const raw=Math.max(1,rawA+combatInt(-2,3));
+      const dmg=Math.max(1,Math.floor((raw-Math.floor(totalDef*0.45))*(1-dmgReduce)));
+      // v1.0.2: passive dodge chance (sets, mastery, buffs); Mirage 6pc: a dodge also evades the next hit
+      if(dg>0){dg--;log.push({id:uid(),msg:"💨 Dodged!",cls:"skill"});return}
+      if(cs.dodge>0&&combatChance(cs.dodge)){log.push({id:uid(),msg:`💨 Evaded ${skName}!`,cls:"skill"});
+        if(cs.nullifyOnDodge>0){dg=Math.max(dg,1);log.push({id:uid(),msg:"🌀 Mirage: the next hit will also miss",cls:"skill"})}return}
       let fd=dmg;let cloneHit=false;
       let cloneState=state.clone||null;
       if(cloneState&&cloneState.hp>0){cloneHit=true;
@@ -1551,39 +1585,38 @@ function resolveEnemyPhaseOnce(state){
         const cloneDmg=Math.max(1,Math.floor(fd*(1-cloneDR/100)));
         if(cloneState.immortality&&cloneDmg>=cloneState.hp){cloneState={...cloneState,hp:1,immortality:false};
           if(cloneState.immortalHealPct)cloneState.hp=Math.max(1,Math.floor(cloneState.maxHp*cloneState.immortalHealPct/100));
-          log=[...log.slice(-60),{id:uid(),msg:`👻 Clone Immortality triggered! Survived with ${cloneState.hp}HP`,cls:"skill"}]}
+          log.push({id:uid(),msg:`👻 Clone Immortality triggered! Survived with ${cloneState.hp}HP`,cls:"skill"})}
         else{cloneState={...cloneState,hp:Math.max(0,cloneState.hp-cloneDmg)}}
-        if(cloneState.cloneAtkDown){log=[...log.slice(-60),{id:uid(),msg:`⬇️ ${ne.name} ATK Down from Clone`,cls:"skill"}];ne={...ne,atk:Math.floor(ne.atk*0.88)}}
-        // v6.6.7: Show attacker name + skill in clone absorb log
-        log=[...log.slice(-60),{id:uid(),msg:`${e.name} [${skName}] → 👻 Clone: ${cloneDmg} absorbed (${cloneState.hp}HP left)`,cls:"boss"}];
-        if(cloneState.hp<=0){log=[...log.slice(-60),{id:uid(),msg:`💀 Clone destroyed!`,cls:"boss"}];
+        if(cloneState.cloneAtkDown){log.push({id:uid(),msg:`⬇️ ${ne.name} ATK Down from Clone`,cls:"skill"});ne={...ne,atkDown:2}}
+        log.push({id:uid(),msg:`${e.name} [${skName}] → 👻 Clone: ${cloneDmg} absorbed (${cloneState.hp}HP left)`,cls:"boss"});
+        if(cloneState.hp<=0){log.push({id:uid(),msg:`💀 Clone destroyed!`,cls:"boss"});
           if(cloneState.deathBombPct){const bombDmg=Math.floor((cloneState.maxHp-0)*cloneState.deathBombPct/100*1.6);
             enemies=enemies.map(en=>en.hp>0?{...en,hp:Math.max(0,en.hp-bombDmg)}:en);
             ne={...ne,hp:Math.max(0,ne.hp-bombDmg)};
-            log=[...log.slice(-60),{id:uid(),msg:`💥 Auto-bomb ${bombDmg} AoE!`,cls:"aoe"}]}
+            log.push({id:uid(),msg:`💥 Auto-bomb ${bombDmg} AoE!`,cls:"aoe"})}
           cloneState=null}
-        state={...state,clone:cloneState};fd=0}
-      if(ref){const r=Math.floor(dmg*.28);ne={...ne,hp:Math.max(0,ne.hp-r)};fd=Math.max(0,fd-r);ref=false;
-        log=[...log.slice(-60),{id:uid(),msg:`🔄 Reflect ${r}`,cls:"skill"}]}
+        state={...state,clone:cloneState,_pfocus:"clone"};fd=0}
+      else state={...state,_pfocus:"player"};
+      if(ref){const r=Math.floor(dmg*(state.reflectPct||28)/100);ne={...ne,hp:Math.max(0,ne.hp-r)};fd=Math.max(0,fd-r);ref=false;
+        log.push({id:uid(),msg:`🔄 Reflect ${r}`,cls:"skill"})}
       if(bonuses.reflect>0){const rr=Math.floor(dmg*bonuses.reflect/100);ne={...ne,hp:Math.max(0,ne.hp-rr)}}
       if(pShield>0){const absorbed=Math.min(pShield,fd);pShield-=absorbed;fd-=absorbed;
-        if(absorbed>0)log=[...log.slice(-60),{id:uid(),msg:`${e.name} → 🔷 Shield: -${absorbed}`,cls:"skill"}]}
+        if(absorbed>0)log.push({id:uid(),msg:`${e.name} → 🔷 Shield: -${absorbed}`,cls:"skill"})}
       hp=Math.max(0,hp-fd);defLeft=Math.max(0,defLeft-1);
-      // v6.6.7: Track DMG received + per-enemy DMG dealt
       const eStats=state._entityStats||{};
       if(!eStats[e.id])eStats[e.id]={dmg:0,name:e.name,defId:e.defId,spd:e.spd};
-      eStats[e.id].dmg+=fd;
-      state._entityStats=eStats;
+      eStats[e.id].dmg+=fd;state._entityStats=eStats;
       state._statDmgReceived=(state._statDmgReceived||0)+fd;
-      if(fd>0)log=[...log.slice(-60),{id:uid(),msg:`${e.name.slice(0,7)} [${skName}]: ${fd}`,cls:"boss"}];
-      // v1.0.2: enemy effects now land on the player. Chance = skill chance − RES, but never below 15% (or the skill chance if lower).
+      if(fd>0)log.push({id:uid(),msg:`${e.name.slice(0,7)} [${skName}]: ${fd}`,cls:"boss"});
+      // v1.0.2: enemy effects land on the player. Chance = skill chance − RES, never below 15% (or the skill chance if lower).
       if(sk.eff&&!cloneHit){const res=calcEffRes(equips,buffs,mastery);const base=sk.effC||0;
         if(combatChance(Math.max(Math.min(base,15),base-res))){
-          if((pfx.fortify||0)>0)log=[...log.slice(-60),{id:uid(),msg:`🏛️ Fortify blocks ${EFFECTS[sk.eff]?.name||sk.eff}`,cls:"skill"}];
+          if((pfx.fortify||0)>0)log.push({id:uid(),msg:`🏛️ Fortify blocks ${EFFECTS[sk.eff]?.name||sk.eff}`,cls:"skill"});
+          else if(sk.eff==="cr_delay"){pcr=Math.max(-50,pcr-25);log.push({id:uid(),msg:`⏪ CR Delay from ${skName}! (CR −25)`,cls:"boss"})}
           else{pfx=applyPlayerEffect(pfx,sk.eff,raw);
-            log=[...log.slice(-60),{id:uid(),msg:`${EFFECTS[sk.eff]?.icon||"✦"} ${EFFECTS[sk.eff]?.name||sk.eff} from ${skName}!`,cls:"boss"}]}}}
+            log.push({id:uid(),msg:`${EFFECTS[sk.eff]?.icon||"✦"} ${EFFECTS[sk.eff]?.name||sk.eff} from ${skName}!`,cls:"boss"})}}}
       if(sk.drain&&!((ne.healBlock||0)>0)){const h=Math.floor(fd*0.15);ne={...ne,hp:Math.min(ne.maxHp,ne.hp+h)}}
-      if(hp<=0){ne.skillCds=newCds;enemies=enemies.map((en,j)=>j===eidx?ne:en);return"dead"}
+      if(hp<=0&&!tryRevive())return"dead";
       // v1.0.2: counter-attack with the player's S1 (DMG × (1 − rate×0.2))
       if(!cloneHit&&cs.counter>0&&ne.hp>0&&combatChance(cs.counter)){
         const s1=(martial?.moves?.[0])||DEFAULT_S1;
@@ -1591,62 +1624,67 @@ function resolveEnemyPhaseOnce(state){
         let cd=Math.max(1,Math.floor(cd0*(1-cs.counter/100*0.2)));
         if((ne.shield||0)>0){const ab=Math.min(ne.shield,cd);ne={...ne,shield:ne.shield-ab};cd-=ab}
         ne={...ne,hp:Math.max(0,ne.hp-cd)};statDmgDealt+=cd;
-        log=[...log.slice(-60),{id:uid(),msg:`↩️ Counter → ${ne.name}: ${cd}`,cls:"skill"}]}
-    }
+        log.push({id:uid(),msg:`↩️ Counter → ${ne.name}: ${cd}`,cls:"skill"})}
+    };
+    if(attackOnce(1)==="dead"){ne.skillCds=newCds;enemies=enemies.map((en,j)=>j===eidx?ne:en);return"dead"}
+    // v1.0.3: Hunt boss "dual_atk" special — 30% chance to strike again at 70%
+    if(ne.hasDualAtk&&ne.hp>0&&hp>0&&combatChance(30)){log.push({id:uid(),msg:`⚔️ ${ne.name} strikes again!`,cls:"boss"});
+      if(attackOnce(0.7)==="dead"){ne.skillCds=newCds;enemies=enemies.map((en,j)=>j===eidx?ne:en);return"dead"}}
     ne.skillCds=newCds;
     enemies=enemies.map((en,j)=>j===eidx?ne:en);
   }
 
-  // Phase A: enemies that act AFTER the player in the current round.
-  // v1.0.2: uses the order stored when the round began, so an enemy never acts twice in one round
-  let afterIds=state._roundAfter;
-  if(!afterIds){const order=buildRoundOrder(curPSpd(),enemies,roundNum,{dotSlow:cs.dotSlow});
-    const pp=order.findIndex(a=>a.type==="player");
-    afterIds=order.slice(pp+1).filter(a=>a.type==="enemy").map(a=>enemies[a.idx].id)}
-  for(const id of afterIds){
-    const idx=enemies.findIndex(e=>e.id===id);if(idx<0||enemies[idx].hp<=0)continue;
-    if(doEnemyTurn(idx)==="dead")return deadState();
+  // v1.0.3: CR gauge loop — advance time until someone reaches 100 CR
+  for(let guard=0;guard<400;guard++){
+    const alive=enemies.map((e,i)=>({e,i})).filter(x=>x.e.hp>0);
+    if(!alive.length)break;
+    if(pcr<100){
+      const pRate=crFillRate(curPSpd());
+      let best={who:"p",t:(100-pcr)/pRate,spd:curPSpd()};
+      alive.forEach(({e,i})=>{const sp=enemyEffSpd(e,cs.dotSlow);const t=(100-(e.cr||0))/crFillRate(sp);
+        if(t<best.t-1e-9||(Math.abs(t-best.t)<1e-9&&best.who!=="p"&&sp>best.spd))best={who:i,t,spd:sp}});
+      const dt=Math.max(0,best.t);
+      pcr+=pRate*dt;
+      enemies=enemies.map(e=>e.hp>0?{...e,cr:(e.cr||0)+crFillRate(enemyEffSpd(e,cs.dotSlow))*dt}:e);
+      if(best.who!=="p"){
+        if(doEnemyTurn(best.who)==="dead")return deadState();
+        enemies=reviveBosses(enemies,log);
+        continue;
+      }
+      pcr=100;
+    }
+    // ---- the player's turn begins: start-of-turn effects (not on the first turn of a wave)
+    if(roundNum>0){
+      if(martial)martial={...martial,moves:martial.moves.map(m=>({...m,currentCd:Math.max(0,(m.currentCd||0)-1)}))};
+      let cl2=state.clone||null;
+      if(cl2&&cl2.hp>0){cl2={...cl2,turnsLeft:(cl2.turnsLeft||0)-1};
+        if(cl2.turnsLeft<=0){log.push({id:uid(),msg:`👻 Clone expired`,cls:"sys"});cl2=null}}
+      state={...state,clone:cl2};
+      enemies=enemies.map(e=>{if(e.hp<=0||!e.afterimageDur)return e;
+        const newDur=(e.afterimageDur||0)-1;if(newDur<=0)return{...e,afterimageStacks:0,afterimageDur:0};
+        return{...e,afterimageDur:newDur}});
+      const regenPct=cs.hpRegen+((pfx.regenTurns||0)>0?(pfx.regenPct||0):0);
+      if(regenPct>0&&hp<maxHp){const h=Math.min(maxHp-hp,healAmt(maxHp*regenPct/100));
+        if(h>0){hp+=h;statHealed+=h;log.push({id:uid(),msg:`💚 Regen +${h}`,cls:"skill"})}}
+      if((pfx.burnTurns||0)>0){const d=Math.max(1,Math.floor(pfx.burnDmg*(1+cs.burnTaken/100)));hp=Math.max(0,hp-d);
+        pfx={...pfx,burnTurns:pfx.burnTurns-1};log.push({id:uid(),msg:`🔥 You burn for ${d}`,cls:"dot"})}
+      if((pfx.poisonStacks||0)>0&&(pfx.poisonDur||0)>0){const d=Math.max(1,pfx.poisonDmg*pfx.poisonStacks);hp=Math.max(0,hp-d);
+        let st=pfx.poisonStacks,du=pfx.poisonDur-1;if(du<=0){st--;du=st>0?3:0}
+        pfx={...pfx,poisonStacks:st,poisonDur:du};log.push({id:uid(),msg:`☠️ Poison ${d} (${st}x)`,cls:"dot"})}
+      const dec=k=>Math.max(0,(pfx[k]||0)-1);
+      pfx={...pfx,spdDown:dec("spdDown"),atkDown:dec("atkDown"),healBlock:dec("healBlock"),fortify:dec("fortify"),regenTurns:dec("regenTurns"),atkUp:dec("atkUp")};
+      if(hp<=0&&!tryRevive())return deadState();
+    }
+    roundNum++;
+    // v1.0.2: a stunned player loses this turn
+    if(pfx.stun){pfx={...pfx,stun:false};pcr=0;log.push({id:uid(),msg:"💫 You are stunned — turn skipped",cls:"boss"});continue}
+    break;
   }
-
-  // End of round: tick clone, afterimage decay, cooldowns
-  const newMart=martial?{...martial,moves:martial.moves.map(m=>({...m,currentCd:Math.max(0,(m.currentCd||0)-1)}))}:null;
-  let cloneFinal=state.clone||null;
-  if(cloneFinal&&cloneFinal.hp>0){cloneFinal={...cloneFinal,turnsLeft:(cloneFinal.turnsLeft||0)-1};
-    if(cloneFinal.turnsLeft<=0){log=[...log.slice(-60),{id:uid(),msg:`👻 Clone expired`,cls:"sys"}];cloneFinal=null}}
-  enemies=enemies.map(e=>{if(e.hp<=0||!e.afterimageDur)return e;
-    const newDur=(e.afterimageDur||0)-1;if(newDur<=0)return{...e,afterimageStacks:0,afterimageDur:0};
-    return{...e,afterimageDur:newDur}});
-  // v1.0.2: player end-of-round effects — regeneration, burn/poison, timers
-  const regenPct=cs.hpRegen+((pfx.regenTurns||0)>0?(pfx.regenPct||0):0);
-  if(regenPct>0&&hp<maxHp){const h=Math.min(maxHp-hp,healAmt(maxHp*regenPct/100));
-    if(h>0){hp+=h;statHealed+=h;log=[...log.slice(-60),{id:uid(),msg:`💚 Regen +${h}`,cls:"skill"}]}}
-  if((pfx.burnTurns||0)>0){const d=Math.max(1,Math.floor(pfx.burnDmg*(1+cs.burnTaken/100)));hp=Math.max(0,hp-d);
-    pfx={...pfx,burnTurns:pfx.burnTurns-1};log=[...log.slice(-60),{id:uid(),msg:`🔥 You burn for ${d}`,cls:"dot"}]}
-  if((pfx.poisonStacks||0)>0&&(pfx.poisonDur||0)>0){const d=Math.max(1,pfx.poisonDmg*pfx.poisonStacks);hp=Math.max(0,hp-d);
-    let st=pfx.poisonStacks,du=pfx.poisonDur-1;if(du<=0){st--;du=st>0?3:0}
-    pfx={...pfx,poisonStacks:st,poisonDur:du};log=[...log.slice(-60),{id:uid(),msg:`☠️ Poison ${d} (${st}x)`,cls:"dot"}]}
-  const dec=k=>Math.max(0,(pfx[k]||0)-1);
-  pfx={...pfx,spdDown:dec("spdDown"),atkDown:dec("atkDown"),healBlock:dec("healBlock"),fortify:dec("fortify"),regenTurns:dec("regenTurns")};
-  if(hp<=0)return deadState();
-
-  // New round
-  roundNum++;
-  const newOrder=buildRoundOrder(curPSpd(),enemies,roundNum,{playerLast:pfx.crDelay,dotSlow:cs.dotSlow});
-  // CR Push / CR Delay are used up once the new round's order is set
-  enemies=enemies.map(e=>(e.crFirst||e.crLast)?{...e,crFirst:false,crLast:false}:e);pfx={...pfx,crDelay:false};
-  const newPlayerPos=newOrder.findIndex(a=>a.type==="player");
-  const newAfter=newOrder.slice(newPlayerPos+1).filter(a=>a.type==="enemy").map(a=>enemies[a.idx].id);
-
-  // Phase B: enemies that act BEFORE the player in the new round
-  for(let i=0;i<newPlayerPos;i++){
-    const a=newOrder[i];if(a.type!=="enemy")continue;
-    if(enemies[a.idx]?.hp<=0)continue;
-    if(doEnemyTurn(a.idx)==="dead")return deadState();
-  }
-
-  return{...state,pfx,hp,shield:pShield,enemies,log,pCR:100,defBuff:defLeft,defBuffAmt:defAmt,reflectActive:ref,dodge:dg,martial:newMart,clone:cloneFinal,
-    _roundNum:roundNum,_roundAfter:newAfter,_statDmgReceived:state._statDmgReceived||0,_statDmgDealt:statDmgDealt,_statHealed:statHealed};
+  log=log.slice(-80);
+  return{...state,pfx,hp,shield:pShield,enemies,log,pCR:100,defBuff:defLeft,defBuffAmt:defAmt,reflectActive:ref,dodge:dg,martial,
+    _roundNum:roundNum,_reviveStage:reviveStage,_lastActor:lastActor,_statDmgReceived:state._statDmgReceived||0,_statDmgDealt:statDmgDealt,_statHealed:statHealed};
 }
+
 function makeEnemy(stage,wave,isBoss,defIdx=0,mode="normal"){
   // v6.4.4.2: Endless mode softer scaling after stage 20
   const em=mode==="endless"?(stage<=20?1+stage*.15:1+20*.15+(stage-20)*.08):1.0+stage*0.05;
@@ -1656,7 +1694,7 @@ function makeEnemy(stage,wave,isBoss,defIdx=0,mode="normal"){
   const atkB=isBoss?(9+stage*4.5+wave*1.3):(5+stage*3.2+wave*.9);
   // v6.6.7: Balanced SPD — no hard/soft cap, tier system handles balance
   const baseSpdRaw=isBoss?(88+stage*4.5+wave*1.0):(75+stage*3.2+wave*0.5);
-  const finalSpd=Math.floor(baseSpdRaw*def.spdM);
+  const finalSpd=capEnemySpd(Math.floor(baseSpdRaw*def.spdM));   // v1.0.3: soft cap (CR gauge)
   return{id:uid(),isBoss,defId:def.id,name:def.name,color:def.color,
     elemId:BOSS_ELEMS[Math.min(isBoss?defIdx:_globalRng.int(0,4),9)],
     hp:Math.round(hpB*def.hpM*em*ss),maxHp:Math.round(hpB*def.hpM*em*ss),
@@ -1702,7 +1740,7 @@ function makeWave(stage,wave,tw,mode,huntDiff){
     const em=mode==="endless"||huntEqStage>0?(eqS<=20?1+eqS*.15:1+20*.15+(eqS-20)*.08):1.0+stage*0.05;
     const ss=1+Math.max(0,eqS-3)*0.06;
     const hpB=70+eqS*22+wave*6;const atkB=7+eqS*4+wave*1.1;
-    const baseSpdRaw=82+effStage*3.5;const rawSpd=Math.floor(baseSpdRaw*ed.spdM);
+    const baseSpdRaw=82+effStage*3.5;const rawSpd=capEnemySpd(Math.floor(baseSpdRaw*ed.spdM));
     const spdB=rawSpd;
     enemies.push({id:uid(),isBoss:false,isElite:true,defId:ed.id,name:ed.name,color:ed.color,
       elemId:BOSS_ELEMS[_globalRng.int(0,4)],
@@ -1776,7 +1814,7 @@ function newRun(player,mode="normal",startStage=1){
   // v6.6.5: Allow starting from a specific stage (endless continue)
   const stage=startStage,wave=1,tw=stageWaves(mode,stage);const enemies=makeWave(stage,wave,tw,mode,player._huntDiff||0);
   const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
-  const pSpd=calcSpd(player.equips,player.buffs,mastery);
+  const pSpd=playerSpdOf(player.equips,player.buffs,mastery,player.martial);
   const{adjustedPSpd,enemies:spdEnemies}=applyWaveSpdVariance(enemies,pSpd);
   const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEnemies);
   const maxHp=calcMaxHp(player.equips,stage,player.cl,player.buffs,mastery);
@@ -1785,14 +1823,11 @@ function newRun(player,mode="normal",startStage=1){
   const run={...player,mode,stage,wave,tw,hp:maxHp,maxHp,enemies:crE,pCR,phase:"combat",mastery,
     pendingLoot:[],mergeA:null,mergeB:null,selMergeSlot:null,
     defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,targetIdx:0,
-    shield:shieldAmt,maxShield:shieldAmt,huntDiff:player._huntDiff||0,combatSeq:0,_roundNum:0,_roundAfter:null,pfx:makePfx(cs0),_adjustedPSpd:adjustedPSpd,
+    shield:shieldAmt,maxShield:shieldAmt,huntDiff:player._huntDiff||0,combatSeq:0,_roundNum:0,_lastActor:null,pfx:makePfx(cs0),_adjustedPSpd:adjustedPSpd,
     log:[{id:uid(),msg:`✦ ${MODES[mode]?.name} begins — Stage ${stage}`,cls:"sys"}],autoMode:false,autoSpeed:1,
     _statDmgDealt:0,_statDmgReceived:0,_statHealed:0,_entityStats:{},_enemyDmgRecv:{},_playerTurns:0,_enemyTurns:{},_waveEnemies:JSON.parse(JSON.stringify(crE))};
-  // v6.6.7: Use buildRoundOrder to determine who acts first
-  const firstOrder=buildRoundOrder(adjustedPSpd,crE,0);
-  const playerFirst=firstOrder.length>0&&firstOrder[0].type==="player";
-  if(!playerFirst){const r2=resolveEnemyPhase({...run,pCR:0});return{...r2,pCR:100}}
-  return{...run,pCR:100};
+  // v1.0.3: CR gauge decides who acts first
+  return resolveEnemyPhase(run);
 }
 function applyExp(s,gain){
   if(s.cl>=MAX_CHAR_LV)return s;let exp=s.exp+gain,cl=s.cl,log=[...s.log],maxHp=s.maxHp,hp=s.hp;
@@ -1837,7 +1872,7 @@ function applyEnemyEffect(ne,eff,chance,hitDmg,cs){
     case"burn":return{...ne,dotTurns:dotDur(3,cs),dotDmg:Math.max(ne.dotDmg||0,Math.max(1,Math.floor(hitDmg*.18*dotMul("burn"))))};
     case"poison":return{...ne,poisonStacks:Math.min(5,(ne.poisonStacks||0)+1),poisonDur:dotDur(3,cs),dotDmg:Math.max(ne.dotDmg||0,Math.max(1,Math.floor(hitDmg*.18*dotMul("poison"))))};
     case"spd_down":return{...ne,spdDown:dotDur(2,cs)};
-    case"cr_delay":return{...ne,crLast:true};
+    case"cr_delay":return{...ne,cr:Math.max(-50,(ne.cr||0)-25)};   // v1.0.3: CR −25
     case"atk_down":return{...ne,atkDown:2};
     case"heal_block":return{...ne,healBlock:2};
     case"def_break":return{...ne,defBreakTurns:Math.max(ne.defBreakTurns||0,2)};
@@ -3945,17 +3980,17 @@ function App(){
     const r=newRun(p,run.mode);setRun(r)}},[run,player]);
   const onRetryStage=useCallback(()=>{if(!run)return;
     const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode,run.huntDiff||0); // v1.0.1: keep Hunt difficulty on retry
-    const pSpd=calcSpd(run.equips,run.buffs,run.mastery);
+    const pSpd=playerSpdOf(run.equips,run.buffs,run.mastery,run.martial);
     const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
     const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEn);
     const maxHp=calcMaxHp(run.equips,run.stage,run.cl,run.buffs,run.mastery);
     const martial=run.martial?{...run.martial,moves:run.martial.moves.map(m=>({...m,currentCd:0}))}:null;
     const csR=combatStats(run.equips,run.buffs,run.mastery);
     const shAmt=csR.shieldPct?Math.floor(maxHp*csR.shieldPct/100):0;
-    setRun({...run,wave:1,tw:stageWaves(run.mode,run.stage),hp:maxHp,maxHp,enemies:crE,pCR:100,phase:"combat",martial,
-      shield:shAmt,maxShield:shAmt,_roundNum:0,_roundAfter:null,pfx:makePfx(csR),clone:null,combatSeq:0,_adjustedPSpd:adjustedPSpd,
-      pendingLoot:[],defBuff:0,reflectActive:false,dodge:false,targetIdx:0,
-      log:[{id:uid(),msg:`🔄 Retry Stage ${run.stage}`,cls:"sys"}]})},[run]);
+    setRun(resolveEnemyPhase({...run,wave:1,tw:stageWaves(run.mode,run.stage),hp:maxHp,maxHp,enemies:crE,pCR,phase:"combat",martial,
+      shield:shAmt,maxShield:shAmt,_roundNum:0,_lastActor:null,pfx:makePfx(csR),clone:null,combatSeq:0,_adjustedPSpd:adjustedPSpd,
+      pendingLoot:[],defBuff:0,reflectActive:false,dodge:0,targetIdx:0,
+      log:[{id:uid(),msg:`🔄 Retry Stage ${run.stage}`,cls:"sys"}]}))},[run]);
   // v6.6.5: Reset skill CDs when transitioning to endless
   const onVictoryEndless=useCallback(()=>{if(!run)return;const p={...run,storyCleared:true};
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
@@ -4272,7 +4307,7 @@ function App(){
     if(newStage){if(mode==="normal"&&stage>=10)return{...s,phase:"victory",storyCleared:true};
       stage++;wave=1;tw=stageWaves(mode,stage);setShowTransition({stage,mode});SFX.boss();
       const mhT=calcMaxHp(s.equips,stage,cl||1,s.buffs,s.mastery);const enT=makeWave(stage,wave,tw,mode,s?.huntDiff||player?._huntDiff||0);
-      const psT=calcSpd(s.equips,s.buffs,s.mastery);
+      const psT=playerSpdOf(s.equips,s.buffs,s.mastery,s.martial);
       // v6.4.4.2: Apply wave SPD variance
       const{adjustedPSpd:apsT,enemies:spdEnT}=applyWaveSpdVariance(enT,psT);
       const crT=initCR(apsT,spdEnT);
@@ -4281,10 +4316,10 @@ function App(){
       const shAmt=csN.shieldPct?Math.floor(mhT*csN.shieldPct/100):0;
       return{...s,phase:"transition",stage,wave,tw,enemies:crT.enemies,pCR:crT.pCR,maxHp:mhT,martial:maT,
         hp:mhT,shield:shAmt,maxShield:shAmt,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,targetIdx:0,
-        _roundNum:0,_roundAfter:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:apsT,
+        _roundNum:0,_lastActor:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:apsT,
         pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:"--- Stage "+stage+" ---",cls:"sys"}]}}
     const maxHp=calcMaxHp(s.equips,stage,cl||1,s.buffs,s.mastery);const enemies=makeWave(stage,wave,tw,mode,s?.huntDiff||player?._huntDiff||0);
-    const pSpd=calcSpd(s.equips,s.buffs,s.mastery);
+    const pSpd=playerSpdOf(s.equips,s.buffs,s.mastery,s.martial);
     // v6.4.4.2: Apply wave SPD variance
     const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
     const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEn);
@@ -4293,11 +4328,10 @@ function App(){
     // v6.4.4.2: Regen shield on new wave
     const shAmt=csN.shieldPct?Math.floor(maxHp*csN.shieldPct/100):0;
     const ns={...s,stage,wave,tw,hp:newStage?maxHp:Math.min(s.hp,maxHp),maxHp,martial,enemies:crE,pCR,phase:"combat",
-      shield:shAmt,maxShield:shAmt,_roundNum:0,_roundAfter:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:adjustedPSpd,
+      shield:shAmt,maxShield:shAmt,_roundNum:0,_lastActor:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:adjustedPSpd,
       pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:newStage?`⛰️ Stage ${stage}!`:`⚔️ Wave ${wave}`,cls:"sys"}],
-      defBuff:0,reflectActive:false,dodge:false,targetIdx:0};
-    const fo=buildRoundOrder(adjustedPSpd,crE,0);const pf=fo.length>0&&fo[0].type==="player";
-    if(!pf){const r2=resolveEnemyPhase(ns);return{...r2,pCR:100}}return{...ns,pCR:100}}),[]);
+      defBuff:0,reflectActive:false,dodge:0,targetIdx:0};
+    return resolveEnemyPhase(ns)}),[]);
 
   const collectLoot=useCallback(()=>setRun(s=>{
     let inventory=[...s.inventory];let elem=s.elem,pills=[...(s.pills||[])];
@@ -4357,7 +4391,7 @@ function App(){
             cooldowns:moves.map(m=>m?.currentCd||0),
             stats:{atk:calcAtk(s.equips,s.stage,s.cl||1,s.buffs,s.mastery),
               def:calcDef(s.equips,s.cl||1,s.buffs,s.mastery),
-              spd:calcSpd(s.equips,s.buffs,s.mastery),
+              spd:playerSpdOf(s.equips,s.buffs,s.mastery,s.martial),
               critR:calcCritR(s.equips,s.buffs,s.mastery),
               critD:calcCritD(s.equips,s.buffs,s.mastery),
               eff:calcEff(s.equips,s.buffs,s.mastery)},
@@ -4376,7 +4410,9 @@ function App(){
         const goals={survive:1.0,kill_threat:0.9,burst_setup:0.7,preserve_resources:0.4};
         if(hpPct<0.35)goals.survive=2.0;
         if(hpPct<0.2)goals.survive=3.0;
-        const bossAboutToAct=world.enemies.some(e=>e.isBoss&&e.tier>=spdTier(world.self.stats.spd));
+        // v1.0.3: CR gauge — is a boss the next unit to act after this action?
+        const nextAfterMe=predictTurns({...s,pCR:0},1)[0];
+        const bossAboutToAct=s.enemies.some(e=>e.id===nextAfterMe&&e.isBoss);
         if(bossAboutToAct&&(s.shield||0)<s.maxHp*0.1)goals.survive+=0.7;
         const hasSetupTarget=world.enemies.some(e=>e.defBreakTurns>0||e.afterimageStacks>=2);
         if(hasSetupTarget)goals.burst_setup+=0.8;
@@ -4438,7 +4474,7 @@ function App(){
             let controlEV=0;
             if(m.eff==="stun"&&m.effChance){
               const applyChance=Math.min(1,(m.effChance+(m.bonusEff||0)+world.self.stats.eff)/100);
-              let stunValue=refDmg*0.5;if(tgt.isBoss)stunValue=refDmg*0.8;if(tgt.tier>=3)stunValue+=refDmg*0.3;
+              let stunValue=refDmg*0.5;if(tgt.isBoss)stunValue=refDmg*0.8;if(tgt.spd>=130)stunValue+=refDmg*0.3;
               controlEV+=applyChance*stunValue;
             }
             if(m.eff==="cr_delay")controlEV+=refDmg*0.2;
@@ -4518,12 +4554,8 @@ function App(){
       {showTransition&&<StageTransition stage={showTransition.stage} mode={showTransition.mode} onDone={()=>{setShowTransition(null);setRun(prev=>{
         if(!prev||prev.phase!=="transition")return prev;
         const mart=prev.martial?{...prev.martial,moves:prev.martial.moves.map(m=>({...m,currentCd:0}))}:prev.martial;
-        const pSpd=prev._adjustedPSpd||calcSpd(prev.equips,prev.buffs,prev.mastery);
-        const ns={...prev,phase:"combat",martial:mart,_roundNum:0,_roundAfter:null,combatSeq:0};
-        const order=buildRoundOrder(pSpd,prev.enemies,0);
-        const playerFirst=order.length>0&&order[0].type==="player";
-        if(!playerFirst){const r2=resolveEnemyPhase(ns);return{...r2,pCR:100}}
-        return{...ns,pCR:100}})}}/>}
+        const ns={...prev,phase:"combat",martial:mart,_roundNum:0,_lastActor:null,combatSeq:0};
+        return resolveEnemyPhase(ns)})}}/>}
       {toast&&<div style={{position:"fixed",top:10,left:"50%",transform:"translateX(-50%)",zIndex:999,
         background:"rgba(22,24,42,.94)",border:"1px solid rgba(220,180,80,.35)",borderRadius:7,padding:"5px 16px",
         fontSize:16,color:C.gold,animation:"fadeIn .25s ease-out"}}>{toast}</div>}
