@@ -55,7 +55,7 @@ HoMa: Path of Heroes là game nhập vai tu tiên đánh theo lượt, chơi nga
 ### Cách chơi
 - Mở đường link ở đầu trang. Không cần cài đặt, nhưng lần tải đầu cần có mạng.
 - Lần đầu mở, trình duyệt phải biên dịch game nên có thể mất 5–10 giây.
-- Tiến trình được lưu trong trình duyệt (localStorage). Dùng **Export** ở menu chính để sao lưu, và **Load** để khôi phục trên máy hoặc trình duyệt khác.
+- Tiến trình được lưu trong trình duyệt (localStorage). Dùng **Export** ở menu chính để sao lưu, và **Import** để khôi phục trên máy hoặc trình duyệt khác.
 
 ### Chạy trên máy
 Tải file `index.html` về và mở bằng trình duyệt mới (Chrome, Edge, Firefox hoặc Safari).
