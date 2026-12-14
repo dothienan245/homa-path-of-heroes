@@ -296,17 +296,17 @@ def t_ui_language(g):
     bars = g.page.evaluate("()=>{document.querySelector('nav.topnav button').click();return 0}")
     g.page.wait_for_timeout(200)
     if g.page.locator(".menu-pop").count() == 0: nav.nth(4).click()
-    g.page.locator(".menu-pop button", has_text="Vietnamese").click(); g.page.wait_for_timeout(300)
+    g.page.locator(".menu-pop button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
     vi_menu = g.page.locator(".menu-pop .seg").inner_text()
     nav.nth(4).click(); g.page.wait_for_timeout(150)
-    vi = nav.nth(0).inner_text().strip()
+    vi = nav.nth(0).locator(".nav-l").inner_text().strip()
     nav.nth(0).click(); g.page.wait_for_timeout(300)
     vi_body = g.page.inner_text("body")
-    nav.nth(4).click(); g.page.locator(".menu-pop button", has_text="Tiếng Anh").click(); g.page.wait_for_timeout(300)
+    nav.nth(4).click(); g.page.locator(".menu-pop button", has_text="English").click(); g.page.wait_for_timeout(300)
     nav.nth(4).click(); g.page.wait_for_timeout(150)
-    en = nav.nth(0).inner_text().strip()
+    en = nav.nth(0).locator(".nav-l").inner_text().strip()
     # v1.0.4: no English left on the language buttons while Vietnamese is on
-    lang_ok = vi == "Chiến đấu" and en == "Battle" and "Hiệp" in vi_body and "English" not in vi_menu and "Tiếng Anh" in vi_menu
+    lang_ok = vi == "Chiến đấu" and en == "Battle" and "Hiệp" in vi_body and "English" in vi_menu and "Tiếng Việt" in vi_menu and "Tiếng Anh" not in vi_menu   # v1.0.6: endonyms
     stored = g.ls().get("homa_lang")
     ok = all(views) and lang_ok and stored == "en"
     return {"pass": ok, "detail": f"views={views}, VI label={vi!r}, EN label={en!r}, VI menu={vi_menu!r}, stored={stored}"}
@@ -389,11 +389,59 @@ def t_layout(g):
     return {"pass": ok, "detail": f"overflow px={over}, frameless buttons={ {k:v for k,v in bad.items() if v} }, CR samples={samples}, front≠next={mism}"}
 
 
+CONTRAST_JS = r"""()=>{const P=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
+ const L=c=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b)};
+ const mix=(top,bot)=>({r:top.r*top.a+bot.r*(1-top.a),g:top.g*top.a+bot.g*(1-top.a),b:top.b*top.a+bot.b*(1-top.a),a:1});
+ const bgOf=el=>{const stack=[];let e=el;while(e&&e!==document.documentElement){const c=P(getComputedStyle(e).backgroundColor);if(c&&c.a>0)stack.push(c);if(c&&c.a>=0.95)break;e=e.parentElement}
+   let base={r:22,g:24,b:42,a:1};for(let i=stack.length-1;i>=0;i--)base=mix(stack[i],base);return base};
+ const bad=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){const el=n.parentElement;if(!el||!n.nodeValue.trim())continue;const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+  let op=1,e=el;while(e){op*=+getComputedStyle(e).opacity;e=e.parentElement}if(op<0.9||el.closest(':disabled,.icell.empty,.ic-icon.ph'))continue;
+  const cs=getComputedStyle(el);const fg=P(cs.color);if(!fg)continue;const bg=bgOf(el);const f2=fg.a<1?mix(fg,bg):fg;
+  const l1=L(f2),l2=L(bg);const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+  const big=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.6&&+cs.fontWeight>=600);
+  if(ratio<(big?3:4.5))bad.push(n.nodeValue.trim().slice(0,24)+" "+ratio.toFixed(2))}
+ return bad}"""
+def t_contrast(g):
+    """1.0.6 — every visible text is at least 4.5:1 against what sits behind it (3:1 for large text)."""
+    g.create_char(); res = {"menu": g.page.evaluate(CONTRAST_JS)}
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    nav = g.page.locator("nav.topnav button")
+    for i, n in enumerate(["battle", "character", "arts", "book"]):
+        nav.nth(i).click(); g.page.wait_for_timeout(250); res[n] = g.page.evaluate(CONTRAST_JS)
+    nav.nth(4).click(); g.page.wait_for_timeout(200); res["settings"] = g.page.evaluate(CONTRAST_JS)
+    bad = {k: v for k, v in res.items() if v}
+    return {"pass": not bad, "detail": f"low-contrast texts: {bad if bad else 'none'}"}
+
+
+def t_keys_effects(g):
+    """1.0.6 — Q/W/E/R switch tabs, Esc closes dialogs, Change Logs open during a run, effects sit in the HP card with a turn counter."""
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    seen = {}
+    for k, sel in [("w", ".grid-hero"), ("e", ".grid-2"), ("r", ".enc"), ("q", ".battle")]:
+        g.page.keyboard.press(k); g.page.wait_for_timeout(200); seen[k] = g.page.locator(sel).count() > 0
+    g.page.locator("nav.topnav button").nth(4).click(); g.page.wait_for_timeout(150)
+    g.page.locator(".menu-pop button", has_text="Change Logs").click(); g.page.wait_for_timeout(250)
+    cl_open = g.page.locator(".cl-h").count() > 0
+    before = g.page.locator(".cl-list li").count()
+    if cl_open: g.page.locator(".cl-h").nth(1).click(); g.page.wait_for_timeout(150)
+    after = g.page.locator(".cl-list li").count()
+    g.page.keyboard.press("Escape"); g.page.wait_for_timeout(200)
+    esc_closed = g.page.locator(".cl-h").count() == 0
+    # let Auto fight a few turns, then read the effect chips inside the HP cards
+    g.page.get_by_role("button", name="Auto", exact=True).click(); g.page.wait_for_timeout(4000)
+    chips = g.page.locator(".actor-card .ac-hp .fxc").count()
+    counters = g.page.locator(".actor-card .ac-hp .fxc-t").count()
+    ok = all(seen.values()) and cl_open and after > before and esc_closed
+    return {"pass": ok, "detail": f"tab keys={seen}, changelog in run={cl_open}, items {before}->{after} after opening v1.0.4, Esc closed={esc_closed}, chips in HP cards={chips} (with turn counter {counters})"}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
          ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),
-         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout)]
+         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

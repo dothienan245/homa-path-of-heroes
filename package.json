@@ -1,0 +1,13 @@
+{
+  "name": "homa-path-of-heroes",
+  "version": "1.0.6",
+  "private": true,
+  "description": "HoMa: Path of Heroes — single-file browser RPG",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.js"
+  },
+  "devDependencies": {
+    "@babel/standalone": "7.23.6"
+  }
+}
