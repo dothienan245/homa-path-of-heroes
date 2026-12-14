@@ -244,7 +244,7 @@ def t_stat_formulas(g):
       return out}""")
     exp = {"def1200": 0.5, "def1200p50": round(1 - 600 / 1800, 6), "pierceSkill": 1, "defUpCap": 0.5, "soft35": 32.5, "soft90": 40,
            "buffDodge": 6, "buffShield": 10, "waterHighHpAtk": 11, "waterAtkPct": -8, "waterBurnTaken": 10, "earth100Shield": 38,  # 25% × late-mastery boost 1.5
-           "enhMain": 540, "plainMain": 500, "order": "aPaaPa", "initCR": "30/60", "cap150": 106, "cap250": 126, "crDelay": -15, "stun": True, "fortify": 1}
+           "enhMain": 540, "plainMain": 500, "order": "aPaaPa", "initCR": "30/60", "cap150": 112, "cap250": 137, "crDelay": -15, "stun": True, "fortify": 1}
     bad = {k: (r.get(k), v) for k, v in exp.items() if (round(r.get(k), 6) if isinstance(r.get(k), float) else r.get(k)) != v}
     return {"pass": not bad, "detail": "all formulas match" if not bad else f"mismatch (got, expected): {bad}"}
 

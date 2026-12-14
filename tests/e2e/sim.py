@@ -103,26 +103,37 @@ SCENARIOS = [
 ]
 
 
+PLAYERS_PER_SCENARIO = 4
+
+
 def main():
-    seeds = int(os.environ.get("SIM_SEEDS", "20"))
+    seeds = int(os.environ.get("SIM_SEEDS", "6"))   # per character
     only = os.environ.get("SIM_ONLY")   # comma-separated scenario indexes
     versions = [("current", os.path.join(HERE, "..", "..", "index.html"))]
     if os.environ.get("HOMA_COMPARE"):
         versions.insert(0, ("compare", os.environ["HOMA_COMPARE"]))
     out = {}
     with sync_playwright() as pw:
-        # Characters are generated once (with the first version) so every version fights with identical gear
-        g = Game(pw, versions[0][1], "gen"); g.open()
-        players = [g.page.evaluate(GEN_PLAYER_JS, {**sc["player"], "genSeed": 777 + i}) for i, sc in enumerate(SCENARIOS)]
-        g.close()
+        # Gear rolls are not seeded, so characters are generated once and stored (sim_players.json, not committed):
+        # every version and every later run fights with identical gear. SIM_REGEN=1 rolls new ones.
+        pfile = os.path.join(HERE, "sim_players.json")
+        if os.path.exists(pfile) and not os.environ.get("SIM_REGEN"):
+            players = json.load(open(pfile))
+        else:
+            g = Game(pw, versions[0][1], "gen"); g.open()
+            players = [[g.page.evaluate(GEN_PLAYER_JS, {**sc["player"], "genSeed": 777 + i * 10 + k}) for k in range(PLAYERS_PER_SCENARIO)]
+                       for i, sc in enumerate(SCENARIOS)]
+            g.close(); json.dump(players, open(pfile, "w"))
         for label, path in versions:
             g = Game(pw, path, label); g.open()
             if os.environ.get("SIM_PATCH"): g.page.evaluate(os.environ["SIM_PATCH"])   # experiments: override game functions
             out[label] = []
             for si, (sc, pl) in enumerate(zip(SCENARIOS, players)):
                 if only and str(si) not in only.split(","): continue
-                runs = g.page.evaluate(SIM_JS, {"player": pl, "mode": sc["mode"], "stage": sc["stage"], "seeds": seeds,
-                                                "seedBase": 5000, "maxActions": 600})
+                runs = []
+                for k, one in enumerate(pl):   # several characters per scenario, `seeds` fights each
+                    runs += g.page.evaluate(SIM_JS, {"player": one, "mode": sc["mode"], "stage": sc["stage"], "seeds": seeds,
+                                                     "seedBase": 5000 + 100 * k, "maxActions": 600})
                 out[label].append({"scenario": sc["name"], "runs": runs})
             if g.errors: print(f"[{label}] page errors: {g.errors[:3]}")
             g.close()

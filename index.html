@@ -1743,8 +1743,8 @@ function previewDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,master
 // v6.6.7: Round-based turn order — build ordered list of all actors in a round
 // v1.0.3: CR gauge (ATB). Every unit's CR fills at SPD/1000 per tick; at 100 it acts and drops to 0.
 // Higher SPD = more turns. CR Push / CR Delay add or remove CR directly (CR can go down to −50).
-// Tuned by simulation against 1.0.2 (tests/e2e/sim.py): enemy SPD soft cap 95, excess counts 20%; enemy CR Push = 30.
-const ENEMY_SPD_SOFT=95,ENEMY_SPD_OVER=0.2;   // enemy SPD above 95 counts 20% (keeps Endless enemies near player speed)
+// Tuned by simulation against 1.0.2 (tests/e2e/sim.py): enemy SPD soft cap 100, excess counts 25%; enemy CR Push = 30.
+const ENEMY_SPD_SOFT=100,ENEMY_SPD_OVER=0.25;   // enemy SPD above 100 counts 25% (keeps Endless enemies near player speed)
 function capEnemySpd(spd){return spd<=ENEMY_SPD_SOFT?spd:Math.floor(ENEMY_SPD_SOFT+(spd-ENEMY_SPD_SOFT)*ENEMY_SPD_OVER)}
 function enemyEffSpd(e,dotSlow){
   let v=e.spd*((e.spdDown||0)>0?0.8:1);
@@ -3419,7 +3419,7 @@ function MainMenu({player,onSelectMode,onNewChar,onSave,onImport,onExport,onResu
 function ChangelogModal({onClose}){
   const LOGS=[
     {ver:"v1.0.3",date:"14/12/2026",changes:[
-      {cat:"Turn system",items:["CR gauge replaces rounds: SPD fills CR, at 100 a unit acts — twice the SPD, twice the turns","CR Push / CR Delay add or remove CR (down to −50)","Enemy SPD has a soft cap (above 95 counts 20%), tuned by simulation against v1.0.2"]},
+      {cat:"Turn system",items:["CR gauge replaces rounds: SPD fills CR, at 100 a unit acts — twice the SPD, twice the turns","CR Push / CR Delay add or remove CR (down to −50)","Enemy SPD has a soft cap (above 100 counts 25%), tuned by simulation against v1.0.2"]},
       {cat:"Skills",items:["Fused (T2) arts use the shared T2 upgrade-branch table (option B), also shown in the Encyclopedia","All 40 upgrade-branch effects now work (CR Delay, Execute, Taunt, Provoke, Revive once per stage at 30% HP, Cleanse, Regen, Necrosis…)","Vampiric now heals 20% HP per kill"]},
       {cat:"Enemies",items:["Enemies use their heal and buff skills (DEF Up, ATK Up +10% for 2 turns, CR Push)","Provoked enemies may only use their basic attack","Hunt bosses use their specials: revive once, starting shield, second strike, reflect"]},
       {cat:"Interface",items:["One row of icons at the top opens one view at a time: Battle, Gear, Character, Martial Arts, Encyclopedia, Settings","New battle screen: large arena, turn order icons, round counter, skill name in the centre, cards for the acting unit and its target, battle log on the right","Only HP is shown as a bar; other stats are numbers","Keyboard: 1/2/3 cast skills, Space goes to the next wave"]},
@@ -3902,7 +3902,7 @@ function EncyclopediaModal({onClose,run,inline}){
         {tag:"tag-atk",name:"ATK",desc:"Attack power. Scales most skills.",soft:"No cap",hard:"No limit",color:"#ff8844"},
         {tag:"tag-hp",name:"HP",desc:"Health points. 0 = run over. HP-scaling (Heaven Canon) has conversion rate.",soft:"No cap",hard:"No limit",color:"#44cc88"},
         {tag:"tag-def",name:"DEF",desc:"Your DEF: incoming DMG − DEF×0.45. Enemy DEF: your DMG × (1 − DEF/(DEF+1200)), max −50%.",soft:"No cap",hard:"No limit",color:"#55aaff"},
-        {tag:"tag-spd",name:"SPD",desc:"CR gauge: each unit fills CR by SPD; at 100 it acts and drops to 0. Twice the SPD = twice the turns. Enemy SPD above 95 counts 20%.",soft:"No cap",hard:"No limit",color:"#ffcc44"},
+        {tag:"tag-spd",name:"SPD",desc:"CR gauge: each unit fills CR by SPD; at 100 it acts and drops to 0. Twice the SPD = twice the turns. Enemy SPD above 100 counts 25%.",soft:"No cap",hard:"No limit",color:"#ffcc44"},
         {tag:"tag-crt",name:"CRT%",desc:"Crit chance. -20% vs counter element. Overflow above 100% → CDM at 2:1.",soft:"No cap",hard:"100%",color:"#ff6688"},
         {tag:"tag-crt",name:"CDM%",desc:"Crit damage multiplier. Base: 150%.",soft:"No cap",hard:"No limit",color:"#ff88aa"},
         {tag:"tag-eff",name:"EFF%",desc:"Your debuffs: Land% = SkillChance + EFF.",soft:"No cap",hard:"No limit",color:"#ffaa88"},
