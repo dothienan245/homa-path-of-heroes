@@ -262,7 +262,9 @@ def t_branches(g):
       const base={...run,pCR:100,phase:"combat",enemies:run.enemies.map(e=>({...e,hp:e.maxHp*50,maxHp:e.maxHp*50,cr:40,res:0}))};
       const art=m=>({...run.martial,moves:[{...run.martial.moves[0],...m,currentCd:0},run.martial.moves[1],run.martial.moves[2]]});
       freezeCombatRng&&freezeCombatRng(7);
+      const _rnd=Math.random;Math.random=()=>0.01;   // v1.0.4: the 60% CR Delay roll made this test flaky
       let ns=executeSkill({...base,martial:art({crDelay:100}),targetIdx:0},0);
+      Math.random=_rnd;
       out.crDelayLog=ns.log.some(l=>/CR −100/.test(l.msg));
       // Taunt: every enemy is provoked; the first one to act may only basic attack
       ns=executeSkill({...base,martial:art({taunt:true}),targetIdx:0},0);
@@ -289,27 +291,32 @@ def t_ui_language(g):
     g.page.wait_for_timeout(400)
     nav = g.page.locator("nav.topnav button")
     views = []
-    for i, sel in enumerate([".battle", ".grid-gear", ".grid-2", ".grid-2", ".panel", ".panel"]):
+    for i, sel in enumerate([".battle", ".grid-gear", ".grid-2", ".grid-2", ".panel", ".menu-pop"]):
         nav.nth(i).click(); g.page.wait_for_timeout(150)
         views.append(g.page.locator(sel).count() > 0 and (i == 0 or g.page.locator(".battle").count() == 0))
     bars = g.page.evaluate("()=>{document.querySelector('nav.topnav button').click();return 0}")
     g.page.wait_for_timeout(200)
-    nav.nth(5).click(); g.page.locator("button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
+    if g.page.locator(".menu-pop").count() == 0: nav.nth(5).click()
+    g.page.locator(".menu-pop button", has_text="Vietnamese").click(); g.page.wait_for_timeout(300)
+    vi_menu = g.page.locator(".menu-pop .seg").inner_text()
+    nav.nth(5).click(); g.page.wait_for_timeout(150)
     vi = nav.nth(0).inner_text().strip()
     nav.nth(0).click(); g.page.wait_for_timeout(300)
     vi_body = g.page.inner_text("body")
-    nav.nth(5).click(); g.page.locator("button", has_text="English").click(); g.page.wait_for_timeout(300)
+    nav.nth(5).click(); g.page.locator(".menu-pop button", has_text="Tiếng Anh").click(); g.page.wait_for_timeout(300)
+    nav.nth(5).click(); g.page.wait_for_timeout(150)
     en = nav.nth(0).inner_text().strip()
-    lang_ok = vi == "Chiến đấu" and en == "Battle" and "NHẬT KÝ" in vi_body and "Hiệp" in vi_body
+    # v1.0.4: no English left on the language buttons while Vietnamese is on
+    lang_ok = vi == "Chiến đấu" and en == "Battle" and "Hiệp" in vi_body and "English" not in vi_menu and "Tiếng Anh" in vi_menu
     stored = g.ls().get("homa_lang")
     ok = all(views) and lang_ok and stored == "en"
-    return {"pass": ok, "detail": f"views={views}, VI label={vi!r}, EN label={en!r}, stored={stored}"}
+    return {"pass": ok, "detail": f"views={views}, VI label={vi!r}, EN label={en!r}, VI menu={vi_menu!r}, stored={stored}"}
 
 
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
-         ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.3 UI + language", t_ui_language)]
+         ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
