@@ -24,6 +24,7 @@
 6. Câu hỏi mở, cần chốt
 7. Mẫu prompt chung và mẫu ghi chép phiên bản
 8. Nhật ký phiên bản
+9. Bản sắc thị giác: đánh giá và định hướng (14/12/2026)
 
 ---
 
@@ -125,7 +126,7 @@
 | Đoạn dẫn truyện chạy chữ, có "Bấm để kể nhanh · Bỏ qua" | Intro lore ngắn trước khi chọn ngũ hành | Thấp |
 | Chọn độ khó khi bắt đầu ván | Cân nhắc độ khó cho Story (Hunt đã có) | Thấp |
 | Góp ý/Báo lỗi, Discord, Ghi công, Điều khoản, số phiên bản hiển thị rõ | Khi public: link GitHub Issues, trang Credits (bắt buộc nếu dùng asset CC BY) | Cao khi public |
-| Bản sắc thị giác nhất quán (giấy cũ, mực tàu, ấn đỏ) | HoMa giữ bản sắc riêng (nền tối, vàng kim) nhưng chuẩn hoá thành design tokens | Trung bình |
+| Bản sắc thị giác nhất quán (giấy cũ, mực tàu, ấn đỏ) | ~~Giữ nền tối, vàng kim~~ → **sửa 14/12/2026:** xây một bản sắc thống nhất từ một ẩn dụ chất liệu, xem mục 9 | **Cao** (1.1.0–1.3.0) |
 
 ---
 
@@ -137,15 +138,18 @@
 | 1.0.1 | Sửa lỗi | Lỗi #1–3 và #6–10 ở mục 1.3; #4–5 chờ quyết định (Q6) | 1.0.0 | ✅ 14/12/2026 |
 | 1.0.2 | Chỉ số và cân bằng | Lỗi #4, #5, #12, #15, #16; gộp Load/Import; khoảng giá trị Reforge | 1.0.1 | ✅ 14/12/2026 |
 | 1.0.3 | Hệ lượt, nhánh kỹ năng, giao diện, tiếng Việt | Thanh CR thay chia vòng; #11 (Q9 = B), #13, #14; boss Săn dùng special; thanh icon + màn chiến đấu mới; font Noto Serif; EN/VI | 1.0.2 | ✅ 14/12/2026 |
-| 1.1.0 | Build, cấu trúc và bản offline | Vite, tách module, tự host font, bỏ Babel lúc chạy; **bản offline 1 file .exe (Q3)** | 1.0.3 | 📋 |
-| 1.2.0 | Song ngữ (hoàn thiện) | Phần lớn đã làm ở 1.0.3 bằng lớp dịch hiển thị; 1.2.0 chuyển sang khoá i18n khi mã đã tách module, rà lại câu chữ | 1.1.0 | 🔶 |
-| 1.3.0 | Responsive | Bố cục máy tính/điện thoại cơ bản đã có ở 1.0.3; còn tablet, thao tác cảm ứng (vuốt, giữ để xem thông tin) | 1.1.0 | 🔶 |
-| 1.4.0 | UX và PWA | Cài đặt, gợi ý, phím tắt, cài như app | 1.3.0 | 📋 |
-| 1.5.0 | Đồ hoạ | Bộ icon SVG thay emoji, Credits | 1.3.0 | 📋 |
+| 1.1.0 | Nền móng và bản offline | Vite, tách module, tự host font; **design tokens + bộ component dùng chung** (thay ~650 khối inline style); bỏ Babel lúc chạy; **bản offline 1 file .exe (Q3)** | 1.0.3 | 📋 |
+| 1.2.0 | Bản sắc "Thủy Mặc · Ngũ Sắc" | Bảng màu, thang chữ, khung, nút dạng ấn son; một bộ icon thay emoji ở giao diện; nền tranh thuỷ mặc cho từng vùng; hiệu ứng nét bút; theme Giấy (mặc định) và Đêm từ cùng token (mục 9) | 1.1.0 | 📋 (chờ Q10) |
+| 1.3.0 | Minh hoạ và âm thanh | Chân dung nhân vật, quái, boss cùng một phong cách; nhạc nền và tiếng động cổ phong; màn Credits | 1.2.0 | 📋 (chờ Q11) |
+| 1.4.0 | Thế giới và lời văn | Bản đồ thế giới làm màn chính (mỗi ải là một địa danh); lời dẫn, câu mô tả cho đồ/kỹ năng; gợi ý theo ngữ cảnh; chú giải thuật ngữ; chuyển i18n sang khoá | 1.2.0 | 📋 |
+| 1.5.0 | Thiết bị và PWA | Tablet, thao tác cảm ứng, cài như app, cỡ chữ, giảm hiệu ứng | 1.3.0 | 📋 |
+
+> **Sửa lộ trình 14/12/2026.** Bản 1.0.3 đã làm trước phần lớn song ngữ (cũ: 1.2.0) và bố cục máy tính/điện thoại cơ bản (cũ: 1.3.0). Lộ trình mới đặt **bản sắc thị giác** lên trước vì đây là vấn đề lớn nhất còn lại (mục 9). Mục 4.4–4.7 giữ làm tham khảo; phạm vi của chúng đã được chia lại vào bảng trên.
 
 **Lý do sắp thứ tự như vậy**
-- 1.1.0 đi trước vì cả i18n lẫn responsive đều cần mã tách module và style dạng class. Làm hai việc đó trên file 4.448 dòng toàn inline style thì tốn gấp nhiều lần.
-- 1.2.0 đi trước 1.3.0 vì câu tiếng Việt thường dài hơn tiếng Anh. Phải có chữ thật thì mới thiết kế layout đúng được.
+- 1.1.0 đi trước: màu, cỡ chữ, bo góc hiện viết thẳng vào từng phần tử (mục 9.1). Không gom thành token và component trước thì mỗi lần đổi theme phải sửa hàng trăm chỗ.
+- 1.2.0 (khung, màu, chữ, icon) đi trước 1.3.0 (tranh minh hoạ): tranh phải vẽ theo bảng màu và khung đã chốt, làm ngược thì vẽ lại.
+- 1.4.0 sau 1.3.0: bản đồ thế giới cần nền tranh và icon địa danh cùng phong cách.
 
 ---
 
@@ -500,6 +504,9 @@ Làm 2 bước để kiểm soát chất lượng:
 | Q4 | ✅ **Đã chốt:** tên đầy đủ viết bằng tiếng Việt; viết tắt giữ tiếng Anh (ATK, DEF, HP, SPD, CRT, CDM, EFF, RES). Trong cùng một khối giao diện phải đồng nhất: bảng trạng thái đã dùng viết tắt thì mọi dòng trong bảng đều viết tắt, không trộn với tên đầy đủ. | 4.4 |
 | Q5 | ✅ **Đã chốt ở 1.0.3:** Spirit Severing = Hóa Thần, Undying = Bất Diệt, Martial Art = Công pháp, Mastery = Lĩnh ngộ (bảng thuật ngữ đầy đủ ở nhật ký v1.0.3). | 4.4 |
 | Q6 | ✅ **Đã chốt (14/12/2026): kích hoạt.** Làm ở 1.0.2; chỉ số đang chạy tốt (CRT, CDM, EFF) giữ nguyên, Encyclopedia sửa cho khớp. | 1.0.2 |
+| Q10 | **Hướng thị giác:** (A) Giấy – mực – ấn son, nền sáng, theme Đêm phụ *(đề xuất)*; (B) giữ nền tối nhưng đổi sang "mực đêm" với màu khoáng; (C) hướng khác. | 1.2.0 |
+| Q11 | **Nguồn tranh minh hoạ** (nhân vật, quái, nền): tự vẽ / thuê hoạ sĩ / tự tạo bằng công cụ AI ngoài rồi đưa vào / chỉ dùng hình vector đơn giản (bóng người, ấn). Ảnh hưởng giấy phép và Credits. | 1.3.0 |
+| Q12 | **Bản đồ thế giới** làm màn chính (như game tham khảo) hay giữ menu dạng danh sách? | 1.4.0 |
 | Q9 | ✅ **Đã chốt: phương án B.** Công pháp T2 nâng cấp theo bảng nhánh T2 chung (`genBranches`); Bách khoa hiển thị bảng này. Làm ở 1.0.3. | 1.0.3 |
 | Q7 | Có định kiếm tiền hoặc nhận ủng hộ không? | Chọn giấy phép asset (tránh NC) |
 | Q8 | Có thêm tiếng Trung sau này không? | Chọn font từ 1.2.0 |
@@ -743,3 +750,92 @@ Không có lỗi JavaScript trong console ở mọi test.
 - v6.6.5: Phantom Severance và Phantom Clone, afterimage; seeded RNG thay toàn bộ `Math.random()`; sửa sách kỹ năng, nút đổi hệ.
 - v6.6.6: hệ SPD tier T1–T4 theo vòng; GOAP AI tính điểm kỳ vọng (EV); seed combat ẩn; component EffectBadge.
 - v6.6.7: turn order dạng băng chuyền có số vòng; thống kê trận 5 tab theo từng thực thể; `previewDmg` không làm lệch RNG; log Clone ghi rõ kẻ tấn công.
+
+---
+
+## 9. Bản sắc thị giác: đánh giá và định hướng (14/12/2026)
+
+### 9.1 Vì sao game trông "chắp vá" — đo từ mã nguồn v1.0.3
+
+| Chỉ số | HoMa 1.0.3 | Một hệ thống nhất quán thường có |
+|---|---|---|
+| Mã màu khác nhau viết trong code | **154 mã hex + 137 mã rgba** | 10–16 màu có tên, dùng theo vai trò |
+| Cỡ chữ khác nhau | **22 cỡ, từ 6 px đến 48 px**; 173 chỗ dưới 11 px | 5–6 bậc, nhỏ nhất 12 px |
+| Kiểu bo góc | 11 giá trị (1–12 px, tròn) | 1–2 giá trị |
+| Khối style viết tay (`style={{…}}`) | 653 | Gần 0, dùng class/component |
+| Emoji khác nhau | 109 (mỗi hệ điều hành vẽ một kiểu, màu riêng) | 0 ở giao diện; một bộ icon cùng nét |
+| Gradient / glow | 28 / 17 | Rất ít, có chủ đích |
+
+Ba nguồn gây chắp vá:
+1. **Không có ẩn dụ chất liệu chung.** Nền xanh đen kiểu app hiện đại + chữ serif cổ + emoji hoạt hình + tranh núi thuỷ mặc (1.0.3) + cờ ngũ hành màu neon. Mỗi phần đẹp riêng nhưng thuộc bốn "thế giới" khác nhau.
+2. **Màu không theo vai trò.** Mỗi hệ, mỗi độ hiếm, mỗi hiệu ứng, mỗi nút có màu riêng, độ bão hoà cao, nên không có màu nào nổi bật; mắt không biết nhìn vào đâu.
+3. **Hình ảnh là emoji.** Emoji mang phong cách của Apple/Google/Microsoft, không phải của game, và khác nhau trên từng máy.
+
+### 9.2 Game tham khảo nhất quán nhờ đâu (chỉ học nguyên tắc, không sao chép)
+
+- **Một chất liệu cho mọi thứ:** giấy cũ (nền, khung), mực tàu (chữ, tranh), ấn son đỏ (nút, icon, điểm nhấn). Bản đồ, bảng trạng thái, nút đều như in trên cùng một tờ giấy.
+- **Ít màu, mỗi màu một vai trò:** nâu mực cho chữ, đỏ son cho hành động chính và cảnh báo, vàng đất cho mục đã chọn. Thanh chỉ số dùng màu nhạt, không tranh chỗ với đỏ.
+- **Icon cùng một khuôn:** ô vuông đỏ son, hình trắng, kèm chữ phím tắt.
+- **Tranh cùng một bút pháp** (thuỷ mặc đơn sắc, một chút màu) cho bản đồ, nhân vật, quái.
+- **Lời văn cùng giọng:** tên Hán Việt, câu gợi ý văn vẻ, nhật ký kể như truyện. Chữ cũng là một phần của theme.
+
+### 9.3 Đề xuất cho HoMa — "Thủy Mặc · Ngũ Sắc"
+
+Ẩn dụ: **giấy dó + mực tàu + ấn son + năm màu khoáng của ngũ hành.** Phần riêng của HoMa so với game tham khảo là **ngũ sắc khoáng** gắn với hệ thống ngũ hành vốn là trục chính của gameplay.
+
+**Bảng màu (token đề xuất, theme Giấy):**
+
+| Vai trò | Token | Màu |
+|---|---|---|
+| Nền giấy / giấy đậm | `--paper` / `--paper-2` | #F1E8D6 / #E4D7BC |
+| Mực (chữ chính) / mực nhạt (chữ phụ) | `--ink` / `--ink-2` | #2B2522 / #6B5E52 |
+| Đường kẻ khung | `--line` | #B9A888 |
+| Ấn son (hành động chính, sát thương, cảnh báo) | `--seal` | #A3271E |
+| Kim nhũ (đang chọn, hiếm cao) | `--gilt` | #A8803A |
+| Hỏa — chu sa | `--el-fire` | #B5452E |
+| Thủy — thanh đại | `--el-water` | #2F5D7C |
+| Mộc — lục thạch | `--el-wood` | #4F7A4A |
+| Kim — bạch ngân | `--el-metal` | #7C8288 |
+| Thổ — hoàng thổ | `--el-earth` | #A67C3D |
+| HP (thanh duy nhất) | `--hp` / `--hp-low` | #5E7D4E / #A3271E |
+
+Theme Đêm dùng **cùng tên token**, chỉ đảo giấy ↔ mực (#1C1A17 nền, #E9DFCB chữ). Độ hiếm thể hiện bằng **khung** (viền đơn → kép → góc ấn → viền kim nhũ) thay vì sáu màu chói.
+
+**Chữ:** Noto Serif (đã có) cho thân bài; tiêu đề dùng Noto Serif Display. Một chữ Hán trang trí (ví dụ 道 hoặc 五行) làm logo/ấn; chỉ trang trí, không dùng cho nội dung. Thang chữ: 12 / 14 / 16 / 20 / 28 / 40 px; nhỏ nhất 12 px.
+
+**Khung và khoảng cách:** viền 1 px màu `--line`, thêm một đường chỉ trong (khung kép) cho panel quan trọng; bo góc 2 px (panel) và tròn (ấn tròn); khoảng cách bậc 4/8/12/16/24/32.
+
+**Icon:** một khuôn duy nhất — ô ấn son vuông, hình màu giấy (thanh icon, nút hành động); icon nét mực đơn sắc cho chỗ nhỏ trong chữ. Nguồn: game-icons.net (CC BY 3.0, đổi màu được) hoặc tự vẽ SVG; ghi Credits. Bỏ emoji khỏi giao diện.
+
+**Tranh:** một bút pháp thuỷ mặc đơn sắc + một màu điểm (màu hệ). Nền 10 vùng tương ứng 10 ải; chân dung nhân vật/quái cùng khung tranh. Nguồn chờ Q11.
+
+**Chuyển động:** mực loang khi mở màn (200–300 ms), nét bút quét khi trúng đòn, số sát thương như viết bút lông; có tuỳ chọn giảm hiệu ứng.
+
+**Âm thanh:** cổ cầm, sáo, chiêng nhỏ cho mở bảng/đột phá; nguồn CC0 (freesound).
+
+**Lời văn:** tên Hán Việt (đã có ở 1.0.3); thêm một câu mô tả cho mỗi đồ, kỹ năng, quái; nhật ký trận viết như truyện ("Hung Lang vồ tới, Lôi Trảm chém trả 120").
+
+### 9.4 Việc có thể làm sớm (trước khi có tranh)
+
+1. Gom mọi màu, cỡ chữ, bo góc thành token CSS; đổi theme Giấy/Đêm chỉ bằng token (1.1.0).
+2. Thay icon thanh điều hướng và nút hành động bằng ấn son (1.2.0, việc nhỏ, đổi cảm giác ngay).
+3. Hạ độ bão hoà màu hệ/độ hiếm sang bảng khoáng sắc; độ hiếm chuyển sang kiểu khung.
+4. Thay nền tối bằng nền giấy có vân nhẹ (SVG noise); giữ tranh núi 1.0.3, đổi sang mực đậm.
+5. Bỏ cỡ chữ dưới 12 px; Bách khoa dùng thang chữ chung.
+
+### 9.5 Prompt mẫu cho 1.2.0
+
+```text
+[VAI TRÒ] Bạn là art director kiêm front-end developer.
+[BỐI CẢNH] HoMa 1.1.0 đã có token CSS và component dùng chung. Định hướng: dev note mục 9 (Thủy Mặc · Ngũ Sắc), Q10 = <A/B/C>.
+[MỤC TIÊU] Toàn bộ giao diện dùng một chất liệu: giấy – mực – ấn son – ngũ sắc khoáng.
+[PHẠM VI]
+  Làm: bảng token theme Giấy và Đêm; thang chữ 12–40 px; khung panel đơn/kép; nút và icon dạng ấn son;
+       độ hiếm bằng kiểu khung; thay emoji giao diện bằng bộ icon <game-icons.net | tự vẽ>;
+       nền giấy có vân; hiệu ứng mực loang và nét bút; trang Credits.
+  KHÔNG làm: sao chép hình ảnh, câu chữ hay mã của game tham khảo; dùng asset giấy phép NC hoặc không rõ nguồn.
+[RÀNG BUỘC] Tương phản chữ ≥ 4.5:1; nhỏ nhất 12 px; không còn mã màu viết thẳng trong component.
+[ĐẦU RA] tokens.css, bộ component, assets/icons, CREDITS.md, ảnh chụp trước/sau mọi màn ở máy tính và điện thoại.
+[NGHIỆM THU] Script đo: số mã màu ngoài token = 0, số cỡ chữ ≤ 6, emoji ở giao diện = 0; mọi test e2e đạt.
+[DEV NOTE] Ghi mục v1.2.0 với bảng chỉ số trước/sau như mục 9.1.
+```
