@@ -124,12 +124,12 @@ def t_upgrade_inventory(g):
     if phase != "loot_ready":
         return {"pass": False, "detail": f"could not reach a non-combat phase ({phase})"}
     g.page.get_by_role("button", name="Auto", exact=True).click()  # stop auto
-    g.page.locator("nav.topnav button").nth(1).click()   # v1.0.3: Gear view
-    right = g.page.locator(".grid-gear > .panel").last
-    cell = right.locator("div[style*='aspect-ratio']", has_text="+15").filter(has_text="Ring").first
+    g.page.locator("nav.topnav button").nth(1).click()   # v1.0.5: Character view (gear merged in)
+    right = g.page.locator(".hero-right")
+    cell = right.locator(".icell", has_text="+15").first
     cell.click()
     right.get_by_role("button", name="⚒ Upgrade").click()
-    left = g.page.locator(".grid-gear")
+    left = g.page.locator(".grid-hero")
     stones = lambda inv, sub: sum(x.get("count", 1) for x in inv if x.get("subtype") == sub)
     inv0 = g.state()["run"]["inventory"]; enh0, ref0 = stones(inv0, "enhance_stone"), stones(inv0, "reforge_stone")
     left.get_by_role("button", name="💎 Enhance").click()
@@ -180,7 +180,7 @@ def t_encyclopedia(g):
     g.create_char()
     g.page.get_by_text("Story", exact=True).click()
     g.page.wait_for_timeout(300)
-    g.page.locator("nav.topnav button").nth(4).click()   # v1.0.3: Encyclopedia view
+    g.page.locator("nav.topnav button").nth(3).click()   # v1.0.5: Encyclopedia view
     g.page.get_by_role("button", name="Skills", exact=True).click()
     g.page.get_by_role("button", name="T2 Skills", exact=False).click()
     g.page.locator("div[style*='grid-template-columns: repeat(9']>div").first.click()
@@ -188,8 +188,8 @@ def t_encyclopedia(g):
     txt = g.page.inner_text("body")
     # v1.0.3 option B: one shared T2 branch table per slot (genBranches), shown as such
     t2_ok = "share one branch table" in txt and any(n in txt for n in ("Sharpen", "Expand", "Charge")) and "If Art A =" not in txt
-    g.page.get_by_role("button", name="Elem", exact=True).click()
-    g.page.locator("svg[viewBox='0 0 60 82']").first.click()
+    g.page.get_by_role("button", name="Elements", exact=True).click()   # v1.0.5: full tab names, faction tags
+    g.page.locator(".fac--lg").first.click()
     g.page.wait_for_timeout(200)
     txt = g.page.inner_text("body")
     hat_ok = "Hatred Milestones" in txt and "Lv.10: DEF -3%, pierce -3%" in txt  # Fire hates Metal
@@ -262,9 +262,8 @@ def t_branches(g):
       const base={...run,pCR:100,phase:"combat",enemies:run.enemies.map(e=>({...e,hp:e.maxHp*50,maxHp:e.maxHp*50,cr:40,res:0}))};
       const art=m=>({...run.martial,moves:[{...run.martial.moves[0],...m,currentCd:0},run.martial.moves[1],run.martial.moves[2]]});
       freezeCombatRng&&freezeCombatRng(7);
-      const _rnd=Math.random;Math.random=()=>0.01;   // v1.0.4: the 60% CR Delay roll made this test flaky
-      let ns=executeSkill({...base,martial:art({crDelay:100}),targetIdx:0},0);
-      Math.random=_rnd;
+      // v1.0.5: the CR Delay roll (60%) uses the seeded combat RNG — try a few seeds so the test does not depend on one roll
+      let ns;for(let k=0;k<12;k++){ns=executeSkill({...base,combatSeq:100+k,martial:art({crDelay:100}),targetIdx:0},0);if(ns.log.some(l=>/CR −100/.test(l.msg)))break}
       out.crDelayLog=ns.log.some(l=>/CR −100/.test(l.msg));
       // Taunt: every enemy is provoked; the first one to act may only basic attack
       ns=executeSkill({...base,martial:art({taunt:true}),targetIdx:0},0);
@@ -291,20 +290,20 @@ def t_ui_language(g):
     g.page.wait_for_timeout(400)
     nav = g.page.locator("nav.topnav button")
     views = []
-    for i, sel in enumerate([".battle", ".grid-gear", ".grid-2", ".grid-2", ".panel", ".menu-pop"]):
+    for i, sel in enumerate([".battle", ".grid-hero", ".grid-2", ".panel", ".menu-pop"]):
         nav.nth(i).click(); g.page.wait_for_timeout(150)
         views.append(g.page.locator(sel).count() > 0 and (i == 0 or g.page.locator(".battle").count() == 0))
     bars = g.page.evaluate("()=>{document.querySelector('nav.topnav button').click();return 0}")
     g.page.wait_for_timeout(200)
-    if g.page.locator(".menu-pop").count() == 0: nav.nth(5).click()
+    if g.page.locator(".menu-pop").count() == 0: nav.nth(4).click()
     g.page.locator(".menu-pop button", has_text="Vietnamese").click(); g.page.wait_for_timeout(300)
     vi_menu = g.page.locator(".menu-pop .seg").inner_text()
-    nav.nth(5).click(); g.page.wait_for_timeout(150)
+    nav.nth(4).click(); g.page.wait_for_timeout(150)
     vi = nav.nth(0).inner_text().strip()
     nav.nth(0).click(); g.page.wait_for_timeout(300)
     vi_body = g.page.inner_text("body")
-    nav.nth(5).click(); g.page.locator(".menu-pop button", has_text="Tiếng Anh").click(); g.page.wait_for_timeout(300)
-    nav.nth(5).click(); g.page.wait_for_timeout(150)
+    nav.nth(4).click(); g.page.locator(".menu-pop button", has_text="Tiếng Anh").click(); g.page.wait_for_timeout(300)
+    nav.nth(4).click(); g.page.wait_for_timeout(150)
     en = nav.nth(0).inner_text().strip()
     # v1.0.4: no English left on the language buttons while Vietnamese is on
     lang_ok = vi == "Chiến đấu" and en == "Battle" and "Hiệp" in vi_body and "English" not in vi_menu and "Tiếng Anh" in vi_menu
@@ -313,10 +312,88 @@ def t_ui_language(g):
     return {"pass": ok, "detail": f"views={views}, VI label={vi!r}, EN label={en!r}, VI menu={vi_menu!r}, stored={stored}"}
 
 
+def t_skill_plan(g):
+    """1.0.5 — one Skill Settings panel: AI Arrange fills order+frequency; a rule set by hand drives Auto."""
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
+    g.page.get_by_role("button", name="AI Arrange").click(); g.page.wait_for_timeout(200)
+    plan_ai = (g.state()["run"]["martial"] or {}).get("plan")
+    g.page.get_by_role("button", name="Reset: AI decides all").click(); g.page.wait_for_timeout(150)
+    rows = g.page.locator(".sp-row")
+    rows.nth(1).get_by_role("button", name="Up").click(); g.page.wait_for_timeout(150)   # S2 to the top
+    rows.nth(0).locator("select").select_option("always")
+    rows.nth(1).locator("select").select_option("always")
+    s1_never = rows.nth(1).locator("option[value='never']").count()   # S1 cannot be "never"
+    plan = g.state()["run"]["martial"]["plan"]
+    g.page.get_by_role("button", name="Close").click(); g.page.wait_for_timeout(150)
+    moves = g.state()["run"]["martial"]["moves"]
+    names = [m["name"] for m in moves]
+    log0 = len(g.state()["run"]["log"])
+    g.page.get_by_role("button", name="Auto", exact=True).click()
+    first = None; t0 = time.time()
+    while time.time() - t0 < 20 and first is None:
+        g.page.wait_for_timeout(300)
+        for l in g.state()["run"]["log"][log0:]:
+            hit = next((n for n in names if n in l["msg"]), None)
+            if hit: first = hit; break
+    ok = bool(plan_ai and len(plan_ai["order"]) == 3) and plan["order"][0] == 1 and plan["freq"][1] == "always" and s1_never == 0 and first == names[1]
+    return {"pass": ok, "detail": f"AI plan={plan_ai}, manual plan={plan}, first Auto skill={first!r} (expected {names[1]!r}), S1 'never' offered={s1_never}"}
+
+
+def t_art_library(g):
+    """1.0.5 — spare martial arts live in the Martial Arts tab, not in the Character bag."""
+    def add_art(p):
+        art = dict(p["martial"]); art["id"] = "t_art2"; art.pop("plan", None)
+        p["inventory"] = [art] + p.get("inventory", [])
+    to_menu_with(g, add_art)
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    nav = g.page.locator("nav.topnav button")
+    nav.nth(1).click(); g.page.wait_for_timeout(200)
+    bag_cells = g.page.locator(".hero-right .icell").count()
+    bag_opts = g.page.locator(".hero-right select").first.locator("option").all_inner_texts()
+    nav.nth(2).click(); g.page.wait_for_timeout(200)
+    lib_cells = g.page.locator(".grid-2 .bag-grid .icell").count()
+    ok = bag_cells == 0 and lib_cells == 1 and not any("art" in o.lower() for o in bag_opts)
+    return {"pass": ok, "detail": f"Character bag cells={bag_cells} (expect 0), Martial library cells={lib_cells} (expect 1), bag types={bag_opts}"}
+
+
+OVERFLOW_JS = """()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-window.innerWidth"""
+BTN_JS = """()=>{const a=s=>{const m=s.match(/rgba?\\(([^)]+)\\)/);if(!m)return 1;const p=m[1].split(',');return p.length>3?+p[3]:1};let bad=[];
+ for(const b of document.querySelectorAll('button')){const r=b.getBoundingClientRect();if(!r.width||b.closest('nav.topnav')||b.classList.contains('sect-h'))continue;
+  const cs=getComputedStyle(b);if(a(cs.backgroundColor)<0.05&&cs.backgroundImage==='none'&&(parseFloat(cs.borderTopWidth)===0||a(cs.borderTopColor)<0.05))bad.push(b.innerText.trim().slice(0,20))}return bad}"""
+def t_layout(g):
+    """1.0.5 — at 390 px no tab or dialog overflows sideways; every button shows a frame or a fill; CR bar front = next actor."""
+    g.page.set_viewport_size({"width": 390, "height": 844})
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    nav = g.page.locator("nav.topnav button"); over = {}; bad = {}
+    for i, n in enumerate(["battle", "character", "arts", "book", "menu"]):
+        nav.nth(i).click(); g.page.wait_for_timeout(250)
+        over[n] = g.page.evaluate(OVERFLOW_JS); bad[n] = g.page.evaluate(BTN_JS)
+    nav.nth(4).click(); nav.nth(0).click(); g.page.wait_for_timeout(200)
+    g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
+    over["skills"] = g.page.evaluate(OVERFLOW_JS); bad["skills"] = g.page.evaluate(BTN_JS)
+    g.page.get_by_role("button", name="Close").click()
+    g.page.set_viewport_size({"width": 1440, "height": 900})
+    g.page.get_by_role("button", name="Auto", exact=True).click()
+    mism = 0; samples = 0
+    for _ in range(25):
+        g.page.wait_for_timeout(250)
+        res = g.page.evaluate("""()=>{const us=[...document.querySelectorAll('.cr-unit')];if(!us.length)return null;
+          const front=us.map(u=>({k:u.dataset.key,x:u.getBoundingClientRect().left,z:+getComputedStyle(u).zIndex||0})).sort((a,b)=>b.x-a.x||b.z-a.z)[0];
+          const now=document.querySelector('.cr-unit.now');return [front.k, now?now.dataset.key:null]}""")
+        if res and res[1]:
+            samples += 1; mism += res[0] != res[1]
+    ok = all(v <= 1 for v in over.values()) and not any(bad.values()) and samples > 5 and mism == 0
+    return {"pass": ok, "detail": f"overflow px={over}, frameless buttons={ {k:v for k,v in bad.items() if v} }, CR samples={samples}, front≠next={mism}"}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
-         ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language)]
+         ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),
+         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
