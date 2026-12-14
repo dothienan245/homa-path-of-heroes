@@ -9,20 +9,15 @@ langs = sys.argv[1:] or ["en"]
 with sync_playwright() as pw:
     for lang in langs:
         for sz, vp in SIZES.items():
-            g = Game(pw, os.path.join(HERE, "..", "..", "index.html"), "shots", lang=lang, viewport=vp)
+            g = Game(pw, os.path.join(HERE, "..", "..", "index.html"), "shots", lang="en", viewport=vp)
             g.open()
-            g.page.screenshot(path=f"{OUT}/{lang}_{sz}_0_charselect.png")
-            g.create_char() if lang == "en" else None
-            if lang != "en":
-                g.page.locator("text=/Hỏa|Fire/").first.click()
-                g.page.locator("button", has_text="→").first.click()
-                g.page.locator("text=/Thunder Sword|Lôi/").first.click()
-                g.page.locator("button", has_text="→").last.click()
-                g.page.wait_for_timeout(300)
-            g.page.screenshot(path=f"{OUT}/{lang}_{sz}_1_menu.png", full_page=True)
-            g.page.locator("text=/^Story$|^Cốt truyện$/").first.click()
+            g.create_char()
+            g.page.locator("text=/^Story$/").first.click()
             g.page.wait_for_timeout(600)
-            # play a few turns so logs/effects appear
+            if lang == "vi":
+                g.page.locator("nav.topnav button").nth(5).click(); g.page.wait_for_timeout(200)
+                g.page.locator("button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
+                g.page.locator("nav.topnav button").nth(0).click()
             for _ in range(4):
                 try: g.page.keyboard.press("1"); g.page.wait_for_timeout(500)
                 except Exception: pass
