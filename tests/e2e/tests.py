@@ -188,8 +188,8 @@ def t_encyclopedia(g):
     txt = g.page.inner_text("body")
     # v1.0.3 option B: one shared T2 branch table per slot (genBranches), shown as such
     t2_ok = "share one branch table" in txt and any(n in txt for n in ("Sharpen", "Expand", "Charge")) and "If Art A =" not in txt
-    g.page.get_by_role("button", name="Elem", exact=True).click()
-    g.page.locator("svg[viewBox='0 0 60 82']").first.click()
+    g.page.get_by_role("button", name="Elements", exact=True).click()   # v1.0.5: full tab names, faction tags
+    g.page.locator(".fac--lg").first.click()
     g.page.wait_for_timeout(200)
     txt = g.page.inner_text("body")
     hat_ok = "Hatred Milestones" in txt and "Lv.10: DEF -3%, pierce -3%" in txt  # Fire hates Metal
@@ -262,9 +262,8 @@ def t_branches(g):
       const base={...run,pCR:100,phase:"combat",enemies:run.enemies.map(e=>({...e,hp:e.maxHp*50,maxHp:e.maxHp*50,cr:40,res:0}))};
       const art=m=>({...run.martial,moves:[{...run.martial.moves[0],...m,currentCd:0},run.martial.moves[1],run.martial.moves[2]]});
       freezeCombatRng&&freezeCombatRng(7);
-      const _rnd=Math.random;Math.random=()=>0.01;   // v1.0.4: the 60% CR Delay roll made this test flaky
-      let ns=executeSkill({...base,martial:art({crDelay:100}),targetIdx:0},0);
-      Math.random=_rnd;
+      // v1.0.5: the CR Delay roll (60%) uses the seeded combat RNG — try a few seeds so the test does not depend on one roll
+      let ns;for(let k=0;k<12;k++){ns=executeSkill({...base,combatSeq:100+k,martial:art({crDelay:100}),targetIdx:0},0);if(ns.log.some(l=>/CR −100/.test(l.msg)))break}
       out.crDelayLog=ns.log.some(l=>/CR −100/.test(l.msg));
       // Taunt: every enemy is provoked; the first one to act may only basic attack
       ns=executeSkill({...base,martial:art({taunt:true}),targetIdx:0},0);
