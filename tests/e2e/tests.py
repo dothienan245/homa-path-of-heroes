@@ -33,7 +33,7 @@ def to_menu_with(g, mutate):
 
 
 def play_until_loot_ready(g, timeout=60):
-    g.page.get_by_role("button", name="AUTO").click()
+    g.page.get_by_role("button", name="Auto", exact=True).click()
     t0 = time.time()
     while time.time() - t0 < timeout:
         st = g.state()
@@ -65,7 +65,7 @@ def t_goap_target(g):
         en:s.enemies.map(e=>({hp:e.hp,max:e.maxHp,boss:!!e.isBoss,elite:!!e.isElite,enr:!!e.enraged}))}) }catch(e){}
         return orig.apply(this,arguments) } }""")
     g.page.get_by_text("Story", exact=True).click()
-    g.page.get_by_role("button", name="AUTO").click()
+    g.page.get_by_role("button", name="Auto", exact=True).click()
     t0 = time.time()
     while time.time() - t0 < 120:
         n = g.page.evaluate("window.__log.length")
@@ -123,12 +123,13 @@ def t_upgrade_inventory(g):
     phase = play_until_loot_ready(g)
     if phase != "loot_ready":
         return {"pass": False, "detail": f"could not reach a non-combat phase ({phase})"}
-    g.page.get_by_role("button", name="AUTO").click()  # stop auto
-    right = g.page.locator(".right-col")
+    g.page.get_by_role("button", name="Auto", exact=True).click()  # stop auto
+    g.page.locator("nav.topnav button").nth(1).click()   # v1.0.3: Gear view
+    right = g.page.locator(".grid-gear > .panel").last
     cell = right.locator("div[style*='aspect-ratio']", has_text="+15").filter(has_text="Ring").first
     cell.click()
     right.get_by_role("button", name="⚒ Upgrade").click()
-    left = g.page.locator(".left-col")
+    left = g.page.locator(".grid-gear")
     stones = lambda inv, sub: sum(x.get("count", 1) for x in inv if x.get("subtype") == sub)
     inv0 = g.state()["run"]["inventory"]; enh0, ref0 = stones(inv0, "enhance_stone"), stones(inv0, "reforge_stone")
     left.get_by_role("button", name="💎 Enhance").click()
@@ -179,7 +180,7 @@ def t_encyclopedia(g):
     g.create_char()
     g.page.get_by_text("Story", exact=True).click()
     g.page.wait_for_timeout(300)
-    g.page.get_by_role("button", name="📖").click()
+    g.page.locator("nav.topnav button").nth(4).click()   # v1.0.3: Encyclopedia view
     g.page.get_by_role("button", name="Skills", exact=True).click()
     g.page.get_by_role("button", name="T2 Skills", exact=False).click()
     g.page.locator("div[style*='grid-template-columns: repeat(9']>div").first.click()
@@ -243,15 +244,72 @@ def t_stat_formulas(g):
       return out}""")
     exp = {"def1200": 0.5, "def1200p50": round(1 - 600 / 1800, 6), "pierceSkill": 1, "defUpCap": 0.5, "soft35": 32.5, "soft90": 40,
            "buffDodge": 6, "buffShield": 10, "waterHighHpAtk": 11, "waterAtkPct": -8, "waterBurnTaken": 10, "earth100Shield": 38,  # 25% × late-mastery boost 1.5
-           "enhMain": 540, "plainMain": 500, "order": "aPaaPa", "initCR": "30/60", "cap150": 132, "cap250": 172, "crDelay": -15, "stun": True, "fortify": 1}
+           "enhMain": 540, "plainMain": 500, "order": "aPaaPa", "initCR": "30/60", "cap150": 106, "cap250": 126, "crDelay": -15, "stun": True, "fortify": 1}
     bad = {k: (r.get(k), v) for k, v in exp.items() if (round(r.get(k), 6) if isinstance(r.get(k), float) else r.get(k)) != v}
     return {"pass": not bad, "detail": "all formulas match" if not bad else f"mismatch (got, expected): {bad}"}
+
+
+def t_branches(g):
+    """1.0.3 — option B (T2 branch table), branch effects, revive once per stage, provoke = basic attack only."""
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click()
+    g.page.wait_for_timeout(400)
+    r = g.page.evaluate(r"""(GS)=>{const st=(0,eval)("("+GS+")")();const run=st.run;const out={};
+      // option B
+      const t2=T2_SKILL_LIB["0_1"][0];const t2art={tier:2,schoolId:0,moves:[t2,t2,t2]};
+      out.t2table=martialBranches(t2art)[0][5][0].n; out.t1table=martialBranches({tier:1,schoolId:run.martial.schoolId,moves:[]})[0][5][0].n;
+      // CR Delay branch: the hit enemy loses CR
+      const base={...run,pCR:100,phase:"combat",enemies:run.enemies.map(e=>({...e,hp:e.maxHp*50,maxHp:e.maxHp*50,cr:40,res:0}))};
+      const art=m=>({...run.martial,moves:[{...run.martial.moves[0],...m,currentCd:0},run.martial.moves[1],run.martial.moves[2]]});
+      freezeCombatRng&&freezeCombatRng(7);
+      let ns=executeSkill({...base,martial:art({crDelay:100}),targetIdx:0},0);
+      out.crDelayLog=ns.log.some(l=>/CR −100/.test(l.msg));
+      // Taunt: every enemy is provoked; the first one to act may only basic attack
+      ns=executeSkill({...base,martial:art({taunt:true}),targetIdx:0},0);
+      out.tauntLog=ns.log.some(l=>/provoked — basic attack only/.test(l.msg));
+      // Self heal 50% from 10 HP
+      ns=executeSkill({...base,hp:10,martial:art({selfHeal:50}),targetIdx:0},0);
+      out.selfHeal=ns.log.some(l=>/[+]\d+/.test(l.msg)&&l.msg.includes("💚"));
+      // Revive: once per stage at 30%
+      const doom={...base,hp:1,shield:0,martial:art({revive:true}),enemies:base.enemies.map((e,i)=>i===0?{...e,atk:999999,cr:99,spd:50}:{...e,cr:-50,spd:10})};
+      let d1=resolveEnemyPhase({...doom,pCR:0});
+      out.revived=d1.phase!=="dead"&&d1._reviveStage===run.stage;
+      let d2=resolveEnemyPhase({...d1,hp:1,pCR:0,enemies:d1.enemies.map((e,i)=>i===0?{...e,atk:999999,cr:99}:e)});
+      out.secondDeath=d2.phase==="dead";
+      return out}""", GET_STATE_JS)
+    exp = {"t2table": "Sharpen", "t1table": "Surge", "crDelayLog": True, "tauntLog": True, "selfHeal": True, "revived": True, "secondDeath": True}
+    bad = {k: (r.get(k), v) for k, v in exp.items() if r.get(k) != v}
+    return {"pass": not bad, "detail": "branch tables and effects work" if not bad else f"mismatch (got, expected): {bad}"}
+
+
+def t_ui_language(g):
+    """1.0.3 — top icon bar opens one view at a time; Vietnamese switch translates and English comes back."""
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click()
+    g.page.wait_for_timeout(400)
+    nav = g.page.locator("nav.topnav button")
+    views = []
+    for i, sel in enumerate([".battle", ".grid-gear", ".grid-2", ".grid-2", ".panel", ".panel"]):
+        nav.nth(i).click(); g.page.wait_for_timeout(150)
+        views.append(g.page.locator(sel).count() > 0 and (i == 0 or g.page.locator(".battle").count() == 0))
+    bars = g.page.evaluate("()=>{document.querySelector('nav.topnav button').click();return 0}")
+    g.page.wait_for_timeout(200)
+    nav.nth(5).click(); g.page.locator("button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
+    vi = nav.nth(0).inner_text().strip()
+    nav.nth(0).click(); g.page.wait_for_timeout(300)
+    vi_body = g.page.inner_text("body")
+    nav.nth(5).click(); g.page.locator("button", has_text="English").click(); g.page.wait_for_timeout(300)
+    en = nav.nth(0).inner_text().strip()
+    lang_ok = vi == "Chiến đấu" and en == "Battle" and "NHẬT KÝ" in vi_body and "Hiệp" in vi_body
+    stored = g.ls().get("homa_lang")
+    ok = all(views) and lang_ok and stored == "en"
+    return {"pass": ok, "detail": f"views={views}, VI label={vi!r}, EN label={en!r}, stored={stored}"}
 
 
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
-         ("1.0.2 stat formulas", t_stat_formulas)]
+         ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.3 UI + language", t_ui_language)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

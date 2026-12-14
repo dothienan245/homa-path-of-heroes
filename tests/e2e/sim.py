@@ -35,7 +35,7 @@ GEN_PLAYER_JS = r"""
 SIM_JS = r"""
 (cfg) => {
   const PAT = {evaded:/Evaded|Dodged/, counter:/Counter →/, regen:/Regen \+/, enemyEffect:/ from /, stunSkip:/turn skipped/,
-    fortify:/Fortify blocks/, defUp:/DEF Up\)/, crPush:/acts first next round|CR \+50/, playerDot:/You burn|^☠️ Poison/};
+    fortify:/Fortify blocks/, defUp:/DEF Up\)/, crPush:/acts first next round|CR \+(30|50)/, playerDot:/You burn|^☠️ Poison/};
   const hasNew = typeof combatStats === "function";
   function next(s) {
     let {stage, wave, tw, mode, cl} = s; wave++; const newStage = wave > tw;
