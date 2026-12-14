@@ -313,10 +313,88 @@ def t_ui_language(g):
     return {"pass": ok, "detail": f"views={views}, VI label={vi!r}, EN label={en!r}, VI menu={vi_menu!r}, stored={stored}"}
 
 
+def t_skill_plan(g):
+    """1.0.5 — one Skill Settings panel: AI Arrange fills order+frequency; a rule set by hand drives Auto."""
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
+    g.page.get_by_role("button", name="AI Arrange").click(); g.page.wait_for_timeout(200)
+    plan_ai = (g.state()["run"]["martial"] or {}).get("plan")
+    g.page.get_by_role("button", name="Reset: AI decides all").click(); g.page.wait_for_timeout(150)
+    rows = g.page.locator(".sp-row")
+    rows.nth(1).get_by_role("button", name="Up").click(); g.page.wait_for_timeout(150)   # S2 to the top
+    rows.nth(0).locator("select").select_option("always")
+    rows.nth(1).locator("select").select_option("always")
+    s1_never = rows.nth(1).locator("option[value='never']").count()   # S1 cannot be "never"
+    plan = g.state()["run"]["martial"]["plan"]
+    g.page.get_by_role("button", name="Close").click(); g.page.wait_for_timeout(150)
+    moves = g.state()["run"]["martial"]["moves"]
+    names = [m["name"] for m in moves]
+    log0 = len(g.state()["run"]["log"])
+    g.page.get_by_role("button", name="Auto", exact=True).click()
+    first = None; t0 = time.time()
+    while time.time() - t0 < 20 and first is None:
+        g.page.wait_for_timeout(300)
+        for l in g.state()["run"]["log"][log0:]:
+            hit = next((n for n in names if n in l["msg"]), None)
+            if hit: first = hit; break
+    ok = bool(plan_ai and len(plan_ai["order"]) == 3) and plan["order"][0] == 1 and plan["freq"][1] == "always" and s1_never == 0 and first == names[1]
+    return {"pass": ok, "detail": f"AI plan={plan_ai}, manual plan={plan}, first Auto skill={first!r} (expected {names[1]!r}), S1 'never' offered={s1_never}"}
+
+
+def t_art_library(g):
+    """1.0.5 — spare martial arts live in the Martial Arts tab, not in the Character bag."""
+    def add_art(p):
+        art = dict(p["martial"]); art["id"] = "t_art2"; art.pop("plan", None)
+        p["inventory"] = [art] + p.get("inventory", [])
+    to_menu_with(g, add_art)
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    nav = g.page.locator("nav.topnav button")
+    nav.nth(1).click(); g.page.wait_for_timeout(200)
+    bag_cells = g.page.locator(".hero-right .icell").count()
+    bag_opts = g.page.locator(".hero-right select").first.locator("option").all_inner_texts()
+    nav.nth(2).click(); g.page.wait_for_timeout(200)
+    lib_cells = g.page.locator(".grid-2 .bag-grid .icell").count()
+    ok = bag_cells == 0 and lib_cells == 1 and not any("art" in o.lower() for o in bag_opts)
+    return {"pass": ok, "detail": f"Character bag cells={bag_cells} (expect 0), Martial library cells={lib_cells} (expect 1), bag types={bag_opts}"}
+
+
+OVERFLOW_JS = """()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-window.innerWidth"""
+BTN_JS = """()=>{const a=s=>{const m=s.match(/rgba?\\(([^)]+)\\)/);if(!m)return 1;const p=m[1].split(',');return p.length>3?+p[3]:1};let bad=[];
+ for(const b of document.querySelectorAll('button')){const r=b.getBoundingClientRect();if(!r.width||b.closest('nav.topnav')||b.classList.contains('sect-h'))continue;
+  const cs=getComputedStyle(b);if(a(cs.backgroundColor)<0.05&&cs.backgroundImage==='none'&&(parseFloat(cs.borderTopWidth)===0||a(cs.borderTopColor)<0.05))bad.push(b.innerText.trim().slice(0,20))}return bad}"""
+def t_layout(g):
+    """1.0.5 — at 390 px no tab or dialog overflows sideways; every button shows a frame or a fill; CR bar front = next actor."""
+    g.page.set_viewport_size({"width": 390, "height": 844})
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    nav = g.page.locator("nav.topnav button"); over = {}; bad = {}
+    for i, n in enumerate(["battle", "character", "arts", "book", "menu"]):
+        nav.nth(i).click(); g.page.wait_for_timeout(250)
+        over[n] = g.page.evaluate(OVERFLOW_JS); bad[n] = g.page.evaluate(BTN_JS)
+    nav.nth(4).click(); nav.nth(0).click(); g.page.wait_for_timeout(200)
+    g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
+    over["skills"] = g.page.evaluate(OVERFLOW_JS); bad["skills"] = g.page.evaluate(BTN_JS)
+    g.page.get_by_role("button", name="Close").click()
+    g.page.set_viewport_size({"width": 1440, "height": 900})
+    g.page.get_by_role("button", name="Auto", exact=True).click()
+    mism = 0; samples = 0
+    for _ in range(25):
+        g.page.wait_for_timeout(250)
+        res = g.page.evaluate("""()=>{const us=[...document.querySelectorAll('.cr-unit')];if(!us.length)return null;
+          const front=us.map(u=>({k:u.dataset.key,x:u.getBoundingClientRect().left,z:+getComputedStyle(u).zIndex||0})).sort((a,b)=>b.x-a.x||b.z-a.z)[0];
+          const now=document.querySelector('.cr-unit.now');return [front.k, now?now.dataset.key:null]}""")
+        if res and res[1]:
+            samples += 1; mism += res[0] != res[1]
+    ok = all(v <= 1 for v in over.values()) and not any(bad.values()) and samples > 5 and mism == 0
+    return {"pass": ok, "detail": f"overflow px={over}, frameless buttons={ {k:v for k,v in bad.items() if v} }, CR samples={samples}, front≠next={mism}"}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
-         ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language)]
+         ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),
+         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
