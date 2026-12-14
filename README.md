@@ -15,12 +15,13 @@ HoMa: Path of Heroes is a turn-based cultivation RPG that runs in the browser. P
 - **Wuxing elements:** Fire, Water, Wood, Metal and Earth counter one another; each has 100 mastery levels with milestone bonuses.
 - **Martial arts:** 13 Tier 1 schools with upgrade branches at +5/+10/+15, and fusion into 435 Tier 2 skills.
 - **Equipment:** 6 slots, 6 rarities, 13 set bonuses, slot-specific dust upgrades, plus Enhance and Reforge at +15.
-- **Combat:** round-based turns with SPD tiers, status effects, and an AUTO mode driven by a GOAP AI.
-- **Extras:** in-game Encyclopedia, gear recommendation with auto-equip, battle statistics, light and dark themes.
+- **Combat:** CR gauge turns (higher SPD = more turns), status effects, and an AUTO mode driven by a GOAP AI.
+- **Extras:** in-game Encyclopedia, gear recommendation with auto-equip, battle statistics, light and dark themes, English and Vietnamese, desktop and phone layouts.
 
 ### How to play
 - Open the link above. No install is needed, but the first load needs internet access.
 - The first load compiles the game in your browser and can take 5–10 seconds.
+- Pick English or Vietnamese on first launch (change it later in **Settings**). Keys: **1/2/3** cast skills, **Space** goes to the next wave.
 - Progress is saved in your browser (localStorage). Use **Export** in the main menu to back up your save, and **Import** to restore it on another device or browser.
 
 ### Run locally
@@ -47,14 +48,15 @@ HoMa: Path of Heroes là game nhập vai tu tiên đánh theo lượt, chơi nga
 - **Ngũ Hành:** Hỏa, Thủy, Mộc, Kim, Thổ tương khắc lẫn nhau; mỗi hệ có 100 cấp lĩnh ngộ, có thưởng ở các mốc.
 - **Công pháp:** 13 môn bậc 1, có nhánh nâng cấp ở +5/+10/+15; dung hợp ra 435 kỹ năng bậc 2.
 - **Trang bị:** 6 ô, 6 độ hiếm, 13 bộ set, cường hoá bằng bụi riêng từng ô, Enhance và Reforge khi đạt +15.
-- **Chiến đấu:** theo vòng, phân tầng tốc độ (SPD tier), nhiều hiệu ứng trạng thái, chế độ AUTO điều khiển bằng AI GOAP.
-- **Tiện ích:** Bách khoa trong game, gợi ý trang bị kèm tự trang bị, thống kê trận, giao diện sáng và tối.
+- **Chiến đấu:** thanh CR (SPD càng cao càng nhiều lượt), nhiều hiệu ứng trạng thái, chế độ Tự động điều khiển bằng AI GOAP.
+- **Tiện ích:** Bách khoa trong game, gợi ý trang bị kèm tự trang bị, thống kê trận, giao diện sáng và tối, tiếng Anh và tiếng Việt, bố cục máy tính và điện thoại.
 
-> Bản 1.0.0 hiện chỉ có giao diện tiếng Anh. Song ngữ Anh – Việt nằm trong kế hoạch bản 1.2.0.
+> Từ bản 1.0.3 game có tiếng Việt: chọn khi mở lần đầu, đổi lại trong **Cài đặt**.
 
 ### Cách chơi
 - Mở đường link ở đầu trang. Không cần cài đặt, nhưng lần tải đầu cần có mạng.
 - Lần đầu mở, trình duyệt phải biên dịch game nên có thể mất 5–10 giây.
+- Phím tắt: **1/2/3** dùng kỹ năng, **Space** sang đợt kế.
 - Tiến trình được lưu trong trình duyệt (localStorage). Dùng **Export** ở menu chính để sao lưu, và **Import** để khôi phục trên máy hoặc trình duyệt khác.
 
 ### Chạy trên máy

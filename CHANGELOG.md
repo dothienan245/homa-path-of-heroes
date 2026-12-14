@@ -5,6 +5,36 @@ Mọi thay đổi người chơi thấy được đều ghi ở đây. Phiên b�
 
 Detailed development notes / ghi chú phát triển chi tiết: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md)
 
+## [1.0.3] — 2026-12-14
+
+New turn system, all skill branches working, a rebuilt interface and a Vietnamese translation. Saves from 1.0.2 load unchanged.
+Hệ lượt mới, mọi nhánh kỹ năng có tác dụng, giao diện dựng lại và bản dịch tiếng Việt. Save từ 1.0.2 dùng tiếp bình thường.
+
+### Turn system / Hệ lượt
+- **CR gauge replaces rounds.** Every unit fills CR by its SPD; at 100 it acts and drops to 0. Twice the SPD = twice the turns. / **Thanh CR thay cho chia vòng.** SPD nạp CR, đạt 100 thì tới lượt. SPD gấp đôi = số lượt gấp đôi.
+- **CR Push / CR Delay** add or remove CR directly (CR can go down to −50). / **Đẩy CR / Lùi CR** cộng hoặc trừ thẳng vào thanh CR (thấp nhất −50).
+- **Enemy SPD soft cap**: above 100 only 25% counts. Tuned by simulation so Story and Endless play as hard as in 1.0.2. / **SPD quái có giới hạn mềm**: vượt 100 chỉ tính 25%, cân chỉnh bằng mô phỏng để độ khó giữ như 1.0.2.
+
+### Skills / Kỹ năng
+- **Fused (T2) arts** take skill-book upgrades from the shared T2 branch table (option B); the Encyclopedia shows that table. / **Công pháp T2** nâng cấp theo bảng nhánh T2 chung (phương án B); Bách khoa hiển thị đúng bảng này.
+- **All 40 upgrade-branch effects work**: extra crit, SPD, dual attack, lifesteal, CR Delay/Push, DEF ignore/shred, Execute, Necrosis, burn/poison duration, Pandemic, multi-debuff, ATK Down, Cleanse, Taunt, Provoke, buff strength/duration, Fortify/Colossus scaling, reflect, heals, Regen, Vampiric, HP cost, **Rebirth/Phoenix Blood (revive once per stage at 30% HP)**, double dodge, Counter, Unbreakable, Phantom branches. / **Cả 40 hiệu ứng nhánh** đều có tác dụng, kể cả **Tái sinh/Phượng Huyết (hồi sinh 1 lần mỗi ải, 30% HP)**.
+- Vampiric heals 20% HP per kill (was "full heal", never implemented). / Hấp Huyết hồi 20% HP mỗi lần hạ địch.
+
+### Enemies / Kẻ địch
+- Enemies heal when low and raise buffs that are not active (DEF Up; ATK Up +10% for 2 turns; CR Push +30). / Quái hồi máu khi yếu và dùng buff khi chưa có.
+- **Provoked** enemies may only basic attack on their next turn. **Taunt** provokes every enemy. / Quái **bị khiêu khích** chỉ được đánh thường ở lượt tới; **Khiêu chiến** khiêu khích toàn bộ địch.
+- Hunt bosses use their specials: revive once at 30%, starting shield, second strike, reflect. / Boss Săn dùng kỹ năng đặc biệt: hồi sinh 1 lần, khiên khởi đầu, đánh thêm, phản sát thương.
+
+### Interface / Giao diện
+- One row of icons at the top opens **one view at a time**: Battle, Gear (equipment + upgrade + inventory), Character, Martial Arts, Encyclopedia, Settings, Menu. / Một hàng icon trên cùng, mỗi icon mở **một màn hình**.
+- New battle screen: large arena (player left, enemies right), turn-order icons, round counter, skill name in the centre, cards for the acting unit and its target with an (i) stat popup, skill buttons, battle log on the right. / Màn chiến đấu mới theo bố cục tham khảo.
+- Only HP uses bars; every other stat is a number. Works on phones (icons only, log under the arena). / Chỉ HP dùng thanh; chỉ số khác hiển thị bằng số. Có bố cục điện thoại.
+- Keyboard: **1/2/3** cast skills, **Space** goes to the next wave. / Phím **1/2/3** dùng kỹ năng, **Space** sang đợt kế.
+
+### Language / Ngôn ngữ
+- Font **Noto Serif** (falls back to Times New Roman). / Font **Noto Serif** (dự phòng Times New Roman).
+- **English / Tiếng Việt**, picked on first launch and changeable in Settings. Full names in Vietnamese, stat abbreviations in English (ATK, DEF, HP, SPD, CRT, CDM, EFF, RES). The developer history before 1.0.0 in Change Logs stays English. / **Tiếng Anh / Tiếng Việt**, chọn khi mở lần đầu, đổi trong Cài đặt. Tên đầy đủ tiếng Việt, viết tắt chỉ số giữ tiếng Anh.
+
 ## [1.0.2] — 2026-12-14
 
 Stats that were shown but had no effect now work. This changes balance: read before updating a long Endless run.

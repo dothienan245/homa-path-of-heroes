@@ -74,6 +74,7 @@
 
 > **Cập nhật 1.0.1:** đã sửa #1, #2, #3, #6, #7, #8, #9, #10 (có kiểm thử tự động, xem `tests/e2e`).
 > **Cập nhật 1.0.2:** đã sửa #4, #5, #12, #15, #16. Còn mở: #11 (chờ Q9), #13 và #14 (kế hoạch 1.0.3).
+> **Cập nhật 1.0.3:** đã xử lý #11 (Q9 = phương án B), #13 (40 hiệu ứng nhánh), #14 (AI quái dùng buff). Bảng lỗi không còn mục mở.
 
 | # | Lỗi | Vị trí (khoảng dòng) | Ảnh hưởng |
 |---|---|---|---|
@@ -135,10 +136,10 @@
 | 1.0.0 | Baseline public | Đưa v6.6.7 lên GitHub, chơi được qua GitHub Pages, không đổi gameplay | — | ✅ 14/12/2026 |
 | 1.0.1 | Sửa lỗi | Lỗi #1–3 và #6–10 ở mục 1.3; #4–5 chờ quyết định (Q6) | 1.0.0 | ✅ 14/12/2026 |
 | 1.0.2 | Chỉ số và cân bằng | Lỗi #4, #5, #12, #15, #16; gộp Load/Import; khoảng giá trị Reforge | 1.0.1 | ✅ 14/12/2026 |
-| 1.0.3 | Nhánh kỹ năng | Lỗi #13 (40 hiệu ứng nhánh), #14 (AI quái dùng buff), quyết định Q9 | 1.0.2 | 📋 |
-| 1.1.0 | Build và cấu trúc | Vite, tách module, tự host font, design tokens, bỏ Babel lúc chạy, `saveVersion` | 1.0.0 | 📋 (còn chờ Q3) |
-| 1.2.0 | Song ngữ | Hệ thống i18n EN/VI, màn chọn ngôn ngữ | 1.1.0 | 📋 |
-| 1.3.0 | Responsive | Máy tính, tablet, điện thoại; thao tác cảm ứng | 1.1.0, nên sau 1.2.0 | 📋 |
+| 1.0.3 | Hệ lượt, nhánh kỹ năng, giao diện, tiếng Việt | Thanh CR thay chia vòng; #11 (Q9 = B), #13, #14; boss Săn dùng special; thanh icon + màn chiến đấu mới; font Noto Serif; EN/VI | 1.0.2 | ✅ 14/12/2026 |
+| 1.1.0 | Build, cấu trúc và bản offline | Vite, tách module, tự host font, bỏ Babel lúc chạy; **bản offline 1 file .exe (Q3)** | 1.0.3 | 📋 |
+| 1.2.0 | Song ngữ (hoàn thiện) | Phần lớn đã làm ở 1.0.3 bằng lớp dịch hiển thị; 1.2.0 chuyển sang khoá i18n khi mã đã tách module, rà lại câu chữ | 1.1.0 | 🔶 |
+| 1.3.0 | Responsive | Bố cục máy tính/điện thoại cơ bản đã có ở 1.0.3; còn tablet, thao tác cảm ứng (vuốt, giữ để xem thông tin) | 1.1.0 | 🔶 |
 | 1.4.0 | UX và PWA | Cài đặt, gợi ý, phím tắt, cài như app | 1.3.0 | 📋 |
 | 1.5.0 | Đồ hoạ | Bộ icon SVG thay emoji, Credits | 1.3.0 | 📋 |
 
@@ -495,11 +496,11 @@ Làm 2 bước để kiểm soát chất lượng:
 |---|---|---|
 | Q1 | ✅ **Đã chốt (14/12/2026): lấy bản v6.6.7.** Nhánh v6.7.0/v7.0.0 không dùng làm gốc; lộ trình 1.1.0 giữ nguyên. | 1.0.0, 1.1.0 |
 | Q2 | ✅ **Đã chốt: mở hoàn toàn, giấy phép MIT.** | 4.1, việc chọn asset |
-| Q3 | Bản phát hành cuối vẫn là 1 file HTML, hay chấp nhận thư mục build? | 4.3 |
+| Q3 | ✅ **Đã chốt (14/12/2026): bản phát hành offline là 1 file .exe.** Làm ở 1.1.0, vì trước hết phải gói React/Babel và font vào bản build thay vì tải từ CDN. Ứng viên: Neutralino (nhẹ, ~2–3 MB), Tauri (cần WebView2, ~3–6 MB), Electron (ổn định nhất nhưng ~80 MB). Bản web trên GitHub Pages vẫn giữ song song. | 4.3, 1.1.0 |
 | Q4 | ✅ **Đã chốt:** tên đầy đủ viết bằng tiếng Việt; viết tắt giữ tiếng Anh (ATK, DEF, HP, SPD, CRT, CDM, EFF, RES). Trong cùng một khối giao diện phải đồng nhất: bảng trạng thái đã dùng viết tắt thì mọi dòng trong bảng đều viết tắt, không trộn với tên đầy đủ. | 4.4 |
-| Q5 | Chốt các thuật ngữ còn ❓ ở bảng 4.4 (Spirit Severing, Undying, Martial Art, Mastery) | 4.4 |
+| Q5 | ✅ **Đã chốt ở 1.0.3:** Spirit Severing = Hóa Thần, Undying = Bất Diệt, Martial Art = Công pháp, Mastery = Lĩnh ngộ (bảng thuật ngữ đầy đủ ở nhật ký v1.0.3). | 4.4 |
 | Q6 | ✅ **Đã chốt (14/12/2026): kích hoạt.** Làm ở 1.0.2; chỉ số đang chạy tốt (CRT, CDM, EFF) giữ nguyên, Encyclopedia sửa cho khớp. | 1.0.2 |
-| Q9 | Nâng cấp công pháp T2: giữ như hiện tại (dùng nhánh T1 của môn ở ô Art A), hay nối bảng nhánh T2 riêng đã thiết kế sẵn (lỗi #11)? Xem giải thích ở 6.1. | 1.0.3 |
+| Q9 | ✅ **Đã chốt: phương án B.** Công pháp T2 nâng cấp theo bảng nhánh T2 chung (`genBranches`); Bách khoa hiển thị bảng này. Làm ở 1.0.3. | 1.0.3 |
 | Q7 | Có định kiếm tiền hoặc nhận ủng hộ không? | Chọn giấy phép asset (tránh NC) |
 | Q8 | Có thêm tiếng Trung sau này không? | Chọn font từ 1.2.0 |
 
@@ -570,6 +571,69 @@ Làm 2 bước để kiểm soát chất lượng:
 ---
 
 ## 8. Nhật ký phiên bản
+
+### v1.0.3 — Hệ lượt, nhánh kỹ năng, giao diện, tiếng Việt (14/12/2026) · ✅
+**Mục tiêu:** phương án B (Q9); gom giao diện thành từng màn theo icon, màn chiến đấu kiểu game tham khảo; chỉ HP dùng thanh; font Noto Serif; menu ngôn ngữ và dịch toàn bộ sang tiếng Việt.
+
+**Liên kết:** Release https://github.com/dothienan245/homa-path-of-heroes/releases/tag/v1.0.3
+
+**Câu hỏi đã hỏi lại và câu trả lời (logic game)**
+- Khiêu khích → quái bị khiêu khích **chỉ được đánh thường** ở lượt tới. Taunt (Khiêu chiến) khiêu khích toàn bộ địch.
+- Hồi sinh (Rebirth / Phoenix Blood) → **1 lần mỗi ải, 30% máu**.
+- Hệ lượt → **giữ thanh CR, bỏ chia vòng.** SPD quyết định số lượt; Đẩy/Lùi CR cộng/trừ thẳng vào thanh. Khớp PvP vốn đã dùng thanh CR.
+- Bố cục chiến đấu → phương án A (người chơi trái, quái phải). Hai thẻ máu dưới đấu trường: bên trái là nhân vật phe mình đang tới lượt, bên phải là quái đang bị nhắm (bấm quái để đổi).
+- Q3 → bản offline là 1 file .exe (làm ở 1.1.0).
+
+**Thay đổi**
+- feat(combat): thanh CR (ATB) thay `buildRoundOrder`/`_roundAfter`. Tốc độ nạp = SPD/1000; đạt 100 thì hành động; hoà thì người chơi trước, rồi SPD cao hơn. Hiệu ứng đầu lượt (giảm CD, phân thân, tàn ảnh, hồi phục, thiêu đốt/độc, đếm lùi hiệu ứng) chạy ở đầu mỗi lượt người chơi; "Hiệp" = số lượt người chơi trong đợt. `predictTurns` dựng dãy icon lượt; GOAP dùng nó để biết boss có sắp ra tay không.
+- balance: `capEnemySpd` — SPD quái vượt 100 chỉ tính 25% (gắn lúc tạo quái, tinh anh, boss Săn). Đẩy CR của quái = 30.
+- feat(skills) #11: `martialBranches` — T2 dùng `T2_SKILL_LIB._branches`, T1 dùng bảng của môn. Bỏ `_t2Branches` (chứa hàm, không lưu được).
+- feat(skills) #13: cài đủ 40 trường nhánh trong `executeSkill` (`branchOnHit`, `selfBranch`), `calcMoveDmg` (bonusCrit/CritD, echoCritBonus, execute, defIgnore, defScale, hpScale, atkUp) và `resolveEnemyPhase` (counterChance/dmgReduce/afterimageDmgReduce/revive qua `martialPassives`). Vampiric đổi thành hồi 20% HP mỗi lần hạ địch.
+- feat(ai) #14: `chooseEnemySkill` — hồi máu khi <40%, dùng buff chưa có (DEF Up, ATK Up +10% 2 lượt không cộng dồn, Đẩy CR), ưu tiên AoE/đòn mạnh/có hiệu ứng.
+- feat(hunt): boss Săn dùng special: revive 1 lần (30%), khiên khởi đầu 20% HP, đánh thêm 30% (70% sát thương), reflect và AoE resist vốn đã có.
+- feat(ui): thanh icon trên cùng (SVG nét, cùng màu `currentColor`): Chiến đấu, Trang bị, Nhân vật, Công pháp, Bách khoa, Cài đặt, Menu. Mỗi icon mở một màn hình. `BattleView` thay `Arena`: đấu trường nền thuỷ mặc tự vẽ (SVG), tên chiêu giữa màn hình, thẻ nhân vật có nút (i), nút kỹ năng có phím 1/2/3, nhật ký bên phải. Bỏ mọi thanh trừ HP (EXP, cấp nâng, chỉ số, biểu đồ thống kê trận → bảng số).
+- feat(i18n): font Noto Serif (Google Fonts, có subset tiếng Việt) → Times New Roman → serif; chọn ngôn ngữ lần đầu (`LangGate`), đổi trong Cài đặt, lưu `homa_lang`, đặt `<html lang>`.
+- test: `1.0.3 branches`, `1.0.3 UI + language`; cập nhật selector cho giao diện mới; `sim.py` dùng thanh CR, lưu nhân vật cố định (`sim_players.json`, 4 nhân vật × 6 seed mỗi kịch bản).
+
+**Kiến trúc dịch (lệch so với kế hoạch 4.4)**
+Kế hoạch 4.4 dùng khoá i18n sau khi tách module (1.1.0). Vì 1.0.3 vẫn là một file, bản này dùng **lớp dịch ở tầng hiển thị**: `MutationObserver` dịch mọi đoạn chữ, `title`, `placeholder`, `aria-label` theo thứ tự (1) khớp nguyên câu `I18N_VI`, (2) khuôn số `I18N_VI_NUM` (số thay bằng `#`), (3) mẫu câu `I18N_VI_PAT` (nhật ký trận, tên đồ, tên T2 `A·B`, `X Mastery`), (4) tách theo dấu phân cách, (5) thay cụm từ trong `I18N_VI_PHRASE`. Đổi về tiếng Anh thì khôi phục chữ gốc đã ghi. Ưu: không phải sửa hàng nghìn chuỗi rải trong mã, game logic không đổi. Nhược: phụ thuộc chữ tiếng Anh nguyên bản; câu mới phải thêm vào từ điển. 1.2.0 sẽ chuyển sang khoá khi tách module.
+- Độ phủ đo bằng script: gom 3.068 chuỗi (dữ liệu game + chữ thật sự hiện trên màn hình khi tự chơi) rồi cho qua bộ dịch; phần còn chữ tiếng Anh chỉ là viết tắt giữ nguyên theo Q4, tên ngôn ngữ "English" và lịch sử phát triển trước 1.0.0 (cố ý để tiếng Anh, có ghi chú trong bảng Change Logs).
+
+**Bảng thuật ngữ chính**
+| EN | VI | EN | VI |
+|---|---|---|---|
+| Qi Refining → Undying | Luyện Khí, Trúc Cơ, Kết Đan, Nguyên Anh, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp, Bất Diệt | Fire/Water/Wood/Metal/Earth | Hỏa/Thủy/Mộc/Kim/Thổ |
+| Common → Mythic | Phổ thông, Ưu tú, Hiếm, Sử thi, Huyền thoại, Thần thoại | Helmet/Sword/Armor/Ring/Amulet/Boots | Mũ/Kiếm/Giáp/Nhẫn/Bùa hộ mệnh/Giày |
+| Story / Endless / Hunt | Cốt truyện / Vô Tận / Săn | Stage / Wave / Round | Ải / Đợt / Hiệp |
+| Martial Art / Fusion / Mastery | Công pháp / Dung hợp / Lĩnh ngộ | Breakthrough / Favor / Hatred | Đột phá / Thiện cảm / Thù hận |
+| Burn / Poison / Stun | Thiêu đốt / Trúng độc / Choáng | CR Push / CR Delay | Đẩy CR / Lùi CR |
+| Health … Effect Resistance | Sinh lực, Tấn công, Phòng thủ, Tốc độ, Tỉ lệ bạo kích, Sát thương bạo kích, Hiệu lực, Kháng hiệu ứng | Abbreviations | ATK, DEF, HP, SPD, CRT, CDM, EFF, RES (giữ nguyên) |
+
+**Quyết định và lý do**
+- Hệ lượt: chia vòng và thanh CR mâu thuẫn (CR Push/Delay vô nghĩa khi mỗi vòng ai cũng đi đúng 1 lần). Giữ thanh CR vì gắn với SPD và giống PvP.
+- Dưới thanh CR, SPD quái (tăng theo ải) khiến quái có nhiều lượt hơn trước. Mô phỏng cho thấy SPD quái là đòn bẩy chính (giới hạn quá thấp: Endless 15 từ 35 lên 83 đợt). Chọn giới hạn mềm 100/25% vì cho kết quả sát 1.0.2 nhất.
+- Đẩy CR của quái đặt 30 (không phải 50): kỹ năng này trước đây chưa từng được dùng; 50 làm quái gần như có thêm nửa lượt mỗi lần dùng.
+- Vampiric "hồi đầy máu mỗi lần hạ địch" quá mạnh khi đi kèm AoE; đổi thành 20%.
+- Font tải từ Google Fonts; khi offline dùng Times New Roman. Bản .exe ở 1.1.0 sẽ nhúng font.
+
+**Ảnh hưởng save:** không đổi định dạng (`saveVersion` 1). Thêm khoá riêng `homa_lang` cho ngôn ngữ.
+
+**Kiểm thử**
+- 10/10 test e2e đạt (8 test cũ đã cập nhật selector + 2 test mới).
+- Ảnh chụp kiểm tra mọi màn (Chiến đấu, Trang bị, Nhân vật, Công pháp, Bách khoa, Cài đặt) ở 1440×900 và 390×844, cả tiếng Anh lẫn tiếng Việt; không có lỗi JavaScript.
+- Mô phỏng: cùng 4 nhân vật × 6 seed mỗi kịch bản trên hai bản (số đợt vượt qua, trung vị):
+
+| Kịch bản | 1.0.2 | 1.0.3 |
+|---|---|---|
+| Story, đồ đầu game | 58 (về đích) | 58 (về đích) |
+| Endless 15, đồ epic | 34,5 | 35,5 |
+| Endless 22, kỹ năng pierce (Star Gate) | 1 | 1 |
+| Endless 22, không pierce | 6,5 | 5,5 |
+| Endless 15, buff dodge/counter/regen | 37,5 | 42,5 |
+
+Ghi chú: các số này khác bảng 1.0.2 vì trang bị khi sinh nhân vật không theo seed (lần chạy trước mỗi lần một bộ đồ khác). Từ 1.0.3 nhân vật được lưu cố định để các lần đo so được với nhau.
+
+**Lỗi đã biết / việc sau:** encyclopedia vẫn dùng cỡ chữ nhỏ của bản cũ; ảnh nhân vật vẫn là emoji (đồ hoạ ở 1.5.0); nhật ký phát triển trước 1.0.0 chỉ có tiếng Anh.
 
 ### v1.0.2 — Chỉ số và cân bằng (14/12/2026) · ✅
 **Mục tiêu:** mọi chỉ số hiển thị đều có tác dụng (Q6 = kích hoạt); dọn các vấn đề nhỏ.

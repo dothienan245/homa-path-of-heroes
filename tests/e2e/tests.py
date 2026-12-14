@@ -271,7 +271,7 @@ def t_branches(g):
       ns=executeSkill({...base,hp:10,martial:art({selfHeal:50}),targetIdx:0},0);
       out.selfHeal=ns.log.some(l=>/[+]\d+/.test(l.msg)&&l.msg.includes("💚"));
       // Revive: once per stage at 30%
-      const doom={...base,hp:1,shield:0,martial:art({revive:true}),enemies:base.enemies.map((e,i)=>i===0?{...e,atk:999999,cr:99,spd:50}:{...e,cr:-50,spd:10})};
+      const doom={...base,hp:1,shield:0,martial:art({revive:true}),enemies:base.enemies.map((e,i)=>i===0?{...e,atk:999999,cr:99,spd:50,skills:[{name:"Hit",cd:0,mult:1}],skillCds:[0]}:{...e,cr:-50,spd:10})};
       let d1=resolveEnemyPhase({...doom,pCR:0});
       out.revived=d1.phase!=="dead"&&d1._reviveStage===run.stage;
       let d2=resolveEnemyPhase({...d1,hp:1,pCR:0,enemies:d1.enemies.map((e,i)=>i===0?{...e,atk:999999,cr:99}:e)});
