@@ -105,6 +105,7 @@ SCENARIOS = [
 
 def main():
     seeds = int(os.environ.get("SIM_SEEDS", "20"))
+    only = os.environ.get("SIM_ONLY")   # comma-separated scenario indexes
     versions = [("current", os.path.join(HERE, "..", "..", "index.html"))]
     if os.environ.get("HOMA_COMPARE"):
         versions.insert(0, ("compare", os.environ["HOMA_COMPARE"]))
@@ -116,8 +117,10 @@ def main():
         g.close()
         for label, path in versions:
             g = Game(pw, path, label); g.open()
+            if os.environ.get("SIM_PATCH"): g.page.evaluate(os.environ["SIM_PATCH"])   # experiments: override game functions
             out[label] = []
-            for sc, pl in zip(SCENARIOS, players):
+            for si, (sc, pl) in enumerate(zip(SCENARIOS, players)):
+                if only and str(si) not in only.split(","): continue
                 runs = g.page.evaluate(SIM_JS, {"player": pl, "mode": sc["mode"], "stage": sc["stage"], "seeds": seeds,
                                                 "seedBase": 5000, "maxActions": 600})
                 out[label].append({"scenario": sc["name"], "runs": runs})

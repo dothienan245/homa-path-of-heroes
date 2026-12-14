@@ -459,16 +459,16 @@ const EFFECTS={
   stun:{id:"stun",name:"Stun",icon:"💫",tag:"tag-cc",desc:"Hard CC: target loses next turn entirely. Cannot act or use skills.",dur:1},
   def_up:{id:"def_up",name:"DEF Up",icon:"🛡️",tag:"tag-def",desc:"Buff: increases DEF stat for 3 turns. Reduces incoming damage.",dur:3},
   atk_up:{id:"atk_up",name:"ATK Up",icon:"⚔️",tag:"tag-atk",desc:"Buff: increases ATK by 10% for 2 turns.",dur:2},
-  spd_down:{id:"spd_down",name:"SPD Down",icon:"🐌",tag:"tag-spd",desc:"Debuff: reduces SPD by 20% for 2 turns. May drop SPD tier, changing turn order.",dur:2},
-  cr_push:{id:"cr_push",name:"CR Push",icon:"⏩",tag:"tag-spd",desc:"Instant: pushes an ally's turn priority forward in round order.",dur:0},
-  cr_delay:{id:"cr_delay",name:"CR Delay",icon:"⏪",tag:"tag-cc",desc:"Instant: pushes enemy's turn priority backward in round order.",dur:0},
+  spd_down:{id:"spd_down",name:"SPD Down",icon:"🐌",tag:"tag-spd",desc:"Debuff: reduces SPD by 20% for 2 turns. The CR gauge fills slower, so the target gets fewer turns.",dur:2},
+  cr_push:{id:"cr_push",name:"CR Push",icon:"⏩",tag:"tag-spd",desc:"Instant: raises the CR gauge, so the unit acts sooner (CR 100 = its turn).",dur:0},
+  cr_delay:{id:"cr_delay",name:"CR Delay",icon:"⏪",tag:"tag-cc",desc:"Instant: lowers the target's CR gauge by 25 (down to −50), so it acts later.",dur:0},
   reflect:{id:"reflect",name:"Reflect",icon:"🔄",tag:"tag-def",desc:"Buff: returns 28% of received DMG back to the attacker for 2 turns.",dur:2},
   bleed:{id:"bleed",name:"Bleed",icon:"🩸",tag:"tag-dot",desc:"HP-based DoT: deals 5% of target's max HP per turn for 3 turns. Ignores DEF.",dur:3},
   atk_down:{id:"atk_down",name:"ATK Down",icon:"⬇️",tag:"tag-cc",desc:"Debuff: reduces ATK by 12% for 2 turns. Lowers damage output.",dur:2},
   heal_block:{id:"heal_block",name:"Heal Block",icon:"🚫",tag:"tag-eff",desc:"Debuff: prevents all healing (lifesteal, regen, skills) for 2 turns.",dur:2},
   shield:{id:"shield",name:"Shield",icon:"🔷",tag:"tag-def",desc:"Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after 3 turns.",dur:3},
   def_break:{id:"def_break",name:"DEF Break",icon:"💔",tag:"tag-eff",desc:"Debuff: halves target's DEF for 2 turns. All incoming DMG +50%.",dur:2},
-  eff_resist:{id:"eff_resist",name:"Fortify",icon:"🏛️",tag:"tag-def",desc:"Buff: immunity to enemy debuffs while active (Sage 6pc: first round of each wave).",dur:2},
+  eff_resist:{id:"eff_resist",name:"Fortify",icon:"🏛️",tag:"tag-def",desc:"Buff: immunity to enemy debuffs while active (Sage 6pc: your first turn of each wave).",dur:2},
   dual_atk:{id:"dual_atk",name:"Dual Attack",icon:"⚔️",tag:"tag-atk",desc:"Passive: 30% chance to attack again after basic attack (S1) at 70% DMG.",dur:0},
   counter_atk:{id:"counter_atk",name:"Counter",icon:"↩️",tag:"tag-def",desc:"Passive: counter-attacks when hit. DMG scales inversely with counter rate.",dur:3},
   afterimage:{id:"afterimage",name:"Afterimage",icon:"🔮",tag:"tag-cc",desc:"Mark (max 3 stacks, 3t): does not deal DMG directly. Each stack increases Clone Bomb damage by +8%. Refreshes duration on new stack.",dur:3,maxStacks:3,hasSvgIcon:true},
@@ -584,7 +584,7 @@ const EQUIP_SETS=[
   {id:"gambler",name:"Gambler",color:"#ffdd00",icon:"🎲",tags:["tag-crt","tag-eff"],
     b2:{desc:"+10% CRT, +8% EFF",critR:10,eff:8},b4:{desc:"+16% CRT, -12% DEF, +15% CDM",critR:16,defPct:-12,critD:15},b6:{desc:"+22% CRT, -20% DEF, +30% CDM, 12% extra turn",critR:22,defPct:-20,critD:30,extraTurn:12}},
   {id:"sage",name:"Sage",color:"#88ddff",icon:"📘",tags:["tag-eff"],
-    b2:{desc:"+15% EFF, +10% RES",eff:15,effRes:10},b4:{desc:"+24% EFF, +16% RES, +10 SPD",eff:24,effRes:16,spd:10},b6:{desc:"+32% EFF, +24% RES, +18 SPD, debuff immunity in each wave's first round",eff:32,effRes:24,spd:18,fortify:1}},
+    b2:{desc:"+15% EFF, +10% RES",eff:15,effRes:10},b4:{desc:"+24% EFF, +16% RES, +10 SPD",eff:24,effRes:16,spd:10},b6:{desc:"+32% EFF, +24% RES, +18 SPD, debuff immunity on your first turn of each wave",eff:32,effRes:24,spd:18,fortify:1}},
   // v6.4.4.2: Phantom rebalanced — reduced HP penalty, added pierce
   {id:"phantom",name:"Phantom",color:"#aa55ee",icon:"👻",tags:["tag-spd","tag-crt"],
     b2:{desc:"+10 SPD, +8% CRT",spd:10,critR:8},b4:{desc:"+18 SPD, +12% CRT, +6% pierce",spd:18,critR:12,pierce:6},b6:{desc:"+30 SPD, +18% CRT, -8% HP, +28% CDM, 10% pierce",spd:30,critR:18,hpPct:-8,critD:28,pierce:10}},
@@ -1262,11 +1262,11 @@ const STAT_PRESETS=[
   // v6.6.7: SPD valued by tier breakpoints (T2:100, T3:130, T4:160)
   {id:"speed_pierce",name:"Speed Pierce",icon:"⚡",color:"#ffaa33",desc:"Reach T3/T4 SPD breakpoint. SPD>CRT>CDM",priorities:{spd:5,critR:5,critD:4,atkPct:3,hpPct:1,defPct:0,eff:0,effRes:0}},
   {id:"crit_burst",name:"Crit Burst",icon:"⚔️",color:"#ff8844",desc:"Max crit at T2 SPD. CRT>CDM>ATK",priorities:{critR:5,critD:5,atkPct:4,spd:2,hpPct:1,defPct:0,eff:0,effRes:0}},
-  {id:"sustain_dps",name:"Sustain DPS",icon:"❤️‍🔥",color:"#cc4444",desc:"Blood×Heaven. HP>ATK>DEF. T2 SPD enough.",priorities:{hpPct:5,atkPct:4,defPct:3,effRes:2,spd:2,critR:1,critD:1,eff:0}},
-  {id:"tank",name:"Fortress",icon:"🛡",color:"#55aaff",desc:"Iron×Mountain. DEF>HP>RES. T1 SPD ok.",priorities:{defPct:5,hpPct:5,effRes:4,spd:1,atkPct:1,critR:0,critD:0,eff:0}},
-  {id:"dot_cc",name:"DoT/Control",icon:"☠️",color:"#88ff44",desc:"Poison/Chaos. EFF>SPD(T3)>ATK",priorities:{eff:5,spd:4,atkPct:3,effRes:2,hpPct:2,critR:1,defPct:0,critD:0}},
+  {id:"sustain_dps",name:"Sustain DPS",icon:"❤️‍🔥",color:"#cc4444",desc:"Blood×Heaven. HP>ATK>DEF. Moderate SPD is enough.",priorities:{hpPct:5,atkPct:4,defPct:3,effRes:2,spd:2,critR:1,critD:1,eff:0}},
+  {id:"tank",name:"Fortress",icon:"🛡",color:"#55aaff",desc:"Iron×Mountain. DEF>HP>RES. Low SPD is fine.",priorities:{defPct:5,hpPct:5,effRes:4,spd:1,atkPct:1,critR:0,critD:0,eff:0}},
+  {id:"dot_cc",name:"DoT/Control",icon:"☠️",color:"#88ff44",desc:"Poison/Chaos. EFF>SPD>ATK (more turns = more debuffs).",priorities:{eff:5,spd:4,atkPct:3,effRes:2,hpPct:2,critR:1,defPct:0,critD:0}},
   {id:"counter",name:"Counter Tank",icon:"↩️",color:"#dd8833",desc:"Warlord+Earth. DEF>HP>ATK. Low SPD fine.",priorities:{defPct:5,hpPct:4,atkPct:3,effRes:3,spd:1,critR:1,critD:0,eff:0}},
-  {id:"balanced",name:"Balanced",icon:"☯️",color:"#cc88ff",desc:"All-rounder. T2+ SPD target.",priorities:{atkPct:3,hpPct:3,spd:3,critR:3,critD:2,defPct:2,eff:1,effRes:1}},
+  {id:"balanced",name:"Balanced",icon:"☯️",color:"#cc88ff",desc:"All-rounder. Aim for SPD above the enemies'.",priorities:{atkPct:3,hpPct:3,spd:3,critR:3,critD:2,defPct:2,eff:1,effRes:1}},
 ];
 
 // SAVE / LOAD
@@ -3698,7 +3698,7 @@ function EncyclopediaModal({onClose,run,inline}){
         <div style={{fontSize:10,color:"#ffcc44",marginBottom:4}}>
           SPD by stage: {[1,5,10,20].map(st=>{
             const isBoss=BOSS_DEFS.includes(monsterDetail);
-            const raw=Math.floor((isBoss?(88+st*4.5):(75+st*3.2))*monsterDetail.spdM);
+            const raw=capEnemySpd(Math.floor((isBoss?(88+st*4.5):(75+st*3.2))*monsterDetail.spdM));
             return `St.${st}:${raw}`
           }).join(" · ")}
         </div>
@@ -3783,7 +3783,7 @@ function EncyclopediaModal({onClose,run,inline}){
         {tag:"tag-atk",name:"ATK",desc:"Attack power. Scales most skills.",soft:"No cap",hard:"No limit",color:"#ff8844"},
         {tag:"tag-hp",name:"HP",desc:"Health points. 0 = run over. HP-scaling (Heaven Canon) has conversion rate.",soft:"No cap",hard:"No limit",color:"#44cc88"},
         {tag:"tag-def",name:"DEF",desc:"Your DEF: incoming DMG − DEF×0.45. Enemy DEF: your DMG × (1 − DEF/(DEF+1200)), max −50%.",soft:"No cap",hard:"No limit",color:"#55aaff"},
-        {tag:"tag-spd",name:"SPD",desc:"Turn order via Tier system: T1(0-99) T2(100-129) T3(130-159) T4(160+). Higher tier acts first each round. No caps.",soft:"No cap",hard:"No limit",color:"#ffcc44"},
+        {tag:"tag-spd",name:"SPD",desc:"CR gauge: each unit fills CR by SPD; at 100 it acts and drops to 0. Twice the SPD = twice the turns. Enemy SPD above 120 counts 40%.",soft:"No cap",hard:"No limit",color:"#ffcc44"},
         {tag:"tag-crt",name:"CRT%",desc:"Crit chance. -20% vs counter element. Overflow above 100% → CDM at 2:1.",soft:"No cap",hard:"100%",color:"#ff6688"},
         {tag:"tag-crt",name:"CDM%",desc:"Crit damage multiplier. Base: 150%.",soft:"No cap",hard:"No limit",color:"#ff88aa"},
         {tag:"tag-eff",name:"EFF%",desc:"Your debuffs: Land% = SkillChance + EFF.",soft:"No cap",hard:"No limit",color:"#ffaa88"},
@@ -3793,7 +3793,7 @@ function EncyclopediaModal({onClose,run,inline}){
         {tag:"tag-def",name:"DMG Red%",desc:"Reduce incoming damage. Past 40% diminished.",soft:"40%",hard:"50%",color:"#55aaff"},
         {tag:"tag-spd",name:"Dodge%",desc:"Evade attack completely. Past 30% diminished.",soft:"30%",hard:"40%",color:"#cc88ff"},
         {tag:"tag-atk",name:"Counter%",desc:"Chance to strike back with S1 when hit. DMG = S1 × (1 − rate×0.2). At 100%: 80% DMG.",soft:"No cap",hard:"100%",color:"#dd8833"},
-        {tag:"tag-hp",name:"Regen%",desc:"Heals this share of max HP at the end of each round.",soft:"No cap",hard:"No limit",color:"#44cc88"},
+        {tag:"tag-hp",name:"Regen%",desc:"Heals this share of max HP at the start of each of your turns.",soft:"No cap",hard:"No limit",color:"#44cc88"},
       ].map(s=><div key={s.name} style={{display:"flex",alignItems:"center",gap:6,padding:"5px 8px",background:"rgba(0,0,0,.1)",borderRadius:4}}>
         <Tag cls={s.tag}>{s.name}</Tag>
         <span style={{fontSize:10,color:C.muted,flex:1}}>{s.desc}</span>
@@ -3876,7 +3876,7 @@ function EquipRecModal({onClose,run,onAutoEquip}){
   return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:620,maxHeight:"90vh",overflow:"auto"}}>
     <div style={{fontSize:20,color:C.gold,marginBottom:4}}>⚙ Equipment Rec.</div>
     <div style={{fontSize:11,color:C.muted,marginBottom:4}}>Set priorities (0-5), pick sets, auto-equip.</div>
-    <div style={{fontSize:9,color:"#556",marginBottom:8,padding:"3px 8px",background:"rgba(255,255,255,.02)",borderRadius:3,textAlign:"center"}}>SPD Tiers: T1(&lt;100) → T2(100+) → T3(130+) → T4(160+) · Higher tier = act first each round</div>
+    <div style={{fontSize:9,color:"#556",marginBottom:8,padding:"3px 8px",background:"rgba(255,255,255,.02)",borderRadius:3,textAlign:"center"}}>SPD fills the CR gauge: twice the SPD = twice the turns · CR Push / CR Delay add or remove CR</div>
     <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:8,justifyContent:"center"}}>
       {STAT_PRESETS.map(p=><button key={p.id} onClick={()=>applyPreset(p)} className="btn"
         style={{padding:"4px 8px",fontSize:11,borderRadius:5,background:(p.color||C.gold)+"12",border:"1px solid "+(p.color||C.gold)+"33",color:p.color||C.gold,display:"flex",alignItems:"center",gap:3}}>
