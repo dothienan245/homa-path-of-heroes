@@ -16,7 +16,7 @@ with sync_playwright() as pw:
             g.page.wait_for_timeout(600)
             if lang == "vi":
                 g.page.locator("nav.topnav button").nth(4).click(); g.page.wait_for_timeout(200)
-                g.page.locator(".menu-pop button", has_text="Vietnamese").click(); g.page.wait_for_timeout(300)
+                g.page.locator(".menu-pop button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
                 g.page.locator("nav.topnav button").nth(4).click(); g.page.wait_for_timeout(150)
                 g.page.locator("nav.topnav button").nth(0).click()
             for _ in range(4):

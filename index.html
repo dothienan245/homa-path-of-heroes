@@ -15,7 +15,7 @@
 :root{
   --world-0:#0f1120;--world:#16182a;--panel:#1f2238;--panel-raised:#272b46;--inset:#121428;
   --line:rgba(220,180,80,.18);--line-strong:rgba(220,180,80,.40);
-  --text:#e6dfcc;--text-2:#a3a1b8;--text-3:#7c7b92;
+  --text:#e6dfcc;--text-2:#a3a1b8;--text-3:#9a99b0;
   --gold:#dcb450;--gold-hi:#f0d878;--gold-lo:#9a7a30;--gold-wash:rgba(220,180,80,.10);--on-gold:#16182a;
   --hp:#6fbf73;--danger:#e0604a;--shield:#6a9ee0;
   --el-fire:#e0674a;--el-water:#4f8fe0;--el-wood:#5fb35a;--el-metal:#c9cdd3;--el-earth:#c99a4e;
@@ -179,7 +179,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .ac-name{font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ac-sub{font-size:var(--fs-xs);color:var(--text-2)}
 .ac-nums{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--text-2)}
-.ac-badges{display:flex;gap:var(--sp-1);flex-wrap:wrap;min-height:22px}
+
 .ac-pop{position:absolute;bottom:calc(100% + 6px);z-index:30;padding:var(--sp-3);display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1) var(--sp-4);font-size:var(--fs-xs);min-width:240px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 .actor-card.left .ac-pop{left:0}.actor-card.right .ac-pop{right:0}
 .ac-pop>div{display:flex;justify-content:space-between;gap:var(--sp-2)}.ac-pop span{color:var(--text-2)}
@@ -188,7 +188,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .skill2 .sk-icon{font-size:24px;line-height:1}
 .skill2 .sk-name{font-size:var(--fs-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skill2 .sk-meta{font-size:var(--fs-xs);color:var(--text-2)}.sk-est{color:var(--gold)}
-.sk-key{position:absolute;top:var(--sp-1);left:var(--sp-2);font-size:11px;color:var(--text-3);border:1px solid var(--line);border-radius:3px;padding:0 4px;line-height:16px}
+.sk-key{position:absolute;top:var(--sp-1);left:var(--sp-2);font-size:11px;color:var(--text-2);border:1px solid var(--line);border-radius:3px;padding:0 4px;line-height:16px}
 .sk-key.in{position:static;color:inherit;border-color:currentColor;margin-left:var(--sp-1)}
 .controls{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
 .logpanel{display:flex;flex-direction:column;height:calc(min(40vh,360px) + 300px);min-height:300px;padding:0}
@@ -289,9 +289,72 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .fs-xs{font-size:var(--fs-xs)}.fs-sm{font-size:var(--fs-sm)}.fs-md{font-size:var(--fs-md)}.fs-lg{font-size:var(--fs-lg)}.fs-xl{font-size:var(--fs-xl)}.fs-2xl{font-size:var(--fs-2xl)}
 .c-1{color:var(--text)}.c-2{color:var(--text-2)}.c-3{color:var(--text-3)}.c-g{color:var(--gold)}.c-d{color:var(--danger)}.b{font-weight:600}.ta-c{text-align:center}.ta-l{text-align:left}
 .mb-1{margin-bottom:var(--sp-1)}.mb-2{margin-bottom:var(--sp-2)}.mb-3{margin-bottom:var(--sp-3)}.mb-4{margin-bottom:var(--sp-4)}.mt-1{margin-top:var(--sp-1)}.mt-2{margin-top:var(--sp-2)}.mt-3{margin-top:var(--sp-3)}.mt-4{margin-top:var(--sp-4)}.f1{flex:1}.mw0{min-width:0}
+/* v1.0.6 effect chips */
+.ac-hp{background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s);padding:6px;display:flex;flex-direction:column;gap:4px}
+.fxrow{display:flex;flex-wrap:wrap;gap:3px;min-height:26px;align-items:center}
+.fxsep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.fxc{position:relative;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--world-0);border:1.5px solid var(--gold);border-radius:4px;cursor:help;flex:none;outline:none}
+.fxc.bad{border-color:var(--danger)}.fxc:focus-visible{box-shadow:0 0 0 2px var(--text)}
+.fxc-i{font-size:16px;line-height:1;color:var(--text)}
+.fxc-t{position:absolute;right:-4px;bottom:-4px;min-width:14px;height:14px;padding:0 2px;border-radius:7px;background:var(--text);color:var(--world-0);font-size:10px;font-weight:700;line-height:14px;text-align:center;font-family:var(--font)}
+.fxc-s{position:absolute;left:-3px;top:-5px;font-size:10px;font-weight:700;color:var(--text);background:var(--world-0);border-radius:3px;padding:0 2px;line-height:12px}
+.fxc.sm{width:20px;height:20px}.fxc.sm .fxc-i{font-size:12px}
+.fxc-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:900;width:max-content;max-width:240px;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:4px;padding:6px 8px;font-size:12px;color:var(--text);text-align:left;white-space:normal;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.fxc-d{color:var(--text-2)}
+.sk-fx{display:flex;gap:3px;justify-content:center;margin-top:2px}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}.fx-cell{display:flex;gap:var(--sp-2);align-items:flex-start;padding:var(--sp-2)}
+.modal{position:relative}.modal.ev{text-align:center;padding:var(--sp-5,24px) var(--sp-4)}
+.modal-t{font-size:var(--fs-lg);color:var(--gold);font-weight:600;letter-spacing:.02em}
+.modal-x{position:absolute;top:var(--sp-2);right:var(--sp-2)}
+.nav-k{font-family:var(--font);font-size:10px;line-height:1;color:var(--text-2);border:1px solid var(--line-strong);border-radius:3px;padding:2px 4px;margin-left:2px}
+/* v1.0.6: main menu fills the window */
+.menu-screen{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;background:transparent}
+.menu-top{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line);background:rgba(15,17,32,.85)}
+.menu-title{font-size:var(--fs-xl);color:var(--gold);letter-spacing:.06em}
+.menu-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4)}
+.menu-side,.menu-modes{overflow:auto;min-height:0}
+.menu-io{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin-top:var(--sp-2)}.menu-io .btn{justify-content:center}
+.menu-modes-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:var(--sp-2)}
+.menu-modes-list .mode-btn{min-height:84px}
+@media(max-width:720px){.menu-body{grid-template-columns:1fr;overflow:auto;padding:var(--sp-2)}.menu-side,.menu-modes{overflow:visible}.menu-title{font-size:var(--fs-lg)}.menu-modes-list{grid-template-columns:1fr}}
 @media(max-width:1100px){.grid-hero{grid-template-columns:1fr 1fr}.grid-hero>.hero-right{grid-column:1/-1}.hero-left,.hero-right{max-height:none}}
 @media(max-width:720px){:root{--cell:52px}.grid-hero{grid-template-columns:1fr}.pd-sprite{font-size:72px}.pd-fig{min-height:180px}
   .sp-row{flex-wrap:wrap}.sp-row .sel{flex:1 1 100%;order:5}}
+
+/* ===== v1.0.6: the game uses the whole window (desktop) and buttons read clearly against every layer ===== */
+:root{--btn-bg:#2b3052;--btn-bg-h:#353b63;--btn-line:color-mix(in srgb,var(--gold) 55%,transparent);--btn-line-h:var(--gold)}
+.btn{background:var(--btn-bg);border:1px solid var(--btn-line);color:var(--text)}
+.btn:hover:not(:disabled){background:var(--btn-bg-h);border-color:var(--btn-line-h)}
+.btn.is-sel,.btn.on,.seg .btn.is-sel{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn--primary{background:var(--gold)!important;color:var(--on-gold)!important;border-color:var(--gold-hi)!important}
+.btn--danger{border-color:color-mix(in srgb,var(--danger) 70%,transparent);color:#f08a78}
+.sel{background:var(--btn-bg);border:1px solid var(--btn-line);color:var(--text);border-radius:var(--rad-s)}
+.nav-btn{border-color:transparent;background:transparent}.nav-btn:hover:not(:disabled){background:var(--btn-bg)}
+.nav-btn.on{background:var(--gold-wash);border-color:var(--gold)}
+@media(min-width:1101px){
+  .app2{height:100vh;overflow:hidden}
+  .view{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:var(--sp-3)}
+  .view>*{max-width:none;margin:0;flex:1;min-height:0;width:100%}
+  .battle{height:100%}
+  .battle-main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 360px;align-items:stretch}
+  .battle-left{min-height:0;overflow:auto}
+  .arena2{flex:1 1 auto;height:auto;min-height:200px}
+  .logpanel{height:auto;min-height:0}
+  .grid-hero{height:100%;align-items:stretch;grid-template-columns:minmax(300px,360px) minmax(320px,1fr) minmax(360px,1.25fr)}
+  .hero-left,.hero-right,.hero-mid{max-height:none;min-height:0;overflow:auto}
+  .grid-2{height:100%;align-items:stretch}.grid-2>*{min-height:0;overflow:auto}
+  .enc--inline{height:100%}
+}
+@media(max-width:720px){
+  .nav-k{display:none}
+  .arena2{height:22vh;min-height:140px}            /* v1.0.6: phone battle fits one screen */
+  .hero-mid{order:-1}                               /* equipped first on phones */
+}
+.hero-mid>.panel:first-child{flex:1 0 auto;display:flex;flex-direction:column}.hero-mid .paperdoll{flex:1}
+.icell.drop{border-color:var(--gold)!important;background:var(--gold-wash)}.icell[draggable=true]{cursor:grab}
+.hero-right .bag{min-height:100%}
+.sp-prev{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;padding:var(--sp-2);margin-top:var(--sp-3)}.sp-prev-i{display:flex;flex-direction:column;align-items:center;gap:2px}
 </style>
 </head>
 <body>
@@ -424,8 +487,8 @@ function applyLang(l){
   if(l==="vi")startTranslator();else stopTranslator();
 }
 // ===== I18N DATA START =====
-Object.assign(I18N_VI,{"Battle":"Chiến đấu","Gear":"Trang bị","Character":"Nhân vật","Martial Arts":"Công pháp","Martial Art":"Công pháp","Martial":"Công pháp","Encyclopedia":"Bách khoa","Settings":"Cài đặt","Menu":"Menu","Main Menu":"Menu chính","Language":"Ngôn ngữ","Theme":"Giao diện","Sound":"Âm thanh","Version":"Phiên bản","☀️ Light":"☀️ Sáng","🌙 Dark":"🌙 Tối","🔊 On":"🔊 Bật","🔇 Off":"🔇 Tắt","Info":"Thông tin","Close":"Đóng","Round":"Hiệp","Stage":"Ải","Wave":"Đợt","· W":"· Đ","· Wave":"· Đợt","LOG":"NHẬT KÝ","Auto":"Tự động","AI Priority":"Ưu tiên AI","Breakthrough":"Đột phá","Next →":"Tiếp →","Boss Wave →":"Đợt Trùm →","🔄 Replay Hunt":"🔄 Săn lại","Retreat":"Rút lui","Space":"Cách","Player":"Người chơi","Boss":"Trùm","Elite":"Tinh anh","Minion":"Quái thường","Type":"Loại","Element":"Nguyên tố","Clone":"Phân thân","Dodge":"Né tránh","Counter":"Phản kích","Increases DEF for remaining turns":"Tăng DEF trong các lượt còn lại","Evade the next incoming attack":"Né đòn đánh kế tiếp","Immune to enemy debuffs":"Miễn nhiễm hiệu ứng bất lợi của địch","Your next turn is skipped":"Bạn mất lượt kế tiếp","You cannot heal":"Bạn không thể hồi máu","Loses its next turn":"Mất lượt kế tiếp","Basic attack only on its next turn":"Lượt tới chỉ được đánh thường","Takes burn DMG each turn":"Chịu sát thương thiêu đốt mỗi lượt","Marks the target for Clone Bomb bonus DMG":"Đánh dấu mục tiêu để Bom Phân thân gây thêm sát thương","Cannot heal":"Không thể hồi máu","Collect →":"Nhận →","Equipment":"Đang trang bị","Inventory":"Túi đồ","Stats":"Chỉ số","Upgrade":"Nâng cấp","Gear Advisor":"Cố vấn trang bị","Select an item's Upgrade button to enhance, reforge or level it here.":"Bấm nút Nâng cấp của một món đồ để cường hóa, tái luyện hoặc nâng cấp ở đây.","Blessings":"Phúc lành","No blessings yet.":"Chưa có phúc lành.","Realm & Factions":"Cảnh giới & Phe phái","Fusion":"Dung hợp","DMG Dealt":"ST gây ra","DMG Taken":"ST nhận vào","Healed":"Đã hồi","Turns":"Lượt","Health":"Sinh lực","Attack":"Tấn công","Defense":"Phòng thủ","Speed":"Tốc độ","Crit Rate":"Tỉ lệ bạo kích","Crit Damage":"Sát thương bạo kích","Effectiveness":"Hiệu lực","Effect Resistance":"Kháng hiệu ứng","Max HP":"HP tối đa","Language · Ngôn ngữ":"Language · Ngôn ngữ","Qi Refining":"Luyện Khí","Foundation":"Trúc Cơ","Core Formation":"Kết Đan","Nascent Soul":"Nguyên Anh","Spirit Severing":"Hóa Thần","Void Refining":"Luyện Hư","Body Integration":"Hợp Thể","Great Vehicle":"Đại Thừa","Tribulation":"Độ Kiếp","Undying":"Bất Diệt","Qi Pill":"Luyện Khí Đan","Foundation Pill":"Trúc Cơ Đan","Core Pill":"Kết Đan Đan","Soul Pill":"Nguyên Anh Đan","Spirit Pill":"Hóa Thần Đan","Void Pill":"Luyện Hư Đan","Body Pill":"Hợp Thể Đan","Vehicle Pill":"Đại Thừa Đan","Tribulation Pill":"Độ Kiếp Đan","Reset Pill":"Tẩy Tủy Đan","Cultivator":"Tu sĩ","Cultivator · Lv.":"Tu sĩ · Cấp ","Fire":"Hỏa","Water":"Thủy","Wood":"Mộc","Metal":"Kim","Earth":"Thổ","fire":"hỏa","water":"thủy","wood":"mộc","metal":"kim","earth":"thổ","WUXING":"NGŨ HÀNH","Counters Metal, weak to Water. +burn DMG.":"Khắc Kim, bị Thủy khắc. +sát thương thiêu đốt.","Counters Fire, weak to Earth. +heal.":"Khắc Hỏa, bị Thổ khắc. +hồi máu.","Counters Earth, weak to Metal. +DoT & debuffs.":"Khắc Thổ, bị Kim khắc. +sát thương theo lượt & hiệu ứng bất lợi.","Counters Wood, weak to Fire. +DEF penetration & DEF→ATK.":"Khắc Mộc, bị Hỏa khắc. +xuyên giáp & chuyển DEF→ATK.","Counters Water, weak to Wood. +HP and sustain.":"Khắc Thủy, bị Mộc khắc. +HP và khả năng trụ.","Common":"Phổ thông","Uncommon":"Ưu tú","Rare":"Hiếm","Epic":"Sử thi","Legendary":"Huyền thoại","Mythic":"Thần thoại","common":"phổ thông","uncommon":"ưu tú","rare":"hiếm","epic":"sử thi","legend":"huyền thoại","mythic":"thần thoại","Helmet":"Mũ","Sword":"Kiếm","Armor":"Giáp","Ring":"Nhẫn","Amulet":"Bùa hộ mệnh","Boots":"Giày","Story":"Cốt truyện","Endless":"Vô Tận","Hunt":"Săn","Infinite scaling. Best drop rates!":"Độ khó tăng vô hạn. Tỉ lệ rơi đồ cao nhất!","Hunt ATK/Crit sets (Clear Story first)":"Săn bộ ATK/Bạo kích (cần hoàn thành Cốt truyện)","Hunt DEF/HP sets (Clear Story first)":"Săn bộ DEF/HP (cần hoàn thành Cốt truyện)","Hunt Mixed/Utility sets (Clear Story first)":"Săn bộ Hỗn hợp/Hỗ trợ (cần hoàn thành Cốt truyện)","Hunt SPD/Hybrid sets (Clear Story first)":"Săn bộ SPD/Lai (cần hoàn thành Cốt truyện)","ATK & Crit sets":"Set ATK & Bạo kích","DEF & HP sets":"Set DEF & HP","SPD & Hybrid sets":"Set SPD & Lai","Mixed & Utility sets":"Set Hỗn hợp & Hỗ trợ","Easy":"Dễ","Medium":"Trung bình","Hard":"Khó","Insane":"Địa ngục","Burn":"Thiêu đốt","Poison":"Trúng độc","Stun":"Choáng","Stunned":"Choáng","DEF Up":"Tăng DEF","ATK Up":"Tăng ATK","SPD Down":"Giảm SPD","ATK Down":"Giảm ATK","DEF Down":"Giảm DEF","CR Push":"Đẩy CR","CR Delay":"Lùi CR","Reflect":"Phản sát thương","Bleed":"Xuất huyết","Heal Block":"Cấm hồi máu","Shield":"Khiên","DEF Break":"Phá DEF","Fortify":"Kiên Cố","Dual Attack":"Đánh đôi","Afterimage":"Tàn ảnh","Nullify":"Vô hiệu","Detonate":"Kích nổ","DEF Shield":"Khiên DEF","Enraged":"Cuồng nộ","Provoke":"Khiêu khích","Provoked":"Bị khiêu khích","Taunt":"Khiêu chiến","Immortality":"Bất tử","Regen":"Hồi phục","Armor Shred":"Xé giáp","Hard CC: target loses next turn entirely. Cannot act or use skills.":"Khống chế cứng: mục tiêu mất trọn lượt kế tiếp, không thể hành động hay dùng kỹ năng.","Passive: counter-attacks when hit. DMG scales inversely with counter rate.":"Nội tại: phản kích khi bị đánh. Sát thương tỉ lệ nghịch với tỉ lệ phản kích.","Mirage set: after a dodge, the next incoming hit is also evaded.":"Set Ảo Cảnh: sau khi né, đòn đánh kế tiếp cũng bị né.","Grants shield based on %DEF and applies DEF Up buff simultaneously.":"Tạo khiên theo %DEF và đồng thời nhận Tăng DEF.","Provoked: the enemy may only use its basic attack on its next turn.":"Bị khiêu khích: lượt tới kẻ địch chỉ được dùng đòn đánh thường.","burn":"thiêu đốt","poison":"độc","stun":"choáng","atk_down":"giảm ATK","spd_down":"giảm SPD","def_up":"tăng DEF","atk_up":"tăng ATK","cr_delay":"lùi CR","cr_push":"đẩy CR","heal_block":"cấm hồi máu","def_break":"phá DEF","afterimage":"tàn ảnh","Buff:atk_up":"Buff: tăng ATK","Buff:cr_push":"Buff: đẩy CR","Buff:def_up":"Buff: tăng DEF","[atk_down]":"[giảm ATK]","[burn]":"[thiêu đốt]","[cr_delay]":"[lùi CR]","[heal_block]":"[cấm hồi máu]","[poison]":"[độc]","[spd_down]":"[giảm SPD]","[stun]":"[choáng]","[SPD Down]":"[Giảm SPD]","[Stun]":"[Choáng]","[Burn]":"[Thiêu đốt]","[Poison]":"[Độc]","[ATK Down]":"[Giảm ATK]","[DEF Up]":"[Tăng DEF]","[CR Delay]":"[Lùi CR]","[Afterimage]":"[Tàn ảnh]","[Detonate]":"[Kích nổ]","[Semi-AoE]":"[Bán AoE]","aoe":"AoE","single":"đơn mục tiêu","semi-aoe":"bán AoE","burst":"bộc phá","dot":"ST theo lượt","cc":"khống chế","CC":"Khống chế","sustain":"trụ","utility":"hỗ trợ","buff":"hiệu ứng có lợi","basic":"cơ bản","stack":"cộng dồn","pierce":"xuyên giáp","counter":"phản kích","sacrifice":"hiến tế","detonate":"kích nổ","reflect":"phản sát thương","shield":"khiên","revive":"hồi sinh","dual_atk":"đánh đôi","aoe_resist":"kháng AoE","all":"toàn bộ","All":"Tất cả","Any":"Bất kỳ","crt":"bạo kích","atk":"ATK","def":"DEF","hp":"HP","spd":"SPD","eff":"EFF","atk_elem":"ATK+nguyên tố","dragon":"long","guardian":"thủ hộ","phoenix":"phượng hoàng","immortal":"bất tử","shadow":"ảnh","jade":"ngọc","berserker":"cuồng chiến","gambler":"đổ thần","sage":"hiền giả","phantom":"ảo ảnh","aegis":"thánh thuẫn","warlord":"chiến vương","mirage":"ảo cảnh","Thunder Sword":"Lôi Kiếm Quyết","Flame Palm":"Hỏa Diễm Chưởng","Void Step":"Hư Không Bộ","Iron Body":"Thiết Thân Công","Heaven Canon":"Thiên Điển","Poison Mist":"Độc Vụ Công","Mountain Wall":"Sơn Bích Công","Star Gate":"Tinh Môn Quyết","Blood Fang":"Huyết Nha Công","Chaos Void":"Hỗn Độn Hư Không","Dream Demon":"Mộng Ma Thuật","Phantom Severance":"Ảo Ảnh Đoạn Hồn","Pure ATK burst. Chain lightning + AoE stun.":"Bộc phá thuần ATK. Sét lan + choáng diện rộng.","Burn DoT specialist. Heavy single-target + AoE fire.":"Chuyên thiêu đốt. Đòn đơn mạnh + lửa diện rộng.","SPD assassin. Ignores DEF, gains dodge.":"Sát thủ SPD. Bỏ qua DEF, có né tránh.","Tank. Massive DEF buff + AoE ground slam.":"Đỡ đòn. Tăng DEF mạnh + đập đất diện rộng.","Life drain. Scales with max HP. Self-sustain.":"Hút sinh lực. Tăng theo HP tối đa. Tự hồi phục.","SPD burst. Pierce DEF + massive AoE nuke.":"Bộc phá SPD. Xuyên DEF + oanh tạc diện rộng.","High risk. Sacrifice HP for burst DMG.":"Rủi ro cao. Hiến HP để đổi sát thương bộc phá.","Random effects. Stun/burn/CR manipulation.":"Hiệu ứng ngẫu nhiên. Choáng/thiêu đốt/điều khiển CR.","EFF% scaling. Rhythmic debuff chains: sleep, confuse, weaken.":"Tăng theo EFF%. Chuỗi hiệu ứng bất lợi: ru ngủ, rối loạn, suy yếu.","Basic attack. Available when no martial art equipped.":"Đòn cơ bản. Dùng khi chưa trang bị công pháp.","Thunder Slash":"Lôi Trảm","Storm Wave":"Phong Lôi Ba","Thunder Wrath":"Lôi Thần Nộ","Flame Strike":"Hỏa Kích","Meteor Palm":"Lưu Tinh Chưởng","Inferno Rain":"Hỏa Vũ","Blink Strike":"Thuấn Kích","Void Clone":"Hư Ảnh Phân Thân","Space Rift":"Không Gian Liệt","Iron Fist":"Thiết Quyền","Iron Skin":"Thiết Bì","Quake Fist":"Chấn Địa Quyền","Soul Drain":"Hấp Hồn","Death Coil":"Tử Vong Triền","Heaven Maw":"Thiên Khẩu","Venom Strike":"Độc Kích","Toxic Injection":"Độc Châm","Plague Detonate":"Ôn Dịch Bạo","Stone Slam":"Thạch Kích","Earthshatter":"Phá Địa","Star Fall":"Tinh Lạc","Galaxy":"Ngân Hà","Supernova":"Siêu Tân Tinh","Blood Bite":"Huyết Phệ","Blood Wave":"Huyết Lãng","Sacrifice":"Hiến Tế","Chaos Bolt":"Hỗn Độn Tiễn","Entropy":"Tán Loạn","Singularity":"Kỳ Điểm","Nightmare":"Ác Mộng","Dream Weave":"Dệt Mộng","Mind Shatter":"Toái Tâm","Phantom Slash":"Ảo Ảnh Trảm","Spectral Infusion":"Linh Ảnh Quán Chú","Phantom Rupture":"Ảo Ảnh Bộc Phá","Action":"Hành động","Quick slash (ATK)":"Chém nhanh (ATK)","Heavy single hit (ATK+Elem)":"Đòn đơn nặng (ATK+Nguyên tố)","Pierce all DEF (SPD)":"Xuyên toàn bộ DEF (SPD)","AoE pierce (SPD). CR delay":"Xuyên giáp diện rộng (SPD). Lùi CR","DEF punch (DEF+ATK)":"Đấm theo DEF (DEF+ATK)","AoE DoT (maxHP)":"Sát thương theo lượt diện rộng (HP tối đa)","AoE drain all (maxHP)":"Hút toàn bộ diện rộng (HP tối đa)","Detonate ALL debuffs on all enemies. TRUE DMG scales with debuff count. Ignores DEF.":"Kích nổ MỌI hiệu ứng bất lợi trên toàn bộ địch. SÁT THƯƠNG CHUẨN tăng theo số hiệu ứng. Bỏ qua DEF.","Heavy DEF hit (DEF+ATK)":"Đòn DEF nặng (DEF+ATK)","AoE pierce (SPD)":"Xuyên giáp diện rộng (SPD)","Massive AoE nuke (SPD)":"Oanh tạc diện rộng cực mạnh (SPD)","AoE drain (maxHP)":"Hút sinh lực diện rộng (HP tối đa)","AoE random (ATK). CR delay":"Ngẫu nhiên diện rộng (ATK). Lùi CR","Thunder":"Lôi","Storm":"Bão","Flame":"Hỏa","Meteor":"Lưu Tinh","Inferno":"Luyện Ngục","Blink":"Thuấn","Void":"Hư Không","Iron":"Thiết","Quake":"Chấn","Soul":"Hồn","Death":"Tử","Heaven":"Thiên","Venom":"Độc","Toxic":"Kịch Độc","Plague":"Ôn Dịch","Stone":"Thạch","Star":"Tinh","Blood":"Huyết","Chaos":"Hỗn Độn","Dream":"Mộng","Mind":"Tâm","Phantom":"Ảo Ảnh","Spectral":"Linh Ảnh","Dire Wolf":"Hung Lang","Black Tiger":"Hắc Hổ","Wraith":"Oán Linh","Wind Herald":"Phong Sứ","Sea Dragon":"Hải Long","Thunder God":"Lôi Thần","Ice Phoenix":"Băng Phượng","Celestial":"Thiên Nhân","Void Lord":"Hư Không Chúa","Ancient One":"Thái Cổ Giả","Golem":"Thạch Nhân","Sprite":"Tinh Linh","Shadow Bat":"Dơi Bóng Đêm","Bone Archer":"Cốt Cung Thủ","Wind Hawk":"Phong Ưng","Venom Serpent":"Độc Xà","Shade":"U Hồn","Blood Leech":"Huyết Đỉa","Iron Knight":"Thiết Kỵ Sĩ","Fire Mage":"Hỏa Pháp Sư","Spirit Healer":"Linh Y","Shadow Blade":"Ảnh Đao","Bite":"Cắn","Howl":"Tru","Pack Rush":"Bầy Xông","Claw":"Vuốt","Pounce":"Vồ","Tiger Roar":"Hổ Gầm","Touch":"Chạm","Drain":"Hút","Haunt":"Ám Ảnh","Gust":"Cuồng Phong","Tailwind":"Thuận Phong","Tornado":"Lốc Xoáy","Crush":"Nghiền Nát","Tidal Wave":"Sóng Thần","Dragon Breath":"Long Tức","Bolt":"Lôi Tiễn","Chain Lightning":"Liên Hoàn Lôi","Judgment":"Phán Quyết","Frost Peck":"Băng Mổ","Blizzard":"Bão Tuyết","Rebirth":"Tái Sinh","Star Strike":"Tinh Kích","Cosmic Ray":"Vũ Trụ Quang","Void Touch":"Hư Không Thủ","Null Zone":"Vô Hiệu Vực","Annihilate":"Hủy Diệt","Ancient Fist":"Cổ Quyền","Time Warp":"Bẻ Cong Thời Gian","Cataclysm":"Đại Thảm Họa","Smash":"Đập","Rock Throw":"Ném Đá","Spark":"Tia Lửa","Flash":"Lóe Sáng","Screech":"Rít","Arrow":"Mũi Tên","Volley":"Mưa Tên","Dive":"Bổ Nhào","Gale Slash":"Phong Trảm","Fang":"Nanh Độc","Coil":"Siết","Dark Pulse":"Hắc Ba","Blood Mist":"Huyết Vụ","Terror":"Kinh Hoàng","Shield Bash":"Khiên Kích","Cleave":"Bổ Đôi","Fire Bolt":"Hỏa Tiễn","Barrier":"Kết Giới","Staff Hit":"Trượng Kích","Heal Wave":"Hồi Xuân Ba","Purify":"Tịnh Hóa","Quick Slash":"Khoái Trảm","Backstab":"Đâm Lén","Smoke Bomb":"Bom Khói","Dragon's Lair":"Long Huyệt","Jade Palace":"Ngọc Cung","Phoenix Spire":"Phượng Tháp","Shadow Abyss":"Ám Uyên","Elder Drake":"Cổ Long","Storm Wyvern":"Bão Dực Long","Jade Guardian":"Ngọc Thủ Vệ","Ancient Tortoise":"Cổ Quy","Blazing Phoenix":"Hỏa Phượng","Wind Sovereign":"Phong Vương","Shadow Overlord":"Ám Bá Chủ","Abyss Sovereign":"Uyên Chí Tôn","Dragon Claw":"Long Trảo","Fire Breath":"Hỏa Tức","Rage":"Cuồng Nộ","Lightning Dive":"Lôi Bổ","Tempest":"Phong Bạo","Sky Strike":"Thiên Kích","Jade Slam":"Ngọc Kích","Shield Wall":"Khiên Thành","Shell Bash":"Mai Kích","Ironhide":"Thiết Giáp","Earthquake":"Động Đất","Flame Peck":"Hỏa Mổ","Dragon":"Long","Hunger":"Đói Khát","Ember Initiate":"Hỏa Đồ","Flame Adept":"Hỏa Sư","Blaze Master":"Liệt Hỏa Tông Sư","Inferno Lord":"Luyện Ngục Chúa","Purgatory Sovereign":"Hỏa Ngục Chí Tôn","Ripple Initiate":"Thủy Đồ","Tide Adept":"Triều Sư","Ocean Master":"Hải Tông Sư","Tidal Sage":"Triều Thánh","Sprout Initiate":"Mộc Đồ","Vine Adept":"Đằng Sư","Grove Master":"Lâm Tông Sư","Nature Spirit":"Tự Nhiên Linh","Primordial Sovereign":"Hồng Hoang Chí Tôn","Ore Initiate":"Kim Đồ","Blade Adept":"Kiếm Sư","Steel Master":"Cương Tông Sư","Iron Emperor":"Thiết Đế","Celestial Sovereign":"Thiên Giới Chí Tôn","Pebble Initiate":"Thổ Đồ","Stone Adept":"Thạch Sư","Mountain Master":"Sơn Tông Sư","Mountain King":"Sơn Vương","Terra Sovereign":"Đại Địa Chí Tôn","Guardian":"Thủ Hộ","Phoenix":"Phượng Hoàng","Immortal":"Bất Tử","Shadow":"Ảnh","Jade":"Ngọc","Berserker":"Cuồng Chiến","Gambler":"Đổ Thần","🎲 Gambler":"🎲 Đổ Thần","Sage":"Hiền Giả","Aegis":"Thánh Thuẫn","Warlord":"Chiến Vương","Mirage":"Ảo Cảnh","Sets":"Bộ trang bị","Sets:":"Bộ:","Fierce Qi":"Mãnh Khí","Swift Step":"Tật Bộ","Stone Shell":"Thạch Xác","War Spirit":"Chiến Hồn","Jade Skin":"Ngọc Bì","Wind Walk":"Phong Hành","Turtle Guard":"Quy Thủ","Eagle Eye":"Ưng Nhãn","Armor Break":"Phá Giáp","Blood Pact":"Huyết Ước","Sage Mind":"Hiền Tâm","Aegis Ward":"Thánh Thuẫn Hộ","Killing Intent":"Sát Ý","Immortal Body":"Bất Tử Thân","Heavenly Dao":"Thiên Đạo","Living Qi":"Sinh Khí","Iron Will":"Thiết Ý Chí","Ghost Step":"Quỷ Bộ","Speed Pierce":"Tốc Xuyên","Crit Burst":"Bạo Kích","Sustain DPS":"Sát thương bền bỉ","Fortress":"Pháo Đài","DoT/Control":"Độc/Khống chế","Counter Tank":"Phản Kích Đỡ Đòn","Balanced":"Cân Bằng","Out-speed enemies for extra turns. SPD>CRT>CDM":"Nhanh hơn địch để có thêm lượt. SPD>CRT>CDM","Max crit with moderate SPD. CRT>CDM>ATK":"Tối đa bạo kích với SPD vừa phải. CRT>CDM>ATK","Blood×Heaven. HP>ATK>DEF. Moderate SPD is enough.":"Huyết×Thiên. HP>ATK>DEF. SPD vừa phải là đủ.","Iron×Mountain. DEF>HP>RES. Low SPD is fine.":"Thiết×Sơn. DEF>HP>RES. SPD thấp vẫn ổn.","Poison/Chaos. EFF>SPD>ATK (more turns = more debuffs).":"Độc/Hỗn Độn. EFF>SPD>ATK (nhiều lượt = nhiều hiệu ứng bất lợi).","Warlord+Earth. DEF>HP>ATK. Low SPD fine.":"Chiến Vương+Thổ. DEF>HP>ATK. SPD thấp vẫn ổn.","All-rounder. Aim for SPD above the enemies'.":"Toàn diện. Cố gắng có SPD cao hơn địch.","Surge":"Cuồng Triều","Chain":"Liên Hoàn","Voltage":"Điện Áp","Paralyze":"Tê Liệt","Overload":"Quá Tải","Wide Arc":"Cung Rộng","Slow Pulse":"Mạch Chậm","Cascade":"Thác Đổ","Storm Eye":"Mắt Bão","Shock Wave":"Sóng Chấn","Wrath":"Thịnh Nộ","Annihilation":"Diệt Vong","Perma-stun":"Choáng Dài","Scorch":"Thiêu Cháy","Ember":"Than Hồng","Blaze":"Liệt Diễm","Melt":"Nung Chảy","Ignition":"Bùng Cháy","Impact":"Va Chạm","Shatter":"Vỡ Vụn","Devastate":"Tàn Phá","Execute":"Kết Liễu","Obliterate":"Xóa Sổ","Meteor Shower":"Mưa Sao Băng","Wildfire":"Cháy Lan","Spread":"Lan Tỏa","Firestorm":"Bão Lửa","Ash":"Tro Tàn","Apocalypse":"Tận Thế","Purgatory":"Hỏa Ngục","Phase":"Huyễn Bộ","Flicker":"Chập Chờn","Warp":"Bẻ Cong","Dimension":"Chiều Không Gian","Shadow Kill":"Ảnh Sát","Blur":"Nhòe Ảnh","Vanish":"Biến Mất","Stealth":"Ẩn Thân","Assassinate":"Ám Sát","Tear":"Xé Rách","Warp Field":"Trường Bẻ Cong","Rift":"Khe Nứt","Collapse":"Sụp Đổ","Oblivion":"Lãng Quên","Event Horizon":"Chân Trời Sự Kiện","Temper":"Tôi Luyện","Harden":"Cứng Hóa","Titan":"Người Khổng Lồ","Unbreakable":"Bất Hoại","Thick Skin":"Da Dày","Immunity":"Miễn Nhiễm","Tremor":"Rung Chấn","Aftershock":"Dư Chấn","Fissure":"Rạn Nứt","Earth Shatter":"Phá Địa","Siphon":"Rút Cạn","Leech":"Đỉa Hút","Devour":"Nuốt Chửng","Consume":"Thôn Phệ","Soul Link":"Hồn Liên","Curse":"Nguyền Rủa","Decay":"Mục Rữa","Weakness":"Suy Nhược","Pestilence":"Dịch Bệnh","Death Mark":"Tử Ấn","Abyss":"Vực Thẳm","Deep Drain":"Hút Sâu","Void Maw":"Hư Không Khẩu","Soul Rip":"Xé Hồn","Rapture":"Cực Lạc","Eternity":"Vĩnh Hằng","Toxin":"Độc Tố","Numb":"Tê Dại","Viper":"Rắn Lục","Corrode":"Ăn Mòn","Lethal":"Trí Mạng","Pandemic":"Đại Dịch","Gas":"Khí Độc","Miasma":"Chướng Khí","Weaken":"Làm Yếu","Blight":"Tàn Lụi","Suffocate":"Ngạt Thở","Eruption":"Phun Trào","Necrosis":"Hoại Tử","Extinction":"Tuyệt Chủng","Omega Plague":"Ôn Dịch Tối Hậu","Boulder":"Tảng Đá","Landslide":"Lở Đất","Colossus":"Cự Nhân","Granite":"Hoa Cương","Endure":"Chịu Đựng","Diamond":"Kim Cương","Absorb":"Hấp Thụ","Immovable":"Bất Động","Rumble":"Ầm Vang","Seismic":"Địa Chấn","Tectonic":"Kiến Tạo","World End":"Tận Cùng Thế Giới","Twinkle":"Lấp Lánh","Comet":"Sao Chổi","Light Speed":"Tốc Độ Ánh Sáng","Black Hole":"Hố Đen","Nova":"Tân Tinh","Pulsar":"Sao Xung","Gravity":"Trọng Lực","Quasar":"Chuẩn Tinh","Wormhole":"Lỗ Sâu","Gamma":"Tia Gamma","Flare":"Lóa Sáng","Hypernova":"Cực Tân Tinh","Big Bang":"Vụ Nổ Lớn","Infinity":"Vô Cực","Predator":"Kẻ Săn Mồi","Apex":"Đỉnh Cao","Vampiric":"Hấp Huyết","Crimson":"Đỏ Thẫm","Tide":"Thủy Triều","Blood Bath":"Tắm Máu","Life Tap":"Rút Sinh Mệnh","Tsunami":"Đại Hồng Thủy","Bloodlust":"Khát Máu","Offering":"Hiến Dâng","Blood Price":"Giá Máu","Immolate":"Tự Thiêu","Martyr":"Tử Đạo","Ragnarok":"Hoàng Hôn Chư Thần","Phoenix Blood":"Phượng Huyết","Flux":"Biến Động","Madness":"Điên Loạn","Disorder":"Rối Loạn","Insanity":"Cuồng Loạn","Anarchy":"Hỗn Mang","Void Rift":"Hư Không Liệt","Distortion":"Biến Dạng","Anomaly":"Dị Thường","Time Stop":"Ngưng Thời Gian","Paradox":"Nghịch Lý","Dim Rip":"Xé Chiều","Mind Break":"Phá Tâm","Omega":"Tối Hậu","Reality Warp":"Bẻ Cong Thực Tại","Dread":"Khiếp Sợ","Paranoia":"Hoang Tưởng","Insomnia":"Mất Ngủ","Veil":"Màn Che","Confuse":"Mê Muội","Illusion":"Ảo Giác","Sleep Walk":"Mộng Du","Psyche":"Tâm Thức","Fear":"Sợ Hãi","Delirium":"Mê Sảng","Hex":"Bùa Chú","Dream Cage":"Lồng Mộng","Lingering Echo":"Dư Âm Kéo Dài","Phantom Mark":"Ảo Ảnh Ấn","Echo Accumulation":"Tích Tụ Dư Âm","Residual Pressure":"Áp Lực Còn Sót","Fractured Echo":"Dư Âm Vỡ","Echo Spread":"Dư Âm Lan","Overcharge Infusion":"Quán Chú Quá Tải","Stabilized Infusion":"Quán Chú Ổn Định","Explosive Growth":"Tăng Trưởng Bùng Nổ","Healing Transfer":"Truyền Hồi Phục","Overload Threshold":"Ngưỡng Quá Tải","Extended Clone":"Phân Thân Kéo Dài","Violent Detonation":"Kích Nổ Dữ Dội","Anchored Phantom":"Ảo Ảnh Neo Giữ","Chain Rupture":"Liên Hoàn Bộc Phá","Gravitational Collapse":"Sụp Đổ Hấp Dẫn","Cataclysm Burst":"Bộc Phá Thảm Họa","Phantom Inheritance":"Ảo Ảnh Kế Thừa","Sharpen":"Mài Sắc","Swift":"Thần Tốc","Precision":"Chính Xác","Dual Nature":"Song Tính","Expand":"Mở Rộng","Control":"Khống Chế","Dominate":"Áp Đảo","Lockdown":"Phong Tỏa","Overwhelm":"Nghiền Ép","Multi-debuff chain":"Chuỗi đa hiệu ứng bất lợi","Charge":"Tích Lực","Recover":"Hồi Phục","Unleash":"Giải Phóng","Harmony":"Hài Hòa","Transcend":"Siêu Việt","Pinnacle":"Tuyệt Đỉnh","power":"sức mạnh","max shield":"khiên tối đa","DMG reduce":"giảm sát thương nhận","heal power":"sức hồi máu","lifesteal":"hút máu","dual atk chance":"tỉ lệ đánh đôi","dual atk":"đánh đôi","extra turn":"thêm lượt","counter chance":"tỉ lệ phản kích","dodge":"né tránh","HP Regen/turn":"hồi HP/lượt","burn DMG":"sát thương thiêu đốt","burn resist":"kháng thiêu đốt","burn dur":"thời gian thiêu đốt","DoT DMG":"sát thương theo lượt","DoTs slow":"sát thương theo lượt làm chậm","all DoT DMG":"mọi sát thương theo lượt","shred":"xé giáp","/hit":"/đòn","DEF break":"phá DEF","DEF ignore":"bỏ qua DEF","DEF on burn":"DEF khi thiêu đốt","DEF→ATK conversion":"chuyển DEF→ATK","debuff dur":"thời gian hiệu ứng bất lợi","debuff immunity on your first turn of each wave":"miễn nhiễm hiệu ứng bất lợi ở lượt đầu của bạn mỗi đợt","a dodge also evades the next hit":"một lần né cũng né luôn đòn kế tiếp","chance":"tỉ lệ","drain":"hút máu","self CR":"CR bản thân","CR delay":"lùi CR","CR push":"đẩy CR","poison dur":"thời gian độc","vs countered":"lên hệ bị khắc","vs":"với","when":"khi","HP scale":"hệ số HP","HP cost":"chi phí HP","Heal":"Hồi","heal":"hồi máu","Self heal":"Tự hồi","Revive once":"Hồi sinh 1 lần","Revive":"Hồi sinh","Cleanse":"Thanh tẩy","Draw aggro":"Thu hút địch","Explode burns":"Kích nổ thiêu đốt","Detonate poisons":"Kích nổ độc","Spread poison":"Lan độc","Multi-debuff":"Đa hiệu ứng bất lợi","All debuffs":"Mọi hiệu ứng bất lợi","Mega reflect":"Phản sát thương cực mạnh","AoE splash":"Lan diện rộng","+drain+heal":"+hút máu+hồi máu","-ATK debuff":"-ATK (hiệu ứng bất lợi)","+heal block":"+cấm hồi máu","+DEF buff":"+hiệu ứng tăng DEF","turn":"lượt","Clone Bomb":"Bom Phân thân","dmg":"sát thương","per Afterimage":"mỗi Tàn ảnh","target":"mục tiêu","enemies":"kẻ địch","splash":"lan","extra":"thêm","max":"tối đa","CR":"CR","Enemies attacking Clone get ATK Down":"Kẻ địch đánh Phân thân bị Giảm ATK","CHOOSE YOUR PATH":"CHỌN CON ĐƯỜNG","BOSSES":"TRÙM","ELITES":"TINH ANH","MINIONS":"QUÁI THƯỜNG","Mobs":"Quái","Skills":"Kỹ năng","Tags:":"Thẻ:","Counters:":"Khắc chế:","(click)":"(bấm)","(AoE)":"(AoE)","Art A":"Công pháp A","Art B":"Công pháp B","Arts Learned":"Công pháp đã học","Achieve":"Thành tựu","Base: HP":"Gốc: HP","Damage Formula":"Công thức sát thương","Damage Dealt Formula:":"Công thức sát thương gây ra:","Damage Received Formula:":"Công thức sát thương nhận vào:","Stat Reference & Caps":"Tham chiếu chỉ số & Giới hạn","Stats & Caps":"Chỉ số & Giới hạn","Soft cap = diminishing returns beyond. Hard cap = absolute maximum.":"Giới hạn mềm = vượt qua thì hiệu quả giảm dần. Giới hạn cứng = mức tối đa tuyệt đối.","Attack power. Scales most skills.":"Sức tấn công. Phần lớn kỹ năng tăng theo chỉ số này.","Your debuffs: Land% = SkillChance + EFF.":"Hiệu ứng bất lợi của bạn: Tỉ lệ trúng = Tỉ lệ kỹ năng + EFF.","Ignores that share of enemy DEF.":"Bỏ qua phần tương ứng DEF của địch.","Heals this share of max HP at the start of each of your turns.":"Hồi phần HP tối đa tương ứng vào đầu mỗi lượt của bạn.","Rarity Power Multiplier":"Hệ số sức mạnh theo độ hiếm","SPD by stage:":"SPD theo ải:","Pierce%":"Xuyên giáp%","Lifesteal%":"Hút máu%","DMG Red%":"Giảm ST%","Dodge%":"Né tránh%","Counter%":"Phản kích%","Regen%":"Hồi phục%","No cap":"Không giới hạn","No limit":"Không giới hạn","Faction":"Phe phái","✦ Favor Milestones":"✦ Mốc Thiện cảm","⚠ Hatred Milestones (":"⚠ Mốc Thù hận (","Favor":"Thiện cảm","Hatred":"Thù hận","Mastery":"Lĩnh ngộ","Mastery Lv.":"Lĩnh ngộ cấp ","· Mastery Lv.":"· Lĩnh ngộ cấp ","Enhancements":"Cường hóa","Enhance":"Cường hóa","Enhance Stone":"Đá cường hóa","💎 Enhance Stone":"💎 Đá cường hóa","Reforge":"Tái luyện","Reforge Stone":"Đá tái luyện","Items Collected":"Vật phẩm đã nhận","Monsters Slain":"Quái đã hạ","Stages Cleared":"Ải đã qua","Fusions Done":"Lần dung hợp","Endless Best Stage":"Ải Vô Tận cao nhất","Elem":"Nguyên tố","FX":"Hiệu ứng","New":"Mới","Save":"Lưu","💾 Save":"💾 Lưu","📤 Export":"📤 Xuất","📥 Import":"📥 Nhập","📋 Change Logs":"📋 Nhật ký cập nhật","📂 Continue — Lv.":"📂 Tiếp tục — cấp ","🔒 Clear Story to unlock PvP Arena":"🔒 Hoàn thành Cốt truyện để mở Đấu trường PvP","🔒 In combat":"🔒 Đang chiến đấu","🔒 Lock":"🔒 Khóa","🔓 Unlock":"🔓 Mở khóa","✕ Unequip":"✕ Tháo","⚡ Auto-Equip":"⚡ Tự trang bị","⚔ PvP Export":"⚔ Xuất PvP","⚔ Wave Cleared":"⚔ Qua đợt","⚙ Equipment Rec.":"⚙ Gợi ý trang bị","SPD fills the CR gauge: twice the SPD = twice the turns · CR Push / CR Delay add or remove CR":"SPD nạp thanh CR: SPD gấp đôi = số lượt gấp đôi · Đẩy CR / Lùi CR cộng hoặc trừ CR","Preset name":"Tên mẫu","HoMa: Path of Heroes":"HoMa: Con Đường Anh Hùng","No branch data for this slot.":"Không có dữ liệu nhánh cho ô này.","CRIT":"BẠO KÍCH","All DMG":"Mọi sát thương","Heal power":"Sức hồi máu","DEF→ATK":"DEF→ATK","all fire DMG":"mọi sát thương lửa","all water heal":"mọi hồi máu hệ thủy","boost all stats":"tăng toàn bộ chỉ số","sub":"chỉ số phụ","gear":"trang bị","ATK scaling":"Theo ATK","SPD scaling":"Theo SPD","ATK+Elem":"ATK+Nguyên tố","DEF+ATK":"DEF+ATK","Change element path. Use outside combat.":"Đổi con đường nguyên tố. Dùng ngoài trận đấu.","Fallen":"Tử trận","Items preserved.":"Vật phẩm được giữ lại.","🔄 Retry Stage":"🔄 Chơi lại ải","⚔ Restart":"⚔ Bắt đầu lại","☰ Menu":"☰ Menu","STAGE":"ẢI","STORY":"CỐT TRUYỆN","UTILITY":"HỖ TRỢ","DOT":"ST THEO LƯỢT","Skill Book":"Bí kíp","Ancient Wraith":"Cổ Oán Linh","Cyclone":"Lốc Xoáy Lớn","Dark Veil":"Hắc Sa","Death Grip":"Tử Thủ","Wail":"Than Khóc","Void Eruption":"Hư Không Phun Trào","Shadow Slash":"Ảnh Trảm","Mountain":"Sơn","English":"Tiếng Anh","Break":"Phá","Turn system":"Hệ lượt","Enemies":"Kẻ địch","Provoked enemies may only use their basic attack":"Quái bị khiêu khích chỉ được dùng đòn đánh thường","Hunt bosses use their specials: revive once, starting shield, second strike, reflect":"Trùm Săn dùng kỹ năng đặc biệt: hồi sinh 1 lần, khiên khởi đầu, đánh thêm, phản sát thương","Interface":"Giao diện","One row of icons at the top opens one view at a time: Battle, Gear, Character, Martial Arts, Encyclopedia, Settings":"Một hàng icon trên cùng, mỗi icon mở một màn hình: Chiến đấu, Trang bị, Nhân vật, Công pháp, Bách khoa, Cài đặt","New battle screen: large arena, turn order icons, round counter, skill name in the centre, cards for the acting unit and its target, battle log on the right":"Màn chiến đấu mới: đấu trường lớn, icon thứ tự lượt, bộ đếm hiệp, tên chiêu giữa màn hình, thẻ cho nhân vật đang ra tay và mục tiêu, nhật ký bên phải","Only HP is shown as a bar; other stats are numbers":"Chỉ HP hiển thị dạng thanh; các chỉ số khác hiển thị bằng số","Font changed to Noto Serif (falls back to Times New Roman)":"Đổi font sang Noto Serif (dự phòng Times New Roman)","English / Vietnamese: chosen on first launch, changeable in Settings":"Tiếng Anh / Tiếng Việt: chọn khi mở lần đầu, đổi được trong Cài đặt","Stats now work":"Chỉ số đã hoạt động","Dodge, Counter, Regen, lifesteal and damage reduction now apply from sets, Breakthrough buffs and mastery":"Né tránh, Phản kích, Hồi phục, hút máu và giảm sát thương giờ được tính từ set, phúc lành Đột phá và Lĩnh ngộ","Every mastery milestone now applies (burn/DoT/heal power, element crit, DEF→ATK, HP shield, armor shred, DoT slow...)":"Mọi mốc Lĩnh ngộ đã có tác dụng (thiêu đốt/sát thương theo lượt/sức hồi máu, bạo kích nguyên tố, DEF→ATK, khiên HP, xé giáp, làm chậm theo lượt...)","Faction Hatred penalties now apply":"Hình phạt Thù hận phe phái đã có tác dụng","Combat":"Chiến đấu","Enemy debuffs now affect you (stun skips your turn, burn, poison, SPD/ATK Down, Heal Block, CR Delay); RES lowers their chance, Fortify blocks them":"Hiệu ứng bất lợi của quái giờ tác động lên bạn (choáng mất lượt, thiêu đốt, độc, Giảm SPD/ATK, Cấm hồi máu, Lùi CR); RES giảm tỉ lệ trúng, Kiên Cố chặn chúng","Your own RES no longer lowers the chance of your AoE debuffs":"RES của bạn không còn làm giảm tỉ lệ hiệu ứng AoE của chính bạn","Single-target skills now apply all their effects (not only stun)":"Kỹ năng đơn mục tiêu giờ áp dụng mọi hiệu ứng (không chỉ choáng)","CR Push / CR Delay change the next round's order again":"Đẩy CR / Lùi CR lại thay đổi thứ tự vòng kế tiếp","An enemy can no longer act twice in one round after its speed changes":"Quái không còn hành động hai lần trong một vòng khi tốc độ thay đổi","Enemy DEF Up and Heal Block now work; status badges on you and on enemies":"Tăng DEF và Cấm hồi máu của quái đã hoạt động; có huy hiệu trạng thái trên bạn và quái","Other":"Khác","Load merged into Import":"Gộp Tải vào Nhập","Reforge into a different stat converts the value to that stat's scale":"Tái luyện sang chỉ số khác sẽ quy đổi giá trị theo thang của chỉ số đó","Bug Fixes":"Sửa lỗi","AUTO now attacks the target chosen by the GOAP AI (it used a fallback rule before)":"Tự động giờ tấn công mục tiêu do AI GOAP chọn (trước đây dùng quy tắc dự phòng)","Main menu Import now loads the selected save file":"Nhập ở menu chính giờ tải đúng tệp lưu đã chọn","Enhance and Reforge now work on gear in the inventory, not only equipped gear":"Cường hóa và Tái luyện giờ dùng được cho đồ trong túi, không chỉ đồ đang mặc","Retry Stage in Hunt keeps the chosen difficulty":"Chơi lại ải trong chế độ Săn giữ nguyên độ khó đã chọn","Saves":"Lưu trữ","Load and Import accept only character save files":"Tải và Nhập chỉ nhận tệp lưu nhân vật","Codebase":"Mã nguồn","One shared faction Hatred table":"Một bảng Thù hận phe phái dùng chung","Removed unused bulk-sell gold counter":"Bỏ bộ đếm vàng bán hàng loạt không dùng","Release":"Phát hành","— Empty —":"— Trống —","Empty":"Trống","Vietnamese":"Tiếng Việt","Credits":"Ghi công","Log":"Nhật ký","Icons:":"Biểu tượng:","Recoloured and packed into a font.":"Đã đổi màu và đóng gói thành phông chữ.","license":"giấy phép","Look":"Giao diện","One theme (Kim Dạ): navy and gold kept from the original, the light theme is removed":"Một giao diện duy nhất (Kim Dạ): giữ màu xanh đêm và vàng gốc, bỏ giao diện sáng","Stats and the names of arts, gear and sets use one text colour; rarity and element show only as a frame colour":"Chỉ số và tên công pháp, trang bị, bộ đồ dùng một màu chữ; độ hiếm và nguyên tố chỉ thể hiện bằng màu viền","Effect badges: gold frame = helps its owner, red frame = harms it":"Huy hiệu hiệu ứng: viền vàng = có lợi cho người mang, viền đỏ = bất lợi","Battle screen":"Màn chiến đấu","Turn bar in the Epic Seven style: round portraits slide along one track above the arena and act at the gold mark":"Thanh lượt kiểu Epic Seven: chân dung tròn trượt trên một thanh ngang phía trên khung giao tranh, tới vạch vàng thì hành động","HP is shown once, on the cards under the arena; names, HP bars and CR numbers under the sprites are removed":"Máu chỉ hiển thị một lần, ở thẻ dưới khung giao tranh; bỏ tên, thanh máu và số CR dưới nhân vật","The painted backdrop behind the fighters is removed":"Bỏ phông cảnh vẽ sau lưng nhân vật","Settings and Menu are merged into one small ⚙ icon at the top right (language, sound, change logs, credits, main menu)":"Cài đặt và Menu gộp thành một biểu tượng ⚙ nhỏ ở góc trên bên phải (ngôn ngữ, âm thanh, nhật ký cập nhật, ghi công, menu chính)","Repeated labels removed (stage shown once, level and realm shown once per view)":"Bỏ nhãn lặp (ải chỉ hiện một lần, cấp và cảnh giới chỉ hiện một lần mỗi màn)","Language buttons are named in the chosen language; the first-launch picker shows one language at a time":"Nút ngôn ngữ hiển thị theo ngôn ngữ đang chọn; hộp chọn lúc mở lần đầu chỉ dùng một ngôn ngữ","⚙ Skills":"⚙ Kỹ năng","Skill Settings":"Cài đặt kỹ năng","⚙ Skill Settings":"⚙ Cài đặt kỹ năng","Auto uses the first ready skill, top to bottom, whose rule is met. Skills set to \"AI decides\" are chosen by the AI when no rule fires. Drag ☰ to reorder.":"Chế độ Tự động dùng chiêu sẵn sàng đầu tiên, từ trên xuống, có điều kiện được thỏa. Chiêu đặt \"AI quyết định\" do AI chọn khi không có điều kiện nào thỏa. Kéo ☰ để đổi thứ tự.","AI decides":"AI quyết định","Always":"Luôn luôn","Boss or elite present":"Có Trùm hoặc Tinh anh","Never":"Không dùng","AI Arrange":"AI sắp xếp","Reset: AI decides all":"Đặt lại: AI quyết định tất cả","Drag":"Kéo","Frequency":"Tần suất","Up":"Lên","Down":"Xuống","🔒 In combat — gear changes wait until the wave ends":"🔒 Đang chiến đấu — đổi trang bị sau khi hết đợt","All types":"Tất cả loại","All rarities":"Tất cả độ hiếm","Sort: rarity":"Xếp: độ hiếm","Sort: set":"Xếp: bộ","Sort: level":"Xếp: cấp","Sort: gear score":"Xếp: điểm trang bị","Any stat":"Mọi chỉ số","🗑 Clear bag":"🗑 Dọn túi","Sell up to rarity":"Bán tới độ hiếm","Sell":"Bán","Sell one set…":"Bán theo bộ…","Sell by set":"Bán theo bộ","No spare martial arts. Arts you take off or find appear here.":"Chưa có công pháp dự trữ. Công pháp tháo ra hoặc nhặt được sẽ nằm ở đây.","Gear Sets":"Bộ trang bị","Elements":"Nguyên tố","Effects":"Hiệu ứng","Achievements":"Thành tựu","Layout":"Bố cục","Choose Martial Art":"Chọn công pháp","One-time choice":"Chỉ chọn một lần","← Back":"← Quay lại","Begin →":"Bắt đầu →","Loading HoMa…":"Đang tải HoMa…","Special":"Đặc biệt","Older developer history (English only)":"Lịch sử phát triển cũ (chỉ có tiếng Anh)","Character screen":"Màn nhân vật","Character and Gear are one screen: stats on the left, equipped gear in the middle, the bag on the right":"Nhân vật và Trang bị gộp thành một màn: chỉ số bên trái, trang bị đang mặc ở giữa, túi đồ bên phải","Stats appear once; picking up an item shows the change on the same screen":"Chỉ số chỉ hiện một lần; khi chọn một món đồ, mức thay đổi hiện ngay trên cùng màn","Bag and equipped slots use the same square size; the bag filters by type, rarity and stat, sorting and clearing sit in one row":"Ô túi đồ và ô trang bị cùng kích thước; túi đồ lọc theo loại, độ hiếm, chỉ số, sắp xếp và dọn túi trên một hàng","Faction tags redrawn in the Kim Dạ style; the element shows only in the frame":"Vẽ lại thẻ phe phái theo Kim Dạ; nguyên tố chỉ thể hiện ở khung","Martial arts":"Công pháp","Spare martial arts live in the Art Library of the Martial Arts tab, no longer in the gear bag":"Công pháp dự trữ nằm trong Kho công pháp ở tab Công pháp, không còn trong túi đồ","Settings are saved with the art":"Cài đặt được lưu cùng công pháp","Every button has a visible frame and fill":"Mọi nút đều có khung và nền nhìn thấy được","Main menu uses one button style; the red MP label is removed":"Menu chính dùng một kiểu nút; bỏ nhãn MP đỏ","Encyclopedia fills the screen on desktop and phone; its tabs share one size and use full names":"Bách khoa phủ kín màn hình trên máy tính và điện thoại; các tab cùng kích thước và dùng tên đầy đủ","Close, menu and arrow marks drawn into the icon font; Change Logs fold older versions":"Dấu đóng, menu và mũi tên được vẽ vào phông biểu tượng; Nhật ký cập nhật thu gọn các bản cũ","Vietnamese: character creation fully translated; Level reads Cấp, set reads bộ, Boss reads Trùm":"Tiếng Việt: dịch đủ màn tạo nhân vật; dùng Cấp thay Lv, bộ thay set, Trùm thay Boss"});
-Object.assign(I18N_VI_NUM,{"Round #":"Hiệp #","Stage #":"Ải #","Wave #/#":"Đợt #/#","W#/#":"Đ#/#","Clone · #":"Phân thân · #","HP # / #":"HP # / #","# — #":"# — #","# DMG at the start of each turn":"# sát thương đầu mỗi lượt","Return #% of the next hit to the attacker":"Phản #% sát thương của đòn kế tiếp lên kẻ tấn công","Absorbs # DMG before HP":"Hấp thụ # sát thương trước khi trừ HP","Heals #% max HP at the start of each turn":"Hồi #% HP tối đa đầu mỗi lượt","Damage #%":"Sát thương #%","SPD −#%":"SPD −#%","Your damage −#%":"Sát thương của bạn −#%","ATK increased by #%":"ATK tăng #%","# stacks — DMG scales with stack count":"# tầng — sát thương tăng theo số tầng","All incoming DMG #%":"Mọi sát thương nhận vào #%","DEF −#%":"DEF −#%","DEF #%":"DEF #%","Attacks deal #% less":"Đòn đánh gây ít hơn #%","DEF reduced by # shred stacks":"DEF giảm theo # tầng xé giáp","# × # DMG at the start of each turn":"#×# sát thương đầu mỗi lượt","Level # / #":"Cấp # / #","EXP # / # · Mastery Lv.# (# / #)":"EXP # / # · Lĩnh ngộ cấp # (# / #)","EXP # / # · Mastery Lv.#":"EXP # / # · Lĩnh ngộ cấp #","EXP MAX · Mastery Lv.#":"EXP MAX · Lĩnh ngộ cấp #","# stages. Balanced rewards.":"# ải. Phần thưởng cân bằng.","Fire DoT: deals flat %ATK DMG each turn for # turns. Does not stack — reapplying refreshes duration.":"Sát thương lửa theo lượt: gây sát thương cố định theo %ATK mỗi lượt trong # lượt. Không cộng dồn — áp lại sẽ làm mới thời gian.","Toxic DoT: DMG per turn scales with stack count (max #). Each stack lasts #t; on expiry, loses # stack. Detonate consumes all stacks for TRUE DMG.":"Độc theo lượt: sát thương mỗi lượt tăng theo số tầng (tối đa #). Mỗi tầng kéo dài # lượt; khi hết hạn mất # tầng. Kích nổ tiêu hao toàn bộ tầng để gây SÁT THƯƠNG CHUẨN.","Buff: increases DEF stat for # turns. Reduces incoming damage.":"Hiệu ứng có lợi: tăng DEF trong # lượt, giảm sát thương nhận vào.","Buff: increases ATK by #% for # turns.":"Hiệu ứng có lợi: tăng ATK #% trong # lượt.","Debuff: reduces SPD by #% for # turns. The CR gauge fills slower, so the target gets fewer turns.":"Hiệu ứng bất lợi: giảm SPD #% trong # lượt. Thanh CR đầy chậm hơn nên mục tiêu có ít lượt hơn.","Instant: raises the CR gauge, so the unit acts sooner (CR # = its turn).":"Tức thì: tăng thanh CR để hành động sớm hơn (CR # = tới lượt).","Instant: lowers the target's CR gauge by # (down to −#), so it acts later.":"Tức thì: giảm thanh CR của mục tiêu # (thấp nhất −#), khiến nó hành động muộn hơn.","Buff: returns #% of received DMG back to the attacker for # turns.":"Hiệu ứng có lợi: phản #% sát thương nhận vào lên kẻ tấn công trong # lượt.","HP-based DoT: deals #% of target's max HP per turn for # turns. Ignores DEF.":"Sát thương theo lượt dựa trên HP: gây #% HP tối đa của mục tiêu mỗi lượt trong # lượt. Bỏ qua DEF.","Debuff: reduces ATK by #% for # turns. Lowers damage output.":"Hiệu ứng bất lợi: giảm ATK #% trong # lượt, giảm sát thương gây ra.","Debuff: prevents all healing (lifesteal, regen, skills) for # turns.":"Hiệu ứng bất lợi: chặn mọi hồi máu (hút máu, hồi phục, kỹ năng) trong # lượt.","Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after # turns.":"Lá chắn: hấp thụ sát thương trước khi trừ HP. Hiện bằng lớp xanh trên thanh máu. Tan sau # lượt.","Debuff: halves target's DEF for # turns. All incoming DMG #%.":"Hiệu ứng bất lợi: giảm nửa DEF của mục tiêu trong # lượt. Mọi sát thương nhận vào #%.","Buff: immunity to enemy debuffs while active (Sage #pc: your first turn of each wave).":"Hiệu ứng có lợi: miễn nhiễm hiệu ứng bất lợi của địch khi còn hiệu lực (Hiền Giả #món: lượt đầu tiên của bạn mỗi đợt).","Passive: #% chance to attack again after basic attack (S#) at #% DMG.":"Nội tại: #% tỉ lệ đánh thêm một lần sau đòn cơ bản (S#) với #% sát thương.","Mark (max # stacks, #t): does not deal DMG directly. Each stack increases Clone Bomb damage by #%. Refreshes duration on new stack.":"Dấu ấn (tối đa # tầng, # lượt): không gây sát thương trực tiếp. Mỗi tầng tăng #% sát thương Bom Phân thân. Thêm tầng mới sẽ làm mới thời gian.","Buff: chance to completely evade an incoming attack, taking # DMG.":"Hiệu ứng có lợi: có tỉ lệ né hoàn toàn một đòn đánh, nhận # sát thương.","Instant: consumes ALL debuffs on target. Deals TRUE DMG (ignores DEF), #% per debuff consumed.":"Tức thì: tiêu hao MỌI hiệu ứng bất lợi trên mục tiêu, gây SÁT THƯƠNG CHUẨN (bỏ qua DEF), #% cho mỗi hiệu ứng bị tiêu hao.","Boss passive: triggers when HP drops below #%. Permanently #% ATK.":"Nội tại Trùm: kích hoạt khi HP dưới #%. Vĩnh viễn #% ATK.","One-time: survives the first lethal hit with #HP. Consumed after triggering.":"Một lần: sống sót qua đòn chí mạng đầu tiên với # HP. Mất sau khi kích hoạt.","DoT detonator. S# stacks poison. S# detonates ALL debuffs as TRUE DAMAGE.":"Kích nổ độc. S# cộng dồn độc. S# kích nổ MỌI hiệu ứng bất lợi thành SÁT THƯƠNG CHUẨN.","Tank fortress. S# heals based on DEF. S# hits up to # enemies with stun→shield.":"Pháo đài. S# hồi máu theo DEF. S# đánh tối đa # địch, choáng→khiên.","Special art — drops like other T# arts but cannot be fused to T#. Summons a Phantom Clone to absorb damage, stacks Afterimage debuff, then detonates Clone for massive AoE.":"Công pháp đặc biệt — rơi như các công pháp T# khác nhưng không thể dung hợp lên T#. Triệu hồi Phân thân Ảo Ảnh để đỡ đòn, cộng dồn Tàn ảnh, rồi kích nổ Phân thân gây sát thương diện rộng cực lớn.","Chain AoE (ATK). #% SPD Down. Pre-heal #%":"Lan diện rộng (ATK). #% Giảm SPD. Hồi trước #%","AoE + #% Stun (ATK)":"Diện rộng + #% Choáng (ATK)","Ignite #t burn (ATK+Elem). Pre-heal #%":"Thiêu đốt # lượt (ATK+Nguyên tố). Hồi trước #%","Hit # targets (ATK+Elem). #% Burn.":"Đánh # mục tiêu (ATK+Nguyên tố). #% Thiêu đốt.","Dodge next + pierce (SPD). Shield #%HP":"Né đòn kế + xuyên giáp (SPD). Khiên #%HP","DEF Up #t + Regen #%HP/t":"Tăng DEF # lượt + Hồi phục #%HP/lượt","AoE (DEF+ATK). #% Stun":"Diện rộng (DEF+ATK). #% Choáng","Drain #% DMG as HP (maxHP)":"Hút #% sát thương thành HP (HP tối đa)","Poison #t (ATK+Elem)":"Độc # lượt (ATK+Nguyên tố)","Apply stacking poison (can stack #x). #% chance.":"Gây độc cộng dồn (tối đa # tầng). Tỉ lệ #%.","Shield %DEF. DEF Up #t.":"Khiên theo %DEF. Tăng DEF # lượt.","Hit up to # enemies (DEF+ATK). #% Stun. If stun lands, gain shield %DEF.":"Đánh tối đa # địch (DEF+ATK). #% Choáng. Nếu choáng thành công, nhận khiên theo %DEF.","Pierce DEF (SPD). Shield #%HP":"Xuyên DEF (SPD). Khiên #%HP","Drain #% DMG (HP). Pre-heal #%":"Hút #% sát thương (HP). Hồi trước #%","Sacrifice #% HP → big DMG":"Hiến #% HP → sát thương lớn","Random (ATK). #% Stun/Burn":"Ngẫu nhiên (ATK). #% Choáng/Thiêu đốt","AoE drain (ATK). #% Stun":"Hút sinh lực diện rộng (ATK). #% Choáng","Psychic strike (ATK+EFF). #% SPD Down":"Đòn tâm linh (ATK+EFF). #% Giảm SPD","AoE psychic (ATK+EFF). #% ATK Down. Shield #%HP":"Tâm linh diện rộng (ATK+EFF). #% Giảm ATK. Khiên #%HP","AoE burst. #% Stun + Heal Block":"Bộc phá diện rộng. #% Choáng + Cấm hồi máu","#% ATK single. #% Afterimage (#% if target has stacks).":"#% ATK đơn mục tiêu. #% Tàn ảnh (#% nếu mục tiêu đã có tầng).","Req: Clone active. #% ATK single. Charges Clone HP.":"Cần: Phân thân đang tồn tại. #% ATK đơn mục tiêu. Nạp HP cho Phân thân.","Dual-cast. No Clone → Summon (no CD). Clone active → Detonate AoE (CD:#).":"Song thức. Chưa có Phân thân → Triệu hồi (không CD). Có Phân thân → Kích nổ diện rộng (CD:#).","Inferno Lord: #% all fire DMG":"Luyện Ngục Chúa: #% mọi sát thương lửa","Tidal Sage: #% all water heal":"Triều Thánh: #% mọi hồi máu hệ thủy","Nature Spirit: #% all DoT DMG, #% EFF":"Tự Nhiên Linh: #% mọi sát thương theo lượt, #% EFF","Steel Emperor: #% DEF scaling ATK":"Cương Đế: #% DEF quy đổi thành ATK","Mountain King: #% max HP shield":"Sơn Vương: khiên #% HP tối đa","Perfect S#":"S# Hoàn Mỹ","on S#":"ở S#","Heal #% HP per kill":"Hồi #% HP mỗi lần hạ địch","Afterimage dur #t, chance #%":"Tàn ảnh # lượt, tỉ lệ #%","Clone Bomb #% dmg per Afterimage":"Bom Phân thân #% sát thương mỗi tầng Tàn ảnh","If target ≥# Afterimage: S# #% crit":"Nếu mục tiêu có ≥# Tàn ảnh: S# #% bạo kích","Each Afterimage stack: #% target dmg (max #%)":"Mỗi tầng Tàn ảnh: #% sát thương của mục tiêu (tối đa #%)","At # stacks: bonus #% ATK hit":"Đủ # tầng: đánh thêm #% ATK","#% chance to spread Afterimage":"#% tỉ lệ lan Tàn ảnh","Clone HP gain #%":"HP Phân thân nhận thêm #%","S# gives Clone shield = #% max HP":"S# cho Phân thân khiên = #% HP tối đa","HP gain #% from Clone missing HP":"Nhận thêm #% HP theo HP đã mất của Phân thân","#% S# dmg → Clone heal":"#% sát thương S# → hồi máu Phân thân","Clone HP≥#% base: bomb #%":"HP Phân thân ≥#% gốc: bom #%","Clone # turn, Immortality restores #% HP":"Phân thân # lượt, Bất tử hồi #% HP","Explosion mult #→#":"Hệ số nổ #→#","Clone #% dmg taken":"Phân thân #% sát thương nhận vào","≥# enemies: #% splash":"≥# kẻ địch: #% sát thương lan","Clone death auto-triggers #% bomb":"Phân thân chết tự kích nổ bom #%","Post-detonate: shield #% dealt + ATK Up":"Sau kích nổ: khiên #% sát thương gây ra + Tăng ATK","#% vs <#% HP":"#% với mục tiêu <#% HP","#% ATK when HP>#%":"#% ATK khi HP>#%","CR #%":"CR #","CR#%":"CR #","#% CR":"CR #","CR delay #%":"Lùi CR #","#% CR delay":"Lùi CR #","#% CR push":"Đẩy CR #","#% self CR":"CR bản thân #","#% power (T# bonus kept)":"#% sức mạnh (giữ thưởng T#)","#% power +AoE":"#% sức mạnh +AoE","#CD +burn dur":"#CD +thời gian thiêu đốt","#x dodge":"Né # lần","DEF#%":"DEF #%","ATK#%":"ATK #%","Burn #t":"Thiêu đốt # lượt","(#%) | Weak:":"(#%) | Bị khắc:","Health points. # = run over. HP-scaling (Heaven Canon) has conversion rate.":"Máu. # = kết thúc lượt chơi. Kỹ năng theo HP (Thiên Điển) có hệ số quy đổi.","Your DEF: incoming DMG − DEF×#. Enemy DEF: your DMG × (# − DEF/(DEF#)), max −#%.":"DEF của bạn: sát thương nhận − DEF×#. DEF của địch: sát thương của bạn × (# − DEF/(DEF#)), tối đa −#%.","CR gauge: each unit fills CR by SPD; at # it acts and drops to #. Twice the SPD = twice the turns. Enemy SPD above # counts #%.":"Thanh CR: mỗi đơn vị nạp CR theo SPD; đạt # thì hành động rồi về #. SPD gấp đôi = số lượt gấp đôi. SPD của quái vượt # chỉ tính #%.","Crit chance. #% vs counter element. Overflow above #% → CDM at #:#.":"Tỉ lệ bạo kích. #% khi đánh hệ khắc mình. Phần vượt #% → CDM theo tỉ lệ #:#.","Crit damage multiplier. Base: #%.":"Hệ số sát thương bạo kích. Gốc: #%.","Enemy debuffs on you: Land% = SkillChance − RES, never below #% (or the skill chance if lower).":"Hiệu ứng bất lợi của địch lên bạn: Tỉ lệ trúng = Tỉ lệ kỹ năng − RES, không thấp hơn #% (hoặc tỉ lệ kỹ năng nếu thấp hơn).","Heal from damage dealt. Past #% diminished.":"Hồi máu từ sát thương gây ra. Trên #% hiệu quả giảm dần.","Reduce incoming damage. Past #% diminished.":"Giảm sát thương nhận vào. Trên #% hiệu quả giảm dần.","Evade attack completely. Past #% diminished.":"Né hoàn toàn đòn đánh. Trên #% hiệu quả giảm dần.","Chance to strike back with S# when hit. DMG = S# × (# − rate×#). At #%: #% DMG.":"Tỉ lệ đánh trả bằng S# khi bị đánh. Sát thương = S# × (# − tỉ lệ×#). Ở #%: #% sát thương.","Enemy debuffs land with (skill chance − your RES), never below #%. Fortify blocks them.":"Hiệu ứng bất lợi của địch trúng với (tỉ lệ kỹ năng − RES của bạn), không thấp hơn #%. Kiên Cố chặn được chúng.","DMG = ScaleStat × Power × ElemMult × CritMult × (# − DefReduce)":"Sát thương = Chỉ số gốc × Sức mạnh × Hệ số nguyên tố × Hệ số bạo kích × (# − Giảm theo DEF)","DefReduce = DEF ÷ (DEF + #), max #%. Pierce% ignores part of enemy DEF; skills with \"pierce\" ignore all of it.":"Giảm theo DEF = DEF ÷ (DEF + #), tối đa #%. Xuyên giáp% bỏ qua một phần DEF của địch; kỹ năng có \"xuyên giáp\" bỏ qua toàn bộ.","RCV = max(#, EnemyATK × SkillMult − DEF × #) × (# − DMGReduce%)":"Nhận = max(#, ATK địch × Hệ số kỹ năng − DEF × #) × (# − Giảm sát thương%)","AoE modifier: ×# | DEF Break: #% DMG | Enemy DEF Up: DEF ×#":"Hệ số AoE: ×# | Phá DEF: #% sát thương | Địch Tăng DEF: DEF ×#","Shield absorbs first | Reflect returns #% | Dodge negates hit | Counter strikes back with S#":"Khiên hấp thụ trước | Phản sát thương trả #% | Né tránh vô hiệu đòn | Phản kích đánh trả bằng S#","St.#:#":"Ải #:#","🔥 Mastery Lv.#":"🔥 Lĩnh ngộ cấp #","Skill Book #":"Bí kíp #","Upgrade S# of equipped art":"Nâng cấp S# của công pháp đang dùng","≈ Endless Lv.#":"≈ Vô Tận cấp #","Set priorities (##), pick sets, auto-equip.":"Đặt ưu tiên (##), chọn bộ, tự trang bị.","Compiling scripts... (may take ##s)":"Đang biên dịch... (có thể mất ##s)","Loading HoMa v#.#.#...":"Đang tải HoMa v#.#.#...","T# Skills (":"Kỹ năng T# (","Upgrade Branches (#/#/#)":"Nhánh nâng cấp (#/#/#)","Fused (T#) arts share one branch table per skill slot (S#).":"Công pháp dung hợp (T#) dùng chung một bảng nhánh cho mỗi ô kỹ năng (S#).","Tier #":"Bậc #","#% Stun on S#":"#% Choáng ở S#","#% CRT vs countered":"#% CRT lên hệ bị khắc","# CRIT!":"# BẠO KÍCH!","Enhance # gear: boost all stats":"Cường hóa đồ #: tăng toàn bộ chỉ số","Reroll # sub on # gear":"Đổi ngẫu nhiên # chỉ số phụ của đồ #","STAGE #":"ẢI #","💎 Skill Book #":"💎 Bí kíp #","CR gauge replaces rounds: SPD fills CR, at # a unit acts — twice the SPD, twice the turns":"Thanh CR thay cho chia vòng: SPD nạp CR, đạt # thì hành động — SPD gấp đôi, lượt gấp đôi","CR Push / CR Delay add or remove CR (down to −#)":"Đẩy CR / Lùi CR cộng hoặc trừ CR (thấp nhất −#)","Enemy SPD has a soft cap (above # counts #%), tuned by simulation against v#.#.#":"SPD của quái có giới hạn mềm (vượt # chỉ tính #%), cân chỉnh bằng mô phỏng so với v#.#.#","Fused (T#) arts use the shared T# upgrade-branch table (option B), also shown in the Encyclopedia":"Công pháp dung hợp (T#) dùng bảng nhánh nâng cấp T# chung (phương án B), hiển thị cả trong Bách khoa","All # upgrade-branch effects now work (CR Delay, Execute, Taunt, Provoke, Revive once per stage at #% HP, Cleanse, Regen, Necrosis…)":"Toàn bộ # hiệu ứng nhánh nâng cấp đã hoạt động (Lùi CR, Kết liễu, Khiêu chiến, Khiêu khích, Hồi sinh 1 lần mỗi ải với #% HP, Thanh tẩy, Hồi phục, Hoại tử…)","Vampiric now heals #% HP per kill":"Hấp Huyết giờ hồi #% HP mỗi lần hạ địch","Enemies use their heal and buff skills (DEF Up, ATK Up #% for # turns, CR Push)":"Quái dùng kỹ năng hồi máu và cường hóa (Tăng DEF, Tăng ATK #% trong # lượt, Đẩy CR)","Keyboard: #/#/# cast skills, Space goes to the next wave":"Bàn phím: #/#/# dùng kỹ năng, Space sang đợt kế","Enemy DEF reduces your damage (max −#%); Pierce ignores part of it and pierce skills ignore all of it":"DEF của quái giảm sát thương của bạn (tối đa −#%); Xuyên giáp bỏ qua một phần, kỹ năng xuyên giáp bỏ qua toàn bộ","Enhance now raises the main stat by #%":"Cường hóa giờ tăng chỉ số chính #%","Encyclopedia: T# upgrade branches now match the game (they follow the school placed in Art A when fusing)":"Bách khoa: nhánh nâng cấp T# khớp với game (theo môn phái đặt ở Công pháp A khi dung hợp)","Saves are stored under a new key with a version number; saves from v#.#.# and older load automatically":"Dữ liệu lưu dùng khóa mới có số phiên bản; bản lưu từ v#.#.# trở về trước tự động được tải","Added end-to-end browser tests (tests/e#e)":"Thêm test trình duyệt đầu-cuối (tests/e#e)","First public release on GitHub (internal build v#.#.#). No gameplay changes.":"Bản phát hành công khai đầu tiên trên GitHub (bản nội bộ v#.#.#). Không thay đổi lối chơi.","Developer history before v#.#.# (English only)":"Lịch sử phát triển trước v#.#.# (chỉ tiếng Anh)","#% CDM, shred #%DEF/hit (#x)":"#% CDM, xé giáp #%DEF/đòn (tối đa # tầng)","Stage # · Wave #/#":"Ải # · Đợt #/#","HP # # / #":"HP # # / #","Lv.#":"Cấp #","Font: Noto Serif — SIL Open Font License #. Navigation icons and arrows: HoMa (MIT).":"Phông chữ: Noto Serif — SIL Open Font License #. Biểu tượng điều hướng và mũi tên: HoMa (MIT).","Fixed sizes: # text sizes, # corner radii, # button heights; four background layers (world, panel, inset, selected)":"Cỡ cố định: # cỡ chữ, # độ bo góc, # chiều cao nút; bốn lớp nền (nền chung, khung, ô lõm, đang chọn)","Emoji replaced by one set of monochrome icons from game-icons.net (CC BY #); authors listed under ⚙ → Credits":"Emoji được thay bằng một bộ biểu tượng đơn sắc từ game-icons.net (CC BY #); tác giả ghi ở ⚙ → Ghi công","#+ enemies":"Từ # kẻ địch","My HP below #%":"Máu ta dưới #%","Inventory · #":"Túi đồ · #","Art Library · #":"Kho công pháp · #","Enemy SPD has a soft cap (above # counts #%), tuned by simulation against the previous version":"SPD của quái có giới hạn mềm (vượt # chỉ tính #%), cân chỉnh bằng mô phỏng so với bản trước","(#pc)":"(# món)","Skill Settings replaces the GOAP / Manual switch: drag to order skills, pick how often each is used (AI decides, always, #+ enemies, boss or elite, HP below #%, never), or let AI Arrange do it":"Cài đặt kỹ năng thay cho công tắc GOAP / Thủ công: kéo để sắp thứ tự, chọn tần suất từng chiêu (AI quyết định, luôn luôn, từ # kẻ địch, có Trùm/Tinh anh, máu dưới #%, không dùng) hoặc để AI sắp xếp"});
+Object.assign(I18N_VI,{"Battle":"Chiến đấu","Gear":"Trang bị","Character":"Nhân vật","Martial Arts":"Công pháp","Martial Art":"Công pháp","Martial":"Công pháp","Encyclopedia":"Bách khoa","Settings":"Cài đặt","Menu":"Menu","Main Menu":"Menu chính","Language":"Ngôn ngữ","Theme":"Giao diện","Sound":"Âm thanh","Version":"Phiên bản","☀️ Light":"☀️ Sáng","🌙 Dark":"🌙 Tối","🔊 On":"🔊 Bật","🔇 Off":"🔇 Tắt","Info":"Thông tin","Close":"Đóng","Round":"Hiệp","Stage":"Ải","Wave":"Đợt","· W":"· Đ","· Wave":"· Đợt","LOG":"NHẬT KÝ","Auto":"Tự động","AI Priority":"Ưu tiên AI","Breakthrough":"Đột phá","Next →":"Tiếp →","Boss Wave →":"Đợt Trùm →","🔄 Replay Hunt":"🔄 Săn lại","Retreat":"Rút lui","Space":"Cách","Player":"Người chơi","Boss":"Trùm","Elite":"Tinh anh","Minion":"Quái thường","Type":"Loại","Element":"Nguyên tố","Clone":"Phân thân","Dodge":"Né tránh","Counter":"Phản kích","Increases DEF for remaining turns":"Tăng DEF trong các lượt còn lại","Evade the next incoming attack":"Né đòn đánh kế tiếp","Immune to enemy debuffs":"Miễn nhiễm hiệu ứng bất lợi của địch","Your next turn is skipped":"Bạn mất lượt kế tiếp","You cannot heal":"Bạn không thể hồi máu","Loses its next turn":"Mất lượt kế tiếp","Basic attack only on its next turn":"Lượt tới chỉ được đánh thường","Takes burn DMG each turn":"Chịu sát thương thiêu đốt mỗi lượt","Marks the target for Clone Bomb bonus DMG":"Đánh dấu mục tiêu để Bom Phân thân gây thêm sát thương","Cannot heal":"Không thể hồi máu","Collect →":"Nhận →","Equipment":"Đang trang bị","Inventory":"Túi đồ","Stats":"Chỉ số","Upgrade":"Nâng cấp","Gear Advisor":"Cố vấn trang bị","Select an item's Upgrade button to enhance, reforge or level it here.":"Bấm nút Nâng cấp của một món đồ để cường hóa, tái luyện hoặc nâng cấp ở đây.","Blessings":"Phúc lành","No blessings yet.":"Chưa có phúc lành.","Realm & Factions":"Cảnh giới & Phe phái","Fusion":"Dung hợp","DMG Dealt":"ST gây ra","DMG Taken":"ST nhận vào","Healed":"Đã hồi","Turns":"Lượt","Health":"Sinh lực","Attack":"Tấn công","Defense":"Phòng thủ","Speed":"Tốc độ","Crit Rate":"Tỉ lệ bạo kích","Crit Damage":"Sát thương bạo kích","Effectiveness":"Hiệu lực","Effect Resistance":"Kháng hiệu ứng","Max HP":"HP tối đa","Language · Ngôn ngữ":"Language · Ngôn ngữ","Qi Refining":"Luyện Khí","Foundation":"Trúc Cơ","Core Formation":"Kết Đan","Nascent Soul":"Nguyên Anh","Spirit Severing":"Hóa Thần","Void Refining":"Luyện Hư","Body Integration":"Hợp Thể","Great Vehicle":"Đại Thừa","Tribulation":"Độ Kiếp","Undying":"Bất Diệt","Qi Pill":"Luyện Khí Đan","Foundation Pill":"Trúc Cơ Đan","Core Pill":"Kết Đan Đan","Soul Pill":"Nguyên Anh Đan","Spirit Pill":"Hóa Thần Đan","Void Pill":"Luyện Hư Đan","Body Pill":"Hợp Thể Đan","Vehicle Pill":"Đại Thừa Đan","Tribulation Pill":"Độ Kiếp Đan","Reset Pill":"Tẩy Tủy Đan","Cultivator":"Tu sĩ","Cultivator · Lv.":"Tu sĩ · Cấp ","Fire":"Hỏa","Water":"Thủy","Wood":"Mộc","Metal":"Kim","Earth":"Thổ","fire":"hỏa","water":"thủy","wood":"mộc","metal":"kim","earth":"thổ","WUXING":"NGŨ HÀNH","Counters Metal, weak to Water. +burn DMG.":"Khắc Kim, bị Thủy khắc. +sát thương thiêu đốt.","Counters Fire, weak to Earth. +heal.":"Khắc Hỏa, bị Thổ khắc. +hồi máu.","Counters Earth, weak to Metal. +DoT & debuffs.":"Khắc Thổ, bị Kim khắc. +sát thương theo lượt & hiệu ứng bất lợi.","Counters Wood, weak to Fire. +DEF penetration & DEF→ATK.":"Khắc Mộc, bị Hỏa khắc. +xuyên giáp & chuyển DEF→ATK.","Counters Water, weak to Wood. +HP and sustain.":"Khắc Thủy, bị Mộc khắc. +HP và khả năng trụ.","Common":"Phổ thông","Uncommon":"Ưu tú","Rare":"Hiếm","Epic":"Sử thi","Legendary":"Huyền thoại","Mythic":"Thần thoại","common":"phổ thông","uncommon":"ưu tú","rare":"hiếm","epic":"sử thi","legend":"huyền thoại","mythic":"thần thoại","Helmet":"Mũ","Sword":"Kiếm","Armor":"Giáp","Ring":"Nhẫn","Amulet":"Bùa hộ mệnh","Boots":"Giày","Story":"Cốt truyện","Endless":"Vô Tận","Hunt":"Săn","Infinite scaling. Best drop rates!":"Độ khó tăng vô hạn. Tỉ lệ rơi đồ cao nhất!","Hunt ATK/Crit sets (Clear Story first)":"Săn bộ ATK/Bạo kích (cần hoàn thành Cốt truyện)","Hunt DEF/HP sets (Clear Story first)":"Săn bộ DEF/HP (cần hoàn thành Cốt truyện)","Hunt Mixed/Utility sets (Clear Story first)":"Săn bộ Hỗn hợp/Hỗ trợ (cần hoàn thành Cốt truyện)","Hunt SPD/Hybrid sets (Clear Story first)":"Săn bộ SPD/Lai (cần hoàn thành Cốt truyện)","ATK & Crit sets":"Set ATK & Bạo kích","DEF & HP sets":"Set DEF & HP","SPD & Hybrid sets":"Set SPD & Lai","Mixed & Utility sets":"Set Hỗn hợp & Hỗ trợ","Easy":"Dễ","Medium":"Trung bình","Hard":"Khó","Insane":"Địa ngục","Burn":"Thiêu đốt","Poison":"Trúng độc","Stun":"Choáng","Stunned":"Choáng","DEF Up":"Tăng DEF","ATK Up":"Tăng ATK","SPD Down":"Giảm SPD","ATK Down":"Giảm ATK","DEF Down":"Giảm DEF","CR Push":"Đẩy CR","CR Delay":"Lùi CR","Reflect":"Phản sát thương","Bleed":"Xuất huyết","Heal Block":"Cấm hồi máu","Shield":"Khiên","DEF Break":"Phá DEF","Fortify":"Kiên Cố","Dual Attack":"Đánh đôi","Afterimage":"Tàn ảnh","Nullify":"Vô hiệu","Detonate":"Kích nổ","DEF Shield":"Khiên DEF","Enraged":"Cuồng nộ","Provoke":"Khiêu khích","Provoked":"Bị khiêu khích","Taunt":"Khiêu chiến","Immortality":"Bất tử","Regen":"Hồi phục","Armor Shred":"Phá giáp","Hard CC: target loses next turn entirely. Cannot act or use skills.":"Khống chế cứng: mục tiêu mất trọn lượt kế tiếp, không thể hành động hay dùng kỹ năng.","Passive: counter-attacks when hit. DMG scales inversely with counter rate.":"Nội tại: phản kích khi bị đánh. Sát thương tỉ lệ nghịch với tỉ lệ phản kích.","Mirage set: after a dodge, the next incoming hit is also evaded.":"Set Ảo Cảnh: sau khi né, đòn đánh kế tiếp cũng bị né.","Grants shield based on %DEF and applies DEF Up buff simultaneously.":"Tạo khiên theo %DEF và đồng thời nhận Tăng DEF.","Provoked: the enemy may only use its basic attack on its next turn.":"Bị khiêu khích: lượt tới kẻ địch chỉ được dùng đòn đánh thường.","burn":"thiêu đốt","poison":"độc","stun":"choáng","atk_down":"giảm ATK","spd_down":"giảm SPD","def_up":"tăng DEF","atk_up":"tăng ATK","cr_delay":"lùi CR","cr_push":"đẩy CR","heal_block":"cấm hồi máu","def_break":"phá DEF","afterimage":"tàn ảnh","Buff:atk_up":"Buff: tăng ATK","Buff:cr_push":"Buff: đẩy CR","Buff:def_up":"Buff: tăng DEF","[atk_down]":"[giảm ATK]","[burn]":"[thiêu đốt]","[cr_delay]":"[lùi CR]","[heal_block]":"[cấm hồi máu]","[poison]":"[độc]","[spd_down]":"[giảm SPD]","[stun]":"[choáng]","[SPD Down]":"[Giảm SPD]","[Stun]":"[Choáng]","[Burn]":"[Thiêu đốt]","[Poison]":"[Độc]","[ATK Down]":"[Giảm ATK]","[DEF Up]":"[Tăng DEF]","[CR Delay]":"[Lùi CR]","[Afterimage]":"[Tàn ảnh]","[Detonate]":"[Kích nổ]","[Semi-AoE]":"[Bán AoE]","aoe":"AoE","single":"đơn mục tiêu","semi-aoe":"bán AoE","burst":"bộc phá","dot":"ST theo lượt","cc":"khống chế","CC":"Khống chế","sustain":"trụ","utility":"hỗ trợ","buff":"hiệu ứng có lợi","basic":"cơ bản","stack":"cộng dồn","pierce":"xuyên giáp","counter":"phản kích","sacrifice":"hiến tế","detonate":"kích nổ","reflect":"phản sát thương","shield":"khiên","revive":"hồi sinh","dual_atk":"đánh đôi","aoe_resist":"kháng AoE","all":"toàn bộ","All":"Tất cả","Any":"Bất kỳ","crt":"bạo kích","atk":"ATK","def":"DEF","hp":"HP","spd":"SPD","eff":"EFF","atk_elem":"ATK+nguyên tố","dragon":"long","guardian":"thủ hộ","phoenix":"phượng hoàng","immortal":"bất tử","shadow":"ảnh","jade":"ngọc","berserker":"cuồng chiến","gambler":"đổ thần","sage":"hiền giả","phantom":"ảo ảnh","aegis":"thánh thuẫn","warlord":"chiến vương","mirage":"ảo cảnh","Thunder Sword":"Lôi Kiếm Quyết","Flame Palm":"Hỏa Diễm Chưởng","Void Step":"Hư Không Bộ","Iron Body":"Thiết Thân Công","Heaven Canon":"Thiên Điển","Poison Mist":"Độc Vụ Công","Mountain Wall":"Sơn Bích Công","Star Gate":"Tinh Môn Quyết","Blood Fang":"Huyết Nha Công","Chaos Void":"Hỗn Độn Hư Không","Dream Demon":"Mộng Ma Thuật","Phantom Severance":"Ảo Ảnh Đoạn Hồn","Pure ATK burst. Chain lightning + AoE stun.":"Bộc phá thuần ATK. Sét lan + choáng diện rộng.","Burn DoT specialist. Heavy single-target + AoE fire.":"Chuyên thiêu đốt. Đòn đơn mạnh + lửa diện rộng.","SPD assassin. Ignores DEF, gains dodge.":"Sát thủ SPD. Bỏ qua DEF, có né tránh.","Tank. Massive DEF buff + AoE ground slam.":"Đỡ đòn. Tăng DEF mạnh + đập đất diện rộng.","Life drain. Scales with max HP. Self-sustain.":"Hút sinh lực. Tăng theo HP tối đa. Tự hồi phục.","SPD burst. Pierce DEF + massive AoE nuke.":"Bộc phá SPD. Xuyên DEF + oanh tạc diện rộng.","High risk. Sacrifice HP for burst DMG.":"Rủi ro cao. Hiến HP để đổi sát thương bộc phá.","Random effects. Stun/burn/CR manipulation.":"Hiệu ứng ngẫu nhiên. Choáng/thiêu đốt/điều khiển CR.","EFF% scaling. Rhythmic debuff chains: sleep, confuse, weaken.":"Tăng theo EFF%. Chuỗi hiệu ứng bất lợi: ru ngủ, rối loạn, suy yếu.","Basic attack. Available when no martial art equipped.":"Đòn cơ bản. Dùng khi chưa trang bị công pháp.","Thunder Slash":"Lôi Trảm","Storm Wave":"Phong Lôi Ba","Thunder Wrath":"Lôi Thần Nộ","Flame Strike":"Hỏa Kích","Meteor Palm":"Lưu Tinh Chưởng","Inferno Rain":"Hỏa Vũ","Blink Strike":"Thuấn Kích","Void Clone":"Hư Ảnh Phân Thân","Space Rift":"Không Gian Liệt","Iron Fist":"Thiết Quyền","Iron Skin":"Thiết Bì","Quake Fist":"Chấn Địa Quyền","Soul Drain":"Hấp Hồn","Death Coil":"Tử Vong Triền","Heaven Maw":"Thiên Khẩu","Venom Strike":"Độc Kích","Toxic Injection":"Độc Châm","Plague Detonate":"Ôn Dịch Bạo","Stone Slam":"Thạch Kích","Earthshatter":"Phá Địa","Star Fall":"Tinh Lạc","Galaxy":"Ngân Hà","Supernova":"Siêu Tân Tinh","Blood Bite":"Huyết Phệ","Blood Wave":"Huyết Lãng","Sacrifice":"Hiến Tế","Chaos Bolt":"Hỗn Độn Tiễn","Entropy":"Tán Loạn","Singularity":"Kỳ Điểm","Nightmare":"Ác Mộng","Dream Weave":"Dệt Mộng","Mind Shatter":"Toái Tâm","Phantom Slash":"Ảo Ảnh Trảm","Spectral Infusion":"Linh Ảnh Quán Chú","Phantom Rupture":"Ảo Ảnh Bộc Phá","Action":"Hành động","Quick slash (ATK)":"Chém nhanh (ATK)","Heavy single hit (ATK+Elem)":"Đòn đơn nặng (ATK+Nguyên tố)","Pierce all DEF (SPD)":"Xuyên toàn bộ DEF (SPD)","AoE pierce (SPD). CR delay":"Xuyên giáp diện rộng (SPD). Lùi CR","DEF punch (DEF+ATK)":"Đấm theo DEF (DEF+ATK)","AoE DoT (maxHP)":"Sát thương theo lượt diện rộng (HP tối đa)","AoE drain all (maxHP)":"Hút toàn bộ diện rộng (HP tối đa)","Detonate ALL debuffs on all enemies. TRUE DMG scales with debuff count. Ignores DEF.":"Kích nổ MỌI hiệu ứng bất lợi trên toàn bộ địch. SÁT THƯƠNG CHUẨN tăng theo số hiệu ứng. Bỏ qua DEF.","Heavy DEF hit (DEF+ATK)":"Đòn DEF nặng (DEF+ATK)","AoE pierce (SPD)":"Xuyên giáp diện rộng (SPD)","Massive AoE nuke (SPD)":"Oanh tạc diện rộng cực mạnh (SPD)","AoE drain (maxHP)":"Hút sinh lực diện rộng (HP tối đa)","AoE random (ATK). CR delay":"Ngẫu nhiên diện rộng (ATK). Lùi CR","Thunder":"Lôi","Storm":"Bão","Flame":"Hỏa","Meteor":"Lưu Tinh","Inferno":"Luyện Ngục","Blink":"Thuấn","Void":"Hư Không","Iron":"Thiết","Quake":"Chấn","Soul":"Hồn","Death":"Tử","Heaven":"Thiên","Venom":"Độc","Toxic":"Kịch Độc","Plague":"Ôn Dịch","Stone":"Thạch","Star":"Tinh","Blood":"Huyết","Chaos":"Hỗn Độn","Dream":"Mộng","Mind":"Tâm","Phantom":"Ảo Ảnh","Spectral":"Linh Ảnh","Dire Wolf":"Hung Lang","Black Tiger":"Hắc Hổ","Wraith":"Oán Linh","Wind Herald":"Phong Sứ","Sea Dragon":"Hải Long","Thunder God":"Lôi Thần","Ice Phoenix":"Băng Phượng","Celestial":"Thiên Nhân","Void Lord":"Hư Không Chúa","Ancient One":"Thái Cổ Giả","Golem":"Thạch Nhân","Sprite":"Tinh Linh","Shadow Bat":"Dơi Bóng Đêm","Bone Archer":"Cốt Cung Thủ","Wind Hawk":"Phong Ưng","Venom Serpent":"Độc Xà","Shade":"U Hồn","Blood Leech":"Huyết Đỉa","Iron Knight":"Thiết Kỵ Sĩ","Fire Mage":"Hỏa Pháp Sư","Spirit Healer":"Linh Y","Shadow Blade":"Ảnh Đao","Bite":"Cắn","Howl":"Tru","Pack Rush":"Bầy Xông","Claw":"Vuốt","Pounce":"Vồ","Tiger Roar":"Hổ Gầm","Touch":"Chạm","Drain":"Hút","Haunt":"Ám Ảnh","Gust":"Cuồng Phong","Tailwind":"Thuận Phong","Tornado":"Lốc Xoáy","Crush":"Nghiền Nát","Tidal Wave":"Sóng Thần","Dragon Breath":"Long Tức","Bolt":"Lôi Tiễn","Chain Lightning":"Liên Hoàn Lôi","Judgment":"Phán Quyết","Frost Peck":"Băng Mổ","Blizzard":"Bão Tuyết","Rebirth":"Tái Sinh","Star Strike":"Tinh Kích","Cosmic Ray":"Vũ Trụ Quang","Void Touch":"Hư Không Thủ","Null Zone":"Vô Hiệu Vực","Annihilate":"Hủy Diệt","Ancient Fist":"Cổ Quyền","Time Warp":"Bẻ Cong Thời Gian","Cataclysm":"Đại Thảm Họa","Smash":"Đập","Rock Throw":"Ném Đá","Spark":"Tia Lửa","Flash":"Lóe Sáng","Screech":"Rít","Arrow":"Mũi Tên","Volley":"Mưa Tên","Dive":"Bổ Nhào","Gale Slash":"Phong Trảm","Fang":"Nanh Độc","Coil":"Siết","Dark Pulse":"Hắc Ba","Blood Mist":"Huyết Vụ","Terror":"Kinh Hoàng","Shield Bash":"Khiên Kích","Cleave":"Bổ Đôi","Fire Bolt":"Hỏa Tiễn","Barrier":"Kết Giới","Staff Hit":"Trượng Kích","Heal Wave":"Hồi Xuân Ba","Purify":"Tịnh Hóa","Quick Slash":"Khoái Trảm","Backstab":"Đâm Lén","Smoke Bomb":"Bom Khói","Dragon's Lair":"Long Huyệt","Jade Palace":"Ngọc Cung","Phoenix Spire":"Phượng Tháp","Shadow Abyss":"Ám Uyên","Elder Drake":"Cổ Long","Storm Wyvern":"Bão Dực Long","Jade Guardian":"Ngọc Thủ Vệ","Ancient Tortoise":"Cổ Quy","Blazing Phoenix":"Hỏa Phượng","Wind Sovereign":"Phong Vương","Shadow Overlord":"Ám Bá Chủ","Abyss Sovereign":"Uyên Chí Tôn","Dragon Claw":"Long Trảo","Fire Breath":"Hỏa Tức","Rage":"Cuồng Nộ","Lightning Dive":"Lôi Bổ","Tempest":"Phong Bạo","Sky Strike":"Thiên Kích","Jade Slam":"Ngọc Kích","Shield Wall":"Khiên Thành","Shell Bash":"Mai Kích","Ironhide":"Thiết Giáp","Earthquake":"Động Đất","Flame Peck":"Hỏa Mổ","Dragon":"Long","Hunger":"Đói Khát","Ember Initiate":"Hỏa Đồ","Flame Adept":"Hỏa Sư","Blaze Master":"Liệt Hỏa Tông Sư","Inferno Lord":"Luyện Ngục Chúa","Purgatory Sovereign":"Hỏa Ngục Chí Tôn","Ripple Initiate":"Thủy Đồ","Tide Adept":"Triều Sư","Ocean Master":"Hải Tông Sư","Tidal Sage":"Triều Thánh","Sprout Initiate":"Mộc Đồ","Vine Adept":"Đằng Sư","Grove Master":"Lâm Tông Sư","Nature Spirit":"Tự Nhiên Linh","Primordial Sovereign":"Hồng Hoang Chí Tôn","Ore Initiate":"Kim Đồ","Blade Adept":"Kiếm Sư","Steel Master":"Cương Tông Sư","Iron Emperor":"Thiết Đế","Celestial Sovereign":"Thiên Giới Chí Tôn","Pebble Initiate":"Thổ Đồ","Stone Adept":"Thạch Sư","Mountain Master":"Sơn Tông Sư","Mountain King":"Sơn Vương","Terra Sovereign":"Đại Địa Chí Tôn","Guardian":"Thủ Hộ","Phoenix":"Phượng Hoàng","Immortal":"Bất Tử","Shadow":"Ảnh","Jade":"Ngọc","Berserker":"Cuồng Chiến","Gambler":"Đổ Thần","🎲 Gambler":"🎲 Đổ Thần","Sage":"Hiền Giả","Aegis":"Thánh Thuẫn","Warlord":"Chiến Vương","Mirage":"Ảo Cảnh","Sets":"Bộ trang bị","Sets:":"Bộ:","Fierce Qi":"Mãnh Khí","Swift Step":"Tật Bộ","Stone Shell":"Thạch Xác","War Spirit":"Chiến Hồn","Jade Skin":"Ngọc Bì","Wind Walk":"Phong Hành","Turtle Guard":"Quy Thủ","Eagle Eye":"Ưng Nhãn","Armor Break":"Phá Giáp","Blood Pact":"Huyết Ước","Sage Mind":"Hiền Tâm","Aegis Ward":"Thánh Thuẫn Hộ","Killing Intent":"Sát Ý","Immortal Body":"Bất Tử Thân","Heavenly Dao":"Thiên Đạo","Living Qi":"Sinh Khí","Iron Will":"Thiết Ý Chí","Ghost Step":"Quỷ Bộ","Speed Pierce":"Tốc Xuyên","Crit Burst":"Bạo Kích","Sustain DPS":"Sát thương bền bỉ","Fortress":"Pháo Đài","DoT/Control":"Độc/Khống chế","Counter Tank":"Phản Kích Đỡ Đòn","Balanced":"Cân Bằng","Out-speed enemies for extra turns. SPD>CRT>CDM":"Nhanh hơn địch để có thêm lượt. SPD>CRT>CDM","Max crit with moderate SPD. CRT>CDM>ATK":"Tối đa bạo kích với SPD vừa phải. CRT>CDM>ATK","Blood×Heaven. HP>ATK>DEF. Moderate SPD is enough.":"Huyết×Thiên. HP>ATK>DEF. SPD vừa phải là đủ.","Iron×Mountain. DEF>HP>RES. Low SPD is fine.":"Thiết×Sơn. DEF>HP>RES. SPD thấp vẫn ổn.","Poison/Chaos. EFF>SPD>ATK (more turns = more debuffs).":"Độc/Hỗn Độn. EFF>SPD>ATK (nhiều lượt = nhiều hiệu ứng bất lợi).","Warlord+Earth. DEF>HP>ATK. Low SPD fine.":"Chiến Vương+Thổ. DEF>HP>ATK. SPD thấp vẫn ổn.","All-rounder. Aim for SPD above the enemies'.":"Toàn diện. Cố gắng có SPD cao hơn địch.","Surge":"Cuồng Triều","Chain":"Liên Hoàn","Voltage":"Điện Áp","Paralyze":"Tê Liệt","Overload":"Quá Tải","Wide Arc":"Cung Rộng","Slow Pulse":"Mạch Chậm","Cascade":"Thác Đổ","Storm Eye":"Mắt Bão","Shock Wave":"Sóng Chấn","Wrath":"Thịnh Nộ","Annihilation":"Diệt Vong","Perma-stun":"Choáng Dài","Scorch":"Thiêu Cháy","Ember":"Than Hồng","Blaze":"Liệt Diễm","Melt":"Nung Chảy","Ignition":"Bùng Cháy","Impact":"Va Chạm","Shatter":"Vỡ Vụn","Devastate":"Tàn Phá","Execute":"Kết Liễu","Obliterate":"Xóa Sổ","Meteor Shower":"Mưa Sao Băng","Wildfire":"Cháy Lan","Spread":"Lan Tỏa","Firestorm":"Bão Lửa","Ash":"Tro Tàn","Apocalypse":"Tận Thế","Purgatory":"Hỏa Ngục","Phase":"Huyễn Bộ","Flicker":"Chập Chờn","Warp":"Bẻ Cong","Dimension":"Chiều Không Gian","Shadow Kill":"Ảnh Sát","Blur":"Nhòe Ảnh","Vanish":"Biến Mất","Stealth":"Ẩn Thân","Assassinate":"Ám Sát","Tear":"Xé Rách","Warp Field":"Trường Bẻ Cong","Rift":"Khe Nứt","Collapse":"Sụp Đổ","Oblivion":"Lãng Quên","Event Horizon":"Chân Trời Sự Kiện","Temper":"Tôi Luyện","Harden":"Cứng Hóa","Titan":"Người Khổng Lồ","Unbreakable":"Bất Hoại","Thick Skin":"Da Dày","Immunity":"Miễn Nhiễm","Tremor":"Rung Chấn","Aftershock":"Dư Chấn","Fissure":"Rạn Nứt","Earth Shatter":"Phá Địa","Siphon":"Rút Cạn","Leech":"Đỉa Hút","Devour":"Nuốt Chửng","Consume":"Thôn Phệ","Soul Link":"Hồn Liên","Curse":"Nguyền Rủa","Decay":"Mục Rữa","Weakness":"Suy Nhược","Pestilence":"Dịch Bệnh","Death Mark":"Tử Ấn","Abyss":"Vực Thẳm","Deep Drain":"Hút Sâu","Void Maw":"Hư Không Khẩu","Soul Rip":"Xé Hồn","Rapture":"Cực Lạc","Eternity":"Vĩnh Hằng","Toxin":"Độc Tố","Numb":"Tê Dại","Viper":"Rắn Lục","Corrode":"Ăn Mòn","Lethal":"Trí Mạng","Pandemic":"Đại Dịch","Gas":"Khí Độc","Miasma":"Chướng Khí","Weaken":"Làm Yếu","Blight":"Tàn Lụi","Suffocate":"Ngạt Thở","Eruption":"Phun Trào","Necrosis":"Hoại Tử","Extinction":"Tuyệt Chủng","Omega Plague":"Ôn Dịch Tối Hậu","Boulder":"Tảng Đá","Landslide":"Lở Đất","Colossus":"Cự Nhân","Granite":"Hoa Cương","Endure":"Chịu Đựng","Diamond":"Kim Cương","Absorb":"Hấp Thụ","Immovable":"Bất Động","Rumble":"Ầm Vang","Seismic":"Địa Chấn","Tectonic":"Kiến Tạo","World End":"Tận Cùng Thế Giới","Twinkle":"Lấp Lánh","Comet":"Sao Chổi","Light Speed":"Tốc Độ Ánh Sáng","Black Hole":"Hố Đen","Nova":"Tân Tinh","Pulsar":"Sao Xung","Gravity":"Trọng Lực","Quasar":"Chuẩn Tinh","Wormhole":"Lỗ Sâu","Gamma":"Tia Gamma","Flare":"Lóa Sáng","Hypernova":"Cực Tân Tinh","Big Bang":"Vụ Nổ Lớn","Infinity":"Vô Cực","Predator":"Kẻ Săn Mồi","Apex":"Đỉnh Cao","Vampiric":"Hấp Huyết","Crimson":"Đỏ Thẫm","Tide":"Thủy Triều","Blood Bath":"Tắm Máu","Life Tap":"Rút Sinh Mệnh","Tsunami":"Đại Hồng Thủy","Bloodlust":"Khát Máu","Offering":"Hiến Dâng","Blood Price":"Giá Máu","Immolate":"Tự Thiêu","Martyr":"Tử Đạo","Ragnarok":"Hoàng Hôn Chư Thần","Phoenix Blood":"Phượng Huyết","Flux":"Biến Động","Madness":"Điên Loạn","Disorder":"Rối Loạn","Insanity":"Cuồng Loạn","Anarchy":"Hỗn Mang","Void Rift":"Hư Không Liệt","Distortion":"Biến Dạng","Anomaly":"Dị Thường","Time Stop":"Ngưng Thời Gian","Paradox":"Nghịch Lý","Dim Rip":"Xé Chiều","Mind Break":"Phá Tâm","Omega":"Tối Hậu","Reality Warp":"Bẻ Cong Thực Tại","Dread":"Khiếp Sợ","Paranoia":"Hoang Tưởng","Insomnia":"Mất Ngủ","Veil":"Màn Che","Confuse":"Mê Muội","Illusion":"Ảo Giác","Sleep Walk":"Mộng Du","Psyche":"Tâm Thức","Fear":"Sợ Hãi","Delirium":"Mê Sảng","Hex":"Bùa Chú","Dream Cage":"Lồng Mộng","Lingering Echo":"Dư Âm Kéo Dài","Phantom Mark":"Ảo Ảnh Ấn","Echo Accumulation":"Tích Tụ Dư Âm","Residual Pressure":"Áp Lực Còn Sót","Fractured Echo":"Dư Âm Vỡ","Echo Spread":"Dư Âm Lan","Overcharge Infusion":"Quán Chú Quá Tải","Stabilized Infusion":"Quán Chú Ổn Định","Explosive Growth":"Tăng Trưởng Bùng Nổ","Healing Transfer":"Truyền Hồi Phục","Overload Threshold":"Ngưỡng Quá Tải","Extended Clone":"Phân Thân Kéo Dài","Violent Detonation":"Kích Nổ Dữ Dội","Anchored Phantom":"Ảo Ảnh Neo Giữ","Chain Rupture":"Liên Hoàn Bộc Phá","Gravitational Collapse":"Sụp Đổ Hấp Dẫn","Cataclysm Burst":"Bộc Phá Thảm Họa","Phantom Inheritance":"Ảo Ảnh Kế Thừa","Sharpen":"Mài Sắc","Swift":"Thần Tốc","Precision":"Chính Xác","Dual Nature":"Song Tính","Expand":"Mở Rộng","Control":"Khống Chế","Dominate":"Áp Đảo","Lockdown":"Phong Tỏa","Overwhelm":"Nghiền Ép","Multi-debuff chain":"Chuỗi đa hiệu ứng bất lợi","Charge":"Tích Lực","Recover":"Hồi Phục","Unleash":"Giải Phóng","Harmony":"Hài Hòa","Transcend":"Siêu Việt","Pinnacle":"Tuyệt Đỉnh","power":"sức mạnh","max shield":"khiên tối đa","DMG reduce":"giảm sát thương nhận","heal power":"sức hồi máu","lifesteal":"hút máu","dual atk chance":"tỉ lệ đánh đôi","dual atk":"đánh đôi","extra turn":"thêm lượt","counter chance":"tỉ lệ phản kích","dodge":"né tránh","HP Regen/turn":"hồi HP/lượt","burn DMG":"sát thương thiêu đốt","burn resist":"kháng thiêu đốt","burn dur":"thời gian thiêu đốt","DoT DMG":"sát thương theo lượt","DoTs slow":"sát thương theo lượt làm chậm","all DoT DMG":"mọi sát thương theo lượt","shred":"xé giáp","/hit":"/đòn","DEF break":"phá DEF","DEF ignore":"bỏ qua DEF","DEF on burn":"DEF khi thiêu đốt","DEF→ATK conversion":"chuyển DEF→ATK","debuff dur":"thời gian hiệu ứng bất lợi","debuff immunity on your first turn of each wave":"miễn nhiễm hiệu ứng bất lợi ở lượt đầu của bạn mỗi đợt","a dodge also evades the next hit":"một lần né cũng né luôn đòn kế tiếp","chance":"tỉ lệ","drain":"hút máu","self CR":"CR bản thân","CR delay":"lùi CR","CR push":"đẩy CR","poison dur":"thời gian độc","vs countered":"lên hệ bị khắc","vs":"với","when":"khi","HP scale":"hệ số HP","HP cost":"chi phí HP","Heal":"Hồi","heal":"hồi máu","Self heal":"Tự hồi","Revive once":"Hồi sinh 1 lần","Revive":"Hồi sinh","Cleanse":"Thanh tẩy","Draw aggro":"Thu hút địch","Explode burns":"Kích nổ thiêu đốt","Detonate poisons":"Kích nổ độc","Spread poison":"Lan độc","Multi-debuff":"Đa hiệu ứng bất lợi","All debuffs":"Mọi hiệu ứng bất lợi","Mega reflect":"Phản sát thương cực mạnh","AoE splash":"Lan diện rộng","+drain+heal":"+hút máu+hồi máu","-ATK debuff":"-ATK (hiệu ứng bất lợi)","+heal block":"+cấm hồi máu","+DEF buff":"+hiệu ứng tăng DEF","turn":"lượt","Clone Bomb":"Bom Phân thân","dmg":"sát thương","per Afterimage":"mỗi Tàn ảnh","target":"mục tiêu","enemies":"kẻ địch","splash":"lan","extra":"thêm","max":"tối đa","CR":"CR","Enemies attacking Clone get ATK Down":"Kẻ địch đánh Phân thân bị Giảm ATK","CHOOSE YOUR PATH":"CHỌN CON ĐƯỜNG","BOSSES":"TRÙM","ELITES":"TINH ANH","MINIONS":"QUÁI THƯỜNG","Mobs":"Quái","Skills":"Kỹ năng","Tags:":"Thẻ:","Counters:":"Khắc chế:","(click)":"(bấm)","(AoE)":"(AoE)","Art A":"Công pháp A","Art B":"Công pháp B","Arts Learned":"Công pháp đã học","Achieve":"Thành tựu","Base: HP":"Gốc: HP","Damage Formula":"Công thức sát thương","Damage Dealt Formula:":"Công thức sát thương gây ra:","Damage Received Formula:":"Công thức sát thương nhận vào:","Stat Reference & Caps":"Tham chiếu chỉ số & Giới hạn","Stats & Caps":"Chỉ số & Giới hạn","Soft cap = diminishing returns beyond. Hard cap = absolute maximum.":"Giới hạn mềm = vượt qua thì hiệu quả giảm dần. Giới hạn cứng = mức tối đa tuyệt đối.","Attack power. Scales most skills.":"Sức tấn công. Phần lớn kỹ năng tăng theo chỉ số này.","Your debuffs: Land% = SkillChance + EFF.":"Hiệu ứng bất lợi của bạn: Tỉ lệ trúng = Tỉ lệ kỹ năng + EFF.","Ignores that share of enemy DEF.":"Bỏ qua phần tương ứng DEF của địch.","Heals this share of max HP at the start of each of your turns.":"Hồi phần HP tối đa tương ứng vào đầu mỗi lượt của bạn.","Rarity Power Multiplier":"Hệ số sức mạnh theo độ hiếm","SPD by stage:":"SPD theo ải:","Pierce%":"Xuyên giáp%","Lifesteal%":"Hút máu%","DMG Red%":"Giảm ST%","Dodge%":"Né tránh%","Counter%":"Phản kích%","Regen%":"Hồi phục%","No cap":"Không giới hạn","No limit":"Không giới hạn","Faction":"Phe phái","✦ Favor Milestones":"✦ Mốc Thiện cảm","⚠ Hatred Milestones (":"⚠ Mốc Thù hận (","Favor":"Thiện cảm","Hatred":"Thù hận","Mastery":"Lĩnh ngộ","Mastery Lv.":"Lĩnh ngộ cấp ","· Mastery Lv.":"· Lĩnh ngộ cấp ","Enhancements":"Cường hóa","Enhance":"Cường hóa","Enhance Stone":"Đá cường hóa","💎 Enhance Stone":"💎 Đá cường hóa","Reforge":"Tái luyện","Reforge Stone":"Đá tái luyện","Items Collected":"Vật phẩm đã nhận","Monsters Slain":"Quái đã hạ","Stages Cleared":"Ải đã qua","Fusions Done":"Lần dung hợp","Endless Best Stage":"Ải Vô Tận cao nhất","Elem":"Nguyên tố","FX":"Hiệu ứng","New":"Mới","Save":"Lưu","💾 Save":"💾 Lưu","📤 Export":"📤 Xuất","📥 Import":"📥 Nhập","📋 Change Logs":"📋 Nhật ký cập nhật","📂 Continue — Lv.":"📂 Tiếp tục — cấp ","🔒 Clear Story to unlock PvP Arena":"🔒 Hoàn thành Cốt truyện để mở Đấu trường PvP","🔒 In combat":"🔒 Đang chiến đấu","🔒 Lock":"🔒 Khóa","🔓 Unlock":"🔓 Mở khóa","✕ Unequip":"✕ Tháo","⚡ Auto-Equip":"⚡ Tự trang bị","⚔ PvP Export":"⚔ Xuất PvP","⚔ Wave Cleared":"⚔ Qua đợt","⚙ Equipment Rec.":"⚙ Gợi ý trang bị","SPD fills the CR gauge: twice the SPD = twice the turns · CR Push / CR Delay add or remove CR":"SPD nạp thanh CR: SPD gấp đôi = số lượt gấp đôi · Đẩy CR / Lùi CR cộng hoặc trừ CR","Preset name":"Tên mẫu","HoMa: Path of Heroes":"HoMa: Con Đường Anh Hùng","No branch data for this slot.":"Không có dữ liệu nhánh cho ô này.","CRIT":"BẠO KÍCH","All DMG":"Mọi sát thương","Heal power":"Sức hồi máu","DEF→ATK":"DEF→ATK","all fire DMG":"mọi sát thương lửa","all water heal":"mọi hồi máu hệ thủy","boost all stats":"tăng toàn bộ chỉ số","sub":"chỉ số phụ","gear":"trang bị","ATK scaling":"Theo ATK","SPD scaling":"Theo SPD","ATK+Elem":"ATK+Nguyên tố","DEF+ATK":"DEF+ATK","Change element path. Use outside combat.":"Đổi con đường nguyên tố. Dùng ngoài trận đấu.","Fallen":"Tử trận","Items preserved.":"Vật phẩm được giữ lại.","🔄 Retry Stage":"🔄 Chơi lại ải","⚔ Restart":"⚔ Bắt đầu lại","☰ Menu":"☰ Menu","STAGE":"ẢI","STORY":"CỐT TRUYỆN","UTILITY":"HỖ TRỢ","DOT":"ST THEO LƯỢT","Skill Book":"Bí kíp","Ancient Wraith":"Cổ Oán Linh","Cyclone":"Lốc Xoáy Lớn","Dark Veil":"Hắc Sa","Death Grip":"Tử Thủ","Wail":"Than Khóc","Void Eruption":"Hư Không Phun Trào","Shadow Slash":"Ảnh Trảm","Mountain":"Sơn","English":"Tiếng Anh","Break":"Phá","Turn system":"Hệ lượt","Enemies":"Kẻ địch","Provoked enemies may only use their basic attack":"Quái bị khiêu khích chỉ được dùng đòn đánh thường","Hunt bosses use their specials: revive once, starting shield, second strike, reflect":"Trùm Săn dùng kỹ năng đặc biệt: hồi sinh 1 lần, khiên khởi đầu, đánh thêm, phản sát thương","Interface":"Giao diện","One row of icons at the top opens one view at a time: Battle, Gear, Character, Martial Arts, Encyclopedia, Settings":"Một hàng icon trên cùng, mỗi icon mở một màn hình: Chiến đấu, Trang bị, Nhân vật, Công pháp, Bách khoa, Cài đặt","New battle screen: large arena, turn order icons, round counter, skill name in the centre, cards for the acting unit and its target, battle log on the right":"Màn chiến đấu mới: đấu trường lớn, icon thứ tự lượt, bộ đếm hiệp, tên chiêu giữa màn hình, thẻ cho nhân vật đang ra tay và mục tiêu, nhật ký bên phải","Only HP is shown as a bar; other stats are numbers":"Chỉ HP hiển thị dạng thanh; các chỉ số khác hiển thị bằng số","Font changed to Noto Serif (falls back to Times New Roman)":"Đổi font sang Noto Serif (dự phòng Times New Roman)","English / Vietnamese: chosen on first launch, changeable in Settings":"Tiếng Anh / Tiếng Việt: chọn khi mở lần đầu, đổi được trong Cài đặt","Stats now work":"Chỉ số đã hoạt động","Dodge, Counter, Regen, lifesteal and damage reduction now apply from sets, Breakthrough buffs and mastery":"Né tránh, Phản kích, Hồi phục, hút máu và giảm sát thương giờ được tính từ set, phúc lành Đột phá và Lĩnh ngộ","Every mastery milestone now applies (burn/DoT/heal power, element crit, DEF→ATK, HP shield, armor shred, DoT slow...)":"Mọi mốc Lĩnh ngộ đã có tác dụng (thiêu đốt/sát thương theo lượt/sức hồi máu, bạo kích nguyên tố, DEF→ATK, khiên HP, xé giáp, làm chậm theo lượt...)","Faction Hatred penalties now apply":"Hình phạt Thù hận phe phái đã có tác dụng","Combat":"Chiến đấu","Enemy debuffs now affect you (stun skips your turn, burn, poison, SPD/ATK Down, Heal Block, CR Delay); RES lowers their chance, Fortify blocks them":"Hiệu ứng bất lợi của quái giờ tác động lên bạn (choáng mất lượt, thiêu đốt, độc, Giảm SPD/ATK, Cấm hồi máu, Lùi CR); RES giảm tỉ lệ trúng, Kiên Cố chặn chúng","Your own RES no longer lowers the chance of your AoE debuffs":"RES của bạn không còn làm giảm tỉ lệ hiệu ứng AoE của chính bạn","Single-target skills now apply all their effects (not only stun)":"Kỹ năng đơn mục tiêu giờ áp dụng mọi hiệu ứng (không chỉ choáng)","CR Push / CR Delay change the next round's order again":"Đẩy CR / Lùi CR lại thay đổi thứ tự vòng kế tiếp","An enemy can no longer act twice in one round after its speed changes":"Quái không còn hành động hai lần trong một vòng khi tốc độ thay đổi","Enemy DEF Up and Heal Block now work; status badges on you and on enemies":"Tăng DEF và Cấm hồi máu của quái đã hoạt động; có huy hiệu trạng thái trên bạn và quái","Other":"Khác","Load merged into Import":"Gộp Tải vào Nhập","Reforge into a different stat converts the value to that stat's scale":"Tái luyện sang chỉ số khác sẽ quy đổi giá trị theo thang của chỉ số đó","Bug Fixes":"Sửa lỗi","AUTO now attacks the target chosen by the GOAP AI (it used a fallback rule before)":"Tự động giờ tấn công mục tiêu do AI GOAP chọn (trước đây dùng quy tắc dự phòng)","Main menu Import now loads the selected save file":"Nhập ở menu chính giờ tải đúng tệp lưu đã chọn","Enhance and Reforge now work on gear in the inventory, not only equipped gear":"Cường hóa và Tái luyện giờ dùng được cho đồ trong túi, không chỉ đồ đang mặc","Retry Stage in Hunt keeps the chosen difficulty":"Chơi lại ải trong chế độ Săn giữ nguyên độ khó đã chọn","Saves":"Lưu trữ","Load and Import accept only character save files":"Tải và Nhập chỉ nhận tệp lưu nhân vật","Codebase":"Mã nguồn","One shared faction Hatred table":"Một bảng Thù hận phe phái dùng chung","Removed unused bulk-sell gold counter":"Bỏ bộ đếm vàng bán hàng loạt không dùng","Release":"Phát hành","— Empty —":"— Trống —","Empty":"Trống","Vietnamese":"Tiếng Việt","Credits":"Ghi công","Log":"Nhật ký","Icons:":"Biểu tượng:","Recoloured and packed into a font.":"Đã đổi màu và đóng gói thành phông chữ.","license":"giấy phép","Look":"Giao diện","One theme (Kim Dạ): navy and gold kept from the original, the light theme is removed":"Một giao diện duy nhất (Kim Dạ): giữ màu xanh đêm và vàng gốc, bỏ giao diện sáng","Stats and the names of arts, gear and sets use one text colour; rarity and element show only as a frame colour":"Chỉ số và tên công pháp, trang bị, bộ đồ dùng một màu chữ; độ hiếm và nguyên tố chỉ thể hiện bằng màu viền","Effect badges: gold frame = helps its owner, red frame = harms it":"Huy hiệu hiệu ứng: viền vàng = có lợi cho người mang, viền đỏ = bất lợi","Battle screen":"Màn chiến đấu","Turn bar in the Epic Seven style: round portraits slide along one track above the arena and act at the gold mark":"Thanh lượt kiểu Epic Seven: chân dung tròn trượt trên một thanh ngang phía trên khung giao tranh, tới vạch vàng thì hành động","HP is shown once, on the cards under the arena; names, HP bars and CR numbers under the sprites are removed":"Máu chỉ hiển thị một lần, ở thẻ dưới khung giao tranh; bỏ tên, thanh máu và số CR dưới nhân vật","The painted backdrop behind the fighters is removed":"Bỏ phông cảnh vẽ sau lưng nhân vật","Settings and Menu are merged into one small ⚙ icon at the top right (language, sound, change logs, credits, main menu)":"Cài đặt và Menu gộp thành một biểu tượng ⚙ nhỏ ở góc trên bên phải (ngôn ngữ, âm thanh, nhật ký cập nhật, ghi công, menu chính)","Repeated labels removed (stage shown once, level and realm shown once per view)":"Bỏ nhãn lặp (ải chỉ hiện một lần, cấp và cảnh giới chỉ hiện một lần mỗi màn)","Language buttons are named in the chosen language; the first-launch picker shows one language at a time":"Nút ngôn ngữ hiển thị theo ngôn ngữ đang chọn; hộp chọn lúc mở lần đầu chỉ dùng một ngôn ngữ","⚙ Skills":"⚙ Kỹ năng","Skill Settings":"Cài đặt kỹ năng","⚙ Skill Settings":"⚙ Cài đặt kỹ năng","Auto uses the first ready skill, top to bottom, whose rule is met. Skills set to \"AI decides\" are chosen by the AI when no rule fires. Drag ☰ to reorder.":"Chế độ Tự động dùng chiêu sẵn sàng đầu tiên, từ trên xuống, có điều kiện được thỏa. Chiêu đặt \"AI quyết định\" do AI chọn khi không có điều kiện nào thỏa. Kéo ☰ để đổi thứ tự.","AI decides":"AI quyết định","Always":"Luôn luôn","Boss or elite present":"Có Trùm hoặc Tinh anh","Never":"Không dùng","AI Arrange":"AI sắp xếp","Reset: AI decides all":"Đặt lại: AI quyết định tất cả","Drag":"Kéo","Frequency":"Tần suất","Up":"Lên","Down":"Xuống","🔒 In combat — gear changes wait until the wave ends":"🔒 Đang chiến đấu — đổi trang bị sau khi hết đợt","All types":"Tất cả loại","All rarities":"Tất cả độ hiếm","Sort: rarity":"Xếp: độ hiếm","Sort: set":"Xếp: bộ","Sort: level":"Xếp: cấp","Sort: gear score":"Xếp: điểm trang bị","Any stat":"Mọi chỉ số","🗑 Clear bag":"🗑 Dọn túi","Sell up to rarity":"Bán tới độ hiếm","Sell":"Bán","Sell one set…":"Bán theo bộ…","Sell by set":"Bán theo bộ","No spare martial arts. Arts you take off or find appear here.":"Chưa có công pháp dự trữ. Công pháp tháo ra hoặc nhặt được sẽ nằm ở đây.","Gear Sets":"Bộ trang bị","Elements":"Nguyên tố","Effects":"Hiệu ứng","Achievements":"Thành tựu","Layout":"Bố cục","Choose Martial Art":"Chọn công pháp","One-time choice":"Chỉ chọn một lần","← Back":"← Quay lại","Begin →":"Bắt đầu →","Loading HoMa…":"Đang tải HoMa…","Special":"Đặc biệt","Older developer history (English only)":"Lịch sử phát triển cũ (chỉ có tiếng Anh)","Character screen":"Màn nhân vật","Character and Gear are one screen: stats on the left, equipped gear in the middle, the bag on the right":"Nhân vật và Trang bị gộp thành một màn: chỉ số bên trái, trang bị đang mặc ở giữa, túi đồ bên phải","Stats appear once; picking up an item shows the change on the same screen":"Chỉ số chỉ hiện một lần; khi chọn một món đồ, mức thay đổi hiện ngay trên cùng màn","Bag and equipped slots use the same square size; the bag filters by type, rarity and stat, sorting and clearing sit in one row":"Ô túi đồ và ô trang bị cùng kích thước; túi đồ lọc theo loại, độ hiếm, chỉ số, sắp xếp và dọn túi trên một hàng","Faction tags redrawn in the Kim Dạ style; the element shows only in the frame":"Vẽ lại thẻ phe phái theo Kim Dạ; nguyên tố chỉ thể hiện ở khung","Martial arts":"Công pháp","Spare martial arts live in the Art Library of the Martial Arts tab, no longer in the gear bag":"Công pháp dự trữ nằm trong Kho công pháp ở tab Công pháp, không còn trong túi đồ","Settings are saved with the art":"Cài đặt được lưu cùng công pháp","Every button has a visible frame and fill":"Mọi nút đều có khung và nền nhìn thấy được","Main menu uses one button style; the red MP label is removed":"Menu chính dùng một kiểu nút; bỏ nhãn MP đỏ","Encyclopedia fills the screen on desktop and phone; its tabs share one size and use full names":"Bách khoa phủ kín màn hình trên máy tính và điện thoại; các tab cùng kích thước và dùng tên đầy đủ","Close, menu and arrow marks drawn into the icon font; Change Logs fold older versions":"Dấu đóng, menu và mũi tên được vẽ vào phông biểu tượng; Nhật ký cập nhật thu gọn các bản cũ","Vietnamese: character creation fully translated; Level reads Cấp, set reads bộ, Boss reads Trùm":"Tiếng Việt: dịch đủ màn tạo nhân vật; dùng Cấp thay Lv, bộ thay set, Trùm thay Boss","Buffs — help their owner (gold frame)":"Hiệu ứng có lợi — giúp người mang (khung vàng)","Debuffs — harm their owner (red frame)":"Hiệu ứng bất lợi — gây hại người mang (khung đỏ)","Instant — happen once":"Tức thời — xảy ra một lần","Passive — always on":"Bị động — luôn có hiệu lực","Restores HP":"Hồi máu","Buff: heals a share of max HP at the start of each turn.":"Có lợi: hồi một phần máu tối đa đầu mỗi lượt.","Debuff: lowers DEF by a set percentage for a few turns.":"Bất lợi: giảm DEF theo tỉ lệ trong vài lượt.","Debuff: each stack strips DEF; stacks stay for the wave.":"Bất lợi: mỗi tầng giảm DEF; các tầng giữ đến hết đợt.","Modes":"Chế độ"});
+Object.assign(I18N_VI_NUM,{"Round #":"Hiệp #","Stage #":"Ải #","Wave #/#":"Đợt #/#","W#/#":"Đ#/#","Clone · #":"Phân thân · #","HP # / #":"HP # / #","# — #":"# — #","# DMG at the start of each turn":"# sát thương đầu mỗi lượt","Return #% of the next hit to the attacker":"Phản #% sát thương của đòn kế tiếp lên kẻ tấn công","Absorbs # DMG before HP":"Hấp thụ # sát thương trước khi trừ HP","Heals #% max HP at the start of each turn":"Hồi #% HP tối đa đầu mỗi lượt","Damage #%":"Sát thương #%","SPD −#%":"SPD −#%","Your damage −#%":"Sát thương của bạn −#%","ATK increased by #%":"ATK tăng #%","# stacks — DMG scales with stack count":"# tầng — sát thương tăng theo số tầng","All incoming DMG #%":"Mọi sát thương nhận vào #%","DEF −#%":"DEF −#%","DEF #%":"DEF #%","Attacks deal #% less":"Đòn đánh gây ít hơn #%","DEF reduced by # shred stacks":"DEF giảm theo # tầng xé giáp","# × # DMG at the start of each turn":"#×# sát thương đầu mỗi lượt","Level # / #":"Cấp # / #","EXP # / # · Mastery Lv.# (# / #)":"EXP # / # · Lĩnh ngộ cấp # (# / #)","EXP # / # · Mastery Lv.#":"EXP # / # · Lĩnh ngộ cấp #","EXP MAX · Mastery Lv.#":"EXP MAX · Lĩnh ngộ cấp #","# stages. Balanced rewards.":"# ải. Phần thưởng cân bằng.","Fire DoT: deals flat %ATK DMG each turn for # turns. Does not stack — reapplying refreshes duration.":"Sát thương lửa theo lượt: gây sát thương cố định theo %ATK mỗi lượt trong # lượt. Không cộng dồn — áp lại sẽ làm mới thời gian.","Toxic DoT: DMG per turn scales with stack count (max #). Each stack lasts #t; on expiry, loses # stack. Detonate consumes all stacks for TRUE DMG.":"Độc theo lượt: sát thương mỗi lượt tăng theo số tầng (tối đa #). Mỗi tầng kéo dài # lượt; khi hết hạn mất # tầng. Kích nổ tiêu hao toàn bộ tầng để gây SÁT THƯƠNG CHUẨN.","Buff: increases DEF stat for # turns. Reduces incoming damage.":"Hiệu ứng có lợi: tăng DEF trong # lượt, giảm sát thương nhận vào.","Buff: increases ATK by #% for # turns.":"Hiệu ứng có lợi: tăng ATK #% trong # lượt.","Debuff: reduces SPD by #% for # turns. The CR gauge fills slower, so the target gets fewer turns.":"Hiệu ứng bất lợi: giảm SPD #% trong # lượt. Thanh CR đầy chậm hơn nên mục tiêu có ít lượt hơn.","Instant: raises the CR gauge, so the unit acts sooner (CR # = its turn).":"Tức thì: tăng thanh CR để hành động sớm hơn (CR # = tới lượt).","Instant: lowers the target's CR gauge by # (down to −#), so it acts later.":"Tức thì: giảm thanh CR của mục tiêu # (thấp nhất −#), khiến nó hành động muộn hơn.","Buff: returns #% of received DMG back to the attacker for # turns.":"Hiệu ứng có lợi: phản #% sát thương nhận vào lên kẻ tấn công trong # lượt.","HP-based DoT: deals #% of target's max HP per turn for # turns. Ignores DEF.":"Sát thương theo lượt dựa trên HP: gây #% HP tối đa của mục tiêu mỗi lượt trong # lượt. Bỏ qua DEF.","Debuff: reduces ATK by #% for # turns. Lowers damage output.":"Hiệu ứng bất lợi: giảm ATK #% trong # lượt, giảm sát thương gây ra.","Debuff: prevents all healing (lifesteal, regen, skills) for # turns.":"Hiệu ứng bất lợi: chặn mọi hồi máu (hút máu, hồi phục, kỹ năng) trong # lượt.","Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after # turns.":"Lá chắn: hấp thụ sát thương trước khi trừ HP. Hiện bằng lớp xanh trên thanh máu. Tan sau # lượt.","Debuff: halves target's DEF for # turns. All incoming DMG #%.":"Hiệu ứng bất lợi: giảm nửa DEF của mục tiêu trong # lượt. Mọi sát thương nhận vào #%.","Buff: immunity to enemy debuffs while active (Sage #pc: your first turn of each wave).":"Hiệu ứng có lợi: miễn nhiễm hiệu ứng bất lợi của địch khi còn hiệu lực (Hiền Giả #món: lượt đầu tiên của bạn mỗi đợt).","Passive: #% chance to attack again after basic attack (S#) at #% DMG.":"Nội tại: #% tỉ lệ đánh thêm một lần sau đòn cơ bản (S#) với #% sát thương.","Mark (max # stacks, #t): does not deal DMG directly. Each stack increases Clone Bomb damage by #%. Refreshes duration on new stack.":"Dấu ấn (tối đa # tầng, # lượt): không gây sát thương trực tiếp. Mỗi tầng tăng #% sát thương Bom Phân thân. Thêm tầng mới sẽ làm mới thời gian.","Buff: chance to completely evade an incoming attack, taking # DMG.":"Hiệu ứng có lợi: có tỉ lệ né hoàn toàn một đòn đánh, nhận # sát thương.","Instant: consumes ALL debuffs on target. Deals TRUE DMG (ignores DEF), #% per debuff consumed.":"Tức thì: tiêu hao MỌI hiệu ứng bất lợi trên mục tiêu, gây SÁT THƯƠNG CHUẨN (bỏ qua DEF), #% cho mỗi hiệu ứng bị tiêu hao.","Boss passive: triggers when HP drops below #%. Permanently #% ATK.":"Nội tại Trùm: kích hoạt khi HP dưới #%. Vĩnh viễn #% ATK.","One-time: survives the first lethal hit with #HP. Consumed after triggering.":"Một lần: sống sót qua đòn chí mạng đầu tiên với # HP. Mất sau khi kích hoạt.","DoT detonator. S# stacks poison. S# detonates ALL debuffs as TRUE DAMAGE.":"Kích nổ độc. S# cộng dồn độc. S# kích nổ MỌI hiệu ứng bất lợi thành SÁT THƯƠNG CHUẨN.","Tank fortress. S# heals based on DEF. S# hits up to # enemies with stun→shield.":"Pháo đài. S# hồi máu theo DEF. S# đánh tối đa # địch, choáng→khiên.","Special art — drops like other T# arts but cannot be fused to T#. Summons a Phantom Clone to absorb damage, stacks Afterimage debuff, then detonates Clone for massive AoE.":"Công pháp đặc biệt — rơi như các công pháp T# khác nhưng không thể dung hợp lên T#. Triệu hồi Phân thân Ảo Ảnh để đỡ đòn, cộng dồn Tàn ảnh, rồi kích nổ Phân thân gây sát thương diện rộng cực lớn.","Chain AoE (ATK). #% SPD Down. Pre-heal #%":"Lan diện rộng (ATK). #% Giảm SPD. Hồi trước #%","AoE + #% Stun (ATK)":"Diện rộng + #% Choáng (ATK)","Ignite #t burn (ATK+Elem). Pre-heal #%":"Thiêu đốt # lượt (ATK+Nguyên tố). Hồi trước #%","Hit # targets (ATK+Elem). #% Burn.":"Đánh # mục tiêu (ATK+Nguyên tố). #% Thiêu đốt.","Dodge next + pierce (SPD). Shield #%HP":"Né đòn kế + xuyên giáp (SPD). Khiên #%HP","DEF Up #t + Regen #%HP/t":"Tăng DEF # lượt + Hồi phục #%HP/lượt","AoE (DEF+ATK). #% Stun":"Diện rộng (DEF+ATK). #% Choáng","Drain #% DMG as HP (maxHP)":"Hút #% sát thương thành HP (HP tối đa)","Poison #t (ATK+Elem)":"Độc # lượt (ATK+Nguyên tố)","Apply stacking poison (can stack #x). #% chance.":"Gây độc cộng dồn (tối đa # tầng). Tỉ lệ #%.","Shield %DEF. DEF Up #t.":"Khiên theo %DEF. Tăng DEF # lượt.","Hit up to # enemies (DEF+ATK). #% Stun. If stun lands, gain shield %DEF.":"Đánh tối đa # địch (DEF+ATK). #% Choáng. Nếu choáng thành công, nhận khiên theo %DEF.","Pierce DEF (SPD). Shield #%HP":"Xuyên DEF (SPD). Khiên #%HP","Drain #% DMG (HP). Pre-heal #%":"Hút #% sát thương (HP). Hồi trước #%","Sacrifice #% HP → big DMG":"Hiến #% HP → sát thương lớn","Random (ATK). #% Stun/Burn":"Ngẫu nhiên (ATK). #% Choáng/Thiêu đốt","AoE drain (ATK). #% Stun":"Hút sinh lực diện rộng (ATK). #% Choáng","Psychic strike (ATK+EFF). #% SPD Down":"Đòn tâm linh (ATK+EFF). #% Giảm SPD","AoE psychic (ATK+EFF). #% ATK Down. Shield #%HP":"Tâm linh diện rộng (ATK+EFF). #% Giảm ATK. Khiên #%HP","AoE burst. #% Stun + Heal Block":"Bộc phá diện rộng. #% Choáng + Cấm hồi máu","#% ATK single. #% Afterimage (#% if target has stacks).":"#% ATK đơn mục tiêu. #% Tàn ảnh (#% nếu mục tiêu đã có tầng).","Req: Clone active. #% ATK single. Charges Clone HP.":"Cần: Phân thân đang tồn tại. #% ATK đơn mục tiêu. Nạp HP cho Phân thân.","Dual-cast. No Clone → Summon (no CD). Clone active → Detonate AoE (CD:#).":"Song thức. Chưa có Phân thân → Triệu hồi (không CD). Có Phân thân → Kích nổ diện rộng (CD:#).","Inferno Lord: #% all fire DMG":"Luyện Ngục Chúa: #% mọi sát thương lửa","Tidal Sage: #% all water heal":"Triều Thánh: #% mọi hồi máu hệ thủy","Nature Spirit: #% all DoT DMG, #% EFF":"Tự Nhiên Linh: #% mọi sát thương theo lượt, #% EFF","Steel Emperor: #% DEF scaling ATK":"Cương Đế: #% DEF quy đổi thành ATK","Mountain King: #% max HP shield":"Sơn Vương: khiên #% HP tối đa","Perfect S#":"S# Hoàn Mỹ","on S#":"ở S#","Heal #% HP per kill":"Hồi #% HP mỗi lần hạ địch","Afterimage dur #t, chance #%":"Tàn ảnh # lượt, tỉ lệ #%","Clone Bomb #% dmg per Afterimage":"Bom Phân thân #% sát thương mỗi tầng Tàn ảnh","If target ≥# Afterimage: S# #% crit":"Nếu mục tiêu có ≥# Tàn ảnh: S# #% bạo kích","Each Afterimage stack: #% target dmg (max #%)":"Mỗi tầng Tàn ảnh: #% sát thương của mục tiêu (tối đa #%)","At # stacks: bonus #% ATK hit":"Đủ # tầng: đánh thêm #% ATK","#% chance to spread Afterimage":"#% tỉ lệ lan Tàn ảnh","Clone HP gain #%":"HP Phân thân nhận thêm #%","S# gives Clone shield = #% max HP":"S# cho Phân thân khiên = #% HP tối đa","HP gain #% from Clone missing HP":"Nhận thêm #% HP theo HP đã mất của Phân thân","#% S# dmg → Clone heal":"#% sát thương S# → hồi máu Phân thân","Clone HP≥#% base: bomb #%":"HP Phân thân ≥#% gốc: bom #%","Clone # turn, Immortality restores #% HP":"Phân thân # lượt, Bất tử hồi #% HP","Explosion mult #→#":"Hệ số nổ #→#","Clone #% dmg taken":"Phân thân #% sát thương nhận vào","≥# enemies: #% splash":"≥# kẻ địch: #% sát thương lan","Clone death auto-triggers #% bomb":"Phân thân chết tự kích nổ bom #%","Post-detonate: shield #% dealt + ATK Up":"Sau kích nổ: khiên #% sát thương gây ra + Tăng ATK","#% vs <#% HP":"#% với mục tiêu <#% HP","#% ATK when HP>#%":"#% ATK khi HP>#%","CR #%":"CR #","CR#%":"CR #","#% CR":"CR #","CR delay #%":"Lùi CR #","#% CR delay":"Lùi CR #","#% CR push":"Đẩy CR #","#% self CR":"CR bản thân #","#% power (T# bonus kept)":"#% sức mạnh (giữ thưởng T#)","#% power +AoE":"#% sức mạnh +AoE","#CD +burn dur":"#CD +thời gian thiêu đốt","#x dodge":"Né # lần","DEF#%":"DEF #%","ATK#%":"ATK #%","Burn #t":"Thiêu đốt # lượt","(#%) | Weak:":"(#%) | Bị khắc:","Health points. # = run over. HP-scaling (Heaven Canon) has conversion rate.":"Máu. # = kết thúc lượt chơi. Kỹ năng theo HP (Thiên Điển) có hệ số quy đổi.","Your DEF: incoming DMG − DEF×#. Enemy DEF: your DMG × (# − DEF/(DEF#)), max −#%.":"DEF của bạn: sát thương nhận − DEF×#. DEF của địch: sát thương của bạn × (# − DEF/(DEF#)), tối đa −#%.","CR gauge: each unit fills CR by SPD; at # it acts and drops to #. Twice the SPD = twice the turns. Enemy SPD above # counts #%.":"Thanh CR: mỗi đơn vị nạp CR theo SPD; đạt # thì hành động rồi về #. SPD gấp đôi = số lượt gấp đôi. SPD của quái vượt # chỉ tính #%.","Crit chance. #% vs counter element. Overflow above #% → CDM at #:#.":"Tỉ lệ bạo kích. #% khi đánh hệ khắc mình. Phần vượt #% → CDM theo tỉ lệ #:#.","Crit damage multiplier. Base: #%.":"Hệ số sát thương bạo kích. Gốc: #%.","Enemy debuffs on you: Land% = SkillChance − RES, never below #% (or the skill chance if lower).":"Hiệu ứng bất lợi của địch lên bạn: Tỉ lệ trúng = Tỉ lệ kỹ năng − RES, không thấp hơn #% (hoặc tỉ lệ kỹ năng nếu thấp hơn).","Heal from damage dealt. Past #% diminished.":"Hồi máu từ sát thương gây ra. Trên #% hiệu quả giảm dần.","Reduce incoming damage. Past #% diminished.":"Giảm sát thương nhận vào. Trên #% hiệu quả giảm dần.","Evade attack completely. Past #% diminished.":"Né hoàn toàn đòn đánh. Trên #% hiệu quả giảm dần.","Chance to strike back with S# when hit. DMG = S# × (# − rate×#). At #%: #% DMG.":"Tỉ lệ đánh trả bằng S# khi bị đánh. Sát thương = S# × (# − tỉ lệ×#). Ở #%: #% sát thương.","Enemy debuffs land with (skill chance − your RES), never below #%. Fortify blocks them.":"Hiệu ứng bất lợi của địch trúng với (tỉ lệ kỹ năng − RES của bạn), không thấp hơn #%. Kiên Cố chặn được chúng.","DMG = ScaleStat × Power × ElemMult × CritMult × (# − DefReduce)":"Sát thương = Chỉ số gốc × Sức mạnh × Hệ số nguyên tố × Hệ số bạo kích × (# − Giảm theo DEF)","DefReduce = DEF ÷ (DEF + #), max #%. Pierce% ignores part of enemy DEF; skills with \"pierce\" ignore all of it.":"Giảm theo DEF = DEF ÷ (DEF + #), tối đa #%. Xuyên giáp% bỏ qua một phần DEF của địch; kỹ năng có \"xuyên giáp\" bỏ qua toàn bộ.","RCV = max(#, EnemyATK × SkillMult − DEF × #) × (# − DMGReduce%)":"Nhận = max(#, ATK địch × Hệ số kỹ năng − DEF × #) × (# − Giảm sát thương%)","AoE modifier: ×# | DEF Break: #% DMG | Enemy DEF Up: DEF ×#":"Hệ số AoE: ×# | Phá DEF: #% sát thương | Địch Tăng DEF: DEF ×#","Shield absorbs first | Reflect returns #% | Dodge negates hit | Counter strikes back with S#":"Khiên hấp thụ trước | Phản sát thương trả #% | Né tránh vô hiệu đòn | Phản kích đánh trả bằng S#","St.#:#":"Ải #:#","🔥 Mastery Lv.#":"🔥 Lĩnh ngộ cấp #","Skill Book #":"Bí kíp #","Upgrade S# of equipped art":"Nâng cấp S# của công pháp đang dùng","≈ Endless Lv.#":"≈ Vô Tận cấp #","Set priorities (##), pick sets, auto-equip.":"Đặt ưu tiên (##), chọn bộ, tự trang bị.","Compiling scripts... (may take ##s)":"Đang biên dịch... (có thể mất ##s)","Loading HoMa v#.#.#...":"Đang tải HoMa v#.#.#...","T# Skills (":"Kỹ năng T# (","Upgrade Branches (#/#/#)":"Nhánh nâng cấp (#/#/#)","Fused (T#) arts share one branch table per skill slot (S#).":"Công pháp dung hợp (T#) dùng chung một bảng nhánh cho mỗi ô kỹ năng (S#).","Tier #":"Bậc #","#% Stun on S#":"#% Choáng ở S#","#% CRT vs countered":"#% CRT lên hệ bị khắc","# CRIT!":"# BẠO KÍCH!","Enhance # gear: boost all stats":"Cường hóa đồ #: tăng toàn bộ chỉ số","Reroll # sub on # gear":"Đổi ngẫu nhiên # chỉ số phụ của đồ #","STAGE #":"ẢI #","💎 Skill Book #":"💎 Bí kíp #","CR gauge replaces rounds: SPD fills CR, at # a unit acts — twice the SPD, twice the turns":"Thanh CR thay cho chia vòng: SPD nạp CR, đạt # thì hành động — SPD gấp đôi, lượt gấp đôi","CR Push / CR Delay add or remove CR (down to −#)":"Đẩy CR / Lùi CR cộng hoặc trừ CR (thấp nhất −#)","Enemy SPD has a soft cap (above # counts #%), tuned by simulation against v#.#.#":"SPD của quái có giới hạn mềm (vượt # chỉ tính #%), cân chỉnh bằng mô phỏng so với v#.#.#","Fused (T#) arts use the shared T# upgrade-branch table (option B), also shown in the Encyclopedia":"Công pháp dung hợp (T#) dùng bảng nhánh nâng cấp T# chung (phương án B), hiển thị cả trong Bách khoa","All # upgrade-branch effects now work (CR Delay, Execute, Taunt, Provoke, Revive once per stage at #% HP, Cleanse, Regen, Necrosis…)":"Toàn bộ # hiệu ứng nhánh nâng cấp đã hoạt động (Lùi CR, Kết liễu, Khiêu chiến, Khiêu khích, Hồi sinh 1 lần mỗi ải với #% HP, Thanh tẩy, Hồi phục, Hoại tử…)","Vampiric now heals #% HP per kill":"Hấp Huyết giờ hồi #% HP mỗi lần hạ địch","Enemies use their heal and buff skills (DEF Up, ATK Up #% for # turns, CR Push)":"Quái dùng kỹ năng hồi máu và cường hóa (Tăng DEF, Tăng ATK #% trong # lượt, Đẩy CR)","Keyboard: #/#/# cast skills, Space goes to the next wave":"Bàn phím: #/#/# dùng kỹ năng, Space sang đợt kế","Enemy DEF reduces your damage (max −#%); Pierce ignores part of it and pierce skills ignore all of it":"DEF của quái giảm sát thương của bạn (tối đa −#%); Xuyên giáp bỏ qua một phần, kỹ năng xuyên giáp bỏ qua toàn bộ","Enhance now raises the main stat by #%":"Cường hóa giờ tăng chỉ số chính #%","Encyclopedia: T# upgrade branches now match the game (they follow the school placed in Art A when fusing)":"Bách khoa: nhánh nâng cấp T# khớp với game (theo môn phái đặt ở Công pháp A khi dung hợp)","Saves are stored under a new key with a version number; saves from v#.#.# and older load automatically":"Dữ liệu lưu dùng khóa mới có số phiên bản; bản lưu từ v#.#.# trở về trước tự động được tải","Added end-to-end browser tests (tests/e#e)":"Thêm test trình duyệt đầu-cuối (tests/e#e)","First public release on GitHub (internal build v#.#.#). No gameplay changes.":"Bản phát hành công khai đầu tiên trên GitHub (bản nội bộ v#.#.#). Không thay đổi lối chơi.","Developer history before v#.#.# (English only)":"Lịch sử phát triển trước v#.#.# (chỉ tiếng Anh)","#% CDM, shred #%DEF/hit (#x)":"#% CDM, xé giáp #%DEF/đòn (tối đa # tầng)","Stage # · Wave #/#":"Ải # · Đợt #/#","HP # # / #":"HP # # / #","Lv.#":"Cấp #","Font: Noto Serif — SIL Open Font License #. Navigation icons and arrows: HoMa (MIT).":"Phông chữ: Noto Serif — SIL Open Font License #. Biểu tượng điều hướng và mũi tên: HoMa (MIT).","Fixed sizes: # text sizes, # corner radii, # button heights; four background layers (world, panel, inset, selected)":"Cỡ cố định: # cỡ chữ, # độ bo góc, # chiều cao nút; bốn lớp nền (nền chung, khung, ô lõm, đang chọn)","Emoji replaced by one set of monochrome icons from game-icons.net (CC BY #); authors listed under ⚙ → Credits":"Emoji được thay bằng một bộ biểu tượng đơn sắc từ game-icons.net (CC BY #); tác giả ghi ở ⚙ → Ghi công","#+ enemies":"Từ # kẻ địch","My HP below #%":"Máu ta dưới #%","Inventory · #":"Túi đồ · #","Art Library · #":"Kho công pháp · #","Enemy SPD has a soft cap (above # counts #%), tuned by simulation against the previous version":"SPD của quái có giới hạn mềm (vượt # chỉ tính #%), cân chỉnh bằng mô phỏng so với bản trước","(#pc)":"(# món)","Skill Settings replaces the GOAP / Manual switch: drag to order skills, pick how often each is used (AI decides, always, #+ enemies, boss or elite, HP below #%, never), or let AI Arrange do it":"Cài đặt kỹ năng thay cho công tắc GOAP / Thủ công: kéo để sắp thứ tự, chọn tần suất từng chiêu (AI quyết định, luôn luôn, từ # kẻ địch, có Trùm/Tinh anh, máu dưới #%, không dùng) hoặc để AI sắp xếp","Poison # (#x)":"Độc # (×#)","Skill Branch #":"Nhánh kỹ năng #","Next # turns":"# lượt tới"});
 const I18N_VI_PHRASE={"power":"sức mạnh","max shield":"khiên tối đa","DMG reduce":"giảm sát thương nhận","heal power":"sức hồi máu","lifesteal":"hút máu","dual atk chance":"tỉ lệ đánh đôi","dual atk":"đánh đôi","extra turn":"thêm lượt","counter chance":"tỉ lệ phản kích","counter":"phản kích","dodge":"né tránh","pierce":"xuyên giáp","reflect":"phản sát thương","HP Regen/turn":"hồi HP/lượt","Regen":"Hồi phục","burn DMG":"sát thương thiêu đốt","burn resist":"kháng thiêu đốt","burn dur":"thời gian thiêu đốt","DoT DMG":"sát thương theo lượt","DoTs slow":"sát thương theo lượt làm chậm","all DoT DMG":"mọi sát thương theo lượt","shred":"xé giáp","/hit":"/đòn","DEF break":"phá DEF","DEF ignore":"bỏ qua DEF","DEF on burn":"DEF khi thiêu đốt","DEF→ATK conversion":"chuyển DEF→ATK","debuff dur":"thời gian hiệu ứng bất lợi","debuff immunity on your first turn of each wave":"miễn nhiễm hiệu ứng bất lợi ở lượt đầu của bạn mỗi đợt","a dodge also evades the next hit":"một lần né cũng né luôn đòn kế tiếp","all":"toàn bộ","chance":"tỉ lệ","drain":"hút máu","self CR":"CR bản thân","CR delay":"lùi CR","CR push":"đẩy CR","buff":"hiệu ứng có lợi","Stun":"Choáng","stun":"choáng","burn":"thiêu đốt","poison dur":"thời gian độc","SPD Down":"Giảm SPD","ATK Down":"Giảm ATK","vs countered":"lên hệ bị khắc","vs":"với","when":"khi","HP scale":"hệ số HP","HP cost":"chi phí HP","Heal":"Hồi","heal":"hồi máu","Self heal":"Tự hồi","Revive once":"Hồi sinh 1 lần","Revive":"Hồi sinh","Cleanse":"Thanh tẩy","Draw aggro":"Thu hút địch","Explode burns":"Kích nổ thiêu đốt","Detonate poisons":"Kích nổ độc","Spread poison":"Lan độc","Multi-debuff":"Đa hiệu ứng bất lợi","All debuffs":"Mọi hiệu ứng bất lợi","Mega reflect":"Phản sát thương cực mạnh","AoE splash":"Lan diện rộng","+drain+heal":"+hút máu+hồi máu","-ATK debuff":"-ATK (hiệu ứng bất lợi)","+heal block":"+cấm hồi máu","+DEF buff":"+hiệu ứng tăng DEF","turn":"lượt","Clone Bomb":"Bom Phân thân","Clone":"Phân thân","dmg":"sát thương","per Afterimage":"mỗi Tàn ảnh","target":"mục tiêu","enemies":"kẻ địch","splash":"lan","extra":"thêm","max":"tối đa","CR":"CR","Provoke":"Khiêu khích","Burn":"Thiêu đốt","Shield":"Khiên","CRIT":"BẠO KÍCH","All DMG":"Mọi sát thương","Heal power":"Sức hồi máu","DEF→ATK":"DEF→ATK","all fire DMG":"mọi sát thương lửa","all water heal":"mọi hồi máu hệ thủy","boost all stats":"tăng toàn bộ chỉ số","sub":"chỉ số phụ","gear":"trang bị","Icons:":"Biểu tượng:","Recoloured and packed into a font.":"Đã đổi màu và đóng gói thành phông chữ."};
 // sentence patterns — captured names are translated with T()
 const _R=(re,fn)=>I18N_VI_PAT.push([re,fn]);
@@ -517,11 +580,14 @@ Object.assign(I18N_VI,{
 });
 _R(/^~(\d+)\/ea$/,m=>`~${m[1]}/mục tiêu`);
 
+// v1.0.6: "<element> Faction" reads "Phe <element>" in Vietnamese
+_R(/^(\S+) Faction$/,m=>{const a=trExact(m[1]);return a?`Phe ${a}`:null});
+
 // ===== I18N DATA END =====
 // v1.0.3: language picker (first launch) and the Settings view
 // v1.0.4: one language at a time — the picker speaks the browser's language and can be flipped before choosing
-const LANG_PICK_TXT={en:{t:"Language",d:"Choose a language. You can change it later from the ⚙ icon at the top right.",b:{en:"English",vi:"Vietnamese"}},
-  vi:{t:"Ngôn ngữ",d:"Chọn ngôn ngữ. Có thể đổi lại ở biểu tượng ⚙ góc trên bên phải.",b:{en:"Tiếng Anh",vi:"Tiếng Việt"}}};
+const LANG_PICK_TXT={en:{t:"Language",d:"Choose a language. You can change it later from the ⚙ icon at the top right.",b:{en:"English",vi:"Tiếng Việt"}},
+  vi:{t:"Ngôn ngữ",d:"Chọn ngôn ngữ. Có thể đổi lại ở biểu tượng ⚙ góc trên bên phải.",b:{en:"English",vi:"Tiếng Việt"}}};   // v1.0.6: endonyms
 function LangPickModal({onPick}){
   const[ui,setUi]=useState(()=>/^vi/i.test(navigator.language||"")?"vi":"en");
   const tx=LANG_PICK_TXT[ui];
@@ -550,7 +616,8 @@ function SettingsMenu({lang,setLang,sfxOn,setSfxOn,onReturnMenu,onChangelog,onCl
   return <div ref={ref} className="panel panel--main menu-pop fade-in">
     <div className="panel-t" style={{marginBottom:0}}>Settings</div>
     <div className="set-row"><span>Language</span>
-      <div className="seg">{[["en","English"],["vi","Vietnamese"]].map(([k,l])=><button key={k} className={`btn${lang===k?" is-sel":""}`} onClick={()=>setLang(k)}>{l}</button>)}</div></div>
+      {/* v1.0.6: each language is named in itself and never translated */}
+      <div className="seg" data-notr>{[["en","English"],["vi","Tiếng Việt"]].map(([k,l])=><button key={k} lang={k} className={`btn${lang===k?" is-sel":""}`} onClick={()=>setLang(k)}>{l}</button>)}</div></div>
     <div className="set-row"><span>Sound</span>
       <button className={`btn${sfxOn?" is-sel":""}`} onClick={()=>{SFX.setSfxMuted(sfxOn);setSfxOn(!sfxOn)}}>{sfxOn?"🔊 On":"🔇 Off"}</button></div>
     <div className="set-row"><span>Version</span><span className="c-2">v1.0.5</span></div>
@@ -620,33 +687,36 @@ function lootRNG(stage,wave){return createRNG(hash32(`${_battleSeed}:loot:${stag
 function equipRNG(dropId){return createRNG(hash32(`${_battleSeed}:equip:${dropId||uid()}`))}
 
 const EFFECTS={
-  // v6.6.7: SVG icons removed — using EffectBadge emoji system instead
-  _ProvokeIcon:({size=14,color="#ff3333"})=>React.createElement("span",{style:{fontSize:size,fontWeight:600,color:color}},"❗"),
-  burn:{id:"burn",name:"Burn",icon:"🔥",tag:"tag-dot",desc:"Fire DoT: deals flat %ATK DMG each turn for 3 turns. Does not stack — reapplying refreshes duration.",dur:3},
-  poison:{id:"poison",name:"Poison",icon:"☠",tag:"tag-dot",desc:"Toxic DoT: DMG per turn scales with stack count (max 5). Each stack lasts 3t; on expiry, loses 1 stack. Detonate consumes all stacks for TRUE DMG.",dur:3},
-  stun:{id:"stun",name:"Stun",icon:"💫",tag:"tag-cc",desc:"Hard CC: target loses next turn entirely. Cannot act or use skills.",dur:1},
-  def_up:{id:"def_up",name:"DEF Up",icon:"\uE058",tag:"tag-def",desc:"Buff: increases DEF stat for 3 turns. Reduces incoming damage.",dur:3},
-  atk_up:{id:"atk_up",name:"ATK Up",icon:"\uE057",tag:"tag-atk",desc:"Buff: increases ATK by 10% for 2 turns.",dur:2},
-  spd_down:{id:"spd_down",name:"SPD Down",icon:"🐌",tag:"tag-spd",desc:"Debuff: reduces SPD by 20% for 2 turns. The CR gauge fills slower, so the target gets fewer turns.",dur:2},
-  cr_push:{id:"cr_push",name:"CR Push",icon:"⏩",tag:"tag-spd",desc:"Instant: raises the CR gauge, so the unit acts sooner (CR 100 = its turn).",dur:0},
-  cr_delay:{id:"cr_delay",name:"CR Delay",icon:"⏪",tag:"tag-cc",desc:"Instant: lowers the target's CR gauge by 25 (down to −50), so it acts later.",dur:0},
-  reflect:{id:"reflect",name:"Reflect",icon:"🔄",tag:"tag-def",desc:"Buff: returns 28% of received DMG back to the attacker for 2 turns.",dur:2},
-  bleed:{id:"bleed",name:"Bleed",icon:"\uE05E",tag:"tag-dot",desc:"HP-based DoT: deals 5% of target's max HP per turn for 3 turns. Ignores DEF.",dur:3},
-  atk_down:{id:"atk_down",name:"ATK Down",icon:"⬇",tag:"tag-cc",desc:"Debuff: reduces ATK by 12% for 2 turns. Lowers damage output.",dur:2},
-  heal_block:{id:"heal_block",name:"Heal Block",icon:"🚫",tag:"tag-eff",desc:"Debuff: prevents all healing (lifesteal, regen, skills) for 2 turns.",dur:2},
-  shield:{id:"shield",name:"Shield",icon:"🔷",tag:"tag-def",desc:"Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after 3 turns.",dur:3},
-  def_break:{id:"def_break",name:"DEF Break",icon:"💔",tag:"tag-eff",desc:"Debuff: halves target's DEF for 2 turns. All incoming DMG +50%.",dur:2},
-  eff_resist:{id:"eff_resist",name:"Fortify",icon:"🏛",tag:"tag-def",desc:"Buff: immunity to enemy debuffs while active (Sage 6pc: your first turn of each wave).",dur:2},
-  dual_atk:{id:"dual_atk",name:"Dual Attack",icon:"\uE05C",tag:"tag-atk",desc:"Passive: 30% chance to attack again after basic attack (S1) at 70% DMG.",dur:0},
-  counter_atk:{id:"counter_atk",name:"Counter",icon:"↩",tag:"tag-def",desc:"Passive: counter-attacks when hit. DMG scales inversely with counter rate.",dur:3},
-  afterimage:{id:"afterimage",name:"Afterimage",icon:"🔮",tag:"tag-cc",desc:"Mark (max 3 stacks, 3t): does not deal DMG directly. Each stack increases Clone Bomb damage by +8%. Refreshes duration on new stack.",dur:3,maxStacks:3,hasSvgIcon:true},
-  dodge_eff:{id:"dodge_eff",name:"Dodge",icon:"💨",tag:"tag-spd",desc:"Buff: chance to completely evade an incoming attack, taking 0 DMG.",dur:3},
-  nullify:{id:"nullify",name:"Nullify",icon:"🚫",tag:"tag-def",desc:"Mirage set: after a dodge, the next incoming hit is also evaded.",dur:2},
-  detonate:{id:"detonate",name:"Detonate",icon:"\uE05B",tag:"tag-dot",desc:"Instant: consumes ALL debuffs on target. Deals TRUE DMG (ignores DEF), +35% per debuff consumed.",dur:0},
-  def_shield:{id:"def_shield",name:"DEF Shield",icon:"\uE05D",tag:"tag-def",desc:"Grants shield based on %DEF and applies DEF Up buff simultaneously.",dur:0},
-  enraged:{id:"enraged",name:"Enraged",icon:"🔥",tag:"tag-atk",desc:"Boss passive: triggers when HP drops below 30%. Permanently +50% ATK.",dur:0},
-  provoke:{id:"provoke",name:"Provoke",icon:"❗",tag:"tag-def",desc:"Provoked: the enemy may only use its basic attack on its next turn.",dur:0},
-  immortality:{id:"immortality",name:"Immortality",icon:"\uE05A",tag:"tag-def",desc:"One-time: survives the first lethal hit with 1HP. Consumed after triggering.",dur:0},
+  // v1.0.6: the ONE effect table — battle chips, skill cards and the Encyclopedia all read from here.
+  // kind: buff (helps its owner) · debuff (harms it) · instant (happens once) · passive (always on)
+  burn:{id:"burn",kind:"debuff",name:"Burn",icon:"🔥",tag:"tag-dot",desc:"Fire DoT: deals flat %ATK DMG each turn for 3 turns. Does not stack — reapplying refreshes duration.",dur:3},
+  poison:{id:"poison",kind:"debuff",name:"Poison",icon:"☠",tag:"tag-dot",desc:"Toxic DoT: DMG per turn scales with stack count (max 5). Each stack lasts 3t; on expiry, loses 1 stack. Detonate consumes all stacks for TRUE DMG.",dur:3},
+  stun:{id:"stun",kind:"debuff",name:"Stun",icon:"💫",tag:"tag-cc",desc:"Hard CC: target loses next turn entirely. Cannot act or use skills.",dur:1},
+  def_up:{id:"def_up",kind:"buff",name:"DEF Up",icon:"\uE058",tag:"tag-def",desc:"Buff: increases DEF stat for 3 turns. Reduces incoming damage.",dur:3},
+  atk_up:{id:"atk_up",kind:"buff",name:"ATK Up",icon:"\uE057",tag:"tag-atk",desc:"Buff: increases ATK by 10% for 2 turns.",dur:2},
+  spd_down:{id:"spd_down",kind:"debuff",name:"SPD Down",icon:"🐌",tag:"tag-spd",desc:"Debuff: reduces SPD by 20% for 2 turns. The CR gauge fills slower, so the target gets fewer turns.",dur:2},
+  cr_push:{id:"cr_push",kind:"instant",name:"CR Push",icon:"⏩",tag:"tag-spd",desc:"Instant: raises the CR gauge, so the unit acts sooner (CR 100 = its turn).",dur:0},
+  cr_delay:{id:"cr_delay",kind:"instant",name:"CR Delay",icon:"⏪",tag:"tag-cc",desc:"Instant: lowers the target's CR gauge by 25 (down to −50), so it acts later.",dur:0},
+  reflect:{id:"reflect",kind:"buff",name:"Reflect",icon:"🔄",tag:"tag-def",desc:"Buff: returns 28% of received DMG back to the attacker for 2 turns.",dur:2},
+  bleed:{id:"bleed",kind:"debuff",name:"Bleed",icon:"\uE05E",tag:"tag-dot",desc:"HP-based DoT: deals 5% of target's max HP per turn for 3 turns. Ignores DEF.",dur:3},
+  atk_down:{id:"atk_down",kind:"debuff",name:"ATK Down",icon:"⬇",tag:"tag-cc",desc:"Debuff: reduces ATK by 12% for 2 turns. Lowers damage output.",dur:2},
+  heal_block:{id:"heal_block",kind:"debuff",name:"Heal Block",icon:"🚫",tag:"tag-eff",desc:"Debuff: prevents all healing (lifesteal, regen, skills) for 2 turns.",dur:2},
+  shield:{id:"shield",kind:"buff",name:"Shield",icon:"🔷",tag:"tag-def",desc:"Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after 3 turns.",dur:3},
+  def_break:{id:"def_break",kind:"debuff",name:"DEF Break",icon:"💔",tag:"tag-eff",desc:"Debuff: halves target's DEF for 2 turns. All incoming DMG +50%.",dur:2},
+  eff_resist:{id:"eff_resist",kind:"buff",name:"Fortify",icon:"🏛",tag:"tag-def",desc:"Buff: immunity to enemy debuffs while active (Sage 6pc: your first turn of each wave).",dur:2},
+  dual_atk:{id:"dual_atk",kind:"passive",name:"Dual Attack",icon:"\uE05C",tag:"tag-atk",desc:"Passive: 30% chance to attack again after basic attack (S1) at 70% DMG.",dur:0},
+  counter_atk:{id:"counter_atk",kind:"passive",name:"Counter",icon:"↩",tag:"tag-def",desc:"Passive: counter-attacks when hit. DMG scales inversely with counter rate.",dur:3},
+  afterimage:{id:"afterimage",kind:"debuff",name:"Afterimage",icon:"🔮",tag:"tag-cc",desc:"Mark (max 3 stacks, 3t): does not deal DMG directly. Each stack increases Clone Bomb damage by +8%. Refreshes duration on new stack.",dur:3,maxStacks:3,hasSvgIcon:true},
+  dodge_eff:{id:"dodge_eff",kind:"buff",name:"Dodge",icon:"💨",tag:"tag-spd",desc:"Buff: chance to completely evade an incoming attack, taking 0 DMG.",dur:3},
+  nullify:{id:"nullify",kind:"buff",name:"Nullify",icon:"🚫",tag:"tag-def",desc:"Mirage set: after a dodge, the next incoming hit is also evaded.",dur:2},
+  detonate:{id:"detonate",kind:"instant",name:"Detonate",icon:"\uE05B",tag:"tag-dot",desc:"Instant: consumes ALL debuffs on target. Deals TRUE DMG (ignores DEF), +35% per debuff consumed.",dur:0},
+  def_shield:{id:"def_shield",kind:"instant",name:"DEF Shield",icon:"\uE05D",tag:"tag-def",desc:"Grants shield based on %DEF and applies DEF Up buff simultaneously.",dur:0},
+  enraged:{id:"enraged",kind:"buff",name:"Enraged",icon:"🔥",tag:"tag-atk",desc:"Boss passive: triggers when HP drops below 30%. Permanently +50% ATK.",dur:0},
+  provoke:{id:"provoke",kind:"debuff",name:"Provoke",icon:"❗",tag:"tag-def",desc:"Provoked: the enemy may only use its basic attack on its next turn.",dur:0},
+  immortality:{id:"immortality",kind:"buff",name:"Immortality",icon:"\uE05A",tag:"tag-def",desc:"One-time: survives the first lethal hit with 1HP. Consumed after triggering.",dur:0},
+  regen:{id:"regen",kind:"buff",name:"Regen",icon:"💚",tag:"tag-hp",desc:"Buff: heals a share of max HP at the start of each turn.",dur:3},
+  def_down:{id:"def_down",kind:"debuff",name:"DEF Down",icon:"📉",tag:"tag-def",desc:"Debuff: lowers DEF by a set percentage for a few turns.",dur:2},
+  shred:{id:"shred",kind:"debuff",name:"Armor Shred",icon:"⚒",tag:"tag-def",desc:"Debuff: each stack strips DEF; stacks stay for the wave.",dur:0}
 };
 
 // v6.6.5: hpRegen removed from equipment stats (only from sets/arts/mastery)
@@ -1499,119 +1569,6 @@ function loadFromLS(){
   return null;
 }
 function exportJSON(p){const b=new Blob([JSON.stringify({...p,saveVersion:SAVE_VERSION},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
-
-// ═══ v6.4.4.2_mp: PVP SYSTEM ═══
-// ═══ v6.4.4.3 MP: BALANCED PVP SYSTEM ═══
-// PvP export: ONLY equipment + martial art (no level, mastery, element, buffs)
-function exportPvPProfile(p){
-  const profile={_pvp:true,_ver:"6.5.0",
-    equips:(p.equips||[]).map(e=>e?{...e}:null),
-    martial:p.martial?{...p.martial,moves:(p.martial.moves||[]).map(m=>({...m}))}:null};
-  const mName=p.martial?.name?.replace(/\s/g,"_")||"NoArt";
-  const b=new Blob([JSON.stringify(profile,null,2)],{type:"application/json"});
-  const u=URL.createObjectURL(b);const a=document.createElement("a");
-  a.href=u;a.download=`homa_pvp_${mName}_${Date.now()}.json`;a.click();URL.revokeObjectURL(u);
-}
-// PvP stats: fixed base stats for ALL players — only equipment contributes
-// v6.6.5: PvP base stats rebalanced — DEF 35, SPD 115
-const PVP_BASE={hp:500,atk:50,def:35,spd:115};
-function calcPvPStats(p){
-  const es=getEquipStats(p.equips||[]);
-  const hp=Math.floor((PVP_BASE.hp+es.hpFlat)*(1+es.hpPct/100));
-  const atk=Math.floor((PVP_BASE.atk+es.atkFlat)*(1+es.atkPct/100));
-  const def=Math.floor((PVP_BASE.def+es.defFlat)*(1+es.defPct/100));
-  const spd=Math.floor(PVP_BASE.spd+es.spd);
-  const critR=Math.min(5+es.critR,100);
-  const critD=150+es.critD;
-  const eff=es.eff||0;
-  const effRes=es.effRes||0;
-  const cp=calcCP(p.equips,p.martial);
-  return{hp,atk,def,spd,critR,critD,eff,effRes,cp};
-}
-// PvP combat: NO element advantage, skill priority support, fixed 1x speed
-// v6.6.5: Fix — SD_MILESTONES & sdBonus were missing
-const SD_MILESTONES=[50,80,120,160];
-function runPvPCombat(p1,p2,prio1,prio2,maxTurns=200){
-  const log=[];let sdBonus=0;
-  const s1=calcPvPStats(p1);const s2=calcPvPStats(p2);
-  const m1=p1.martial?.moves||[DEFAULT_S1];const m2=p2.martial?.moves||[DEFAULT_S1];
-  let hp1=s1.hp,hp2=s2.hp,shield1=0,shield2=0;
-  let cr1=Math.floor((s1.spd/(s1.spd+s2.spd))*60);
-  let cr2=Math.floor((s2.spd/(s1.spd+s2.spd))*60);
-  let cd1=m1.map(()=>0),cd2=m2.map(()=>0);
-  let defBuff1=0,defBuff2=0;
-  const{bonuses:b1}=getSetBonuses(p1.equips);const{bonuses:b2}=getSetBonuses(p2.equips);
-  const dmgReduce1=(b1.dmgReduce||0)/100;const dmgReduce2=(b2.dmgReduce||0)/100;
-  log.push({msg:`⚔ PVP START — Balanced Mode (equal base stats, no element advantage)`,cls:"sys"});
-  log.push({msg:`P1: ${s1.hp}HP ${s1.atk}ATK ${s1.spd}SPD ${s1.critR}%CRT`,cls:"skill"});
-  log.push({msg:`P2: ${s2.hp}HP ${s2.atk}ATK ${s2.spd}SPD ${s2.critR}%CRT`,cls:"boss"});
-  // Skill priority selection function
-  const pickSkill=(moves,cds,prio)=>{
-    // prio = [0,1,2] order of priority (index 0 = highest)
-    if(prio&&prio.length>0){
-      for(const idx of prio){if(idx>=0&&idx<moves.length&&cds[idx]<=0)return idx}
-    }
-    // Fallback: highest power available
-    let mi=0;let bestPow=0;
-    for(let j=moves.length-1;j>=0;j--){if(cds[j]<=0&&(moves[j].power||0)>bestPow){bestPow=moves[j].power||0;mi=j}}
-    if(bestPow===0){for(let j=0;j<moves.length;j++){if(cds[j]<=0){mi=j;break}}}
-    return mi;
-  };
-  for(let turn=0;turn<maxTurns;turn++){
-    // v6.6.5: Sudden Death — escalating damage at milestones
-    if(SD_MILESTONES.includes(turn)){
-      sdBonus+=10;
-      log.push({msg:`⚠ SUDDEN DEATH Lv.${SD_MILESTONES.indexOf(turn)+1}: All DMG +${sdBonus}%!`,cls:"sys"});
-    }
-    const t1=(100-cr1)/crFillRate(s1.spd);const t2=(100-cr2)/crFillRate(s2.spd);
-    const ticks=Math.min(t1,t2);
-    cr1=Math.min(100,cr1+crFillRate(s1.spd)*ticks);
-    cr2=Math.min(100,cr2+crFillRate(s2.spd)*ticks);
-    const isP1=cr1>=100&&(cr1>=cr2||cr2<100);
-    const pName=isP1?"P1":"P2";
-    if(isP1)cr1=0;else cr2=0;
-    const tickCd=cd=>cd.map(c=>Math.max(0,c-1));
-    if(isP1){cd1=tickCd(cd1)}else{cd2=tickCd(cd2)}
-    // Pick skill using priority
-    const moves=isP1?m1:m2;const cds=isP1?cd1:cd2;
-    const mi=pickSkill(moves,cds,isP1?prio1:prio2);
-    const move=moves[mi];
-    if(isP1){cd1=cd1.map((c,i)=>i===mi?(mi===0?0:move.cd||0):c)}
-    else{cd2=cd2.map((c,i)=>i===mi?(mi===0?0:move.cd||0):c)}
-    // Damage — NO element multiplier in balanced PvP
-    const atkS=isP1?s1:s2;const defS=isP1?s2:s1;
-    // v1.0.2: set pierce ignores part of the defender's DEF (max 50%); "pierce" skills ignore all of it
-    const atkPierce=(move.type||"").includes("pierce")?100:Math.min(50,(isP1?b1:b2).pierce||0);
-    const defVal=Math.floor((defS.def+((isP1?defBuff2:defBuff1)>0?Math.floor(defS.def*0.5):0))*(1-atkPierce/100));
-    let dmg=Math.max(1,Math.floor(atkS.atk*(move.power||1.0)-defVal*0.35));
-    const isCrit=_globalRng.chance(atkS.critR||5);
-    if(isCrit)dmg=Math.floor(dmg*atkS.critD/100);
-    // v6.6.5: Sudden Death bonus
-    if(sdBonus>0)dmg=Math.floor(dmg*(1+sdBonus/100));
-    const dr=isP1?dmgReduce2:dmgReduce1;
-    dmg=Math.max(1,Math.floor(dmg*(1-dr)));
-    let fd=dmg;
-    if(isP1){if(shield2>0){const ab=Math.min(shield2,fd);shield2-=ab;fd-=ab}hp2=Math.max(0,hp2-fd)}
-    else{if(shield1>0){const ab=Math.min(shield1,fd);shield1-=ab;fd-=ab}hp1=Math.max(0,hp1-fd)}
-    // Lifesteal
-    const bSet=isP1?b1:b2;
-    if(bSet.lifesteal>0){const ls=Math.floor(dmg*bSet.lifesteal/100);
-      if(isP1)hp1=Math.min(s1.hp,hp1+ls);else hp2=Math.min(s2.hp,hp2+ls)}
-    // Buff handling
-    if(move.type?.includes("buff_def")){if(isP1)defBuff1=3;else defBuff2=3}
-    if(move.type?.includes("buff_reflect_shield")){
-      const shAmt=Math.floor((isP1?s1.hp:s2.hp)*0.15);
-      if(isP1){defBuff1=3;shield1=Math.min(s1.hp,shield1+shAmt)}
-      else{defBuff2=3;shield2=Math.min(s2.hp,shield2+shAmt)}}
-    if(isP1&&defBuff2>0)defBuff2--;if(!isP1&&defBuff1>0)defBuff1--;
-    log.push({msg:`${pName} ${move.icon||"⚔"} ${move.name}: ${dmg}${isCrit?" CRIT!":""}${fd<dmg?" (🔷-"+(dmg-fd)+")":""}`,
-      cls:isP1?"skill":"boss"});
-    log.push({msg:`  HP: P1 ${hp1}/${s1.hp}${shield1>0?" 🔷"+shield1:""} | P2 ${hp2}/${s2.hp}${shield2>0?" 🔷"+shield2:""}`,cls:"sys"});
-    if(hp1<=0)return{winner:2,log,turns:turn+1,hp1:0,hp2,s1,s2};
-    if(hp2<=0)return{winner:1,log,turns:turn+1,hp1,hp2:0,s1,s2};
-  }
-  return{winner:hp1/s1.hp>=hp2/s2.hp?1:2,log,turns:maxTurns,hp1,hp2,s1,s2,timeout:true};
-}
 
 // EQUIPMENT CREATION
 function rollRarity(stage=1,mode="normal"){
@@ -2797,7 +2754,9 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
         const tipText=tipLines.join("\n")||(lv>0?"Favor — no milestones reached yet":lv<0?"Hatred — no penalties yet":"Neutral faction");
         return(<div style={{display:"flex",cursor:"help",flex:1,minWidth:0}}
           onMouseEnter={ev=>{setPathTip({label:`${eData?.icon||""} ${eData?.name||""} ${lv>=0?"+"+lv:lv}`,desc:tipText,color:col});setPathTipPos({x:ev.clientX,y:ev.clientY})}}
-          onMouseLeave={()=>setPathTip(null)}>
+          onMouseLeave={()=>setPathTip(null)}
+          onClick={ev=>{ev.stopPropagation();setPathTip(t=>t&&t.label.includes(eData?.name)?null:{label:`${eData?.icon||""} ${eData?.name||""} ${lv>=0?"+"+lv:lv}`,desc:tipText,color:col});setPathTipPos({x:ev.clientX,y:ev.clientY})}}>
+          {/* v1.0.6: a tap shows the same milestones the mouse shows on hover */}
           {/* v1.0.5: faction tag in the Kim Dạ kit — element shows only in the frame, text stays one colour */}
           <div className={`fac el--${eData.id}${isActive?" on":""}${isCountered?" foe":""}`}>
             <span className="fac-i">{eData?.icon}</span>
@@ -2808,7 +2767,7 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
       return(<div style={{display:"flex",flexDirection:"column",gap:5,marginTop:4}}>
         <div style={{display:"flex",alignItems:"center",gap:4,padding:"3px 6px",background:"var(--inset)",borderRadius:4}}>
           <span className="fs-md">{el.icon}</span>
-          <span className="fs-xs c-1 b">{el.name} Faction</span>
+          <span className="fs-xs c-1 b">{`${el.name} Faction`}</span>
           <div className="f1"/>
           {resetPills>0&&phase!=="combat"&&<button onClick={onChangeElem} className="btn" style={{fontSize:12,padding:"1px 5px"}}>🔮 Change</button>}
         </div>
@@ -2879,7 +2838,18 @@ function aiSkillPlan(art){
     if(freq[a]==="lowhp"&&freq[b]!=="lowhp")return -1;if(freq[b]==="lowhp"&&freq[a]!=="lowhp")return 1;return rank(b)-rank(a)});
   return{order,freq};
 }
-function SkillPlanModal({art,onChange,onClose}){
+// v1.0.6: what Auto would cast on your next 5 turns with the current plan (cooldowns tick each turn; "AI decides" shows the strongest ready one)
+function previewPlan(art,ctx){
+  const mv=(art?.moves||[]).filter(Boolean);const plan=skillPlanOf(art,mv.length);const cd=mv.map(m=>m.currentCd||0);const out=[];
+  const ok=f=>f==="always"||(f==="multi"&&ctx.alive>=2)||(f==="boss"&&ctx.boss)||(f==="lowhp"&&ctx.hpPct<0.5);
+  for(let t=0;t<5;t++){const ready=i=>cd[i]<=0;
+    let pick=plan.order.find(i=>ready(i)&&ok(plan.freq[i]));let how="rule";
+    if(pick===undefined){const sc=i=>(mv[i].power||0)*(mv[i].aoe?Math.max(1,ctx.alive):1);const ai=mv.map((m,i)=>i).filter(i=>ready(i)&&plan.freq[i]==="ai").sort((a,b)=>sc(b)-sc(a));
+      pick=ai.length?ai[0]:0;how=ai.length?"ai":"rule"}
+    out.push({i:pick,how});for(let i=0;i<cd.length;i++)cd[i]=Math.max(0,cd[i]-1);cd[pick]=mv[pick]?.cd||0}
+  return out;
+}
+function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}}){
   const mv=(art.moves||[]).filter(Boolean);const plan=skillPlanOf(art,mv.length);
   const[drag,setDrag]=useState(null);const listRef=useRef(null);
   const move=(from,to)=>{if(to<0||to>=plan.order.length||from===to)return;const o=[...plan.order];const[x]=o.splice(from,1);o.splice(to,0,x);onChange({...plan,order:o})};
@@ -2892,7 +2862,7 @@ function SkillPlanModal({art,onChange,onClose}){
       const to=Math.max(0,Math.min(plan.order.length-1,rank+Math.round((ev.clientY-y0)/h)));setDrag(null);move(rank,to)};
     window.addEventListener("pointermove",mvH);window.addEventListener("pointerup",up)};
   return <div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in" style={{maxWidth:520}} onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">Skill Settings</span><button className="btn btn--icon" onClick={onClose} aria-label="Close">✕</button></div>
+    <div className="modal-h"><span className="modal-t">Skill Settings</span><button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button></div>
     <div className="fs-xs c-2 mb-3">Auto uses the first ready skill, top to bottom, whose rule is met. Skills set to "AI decides" are chosen by the AI when no rule fires. Drag ☰ to reorder.</div>
     <div ref={listRef} className="sp-list">
       {plan.order.map((i,rank)=>{const m=mv[i];if(!m)return null;const dragging=drag&&drag.rank===rank;
@@ -2907,6 +2877,11 @@ function SkillPlanModal({art,onChange,onClose}){
             <button className="btn btn--icon btn--sm" disabled={rank===plan.order.length-1} onClick={()=>move(rank,rank+1)} aria-label="Down">▼</button></span>
         </div>})}
     </div>
+    <div className="sp-prev inset">
+      <span className="fs-xs c-2">Next 5 turns</span>
+      {previewPlan(art,ctx).map((x,k)=><span key={k} className="sp-prev-i" title={x.how==="ai"?"AI decides":""}>
+        <span className="medal" style={{width:28,height:28,fontSize:16}}>{mv[x.i]?.icon}</span><span className="fs-xs c-1">{`S${x.i+1}`}</span></span>)}
+    </div>
     <div style={{display:"flex",gap:8,marginTop:16}}>
       <button className="btn btn--primary f1" onClick={()=>onChange(aiSkillPlan(art))}>AI Arrange</button>
       <button className="btn f1" onClick={()=>onChange(null)}>Reset: AI decides all</button>
@@ -2916,10 +2891,17 @@ function SkillPlanModal({art,onChange,onClose}){
 
 // v1.0.5: one cell for every item square (equipped slots, bag, art library) — same size, same badges
 function itemIcon(it){return it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(it.icon||SLOT_ICON[it.slot]||"?")}
-function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext}){
+function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble}){
+  const[over,setOver]=useState(false);
   const setInfo=item?.setId?SET_MAP[item.setId]:null;
-  return <div className={`icell${item?` r--${item.rarity||"common"}`:" empty"}${sel?" is-sel":""}${pick?" pick":""}${dim?" dim":""}`}
-    onClick={onClick} onMouseEnter={onEnter} onMouseLeave={onLeave} onContextMenu={onContext}>
+  // v1.0.6: drag a bag item onto its slot (or a worn item back to the bag); double-click equips
+  return <div className={`icell${item?` r--${item.rarity||"common"}`:" empty"}${sel?" is-sel":""}${pick?" pick":""}${dim?" dim":""}${over?" drop":""}`}
+    onClick={onClick} onMouseEnter={onEnter} onMouseLeave={onLeave} onContextMenu={onContext} onDoubleClick={onDouble}
+    draggable={!!drag} onDragStart={drag?ev=>{ev.dataTransfer.setData("text/plain",JSON.stringify(drag));ev.dataTransfer.effectAllowed="move";window.__homaDrag=drag}:undefined}
+    onDragEnd={()=>{window.__homaDrag=null}}
+    onDragOver={onDrop?ev=>{if(!canDrop||canDrop(window.__homaDrag)){ev.preventDefault();setOver(true)}}:undefined}
+    onDragLeave={onDrop?()=>setOver(false):undefined}
+    onDrop={onDrop?ev=>{ev.preventDefault();setOver(false);let d=null;try{d=JSON.parse(ev.dataTransfer.getData("text/plain"))}catch(e){d=window.__homaDrag}if(d)onDrop(d)}:undefined}>
     {item?<React.Fragment>
       <span className="ic-icon">{itemIcon(item)}</span>
       {(item.level||0)>0&&<span className="ic-lv">+{item.level}</span>}
@@ -2938,7 +2920,7 @@ function Section({title,open:open0=true,children}){
   </div>;
 }
 
-function EquipPanel({run,onUneq,onUpgrade,onEnhance,onReforge,tip,locked,setHoverEquip,onToggleLock,onSelectForUpgrade}){
+function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked,setHoverEquip,onToggleLock,onSelectForUpgrade}){
   const[forgeSlot,setForgeSlot]=useState(-1);
   const[reforgeSubIdx,setReforgeSubIdx]=useState(-1);
   const forgeItem=forgeSlot>=0?run.equips[forgeSlot]:null;
@@ -2951,6 +2933,8 @@ function EquipPanel({run,onUneq,onUpgrade,onEnhance,onReforge,tip,locked,setHove
     {locked&&<div className="fs-xs c-2 mb-1">🔒 In combat — gear changes wait until the wave ends</div>}
     {(()=>{const cell=i=>{const slot=EQUIP_SLOTS[i];const e=run.equips[i];const isSel=forgeSlot===i;
         return <div key={slot.id} className="pd-slot"><ItemCell item={e} placeholder={slot.icon} sel={isSel}
+          drag={e&&!locked?{from:"equip",idx:i}:null} canDrop={d=>d&&d.from==="inv"&&d.slot===slot.id&&!locked}
+          onDrop={d=>{if(d.from==="inv"&&d.slot===slot.id&&!locked)onEquip&&onEquip(d.idx)}} onDouble={()=>{if(e&&!locked)onUneq(i)}}
           onClick={()=>{if(!locked&&e){setForgeSlot(isSel?-1:i)}else setForgeSlot(-1)}}
           onEnter={ev=>e&&tip.show(ev,e)} onLeave={tip.hide}/><span className="pd-l">{slot.name}</span></div>};
       return <div className="paperdoll" style={{opacity:locked?.6:1}}>
@@ -3013,7 +2997,7 @@ function EquipPanel({run,onUneq,onUpgrade,onEnhance,onReforge,tip,locked,setHove
     </div>}
   </div>)}
 
-function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only}){
+function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot}){
   const[tab,setTab]=useState("all");const[sellR,setSellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
   const[filterStat,setFilterStat]=useState("");
@@ -3031,7 +3015,8 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
     if(sortMode==="gs")return calcGearScore(b)-calcGearScore(a);
     return RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity)});
   const TYPE_L={all:"All types",helmet:"Helmet",weapon:"Sword",armor:"Armor",ring:"Ring",necklace:"Amulet",boots:"Boots",special:"Special"};
-  return(<div className="bag">
+  return(<div className="bag" onDragOver={ev=>{if(window.__homaDrag?.from==="equip"&&onUnequipSlot)ev.preventDefault()}}
+    onDrop={ev=>{const d=window.__homaDrag;if(d?.from==="equip"&&onUnequipSlot){ev.preventDefault();onUnequipSlot(d.idx)}}}>
     {!arts&&<React.Fragment>
       <div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>
       <div className="bag-f">
@@ -3055,6 +3040,8 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
     :<div className="bag-grid" style={{opacity:locked?.45:1,pointerEvents:locked?"none":"auto"}}>
       {filtered.map(item=>{const idx=inventory.indexOf(item);const pick=selMergeSlot!==null&&item.type==="martial";
         return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} pick={pick}
+          drag={!locked&&item.type==="equip"?{from:"inv",idx,slot:item.slot}:null}
+          onDouble={()=>{if(!locked&&(item.type==="equip"||item.type==="martial"))onEquip(idx)}}
           onContext={e=>{e.preventDefault();if(!locked)onDismantle(idx)}}
           onEnter={e=>{const si=item.type==="equip"?EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot):-1;const eq=si>=0?run.equips[si]:null;tip.show(e,item,eq&&eq.id!==item.id?eq:null);if(item.type==="equip"){setHoverEquip?.(item)}}}
           onLeave={()=>{tip.hide();setHoverEquip?.(null)}}
@@ -3152,29 +3139,73 @@ function MartialPanel({run,onUneq,onLockMartial,onSelMerge,onMerge,onCancelMerge
     </div>:<div style={{color:"var(--text-3)",fontSize:14,textAlign:"center",padding:6}}>No martial art</div>}
   </div>)}
 
-// v6.6.7: Standardized EffectBadge — consistent size, color, counter, hover tooltip
-// v1.0.4: effect badges are framed by kind only — gold = good for its owner, red = bad
-const _GOOD="#dcb450",_BAD="#e0604a";
-const EFFECT_COLORS={enraged:_BAD,stunned:_BAD,burn:_BAD,poison:_BAD,afterimage:_BAD,spdDown:_BAD,defBreak:_BAD,shield:_GOOD,defUp:_GOOD,atkUp:_GOOD,
-  dodge:_GOOD,reflect:_GOOD,counter:_GOOD,nullify:_GOOD,healBlock:_BAD,provoke:_BAD,immortal:_GOOD};
-function EffectBadge({icon,color,count,label,dur,desc}){
-  const col=color||"#888";
-  const[hover,setHover]=useState(false);
-  return <div style={{position:"relative",display:"inline-block"}}
-    onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}>
-    <div style={{display:"inline-flex",alignItems:"center",gap:2,padding:"0 4px",borderRadius:4,
-      background:"var(--inset)",border:`1px solid ${col}99`,height:22,minWidth:22,justifyContent:"center",cursor:"help",color:"var(--text)"}}>
-      <span style={{fontSize:14,lineHeight:1}}>{icon}</span>
-      {count>1&&<span style={{fontSize:12,fontWeight:600,color:"var(--text)",lineHeight:1}}>{count}</span>}
-    </div>
-    {hover&&<div style={{position:"absolute",bottom:"calc(100% + 4px)",left:"50%",transform:"translateX(-50%)",
-      background:"var(--panel-raised)",border:"1px solid var(--line-strong)",borderRadius:4,padding:"4px 8px",
-      whiteSpace:"nowrap",zIndex:999,pointerEvents:"none",boxShadow:"none",
-      minWidth:80,textAlign:"center"}}>
-      <div style={{fontSize:12,fontWeight:600,color:"var(--text)",marginBottom:1}}>{label}{dur?` (${dur}t)`:""}</div>
-      {desc&&<div className="fs-xs c-1">{desc}</div>}
-    </div>}
-  </div>}
+// v1.0.6: effect chips — every lasting buff/debuff is one square with its icon and the turns left,
+// drawn inside the unit's HP card. Gold frame = buff, red frame = debuff. Data comes from EFFECTS.
+function EffectChip({fx,size}){
+  const ef=EFFECTS[fx.id]||{name:fx.id,icon:"?",kind:"buff"};
+  const[open,setOpen]=useState(false);
+  return <span className={`fxc ${ef.kind==="debuff"?"bad":"good"}${size==="sm"?" sm":""}`} tabIndex={0}
+    onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)} onClick={e=>{e.stopPropagation();setOpen(o=>!o)}} onBlur={()=>setOpen(false)}
+    aria-label={ef.name}>
+    <span className="fxc-i">{ef.icon}</span>
+    {fx.turns>0&&<span className="fxc-t">{fx.turns}</span>}
+    {fx.stacks>1&&<span className="fxc-s">{`×${fx.stacks}`}</span>}
+    {open&&<span className="fxc-tip" role="tooltip">
+      <b>{ef.name}</b>{fx.turns>0&&<span className="c-2">{` · ${fx.turns}t`}</span>}
+      <span className="fxc-d">{fx.desc||ef.desc}</span></span>}
+  </span>;
+}
+function EffectRow({list}){
+  if(!list.length)return <div className="fxrow empty"/>;
+  const good=list.filter(f=>(EFFECTS[f.id]?.kind)!=="debuff"),bad=list.filter(f=>(EFFECTS[f.id]?.kind)==="debuff");
+  return <div className="fxrow">{good.map(f=><EffectChip key={f.id} fx={f}/>)}{good.length&&bad.length?<span className="fxsep"/>:null}{bad.map(f=><EffectChip key={f.id} fx={f}/>)}</div>;
+}
+// what is on a unit right now, as {id, turns, stacks, desc}
+function playerEffects(run){
+  const p=run.pfx||{};const o=[];const add=(id,turns,stacks,desc)=>o.push({id,turns:turns||0,stacks:stacks||0,desc});
+  if(run.defBuff>0)add("def_up",run.defBuff);
+  if((p.atkUp||0)>0)add("atk_up",p.atkUp,0,"Damage +10%");
+  if((p.regenTurns||0)>0)add("regen",p.regenTurns,0,`Heals ${p.regenPct}% max HP at the start of each turn`);
+  if((run.shield||0)>0)add("shield",0,0,`Absorbs ${run.shield} DMG before HP`);
+  if(run.dodge)add("dodge_eff",0,typeof run.dodge==="number"?run.dodge:0,"Evade the next incoming attack");
+  if(run.reflectActive)add("reflect",0,0,`Return ${run.reflectPct||28}% of the next hit to the attacker`);
+  if((p.fortify||0)>0)add("eff_resist",p.fortify,0,"Immune to enemy debuffs");
+  if(p.stun)add("stun",1,0,"Your next turn is skipped");
+  if((p.spdDown||0)>0)add("spd_down",p.spdDown,0,"SPD −20%");
+  if((p.atkDown||0)>0)add("atk_down",p.atkDown,0,"Your damage −12%");
+  if((p.healBlock||0)>0)add("heal_block",p.healBlock,0,"You cannot heal");
+  if((p.burnTurns||0)>0)add("burn",p.burnTurns,0,`${p.burnDmg} DMG at the start of each turn`);
+  if((p.poisonStacks||0)>0)add("poison",p.poisonDur,p.poisonStacks,`${p.poisonDmg}×${p.poisonStacks} DMG at the start of each turn`);
+  return o;
+}
+function enemyEffects(e){
+  const o=[];const add=(id,turns,stacks,desc)=>o.push({id,turns:turns||0,stacks:stacks||0,desc});
+  if(e.enraged)add("enraged",0,0,"ATK increased by 50%");
+  if((e.defBuff||0)>0)add("def_up",e.defBuff,0,"DEF +50%");
+  if((e.atkUp||0)>0)add("atk_up",e.atkUp,0,"Damage +10%");
+  if((e.shield||0)>0)add("shield",0,0,`Absorbs ${e.shield} DMG before HP`);
+  if(e.stunned)add("stun",1,0,"Loses its next turn");
+  if((e.provoked||0)>0)add("provoke",1,0,"Basic attack only on its next turn");
+  if(e.dotTurns>0)add("burn",e.dotTurns,0,"Takes burn DMG each turn");
+  if((e.poisonStacks||0)>0)add("poison",e.poisonDur,e.poisonStacks,`${e.poisonStacks} stacks — DMG scales with stack count`);
+  if((e.afterimageStacks||0)>0)add("afterimage",e.afterimageDur,e.afterimageStacks,"Marks the target for Clone Bomb bonus DMG");
+  if(e.spdDown>0)add("spd_down",e.spdDown,0,"SPD −20%");
+  if((e.defBreakTurns||0)>0)add("def_break",e.defBreakTurns,0,"All incoming DMG +50%");
+  if((e.defDown||0)>0)add("def_down",e.defDownTurns,0,`DEF −${e.defDown}%`);
+  if((e.atkDown||0)>0)add("atk_down",e.atkDown,0,`Attacks deal ${e.atkDownPct||12}% less`);
+  if((e.healBlock||0)>0)add("heal_block",e.healBlock,0,"Cannot heal");
+  if((e.shred||0)>0)add("shred",0,e.shred,`DEF reduced by ${e.shred} shred stacks`);
+  return o;
+}
+// effects a move can apply, for skill cards (same chips, no counter)
+function moveEffects(m){
+  const o=[];if(!m)return o;
+  if(m.eff&&EFFECTS[m.eff])o.push({id:m.eff,turns:0,desc:`${m.effChance?m.effChance+"% chance: ":""}${EFFECTS[m.eff].desc}`});
+  if(m.crDelay)o.push({id:"cr_delay",turns:0});if(m.crPush)o.push({id:"cr_push",turns:0});
+  if(m.taunt)o.push({id:"provoke",turns:0});if(m.shieldPct||m.proactiveShield||m.type==="def_shield")o.push({id:"shield",turns:0});
+  if(m.proactiveHeal||m.heal||m.drain||m.drainPct)o.push({id:"regen",turns:0,desc:"Restores HP"});
+  return o.filter((f,i)=>o.findIndex(x=>x.id===f.id)===i);
+}
 
 // v1.0.3: top navigation icons — one stroke style, coloured by CSS (currentColor) so the whole row matches
 const NAV_ICON={
@@ -3186,7 +3217,8 @@ const NAV_ICON={
   settings:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>,
   menu:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>,
 };
-const NAV_TABS=[{k:"battle",l:"Battle"},{k:"hero",l:"Character"},{k:"arts",l:"Martial Arts"},{k:"book",l:"Encyclopedia"}];
+const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"},{k:"arts",l:"Martial Arts",key:"E"},{k:"book",l:"Encyclopedia",key:"R"}];
+const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"book"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
 
 // v1.0.4: HP is the only bar in the game
 function HpBar({hp,max,shield,h=8}){
@@ -3197,45 +3229,8 @@ function HpBar({hp,max,shield,h=8}){
   </div>;
 }
 
-function playerBadges(run){
-  const p=run.pfx||{};const out=[];
-  if(run.defBuff>0)out.push(<EffectBadge key="du" icon="🛡" color={EFFECT_COLORS.defUp} count={run.defBuff} label="DEF Up" dur={run.defBuff} desc="Increases DEF for remaining turns"/>);
-  if(run.dodge)out.push(<EffectBadge key="dg" icon="💨" color={EFFECT_COLORS.dodge} count={typeof run.dodge==="number"&&run.dodge>1?run.dodge:undefined} label="Dodge" desc="Evade the next incoming attack"/>);
-  if(run.reflectActive)out.push(<EffectBadge key="rf" icon="🔄" color={EFFECT_COLORS.reflect} label="Reflect" desc={`Return ${run.reflectPct||28}% of the next hit to the attacker`}/>);
-  if((run.shield||0)>0)out.push(<EffectBadge key="sh" icon="🔷" color={EFFECT_COLORS.shield} label="Shield" desc={`Absorbs ${run.shield} DMG before HP`}/>);
-  if((p.fortify||0)>0)out.push(<EffectBadge key="fo" icon="🏛" color={EFFECT_COLORS.defUp} label="Fortify" dur={p.fortify} desc="Immune to enemy debuffs"/>);
-  if((p.regenTurns||0)>0)out.push(<EffectBadge key="rg" icon="💚" color={_GOOD} label="Regen" dur={p.regenTurns} desc={`Heals ${p.regenPct}% max HP at the start of each turn`}/>);
-  if((p.atkUp||0)>0)out.push(<EffectBadge key="au" icon="⚔" color={_GOOD} label="ATK Up" dur={p.atkUp} desc="Damage +10%"/>);
-  if(p.stun)out.push(<EffectBadge key="st" icon="💫" color={EFFECT_COLORS.stunned} label="Stunned" desc="Your next turn is skipped"/>);
-  if((p.spdDown||0)>0)out.push(<EffectBadge key="sd" icon="🐌" color={EFFECT_COLORS.spdDown} count={p.spdDown} label="SPD Down" dur={p.spdDown} desc="SPD −20%"/>);
-  if((p.atkDown||0)>0)out.push(<EffectBadge key="ad" icon="⬇" color={_BAD} count={p.atkDown} label="ATK Down" dur={p.atkDown} desc="Your damage −12%"/>);
-  if((p.healBlock||0)>0)out.push(<EffectBadge key="hb" icon="🚫" color={EFFECT_COLORS.healBlock} count={p.healBlock} label="Heal Block" dur={p.healBlock} desc="You cannot heal"/>);
-  if((p.burnTurns||0)>0)out.push(<EffectBadge key="bu" icon="🔥" color={EFFECT_COLORS.burn} count={p.burnTurns} label="Burn" dur={p.burnTurns} desc={`${p.burnDmg} DMG at the start of each turn`}/>);
-  if((p.poisonStacks||0)>0)out.push(<EffectBadge key="po" icon="☠" color={EFFECT_COLORS.poison} count={p.poisonStacks} label="Poison" dur={p.poisonDur} desc={`${p.poisonDmg}×${p.poisonStacks} DMG at the start of each turn`}/>);
-  return out;
-}
-function enemyBadges(e){
-  const out=[];
-  if(e.enraged)out.push(<EffectBadge key="en" icon={"\uE059"} color={EFFECT_COLORS.enraged} label="Enraged" desc="ATK increased by 50%"/>);
-  if(e.stunned)out.push(<EffectBadge key="st" icon="💫" color={EFFECT_COLORS.stunned} label="Stunned" desc="Loses its next turn"/>);
-  if((e.provoked||0)>0)out.push(<EffectBadge key="pv" icon="❗" color={EFFECT_COLORS.provoke} label="Provoked" desc="Basic attack only on its next turn"/>);
-  if(e.dotTurns>0)out.push(<EffectBadge key="bu" icon="🔥" color={EFFECT_COLORS.burn} count={e.dotTurns} label="Burn" dur={e.dotTurns} desc="Takes burn DMG each turn"/>);
-  if((e.poisonStacks||0)>0)out.push(<EffectBadge key="po" icon="☠" color={EFFECT_COLORS.poison} count={e.poisonStacks} label="Poison" dur={e.poisonDur} desc={`${e.poisonStacks} stacks — DMG scales with stack count`}/>);
-  if((e.afterimageStacks||0)>0)out.push(<EffectBadge key="ai" icon="👻" color={EFFECT_COLORS.afterimage} count={e.afterimageStacks} label="Afterimage" dur={e.afterimageDur} desc="Marks the target for Clone Bomb bonus DMG"/>);
-  if(e.spdDown>0)out.push(<EffectBadge key="sd" icon="🐌" color={EFFECT_COLORS.spdDown} count={e.spdDown} label="SPD Down" dur={e.spdDown} desc="SPD −20%"/>);
-  if((e.defBreakTurns||0)>0)out.push(<EffectBadge key="db" icon="💔" color={EFFECT_COLORS.defBreak} count={e.defBreakTurns} label="DEF Break" dur={e.defBreakTurns} desc="All incoming DMG +50%"/>);
-  if((e.defDown||0)>0)out.push(<EffectBadge key="dd" icon="📉" color={EFFECT_COLORS.defBreak} count={e.defDownTurns} label="DEF Down" dur={e.defDownTurns} desc={`DEF −${e.defDown}%`}/>);
-  if((e.shield||0)>0)out.push(<EffectBadge key="sh" icon="🔷" color={EFFECT_COLORS.shield} label="Shield" desc={`Absorbs ${e.shield} DMG before HP`}/>);
-  if((e.defBuff||0)>0)out.push(<EffectBadge key="du" icon="🛡" color={EFFECT_COLORS.defUp} count={e.defBuff} label="DEF Up" dur={e.defBuff} desc="DEF +50%"/>);
-  if((e.atkUp||0)>0)out.push(<EffectBadge key="au" icon="⚔" color={_GOOD} count={e.atkUp} label="ATK Up" dur={e.atkUp} desc="Damage +10%"/>);
-  if((e.atkDown||0)>0)out.push(<EffectBadge key="ad" icon="⬇" color={_BAD} count={e.atkDown} label="ATK Down" dur={e.atkDown} desc={`Attacks deal ${e.atkDownPct||12}% less`}/>);
-  if((e.healBlock||0)>0)out.push(<EffectBadge key="hb" icon="🚫" color={EFFECT_COLORS.healBlock} count={e.healBlock} label="Heal Block" dur={e.healBlock} desc="Cannot heal"/>);
-  if((e.shred||0)>0)out.push(<EffectBadge key="sr" icon="⚒" color={_BAD} count={e.shred} label="Armor Shred" desc={`DEF reduced by ${e.shred} shred stacks`}/>);
-  return out;
-}
-
 // v1.0.4: actor card — the only place a unit's HP is shown (left = your side, right = the target)
-function ActorCard({side,name,icon,elemId,hp,maxHp,shield,badges,info,acting,sub}){
+function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub}){
   const[open,setOpen]=useState(false);
   return <div className={`panel actor-card ${side}${acting?" acting":""}`}>
     <div className="ac-head">
@@ -3246,9 +3241,12 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,badges,info,acting,sub
       </div>
       <button className="btn btn--icon" style={{width:28,minHeight:28,borderRadius:"50%",fontStyle:"italic",fontWeight:600}} onClick={()=>setOpen(!open)} aria-label="Info">i</button>
     </div>
-    <HpBar hp={hp} max={maxHp} shield={shield} h={10}/>
-    <div className="ac-nums"><span>HP {hp}{(shield||0)>0?` +${shield}`:""} / {maxHp}</span></div>
-    <div className="ac-badges">{badges}</div>
+    {/* v1.0.6: the HP block holds the unit's effects — chips sit right on top of the bar */}
+    <div className="ac-hp">
+      <EffectRow list={fx}/>
+      <HpBar hp={hp} max={maxHp} shield={shield} h={10}/>
+      <div className="ac-nums"><span>{`HP ${hp}${(shield||0)>0?` +${shield}`:""} / ${maxHp}`}</span></div>
+    </div>
     {open&&<div className="panel ac-pop">{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>}
   </div>;
 }
@@ -3322,9 +3320,9 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
         </div>
         <div className="cards">
           <ActorCard side="left" name="Player" icon="🧙" elemId={elem?.id} hp={hp} maxHp={maxHp} shield={run.shield}
-            badges={playerBadges(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span> · </span><span>{REALMS[rr]}</span></>}/>
+            fx={playerEffects(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span> · </span><span>{REALMS[rr]}</span></>}/>
           {tgt?<ActorCard side="right" name={tgt.name} icon={ENEMY_EMOJI[tgt.defId]||ENEMY_ICON_UNKNOWN} elemId={tgt.elemId} hp={tgt.hp} maxHp={tgt.maxHp} shield={tgt.shield}
-            badges={enemyBadges(tgt)} info={eInfo(tgt)} acting={nextKey===tgt.id} sub={tgt.isBoss?"Boss":tgt.isElite?"Elite":null}/>
+            fx={enemyEffects(tgt)} info={eInfo(tgt)} acting={nextKey===tgt.id} sub={tgt.isBoss?"Boss":tgt.isElite?"Elite":null}/>
             :<div className="panel actor-card right empty">—</div>}
         </div>
         <div className="skills2">
@@ -3337,6 +3335,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
               <span className="sk-key">{mi+1}</span>
               <span className="sk-icon">{m.icon}</span>
               <span className="sk-name">{m.name}</span>
+              {moveEffects(m).length>0&&<span className="sk-fx">{moveEffects(m).map(f=><EffectChip key={f.id} fx={f} size="sm"/>)}</span>}
               <span className="sk-meta">{onCd?`CD ${m.currentCd}`:`S${mi+1}`}{m.aoe?" · AoE":""}{est&&<span className="sk-est"> {est}</span>}</span>
             </button>})}
         </div>
@@ -3362,7 +3361,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
 // MODALS
 function CharSelectModal({onStart,savedPlayer,onLoadSave}){
   const[step,setStep]=useState(1);const[elem,setElem]=useState(null);const[pickedArt,setPickedArt]=useState(null);
-  if(step===2&&elem){return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:660,maxHeight:"90vh",overflow:"auto"}}>
+  if(step===2&&elem){return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:660}}>
     <div style={{fontSize:26,color:"var(--gold)",marginBottom:3,textTransform:"uppercase"}}>Choose Martial Art</div>
     <div className="c-1 fs-sm mb-3">One-time choice</div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(104px,1fr))",gap:3}}>{MARTIAL_SCHOOLS.map(sc=>{const sel=pickedArt?.schoolId===sc.id;return(
@@ -3391,7 +3390,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
       <button onClick={()=>pickedArt&&onStart(elem,pickedArt)} disabled={!pickedArt} className="btn" style={{color:pickedArt?"var(--on-gold)":"var(--text-3)",border:"none",padding:"7px 20px",fontSize:20,fontWeight:600}}>Begin →</button>
     </div>
   </div></div>)}
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:620}}>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:620}}>
     <div className="fs-xl c-g mb-1">HoMa: Path of Heroes</div>
     <div style={{color:"var(--text-3)",fontSize:14,letterSpacing:3,marginBottom:12}}>CHOOSE YOUR PATH</div>
     {savedPlayer&&<button onClick={onLoadSave} className="btn" style={{width:"100%",padding:"7px",fontSize:16,marginBottom:10}}>
@@ -3481,15 +3480,19 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
     <button onClick={()=>elem&&setStep(2)} disabled={!elem} className="btn" style={{width:"100%",color:elem?"var(--on-gold)":"var(--text-3)",border:"none",padding:"9px",fontSize:20,fontWeight:600}}>Next →</button>
   </div></div>)}
 
-function MainMenu({player,onSelectMode,onNewChar,onSave,onImport,onExport,onResume,hasPausedRun,onPvPExport,onPvPArena,onChangelog}){
+function MainMenu({player,onSelectMode,onNewChar,onSave,onImport,onExport,onResume,hasPausedRun,onChangelog}){
   const[huntDiff,setHuntDiff]=useState(0);
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:580}}>
-    <div style={{fontSize:34,color:"var(--gold)",marginBottom:2,letterSpacing:2}}>HoMa: Path of Heroes</div>
-    <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:12}}>
-      <span style={{fontSize:14,color:"var(--text-2)",letterSpacing:2}}>v1.0.5</span>
-      <button onClick={onChangelog} className="btn" style={{fontSize:12,padding:"2px 8px"}}>📋 Change Logs</button>
-    </div>
-    <div style={{background:"var(--inset)",borderRadius:8,padding:"6px 10px",marginBottom:8,border:"1px solid var(--line)",display:"flex",gap:8,alignItems:"center"}}>
+  // v1.0.6: the menu uses the whole window — title bar, character column, modes column
+  return(<div className="menu-screen fade-in">
+    <header className="menu-top">
+      <span className="menu-title">HoMa: Path of Heroes</span>
+      <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.0.6</span>
+      <button onClick={onChangelog} className="btn btn--sm" style={{marginLeft:"auto"}}>📋 Change Logs</button>
+    </header>
+    <div className="menu-body">
+    <aside className="panel panel--main menu-side">
+    <div className="panel-t">Cultivator</div>
+    <div className="inset" style={{padding:"8px 10px",marginBottom:8,display:"flex",gap:8,alignItems:"center"}}>
       <ElemBadge elemId={player.elemId}/><div className="ta-l f1">
         <div className="c-g fs-sm">Cultivator · Lv.{player.cl}</div>
         <div className="c-1 fs-xs">{REALMS[REALM_RANK(player.cl)]} · CP {calcCP(player.equips,player.martial)}</div>
@@ -3498,7 +3501,15 @@ function MainMenu({player,onSelectMode,onNewChar,onSave,onImport,onExport,onResu
       <button className="btn btn--sm" onClick={onNewChar}>New</button>
     </div>
     {hasPausedRun&&<button onClick={onResume} className="btn" style={{width:"100%",padding:"9px",marginBottom:6,fontSize:20,fontWeight:600,animation:"readyGlow 2s infinite"}}>⚔ Resume Battle</button>}
-    <div style={{display:"grid",gap:5,marginBottom:12}}>
+    <div className="menu-io">
+      <button onClick={onSave} className="btn" style={{padding:"3px 10px",fontSize:14}}>💾 Save</button>
+      <label className="btn" style={{padding:"3px 10px",fontSize:14}}>📥 Import<input type="file" accept=".json" style={{display:"none"}} onChange={e=>{const inp=e.target;const f=inp.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{let p=null;try{p=JSON.parse(ev.target.result)}catch(ex){}onImport(p);inp.value=""};r.readAsText(f)}}/></label>
+      <button onClick={onExport} className="btn" style={{padding:"3px 10px",fontSize:14}}>📤 Export</button>
+    </div>
+    </aside>
+    <main className="panel menu-modes">
+    <div className="panel-t">Modes</div>
+    <div className="menu-modes-list">
       {Object.values(MODES).map(m=>{const isLocked=(m.id==="endless"||m.id?.startsWith("hunt_"))&&!player.storyCleared;const isHunt=m.isHunt;
         return(<div key={m.id} style={{display:"flex",gap:2,alignItems:"stretch"}}>
           <button onClick={()=>!isLocked&&onSelectMode(m.id,isHunt?huntDiff:undefined)} disabled={isLocked} className={`btn mode-btn${m.id==="normal"&&!hasPausedRun?" is-main":""}`}
@@ -3513,20 +3524,9 @@ function MainMenu({player,onSelectMode,onNewChar,onSave,onImport,onExport,onResu
           {HUNT_DIFF.map((d,i)=><option key={d.id} value={i} style={{background:"var(--panel)",color:"var(--text)"}}>{d.name}</option>)}
         </select>}
         </div>)})}</div>
-    <div style={{display:"flex",gap:4,justifyContent:"center",flexWrap:"wrap"}}>
-      <button onClick={onSave} className="btn" style={{padding:"3px 10px",fontSize:14}}>💾 Save</button>
-      <label className="btn" style={{padding:"3px 10px",fontSize:14}}>📥 Import<input type="file" accept=".json" style={{display:"none"}} onChange={e=>{const inp=e.target;const f=inp.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{let p=null;try{p=JSON.parse(ev.target.result)}catch(ex){}onImport(p);inp.value=""};r.readAsText(f)}}/></label>
-      <button onClick={onExport} className="btn" style={{padding:"3px 10px",fontSize:14}}>📤 Export</button>
+    </main>
     </div>
-    {/* PvP Section */}
-    <div style={{borderTop:"1px solid var(--line)",marginTop:8,paddingTop:8}}>
-      <div style={{display:"flex",gap:4,justifyContent:"center",flexWrap:"wrap"}}>
-        <button onClick={onPvPExport} className="btn" style={{padding:"3px 10px",fontSize:14}}>⚔ PvP Export</button>
-        {player.storyCleared&&<button onClick={onPvPArena} className="btn" style={{padding:"3px 10px",fontSize:14}}>🏟 PvP Arena</button>}
-        {!player.storyCleared&&<span style={{fontSize:12,color:"var(--text-3)",lineHeight:"28px"}}>🔒 Clear Story to unlock PvP Arena</span>}
-      </div>
-    </div>
-  </div></div>)}
+  </div>)}
 
 // v6.6.5: Changelog Modal
 function ChangelogModal({onClose}){
@@ -3586,7 +3586,7 @@ function ChangelogModal({onClose}){
   const[open,setOpen]=useState(()=>new Set([LOGS[0].ver]));
   const tog=v=>setOpen(o=>{const n=new Set(o);n.has(v)?n.delete(v):n.add(v);return n});
   return(<div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in" style={{maxWidth:720,textAlign:"left"}} onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">📋 Change Logs</span><button onClick={onClose} className="btn btn--icon" aria-label="Close">✕</button></div>
+    <div className="modal-h"><span className="modal-t">📋 Change Logs</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     {LOGS.map(log=><React.Fragment key={log.ver}>
     {log.ver==="v6.6.7"&&<div style={{fontSize:12,color:"var(--text-2)",margin:"8px 0"}}>Older developer history (English only)</div>}
     <div className="inset cl-ver" data-notr={log.ver.startsWith("v6")?"":undefined}>
@@ -3601,8 +3601,8 @@ function ChangelogModal({onClose}){
 
 function LootModal({loots,expGain,gold,masteryGain,onCollect,battleStats}){
   const[showSummary,setShowSummary]=useState(false);
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:620}}>
-    <div className="fs-xl c-g mb-1">⚔ Wave Cleared</div>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:620}}>
+    <div className="modal-t mb-1">⚔ Wave Cleared</div>
     <div className="c-1 fs-sm mb-3">+{expGain} EXP · +{masteryGain||0} Mastery</div>
     <div style={{display:"flex",gap:4,justifyContent:"center",flexWrap:"wrap",marginBottom:12}}>
       {loots.map(item=>{
@@ -3625,9 +3625,9 @@ function LootModal({loots,expGain,gold,masteryGain,onCollect,battleStats}){
   </div></div>)}
 
 function DeathModal({onMenu,onRetry,onRetryStage}){
-  return(<div style={OVL}><div className="fade-in" style={MOD}>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:520}}>
     <div className="fs-2xl mb-1">💀</div>
-    <div className="fs-xl c-d mb-1">Fallen</div>
+    <div className="modal-t c-d mb-1">Fallen</div>
     <div className="c-1 fs-md mb-3">Items preserved.</div>
     <div style={{display:"flex",gap:5,justifyContent:"center",flexWrap:"wrap"}}>
       <button onClick={onRetryStage} className="btn" style={{padding:"7px 15px",fontSize:16}}>🔄 Retry Stage</button>
@@ -3637,9 +3637,9 @@ function DeathModal({onMenu,onRetry,onRetryStage}){
   </div></div>)}
 
 function VictoryModal({onMenu,onEndless}){
-  return(<div style={OVL}><div className="fade-in" style={MOD}>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:520}}>
     <div className="fs-2xl mb-1">🏆</div>
-    <div style={{fontSize:26,color:"var(--gold)",marginBottom:4,animation:"goldPulse 1.5s infinite"}}>Immortality Achieved</div>
+    <div className="modal-t mb-1" style={{animation:"goldPulse 1.5s infinite"}}>Immortality Achieved</div>
     <div style={{display:"flex",gap:6,justifyContent:"center"}}>
       <button onClick={onEndless} className="btn" style={{background:"var(--gold-wash)",border:"1px solid var(--line-strong)",color:"var(--gold)",padding:"7px 18px",fontSize:20}}>♾ Endless</button>
       <button onClick={onMenu} className="btn" style={{background:"var(--gold)",color:"var(--on-gold)",border:"none",padding:"7px 18px",fontSize:20}}>☰ Menu</button>
@@ -3647,9 +3647,9 @@ function VictoryModal({onMenu,onEndless}){
   </div></div>)}
 
 function BuffPickModal({choices,onPick}){
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:620}}>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:620}}>
     <div className="fs-2xl mb-1">🌟</div>
-    <div className="fs-lg c-g mb-1">BREAKTHROUGH</div>
+    <div className="modal-t mb-1">Breakthrough</div>
     <div className="c-1 fs-sm mb-3">Choose 1 permanent buff</div>
     <div style={{display:"grid",gap:6}}>
       {choices.map(b=>(<button key={b.id} onClick={()=>onPick(b)} className="btn"
@@ -3661,9 +3661,9 @@ function BuffPickModal({choices,onPick}){
   </div></div>)}
 
 function SkillBranchModal({skillName,level,branches,onPick}){
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:620}}>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:620}}>
     <div className="fs-2xl mb-1">⚡</div>
-    <div className="fs-lg c-g mb-1">SKILL BRANCH +{level}</div>
+    <div className="modal-t mb-1">{`Skill Branch +${level}`}</div>
     <div className="c-1 fs-sm mb-3">{skillName} reached +{level}!</div>
     <div style={{display:"grid",gap:6}}>
       {branches.map((b,i)=>(<button key={i} onClick={()=>onPick(b)} className="btn"
@@ -3685,7 +3685,7 @@ function EncyclopediaModal({onClose,run,inline}){
   const body=(<React.Fragment>
     {!inline&&<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,flexShrink:0}}>
       <div className="fs-lg c-g">Encyclopedia</div>
-      {!inline&&<button onClick={onClose} className="btn" style={{fontSize:20,padding:"2px 8px"}}>✕</button>}
+      {!inline&&<button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button>}
     </div>}
     <div className="enc-tabs">
       {tabs.map(t=><button key={t.k} onClick={()=>{setTab(t.k);setMonsterDetail(null)}} className={`btn${tab===t.k?" is-sel":""}`}>{t.l}</button>)}
@@ -3952,16 +3952,14 @@ function EncyclopediaModal({onClose,run,inline}){
       </div>}
     </div>}
 
+    {/* v1.0.6: effects grouped by kind, drawn with the same chip as in battle */}
     {tab==="effects"&&<div className="ta-l">
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:3}}>
-        {Object.entries(EFFECTS).filter(([k])=>!k.startsWith("_")).map(([k,ef])=><div key={k} style={{display:"flex",alignItems:"center",gap:4,padding:"5px 6px",background:"var(--inset)",borderRadius:4,border:"1px solid "+(ef.tag==="tag-dot"?"var(--line)":ef.tag==="tag-cc"?"var(--line)":ef.tag==="tag-def"?"var(--line)":"var(--line)")}}>
-          <span className="fs-sm">{ef.icon}</span>
-          <div className="f1 mw0">
-            <div className="fs-xs b c-1">{ef.name}{ef.dur?` (${ef.dur}t)`:""}</div>
-            <div style={{fontSize:12,color:"var(--text)",lineHeight:1.2}}>{ef.desc||""}</div>
-          </div>
-        </div>)}
-      </div>
+      {[["buff","Buffs — help their owner (gold frame)"],["debuff","Debuffs — harm their owner (red frame)"],["instant","Instant — happen once"],["passive","Passive — always on"]].map(([k,t])=>
+        <div key={k} className="mb-4"><div className="panel-t">{t}</div>
+          <div className="fx-grid">{Object.values(EFFECTS).filter(ef=>ef&&ef.kind===k).map(ef=><div key={ef.id} className="inset fx-cell">
+            <EffectChip fx={{id:ef.id,turns:ef.dur||0}}/>
+            <div className="f1 mw0"><div className="fs-sm b c-1">{ef.name}{ef.dur?<span className="c-2" style={{fontWeight:400}}>{` · ${ef.dur}t`}</span>:null}</div>
+              <div className="fs-xs c-2">{ef.desc}</div></div></div>)}</div></div>)}
     </div>}
 
     {tab==="elements"&&<div className="ta-l">
@@ -3975,7 +3973,7 @@ function EncyclopediaModal({onClose,run,inline}){
       </div>
       {monsterDetail&&monsterDetail._type==="elem"&&<div style={{padding:"8px 10px",background:"var(--inset)",borderRadius:8,border:"1px solid "+(monsterDetail.color||"var(--line)")+"22",marginTop:6}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
-          <span className="fs-sm c-1 b">{monsterDetail.icon} {monsterDetail.name} Faction</span>
+          <span className="fs-sm c-1 b">{monsterDetail.icon} <span>{`${monsterDetail.name} Faction`}</span></span>
           <button className="btn btn--icon btn--sm" onClick={()=>setMonsterDetail(null)} aria-label="Close">✕</button>
         </div>
         <div className="fs-xs c-1 mb-1">{monsterDetail.desc}</div>
@@ -4058,8 +4056,9 @@ function EncyclopediaModal({onClose,run,inline}){
 function DismantleModal({item,onConfirm,onCancel}){
   const ri=RARITIES.indexOf(item.rarity);const dust=Math.max(1,(ri+1)*3+(item.level||0)*2);
   const isMartial=item.type==="martial";
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:420}}>
-    <div className="fs-md c-1 mb-1">Dismantle?</div>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:420}}>
+    <button className="btn btn--icon modal-x" data-close onClick={onCancel} aria-label="Close">✕</button>
+    <div className="modal-t mb-1">Dismantle?</div>
     <div className="fs-lg mb-1">{item.icon||"?"}</div>
     <div className="fs-lg c-1 mb-1">{item.displayName||item.name}</div>
     <div className="fs-md c-g mb-3">{isMartial?"→ Random Skill Book":`→ ${dust} Dust`}</div>
@@ -4081,8 +4080,9 @@ function StageTransition({stage,mode,onDone}){
 // v6.3: Element change modal
 function ElemChangeModal({onSelect,onCancel,currentElem}){
   const[sel,setSel]=useState(null);
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:400}}>
-    <div className="fs-lg c-g mb-2">🔮 Change Element Path</div>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:400}}>
+    <button className="btn btn--icon modal-x" data-close onClick={onCancel} aria-label="Close">✕</button>
+    <div className="modal-t mb-2">🔮 Change Element Path</div>
     <div className="c-1 fs-sm mb-2">Mastery progress will reset. Choose wisely.</div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:4,marginBottom:10}}>
       {ELEMENTS.filter(e=>e.id!==currentElem).map(e=>(
@@ -4109,8 +4109,9 @@ function EquipRecModal({onClose,run,onAutoEquip}){
   const applyPreset=p=>{const np={...priorities};STAT_ORDER.forEach(k=>{if(p.priorities[k]!==undefined)np[k]=p.priorities[k]});setPriorities(np)};
   const saveCustom=()=>{if(!presetName.trim())return;const np={id:Date.now(),name:presetName,icon:"⭐",color:"#dcb450",priorities:{...priorities}};const list=[...customPresets,np].slice(-5);setCustomPresets(list);localStorage.setItem("homa_presets",JSON.stringify(list));setPresetName("")};
   const setPrio=(k,v)=>setPriorities(prev=>({...prev,[k]:v}));
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:620,maxHeight:"90vh",overflow:"auto"}}>
-    <div className="fs-lg c-g mb-1">⚙ Equipment Rec.</div>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:620}}>
+    <button className="btn btn--icon modal-x" data-close onClick={onClose} aria-label="Close">✕</button>
+    <div className="modal-t mb-1">Gear Advisor</div>
     <div className="fs-xs c-1 mb-1">Set priorities (0-5), pick sets, auto-equip.</div>
     <div style={{fontSize:12,color:"var(--text-3)",marginBottom:8,padding:"3px 8px",background:"var(--inset)",borderRadius:4,textAlign:"center"}}>SPD fills the CR gauge: twice the SPD = twice the turns · CR Push / CR Delay add or remove CR</div>
     <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:8,justifyContent:"center"}}>
@@ -4149,135 +4150,6 @@ function EquipRecModal({onClose,run,onAutoEquip}){
       <button onClick={onClose} className="btn" style={{padding:"8px 16px",fontSize:14}}>Close</button>
     </div>
   </div></div>)}
-
-// ═══ PVP ARENA MODAL ═══
-function PvPArenaModal({onClose,currentPlayer}){
-  const[p1,setP1]=useState(null);const[p2,setP2]=useState(null);
-  const[result,setResult]=useState(null);const[fighting,setFighting]=useState(false);
-  const[showLog,setShowLog]=useState(false);
-  // v6.4.4.3: Skill priority — drag order for each player's skills
-  const[prio1,setPrio1]=useState([2,1,0]); // default: S3>S2>S1
-  const[prio2,setPrio2]=useState([2,1,0]);
-  const importProfile=(slot)=>{
-    const inp=document.createElement("input");inp.type="file";inp.accept=".json";
-    inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-      r.onload=ev=>{try{const p=JSON.parse(ev.target.result);
-        if(!p.equips){alert("Invalid PvP profile — needs equips data");return}
-        if(!Array.isArray(p.equips))p.equips=Array(6).fill(null);
-        if(!p.martial)p.martial=null;
-        if(slot===1){setP1(p);setPrio1([2,1,0])}else{setP2(p);setPrio2([2,1,0])}
-        setResult(null);
-      }catch(err){alert("Parse error: "+err.message)}};r.readAsText(f)};
-    inp.click();
-  };
-  const useCurrentPlayer=(slot)=>{
-    if(!currentPlayer)return;
-    // v6.4.4.3: Only copy equips + martial — no mastery, element, level, buffs
-    const profile={_pvp:true,
-      equips:(currentPlayer.equips||[]).map(e=>e?{...e}:null),
-      martial:currentPlayer.martial?{...currentPlayer.martial,moves:(currentPlayer.martial.moves||[]).map(m=>({...m}))}:null};
-    if(slot===1){setP1(profile);setPrio1([2,1,0])}else{setP2(profile);setPrio2([2,1,0])}
-    setResult(null);
-  };
-  const doFight=()=>{if(!p1||!p2)return;setFighting(true);setResult(null);
-    setTimeout(()=>{const r=runPvPCombat(p1,p2,prio1,prio2);setResult(r);setFighting(false)},300)};
-  // Skill priority editor
-  const renderPriority=(prio,setPrio,moves,label,color)=>{
-    if(!moves||moves.length===0)return null;
-    const moveUp=(idx)=>{if(idx<=0)return;const np=[...prio];[np[idx-1],np[idx]]=[np[idx],np[idx-1]];setPrio(np)};
-    const moveDown=(idx)=>{if(idx>=prio.length-1)return;const np=[...prio];[np[idx+1],np[idx]]=[np[idx],np[idx+1]];setPrio(np)};
-    return(<div className="mt-1">
-      <div style={{fontSize:12,color,fontWeight:600,marginBottom:2}}>Skill Priority ({label})</div>
-      <div style={{display:"flex",flexDirection:"column",gap:1}}>
-        {prio.map((si,rank)=>{const m=moves[si];if(!m)return null;
-          return(<div key={rank} style={{display:"flex",alignItems:"center",gap:3,padding:"2px 4px",background:"var(--inset)",borderRadius:4,fontSize:12}}>
-            <span style={{color:"var(--gold)",fontWeight:600,width:14}}>{rank+1}.</span>
-            <span>{m.icon||"⚔"}</span>
-            <span className="c-1 f1">{m.name} <span className="c-3">×{(m.power||0).toFixed(1)} CD:{m.cd||0}</span></span>
-            <button className="btn" onClick={()=>moveUp(rank)} disabled={rank===0} style={{fontSize:12,cursor:"pointer",background:"none",border:"none",color:rank>0?"var(--text)":"var(--text-3)",padding:"0 2px"}}>▲</button>
-            <button className="btn" onClick={()=>moveDown(rank)} disabled={rank>=prio.length-1} style={{fontSize:12,cursor:"pointer",background:"none",border:"none",color:rank<prio.length-1?"var(--text)":"var(--text-3)",padding:"0 2px"}}>▼</button>
-          </div>)})}
-      </div>
-    </div>);
-  };
-  // Profile card — balanced display (no element/level/mastery)
-  const renderProfile=(p,label,color,prio,setPrio)=>{
-    if(!p)return(<div style={{flex:1,minWidth:200,padding:12,background:"var(--inset)",borderRadius:8,border:"1px dashed var(--line)",textAlign:"center",minHeight:180,display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <div className="c-3 fs-sm">Import {label}</div></div>);
-    const s=calcPvPStats(p);const mart=p.martial;const{activeNames}=getSetBonuses(p.equips);
-    return(<div style={{flex:1,minWidth:200,padding:10,background:"var(--inset)",borderRadius:8,border:`1px solid ${color}44`}}>
-      <div style={{fontSize:16,color,fontWeight:600,marginBottom:4,textAlign:"center"}}>{label}</div>
-      <div className="fs-xs c-1 ta-c mb-1">CP {s.cp} · Base {PVP_BASE.hp}HP {PVP_BASE.atk}ATK</div>
-      {mart&&<div style={{padding:"4px 8px",background:"var(--inset)",borderRadius:4,marginBottom:4}}>
-        <div className="fs-xs c-1 b">{mart.moves?.[0]?.icon||"📜"} {mart.name} {mart.tier===2?"[T2]":"[T1]"}</div>
-        <div style={{display:"flex",gap:2,marginTop:2}}>{(mart.moves||[]).map((m,i)=>
-          <span key={i} style={{fontSize:12,color:"var(--text-2)",background:"var(--inset)",borderRadius:4,padding:"1px 4px"}}>{m.icon} S{i+1} ×{(m.power||0).toFixed(1)}</span>)}</div>
-      </div>}
-      {activeNames.length>0&&<div style={{display:"flex",gap:2,flexWrap:"wrap",marginBottom:3}}>
-        {activeNames.map((n,i)=><span key={i} style={{fontSize:12,color:"var(--text)",background:"var(--inset)",borderRadius:4,padding:"1px 4px"}}>{n}</span>)}</div>}
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:1,fontSize:12}}>
-        {[{l:"HP",v:s.hp,c:"var(--text)"},{l:"ATK",v:s.atk,c:"var(--text)"},{l:"DEF",v:s.def,c:"var(--text)"},{l:"SPD",v:s.spd,c:"var(--text)"},
-          {l:"CRT",v:s.critR+"%",c:"var(--text)"},{l:"CDM",v:s.critD+"%",c:"var(--text)"},{l:"EFF",v:s.eff+"%",c:"var(--text)"},{l:"RES",v:s.effRes+"%",c:"var(--text)"}
-        ].map(r=><div key={r.l} style={{display:"flex",justifyContent:"space-between",padding:"1px 4px"}}>
-          <span className="c-1">{r.l}</span><span className="c-1 b">{r.v}</span></div>)}
-      </div>
-      {mart&&renderPriority(prio,setPrio,mart.moves,label,color)}
-    </div>);
-  };
-  return(<div style={OVL}><div className="fade-in" style={{...MOD,maxWidth:780,maxHeight:"94vh",overflow:"auto"}}>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
-      <div className="fs-lg c-d b">⚔ PvP Arena <span style={{fontSize:12,color:"var(--text)",fontWeight:400}}>Balanced Mode</span></div>
-      <button onClick={onClose} className="btn" style={{fontSize:20,padding:"2px 8px"}}>✕</button>
-    </div>
-    <div style={{fontSize:12,color:"var(--text-2)",marginBottom:8,textAlign:"center",lineHeight:1.5}}>
-      Equal base stats ({PVP_BASE.hp}HP / {PVP_BASE.atk}ATK / {PVP_BASE.def}DEF / {PVP_BASE.spd}SPD) · No element advantage · Only equipment & martial arts matter · Set skill priority before fighting
-    </div>
-    {/* Player cards */}
-    <div style={{display:"flex",gap:10,marginBottom:10,alignItems:"stretch"}}>
-      {renderProfile(p1,"Player 1","#4488ff",prio1,setPrio1)}
-      <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,flexShrink:0}}>
-        <div className="fs-xl c-g">⚔</div>
-        <div className="fs-xs c-1">VS</div>
-        <div className="fs-xs c-3">1x speed</div>
-      </div>
-      {renderProfile(p2,"Player 2","#ff6644",prio2,setPrio2)}
-    </div>
-    {/* Import buttons */}
-    <div style={{display:"flex",gap:4,justifyContent:"center",marginBottom:8,flexWrap:"wrap"}}>
-      <button onClick={()=>importProfile(1)} className="btn" style={{padding:"4px 10px",fontSize:12}}>📥 Import P1</button>
-      {currentPlayer&&<button onClick={()=>useCurrentPlayer(1)} className="btn" style={{padding:"4px 10px",fontSize:12}}>🧙 Current → P1</button>}
-      <button onClick={()=>importProfile(2)} className="btn" style={{color:"var(--danger)",padding:"4px 10px",fontSize:12}}>📥 Import P2</button>
-      {currentPlayer&&<button onClick={()=>useCurrentPlayer(2)} className="btn" style={{color:"var(--danger)",padding:"4px 10px",fontSize:12}}>🧙 Current → P2</button>}
-    </div>
-    {/* Fight */}
-    <div className="ta-c mb-2">
-      <button onClick={doFight} disabled={!p1||!p2||fighting} className="btn"
-        style={{
-          color:p1&&p2?"var(--text)":"var(--text-3)",border:"none",padding:"9px 28px",fontSize:20,fontWeight:600,
-          boxShadow:"none"}}>
-        {fighting?"⏳ Fighting...":"⚔ FIGHT!"}</button>
-    </div>
-    {/* Result */}
-    {result&&<div className="ta-c mb-2">
-      <div style={{fontSize:34,marginBottom:3,animation:"goldPulse 1.5s infinite"}}>
-        {result.winner===1?"🏆":"💀"} {result.winner===1?"🔵":"🔴"}</div>
-      <div style={{fontSize:26,fontWeight:600,color:result.winner===1?"var(--text)":"var(--danger)",marginBottom:3,
-        textShadow:"none"}}>
-        Player {result.winner} Won!</div>
-      <div className="fs-xs c-1 mb-1">
-        {result.timeout?"⏱ Timeout — ":""}{result.turns} turns · P1: {result.hp1}/{result.s1.hp} HP · P2: {result.hp2}/{result.s2.hp} HP</div>
-      <div style={{display:"flex",gap:4,justifyContent:"center"}}>
-        <button onClick={()=>setShowLog(!showLog)} className="btn"
-          style={{fontSize:12,color:showLog?"var(--text)":"var(--text-3)",padding:"3px 10px"}}>
-          {showLog?"Hide":"Show"} Log ({result.log.length})</button>
-        <button onClick={doFight} className="btn" style={{background:"var(--gold-wash)",color:"var(--gold)",padding:"3px 12px",fontSize:12}}>🔄 Rematch</button>
-      </div>
-      {showLog&&<div style={{marginTop:6,maxHeight:220,overflowY:"auto",textAlign:"left",padding:"6px 10px",background:"var(--inset)",borderRadius:8,border:"1px solid var(--line)"}}>
-        {result.log.map((l,i)=><div key={i} style={{fontSize:12,lineHeight:1.5,color:"var(--text)"}}>{l.msg}</div>)}
-      </div>}
-    </div>}
-  </div></div>);
-}
 
 // v6.6.5: Universal Upgrade Dropbox — fixed panel for upgrade/enhance/reforge
 function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,onClose,locked}){
@@ -4361,7 +4233,7 @@ function consumeStack(inv,subtype){
 function App(){
   const[screen,setScreen]=useState("char_select");
   const[player,setPlayer]=useState(null);const[run,setRun]=useState(null);
-  const[showPvP,setShowPvP]=useState(false);
+
   const[anim,setAnim]=useState(null);const[castFx,setCastFx]=useState(null);
   const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
   const[showMenu,setShowMenu]=useState(false);   // v1.0.4: settings + menu popover
@@ -4992,7 +4864,15 @@ function App(){
 
   const inCombat=run?.phase==="combat";
   // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
-  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext};
+  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,setTab,showMenu,setShowMenu};
+  // v1.0.6: Esc closes the top dialog / the ⚙ menu anywhere; Q W E R switch the main tabs during a run
+  useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
+      if(x){ev.preventDefault();x.click()}else if(keyRef.current.showMenu){ev.preventDefault();keyRef.current.setShowMenu(false)}return}
+    const k=keyRef.current;if(k.screen!=="run"||!k.run)return;
+    if(document.querySelector("[data-close]"))return;   // a dialog is open: tab keys wait
+    const t=TAB_KEYS[ev.key.toLowerCase()];if(t){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
+    window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
   useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
     if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
     if(["1","2","3"].includes(ev.key)&&k.run.phase==="combat"&&k.run.pCR>=100){const mi=+ev.key-1;const m=k.run.martial?.moves?.[mi]||(mi===0?DEFAULT_S1:null);
@@ -5006,10 +4886,7 @@ function App(){
     onNewChar={()=>{setPlayer(null);setPausedRun(null);setScreen("char_select")}}
     onSave={doSave} onImport={applyLoadedSave} onExport={doExport}
     onResume={onResumeGame} hasPausedRun={!!pausedRun}
-    onPvPExport={()=>exportPvPProfile(player)}
-    onPvPArena={()=>setShowPvP(true)}
     onChangelog={()=>setShowChangelog(true)}/>
-    {showPvP&&<PvPArenaModal onClose={()=>setShowPvP(false)} currentPlayer={player}/>}
     {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
   </React.Fragment>);
 
@@ -5027,8 +4904,8 @@ function App(){
         {/* v1.0.3: one row of icons; each opens one view */}
         <nav className="topnav">
           <span className="logo">HoMa</span>
-          {NAV_TABS.map(tb=><button key={tb.k} onClick={()=>setTab(tb.k)} className={`btn nav-btn${tab===tb.k?" on":""}`} title={tb.l} aria-label={tb.l}>
-            {NAV_ICON[tb.k]}<span className="nav-l">{tb.l}</span></button>)}
+          {NAV_TABS.map(tb=><button key={tb.k} onClick={()=>setTab(tb.k)} className={`btn nav-btn${tab===tb.k?" on":""}`} title={`${tb.l} (${tb.key})`} aria-label={tb.l} aria-keyshortcuts={tb.key}>
+            {NAV_ICON[tb.k]}<span className="nav-l">{tb.l}</span><kbd className="nav-k" data-notr>{tb.key}</kbd></button>)}
           <div className="nav-end">
             <button data-menu-btn className={`btn nav-btn btn--icon${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}</button>
             {showMenu&&<SettingsMenu lang={lang} setLang={setLang} sfxOn={sfxOn} setSfxOn={setSfxOn} onReturnMenu={onReturnMenu}
@@ -5044,7 +4921,7 @@ function App(){
           {tab==="hero"&&<div className="grid-hero">
             <div className="panel hero-left">
               <Section title="Realm & Factions"><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
-              <Section title="Stats"><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
+              <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
               <Section title="Blessings" open={false}>
                 {(run.buffs||[]).length?<div style={{display:"flex",flexDirection:"column",gap:8}}>
                   {run.buffs.map((b,i)=><div key={b.id+i} style={{display:"flex",gap:8,alignItems:"flex-start",fontSize:14}}>
@@ -5054,7 +4931,7 @@ function App(){
             </div>
             <div className="hero-mid">
               <div className="panel"><div className="panel-t">Equipment</div>
-                <EquipPanel run={run} onUneq={doUneqEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
+                <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})}/>
                 <button onClick={()=>setShowEquipRec(true)} className="btn" style={{marginTop:8,width:"100%"}}>Gear Advisor</button>
               </div>
@@ -5067,7 +4944,7 @@ function App(){
                 :<div className="panel fs-xs c-1">Select an item's Upgrade button to enhance, reforge or level it here.</div>}
             </div>
             <div className="panel hero-right"><div className="panel-t">{`Inventory · ${(run.inventory||[]).filter(it=>it.type!=="martial").length}`}</div>
-              <InvPanel run={run} onEquip={doEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
+              <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})}/>
@@ -5101,7 +4978,9 @@ function App(){
             {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}
       {showEquipRec&&<EquipRecModal onClose={()=>setShowEquipRec(false)} run={run} onAutoEquip={doAutoEquip}/>}
       {/* v6.6.5: PvE Skill Priority Picker */}
-      {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}/>}
+      {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}   {/* v1.0.6: Change Logs also open during a run (⚙ menu) */}
+      {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
+        ctx={{alive:Math.max(1,run.enemies.filter(e=>e.hp>0).length),boss:run.enemies.some(e=>e.hp>0&&(e.isBoss||e.isElite)),hpPct:run.hp/Math.max(1,run.maxHp)}}/>}
       {showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
     </div>)}
