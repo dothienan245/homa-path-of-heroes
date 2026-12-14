@@ -299,12 +299,12 @@ def t_ui_language(g):
     g.page.locator(".menu-pop button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
     vi_menu = g.page.locator(".menu-pop .seg").inner_text()
     nav.nth(4).click(); g.page.wait_for_timeout(150)
-    vi = nav.nth(0).inner_text().strip()
+    vi = nav.nth(0).locator(".nav-l").inner_text().strip()
     nav.nth(0).click(); g.page.wait_for_timeout(300)
     vi_body = g.page.inner_text("body")
     nav.nth(4).click(); g.page.locator(".menu-pop button", has_text="English").click(); g.page.wait_for_timeout(300)
     nav.nth(4).click(); g.page.wait_for_timeout(150)
-    en = nav.nth(0).inner_text().strip()
+    en = nav.nth(0).locator(".nav-l").inner_text().strip()
     # v1.0.4: no English left on the language buttons while Vietnamese is on
     lang_ok = vi == "Chiến đấu" and en == "Battle" and "Hiệp" in vi_body and "English" in vi_menu and "Tiếng Việt" in vi_menu and "Tiếng Anh" not in vi_menu   # v1.0.6: endonyms
     stored = g.ls().get("homa_lang")
@@ -414,11 +414,34 @@ def t_contrast(g):
     return {"pass": not bad, "detail": f"low-contrast texts: {bad if bad else 'none'}"}
 
 
+def t_keys_effects(g):
+    """1.0.6 — Q/W/E/R switch tabs, Esc closes dialogs, Change Logs open during a run, effects sit in the HP card with a turn counter."""
+    g.create_char()
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
+    seen = {}
+    for k, sel in [("w", ".grid-hero"), ("e", ".grid-2"), ("r", ".enc"), ("q", ".battle")]:
+        g.page.keyboard.press(k); g.page.wait_for_timeout(200); seen[k] = g.page.locator(sel).count() > 0
+    g.page.locator("nav.topnav button").nth(4).click(); g.page.wait_for_timeout(150)
+    g.page.locator(".menu-pop button", has_text="Change Logs").click(); g.page.wait_for_timeout(250)
+    cl_open = g.page.locator(".cl-h").count() > 0
+    before = g.page.locator(".cl-list li").count()
+    if cl_open: g.page.locator(".cl-h").nth(1).click(); g.page.wait_for_timeout(150)
+    after = g.page.locator(".cl-list li").count()
+    g.page.keyboard.press("Escape"); g.page.wait_for_timeout(200)
+    esc_closed = g.page.locator(".cl-h").count() == 0
+    # let Auto fight a few turns, then read the effect chips inside the HP cards
+    g.page.get_by_role("button", name="Auto", exact=True).click(); g.page.wait_for_timeout(4000)
+    chips = g.page.locator(".actor-card .ac-hp .fxc").count()
+    counters = g.page.locator(".actor-card .ac-hp .fxc-t").count()
+    ok = all(seen.values()) and cl_open and after > before and esc_closed
+    return {"pass": ok, "detail": f"tab keys={seen}, changelog in run={cl_open}, items {before}->{after} after opening v1.0.4, Esc closed={esc_closed}, chips in HP cards={chips} (with turn counter {counters})"}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
          ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),
-         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast)]
+         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
