@@ -124,12 +124,12 @@ def t_upgrade_inventory(g):
     if phase != "loot_ready":
         return {"pass": False, "detail": f"could not reach a non-combat phase ({phase})"}
     g.page.get_by_role("button", name="Auto", exact=True).click()  # stop auto
-    g.page.locator("nav.topnav button").nth(1).click()   # v1.0.3: Gear view
-    right = g.page.locator(".grid-gear > .panel").last
-    cell = right.locator("div[style*='aspect-ratio']", has_text="+15").filter(has_text="Ring").first
+    g.page.locator("nav.topnav button").nth(1).click()   # v1.0.5: Character view (gear merged in)
+    right = g.page.locator(".hero-right")
+    cell = right.locator(".icell", has_text="+15").first
     cell.click()
     right.get_by_role("button", name="⚒ Upgrade").click()
-    left = g.page.locator(".grid-gear")
+    left = g.page.locator(".grid-hero")
     stones = lambda inv, sub: sum(x.get("count", 1) for x in inv if x.get("subtype") == sub)
     inv0 = g.state()["run"]["inventory"]; enh0, ref0 = stones(inv0, "enhance_stone"), stones(inv0, "reforge_stone")
     left.get_by_role("button", name="💎 Enhance").click()
@@ -180,7 +180,7 @@ def t_encyclopedia(g):
     g.create_char()
     g.page.get_by_text("Story", exact=True).click()
     g.page.wait_for_timeout(300)
-    g.page.locator("nav.topnav button").nth(4).click()   # v1.0.3: Encyclopedia view
+    g.page.locator("nav.topnav button").nth(3).click()   # v1.0.5: Encyclopedia view
     g.page.get_by_role("button", name="Skills", exact=True).click()
     g.page.get_by_role("button", name="T2 Skills", exact=False).click()
     g.page.locator("div[style*='grid-template-columns: repeat(9']>div").first.click()
@@ -291,20 +291,20 @@ def t_ui_language(g):
     g.page.wait_for_timeout(400)
     nav = g.page.locator("nav.topnav button")
     views = []
-    for i, sel in enumerate([".battle", ".grid-gear", ".grid-2", ".grid-2", ".panel", ".menu-pop"]):
+    for i, sel in enumerate([".battle", ".grid-hero", ".grid-2", ".panel", ".menu-pop"]):
         nav.nth(i).click(); g.page.wait_for_timeout(150)
         views.append(g.page.locator(sel).count() > 0 and (i == 0 or g.page.locator(".battle").count() == 0))
     bars = g.page.evaluate("()=>{document.querySelector('nav.topnav button').click();return 0}")
     g.page.wait_for_timeout(200)
-    if g.page.locator(".menu-pop").count() == 0: nav.nth(5).click()
+    if g.page.locator(".menu-pop").count() == 0: nav.nth(4).click()
     g.page.locator(".menu-pop button", has_text="Vietnamese").click(); g.page.wait_for_timeout(300)
     vi_menu = g.page.locator(".menu-pop .seg").inner_text()
-    nav.nth(5).click(); g.page.wait_for_timeout(150)
+    nav.nth(4).click(); g.page.wait_for_timeout(150)
     vi = nav.nth(0).inner_text().strip()
     nav.nth(0).click(); g.page.wait_for_timeout(300)
     vi_body = g.page.inner_text("body")
-    nav.nth(5).click(); g.page.locator(".menu-pop button", has_text="Tiếng Anh").click(); g.page.wait_for_timeout(300)
-    nav.nth(5).click(); g.page.wait_for_timeout(150)
+    nav.nth(4).click(); g.page.locator(".menu-pop button", has_text="Tiếng Anh").click(); g.page.wait_for_timeout(300)
+    nav.nth(4).click(); g.page.wait_for_timeout(150)
     en = nav.nth(0).inner_text().strip()
     # v1.0.4: no English left on the language buttons while Vietnamese is on
     lang_ok = vi == "Chiến đấu" and en == "Battle" and "Hiệp" in vi_body and "English" not in vi_menu and "Tiếng Anh" in vi_menu
