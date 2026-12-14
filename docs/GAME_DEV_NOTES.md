@@ -25,6 +25,7 @@
 7. Mẫu prompt chung và mẫu ghi chép phiên bản
 8. Nhật ký phiên bản
 9. Bản sắc thị giác: đánh giá và định hướng (14/12/2026)
+10. Kế hoạch chi tiết v1.0.4 — Kim Dạ
 
 ---
 
@@ -138,12 +139,14 @@
 | 1.0.1 | Sửa lỗi | Lỗi #1–3 và #6–10 ở mục 1.3; #4–5 chờ quyết định (Q6) | 1.0.0 | ✅ 14/12/2026 |
 | 1.0.2 | Chỉ số và cân bằng | Lỗi #4, #5, #12, #15, #16; gộp Load/Import; khoảng giá trị Reforge | 1.0.1 | ✅ 14/12/2026 |
 | 1.0.3 | Hệ lượt, nhánh kỹ năng, giao diện, tiếng Việt | Thanh CR thay chia vòng; #11 (Q9 = B), #13, #14; boss Săn dùng special; thanh icon + màn chiến đấu mới; font Noto Serif; EN/VI | 1.0.2 | ✅ 14/12/2026 |
+| 1.0.4 | Kim Dạ — bản sắc thị giác | Bảng màu Kim Dạ (giữ màu gốc), hệ thống 4 lớp nền, thang chữ, bộ class dùng chung, gỡ màu viết tay, icon giao diện thay emoji; yêu cầu bổ sung của chủ dự án (mục 10.12) | 1.0.3 | 📋 kế hoạch |
 | 1.1.0 | Nền móng và bản offline | Vite, tách module, tự host font; **design tokens + bộ component dùng chung** (thay ~650 khối inline style); bỏ Babel lúc chạy; **bản offline 1 file .exe (Q3)** | 1.0.3 | 📋 |
-| 1.2.0 | Bản sắc "Thủy Mặc · Ngũ Sắc" | Bảng màu, thang chữ, khung, nút dạng ấn son; một bộ icon thay emoji ở giao diện; nền tranh thuỷ mặc cho từng vùng; hiệu ứng nét bút; theme Giấy (mặc định) và Đêm từ cùng token (mục 9) | 1.1.0 | 📋 (chờ Q10) |
+| 1.2.0 | Hoàn thiện bản sắc | Bộ icon đầy đủ cho kỹ năng/hiệu ứng/đồ (thay nốt emoji nội dung), nền riêng cho 10 vùng theo hệ lớp nền 1.0.4, hiệu ứng chuyển động | 1.1.0 | 📋 |
 | 1.3.0 | Minh hoạ và âm thanh | Chân dung nhân vật, quái, boss cùng một phong cách; nhạc nền và tiếng động cổ phong; màn Credits | 1.2.0 | 📋 (chờ Q11) |
 | 1.4.0 | Thế giới và lời văn | Bản đồ thế giới làm màn chính (mỗi ải là một địa danh); lời dẫn, câu mô tả cho đồ/kỹ năng; gợi ý theo ngữ cảnh; chú giải thuật ngữ; chuyển i18n sang khoá | 1.2.0 | 📋 |
 | 1.5.0 | Thiết bị và PWA | Tablet, thao tác cảm ứng, cài như app, cỡ chữ, giảm hiệu ứng | 1.3.0 | 📋 |
 
+> **Sửa lộ trình 14/12/2026 (lần 2):** Q10 chốt **Kim Dạ** — giữ nền xanh đen và vàng kim gốc, một theme duy nhất. Phần bản sắc thị giác làm được ngay trên file hiện tại nên tách thành **1.0.4**, không chờ 1.1.0.
 > **Sửa lộ trình 14/12/2026.** Bản 1.0.3 đã làm trước phần lớn song ngữ (cũ: 1.2.0) và bố cục máy tính/điện thoại cơ bản (cũ: 1.3.0). Lộ trình mới đặt **bản sắc thị giác** lên trước vì đây là vấn đề lớn nhất còn lại (mục 9). Mục 4.4–4.7 giữ làm tham khảo; phạm vi của chúng đã được chia lại vào bảng trên.
 
 **Lý do sắp thứ tự như vậy**
@@ -504,7 +507,7 @@ Làm 2 bước để kiểm soát chất lượng:
 | Q4 | ✅ **Đã chốt:** tên đầy đủ viết bằng tiếng Việt; viết tắt giữ tiếng Anh (ATK, DEF, HP, SPD, CRT, CDM, EFF, RES). Trong cùng một khối giao diện phải đồng nhất: bảng trạng thái đã dùng viết tắt thì mọi dòng trong bảng đều viết tắt, không trộn với tên đầy đủ. | 4.4 |
 | Q5 | ✅ **Đã chốt ở 1.0.3:** Spirit Severing = Hóa Thần, Undying = Bất Diệt, Martial Art = Công pháp, Mastery = Lĩnh ngộ (bảng thuật ngữ đầy đủ ở nhật ký v1.0.3). | 4.4 |
 | Q6 | ✅ **Đã chốt (14/12/2026): kích hoạt.** Làm ở 1.0.2; chỉ số đang chạy tốt (CRT, CDM, EFF) giữ nguyên, Encyclopedia sửa cho khớp. | 1.0.2 |
-| Q10 | **Hướng thị giác:** (A) Giấy – mực – ấn son, nền sáng, theme Đêm phụ *(đề xuất)*; (B) giữ nền tối nhưng đổi sang "mực đêm" với màu khoáng; (C) hướng khác. | 1.2.0 |
+| Q10 | ✅ **Đã chốt (14/12/2026): Kim Dạ.** Giữ màu gốc (nền #16182a, vàng kim #dcb450), một theme duy nhất, không chạy theo nền giấy của game tham khảo. Học cách *dùng nền* của game tham khảo chứ không học màu của nó. | 1.0.4 |
 | Q11 | **Nguồn tranh minh hoạ** (nhân vật, quái, nền): tự vẽ / thuê hoạ sĩ / tự tạo bằng công cụ AI ngoài rồi đưa vào / chỉ dùng hình vector đơn giản (bóng người, ấn). Ảnh hưởng giấy phép và Credits. | 1.3.0 |
 | Q12 | **Bản đồ thế giới** làm màn chính (như game tham khảo) hay giữ menu dạng danh sách? | 1.4.0 |
 | Q9 | ✅ **Đã chốt: phương án B.** Công pháp T2 nâng cấp theo bảng nhánh T2 chung (`genBranches`); Bách khoa hiển thị bảng này. Làm ở 1.0.3. | 1.0.3 |
@@ -779,63 +782,212 @@ Ba nguồn gây chắp vá:
 - **Tranh cùng một bút pháp** (thuỷ mặc đơn sắc, một chút màu) cho bản đồ, nhân vật, quái.
 - **Lời văn cùng giọng:** tên Hán Việt, câu gợi ý văn vẻ, nhật ký kể như truyện. Chữ cũng là một phần của theme.
 
-### 9.3 Đề xuất cho HoMa — "Thủy Mặc · Ngũ Sắc"
+### 9.3 Quyết định: Kim Dạ (thay cho đề xuất "Thủy Mặc · Ngũ Sắc")
 
-Ẩn dụ: **giấy dó + mực tàu + ấn son + năm màu khoáng của ngũ hành.** Phần riêng của HoMa so với game tham khảo là **ngũ sắc khoáng** gắn với hệ thống ngũ hành vốn là trục chính của gameplay.
+Đề xuất nền giấy ban đầu bị loại (Q10): nó làm mất màu gốc và đi theo game tham khảo. Hướng chốt là **Kim Dạ** — giữ nền xanh đen #16182a, vàng kim #dcb450, chữ kem, màu ngũ hành và độ hiếm cũ; chỉ cân lại độ sáng/độ chói và đặt luật dùng. Một theme duy nhất để không tốn công bảo trì nhiều tuỳ chọn.
 
-**Bảng màu (token đề xuất, theme Giấy):**
+Điều học từ game tham khảo không phải màu nền mà là **cách dùng nền**:
+1. **Mọi màn có một lớp "thế giới" tràn màn hình** (bản đồ, cảnh chiến đấu). Không màn nào là một khoảng màu trơn trống.
+2. **Giao diện là các panel nổi trên thế giới**, cùng một chất liệu và một kiểu khung. Nội dung không đặt thẳng lên nền thế giới.
+3. **Bố cục kiểu HUD:** panel bám góc/cạnh (trạng thái trên-trái, lối tắt trên-phải, hành động dưới-giữa); phần giữa để thế giới lộ ra.
+4. **Phân cấp nền rõ:** thế giới → panel → ô lõm (danh sách, thanh) → trạng thái chọn. Mỗi cấp chỉ có một màu.
+5. **Cửa sổ phụ dùng đúng kiểu panel** và làm tối thế giới phía sau, không đổi sang nền khác.
+6. **Chất nền có vân nhẹ và tối dần ở mép**, nhất quán ở mọi màn.
 
-| Vai trò | Token | Màu |
+Chi tiết thực hiện: mục 10.
+
+---
+
+## 10. Kế hoạch chi tiết v1.0.4 — Kim Dạ
+
+> Trạng thái: 📋 kế hoạch, chờ chủ dự án bổ sung yêu cầu (10.12) trước khi làm.
+> Phụ thuộc: v1.0.3. Không đổi gameplay, cân bằng hay định dạng save.
+
+### 10.1 Mục tiêu và thước đo
+
+**Mục tiêu:** toàn bộ game nhìn như một sản phẩm — một bảng màu gốc dùng theo luật, một hệ nền 4 lớp, một thang chữ, một bộ thành phần giao diện.
+
+**Đo trước/sau bằng script** (cùng script ở mục 9.1):
+
+| Chỉ số | 1.0.3 | Mục tiêu 1.0.4 |
 |---|---|---|
-| Nền giấy / giấy đậm | `--paper` / `--paper-2` | #F1E8D6 / #E4D7BC |
-| Mực (chữ chính) / mực nhạt (chữ phụ) | `--ink` / `--ink-2` | #2B2522 / #6B5E52 |
-| Đường kẻ khung | `--line` | #B9A888 |
-| Ấn son (hành động chính, sát thương, cảnh báo) | `--seal` | #A3271E |
-| Kim nhũ (đang chọn, hiếm cao) | `--gilt` | #A8803A |
-| Hỏa — chu sa | `--el-fire` | #B5452E |
-| Thủy — thanh đại | `--el-water` | #2F5D7C |
-| Mộc — lục thạch | `--el-wood` | #4F7A4A |
-| Kim — bạch ngân | `--el-metal` | #7C8288 |
-| Thổ — hoàng thổ | `--el-earth` | #A67C3D |
-| HP (thanh duy nhất) | `--hp` / `--hp-low` | #5E7D4E / #A3271E |
+| Mã màu viết thẳng trong component | 154 hex + 137 rgba | 0 (mọi màu đi qua token; ngoại lệ: tranh nền SVG) |
+| Cỡ chữ khác nhau | 22 (6–48 px) | 6 bậc, nhỏ nhất 12 px |
+| Kiểu bo góc | 11 | 3 (4 px, 8 px, tròn) |
+| Khối `style={{…}}` | 653 | dưới 200, chỉ còn bố cục/kích thước động |
+| Emoji ở khung giao diện (nút, tiêu đề, tab, thông báo) | nhiều | 0 |
+| Tương phản chữ phụ | 3,0:1 | ≥ 4,5:1 |
 
-Theme Đêm dùng **cùng tên token**, chỉ đảo giấy ↔ mực (#1C1A17 nền, #E9DFCB chữ). Độ hiếm thể hiện bằng **khung** (viền đơn → kép → góc ấn → viền kim nhũ) thay vì sáu màu chói.
+### 10.2 Bảng token Kim Dạ
 
-**Chữ:** Noto Serif (đã có) cho thân bài; tiêu đề dùng Noto Serif Display. Một chữ Hán trang trí (ví dụ 道 hoặc 五行) làm logo/ấn; chỉ trang trí, không dùng cho nội dung. Thang chữ: 12 / 14 / 16 / 20 / 28 / 40 px; nhỏ nhất 12 px.
+**Nền và chữ** (tương phản đo trên nền panel #1f2238):
 
-**Khung và khoảng cách:** viền 1 px màu `--line`, thêm một đường chỉ trong (khung kép) cho panel quan trọng; bo góc 2 px (panel) và tròn (ấn tròn); khoảng cách bậc 4/8/12/16/24/32.
+| Token | Màu | Vai trò | Tương phản |
+|---|---|---|---|
+| `--world-0` | #0f1120 | Mép tối của lớp thế giới, lớp phủ sau cửa sổ phụ | — |
+| `--world` | #16182a | Lớp thế giới (màu gốc) | — |
+| `--panel` | #1f2238 | Panel | — |
+| `--panel-raised` | #272b46 | Panel khi rê chuột, tooltip | — |
+| `--inset` | #121428 | Ô lõm: danh sách, rãnh thanh HP, ô đồ trống | — |
+| `--line` | vàng kim 18% | Viền panel | — |
+| `--line-strong` | vàng kim 40% | Viền panel chính, ô được chọn | — |
+| `--text` | #e6dfcc | Chữ chính | 11,7:1 |
+| `--text-2` | #a3a1b8 | Chữ phụ (thay #6a6a80 cũ chỉ đạt 3,0:1) | 6,2:1 |
+| `--text-3` | #7c7b92 | Chú thích phụ, trạng thái tắt; chỉ cỡ ≥ 14 px | 3,8:1 |
 
-**Icon:** một khuôn duy nhất — ô ấn son vuông, hình màu giấy (thanh icon, nút hành động); icon nét mực đơn sắc cho chỗ nhỏ trong chữ. Nguồn: game-icons.net (CC BY 3.0, đổi màu được) hoặc tự vẽ SVG; ghi Credits. Bỏ emoji khỏi giao diện.
+**Màu nhấn và ngữ nghĩa:**
 
-**Tranh:** một bút pháp thuỷ mặc đơn sắc + một màu điểm (màu hệ). Nền 10 vùng tương ứng 10 ải; chân dung nhân vật/quái cùng khung tranh. Nguồn chờ Q11.
+| Token | Màu | Chỉ dùng cho |
+|---|---|---|
+| `--gold` | #dcb450 | Thứ bấm được hoặc đang chọn: nút chính, tab đang mở, mục chọn, tiêu đề panel |
+| `--gold-hi` / `--gold-lo` | #f0d878 / #9a7a30 | Rê chuột / bấm giữ nút vàng |
+| `--gold-wash` | vàng kim 10% | Nền mục đang chọn |
+| `--hp` | #6fbf73 | Thanh HP, hồi máu (7,0:1) |
+| `--danger` | #e0604a | Sát thương nhận, máu thấp, cảnh báo, xoá (4,4:1 — chỉ cỡ ≥ 14 px hoặc in đậm) |
+| `--shield` | #6a9ee0 | Khiên |
 
-**Chuyển động:** mực loang khi mở màn (200–300 ms), nét bút quét khi trúng đòn, số sát thương như viết bút lông; có tuỳ chọn giảm hiệu ứng.
+**Màu phân loại** (giữ sắc độ gốc, cân lại độ sáng; mọi màu ≥ 4,4:1 trên panel):
 
-**Âm thanh:** cổ cầm, sáo, chiêng nhỏ cho mở bảng/đột phá; nguồn CC0 (freesound).
+| Ngũ hành | Màu | Độ hiếm | Màu |
+|---|---|---|---|
+| Hỏa | #e0674a | Phổ thông | #9a9aa6 |
+| Thủy | #4f8fe0 | Ưu tú | #5fb36b |
+| Mộc | #5fb35a | Hiếm | #5a9ee0 |
+| Kim | #c9cdd3 | Sử thi | #b07ae0 |
+| Thổ | #c99a4e | Huyền thoại | #dcb450 (= vàng kim) |
+| | | Thần thoại | #e06a9a |
 
-**Lời văn:** tên Hán Việt (đã có ở 1.0.3); thêm một câu mô tả cho mỗi đồ, kỹ năng, quái; nhật ký trận viết như truyện ("Hung Lang vồ tới, Lôi Trảm chém trả 120").
+**Luật dùng màu:**
+1. Tỉ lệ 60–30–10: thế giới/panel ~60%, chữ ~30%, vàng kim ≤ 10% diện tích.
+2. Vàng kim không dùng để trang trí. Thấy vàng kim = bấm được, đang chọn, hoặc tiêu đề panel.
+3. Màu ngũ hành chỉ ở thứ thuộc về hệ (cờ phe, nguyên tố quái, kỹ năng). Màu độ hiếm chỉ ở tên và viền đồ.
+4. Đỏ chỉ cho sát thương nhận/nguy hiểm; xanh lá chỉ cho HP/hồi máu.
+5. Không gradient trang trí, không glow. Ngoại lệ duy nhất: nhịp sáng của nút "Tiếp" và nhân vật đang tới lượt.
 
-### 9.4 Việc có thể làm sớm (trước khi có tranh)
+### 10.3 Hệ thống nền 4 lớp
 
-1. Gom mọi màu, cỡ chữ, bo góc thành token CSS; đổi theme Giấy/Đêm chỉ bằng token (1.1.0).
-2. Thay icon thanh điều hướng và nút hành động bằng ấn son (1.2.0, việc nhỏ, đổi cảm giác ngay).
-3. Hạ độ bão hoà màu hệ/độ hiếm sang bảng khoáng sắc; độ hiếm chuyển sang kiểu khung.
-4. Thay nền tối bằng nền giấy có vân nhẹ (SVG noise); giữ tranh núi 1.0.3, đổi sang mực đậm.
-5. Bỏ cỡ chữ dưới 12 px; Bách khoa dùng thang chữ chung.
+| Lớp | Thành phần | Luật |
+|---|---|---|
+| 0 — Thế giới | `--world` + vân mờ + tối dần ở mép; màn chiến đấu là tranh núi đêm (đã có ở 1.0.3) | Tràn màn hình, cố định sau mọi màn. Không đặt chữ thường trực tiếp lên lớp này (trừ tên đơn vị trong đấu trường, có bóng chữ) |
+| 1 — Panel | `--panel`, viền `--line`, bo 8 px; panel chính có khung góc vàng kim | Mọi nhóm nội dung nằm trong panel. Panel không lồng panel |
+| 2 — Ô lõm | `--inset`, không viền hoặc viền `--line` | Danh sách, ô đồ, rãnh thanh, bảng số trong panel |
+| 3 — Trạng thái | Chọn: `--gold-wash` + viền `--line-strong`; rê chuột: `--panel-raised` | Mỗi nhóm chỉ một mục được chọn |
 
-### 9.5 Prompt mẫu cho 1.2.0
+Cửa sổ phụ (modal) = panel chính ở giữa, phía sau phủ `--world-0` 70%. Tooltip = `--panel-raised`, viền `--line`.
+
+**Bố cục từng màn:**
+
+| Màn | Lớp thế giới | Panel |
+|---|---|---|
+| Chọn nhân vật | Nền đêm + núi mờ | Một panel chính giữa; thẻ ngũ hành/công pháp là ô lõm, thẻ được chọn theo lớp 3 |
+| Menu chính | Nền đêm + núi mờ + logo | Cột panel giữa: Tiếp tục, chế độ chơi, Xuất/Nhập; thành tích là ô lõm |
+| Chiến đấu | Đấu trường tràn chiều ngang | Thanh lượt, 2 thẻ nhân vật, hàng kỹ năng, hàng điều khiển, nhật ký — cùng một kiểu panel |
+| Trang bị / Nhân vật / Công pháp | Nền đêm | 2–3 panel cột; ô đồ, ô chỉ số là ô lõm |
+| Bách khoa | Nền đêm | Một panel lớn; tab trên, lưới thẻ là ô lõm, chi tiết là panel nổi |
+| Cài đặt | Nền đêm | Một panel hẹp |
+| Thắng / thua / nhận đồ / chọn phúc lành | Màn hiện tại tối đi | Modal |
+
+### 10.4 Chữ
+
+| Bậc | Cỡ | Đậm | Dùng cho |
+|---|---|---|---|
+| `--fs-xs` | 12 px | 400 | Chú thích, phím tắt, nhãn chỉ số |
+| `--fs-sm` | 14 px | 400 | Chữ trong panel, nhật ký |
+| `--fs-md` | 16 px | 400/600 | Tên đơn vị, nút, giá trị chính |
+| `--fs-lg` | 20 px | 600 | Tiêu đề panel, tên kỹ năng |
+| `--fs-xl` | 26 px | 600 | Tiêu đề màn, tên chiêu giữa màn hình |
+| `--fs-2xl` | 34 px | 600 | Logo, thông báo thắng/thua |
+
+Font Noto Serif (đã có). Tiêu đề panel viết hoa, giãn chữ 0,12em, màu vàng kim. Số liệu dùng chữ số đều nhau (`tabular-nums`).
+
+### 10.5 Khoảng cách, viền, khung
+
+- Khoảng cách theo bậc 4/8/12/16/24/32 px. Panel đệm 12 px (điện thoại 10 px), khe giữa panel 12 px.
+- Bo góc: 4 px (nút, ô lõm, chip), 8 px (panel, modal), tròn (chấm trạng thái, khung huy hiệu).
+- Viền 1 px. Panel chính và modal có **khung góc**: 4 đoạn vàng kim dài 10 px ở 4 góc (vẽ bằng CSS). Đây là dấu hiệu nhận diện của HoMa; panel phụ chỉ có viền thường.
+- Ô đồ: viền theo màu độ hiếm; Huyền thoại/Thần thoại thêm khung góc.
+
+### 10.6 Bộ class dùng chung
+
+| Class | Mô tả |
+|---|---|
+| `.world` | Lớp thế giới cố định (nền, vân, tối mép) |
+| `.panel`, `.panel--main` | Panel thường / panel có khung góc |
+| `.panel-title` | Tiêu đề panel |
+| `.inset` | Ô lõm |
+| `.btn`, `.btn--primary`, `.btn--ghost`, `.btn--danger` | Nút viền / vàng kim đặc / không viền / đỏ |
+| `.tab`, `.tab.is-active` | Tab và thanh icon |
+| `.chip`, `.badge` | Nhãn nhỏ, huy hiệu hiệu ứng |
+| `.hp-bar` | Thanh duy nhất (có từ 1.0.3, chuyển sang token) |
+| `.stat`, `.stat-grid` | Ô chỉ số dạng số (có từ 1.0.3, chuyển sang token) |
+| `.slot`, `.slot--{độ hiếm}` | Ô đồ |
+| `.medal`, `.medal--{hệ}` | Khung tròn chứa emoji quái/kỹ năng (10.7) |
+| `.modal`, `.modal-backdrop` | Cửa sổ phụ |
+| `.tip` | Tooltip |
+| `.log-line--{loại}` | Dòng nhật ký theo loại |
+| `.el--{hệ}`, `.r--{độ hiếm}` | Màu chữ phân loại |
+
+Hằng `C`, `R_COLOR` và màu trong `ELEMENTS` trỏ về token, nên code JS không còn mã màu riêng.
+
+### 10.7 Icon trong 1.0.4
+
+- **Khung giao diện** (nút, tiêu đề, tab, thông báo, hàng điều khiển, Cài đặt): thay emoji bằng icon SVG một nét, màu theo chữ — cùng kiểu thanh icon 1.0.3. Khoảng 25 icon: lưu, xuất, nhập, khoá, cường hoá, tái luyện, phân rã, tự động, tốc độ, rút lui, tiếp, đột phá, xoá, đóng…
+- **Nội dung** (quái, kỹ năng, đồ, hiệu ứng): tạm giữ emoji, đặt trong khung tròn `.medal` nền `--inset`, viền theo hệ/độ hiếm, để emoji đọc như huy hiệu thay vì hình rời rạc. Thay hẳn ở 1.2.0.
+
+### 10.8 Chuyển động
+
+Hai thời lượng: 150 ms (rê chuột, bấm) và 250 ms (mở panel/modal, đổi màn), một đường cong `ease-out`. Bỏ nhịp sáng trang trí; giữ nhịp sáng nút Tiếp, tên chiêu giữa màn hình, rung nhẹ khi trúng đòn. Tôn trọng `prefers-reduced-motion`.
+
+### 10.9 Các bước thực hiện
+
+| # | Việc | Cỡ | Kiểm tra |
+|---|---|---|---|
+| 1 | Token Kim Dạ + bộ class (10.2–10.6) | M | Trang mẫu nội bộ hiển thị mọi class |
+| 2 | Ánh xạ 291 màu viết tay → token theo vai trò từng chỗ dùng | L | Script: màu ngoài token = 0 |
+| 3 | Lớp thế giới `.world` cho mọi màn | S | Ảnh chụp mọi màn |
+| 4 | Chuyển từng màn sang panel/ô lõm/trạng thái: chiến đấu → trang bị → nhân vật → công pháp → menu/chọn nhân vật → bách khoa → modal | L | Ảnh trước/sau từng màn |
+| 5 | Thang chữ 6 bậc, bỏ chữ < 12 px (Bách khoa nặng nhất) | M | Script đo cỡ chữ |
+| 6 | Icon khung giao diện thay emoji (10.7) | M | Emoji ở khung = 0 |
+| 7 | Chuyển động (10.8) | S | Bật/tắt giảm chuyển động |
+| 8 | Bỏ theme sáng (nếu D1 = bỏ) | S | Không còn nút đổi theme |
+| 9 | Yêu cầu bổ sung của chủ dự án (10.12) | ? | Theo từng yêu cầu |
+| 10 | Test e2e (selector mới), ảnh chụp EN/VI × máy tính/điện thoại, tương phản, độ phủ bản dịch, dev note, phát hành | M | 10/10 test đạt |
+
+Bước 1–2 làm trước vì mọi bước sau dùng token. Màn chiến đấu làm đầu vì người chơi nhìn nhiều nhất.
+
+### 10.10 Rủi ro
+
+| Rủi ro | Cách xử lý |
+|---|---|
+| Ánh xạ màu tự động làm sai nghĩa (đỏ cảnh báo thành đỏ Hỏa) | Ánh xạ theo vai trò từng chỗ dùng, không chỉ theo màu gần nhất; so ảnh trước/sau |
+| Lớp dịch tiếng Việt dựa vào chữ tiếng Anh; đổi chữ trên nút làm mất bản dịch | Không đổi câu chữ trong 1.0.4; nếu đổi thì cập nhật từ điển cùng lúc và chạy lại script độ phủ |
+| Test e2e dựa vào selector cũ | Chuyển selector sang class mới ở bước 10 |
+| Bách khoa nhiều chữ nhỏ; lên 12 px làm vỡ bố cục | Giảm số cột lưới; cho cuộn trong panel |
+
+### 10.11 Quyết định cần chốt
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| D1 | Bỏ theme sáng hiện có? | **Bỏ** — một theme duy nhất, không tốn công cho tuỳ chọn |
+| D2 | Emoji nội dung (quái, kỹ năng, đồ) giữ tạm đến 1.2.0 trong khung huy hiệu? | **Giữ tạm** |
+| D3 | Khung góc vàng kim làm dấu hiệu nhận diện cho panel chính và đồ Huyền thoại/Thần thoại? | **Có** |
+
+### 10.12 Yêu cầu bổ sung của chủ dự án
+
+*(Chờ chủ dự án bổ sung. Mỗi yêu cầu ghi: mô tả, lý do, màn bị ảnh hưởng, câu hỏi cần làm rõ nếu chạm tới logic game.)*
+
+### 10.13 Prompt thực hiện
 
 ```text
-[VAI TRÒ] Bạn là art director kiêm front-end developer.
-[BỐI CẢNH] HoMa 1.1.0 đã có token CSS và component dùng chung. Định hướng: dev note mục 9 (Thủy Mặc · Ngũ Sắc), Q10 = <A/B/C>.
-[MỤC TIÊU] Toàn bộ giao diện dùng một chất liệu: giấy – mực – ấn son – ngũ sắc khoáng.
+[VAI TRÒ] Bạn là UI designer kiêm front-end developer của HoMa.
+[BỐI CẢNH] HoMa 1.0.3 (một file index.html, React UMD). Kế hoạch: dev note mục 10 (Kim Dạ). Q10 = Kim Dạ; D1–D3 = <đã chốt>.
+[MỤC TIÊU] Toàn bộ giao diện dùng bảng token Kim Dạ, hệ nền 4 lớp, thang chữ 6 bậc, bộ class dùng chung.
 [PHẠM VI]
-  Làm: bảng token theme Giấy và Đêm; thang chữ 12–40 px; khung panel đơn/kép; nút và icon dạng ấn son;
-       độ hiếm bằng kiểu khung; thay emoji giao diện bằng bộ icon <game-icons.net | tự vẽ>;
-       nền giấy có vân; hiệu ứng mực loang và nét bút; trang Credits.
-  KHÔNG làm: sao chép hình ảnh, câu chữ hay mã của game tham khảo; dùng asset giấy phép NC hoặc không rõ nguồn.
-[RÀNG BUỘC] Tương phản chữ ≥ 4.5:1; nhỏ nhất 12 px; không còn mã màu viết thẳng trong component.
-[ĐẦU RA] tokens.css, bộ component, assets/icons, CREDITS.md, ảnh chụp trước/sau mọi màn ở máy tính và điện thoại.
-[NGHIỆM THU] Script đo: số mã màu ngoài token = 0, số cỡ chữ ≤ 6, emoji ở giao diện = 0; mọi test e2e đạt.
-[DEV NOTE] Ghi mục v1.2.0 với bảng chỉ số trước/sau như mục 9.1.
+  Làm: các bước 10.9 theo thứ tự; các yêu cầu ở 10.12.
+  KHÔNG làm: đổi gameplay, cân bằng, định dạng save; đổi câu chữ hiển thị (trừ khi cập nhật từ điển VI cùng lúc);
+             sao chép hình ảnh, câu chữ hay mã của game tham khảo.
+[RÀNG BUỘC] Tương phản chữ ≥ 4,5:1 (chữ phụ cỡ ≥ 14 px ≥ 3:1); nhỏ nhất 12 px; màu chỉ qua token.
+[ĐẦU RA] index.html; ảnh chụp trước/sau mọi màn (EN/VI × 1440×900 và 390×844); bảng chỉ số 10.1 trước/sau.
+[NGHIỆM THU] Đạt mọi mục tiêu bảng 10.1; 10/10 test e2e; độ phủ bản dịch không giảm.
+[DEV NOTE] Ghi mục v1.0.4 ở phần 8.
 ```
