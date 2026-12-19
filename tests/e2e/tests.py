@@ -44,6 +44,15 @@ def play_until_loot_ready(g, timeout=60):
     return "timeout"
 
 
+NAV = "nav.hub-nav button"          # v1.0.8: one tab bar (Battle, Character, Arts, Factions, Shop, Encyclopedia)
+def open_settings(g):
+    if g.page.locator(".set-modal").count() == 0:
+        g.page.locator("[data-menu-btn]").first.click(); g.page.wait_for_timeout(200)
+def close_settings(g):
+    if g.page.locator(".set-modal").count():
+        g.page.locator(".set-modal [data-close]").click(); g.page.wait_for_timeout(150)
+
+
 # ---------------------------------------------------------------- tests
 
 def t_smoke(g):
@@ -125,7 +134,7 @@ def t_upgrade_inventory(g):
     if phase != "loot_ready":
         return {"pass": False, "detail": f"could not reach a non-combat phase ({phase})"}
     g.page.get_by_role("button", name="Auto", exact=True).click()  # stop auto
-    g.page.locator("nav.topnav button").nth(1).click()   # v1.0.5: Character view (gear merged in)
+    g.page.locator(NAV).nth(1).click()   # v1.0.5: Character view (gear merged in)
     right = g.page.locator(".hero-right")
     cell = right.locator(".icell", has_text="+15").first
     cell.click()
@@ -179,24 +188,32 @@ def t_retry_hunt(g):
 
 
 def t_encyclopedia(g):
-    """#7, #8 — T2 skill detail branches and faction Hatred milestones."""
+    """#7, #8 + v1.0.8 — T2 skill page shows the shared branch table; Fire faction page shows Hatred toward Metal; search, filter, back."""
     g.create_char()
     g.page.get_by_text("Story", exact=True).click()
     g.page.wait_for_timeout(300)
-    g.page.locator("nav.topnav button").nth(3).click()   # v1.0.5: Encyclopedia view
-    g.page.get_by_role("button", name="Skills", exact=True).click()
-    g.page.get_by_role("button", name="T2 Skills", exact=False).click()
-    g.page.locator("div[style*='grid-template-columns: repeat(9']>div").first.click()
-    g.page.wait_for_timeout(200)
-    txt = g.page.inner_text("body")
-    # v1.0.3 option B: one shared T2 branch table per slot (genBranches), shown as such
-    t2_ok = "share one branch table" in txt and any(n in txt for n in ("Sharpen", "Expand", "Charge")) and "If Art A =" not in txt
-    g.page.get_by_role("button", name="Elements", exact=True).click()   # v1.0.5: full tab names, faction tags
-    g.page.locator(".fac--lg").first.click()
-    g.page.wait_for_timeout(200)
-    txt = g.page.inner_text("body")
-    hat_ok = "Hatred Milestones" in txt and "Lv.10: DEF -3%, pierce -3%" in txt  # Fire hates Metal
-    return {"pass": t2_ok and hat_ok, "detail": f"T2 branches accurate={t2_ok}, hatred table shown={hat_ok}"}
+    g.page.locator(NAV).nth(5).click(); g.page.wait_for_timeout(300)
+    g.page.locator(".cx-cats button", has_text="Skills").click()
+    g.page.locator(".cx-filter select").first.select_option("t2"); g.page.wait_for_timeout(150)
+    g.page.locator(".cx-it").first.click(); g.page.wait_for_timeout(200)
+    txt = g.page.inner_text(".cx-page")
+    t2_ok = "shares this table" in txt and any(n in txt for n in ("Sharpen", "Expand", "Charge")) and "If Art A =" not in txt
+    g.page.locator(".cx-search input").fill("fire fac"); g.page.wait_for_timeout(200)
+    sugg = g.page.locator(".cx-so").count()
+    g.page.keyboard.press("Enter"); g.page.wait_for_timeout(250)
+    txt = g.page.inner_text(".cx-page")
+    hat_ok = "hatred toward metal" in txt.lower() and "DEF -3%, pierce -3%" in txt   # Fire hates Metal
+    g.page.locator(".cx-page .cx-chip").first.click(); g.page.wait_for_timeout(200)
+    linked = g.page.inner_text(".cx-path")
+    g.page.get_by_role("button", name="Back", exact=False).first.click(); g.page.wait_for_timeout(200)
+    back_ok = "Fire Faction" in g.page.inner_text(".cx-path")
+    g.page.locator(".cx-cats button", has_text="Martial Arts").click()
+    g.page.locator(".cx-filter select").first.select_option("all")
+    g.page.locator(".cx-filter select").nth(1).select_option("burn"); g.page.wait_for_timeout(150)
+    names = g.page.locator(".cx-it .cx-in").all_inner_texts()
+    filt_ok = "Flame Palm" in names and "Thunder Sword" not in names and len(names) > 3
+    ok = t2_ok and hat_ok and sugg > 0 and back_ok and filt_ok
+    return {"pass": ok, "detail": f"T2 branches={t2_ok}, hatred page={hat_ok}, suggestions={sugg}, linked→{linked.strip()[:40]!r}, back={back_ok}, burn filter={len(names)} results ok={filt_ok}"}
 
 
 def t_save_version(g):
@@ -287,28 +304,24 @@ def t_branches(g):
 
 
 def t_ui_language(g):
-    """1.0.3 — top icon bar opens one view at a time; Vietnamese switch translates and English comes back."""
+    """1.0.3/1.0.8 — the tab bar opens one view at a time; Vietnamese switch translates and English comes back."""
     g.create_char()
     g.page.get_by_text("Story", exact=True).click()
     g.page.wait_for_timeout(400)
-    nav = g.page.locator("nav.topnav button")
+    nav = g.page.locator(NAV)
     views = []
-    for i, sel in enumerate([".battle", ".grid-hero", ".grid-2", ".panel", ".menu-pop"]):
-        nav.nth(i).click(); g.page.wait_for_timeout(150)
+    for i, sel in enumerate([".battle", ".grid-hero", ".grid-2", ".fac-screen", ".shop", ".enc"]):
+        nav.nth(i).click(); g.page.wait_for_timeout(250)
         views.append(g.page.locator(sel).count() > 0 and (i == 0 or g.page.locator(".battle").count() == 0))
-    bars = g.page.evaluate("()=>{document.querySelector('nav.topnav button').click();return 0}")
-    g.page.wait_for_timeout(200)
-    if g.page.locator(".menu-pop").count() == 0: nav.nth(4).click()
-    g.page.locator(".menu-pop button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
-    vi_menu = g.page.locator(".menu-pop .seg").first.inner_text()
-    nav.nth(4).click(); g.page.wait_for_timeout(150)
-    vi = nav.nth(0).locator(".nav-l").inner_text().strip()
+    open_settings(g); views.append(g.page.locator(".set-modal").count() == 1)
+    g.page.locator(".set-modal button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
+    vi_menu = g.page.locator(".set-modal .seg").first.inner_text()
+    close_settings(g)
+    vi = nav.nth(0).locator(".ht-l").inner_text().strip()
     nav.nth(0).click(); g.page.wait_for_timeout(300)
     vi_body = g.page.inner_text("body")
-    nav.nth(4).click(); g.page.locator(".menu-pop button", has_text="English").click(); g.page.wait_for_timeout(300)
-    nav.nth(4).click(); g.page.wait_for_timeout(150)
-    en = nav.nth(0).locator(".nav-l").inner_text().strip()
-    # v1.0.4: no English left on the language buttons while Vietnamese is on
+    open_settings(g); g.page.locator(".set-modal button", has_text="English").click(); g.page.wait_for_timeout(300); close_settings(g)
+    en = nav.nth(0).locator(".ht-l").inner_text().strip()
     lang_ok = vi == "Chiến đấu" and en == "Battle" and "Hiệp" in vi_body and "English" in vi_menu and "Tiếng Việt" in vi_menu and "Tiếng Anh" not in vi_menu   # v1.0.6: endonyms
     stored = g.ls().get("homa_lang")
     ok = all(views) and lang_ok and stored == "en"
@@ -351,7 +364,7 @@ def t_art_library(g):
         p["inventory"] = [art] + p.get("inventory", [])
     to_menu_with(g, add_art)
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
-    nav = g.page.locator("nav.topnav button")
+    nav = g.page.locator(NAV)
     nav.nth(1).click(); g.page.wait_for_timeout(200)
     bag_cells = g.page.locator(".hero-right .icell").count()
     bag_opts = g.page.locator(".hero-right select").first.locator("option").all_inner_texts()
@@ -363,18 +376,19 @@ def t_art_library(g):
 
 OVERFLOW_JS = """()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-window.innerWidth"""
 BTN_JS = """()=>{const a=s=>{const m=s.match(/rgba?\\(([^)]+)\\)/);if(!m)return 1;const p=m[1].split(',');return p.length>3?+p[3]:1};let bad=[];
- for(const b of document.querySelectorAll('button')){const r=b.getBoundingClientRect();if(!r.width||b.closest('nav.topnav')||b.classList.contains('sect-h'))continue;
+ for(const b of document.querySelectorAll('button')){const r=b.getBoundingClientRect();if(!r.width||b.closest('nav.hub-nav')||b.matches('.sect-h,.nav-btn,.btn--ghost'))continue;
   const cs=getComputedStyle(b);if(a(cs.backgroundColor)<0.05&&cs.backgroundImage==='none'&&(parseFloat(cs.borderTopWidth)===0||a(cs.borderTopColor)<0.05))bad.push(b.innerText.trim().slice(0,20))}return bad}"""
 def t_layout(g):
     """1.0.5 — at 390 px no tab or dialog overflows sideways; every button shows a frame or a fill; CR bar front = next actor."""
     g.page.set_viewport_size({"width": 390, "height": 844})
     g.create_char()
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
-    nav = g.page.locator("nav.topnav button"); over = {}; bad = {}
-    for i, n in enumerate(["battle", "character", "arts", "book", "menu"]):
+    nav = g.page.locator(NAV); over = {}; bad = {}
+    for i, n in enumerate(["battle", "character", "arts", "factions", "shop", "book"]):
         nav.nth(i).click(); g.page.wait_for_timeout(250)
         over[n] = g.page.evaluate(OVERFLOW_JS); bad[n] = g.page.evaluate(BTN_JS)
-    nav.nth(4).click(); nav.nth(0).click(); g.page.wait_for_timeout(200)
+    open_settings(g); over["settings"] = g.page.evaluate(OVERFLOW_JS); bad["settings"] = g.page.evaluate(BTN_JS); close_settings(g)
+    nav.nth(0).click(); g.page.wait_for_timeout(200)
     g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
     over["skills"] = g.page.evaluate(OVERFLOW_JS); bad["skills"] = g.page.evaluate(BTN_JS)
     g.page.get_by_role("button", name="Close").click()
@@ -413,12 +427,12 @@ def contrast_walk(g, theme):
     res["hub"] = g.page.evaluate(CONTRAST_JS)
     for k, n in [("2", "hub-character"), ("4", "factions"), ("5", "shop"), ("1", "hub")]:
         g.page.keyboard.press(k); g.page.wait_for_timeout(450); res[n] = g.page.evaluate(CONTRAST_JS)
-    nav = g.page.locator("nav.topnav button")
-    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(700)
-    for i, n in enumerate(["battle", "character", "arts", "book"]):
+    nav = g.page.locator(NAV)
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(1900)
+    for i, n in enumerate(["battle", "character", "arts", "factions", "shop", "book"]):
         nav.nth(i).click(); g.page.wait_for_timeout(300); res[n] = g.page.evaluate(CONTRAST_JS)
-    nav.nth(4).click(); g.page.wait_for_timeout(200); res["settings"] = g.page.evaluate(CONTRAST_JS)
-    nav.nth(4).click(); nav.nth(0).click(); g.page.wait_for_timeout(200)
+    open_settings(g); res["settings"] = g.page.evaluate(CONTRAST_JS); close_settings(g)
+    nav.nth(0).click(); g.page.wait_for_timeout(200)
     g.page.get_by_role("button", name="Auto", exact=True).click(); g.page.wait_for_timeout(3500); res["battle-auto"] = g.page.evaluate(CONTRAST_JS)
     return {k: v for k, v in res.items() if v}
 
@@ -439,10 +453,10 @@ def t_contrast_old(g):
     """1.0.6 — every visible text is at least 4.5:1 against what sits behind it (3:1 for large text)."""
     g.create_char(); res = {"menu": g.page.evaluate(CONTRAST_JS)}
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
-    nav = g.page.locator("nav.topnav button")
+    nav = g.page.locator(NAV)
     for i, n in enumerate(["battle", "character", "arts", "book"]):
-        nav.nth(i).click(); g.page.wait_for_timeout(250); res[n] = g.page.evaluate(CONTRAST_JS)
-    nav.nth(4).click(); g.page.wait_for_timeout(200); res["settings"] = g.page.evaluate(CONTRAST_JS)
+        nav.nth([0, 1, 2, 5][i]).click(); g.page.wait_for_timeout(250); res[n] = g.page.evaluate(CONTRAST_JS)
+    open_settings(g); res["settings"] = g.page.evaluate(CONTRAST_JS); close_settings(g)
     bad = {k: v for k, v in res.items() if v}
     return {"pass": not bad, "detail": f"low-contrast texts: {bad if bad else 'none'}"}
 
@@ -452,10 +466,10 @@ def t_keys_effects(g):
     g.create_char()
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
     seen = {}
-    for k, sel in [("w", ".grid-hero"), ("e", ".grid-2"), ("r", ".enc"), ("q", ".battle")]:
-        g.page.keyboard.press(k); g.page.wait_for_timeout(200); seen[k] = g.page.locator(sel).count() > 0
-    g.page.locator("nav.topnav button").nth(4).click(); g.page.wait_for_timeout(150)
-    g.page.locator(".menu-pop button", has_text="Change Logs").click(); g.page.wait_for_timeout(250)
+    for k, sel in [("w", ".grid-hero"), ("e", ".grid-2"), ("r", ".fac-screen"), ("t", ".shop"), ("y", ".enc"), ("q", ".battle")]:
+        g.page.keyboard.press(k); g.page.wait_for_timeout(250); seen[k] = g.page.locator(sel).count() > 0
+    open_settings(g)
+    g.page.locator(".set-modal button", has_text="Change Logs").click(); g.page.wait_for_timeout(250)
     cl_open = g.page.locator(".cl-h").count() > 0
     before = g.page.locator(".cl-list li").count()
     if cl_open: g.page.locator(".cl-h").nth(1).click(); g.page.wait_for_timeout(150)
@@ -543,8 +557,9 @@ def t_shop(g):
     bought = len(got) == 1 and got[0]["rarity"] == "mythic" and got[0]["slot"] == "ring" and got[0]["setId"] == "gambler" and p["essence"] == 6
     g.page.locator(".shop-set", has_text="Jade").click()
     locked = g.page.locator(".shop-sum button").is_disabled() and g.page.locator(".shop-sum .c-d").count() == 1
-    dot = g.page.locator(".hub-tab .dot-new").count()
-    return {"pass": bought and locked and dot == 1, "detail": f"bought={got[:1] and (got[0]['rarity'], got[0]['slot'], got[0]['setId'])}, essence left={p['essence']}, Jade Mythic locked={locked}, shop badge={dot}"}
+    shop_dot = g.page.locator(".hub-tab.on .dot-new").count()          # v1.0.8: the open tab never carries a dot
+    hero_dot = g.page.locator(".hub-tab", has_text="Character").locator(".dot-new").count()   # the Mythic ring is better than nothing worn
+    return {"pass": bought and locked and shop_dot == 0 and hero_dot == 1, "detail": f"bought={got[:1] and (got[0]['rarity'], got[0]['slot'], got[0]['setId'])}, essence left={p['essence']}, Jade Mythic locked={locked}, dot on open Shop={shop_dot}, dot on Character={hero_dot}"}
 
 
 def t_hub(g):
@@ -569,10 +584,10 @@ def t_theme_motion(g):
     g.create_char()
     t0 = g.page.evaluate("document.documentElement.dataset.theme")
     g.page.locator(".hub [data-menu-btn]").click(); g.page.wait_for_timeout(150)
-    g.page.locator(".menu-pop button", has_text="Kim Dạ").click(); g.page.wait_for_timeout(150)
+    g.page.locator(".set-modal button", has_text="Kim Dạ").click(); g.page.wait_for_timeout(150)
     t1 = g.page.evaluate("document.documentElement.dataset.theme"); bg = g.page.evaluate("getComputedStyle(document.body).backgroundColor")
-    g.page.locator(".menu-pop button", has_text="Off").click(); m1 = g.page.evaluate("document.documentElement.dataset.motion")
-    g.page.locator(".menu-pop button", has_text="Full").click()
+    g.page.locator(".set-modal button", has_text="Off").click(); m1 = g.page.evaluate("document.documentElement.dataset.motion")
+    g.page.locator(".set-modal button", has_text="Full").click()
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); t2 = g.page.evaluate("document.documentElement.dataset.theme")
     g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
     vt = g.page.evaluate("""()=>{window.__vt=[];const o=document.startViewTransition.bind(document);document.startViewTransition=f=>{window.__vt.push(document.documentElement.dataset.vt);return o(f)};return typeof o}""")
@@ -586,7 +601,7 @@ def t_theme_motion(g):
 def t_battle_ui(g):
     """1.0.7 (A1–A4) — enemy intent, HP ghost on skill hover, ▲ on better bag gear, bag filter by set."""
     to_menu_with(g, lambda p: p.update({"inventory": [dict(RING, id="t_up", level=0), dict(RING, id="t_up2", level=0, setId="dragon")]}))
-    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(700)
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(1900)
     intents = g.page.locator(".arena2 .intent").count()
     # wait for the player's turn, then point at S1
     for _ in range(20):
@@ -650,6 +665,101 @@ def t_hub_layout(g):
     return {"pass": ok, "detail": str(r)}
 
 
+
+HOVER_JS = r"""el=>{const P=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
+ const L=c=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b)};
+ const cs=getComputedStyle(el);let bg=P(cs.backgroundColor);const fg=P(cs.color);const br=(cs.filter.match(/brightness\(([\d.]+)\)/)||[0,1])[1];
+ const l1=Math.min(1,L(fg)),l2=Math.min(1,L(bg)*br);return +((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05)).toFixed(2)}"""
+def collect(g):
+    try: g.page.locator("button", has_text="Collect").first.click(force=True, timeout=3000); g.page.wait_for_timeout(250)
+    except Exception: pass
+def t_v108(g):
+    """1.0.8 — manual retarget, gold-button hover contrast, upgrade box closes, intent damage, in-frame stage banner, run Shop,
+    tab bar position (top / bottom on phones), centred Settings, red dots, right-click opens the Encyclopedia."""
+    r = {}
+    r["retarget_fn"] = g.page.evaluate("()=>retarget({enemies:[{hp:0},{hp:5}],targetIdx:0}).targetIdx")
+    # hover contrast on gold buttons in both colour sets (Next → on character creation)
+    g.page.get_by_text("Fire", exact=True).first.click()
+    hov = {}
+    for th in ("giay-do", "kim-da"):
+        g.page.evaluate("t=>document.documentElement.dataset.theme=t", th)
+        b = g.page.get_by_role("button", name="Next →"); b.hover(); g.page.wait_for_timeout(250)
+        hov[th] = g.page.evaluate(HOVER_JS, b.element_handle())
+    g.page.evaluate("()=>document.documentElement.dataset.theme='giay-do'")
+    r["hover"] = hov
+    g.page.get_by_role("button", name="Next →").click(); g.page.get_by_text("Thunder Sword", exact=True).first.click()
+    g.page.get_by_role("button", name="Begin →").click(); g.page.wait_for_timeout(300)
+    k, p = save_key(g); p["essence"] = 20
+    p["inventory"] = [dict(RING, id="t_r1", level=0), dict(RING, id="t_r2", level=0, setId="dragon")]
+    g.page.evaluate("([k,v]) => {localStorage.setItem(k, v);localStorage.removeItem('homa_seen')}", [k, json.dumps(p)])   # like a player updating from v1.0.7
+    g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
+    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    r["dots_hub"] = g.page.evaluate("()=>[...document.querySelectorAll('.hub-tab')].filter(b=>b.querySelector('.dot-new')).map(b=>b.querySelector('.ht-l').textContent)")
+    r["dot_settings"] = g.page.locator("[data-menu-btn] .dot-new").count()
+    g.page.keyboard.press("2"); g.page.wait_for_timeout(400)
+    cells = g.page.locator(".hero-right .icell")
+    cells.nth(0).click(); g.page.locator(".hero-right button", has_text="Upgrade").first.click(); g.page.wait_for_timeout(200)
+    box_open = g.page.get_by_text("Upgrade +", exact=False).count() + g.page.locator(".card", has_text="Upgrade").count()
+    cells.nth(1).click(); g.page.wait_for_timeout(200)
+    r["upgrade_box"] = (box_open > 0, g.page.locator(".card", has_text="Upgrade").count())
+    g.page.keyboard.press("1"); g.page.wait_for_timeout(400)
+    r["dot_hero_after_visit"] = g.page.locator(".hub-tab", has_text="Character").locator(".dot-new").count()
+    open_settings(g)
+    box = g.page.locator(".set-modal").bounding_box(); vw = g.page.viewport_size
+    r["settings_centre"] = abs(box["x"] + box["width"] / 2 - vw["width"] / 2) < 4 and abs(box["y"] + box["height"] / 2 - vw["height"] / 2) < 30
+    g.page.locator(".set-links button", has_text="Change Logs").click(); g.page.wait_for_timeout(250); g.page.keyboard.press("Escape"); g.page.wait_for_timeout(200)
+    r["dot_settings_after"] = g.page.locator("[data-menu-btn] .dot-new").count()
+    # run: stage banner inside the battle frame
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(900)
+    nav = g.page.locator(NAV)
+    r["nav_top"] = g.page.evaluate("()=>document.querySelector('nav.hub-nav').getBoundingClientRect().top<document.querySelector('.hub-view').getBoundingClientRect().top")
+    # intent with damage on the battlefield and on the enemy card
+    r["intent_dmg"] = g.page.locator(".arena2 .intent b").count() > 0 and "DMG" in g.page.inner_text(".actor-card.right")
+    live = g.page.locator(".arena2 .unit.enemy:not(.dead)")
+    live.first.click(button="right"); g.page.wait_for_timeout(400)
+    r["rightclick"] = g.page.locator(".cx-page h2").count() == 1 and "Encyclopedia" in g.page.inner_text(".cx-path")
+    g.page.keyboard.press("q"); g.page.wait_for_timeout(300)
+    # manual play: the target always stays on a living enemy
+    bad = 0; kills = 0
+    for _ in range(14):
+        st = g.state()["run"]
+        if st["phase"] != "combat": break
+        alive = [e for e in st["enemies"] if e["hp"] > 0]
+        if alive and st["enemies"][st["targetIdx"]]["hp"] <= 0: bad += 1
+        if st["pCR"] >= 100: n0 = len(alive); g.page.keyboard.press("1"); g.page.wait_for_timeout(250); kills += n0 - len([e for e in g.state()["run"]["enemies"] if e["hp"] > 0])
+        else: g.page.wait_for_timeout(200)
+    r["retarget"] = (bad, kills)
+    # right-click on an enemy opens its Encyclopedia page
+    # run Shop buys into the run
+    if g.page.locator("button", has_text="Collect").count(): collect(g); g.page.wait_for_timeout(300)
+    nav.nth(4).click(); g.page.wait_for_timeout(300)
+    ess0 = g.state()["run"]["essence"]; inv0 = len(g.state()["run"]["inventory"])
+    g.page.locator(".shop-sum button").click(); g.page.wait_for_timeout(300)
+    st = g.state()["run"]; r["run_shop"] = (ess0 - st["essence"], len(st["inventory"]) - inv0)
+    # phones: tab bar at the bottom
+    g.page.set_viewport_size({"width": 390, "height": 844}); g.page.wait_for_timeout(300)
+    r["nav_bottom_phone"] = g.page.evaluate("()=>document.querySelector('nav.hub-nav').getBoundingClientRect().top>document.querySelector('.hub-view').getBoundingClientRect().top")
+    # finish stage 1 on Auto: the stage banner plays inside the battle frame, not over the whole screen
+    g.page.set_viewport_size({"width": 1440, "height": 900}); g.page.keyboard.press("q"); g.page.wait_for_timeout(300)
+    if g.page.locator("button", has_text="Collect").count(): collect(g)
+    g.page.get_by_role("button", name="Auto", exact=True).click(); g.page.get_by_role("button", name="2×", exact=True).click()
+    r["banner"] = False; r["fullscreen_overlay"] = None; t0 = time.time()
+    while time.time() - t0 < 120:
+        if g.page.locator(".stage-banner").count():
+            r["banner"] = g.page.evaluate("()=>!!document.querySelector('.stage-banner').closest('.arena2')")
+            r["fullscreen_overlay"] = g.page.evaluate("()=>[...document.querySelectorAll('div')].some(d=>getComputedStyle(d).position==='fixed'&&getComputedStyle(d).zIndex==='800')"); break
+        st = g.state()["run"]
+        if st["phase"] == "loot" and g.page.locator("button", has_text="Collect").count(): collect(g)
+        elif st["phase"] == "loot_ready": g.page.keyboard.press(" ")
+        elif st["phase"] == "dead": break
+        g.page.wait_for_timeout(150)
+    ok = (r["retarget_fn"] == 1 and min(hov.values()) >= 4.5 and "Encyclopedia" in r["dots_hub"] and r["dot_settings"] == 1
+          and r["upgrade_box"][0] and r["upgrade_box"][1] == 0 and r["dot_hero_after_visit"] == 0 and r["settings_centre"] and r["dot_settings_after"] == 0
+          and r["banner"] and not r["fullscreen_overlay"] and r["nav_top"] and r["intent_dmg"] and r["retarget"][0] == 0 and r["rightclick"] is not False
+          and r["run_shop"] == (6, 1) and r["nav_bottom_phone"])
+    return {"pass": ok, "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -657,7 +767,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

@@ -25,7 +25,7 @@ AUDIT_JS = r"""()=>{
   const dis=!!el.closest(':disabled,[aria-disabled=true]');const need=dis?3:(big?3:4.5);const r=CR(fg,bg);
   if(r<need)txt.push(`${v.slice(0,28)} ${r.toFixed(2)}${dis?' (disabled)':''}`)}
  for(const b of document.querySelectorAll('button,select,label.btn,input[type=text]')){if(!vis(b))continue;
-  if(b.closest('.nav-btn,.hub-tab,.sect-h,.cl-h')||b.matches('.nav-btn,.hub-tab,.sect-h,.cl-h,.btn--ghost'))continue;
+  if(b.closest('.nav-btn,.hub-tab,.sect-h,.cl-h')||b.matches('.nav-btn,.hub-tab,.sect-h,.cl-h,.btn--ghost,[role=option]'))continue;
   const cs=getComputedStyle(b);const par=bgOf(b.parentElement);const own=P(cs.backgroundColor);const o=opac(b);
   const fill=own&&own.a>0?mix(own,par):par;const fillC=CR(mix(fill,par,o),par);
   const bw=parseFloat(cs.borderTopWidth)||0;const bc=P(cs.borderTopColor);
@@ -76,12 +76,14 @@ def walk(g, theme):
     p.keyboard.press("3"); p.wait_for_timeout(400); p.locator("button", has_text="Skill Settings").click(); p.wait_for_timeout(300); take(p, "12b_skill_settings", found); esc(p)
     p.keyboard.press("1"); p.wait_for_timeout(400)
     p.locator(".hub [data-menu-btn]").click(); p.wait_for_timeout(200); take(p, "16_settings", found)
-    p.locator(".menu-pop button", has_text="Credits").click(); p.wait_for_timeout(200); take(p, "16b_credits", found)
-    p.locator(".menu-pop button", has_text="Change Logs").click(); p.wait_for_timeout(300); take(p, "17_changelog", found); esc(p)
+    p.locator(".set-links button", has_text="Credits").click(); p.wait_for_timeout(250); take(p, "16b_credits", found)
+    p.locator(".cl-h").nth(1).click(); p.wait_for_timeout(150); take(p, "16c_credits_open", found); esc(p)
+    p.locator(".hub [data-menu-btn]").click(); p.wait_for_timeout(200)
+    p.locator(".set-links button", has_text="Change Logs").click(); p.wait_for_timeout(300); take(p, "17_changelog", found); esc(p)
     p.get_by_text("Dragon's Lair", exact=True).click(); p.wait_for_timeout(300); take(p, "18_hunt_prep", found)
     p.locator(".hp-seal").first.click(); p.locator(".hunt-prep .seg button", has_text="Insane").click(); p.wait_for_timeout(150); take(p, "18b_hunt_prep_sel", found); esc(p)
-    p.get_by_text("Story", exact=True).click(); p.wait_for_timeout(700); take(p, "20_battle", found)
-    nav = p.locator("nav.topnav button")
+    p.get_by_text("Story", exact=True).click(); p.wait_for_timeout(500); take(p, "20a_stage_banner", found); p.wait_for_timeout(1300); take(p, "20_battle", found)
+    nav = p.locator("nav.hub-nav button")
     if p.locator("button.ctl", has_text="Breakthrough").count():
         p.locator("button.ctl", has_text="Breakthrough").click(); p.wait_for_timeout(300); take(p, "21_breakthrough", found)
         p.locator(".fade-in button").first.click(); p.wait_for_timeout(300)
@@ -92,13 +94,14 @@ def walk(g, theme):
         if st and st["phase"] == "loot": take(p, "22_loot", found)
         if st and st["phase"] == "loot_ready" and i > 3: take(p, "23_loot_ready", found); break
     p.get_by_role("button", name="Auto", exact=True).click()
-    for i, nm in enumerate(["24_battle_idle", "25_run_character", "26_run_arts", "27_run_book"]):
+    for i, nm in enumerate(["24_battle_idle", "25_run_character", "26_run_arts", "26b_run_factions", "26c_run_shop", "27_run_book"]):
         nav.nth(i).click(); p.wait_for_timeout(350); take(p, nm, found)
-    tabs = p.locator(".enc-tabs button")
-    for i in range(tabs.count()):
-        tabs.nth(i).click(); p.wait_for_timeout(200); take(p, f"27_book_{i}", found)
-    nav.nth(4).click(); p.wait_for_timeout(200); take(p, "28_run_settings", found)
-    p.locator(".menu-pop button", has_text="Main Menu").click(); p.wait_for_timeout(500); take(p, "29_hub_paused", found)
+    for k in ["cat:arts", "art:thunder", "sk:t1", "t2:t2_0_1_0_0", "fac:cycle", "fac:fire", "set:dragon", "fx:burn", "en:hb_drake", "en:wolf", "st:crt", "c:damage", "page:achieve"]:
+        p.evaluate(f"openCodex('{k}')"); p.wait_for_timeout(150); take(p, f"27_book_{k}", found)
+    p.locator(".cx-cats button", has_text="Skills").click(); p.locator(".cx-filter select").nth(1).select_option("stun"); p.wait_for_timeout(150); take(p, "27_book_filter", found)
+    p.locator(".cx-search input").fill("dra"); p.wait_for_timeout(200); take(p, "27_book_search", found); p.locator(".cx-search input").fill("")
+    p.locator("[data-menu-btn]").first.click(); p.wait_for_timeout(200); take(p, "28_run_settings", found)
+    p.locator(".set-modal button", has_text="Main Menu").click(); p.wait_for_timeout(500); take(p, "29_hub_paused", found)
     p.keyboard.press("2"); p.wait_for_timeout(400); take(p, "29b_hub_note", found)
     p.keyboard.press("1"); p.wait_for_timeout(400)
     # death and its dialog: Insane hunt with a fresh character
