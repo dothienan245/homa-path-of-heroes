@@ -157,8 +157,10 @@ def t_upgrade_inventory(g):
 def t_retry_hunt(g):
     """#6 — Retry Stage in Hunt (Insane) keeps the difficulty for wave 1."""
     to_menu_with(g, lambda p: p.__setitem__("storyCleared", True))
-    g.page.locator("select").first.select_option("3")  # Insane
-    g.page.get_by_text("Dragon's Lair", exact=True).click()
+    # v1.0.7: a Hunt starts from its preparation dialog (set, difficulty, boss, trial seals)
+    g.page.get_by_text("Dragon's Lair", exact=True).click(); g.page.wait_for_timeout(200)
+    g.page.locator(".hunt-prep .seg button", has_text="Insane").click()
+    g.page.get_by_role("button", name="Start Hunt").click()
     g.page.wait_for_timeout(300)
     first = g.state()["run"]["enemies"]
     hp_first = sum(e["maxHp"] for e in first) / len(first)
@@ -297,7 +299,7 @@ def t_ui_language(g):
     g.page.wait_for_timeout(200)
     if g.page.locator(".menu-pop").count() == 0: nav.nth(4).click()
     g.page.locator(".menu-pop button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
-    vi_menu = g.page.locator(".menu-pop .seg").inner_text()
+    vi_menu = g.page.locator(".menu-pop .seg").first.inner_text()
     nav.nth(4).click(); g.page.wait_for_timeout(150)
     vi = nav.nth(0).locator(".nav-l").inner_text().strip()
     nav.nth(0).click(); g.page.wait_for_timeout(300)
@@ -393,7 +395,7 @@ CONTRAST_JS = r"""()=>{const P=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)ret
  const L=c=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b)};
  const mix=(top,bot)=>({r:top.r*top.a+bot.r*(1-top.a),g:top.g*top.a+bot.g*(1-top.a),b:top.b*top.a+bot.b*(1-top.a),a:1});
  const bgOf=el=>{const stack=[];let e=el;while(e&&e!==document.documentElement){const c=P(getComputedStyle(e).backgroundColor);if(c&&c.a>0)stack.push(c);if(c&&c.a>=0.95)break;e=e.parentElement}
-   let base={r:22,g:24,b:42,a:1};for(let i=stack.length-1;i>=0;i--)base=mix(stack[i],base);return base};
+   let base=P(getComputedStyle(document.body).backgroundColor)||{r:22,g:24,b:42,a:1};base.a=1;for(let i=stack.length-1;i>=0;i--)base=mix(stack[i],base);return base};
  const bad=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while((n=w.nextNode())){const el=n.parentElement;if(!el||!n.nodeValue.trim())continue;const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
   let op=1,e=el;while(e){op*=+getComputedStyle(e).opacity;e=e.parentElement}if(op<0.9||el.closest(':disabled,.icell.empty,.ic-icon.ph'))continue;
@@ -402,7 +404,37 @@ CONTRAST_JS = r"""()=>{const P=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)ret
   const big=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.6&&+cs.fontWeight>=600);
   if(ratio<(big?3:4.5))bad.push(n.nodeValue.trim().slice(0,24)+" "+ratio.toFixed(2))}
  return bad}"""
+def contrast_walk(g, theme):
+    g.page.evaluate("t=>{localStorage.setItem('homa_theme',t)}", theme)
+    g.create_char(); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
+    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    res = {"theme": [] if g.page.evaluate("document.documentElement.dataset.theme") == theme else ["theme not applied"]}
+    res["hub"] = g.page.evaluate(CONTRAST_JS)
+    for k, n in [("2", "hub-character"), ("4", "factions"), ("5", "shop"), ("1", "hub")]:
+        g.page.keyboard.press(k); g.page.wait_for_timeout(450); res[n] = g.page.evaluate(CONTRAST_JS)
+    nav = g.page.locator("nav.topnav button")
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(700)
+    for i, n in enumerate(["battle", "character", "arts", "book"]):
+        nav.nth(i).click(); g.page.wait_for_timeout(300); res[n] = g.page.evaluate(CONTRAST_JS)
+    nav.nth(4).click(); g.page.wait_for_timeout(200); res["settings"] = g.page.evaluate(CONTRAST_JS)
+    nav.nth(4).click(); nav.nth(0).click(); g.page.wait_for_timeout(200)
+    g.page.get_by_role("button", name="Auto", exact=True).click(); g.page.wait_for_timeout(3500); res["battle-auto"] = g.page.evaluate(CONTRAST_JS)
+    return {k: v for k, v in res.items() if v}
+
+
 def t_contrast(g):
+    """1.0.6/1.0.7 — every visible text is at least 4.5:1 against what sits behind it (3:1 for large text), in Giấy Dó."""
+    bad = contrast_walk(g, "giay-do")
+    return {"pass": not bad, "detail": f"low-contrast texts: {bad if bad else 'none'}"}
+
+
+def t_contrast_kimda(g):
+    """1.0.7 — the same contrast check in the Kim Dạ colour set."""
+    bad = contrast_walk(g, "kim-da")
+    return {"pass": not bad, "detail": f"low-contrast texts: {bad if bad else 'none'}"}
+
+
+def t_contrast_old(g):
     """1.0.6 — every visible text is at least 4.5:1 against what sits behind it (3:1 for large text)."""
     g.create_char(); res = {"menu": g.page.evaluate(CONTRAST_JS)}
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
@@ -437,11 +469,165 @@ def t_keys_effects(g):
     return {"pass": ok, "detail": f"tab keys={seen}, changelog in run={cl_open}, items {before}->{after} after opening v1.0.4, Esc closed={esc_closed}, chips in HP cards={chips} (with turn counter {counters})"}
 
 
+
+# ---------------------------------------------------------------- v1.0.7
+
+T2ART = {"id": "t_t2", "type": "martial", "schoolId": "thunder", "name": "Thunder·Frost", "rarity": "uncommon", "tier": 2, "fusionCount": 1,
+         "moves": [], "baseMoves": [], "level": 0, "cp": 10}
+
+
+def art_of(g, school_idx, aid):
+    return g.page.evaluate("""([i,id])=>{const sc=MARTIAL_SCHOOLS[i];return {id,type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"rare",
+      scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:8}}""", [school_idx, aid])
+
+
+def t_fusion_keep(g):
+    """1.0.7 (4) — a refused fusion keeps both arts; arts in the fusion slots come back when the hub tab is left."""
+    g.create_char()
+    a1 = art_of(g, 1, "t_a1"); t2 = dict(T2ART); t2["moves"] = a1["moves"]; t2["baseMoves"] = a1["baseMoves"]; t2["schoolId"] = a1["schoolId"]
+    k, p = save_key(g); p["inventory"] = [a1, t2]
+    g.page.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
+    g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
+    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    refused = g.page.evaluate("""()=>{const r=fuseSchools(%s,%s);return !!(r.invalid&&!r.failed)}""" % (json.dumps(t2), json.dumps(a1)))
+    g.page.keyboard.press("3"); g.page.wait_for_timeout(500)
+    st = g.state(); camp = st["run"] and st["run"]["mode"] == "camp"
+    # put the T1 art into slot A through the game's own handlers, then leave the tab
+    g.page.locator(".grid-2 .panel").last.locator("div[style*='cursor']").first.click(); g.page.wait_for_timeout(150)
+    g.page.locator(".grid-2 .bag-grid .icell.pick").first.click(); g.page.wait_for_timeout(200)
+    in_slot = (g.state()["run"] or {}).get("mergeA") is not None
+    g.page.keyboard.press("1"); g.page.wait_for_timeout(500)
+    inv = [x["id"] for x in g.state()["player"]["inventory"]]
+    ok = refused and camp and in_slot and "t_a1" in inv and "t_t2" in inv
+    return {"pass": ok, "detail": f"refused fusion keeps arts={refused}, hub camp run={camp}, art placed in slot A={in_slot}, library after leaving={inv}"}
+
+
+def t_hunt_systems(g):
+    """1.0.7 (D8–D10) — chosen set, rarity by difficulty, seals, Hunt Essence, Endless milestone boss, prep dialog."""
+    g.create_char()
+    r = g.page.evaluate("""()=>{const out={};const G=HUNT_GROUPS[0];
+      let sets=new Set(),rar={};for(let i=0;i<400;i++){makeHuntLoot(G,3,1,{set:"berserker",seals:[]}).filter(x=>x.type==="equip").forEach(e=>{sets.add(e.setId);rar[e.rarity]=(rar[e.rarity]||0)+1})}
+      out.sets=[...sets];const tot=Object.values(rar).reduce((a,b)=>a+b,0);out.insaneLegPlus=Math.round(((rar.legend||0)+(rar.mythic||0))/tot*100);
+      let easyHigh=0;for(let i=0;i<300;i++)makeHuntLoot(G,0,1,{set:"dragon",seals:["fury","bulwark","haste","escort"]}).forEach(e=>{if(e.rarity==="legend"||e.rarity==="mythic")easyHigh++});out.easyHigh=easyHigh;
+      const b0=makeHuntBoss(G,3,1,{boss:0}),b1=sealBoss(b0,["fury","bulwark"]);out.fury=+(b1.atk/b0.atk).toFixed(2);out.bulwark=+(b1.maxHp/b0.maxHp).toFixed(2);out.boss0=b0.defId;
+      out.escort=makeWave(1,5,5,"hunt_atk",3,{boss:1,seals:["escort"]}).length;
+      const ms=makeWave(10,8,8,"endless",0,null)[0];out.milestone=!!ms.isMilestone&&ms.specials.length===1;
+      const st={...newRun({...newPlayer("fire"),_huntDiff:3,_hunt:{set:"dragon",boss:0,seals:["fury","escort"]}},"hunt_atk",1),wave:5,tw:5};
+      st.enemies=st.enemies.map(e=>({...e,hp:0}));const w=waveCleared(st);out.essence=w.essence;out.clear=w.huntClears.hunt_atk;
+      const es={...newRun(newPlayer("fire"),"endless",10),wave:8,tw:8};es.enemies=es.enemies.map(e=>({...e,hp:0}));const w2=waveCleared(es);out.msEss=w2.essence;out.msOnce=waveCleared({...es,endlessMilestone:10}).essence;
+      return out}""")
+    k, p = save_key(g); p["storyCleared"] = True
+    g.page.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
+    g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
+    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    g.page.get_by_text("Dragon's Lair", exact=True).click(); g.page.wait_for_timeout(250)
+    g.page.locator(".hp-set").nth(2).click(); g.page.locator(".hunt-prep .seg button", has_text="Hard").click()
+    g.page.locator(".hp-seal").nth(0).click(); g.page.get_by_role("button", name="Start Hunt").click(); g.page.wait_for_timeout(500)
+    run = g.state()["run"]; hunt = run.get("hunt") or {}
+    ui = run["mode"] == "hunt_atk" and run["huntDiff"] == 2 and hunt.get("set") == "berserker" and hunt.get("seals") == ["fury"]
+    ok = (r["sets"] == ["berserker"] and 24 <= r["insaneLegPlus"] <= 36 and r["easyHigh"] == 0 and r["fury"] == 1.25 and r["bulwark"] == 1.3
+          and r["escort"] == 2 and r["milestone"] and r["essence"] == 6 and r["clear"] == 3 and r["msEss"] == 3 and r["msOnce"] == 0 and ui)
+    return {"pass": ok, "detail": f"{r}, prep dialog → run.hunt={hunt}, diff={run['huntDiff']}"}
+
+
+def t_shop(g):
+    """1.0.7 (D8, Q4) — Hunt Essence buys the chosen set/slot/rarity; Mythic needs an Insane clear of a Hunt that has the set."""
+    to_menu_with(g, lambda p: p.update({"essence": 30, "huntClears": {"hunt_atk": 3}, "storyCleared": True}))
+    g.page.keyboard.press("5"); g.page.wait_for_timeout(400)
+    g.page.locator(".shop-set", has_text="Gambler").click()
+    g.page.locator(".shop .seg button", has_text="Ring").click()
+    g.page.locator(".shop-rar", has_text="Mythic").click()
+    g.page.locator(".shop-sum button").click(); g.page.wait_for_timeout(300)
+    p = g.state()["player"]; got = [x for x in p["inventory"] if x.get("type") == "equip"]
+    bought = len(got) == 1 and got[0]["rarity"] == "mythic" and got[0]["slot"] == "ring" and got[0]["setId"] == "gambler" and p["essence"] == 6
+    g.page.locator(".shop-set", has_text="Jade").click()
+    locked = g.page.locator(".shop-sum button").is_disabled() and g.page.locator(".shop-sum .c-d").count() == 1
+    dot = g.page.locator(".hub-tab .dot-new").count()
+    return {"pass": bought and locked and dot == 1, "detail": f"bought={got[:1] and (got[0]['rarity'], got[0]['slot'], got[0]['setId'])}, essence left={p['essence']}, Jade Mythic locked={locked}, shop badge={dot}"}
+
+
+def t_hub(g):
+    """1.0.7 (C1–C2) — hub keys 1–6, gear changed in the hub Character tab reaches the saved character, Factions screen."""
+    to_menu_with(g, lambda p: p.update({"inventory": [dict(RING, id="t_hubring", level=0)]}))
+    seen = {}
+    for k, sel in [("2", ".grid-hero"), ("3", ".grid-2"), ("4", ".fac-cards"), ("5", ".shop"), ("6", ".enc"), ("1", ".hub-cta")]:
+        g.page.keyboard.press(k); g.page.wait_for_timeout(400); seen[k] = g.page.locator(sel).count() > 0
+    g.page.keyboard.press("2"); g.page.wait_for_timeout(400)
+    g.page.locator(".hero-right .icell").first.dblclick(); g.page.wait_for_timeout(300)
+    g.page.keyboard.press("1"); g.page.wait_for_timeout(400)
+    worn = [e and e["id"] for e in g.state()["player"]["equips"]]
+    saved = json.loads(g.ls()["homa_save"])["equips"]
+    g.page.keyboard.press("4"); g.page.wait_for_timeout(400)
+    cards = g.page.locator(".fac-card").count(); ms = g.page.locator(".fd-m").count()
+    ok = all(seen.values()) and "t_hubring" in worn and any(e and e["id"] == "t_hubring" for e in saved) and cards == 5 and ms >= 10
+    return {"pass": ok, "detail": f"keys={seen}, worn after hub equip={'t_hubring' in worn}, saved={any(e and e['id']=='t_hubring' for e in saved)}, faction cards={cards}, milestone rows={ms}"}
+
+
+def t_theme_motion(g):
+    """1.0.7 (C3–C4) — Giấy Dó by default, Kim Dạ from Settings and kept after reload; Animations setting; View Transitions used."""
+    g.create_char()
+    t0 = g.page.evaluate("document.documentElement.dataset.theme")
+    g.page.locator(".hub [data-menu-btn]").click(); g.page.wait_for_timeout(150)
+    g.page.locator(".menu-pop button", has_text="Kim Dạ").click(); g.page.wait_for_timeout(150)
+    t1 = g.page.evaluate("document.documentElement.dataset.theme"); bg = g.page.evaluate("getComputedStyle(document.body).backgroundColor")
+    g.page.locator(".menu-pop button", has_text="Off").click(); m1 = g.page.evaluate("document.documentElement.dataset.motion")
+    g.page.locator(".menu-pop button", has_text="Full").click()
+    g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); t2 = g.page.evaluate("document.documentElement.dataset.theme")
+    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    vt = g.page.evaluate("""()=>{window.__vt=[];const o=document.startViewTransition.bind(document);document.startViewTransition=f=>{window.__vt.push(document.documentElement.dataset.vt);return o(f)};return typeof o}""")
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(600)
+    g.page.keyboard.press("w"); g.page.wait_for_timeout(400)
+    kinds = g.page.evaluate("window.__vt")
+    ok = t0 == "giay-do" and t1 == "kim-da" and t2 == "kim-da" and bg == "rgb(22, 24, 42)" and m1 == "off" and "zoom" in kinds and "push-l" in kinds and not g.errors
+    return {"pass": ok, "detail": f"default={t0}, after switch={t1} (body {bg}), after reload={t2}, motion Off={m1}, transitions={kinds}"}
+
+
+def t_battle_ui(g):
+    """1.0.7 (A1–A4) — enemy intent, HP ghost on skill hover, ▲ on better bag gear, bag filter by set."""
+    to_menu_with(g, lambda p: p.update({"inventory": [dict(RING, id="t_up", level=0), dict(RING, id="t_up2", level=0, setId="dragon")]}))
+    g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(700)
+    intents = g.page.locator(".arena2 .intent").count()
+    # wait for the player's turn, then point at S1
+    for _ in range(20):
+        if not g.page.locator(".skill2").first.is_disabled(): break
+        g.page.wait_for_timeout(300)
+    g.page.locator(".skill2").first.hover(); g.page.wait_for_timeout(250)
+    ghost = g.page.locator(".actor-card .ghost").count()
+    g.page.keyboard.press("w"); g.page.wait_for_timeout(400)
+    ups = g.page.locator(".hero-right .bag-up").count()
+    opts = g.page.locator(".hero-right select[aria-label='Filter by set'] option").all_inner_texts()
+    g.page.locator(".hero-right select[aria-label='Filter by set']").select_option("dragon"); g.page.wait_for_timeout(200)
+    after = g.page.locator(".hero-right .bag-grid .icell").count()
+    ok = intents >= 1 and ghost == 1 and ups == 2 and len(opts) == 3 and after == 1
+    return {"pass": ok, "detail": f"intent tags={intents}, HP ghost={ghost}, ▲ marks={ups}, set filter options={opts}, cells after filter={after}"}
+
+
+def t_effect_tags(g):
+    """1.0.7 (5) — every skill tag is a targeting tag or an entry of the effect table; heals are Heal, drains are Lifesteal."""
+    r = g.page.evaluate("""()=>{const bad=[];const moves=[...MARTIAL_SCHOOLS.flatMap(s=>s.moves)];
+      Object.values(T2_SKILL_LIB).forEach(v=>Array.isArray(v)&&moves.push(...v));
+      moves.forEach(m=>genSkillTags(m).forEach(t=>{if(!TARGET_TAGS[t]&&!EFFECTS[t])bad.push(m.name+":"+t)}));
+      const drain=moves.find(m=>(m.type||"").includes("drain"));const heal=moves.find(m=>m.proactiveHeal);
+      return {n:moves.length,bad,drain:drain&&moveEffects(drain).map(f=>f.id),heal:heal&&moveEffects(heal).map(f=>f.id),filters:skillFxIds().length}}""")
+    ok = not r["bad"] and "lifesteal" in r["drain"] and "regen" not in r["drain"] and "heal" in r["heal"] and r["filters"] > 5
+    return {"pass": ok, "detail": f"{r['n']} skills checked, unknown tags={r['bad'][:5]}, drain skill → {r['drain']}, heal skill → {r['heal']}, Encyclopedia effect filters={r['filters']}"}
+
+
+def t_starter_frames(g):
+    """1.0.7 — starter martial arts are all Common, so their frames use one rarity colour."""
+    g.page.get_by_text("Fire", exact=True).first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.wait_for_timeout(200)
+    cols = g.page.evaluate("""()=>{const cells=[...document.querySelectorAll("div[style*='aspect-ratio']")];return [...new Set(cells.map(c=>getComputedStyle(c).borderTopColor))]}""")
+    return {"pass": len(cols) == 1, "detail": f"distinct starter frame colours={cols}"}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
          ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),
-         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects)]
+         ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
+         ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
+         ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

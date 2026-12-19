@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.6</title>
+<title>HoMa: Path of Heroes v1.0.7</title>
+<meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&subset=vietnamese&display=swap"/>
@@ -357,6 +358,165 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .icell.drop{border-color:var(--gold)!important;background:var(--gold-wash)}.icell[draggable=true]{cursor:grab}
 .hero-right .bag{min-height:100%}
 .sp-prev{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;padding:var(--sp-2);margin-top:var(--sp-3)}.sp-prev-i{display:flex;flex-direction:column;align-items:center;gap:2px}
+
+/* ===== v1.0.7 ===== */
+:root{--overlay:rgba(15,17,32,.72);--shadow-lg:0 16px 48px rgba(0,0,0,.6);--txt-shadow:0 1px 2px #000;--gold-fill:var(--gold);--on-gold-fill:var(--on-gold);--ctl-line:var(--btn-line);--glow:rgba(220,180,80,.35)}
+/* Giấy Dó — warm paper, ink-violet text, navy buttons, bronze-gold accents (default). Kim Dạ keeps the tokens above. */
+:root[data-theme="giay-do"]{
+  --world-0:#e9dfc9;--world:#f3ecdd;--panel:#fbf7ee;--panel-raised:#ffffff;--inset:#ebe2cf;
+  --line:rgba(122,94,24,.24);--line-strong:rgba(122,94,24,.55);
+  --text:#2a2233;--text-2:#544a5e;--text-3:#62596c;
+  --gold:#7a5e18;--gold-hi:#5e4710;--gold-lo:#9f854d;--gold-wash:rgba(220,180,80,.22);--on-gold:#fbf7ee;
+  --gold-fill:#dcb450;--on-gold-fill:#2a2233;
+  --hp:#2f7235;--danger:#b3392a;--shield:#3764a9;
+  --el-fire:#b43c1f;--el-water:#2063b8;--el-wood:#387235;--el-metal:#5d6673;--el-earth:#805e27;
+  --r-common:#646471;--r-uncommon:#36713e;--r-rare:#2066aa;--r-epic:#8938d1;--r-legend:#7a5e18;--r-mythic:#b92662;
+  --scrollbar:#cdbf9f;--shadow:rgba(60,40,10,.18);--overlay:rgba(42,34,51,.45);--shadow-lg:0 16px 40px rgba(60,40,10,.22);--txt-shadow:0 1px 0 #fff;
+  --btn-bg:#ffffff;--btn-bg-h:#f6efdf;--btn-line:#9f854d;--btn-line-h:#7a5e18;--ctl-line:#9f854d;--glow:rgba(122,94,24,.28);
+  --bg-overlay:var(--overlay);color-scheme:light}
+:root[data-theme="kim-da"]{color-scheme:dark}
+[data-theme="giay-do"] .world{background:radial-gradient(ellipse at 50% 30%,#fbf6ea 0%,var(--world) 55%,#ece2cc 100%)}
+[data-theme="giay-do"] .world::after{opacity:.12}
+[data-theme="giay-do"] .topnav,[data-theme="giay-do"] .menu-top{background:rgba(251,247,238,.92)}
+[data-theme="giay-do"] .arena2{background:radial-gradient(ellipse at 50% 120%,#e6d8bb 0%,#f0e7d4 45%,#f8f3e8 100%)}
+[data-theme="giay-do"] .log-l.boss{color:var(--danger)}
+[data-theme="giay-do"] .btn--danger{color:var(--danger);border-color:var(--danger)}
+[data-theme="giay-do"] .menu-pop,[data-theme="giay-do"] .ac-pop{box-shadow:var(--shadow-lg)}
+[data-theme="giay-do"] .cr-unit.now{box-shadow:0 0 0 3px var(--glow)}
+[data-theme="giay-do"] .ic-lv,[data-theme="giay-do"] .ic-n,[data-theme="giay-do"] .ic-lock,[data-theme="giay-do"] .ic-set{background:#fffaf0;border:1px solid var(--line)}
+[data-theme="giay-do"] .fxc{background:#fffaf0}
+.btn--primary{background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important}
+.btn--primary:hover:not(:disabled){filter:brightness(1.06)}
+.ctl.go{background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold-lo)}
+.fly-dmg,.flash{text-shadow:var(--txt-shadow)}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:8px;padding:5px 16px;font-size:var(--fs-md);color:var(--gold);box-shadow:var(--shadow-lg);animation:fadeIn .25s ease-out}
+/* ---- hub (main menu) */
+.hub .menu-top{flex-wrap:wrap}
+.hub .menu-top .nav-end{margin-left:0}
+.cur-bar{display:flex;gap:var(--sp-2);margin-left:auto;flex-wrap:wrap}
+.cur{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:15px;background:var(--inset);border:1px solid var(--line);font-size:var(--fs-sm);color:var(--text)}
+.cur-i{font-size:16px;color:var(--gold)}.cur-l{font-size:var(--fs-xs);color:var(--text-2)}
+.hub-view{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.hub-view>.menu-body{flex:1}
+.hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-3) var(--sp-4)}
+@media(min-width:1101px){.hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc{flex:1;min-height:0}.hv-hero,.hv-arts,.hv-book{overflow:hidden}}
+.hub-note{max-width:520px;margin:10vh auto;text-align:center;padding:var(--sp-5)}
+.hub-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-1);padding:var(--sp-2) var(--sp-4);border-top:1px solid var(--line);background:var(--panel)}
+.hub-tab{position:relative;flex-direction:column;gap:2px;min-height:54px;background:transparent;border-color:transparent;color:var(--text-2)}
+.hub-tab:hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}
+.hub-tab.on{color:var(--gold);background:var(--gold-wash);border-color:var(--gold)}
+.ht-i{font-size:22px;line-height:1}.ht-l{font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em}
+.hub-tab .nav-k{position:absolute;top:4px;right:6px}
+.dot-new{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--panel)}
+.hub-cta{width:100%;min-height:64px;font-size:var(--fs-xl);font-weight:600;margin-bottom:var(--sp-3);background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold-lo)}
+.hub-cta:hover:not(:disabled){background:var(--gold-fill);filter:brightness(1.06);border-color:var(--gold)}
+.hub-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--sp-2)}
+.mode-card{justify-content:flex-start;gap:12px;min-height:92px;padding:var(--sp-2) var(--sp-3);text-align:left;border-left:4px solid color-mix(in srgb,var(--cat) 70%,var(--btn-line))}
+.mode-card.locked{opacity:.55}
+.mc-i{font-size:34px;line-height:1;color:var(--text)}
+.mc-b{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mc-n{font-size:var(--fs-lg);font-weight:600;color:var(--text)}.mc-d{font-size:var(--fs-sm);color:var(--text-2)}
+.mc-x{font-size:var(--fs-xs);color:var(--text-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mc-sets{display:inline-flex;gap:4px;font-size:15px;color:var(--text)}
+.mc-go{font-size:22px;color:var(--text-2)}
+.fac-card.own{border-color:var(--gold)}
+@media(max-width:900px){.fc-tag{display:none}}
+@media(max-width:720px){.hub-view>.menu-body{flex:none;overflow:visible}.hub .menu-modes{order:-1}.hub .menu-top{gap:var(--sp-2)}.hub .menu-top .nav-end{margin-left:auto;order:2}.hub .cur-bar{order:3}
+  .hub .menu-title{font-size:var(--fs-md)}}
+@media(max-width:720px){.hub-nav{padding:var(--sp-1);grid-template-columns:repeat(6,minmax(0,1fr))}.ht-l{font-size:10px}.hub-tab{min-height:48px;padding:0 2px}.hub-tab .nav-k{display:none}
+  .cur-l{display:none}.cur-bar{margin-left:0;width:100%}.hub-view>*{margin:var(--sp-2)!important}.hub-modes{grid-template-columns:1fr}.hub-cta{font-size:var(--fs-lg)}}
+/* ---- hunt preparation */
+.hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);text-align:left}
+.hp-sets,.hp-seals{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1)}
+.hp-set,.hp-seal{justify-content:flex-start;gap:8px;min-height:52px;padding:4px 8px;text-align:left}
+.hp-set b,.hp-seal b{display:block;font-size:var(--fs-sm)}.hp-sd{display:block;line-height:1.3}
+.hp-rar{display:flex;flex-wrap:wrap;gap:4px}
+.hp-r{display:inline-flex;gap:6px;align-items:center;font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--rad-s);background:var(--inset);border:1px solid var(--cat);color:var(--text)}
+.hp-boss{padding:var(--sp-2);display:flex;flex-direction:column;gap:var(--sp-2)}
+.hp-sp{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:var(--fs-sm)}
+.hp-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.hp-rew{font-size:var(--fs-sm);color:var(--text)}
+@media(max-width:720px){.hp-grid,.hp-sets,.hp-seals{grid-template-columns:1fr}}
+/* ---- factions (Warframe Syndicates-style) */
+.fac-screen{display:flex;flex-direction:column;gap:var(--sp-3)}
+.fac-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}
+.fac-card{position:relative;flex-direction:column;gap:4px;min-height:150px;padding:var(--sp-3) var(--sp-2);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 18%,var(--panel)) 0%,var(--panel) 70%);border:1px solid color-mix(in srgb,var(--cat) 55%,transparent);border-top:4px solid var(--cat)}
+.fac-card:hover:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 26%,var(--panel)) 0%,var(--panel) 70%);border-color:var(--cat)}
+.fac-card.is-sel{box-shadow:0 0 0 2px var(--cat),0 8px 24px var(--shadow);background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 30%,var(--panel)) 0%,var(--panel) 75%)!important}
+.fac-card.foe{border-style:dashed;border-top-style:solid}
+.fc-emb{font-size:46px;line-height:1;color:var(--text)}
+.fc-n{font-size:var(--fs-lg);font-weight:600;color:var(--text)}.fc-r{font-size:var(--fs-xs);color:var(--text-2);text-align:center}
+.fc-v{font-size:var(--fs-md);font-weight:700;color:var(--text)}
+.fc-tag{position:absolute;top:6px;left:6px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:8px;background:var(--gold-fill);color:var(--on-gold-fill)}
+.fac-detail{border-top:4px solid var(--cat);background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 12%,var(--panel)) 0%,var(--panel) 160px)}
+.fd-head{display:flex;gap:var(--sp-4);align-items:center}
+.fd-emb{flex:none;width:104px;height:104px;display:flex;align-items:center;justify-content:center;font-size:64px;line-height:1;color:var(--text);border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--cat) 28%,transparent) 0%,transparent 70%);border:2px solid var(--cat);animation:facGlow .6s ease-out}
+@keyframes facGlow{0%{transform:scale(.85);box-shadow:0 0 0 0 var(--cat)}60%{box-shadow:0 0 0 10px color-mix(in srgb,var(--cat) 0%,transparent)}100%{transform:none}}
+.fd-name{font-size:var(--fs-2xl);font-weight:700;color:var(--text);line-height:1.1}
+.fd-rank{font-size:var(--fs-md);color:var(--gold);font-weight:600;margin:2px 0}
+.fd-lv{display:flex;flex-direction:column;align-items:center;padding:var(--sp-2) var(--sp-3);border:1px solid var(--cat);border-radius:var(--rad-m);background:var(--panel)}
+.fd-lv b{font-size:var(--fs-xl);color:var(--text)}
+.fd-bar{height:12px;margin-top:var(--sp-3);border-radius:6px;background:var(--inset);border:1px solid var(--line);overflow:hidden}
+.fd-bar>div{height:100%;background:var(--cat);transition:width var(--t-base)}
+.fd-ranks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-1);margin-top:var(--sp-3)}
+.fd-rk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:var(--rad-s);background:var(--inset);border:1px solid var(--line);color:var(--text-2);text-align:center}
+.fd-rk b{font-size:var(--fs-xs);color:var(--text-2)}.fd-rk.got{border-color:var(--cat);background:color-mix(in srgb,var(--cat) 14%,var(--panel))}.fd-rk.got b{color:var(--text)}
+.fd-cols{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--sp-4)}
+.fd-ms{display:flex;flex-direction:column;gap:3px}
+.fd-m{display:flex;gap:var(--sp-2);align-items:center;font-size:var(--fs-sm);padding:4px 8px;border-radius:var(--rad-s);background:var(--inset);border:1px solid var(--line);color:var(--text-2)}
+.fd-m.got{color:var(--text);border-color:color-mix(in srgb,var(--cat) 70%,transparent)}
+.fd-m.bad.got{border-color:var(--danger)}
+.fd-ml{min-width:52px;font-weight:600;color:var(--text)}.fd-st{width:20px;text-align:center}
+@media(max-width:900px){.fac-cards{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}.fac-card{min-height:118px}.fc-emb{font-size:32px}.fc-r{display:none}.fd-cols{grid-template-columns:1fr}}
+@media(max-width:720px){.fd-head{flex-wrap:wrap}.fd-emb{width:72px;height:72px;font-size:44px}.fd-name{font-size:var(--fs-xl)}.fd-ranks{grid-template-columns:repeat(3,1fr)}.fc-n{font-size:var(--fs-sm)}}
+/* ---- shop */
+.shop{display:flex;flex-direction:column;gap:var(--sp-3)}
+.shop-head{display:flex;gap:var(--sp-4);align-items:center}
+.shop-ess{font-size:var(--fs-2xl);color:var(--gold);white-space:nowrap}
+.shop-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--sp-3);align-items:start}
+.shop-sets{display:flex;flex-wrap:wrap;gap:var(--sp-1)}.shop-set{gap:6px}
+.shop-rar{border-color:var(--cat)}
+.shop-sum{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-3);flex-wrap:wrap}
+.shop-mats{display:flex;flex-direction:column;gap:var(--sp-1)}
+.shop-mat{display:flex;gap:var(--sp-2);align-items:center;padding:6px 10px;font-size:var(--fs-sm)}
+@media(max-width:900px){.shop-grid{grid-template-columns:1fr}.shop-head{flex-wrap:wrap}}
+/* ---- battle additions: enemy intent, HP ghost, wave banner, milestone tag */
+.intent{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:600;padding:1px 8px;border-radius:10px;background:var(--panel-raised);border:1px solid var(--danger);color:var(--text);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.intent.soon{box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 35%,transparent)}
+.ghost{background:repeating-linear-gradient(45deg,var(--danger) 0 4px,color-mix(in srgb,var(--danger) 45%,transparent) 4px 8px)!important;animation:ghostPulse 1s ease-in-out infinite}
+@keyframes ghostPulse{0%,100%{opacity:.85}50%{opacity:.45}}
+.ghost-txt{font-size:var(--fs-xs);color:var(--danger);font-weight:600}
+.wave-banner{position:absolute;left:0;right:0;top:38%;z-index:6;pointer-events:none;display:flex;justify-content:center}
+.wave-banner>span{padding:6px 28px;font-size:var(--fs-lg);font-weight:700;letter-spacing:.06em;color:var(--text);background:var(--panel-raised);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);
+  transform-origin:left center;animation:waveWipe 1.2s cubic-bezier(.2,.7,.2,1) forwards}
+.wave-banner.boss>span{border-color:var(--danger);color:var(--danger)}
+@keyframes waveWipe{0%{clip-path:inset(0 100% 0 0);opacity:1}30%{clip-path:inset(0 0 0 0);opacity:1}80%{opacity:1}100%{opacity:0}}
+.ms-tag{font-size:var(--fs-xs);font-weight:700;padding:0 6px;border-radius:8px;background:var(--danger);color:#fff}
+.bag-up{position:absolute;top:1px;right:2px;font-size:12px;line-height:1;color:var(--hp);font-weight:700;font-family:sans-serif;text-shadow:0 0 2px var(--panel)}
+/* ---- dialogs and transitions */
+.modal.fade-in,.fade-in[style*="max-width"]{animation:modalIn .16s ease-out}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+html[data-vt="zoom"]::view-transition-old(root){animation:.25s ease-in both vtOutZoom}
+html[data-vt="zoom"]::view-transition-new(root){animation:.35s cubic-bezier(.2,.7,.2,1) both vtInZoom}
+html[data-vt="zoom"] .crbar{view-transition-name:vt-mode}
+::view-transition-group(vt-mode){animation-duration:.35s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+html[data-vt="back"]::view-transition-old(root){animation:.2s ease-in both vtOutFade}
+html[data-vt="back"]::view-transition-new(root){animation:.3s ease-out both vtInRise}
+html[data-vt="push-l"]::view-transition-old(root){animation:.18s ease-in both vtOutL}
+html[data-vt="push-l"]::view-transition-new(root){animation:.18s ease-out both vtInR}
+html[data-vt="push-r"]::view-transition-old(root){animation:.18s ease-in both vtOutR}
+html[data-vt="push-r"]::view-transition-new(root){animation:.18s ease-out both vtInL}
+html[data-vt="fade"]::view-transition-old(root),html[data-vt="fade"]::view-transition-new(root){animation-duration:.15s}
+@keyframes vtOutZoom{to{opacity:0;transform:scale(1.05)}}@keyframes vtInZoom{from{opacity:0;transform:scale(.96)}}
+@keyframes vtOutFade{to{opacity:0}}@keyframes vtInRise{from{opacity:0;transform:translateY(12px)}}
+@keyframes vtOutL{to{opacity:0;transform:translateX(-40px)}}@keyframes vtInR{from{opacity:0;transform:translateX(40px)}}
+@keyframes vtOutR{to{opacity:0;transform:translateX(40px)}}@keyframes vtInL{from{opacity:0;transform:translateX(-40px)}}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important}
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation-duration:.12s!important;animation-iteration-count:1!important;transition-duration:.12s!important}
+html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 </style>
 </head>
 <body>
@@ -367,23 +527,25 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.6 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#16182a;color:#dcb450;font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.6...":"Loading HoMa v1.0.6...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+(function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.7...":"Loading HoMa v1.0.7...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.6 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
 </script>
 <script>
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
 const {
   useState,
   useEffect,
@@ -2021,6 +2183,173 @@ _R(/^(\S+) Faction$/, m => {
   const a = trExact(m[1]);
   return a ? `Phe ${a}` : null;
 });
+Object.assign(I18N_VI, {
+  "Adventure": "Phiêu lưu",
+  "Factions": "Phe phái",
+  "Shop": "Cửa hàng",
+  "Hunt Essence": "Tinh hoa Săn",
+  "Hunt Essence — spend it in the Shop": "Tinh hoa Săn — dùng ở Cửa hàng",
+  "Start Story": "Bắt đầu Cốt truyện",
+  "Resume Battle": "Tiếp tục trận",
+  "An unfinished battle is waiting.": "Có một trận đang đánh dở.",
+  "Abandon it": "Bỏ trận này",
+  "Cleared": "Đã vượt",
+  "Clear Story first": "Cần vượt Cốt truyện trước",
+  "Not cleared yet": "Chưa vượt",
+  "Best clear": "Mức cao nhất đã vượt",
+  "Infinite scaling. A milestone boss every 10 stages.": "Độ khó tăng mãi. Cứ 10 ải có một Trùm mốc.",
+  "Hunt one ATK/Crit set of your choice": "Săn một bộ ATK/CRT tự chọn",
+  "Hunt one DEF/HP set of your choice": "Săn một bộ DEF/HP tự chọn",
+  "Hunt one SPD/Hybrid set of your choice": "Săn một bộ SPD/lai tự chọn",
+  "Hunt one Mixed/Utility set of your choice": "Săn một bộ hỗn hợp/hỗ trợ tự chọn",
+  "Gear and arts can be changed here once that battle is finished or abandoned.": "Có thể đổi trang bị và công pháp ở đây khi trận đó đã xong hoặc đã bỏ.",
+  "Main menu": "Menu chính",
+  "You can buy something": "Có món mua được",
+  "Preparation": "Chuẩn bị",
+  "Set to hunt": "Bộ muốn săn",
+  "Difficulty": "Độ khó",
+  "Trial seals (optional)": "Ấn thử thách (tùy chọn)",
+  "Legendary and Mythic drop only from Hard.": "Huyền thoại và Thần thoại chỉ rơi từ mức Khó.",
+  "Starts each fight with a shield of 20% max HP": "Vào trận với khiên bằng 20% HP tối đa",
+  "30% chance to strike again at 70% after its basic attack": "30% cơ hội đánh thêm một đòn 70% sau đòn thường",
+  "AoE and semi-AoE skills deal 50% damage to it": "Chiêu AoE và bán AoE chỉ gây 50% sát thương lên nó",
+  "Comes back once with 30% HP": "Sống lại một lần với 30% HP",
+  "15% of the damage you deal comes back to you (cannot kill you)": "15% sát thương bạn gây ra dội lại bạn (không thể hạ gục bạn)",
+  "Prepare": "Chuẩn bị",
+  "Pierce or DEF Break skills, multi-hit skills": "Chiêu Xuyên giáp hoặc Phá DEF, chiêu đánh nhiều lần",
+  "DEF, dodge, CR Delay on the boss": "DEF, né tránh, Lùi CR lên trùm",
+  "Strong single-target skills": "Chiêu đơn mục tiêu mạnh",
+  "Keep a strong skill for the second life; Heal Block": "Giữ chiêu mạnh cho mạng thứ hai; Cấm hồi máu",
+  "Healing, lifesteal, fewer heavier hits": "Hồi máu, hút máu, ít đòn mà nặng",
+  "Fury": "Cuồng nộ",
+  "Bulwark": "Kiên cố",
+  "Swiftness": "Thần tốc",
+  "Escort": "Hộ vệ",
+  "An elite guards the boss": "Một Tinh anh hộ vệ trùm",
+  "Each seal: +1 Hunt Essence and +4% to raise each drop one rarity.": "Mỗi ấn: +1 Tinh hoa Săn và +4% cơ hội nâng mỗi món rơi lên một bậc hiếm.",
+  "Reward on victory:": "Phần thưởng khi thắng:",
+  "Check gear": "Xem trang bị",
+  "Start Hunt": "Bắt đầu Săn",
+  "Shield": "Khiên",
+  "Dual Attack": "Đánh đôi",
+  "AoE Resist": "Kháng diện rộng",
+  "Revive": "Hồi sinh",
+  "Reflect": "Phản sát thương",
+  "Your faction": "Phe của bạn",
+  "Initiate": "Nhập môn",
+  "Neutral": "Trung lập",
+  "No rank yet": "Chưa có bậc",
+  "Not joined": "Chưa gia nhập",
+  "your mastery lowers some of your stats": "Lĩnh ngộ của bạn làm giảm vài chỉ số của bạn",
+  "Counters": "Khắc",
+  "Weak to": "Bị khắc bởi",
+  "Standing": "Danh vọng",
+  "Mastery MAX": "Lĩnh ngộ TỐI ĐA",
+  "Milestones": "Các mốc",
+  "Join this faction (1 Reset Pill)": "Gia nhập phe này (1 Tẩy Tủy Đan)",
+  "Unlocked": "Đã mở",
+  "Locked": "Đang khóa",
+  "Faction changed": "Đã đổi phe",
+  "Change": "Đổi",
+  "Gear of your choice": "Trang bị tự chọn",
+  "Pick the set, the slot and the rarity. The main stat and substats are rolled.": "Chọn bộ, ô và độ hiếm. Chỉ số chính và chỉ số phụ được tung ngẫu nhiên.",
+  "Slot": "Ô",
+  "Rarity": "Độ hiếm",
+  "Buy": "Mua",
+  "Materials": "Nguyên liệu",
+  "Colours": "Bộ màu",
+  "Animations": "Hoạt ảnh",
+  "Full": "Đầy đủ",
+  "Reduced": "Giảm",
+  "Off": "Tắt",
+  "Next turn:": "Lượt tới:",
+  "What it will do on its next turn": "Việc nó sẽ làm ở lượt tới",
+  "Stunned": "Choáng",
+  "Milestone": "Mốc",
+  "Milestone Boss": "Trùm mốc",
+  "All sets": "Mọi bộ",
+  "Filter by set": "Lọc theo bộ",
+  "Better than what you wear in this slot": "Mạnh hơn món đang mặc ở ô này",
+  "Better than equipped": "Mạnh hơn món đang mặc",
+  "No T2 skills for this pair": "Cặp này không có chiêu T2",
+  "Heal": "Hồi máu",
+  "Lifesteal": "Hút máu",
+  "Pierce": "Xuyên giáp",
+  "Cleanse": "Thanh tẩy",
+  "Execute": "Kết liễu",
+  "Instant: restores HP right away.": "Tức thời: hồi HP ngay.",
+  "Instant: heals you for part of the damage this skill deals.": "Tức thời: hồi cho bạn một phần sát thương chiêu này gây ra.",
+  "Ignores the target's DEF, fully or in part.": "Bỏ qua DEF của mục tiêu, toàn bộ hoặc một phần.",
+  "Instant: removes all your debuffs.": "Tức thời: xóa mọi hiệu ứng bất lợi trên bạn.",
+  "Deals more damage to targets with low HP.": "Gây thêm sát thương lên mục tiêu ít HP.",
+  "Passive: comes back to life once with 30% HP.": "Nội tại: sống lại một lần với 30% HP.",
+  "Passive: takes 50% damage from AoE and semi-AoE skills.": "Nội tại: chỉ nhận 50% sát thương từ chiêu AoE và bán AoE.",
+  "Single": "Đơn mục tiêu",
+  "Semi-AoE": "Bán AoE",
+  "Burst": "Bộc phá",
+  "All": "Tất cả",
+  "Bag": "Túi đồ",
+  "Look": "Giao diện",
+  "Fixes": "Sửa lỗi",
+  "Battle": "Chiến đấu",
+  "Endless": "Vô Tận",
+  "Hunt": "Săn",
+  "The main menu is a hub: Adventure in the middle with one big Continue button, a bottom bar for Character, Martial Arts, Factions, Shop and Encyclopedia (keys 1–6), currencies at the top": "Menu chính thành sảnh: Phiêu lưu ở giữa với một nút Tiếp tục lớn, thanh dưới cho Nhân vật, Công pháp, Phe phái, Cửa hàng và Bách khoa (phím 1–6), tiền tệ ở trên cùng",
+  "Character and Martial Arts can be managed from the hub, not only during a run": "Quản lý Nhân vật và Công pháp ngay ở sảnh, không chỉ trong lượt chơi",
+  "New Factions screen: five large faction cards, your rank ladder, mastery progress, milestones and Hatred penalties": "Màn Phe phái mới: năm thẻ phe lớn, các bậc, tiến độ Lĩnh ngộ, các mốc và hình phạt Thù hận",
+  "Before a Hunt you pick the set, the difficulty, the boss and optional trial seals; every gear drop belongs to the chosen set": "Trước khi Săn, chọn bộ, độ khó, trùm và ấn thử thách tùy chọn; mọi trang bị rơi ra đều thuộc bộ đã chọn",
+  "Hunt rarity follows the difficulty: Legendary and Mythic only from Hard; Insane drops Legendary or better 30% of the time": "Độ hiếm khi Săn theo độ khó: Huyền thoại và Thần thoại chỉ từ mức Khó; mức Địa ngục cho Huyền thoại trở lên 30%",
+  "Hunt Essence: 1–4 per Hunt boss, +1 per trial seal; the Shop sells gear of the slot, set and rarity you choose — Epic 6, Legendary 12 after a Hard clear, Mythic 24 after an Insane clear": "Tinh hoa Săn: 1–4 mỗi trùm Săn, +1 mỗi ấn thử thách; Cửa hàng bán trang bị đúng ô, bộ và độ hiếm bạn chọn — Sử thi 6, Huyền thoại 12 khi đã vượt mức Khó, Thần thoại 24 khi đã vượt mức Địa ngục",
+  "Every boss special now works and shows as a chip: AoE Resist halves AoE damage, Reflect returns 15% of your damage; the preparation screen says how to counter each one": "Mọi đặc tính của trùm đều có tác dụng và hiện thành ô hiệu ứng: Kháng diện rộng giảm nửa sát thương AoE, Phản sát thương dội lại 15% sát thương của bạn; màn Chuẩn bị ghi cách khắc chế từng đặc tính",
+  "Trial seals: Fury (boss ATK +25%), Bulwark (boss HP +30%), Swiftness (boss SPD +15%), Escort (an elite guards the boss)": "Ấn thử thách: Cuồng nộ (trùm ATK +25%), Kiên cố (trùm HP +30%), Thần tốc (trùm SPD +15%), Hộ vệ (một Tinh anh hộ vệ trùm)",
+  "Every 10th stage ends with a milestone boss with one special and +30% HP; the first win gives Hunt Essence and Enhance Stones, every 50th stage 12 Essence more": "Cứ 10 ải lại kết thúc bằng một Trùm mốc có một đặc tính và +30% HP; lần thắng đầu cho Tinh hoa Săn và Đá cường hóa, mỗi 50 ải thêm 12 Tinh hoa",
+  "Each enemy shows what it will do on its next turn": "Mỗi kẻ địch hiện việc nó sẽ làm ở lượt tới",
+  "Pointing at a skill shows the HP it would remove from the target as a striped part of the HP bar": "Rê chuột lên chiêu sẽ hiện phần HP mục tiêu sắp mất thành một đoạn sọc trên thanh HP",
+  "A banner announces each wave and the boss wave": "Một dải chữ báo mỗi đợt và đợt trùm",
+  "Filter the bag by set": "Lọc túi đồ theo bộ",
+  "▲ marks bag gear that scores higher than what you wear in that slot": "▲ đánh dấu trang bị trong túi mạnh hơn món đang mặc ở ô đó",
+  "New default colour set Giấy Dó (light paper); Kim Dạ (dark) stays under ⚙ → Colours": "Bộ màu mặc định mới Giấy Dó (nền giấy sáng); Kim Dạ (nền tối) vẫn có ở ⚙ → Bộ màu",
+  "Every button has a visible frame in both colour sets and all text passes the contrast check": "Mọi nút đều có viền rõ ở cả hai bộ màu và mọi chữ đều đạt kiểm tra độ tương phản",
+  "Screen transitions: the mode card zooms into the battle, tabs slide, dialogs fade in; ⚙ → Animations: Full, Reduced or Off": "Chuyển cảnh: thẻ chế độ phóng thành trận đấu, các thẻ trượt ngang, hộp thoại hiện dần; ⚙ → Hoạt ảnh: Đầy đủ, Giảm hoặc Tắt",
+  "Starter martial arts all show the Common frame (their school colour looked like a rarity)": "Công pháp khởi đầu đều có viền Thường (màu môn phái trước đây trông như độ hiếm)",
+  "Fusion: a refused fusion (an art already T2, a special art, no T2 skills for the pair) keeps both arts; only the 8% failure consumes them": "Dung hợp: khi bị từ chối (công pháp đã là T2, công pháp đặc biệt, cặp không có chiêu T2) cả hai công pháp được giữ; chỉ thất bại 8% mới làm mất chúng",
+  "Arts left in the fusion slots return to the Art Library when you leave a run, replay a Hunt or lose": "Công pháp còn trong ô Dung hợp trở về Kho công pháp khi rời lượt chơi, chơi lại Săn hoặc thua",
+  "Skill effect tags come only from the effect table: heals show Heal, drain shows Lifesteal, and the Encyclopedia filters use the same names": "Thẻ hiệu ứng của chiêu chỉ lấy từ bảng hiệu ứng: hồi máu hiện Hồi máu, hút máu hiện Hút máu, và bộ lọc trong Bách khoa dùng cùng tên",
+  "Faction levels are kept when you return to the menu": "Cấp phe phái được giữ khi trở về màn chính",
+  "Retry after a Hunt defeat keeps the difficulty and the Hunt setup": "Thử lại sau khi thua Săn giữ nguyên độ khó và lựa chọn Săn"
+});
+Object.assign(I18N_VI_NUM, {
+  "Continue Endless · Stage #": "Tiếp tục Vô Tận · Ải #",
+  "Best Stage # · Milestone boss at Stage #": "Ải cao nhất # · Trùm mốc ở Ải #",
+  "Enemies ≈ Endless Lv.#": "Kẻ địch ≈ Vô Tận Cấp #",
+  "#–# items": "#–# món",
+  "# Hunt Essence": "# Tinh hoa Săn",
+  "Next rank at Lv.#": "Bậc kế ở Cấp #",
+  "Mastery Lv.#": "Lĩnh ngộ Cấp #",
+  "Chance #%": "Tỉ lệ #%",
+  "# / # to Lv.#": "# / # tới Cấp #",
+  "next rank at Lv.#": "bậc kế ở Cấp #",
+  "Your mastery also lowers some of your stats, up to Lv.#.": "Lĩnh ngộ của bạn cũng làm giảm vài chỉ số của bạn, tới Cấp #.",
+  "Reset Pills: #": "Tẩy Tủy Đan: #",
+  "Lv.#": "Cấp #",
+  "Won by defeating Hunt bosses: Easy #, Medium #, Hard #, Insane #, # per trial seal. Endless milestone bosses also give Essence the first time.": "Nhận khi hạ trùm Săn: Dễ #, Trung bình #, Khó #, Địa ngục #, # mỗi ấn thử thách. Trùm mốc Vô Tận cũng cho Tinh hoa ở lần hạ đầu tiên.",
+  "Milestone boss of Stage # defeated for the first time": "Lần đầu hạ Trùm mốc Ải #",
+  "Wave #/# · Milestone Boss": "Đợt #/# · Trùm mốc",
+  "Wave #/# · Boss": "Đợt #/# · Trùm",
+  "#% chance: one of SPD Down, ATK Down or DEF Break": "#% cơ hội: một trong Giảm SPD, Giảm ATK hoặc Phá DEF",
+  "Boss ATK #%": "Trùm ATK #%",
+  "Boss HP #%": "Trùm HP #%",
+  "Boss SPD #%": "Trùm SPD #%"
+});
+_R(/^(.+) set$/, m => {
+  const a = T(m[1]);
+  return a !== m[1] ? `Bộ ${a}` : null;
+});
+_R(/^Hatred toward (.+)$/, m => `Thù hận với ${T(m[1])}`);
+_R(/^Clear (Hard|Insane) in (.+)$/, m => `Vượt mức ${T(m[1])} ở ${T(m[2])}`);
+_R(/^(.+) is already T2$/, m => `${T(m[1])} đã là T2`);
+_R(/^(.+) is a special art and cannot fuse$/, m => `${T(m[1])} là công pháp đặc biệt, không thể dung hợp`);
+_R(/^(Epic|Legendary|Mythic|Rare|Uncommon|Common) (Helmet|Sword|Armor|Ring|Amulet|Boots)$/, m => `${T(m[2])} ${T(m[1])}`);
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -2133,11 +2462,90 @@ function Credits() {
     className: "mt-2"
   }, "Font: Noto Serif \u2014 SIL Open Font License 1.1. Navigation icons and arrows: HoMa (MIT)."));
 }
+const THEMES = [{
+  k: "giay-do",
+  l: "Giấy Dó"
+}, {
+  k: "kim-da",
+  l: "Kim Dạ"
+}];
+function getTheme() {
+  try {
+    const t = localStorage.getItem("homa_theme");
+    return THEMES.some(x => x.k === t) ? t : "giay-do";
+  } catch (e) {
+    return "giay-do";
+  }
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try {
+    localStorage.setItem("homa_theme", t);
+  } catch (e) {}
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = t === "kim-da" ? "#16182a" : "#f3ecdd";
+}
+const MOTIONS = [{
+  k: "full",
+  l: "Full"
+}, {
+  k: "reduced",
+  l: "Reduced"
+}, {
+  k: "off",
+  l: "Off"
+}];
+function getMotion() {
+  try {
+    const m = localStorage.getItem("homa_motion");
+    if (MOTIONS.some(x => x.k === m)) return m;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full";
+}
+function applyMotion(m) {
+  document.documentElement.dataset.motion = m;
+  try {
+    localStorage.setItem("homa_motion", m);
+  } catch (e) {}
+}
+let _vtBusy = false;
+function withTransition(kind, fn, srcEl) {
+  const root = document.documentElement;
+  const m = root.dataset.motion || "full";
+  if (m === "off" || !document.startViewTransition || _vtBusy) {
+    fn();
+    return;
+  }
+  root.dataset.vt = m === "reduced" ? "fade" : kind;
+  if (srcEl && kind === "zoom" && m !== "reduced") srcEl.style.viewTransitionName = "vt-mode";
+  _vtBusy = true;
+  let t;
+  try {
+    t = document.startViewTransition(() => {
+      ReactDOM.flushSync(fn);
+    });
+  } catch (e) {
+    _vtBusy = false;
+    delete root.dataset.vt;
+    fn();
+    return;
+  }
+  const done = () => {
+    _vtBusy = false;
+    delete root.dataset.vt;
+    if (srcEl) srcEl.style.viewTransitionName = "";
+  };
+  t.finished.then(done, done);
+}
 function SettingsMenu({
   lang,
   setLang,
   sfxOn,
   setSfxOn,
+  theme,
+  setTheme,
+  motion,
+  setMotion,
   onReturnMenu,
   onChangelog,
   onClose
@@ -2177,11 +2585,28 @@ function SettingsMenu({
       SFX.setSfxMuted(sfxOn);
       setSfxOn(!sfxOn);
     }
-  }, sfxOn ? "🔊 On" : "🔇 Off")), React.createElement("div", {
+  }, sfxOn ? "🔊 On" : "🔇 Off")), setTheme && React.createElement("div", {
+    className: "set-row"
+  }, React.createElement("span", null, "Colours"), React.createElement("div", {
+    className: "seg",
+    "data-notr": true
+  }, THEMES.map(t => React.createElement("button", {
+    key: t.k,
+    className: `btn${theme === t.k ? " is-sel" : ""}`,
+    onClick: () => setTheme(t.k)
+  }, t.l)))), setMotion && React.createElement("div", {
+    className: "set-row"
+  }, React.createElement("span", null, "Animations"), React.createElement("div", {
+    className: "seg"
+  }, MOTIONS.map(x => React.createElement("button", {
+    key: x.k,
+    className: `btn btn--sm${motion === x.k ? " is-sel" : ""}`,
+    onClick: () => setMotion(x.k)
+  }, x.l)))), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.0.6")), React.createElement("button", {
+  }, "v1.0.7")), React.createElement("button", {
     className: "btn",
     onClick: () => {
       onChangelog();
@@ -2195,7 +2620,7 @@ function SettingsMenu({
     style: {
       padding: 8
     }
-  }, React.createElement(Credits, null)), React.createElement("button", {
+  }, React.createElement(Credits, null)), onReturnMenu && React.createElement("button", {
     className: "btn btn--danger",
     onClick: () => {
       onClose();
@@ -2262,12 +2687,12 @@ const R_NAME = {
   mythic: "Mythic"
 };
 const R_COLOR = {
-  common: "#9a9aa6",
-  uncommon: "#5fb36b",
-  rare: "#5a9ee0",
-  epic: "#b07ae0",
-  legend: "#dcb450",
-  mythic: "#e06a9a"
+  common: "var(--r-common)",
+  uncommon: "var(--r-uncommon)",
+  rare: "var(--r-rare)",
+  epic: "var(--r-epic)",
+  legend: "var(--r-legend)",
+  mythic: "var(--r-mythic)"
 };
 const R_CP = {
   common: 1,
@@ -2644,6 +3069,69 @@ const EFFECTS = {
     icon: "⚒",
     tag: "tag-def",
     desc: "Debuff: each stack strips DEF; stacks stay for the wave.",
+    dur: 0
+  },
+  heal: {
+    id: "heal",
+    kind: "instant",
+    name: "Heal",
+    icon: "✚",
+    tag: "tag-hp",
+    desc: "Instant: restores HP right away.",
+    dur: 0
+  },
+  lifesteal: {
+    id: "lifesteal",
+    kind: "instant",
+    name: "Lifesteal",
+    icon: "🩸",
+    tag: "tag-hp",
+    desc: "Instant: heals you for part of the damage this skill deals.",
+    dur: 0
+  },
+  pierce: {
+    id: "pierce",
+    kind: "passive",
+    name: "Pierce",
+    icon: "🗡",
+    tag: "tag-atk",
+    desc: "Ignores the target's DEF, fully or in part.",
+    dur: 0
+  },
+  cleanse: {
+    id: "cleanse",
+    kind: "instant",
+    name: "Cleanse",
+    icon: "✨",
+    tag: "tag-eff",
+    desc: "Instant: removes all your debuffs.",
+    dur: 0
+  },
+  execute: {
+    id: "execute",
+    kind: "passive",
+    name: "Execute",
+    icon: "💀",
+    tag: "tag-atk",
+    desc: "Deals more damage to targets with low HP.",
+    dur: 0
+  },
+  revive: {
+    id: "revive",
+    kind: "passive",
+    name: "Revive",
+    icon: "🔁",
+    tag: "tag-hp",
+    desc: "Passive: comes back to life once with 30% HP.",
+    dur: 0
+  },
+  aoe_resist: {
+    id: "aoe_resist",
+    kind: "passive",
+    name: "AoE Resist",
+    icon: "🔰",
+    tag: "tag-def",
+    desc: "Passive: takes 50% damage from AoE and semi-AoE skills.",
     dur: 0
   }
 };
@@ -6441,24 +6929,38 @@ function getT2Skills(idxA, idxB) {
     b = Math.max(idxA, idxB);
   return T2_SKILL_LIB[`${a}_${b}`] || [];
 }
+const TARGET_TAGS = {
+  single: "Single",
+  aoe: "AoE",
+  "semi-aoe": "Semi-AoE",
+  burst: "Burst"
+};
+let _skillFxIds = null;
+function skillFxIds() {
+  if (!_skillFxIds) {
+    const seen = new Set();
+    const all = [...MARTIAL_SCHOOLS.flatMap(sc => sc.moves)];
+    try {
+      Object.values(T2_SKILL_LIB).forEach(v => {
+        if (Array.isArray(v)) all.push(...v);else if (v && typeof v === "object") Object.values(v).forEach(x => Array.isArray(x) ? all.push(...x) : all.push(x));
+      });
+    } catch (e) {}
+    all.forEach(m => {
+      if (m && typeof m === "object") moveEffects(m).forEach(f => seen.add(f.id));
+    });
+    _skillFxIds = Object.keys(EFFECTS).filter(id => seen.has(id));
+  }
+  return _skillFxIds;
+}
 function genSkillTags(m) {
   const t = [];
+  if (m.aoe) t.push("aoe");else if (m.semiAoe) t.push("semi-aoe");else if (m.power > 0) t.push("single");
   if (m.power >= 1.5) t.push("burst");
-  if (m.power > 0 && m.power < 0.8) t.push("utility");
-  if (m.aoe) t.push("aoe");
-  if (m.semiAoe) t.push("semi-aoe");
-  if (!m.aoe && !m.semiAoe && m.power > 0) t.push("single");
-  if (m.eff === "stun" || m.eff === "cr_delay") t.push("cc");
-  if (m.eff === "burn" || m.eff === "poison" || m.type?.includes("poison")) t.push("dot");
-  if (m.type?.includes("drain") || m.proactiveHeal) t.push("sustain");
-  if (m.type?.includes("pierce")) t.push("pierce");
-  if (m.type?.includes("shield") || m.proactiveShield || m.type?.includes("def_shield")) t.push("shield");
-  if (m.type?.includes("buff")) t.push("buff");
-  if (m.detonateAll) t.push("detonate");
-  if (m.stackable) t.push("stack");
-  if (m.type?.includes("sacrifice")) t.push("sacrifice");
-  if (m.type?.includes("counter")) t.push("counter");
-  return t.length ? t : ["basic"];
+  moveEffects(m).forEach(f => t.push(f.id));
+  return t;
+}
+function skillTagName(t) {
+  return TARGET_TAGS[t] || EFFECTS[t]?.name || t;
 }
 const DEFAULT_S1 = {
   id: "atk_basic",
@@ -7338,9 +7840,85 @@ const HUNT_DIFF = [{
   dropBoost: 12,
   desc: "≈ Endless Lv.40"
 }];
-function makeHuntBoss(huntGroup, diffIdx, stage) {
+const HUNT_RARITY = [[0, 25, 45, 30, 0, 0], [0, 10, 40, 50, 0, 0], [0, 0, 40, 45, 13, 2], [0, 0, 20, 50, 25, 5]];
+const HUNT_ESSENCE = [1, 2, 3, 4];
+const HUNT_SEALS = [{
+  id: "fury",
+  name: "Fury",
+  icon: "\uE057",
+  desc: "Boss ATK +25%"
+}, {
+  id: "bulwark",
+  name: "Bulwark",
+  icon: "\uE058",
+  desc: "Boss HP +30%"
+}, {
+  id: "haste",
+  name: "Swiftness",
+  icon: "⏩",
+  desc: "Boss SPD +15%"
+}, {
+  id: "escort",
+  name: "Escort",
+  icon: "\uE05D",
+  desc: "An elite guards the boss"
+}];
+const BOSS_SPECIALS = {
+  shield: {
+    fx: "shield",
+    name: "Shield",
+    desc: "Starts each fight with a shield of 20% max HP",
+    prep: "Pierce or DEF Break skills, multi-hit skills"
+  },
+  dual_atk: {
+    fx: "dual_atk",
+    name: "Dual Attack",
+    desc: "30% chance to strike again at 70% after its basic attack",
+    prep: "DEF, dodge, CR Delay on the boss"
+  },
+  aoe_resist: {
+    fx: "aoe_resist",
+    name: "AoE Resist",
+    desc: "AoE and semi-AoE skills deal 50% damage to it",
+    prep: "Strong single-target skills"
+  },
+  revive: {
+    fx: "revive",
+    name: "Revive",
+    desc: "Comes back once with 30% HP",
+    prep: "Keep a strong skill for the second life; Heal Block"
+  },
+  reflect: {
+    fx: "reflect",
+    name: "Reflect",
+    desc: "15% of the damage you deal comes back to you (cannot kill you)",
+    prep: "Healing, lifesteal, fewer heavier hits"
+  }
+};
+const MILESTONE_SPECIALS = ["shield", "dual_atk", "aoe_resist", "revive", "reflect"];
+function applySpecials(e, specials) {
+  return {
+    ...e,
+    specials,
+    hasRevive: specials.includes("revive"),
+    revived: false,
+    hasShield: specials.includes("shield"),
+    ...(specials.includes("shield") ? {
+      shield: Math.round(e.maxHp * 0.2),
+      maxShield: Math.round(e.maxHp * 0.2)
+    } : {}),
+    hasDualAtk: specials.includes("dual_atk"),
+    hasAoeResist: specials.includes("aoe_resist"),
+    hasReflect: specials.includes("reflect")
+  };
+}
+function huntBossOf(huntGroup, stage, hunt) {
+  const bi = hunt && hunt.boss != null ? hunt.boss : stage % huntGroup.bosses.length;
+  return huntGroup.bosses[bi % huntGroup.bosses.length];
+}
+function makeHuntBoss(huntGroup, diffIdx, stage, hunt) {
   const diff = HUNT_DIFF[diffIdx] || HUNT_DIFF[0];
-  const boss = huntGroup.bosses[stage % huntGroup.bosses.length];
+  const boss = huntBossOf(huntGroup, stage, hunt);
   const eqS = diff.eqStage;
   const em = eqS <= 20 ? 1 + eqS * .15 : 1 + 20 * .15 + (eqS - 20) * .08;
   const ss = 1 + Math.max(0, eqS - 3) * 0.06;
@@ -7382,19 +7960,54 @@ function makeHuntBoss(huntGroup, diffIdx, stage) {
       maxShield: Math.round(hpB * boss.hpM * em * ss * 0.2)
     } : {}),
     hasDualAtk: boss.specials?.includes("dual_atk"),
-    hasAoeResist: boss.specials?.includes("aoe_resist")
+    hasAoeResist: boss.specials?.includes("aoe_resist"),
+    hasReflect: boss.specials?.includes("reflect")
   };
 }
-function makeHuntLoot(huntGroup, diffIdx, stage) {
-  const diff = HUNT_DIFF[diffIdx] || HUNT_DIFF[0];
+function sealBoss(b, seals) {
+  if (!seals || !seals.length) return b;
+  let o = {
+    ...b
+  };
+  if (seals.includes("fury")) o.atk = Math.round(o.atk * 1.25);
+  if (seals.includes("bulwark")) {
+    const k = 1.3;
+    o.hp = Math.round(o.hp * k);
+    o.maxHp = Math.round(o.maxHp * k);
+    if (o.maxShield) {
+      o.shield = Math.round(o.shield * k);
+      o.maxShield = Math.round(o.maxShield * k);
+    }
+  }
+  if (seals.includes("haste")) o.spd = Math.round(o.spd * 1.15);
+  return o;
+}
+function rollHuntRarity(diffIdx, seals) {
+  const w = HUNT_RARITY[diffIdx] || HUNT_RARITY[0];
+  const tot = w.reduce((a, b) => a + b, 0);
+  let r = _globalRng.next() * tot,
+    ri = 0;
+  for (let i = 0; i < w.length; i++) {
+    r -= w[i];
+    if (r <= 0) {
+      ri = i;
+      break;
+    }
+  }
+  const cap = diffIdx >= 2 ? 5 : 3;
+  const n = (seals || []).length;
+  if (n && ri < cap && _globalRng.chance(4 * n)) ri++;
+  return RARITIES[Math.min(ri, cap)];
+}
+function makeHuntLoot(huntGroup, diffIdx, stage, hunt) {
   const loots = [];
   const setPool = huntGroup.sets;
+  const setId = hunt && setPool.includes(hunt.set) ? hunt.set : null;
   const count = diffIdx >= 2 ? rng(2, 3) : rng(1, 2);
-  for (let i = 0; i < count; i++) {
-    const equip = makeEquip(stage + diff.dropBoost, "endless");
-    equip.setId = _globalRng.pick(setPool);
-    loots.push(equip);
-  }
+  for (let i = 0; i < count; i++) loots.push(makeEquip(stage, "endless", {
+    rarity: rollHuntRarity(diffIdx, hunt?.seals),
+    setId: setId || _globalRng.pick(setPool)
+  }));
   if (_globalRng.chance(1.5)) loots.push(makeEnhanceStone());
   if (_globalRng.chance(0.8)) loots.push(makeReforgeStone());
   return loots;
@@ -7414,7 +8027,7 @@ const MODES = {
     name: "Endless",
     icon: "\uE052",
     color: "#ffaa44",
-    desc: "Infinite scaling. Best drop rates!",
+    desc: "Infinite scaling. A milestone boss every 10 stages.",
     goldMult: 1.8,
     expMult: 1.6,
     showBest: true
@@ -7424,7 +8037,7 @@ const MODES = {
     name: "Dragon's Lair",
     icon: "\uE053",
     color: "#ff6633",
-    desc: "Hunt ATK/Crit sets (Clear Story first)",
+    desc: "Hunt one ATK/Crit set of your choice",
     goldMult: 1.4,
     expMult: 1.0,
     isHunt: true,
@@ -7435,7 +8048,7 @@ const MODES = {
     name: "Jade Palace",
     icon: "\uE054",
     color: "#44bbaa",
-    desc: "Hunt DEF/HP sets (Clear Story first)",
+    desc: "Hunt one DEF/HP set of your choice",
     goldMult: 1.4,
     expMult: 1.0,
     isHunt: true,
@@ -7446,7 +8059,7 @@ const MODES = {
     name: "Shadow Abyss",
     icon: "\uE056",
     color: "#8855cc",
-    desc: "Hunt Mixed/Utility sets (Clear Story first)",
+    desc: "Hunt one Mixed/Utility set of your choice",
     goldMult: 1.5,
     expMult: 1.0,
     isHunt: true,
@@ -7457,7 +8070,7 @@ const MODES = {
     name: "Phoenix Spire",
     icon: "\uE055",
     color: "#ffaa33",
-    desc: "Hunt SPD/Hybrid sets (Clear Story first)",
+    desc: "Hunt one SPD/Hybrid set of your choice",
     goldMult: 1.4,
     expMult: 1.0,
     isHunt: true,
@@ -8011,12 +8624,12 @@ function rollRarity(stage = 1, mode = "normal") {
   }
   return RARITIES[0];
 }
-function makeEquip(stage = 1, mode = "normal") {
-  const rarity = rollRarity(stage, mode);
+function makeEquip(stage = 1, mode = "normal", opt = {}) {
+  const rarity = opt.rarity || rollRarity(stage, mode);
   const ri = RARITIES.indexOf(rarity);
   const cfg = RARITY_CONFIG[rarity];
   const er = equipRNG(uid());
-  const slotDef = er.pick(EQUIP_SLOTS);
+  const slotDef = opt.slot && EQUIP_SLOTS.find(x => x.id === opt.slot) || er.pick(EQUIP_SLOTS);
   const mainPool = SLOT_MAIN[slotDef.id];
   const mainStat = er.pick(mainPool);
   const mr = BASE_MAIN[rarity][mainStat] || [100, 200];
@@ -8032,7 +8645,7 @@ function makeEquip(stage = 1, mode = "normal") {
     };
   });
   const activeSetPool = EQUIP_SETS.filter(s => s.id !== "vitality" && s.b2);
-  const setId = er.pick(activeSetPool).id;
+  const setId = opt.setId || er.pick(activeSetPool).id;
   const names = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
   return {
     id: uid(),
@@ -9368,12 +9981,33 @@ function stageWaves(mode, stage) {
   }
   return Math.min(4 + Math.floor((stage - 1) / 2), 7);
 }
-function makeWave(stage, wave, tw, mode, huntDiff) {
+function isMilestoneStage(mode, stage) {
+  return mode === "endless" && stage > 0 && stage % 10 === 0;
+}
+function milestoneSpecial(stage) {
+  return MILESTONE_SPECIALS[(Math.floor(stage / 10) - 1) % MILESTONE_SPECIALS.length];
+}
+function makeWave(stage, wave, tw, mode, huntDiff, hunt) {
   if (wave === tw && mode?.startsWith?.("hunt_")) {
     const modeInfo = MODES[mode];
     const huntIdx = modeInfo?.huntIdx || 0;
     const huntGroup = HUNT_GROUPS[huntIdx];
-    if (huntGroup) return [makeHuntBoss(huntGroup, huntDiff || 0, stage)];
+    if (huntGroup) {
+      const out = [sealBoss(makeHuntBoss(huntGroup, huntDiff || 0, stage, hunt), hunt?.seals)];
+      if (hunt?.seals?.includes("escort")) out.push(makeElite(HUNT_DIFF[huntDiff || 0]?.eqStage || 10, wave, stage, mode, HUNT_DIFF[huntDiff || 0]?.eqStage || 10));
+      return out;
+    }
+  }
+  if (wave === tw && isMilestoneStage(mode, stage)) {
+    const b = makeEnemy(stage, wave, true, stage - 1, mode);
+    const k = 1.3;
+    const mb = {
+      ...b,
+      hp: Math.round(b.hp * k),
+      maxHp: Math.round(b.maxHp * k),
+      isMilestone: true
+    };
+    return [applySpecials(mb, [milestoneSpecial(stage)])];
   }
   if (wave === tw) return [makeEnemy(stage, wave, true, stage - 1, mode)];
   const huntEqStage = mode?.startsWith?.("hunt_") ? HUNT_DIFF[huntDiff || 0]?.eqStage || 10 : 0;
@@ -9382,7 +10016,11 @@ function makeWave(stage, wave, tw, mode, huntDiff) {
   const enemies = Array.from({
     length: base
   }, () => makeEnemy(effStage, wave, false, 0, huntEqStage > 0 ? "endless" : mode));
-  if (effStage > 3 && enemies.length < 4 && _globalRng.chance(40)) {
+  if (effStage > 3 && enemies.length < 4 && _globalRng.chance(40)) enemies.push(makeElite(effStage, wave, stage, mode, huntEqStage));
+  return enemies;
+}
+function makeElite(effStage, wave, stage, mode, huntEqStage) {
+  {
     const ed = _globalRng.pick(ELITE_DEFS);
     const eqS = huntEqStage || stage;
     const em = mode === "endless" || huntEqStage > 0 ? eqS <= 20 ? 1 + eqS * .15 : 1 + 20 * .15 + (eqS - 20) * .08 : 1.0 + stage * 0.05;
@@ -9392,7 +10030,7 @@ function makeWave(stage, wave, tw, mode, huntDiff) {
     const baseSpdRaw = 82 + effStage * 3.5;
     const rawSpd = capEnemySpd(Math.floor(baseSpdRaw * ed.spdM));
     const spdB = rawSpd;
-    enemies.push({
+    return {
       id: uid(),
       isBoss: false,
       isElite: true,
@@ -9418,47 +10056,55 @@ function makeWave(stage, wave, tw, mode, huntDiff) {
       shield: 0,
       maxShield: 0,
       defBreakTurns: 0
-    });
+    };
   }
-  return enemies;
+}
+function fusionBlock(a) {
+  if (!a) return null;
+  if ((a.fusionCount || 0) >= MAX_FUSION || (a.tier || 1) >= 2) return `${a.name} is already T2`;
+  if (SCHOOL_MAP[a.schoolId]?.special) return `${a.name} is a special art and cannot fuse`;
+  if (MARTIAL_SCHOOLS.findIndex(s => s.id === a.schoolId) < 0) return `${a.name}: unknown school`;
+  return null;
+}
+function returnMergeSlots(s) {
+  const back = [s.mergeA, s.mergeB].filter(Boolean);
+  return back.length ? {
+    ...s,
+    inventory: [...(s.inventory || []), ...back],
+    mergeA: null,
+    mergeB: null,
+    selMergeSlot: null
+  } : {
+    ...s,
+    mergeA: null,
+    mergeB: null,
+    selMergeSlot: null
+  };
 }
 function fuseSchools(a, b) {
+  const why = fusionBlock(a) || fusionBlock(b);
   if (!a || !b) return {
     success: false,
+    invalid: true,
     log: "Need 2 arts"
   };
-  if ((a.fusionCount || 0) >= MAX_FUSION) return {
+  if (why) return {
     success: false,
-    log: `${a.name} already T2 (max fusion)`
-  };
-  if ((b.fusionCount || 0) >= MAX_FUSION) return {
-    success: false,
-    log: `${b.name} already T2`
-  };
-  const scA = SCHOOL_MAP[a.schoolId];
-  const scB = SCHOOL_MAP[b.schoolId];
-  if (scA?.special) return {
-    success: false,
-    log: `${a.name} is a special art — cannot fuse T2`
-  };
-  if (scB?.special) return {
-    success: false,
-    log: `${b.name} is a special art — cannot fuse T2`
+    invalid: true,
+    log: why
   };
   const idxA = MARTIAL_SCHOOLS.findIndex(s => s.id === a.schoolId);
   const idxB = MARTIAL_SCHOOLS.findIndex(s => s.id === b.schoolId);
-  if (idxA < 0 || idxB < 0) return {
-    success: false,
-    log: "Unknown school"
-  };
-  if (_globalRng.chance(8)) return {
-    success: false,
-    log: "⚗ Fusion failed! Both arts consumed."
-  };
   const t2pool = getT2Skills(idxA, idxB);
   if (!t2pool || t2pool.length === 0) return {
     success: false,
-    log: "No T2 skills found"
+    invalid: true,
+    log: "No T2 skills for this pair"
+  };
+  if (_globalRng.chance(8)) return {
+    success: false,
+    failed: true,
+    log: "⚗ Fusion failed! Both arts consumed."
   };
   const roll = _globalRng.next();
   const newCount = roll < 0.10 ? 3 : roll < 0.45 ? 2 : 1;
@@ -9556,7 +10202,82 @@ function newPlayer(elemId) {
       fusions: 0,
       enhances: 0,
       endlessBest: 0
-    }
+    },
+    essence: 0,
+    huntClears: {},
+    endlessMilestone: 0
+  };
+}
+function runToPlayer(run0) {
+  const run = returnMergeSlots(run0);
+  const ach = {
+    ...(run.achievements || {
+      kills: 0,
+      items: 0,
+      arts: 0,
+      stages: 0,
+      fusions: 0,
+      enhances: 0,
+      endlessBest: 0
+    })
+  };
+  if (run.mode === "endless") ach.endlessBest = Math.max(ach.endlessBest || 0, run.stage || 0);
+  return {
+    elemId: run.elemId,
+    elem: run.elem,
+    cl: run.cl,
+    exp: run.exp,
+    pills: run.pills || [],
+    gold: run.gold,
+    buffs: run.buffs,
+    storyCleared: run.storyCleared || run.phase === "victory",
+    equips: run.equips,
+    martial: run.martial,
+    inventory: run.inventory,
+    dustStore: run.dustStore,
+    masteryLv: run.masteryLv || 0,
+    masteryExp: run.masteryExp || 0,
+    resetPills: run.resetPills || 0,
+    lockedGear: run.lockedGear || {},
+    factionLevels: run.factionLevels || {
+      fire: 0,
+      water: 0,
+      wood: 0,
+      earth: 0,
+      metal: 0
+    },
+    achievements: ach,
+    essence: run.essence || 0,
+    huntClears: run.huntClears || {},
+    endlessMilestone: run.endlessMilestone || 0
+  };
+}
+function campRun(p) {
+  const mastery = getMasteryBonuses(p.elemId, p.masteryLv || 0);
+  const maxHp = calcMaxHp(p.equips, 1, p.cl || 1, p.buffs, mastery);
+  return {
+    ...p,
+    mode: "camp",
+    stage: 1,
+    wave: 0,
+    tw: 0,
+    hp: maxHp,
+    maxHp,
+    enemies: [],
+    pCR: 0,
+    phase: "camp",
+    mastery,
+    pendingLoot: [],
+    mergeA: null,
+    mergeB: null,
+    selMergeSlot: null,
+    log: [],
+    autoMode: false,
+    autoSpeed: 1,
+    targetIdx: 0,
+    shield: 0,
+    maxShield: 0,
+    pfx: makePfx(combatStats(p.equips, p.buffs, mastery))
   };
 }
 function newRun(player, mode = "normal", startStage = 1) {
@@ -9567,7 +10288,7 @@ function newRun(player, mode = "normal", startStage = 1) {
   const stage = startStage,
     wave = 1,
     tw = stageWaves(mode, stage);
-  const enemies = makeWave(stage, wave, tw, mode, player._huntDiff || 0);
+  const enemies = makeWave(stage, wave, tw, mode, player._huntDiff || 0, player._hunt || null);
   const mastery = getMasteryBonuses(player.elemId, player.masteryLv || 0);
   const pSpd = playerSpdOf(player.equips, player.buffs, mastery, player.martial);
   const {
@@ -9605,6 +10326,7 @@ function newRun(player, mode = "normal", startStage = 1) {
     shield: shieldAmt,
     maxShield: shieldAmt,
     huntDiff: player._huntDiff || 0,
+    hunt: player._hunt || null,
     combatSeq: 0,
     _roundNum: 0,
     _lastActor: null,
@@ -9835,7 +10557,8 @@ function executeSkill(s, mi) {
   });
   const healAmt = a => (pfx.healBlock || 0) > 0 ? 0 : Math.max(0, Math.floor(a * (1 + cs.healPow / 100)));
   const eff = calcEff(equips, buffs, mastery);
-  let kills = 0;
+  let kills = 0,
+    reflected = 0;
   const branchOnHit = ne => {
     if (ne.hp <= 0) {
       if (move.healOnKill) kills++;
@@ -9901,6 +10624,8 @@ function executeSkill(s, mi) {
     return ne;
   };
   const hitEnemy = (ne, d) => {
+    if (ne.hasAoeResist && (move.aoe || move.semiAoe)) d = Math.floor(d * 0.5);
+    if (ne.hasReflect && d > 0) reflected += Math.floor(d * 0.15);
     if ((ne.shield || 0) > 0) {
       const ab = Math.min(ne.shield, d);
       ne = {
@@ -9943,6 +10668,15 @@ function executeSkill(s, mi) {
         id: uid(),
         msg: `💚 ${move.name}: +${g}`,
         cls: "skill"
+      }];
+    }
+    if (reflected > 0) {
+      const r = Math.min(reflected, Math.max(0, h - 1));
+      h -= r;
+      lg = [...lg.slice(-60), {
+        id: uid(),
+        msg: `🔄 Reflect: −${r} HP`,
+        cls: "boss"
       }];
     }
     if (move.healPct) {
@@ -10796,7 +11530,7 @@ function genLoot(s) {
     const huntIdx = modeInfo.huntIdx || 0;
     const diffIdx = s.huntDiff || 0;
     const huntGroup = HUNT_GROUPS[huntIdx];
-    const loots = huntGroup ? makeHuntLoot(huntGroup, diffIdx, s.stage) : [];
+    const loots = huntGroup ? makeHuntLoot(huntGroup, diffIdx, s.stage, s.hunt) : [];
     const gold = Math.floor(rng(8, 18) * (modeInfo.goldMult || 1));
     const expGain = Math.floor(rng(15, 35) * (modeInfo.expMult || 1));
     const masteryGain = Math.floor(8 + s.stage * 3);
@@ -10853,6 +11587,40 @@ function waveCleared(s) {
     expGain,
     masteryGain
   } = genLoot(s);
+  let essence = s.essence || 0,
+    essGain = 0,
+    huntClears = s.huntClears || {},
+    endlessMilestone = s.endlessMilestone || 0;
+  const extraLog = [];
+  if (s.wave === s.tw && s.mode?.startsWith?.("hunt_")) {
+    const d = s.huntDiff || 0;
+    essGain = (HUNT_ESSENCE[d] || 1) + (s.hunt?.seals || []).length;
+    huntClears = {
+      ...huntClears,
+      [s.mode]: Math.max(huntClears[s.mode] ?? -1, d)
+    };
+  }
+  if (s.wave === s.tw && isMilestoneStage(s.mode, s.stage) && s.stage > endlessMilestone) {
+    essGain += 2 + Math.floor(s.stage / 10) + (s.stage % 50 === 0 ? 12 : 0);
+    endlessMilestone = s.stage;
+    loots.push({
+      ...makeEnhanceStone(),
+      count: 2
+    });
+    extraLog.push({
+      id: uid(),
+      msg: `🏆 Milestone boss of Stage ${s.stage} defeated for the first time`,
+      cls: "merge"
+    });
+  }
+  if (essGain > 0) {
+    essence += essGain;
+    extraLog.push({
+      id: uid(),
+      msg: `✦ +${essGain} Hunt Essence`,
+      cls: "loot"
+    });
+  }
   const martial = s.martial ? {
     ...s.martial,
     moves: s.martial.moves.map(m => ({
@@ -10866,7 +11634,11 @@ function waveCleared(s) {
     pendingLoot: loots,
     _lootExp: expGain,
     _lootMastery: masteryGain,
+    _lootEssence: essGain,
     martial,
+    essence,
+    huntClears,
+    endlessMilestone,
     achievements: ach,
     log: [...s.log.slice(-60), {
       id: uid(),
@@ -10876,7 +11648,7 @@ function waveCleared(s) {
       id: uid(),
       msg: `💎 ${l.type === "equip" ? l.displayName : l.name}`,
       cls: "loot"
-    }))]
+    })), ...extraLog]
   }, expGain);
   ns = applyMasteryExp(ns, masteryGain);
   return ns;
@@ -10888,7 +11660,7 @@ const OVL = {
   position: "fixed",
   inset: 0,
   zIndex: 500,
-  background: "rgba(15,17,32,.72)",
+  background: "var(--overlay)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center"
@@ -10901,7 +11673,7 @@ const MOD = {
   maxWidth: 680,
   width: "92%",
   textAlign: "center",
-  boxShadow: "0 16px 48px rgba(0,0,0,.6)",
+  boxShadow: "var(--shadow-lg)",
   maxHeight: "90vh",
   overflowY: "auto",
   color: "var(--text)"
@@ -11007,7 +11779,7 @@ function Tooltip({
       style: {
         fontSize: 12,
         color: "var(--text)",
-        border: "1px solid " + R_COLOR[it.rarity] + "aa",
+        border: "1px solid " + R_COLOR[it.rarity],
         borderRadius: 4,
         padding: "0 3px"
       }
@@ -11104,7 +11876,7 @@ function Tooltip({
     }, renderGearPanel(equipped, "Equipped")), React.createElement("div", {
       style: {
         background: "var(--inset)",
-        border: "1px solid " + R_COLOR[tip.rarity] + "aa",
+        border: "1px solid " + R_COLOR[tip.rarity],
         borderRadius: 8,
         padding: "8px 10px",
         maxWidth: 220,
@@ -11586,7 +12358,7 @@ function FusionBox({
       flex: 1,
       padding: "6px 4px",
       background: "var(--inset)",
-      border: `1px solid ${art ? art.color + "44" : "var(--line)"}`,
+      border: `1px solid ${art ? `var(--r-${art.rarity || "common"})` : "var(--line)"}`,
       borderRadius: 4,
       textAlign: "center",
       cursor: locked ? "default" : "pointer",
@@ -11903,7 +12675,8 @@ function ItemCell({
   drag,
   onDrop,
   canDrop,
-  onDouble
+  onDouble,
+  up
 }) {
   const [over, setOver] = useState(false);
   const setInfo = item?.setId ? SET_MAP[item.setId] : null;
@@ -11951,7 +12724,11 @@ function ItemCell({
     className: "ic-lock"
   }, "\uD83D\uDD12"), setInfo && React.createElement("span", {
     className: "ic-set"
-  }, setInfo.icon)) : React.createElement("span", {
+  }, setInfo.icon), up && React.createElement("span", {
+    className: "bag-up",
+    title: "Better than what you wear in this slot",
+    "aria-label": "Better than equipped"
+  }, "\u25B2")) : React.createElement("span", {
     className: "ic-icon ph"
   }, placeholder));
 }
@@ -12057,7 +12834,7 @@ function EquipPanel({
       padding: "10px 12px",
       background: "var(--inset)",
       borderRadius: 8,
-      border: `1px solid ${R_COLOR[forgeItem.rarity]}aa`
+      border: `1px solid ${R_COLOR[forgeItem.rarity]}`
     }
   }, React.createElement("div", {
     className: "row ai-c gap-2 mb-2"
@@ -12085,7 +12862,7 @@ function EquipPanel({
     style: {
       fontSize: 12,
       color: "var(--text)",
-      border: `1px solid ${R_COLOR[forgeItem.rarity]}aa`,
+      border: `1px solid ${R_COLOR[forgeItem.rarity]}`,
       borderRadius: 4,
       padding: "0 4px"
     }
@@ -12240,11 +13017,21 @@ function InvPanel({
   const [selInvIdx, setSelInvIdx] = useState(-1);
   const [rarF, setRarF] = useState("");
   const [showSell, setShowSell] = useState(false);
+  const [setF, setSetF] = useState("");
   const arts = only === "martial";
   const tabs = ["all", "helmet", "weapon", "armor", "ring", "necklace", "boots", "special"];
   const isEquipTab = ["helmet", "weapon", "armor", "ring", "necklace", "boots"].includes(tab);
   let filtered = arts ? inventory.filter(it => it.type === "martial") : inventory.filter(it => it.type !== "martial" && (tab === "all" || (tab === "special" ? it.type === "special" : it.type === "equip" && it.slot === tab)));
   if (rarF) filtered = filtered.filter(it => it.rarity === rarF);
+  if (setF && !arts) filtered = filtered.filter(it => it.setId === setF);
+  const setCount = {};
+  if (!arts) inventory.forEach(it => {
+    if (it.type === "equip" && it.setId) setCount[it.setId] = (setCount[it.setId] || 0) + 1;
+  });
+  const gsWorn = {};
+  EQUIP_SLOTS.forEach((sl, i) => {
+    gsWorn[sl.id] = run.equips?.[i] ? calcGearScore(run.equips[i]) : -1;
+  });
   if (filterStat && isEquipTab) {
     filtered = filtered.filter(it => {
       if (it.type !== "equip") return true;
@@ -12315,6 +13102,16 @@ function InvPanel({
     value: r
   }, R_NAME[r]))), React.createElement("select", {
     className: "sel",
+    value: setF,
+    onChange: e => setSetF(e.target.value),
+    "aria-label": "Filter by set"
+  }, React.createElement("option", {
+    value: ""
+  }, "All sets"), EQUIP_SETS.filter(st => setCount[st.id] || st.id === setF).map(st => React.createElement("option", {
+    key: st.id,
+    value: st.id
+  }, `${st.name} (${setCount[st.id] || 0})`))), React.createElement("select", {
+    className: "sel",
     value: sortMode,
     onChange: e => setSortMode(e.target.value)
   }, [["rarity", "Sort: rarity"], ["set", "Sort: set"], ["level", "Sort: level"], ["gs", "Sort: gear score"]].map(([k, l]) => React.createElement("option", {
@@ -12374,11 +13171,13 @@ function InvPanel({
   }, filtered.map(item => {
     const idx = inventory.indexOf(item);
     const pick = selMergeSlot !== null && item.type === "martial";
+    const up = !arts && item.type === "equip" && calcGearScore(item) > gsWorn[item.slot];
     return React.createElement(ItemCell, {
       key: item.id,
       item: item,
       sel: selInvIdx === idx,
       pick: pick,
+      up: up,
       drag: !locked && item.type === "equip" ? {
         from: "inv",
         idx,
@@ -12431,7 +13230,7 @@ function InvPanel({
         background: "var(--inset)",
         borderRadius: 8,
         marginBottom: 4,
-        border: `1px solid ${isEq ? R_COLOR[it.rarity] + "aa" : "var(--line)"}`
+        border: `1px solid ${isEq ? R_COLOR[it.rarity] : "var(--line)"}`
       }
     }, React.createElement("div", {
       className: "row ai-c gap-2 mb-2"
@@ -12455,7 +13254,7 @@ function InvPanel({
       style: {
         fontSize: 12,
         color: "var(--text)",
-        border: `1px solid ${R_COLOR[it.rarity]}aa`,
+        border: `1px solid ${R_COLOR[it.rarity]}`,
         borderRadius: 4,
         padding: "0 4px"
       }
@@ -12463,7 +13262,7 @@ function InvPanel({
       style: {
         fontSize: 12,
         color: "var(--text)",
-        border: `1px solid ${R_COLOR[it.rarity]}aa`,
+        border: `1px solid ${R_COLOR[it.rarity]}`,
         borderRadius: 4,
         padding: "0 4px"
       }
@@ -12636,7 +13435,7 @@ function MartialPanel({
       background: "var(--inset)",
       cursor: locked ? "default" : "pointer",
       flexShrink: 0,
-      border: `1px solid ${R_COLOR[martial.rarity]}aa`,
+      border: `1px solid ${R_COLOR[martial.rarity]}`,
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
@@ -12689,7 +13488,7 @@ function MartialPanel({
       marginTop: 2,
       background: (m.currentCd || 0) > 0 ? "var(--inset)" : "var(--inset)",
       borderRadius: 4,
-      border: `1px solid ${(m.currentCd || 0) > 0 ? "var(--line)" : martial.color + "22"}`,
+      border: "1px solid var(--line)",
       opacity: (m.currentCd || 0) > 0 ? .45 : 1
     }
   }, React.createElement("div", {
@@ -12753,7 +13552,9 @@ function EffectChip({
     role: "tooltip"
   }, React.createElement("b", null, ef.name), fx.turns > 0 && React.createElement("span", {
     className: "c-2"
-  }, ` · ${fx.turns}t`), React.createElement("span", {
+  }, ` · ${fx.turns}t`), fx.chance > 0 && React.createElement("span", {
+    className: "fxc-d"
+  }, `Chance ${fx.chance}%`), React.createElement("span", {
     className: "fxc-d"
   }, fx.desc || ef.desc)));
 }
@@ -12824,38 +13625,50 @@ function enemyEffects(e) {
   if ((e.atkDown || 0) > 0) add("atk_down", e.atkDown, 0, `Attacks deal ${e.atkDownPct || 12}% less`);
   if ((e.healBlock || 0) > 0) add("heal_block", e.healBlock, 0, "Cannot heal");
   if ((e.shred || 0) > 0) add("shred", 0, e.shred, `DEF reduced by ${e.shred} shred stacks`);
+  if (e.hasDualAtk) add("dual_atk", 0, 0, BOSS_SPECIALS.dual_atk.desc);
+  if (e.hasAoeResist) add("aoe_resist", 0, 0, BOSS_SPECIALS.aoe_resist.desc);
+  if (e.hasRevive && !e.revived) add("revive", 0, 0, BOSS_SPECIALS.revive.desc);
+  if (e.hasReflect) add("reflect", 0, 0, BOSS_SPECIALS.reflect.desc);
   return o;
 }
 function moveEffects(m) {
   const o = [];
   if (!m) return o;
-  if (m.eff && EFFECTS[m.eff]) o.push({
-    id: m.eff,
-    turns: 0,
-    desc: `${m.effChance ? m.effChance + "% chance: " : ""}${EFFECTS[m.eff].desc}`
-  });
-  if (m.crDelay) o.push({
-    id: "cr_delay",
-    turns: 0
-  });
-  if (m.crPush) o.push({
-    id: "cr_push",
-    turns: 0
-  });
-  if (m.taunt) o.push({
-    id: "provoke",
-    turns: 0
-  });
-  if (m.shieldPct || m.proactiveShield || m.type === "def_shield") o.push({
-    id: "shield",
-    turns: 0
-  });
-  if (m.proactiveHeal || m.heal || m.drain || m.drainPct) o.push({
-    id: "regen",
-    turns: 0,
-    desc: "Restores HP"
-  });
-  return o.filter((f, i) => o.findIndex(x => x.id === f.id) === i);
+  const t = m.type || "";
+  const add = (id, desc, chance) => {
+    if (EFFECTS[id] && !o.some(x => x.id === id)) o.push({
+      id,
+      turns: 0,
+      desc: desc || EFFECTS[id].desc,
+      chance: chance || 0
+    });
+  };
+  if (m.eff) add(m.eff, null, m.effChance);
+  if (m.eff2) add(m.eff2, null, m.eff2Chance);
+  if (t.includes("poison")) add("poison");
+  if (t.includes("burn")) add("burn");
+  if (t.includes("stun")) add("stun");
+  if (t.includes("pierce") || t === "true_drain" || m.defIgnore) add("pierce");
+  if (t.includes("drain") || m.drain || m.drainPct) add("lifesteal");
+  if (m.proactiveHeal || m.healPct || m.selfHeal || m.healOnKill) add("heal");
+  if (m.regen || m.hpRegen) add("regen");
+  if (m.proactiveShield || m.shieldPct || t === "buff_reflect_shield") add("shield");
+  if (t === "def_shield") add("def_shield");
+  if (t.startsWith("buff")) add("def_up");
+  if (t.startsWith("buff_reflect") || m.reflectPct) add("reflect");
+  if (t === "dodge_pierce" || m.doubleDodge) add("dodge_eff");
+  if (m.crDelay) add("cr_delay");
+  if (m.crPush) add("cr_push");
+  if (m.taunt || m.provoke) add("provoke");
+  if (m.defShred) add("def_down");
+  if (m.atkDebuff) add("atk_down");
+  if (m.multiDebuff) ["spd_down", "atk_down", "def_break"].forEach(id => add(id, "35% chance: one of SPD Down, ATK Down or DEF Break"));
+  if (m.detonates || m.detonateAll || t === "detonate") add("detonate");
+  if (m.cleanse) add("cleanse");
+  if (m.execute) add("execute");
+  if (m.counterChance) add("counter_atk");
+  if (m.revive) add("revive");
+  return o;
 }
 const NAV_ICON = {
   battle: React.createElement("svg", {
@@ -12999,9 +13812,11 @@ function HpBar({
   hp,
   max,
   shield,
-  h = 8
+  h = 8,
+  ghost = 0
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, hp / max * 100)) : 0;
+  const g = max > 0 && ghost > 0 ? Math.min(pct, ghost / max * 100) : 0;
   return React.createElement("div", {
     className: "hpbar",
     style: {
@@ -13011,6 +13826,12 @@ function HpBar({
     style: {
       width: `${pct}%`,
       background: pct > 25 ? "var(--hp)" : "var(--danger)"
+    }
+  }), g > 0 && React.createElement("div", {
+    className: "ghost",
+    style: {
+      left: `${pct - g}%`,
+      width: `${g}%`
     }
   }), (shield || 0) > 0 && React.createElement("div", {
     className: "hpbar-sh",
@@ -13030,7 +13851,9 @@ function ActorCard({
   fx,
   info,
   acting,
-  sub
+  sub,
+  ghost,
+  intent
 }) {
   const [open, setOpen] = useState(false);
   return React.createElement("div", {
@@ -13069,10 +13892,17 @@ function ActorCard({
     hp: hp,
     max: maxHp,
     shield: shield,
-    h: 10
+    h: 10,
+    ghost: ghost
   }), React.createElement("div", {
     className: "ac-nums"
-  }, React.createElement("span", null, `HP ${hp}${(shield || 0) > 0 ? ` +${shield}` : ""} / ${maxHp}`))), open && React.createElement("div", {
+  }, React.createElement("span", null, `HP ${hp}${(shield || 0) > 0 ? ` +${shield}` : ""} / ${maxHp}`), ghost > 0 && React.createElement("span", {
+    className: "ghost-txt"
+  }, `−${ghost}`)), intent && React.createElement("div", {
+    className: "ac-nums"
+  }, React.createElement("span", null, "Next turn:"), React.createElement(IntentTag, {
+    it: intent
+  }))), open && React.createElement("div", {
     className: "panel ac-pop"
   }, info.map(([k, v]) => React.createElement("div", {
     key: k
@@ -13121,7 +13951,9 @@ function CrBar({
     className: "cr-round"
   }, "Round ", Math.max(1, run._roundNum || 1)), React.createElement("span", {
     className: "cr-stage"
-  }, "Stage ", run.stage, " \xB7 Wave ", run.wave, "/", run.tw)), React.createElement("div", {
+  }, "Stage ", run.stage, " \xB7 Wave ", run.wave, "/", run.tw), isMilestoneStage(run.mode, run.stage) && React.createElement("span", {
+    className: "ms-tag"
+  }, "Milestone")), React.createElement("div", {
     className: "cr-track"
   }, React.createElement("div", {
     className: "cr-line"
@@ -13148,6 +13980,46 @@ function CrBar({
     }, Math.floor(u.cr)));
   })));
 }
+function enemyIntent(e) {
+  if (!e || e.hp <= 0) return null;
+  if (e.stunned) return {
+    icon: "💫",
+    name: "Stunned",
+    kind: "skip"
+  };
+  const skills = e.skills || [{
+    name: "Action",
+    cd: 0,
+    mult: 1.0,
+    aoe: false
+  }];
+  const cds = e.skillCds || skills.map(() => 0);
+  const sk = skills[(e.provoked || 0) > 0 ? 0 : chooseEnemySkill(e, skills, cds)] || skills[0];
+  const kind = sk.heal ? "heal" : sk.buff ? "buff" : sk.aoe ? "aoe" : "atk";
+  const icon = {
+    heal: "✚",
+    buff: "▲",
+    aoe: "✸",
+    atk: "⚔"
+  }[kind];
+  const fx = sk.eff && EFFECTS[sk.eff] ? `+ ${EFFECTS[sk.eff].name}` : sk.buff && EFFECTS[sk.buff] ? `(${EFFECTS[sk.buff].name})` : sk.heal ? `(+${sk.heal}% HP)` : "";
+  return {
+    icon,
+    name: sk.name || "Action",
+    mult: (sk.mult || 0) > 0 ? `×${sk.mult}` : "",
+    fx,
+    kind
+  };
+}
+function IntentTag({
+  it,
+  soon
+}) {
+  return it && React.createElement("span", {
+    className: `intent${soon ? " soon" : ""}`,
+    title: "What it will do on its next turn"
+  }, React.createElement("span", null, it.icon), React.createElement("span", null, it.name), it.mult && React.createElement("span", null, it.mult), it.fx && React.createElement("span", null, it.fx));
+}
 function BattleView({
   run,
   anim,
@@ -13159,7 +14031,9 @@ function BattleView({
   onAutoToggle,
   onAutoSpeed,
   onHuntReplay,
-  onShowSkillPlan
+  onShowSkillPlan,
+  onPreviewSkill,
+  previewMove
 }) {
   const {
     stage,
@@ -13198,6 +14072,20 @@ function BattleView({
   const eFlash = run._eFlash;
   const hunt = run.mode?.startsWith?.("hunt_");
   const nextKey = phase === "combat" ? predictTurns(run, 1)[0] : null;
+  const pm = previewMove != null && phase === "combat" && pReady ? moves[previewMove] : null;
+  let ghost = 0;
+  if (pm && pm.power > 0 && tgt) {
+    let d = previewDmg(equips, stage, pm, martial, tgt.elemId, elem?.id, maxHp, cl, buffs, mastery, {
+      tgt,
+      hpPct: hp / maxHp,
+      atkDown: (run.pfx?.atkDown || 0) > 0,
+      atkUp: (run.pfx?.atkUp || 0) > 0
+    });
+    if (tgt.hasAoeResist && (pm.aoe || pm.semiAoe)) d = Math.floor(d * 0.5);
+    if ((tgt.defBreakTurns || 0) > 0) d = Math.floor(d * 1.5);
+    ghost = Math.min(tgt.hp, Math.max(0, d - (tgt.shield || 0)));
+  }
+  const ms = isMilestoneStage(run.mode, stage);
   return React.createElement("div", {
     className: "battle"
   }, React.createElement(CrBar, {
@@ -13237,13 +14125,20 @@ function BattleView({
       style: {
         cursor: alive ? "pointer" : "default"
       }
-    }, React.createElement("div", {
+    }, alive && phase === "combat" && React.createElement(IntentTag, {
+      it: enemyIntent(e),
+      soon: nextKey === e.id
+    }), React.createElement("div", {
       className: "u-sprite",
       style: {
         animation: !alive ? "emojiDeath .5s ease-out forwards" : "idleFloat 2.6s ease-in-out infinite"
       }
     }, ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN));
-  })), castFx && React.createElement("div", {
+  })), phase === "combat" && wave > 0 && React.createElement("div", {
+    key: `wb${stage}-${wave}`,
+    className: `wave-banner${wave === tw ? " boss" : ""}`,
+    "aria-hidden": "true"
+  }, React.createElement("span", null, wave === tw ? ms ? `Wave ${wave}/${tw} · Milestone Boss` : `Wave ${wave}/${tw} · Boss` : `Wave ${wave}/${tw}`)), castFx && React.createElement("div", {
     className: "flash",
     key: "p" + run.combatSeq
   }, castFx.move.icon, " ", castFx.move.name), !castFx && eFlash && phase === "combat" && React.createElement("div", {
@@ -13274,7 +14169,9 @@ function BattleView({
     fx: enemyEffects(tgt),
     info: eInfo(tgt),
     acting: nextKey === tgt.id,
-    sub: tgt.isBoss ? "Boss" : tgt.isElite ? "Elite" : null
+    sub: tgt.isMilestone ? "Milestone Boss" : tgt.isBoss ? "Boss" : tgt.isElite ? "Elite" : null,
+    ghost: ghost,
+    intent: phase === "combat" ? enemyIntent(tgt) : null
   }) : React.createElement("div", {
     className: "panel actor-card right empty"
   }, "\u2014")), React.createElement("div", {
@@ -13295,9 +14192,16 @@ function BattleView({
     }
     return React.createElement("button", {
       key: m.id || mi,
-      onClick: () => !dis && onSkill(mi),
+      onClick: () => {
+        onPreviewSkill && onPreviewSkill(null);
+        !dis && onSkill(mi);
+      },
       disabled: dis,
-      className: "btn skill2"
+      className: "btn skill2",
+      onMouseEnter: () => onPreviewSkill && onPreviewSkill(mi),
+      onMouseLeave: () => onPreviewSkill && onPreviewSkill(null),
+      onFocus: () => onPreviewSkill && onPreviewSkill(mi),
+      onBlur: () => onPreviewSkill && onPreviewSkill(null)
     }, React.createElement("span", {
       className: "sk-key"
     }, mi + 1), React.createElement("span", {
@@ -13417,8 +14321,8 @@ function CharSelectModal({
           setPickedArt(art);
         },
         style: {
-          background: "var(--inset)",
-          border: "1px solid " + (sel ? sc.color + "77" : sc.color + "22"),
+          background: sel ? "var(--gold-wash)" : "var(--inset)",
+          border: sel ? "2px solid var(--gold)" : "1px solid var(--r-common)",
           borderRadius: 4,
           padding: "4px 2px",
           cursor: "pointer",
@@ -13450,7 +14354,7 @@ function CharSelectModal({
         padding: "8px 10px",
         background: "var(--inset)",
         borderRadius: 8,
-        border: "1px solid " + pickedArt.color + "22",
+        border: "1px solid var(--r-common)",
         marginTop: 6,
         textAlign: "left"
       }
@@ -13744,202 +14648,32 @@ function CharSelectModal({
     }
   }, "Next \u2192")));
 }
-function MainMenu({
-  player,
-  onSelectMode,
-  onNewChar,
-  onSave,
-  onImport,
-  onExport,
-  onResume,
-  hasPausedRun,
-  onChangelog
-}) {
-  const [huntDiff, setHuntDiff] = useState(0);
-  return React.createElement("div", {
-    className: "menu-screen fade-in"
-  }, React.createElement("header", {
-    className: "menu-top"
-  }, React.createElement("span", {
-    className: "menu-title"
-  }, "HoMa: Path of Heroes"), React.createElement("span", {
-    className: "c-2 fs-sm",
-    style: {
-      letterSpacing: 2
-    }
-  }, "v1.0.6"), React.createElement("button", {
-    onClick: onChangelog,
-    className: "btn btn--sm",
-    style: {
-      marginLeft: "auto"
-    }
-  }, "\uD83D\uDCCB Change Logs")), React.createElement("div", {
-    className: "menu-body"
-  }, React.createElement("aside", {
-    className: "panel panel--main menu-side"
-  }, React.createElement("div", {
-    className: "panel-t"
-  }, "Cultivator"), React.createElement("div", {
-    className: "inset",
-    style: {
-      padding: "8px 10px",
-      marginBottom: 8,
-      display: "flex",
-      gap: 8,
-      alignItems: "center"
-    }
-  }, React.createElement(ElemBadge, {
-    elemId: player.elemId
-  }), React.createElement("div", {
-    className: "ta-l f1"
-  }, React.createElement("div", {
-    className: "c-g fs-sm"
-  }, "Cultivator \xB7 Lv.", player.cl), React.createElement("div", {
-    className: "c-1 fs-xs"
-  }, REALMS[REALM_RANK(player.cl)], " \xB7 CP ", calcCP(player.equips, player.martial)), React.createElement("div", {
-    className: "c-1 fs-xs"
-  }, "Mastery Lv.", player.masteryLv || 0)), React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: onNewChar
-  }, "New")), hasPausedRun && React.createElement("button", {
-    onClick: onResume,
-    className: "btn",
-    style: {
-      width: "100%",
-      padding: "9px",
-      marginBottom: 6,
-      fontSize: 20,
-      fontWeight: 600,
-      animation: "readyGlow 2s infinite"
-    }
-  }, "\u2694 Resume Battle"), React.createElement("div", {
-    className: "menu-io"
-  }, React.createElement("button", {
-    onClick: onSave,
-    className: "btn",
-    style: {
-      padding: "3px 10px",
-      fontSize: 14
-    }
-  }, "\uD83D\uDCBE Save"), React.createElement("label", {
-    className: "btn",
-    style: {
-      padding: "3px 10px",
-      fontSize: 14
-    }
-  }, "\uD83D\uDCE5 Import", React.createElement("input", {
-    type: "file",
-    accept: ".json",
-    style: {
-      display: "none"
-    },
-    onChange: e => {
-      const inp = e.target;
-      const f = inp.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        let p = null;
-        try {
-          p = JSON.parse(ev.target.result);
-        } catch (ex) {}
-        onImport(p);
-        inp.value = "";
-      };
-      r.readAsText(f);
-    }
-  })), React.createElement("button", {
-    onClick: onExport,
-    className: "btn",
-    style: {
-      padding: "3px 10px",
-      fontSize: 14
-    }
-  }, "\uD83D\uDCE4 Export")), React.createElement("div", {
-    className: "panel-t mt-4"
-  }, React.createElement("span", null, "What's new"), ` · ${CHANGE_LOGS[0].ver}`), React.createElement("div", {
-    className: "inset",
-    style: {
-      padding: "8px 12px"
-    }
-  }, CHANGE_LOGS[0].changes.map(c => React.createElement("div", {
-    key: c.cat,
-    className: "mb-2"
-  }, React.createElement("div", {
-    className: "fs-sm b c-1"
-  }, c.cat), React.createElement("ul", {
-    className: "cl-list fs-xs"
-  }, c.items.map((it, i) => React.createElement("li", {
-    key: i
-  }, it))))), React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: onChangelog
-  }, "All versions"))), React.createElement("main", {
-    className: "panel menu-modes"
-  }, React.createElement("div", {
-    className: "panel-t"
-  }, "Modes"), React.createElement("div", {
-    className: "menu-modes-list"
-  }, Object.values(MODES).map(m => {
-    const isLocked = (m.id === "endless" || m.id?.startsWith("hunt_")) && !player.storyCleared;
-    const isHunt = m.isHunt;
-    return React.createElement("div", {
-      key: m.id,
-      style: {
-        display: "flex",
-        gap: 2,
-        alignItems: "stretch"
-      }
-    }, React.createElement("button", {
-      onClick: () => !isLocked && onSelectMode(m.id, isHunt ? huntDiff : undefined),
-      disabled: isLocked,
-      className: `btn mode-btn${m.id === "normal" && !hasPausedRun ? " is-main" : ""}`,
-      style: {
-        flex: 1,
-        padding: "8px 12px",
-        textAlign: "left",
-        justifyContent: "flex-start",
-        gap: 10,
-        opacity: isLocked ? .45 : 1
-      }
-    }, React.createElement("span", {
-      className: "fs-2xl"
-    }, m.icon), React.createElement("div", null, React.createElement("div", {
-      className: "fs-lg c-1"
-    }, m.name), React.createElement("div", {
-      className: "fs-sm c-1"
-    }, m.desc), m.showBest && (player.achievements?.endlessBest || 0) > 1 && React.createElement("div", {
-      className: "fs-xs c-g"
-    }, "Continue from Stage ", player.achievements.endlessBest)), React.createElement("span", {
-      style: {
-        marginLeft: "auto",
-        color: "var(--text)",
-        fontSize: 20
-      }
-    }, "\u203A")), isHunt && !isLocked && React.createElement("select", {
-      value: huntDiff,
-      onChange: e => setHuntDiff(parseInt(e.target.value)),
-      style: {
-        background: "var(--inset)",
-        border: `1px solid ${m.color}33`,
-        color: "var(--text)",
-        borderRadius: 4,
-        fontSize: 12,
-        padding: "2px 4px",
-        width: 64,
-        cursor: "pointer"
-      }
-    }, HUNT_DIFF.map((d, i) => React.createElement("option", {
-      key: d.id,
-      value: i,
-      style: {
-        background: "var(--panel)",
-        color: "var(--text)"
-      }
-    }, d.name))));
-  })))));
-}
 const CHANGE_LOGS = [{
+  ver: "v1.0.7",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Main menu",
+    items: ["The main menu is a hub: Adventure in the middle with one big Continue button, a bottom bar for Character, Martial Arts, Factions, Shop and Encyclopedia (keys 1–6), currencies at the top", "Character and Martial Arts can be managed from the hub, not only during a run", "New Factions screen: five large faction cards, your rank ladder, mastery progress, milestones and Hatred penalties"]
+  }, {
+    cat: "Hunt",
+    items: ["Before a Hunt you pick the set, the difficulty, the boss and optional trial seals; every gear drop belongs to the chosen set", "Hunt rarity follows the difficulty: Legendary and Mythic only from Hard; Insane drops Legendary or better 30% of the time", "Hunt Essence: 1–4 per Hunt boss, +1 per trial seal; the Shop sells gear of the slot, set and rarity you choose — Epic 6, Legendary 12 after a Hard clear, Mythic 24 after an Insane clear", "Every boss special now works and shows as a chip: AoE Resist halves AoE damage, Reflect returns 15% of your damage; the preparation screen says how to counter each one", "Trial seals: Fury (boss ATK +25%), Bulwark (boss HP +30%), Swiftness (boss SPD +15%), Escort (an elite guards the boss)"]
+  }, {
+    cat: "Endless",
+    items: ["Every 10th stage ends with a milestone boss with one special and +30% HP; the first win gives Hunt Essence and Enhance Stones, every 50th stage 12 Essence more"]
+  }, {
+    cat: "Battle",
+    items: ["Each enemy shows what it will do on its next turn", "Pointing at a skill shows the HP it would remove from the target as a striped part of the HP bar", "A banner announces each wave and the boss wave"]
+  }, {
+    cat: "Bag",
+    items: ["Filter the bag by set", "▲ marks bag gear that scores higher than what you wear in that slot"]
+  }, {
+    cat: "Look",
+    items: ["New default colour set Giấy Dó (light paper); Kim Dạ (dark) stays under ⚙ → Colours", "Every button has a visible frame in both colour sets and all text passes the contrast check", "Screen transitions: the mode card zooms into the battle, tabs slide, dialogs fade in; ⚙ → Animations: Full, Reduced or Off", "Starter martial arts all show the Common frame (their school colour looked like a rarity)"]
+  }, {
+    cat: "Fixes",
+    items: ["Fusion: a refused fusion (an art already T2, a special art, no T2 skills for the pair) keeps both arts; only the 8% failure consumes them", "Arts left in the fusion slots return to the Art Library when you leave a run, replay a Hunt or lose", "Skill effect tags come only from the effect table: heals show Heal, drain shows Lifesteal, and the Encyclopedia filters use the same names", "Faction levels are kept when you return to the menu", "Retry after a Hunt defeat keeps the difficulty and the Hunt setup"]
+  }]
+}, {
   ver: "v1.0.6",
   date: "14/12/2026",
   changes: [{
@@ -14163,6 +14897,7 @@ function LootModal({
   expGain,
   gold,
   masteryGain,
+  essence,
   onCollect,
   battleStats
 }) {
@@ -14178,7 +14913,9 @@ function LootModal({
     className: "modal-t mb-1"
   }, "\u2694 Wave Cleared"), React.createElement("div", {
     className: "c-1 fs-sm mb-3"
-  }, "+", expGain, " EXP \xB7 +", masteryGain || 0, " Mastery"), React.createElement("div", {
+  }, "+", expGain, " EXP \xB7 +", masteryGain || 0, " Mastery", essence > 0 && React.createElement("b", {
+    className: "c-g"
+  }, ` · +${essence} Hunt Essence`)), React.createElement("div", {
     className: "row gap-1 jc-c wrap mb-3"
   }, loots.map(item => {
     const tip = item.type === "equip" && item.mainStat ? `${STAT_LABEL[item.mainStat]} ${mainStatValue(item)}` : "";
@@ -14191,7 +14928,7 @@ function LootModal({
         borderRadius: 8,
         padding: "6px 10px",
         textAlign: "center",
-        border: `1px solid ${R_COLOR[item.rarity]}aa`,
+        border: `1px solid ${R_COLOR[item.rarity]}`,
         minWidth: 50
       }
     }, React.createElement("div", {
@@ -14237,11 +14974,8 @@ function LootModal({
     }
   }, "\uD83D\uDCCA"), React.createElement("button", {
     onClick: onCollect,
-    className: "btn",
+    className: "btn btn--primary",
     style: {
-      background: "var(--gold)",
-      color: "var(--on-gold)",
-      border: "none",
       padding: "8px 20px",
       fontSize: 20,
       fontWeight: 600
@@ -14360,7 +15094,7 @@ function BuffPickModal({
     onClick: () => onPick(b),
     className: "btn",
     style: {
-      border: `1px solid ${R_COLOR[b.rarity]}aa`,
+      border: `1px solid ${R_COLOR[b.rarity]}`,
       padding: "9px 12px",
       textAlign: "left",
       display: "flex",
@@ -14554,7 +15288,7 @@ function EncyclopediaModal({
       background: monsterDetail?.id === sc.id ? "var(--gold-wash)" : "var(--inset)",
       borderRadius: 8,
       minHeight: 50,
-      border: "1px solid " + sc.color + "22",
+      border: "1px solid var(--line)",
       cursor: "pointer"
     }
   }, React.createElement("span", {
@@ -14626,7 +15360,7 @@ function EncyclopediaModal({
       background: "var(--gold-wash)",
       color: "var(--text-2)"
     }
-  }, t)))))), React.createElement("div", {
+  }, skillTagName(t))))))), React.createElement("div", {
     style: {
       marginTop: 6,
       padding: "6px 8px",
@@ -14645,7 +15379,7 @@ function EncyclopediaModal({
       padding: "2px 6px",
       borderRadius: 4,
       background: "var(--inset)",
-      border: `1px solid ${R_COLOR[r]}aa`,
+      border: `1px solid ${R_COLOR[r]}`,
       color: "var(--text)"
     }
   }, R_NAME[r], ": \xD7", m))))), tab === "skills" && React.createElement("div", {
@@ -14658,7 +15392,7 @@ function EncyclopediaModal({
       color: "var(--text)",
       lineHeight: "22px"
     }
-  }, "Tags:"), ["all", "burst", "aoe", "semi-aoe", "single", "cc", "dot", "sustain", "pierce", "shield", "buff", "detonate", "sacrifice", "counter", "utility"].map(tag => React.createElement("button", {
+  }, "Tags:"), ["all", ...Object.keys(TARGET_TAGS), ...skillFxIds()].map(tag => React.createElement("button", {
     key: tag,
     onClick: () => setFilterTag(filterTag === tag || tag === "all" ? "" : tag),
     className: "btn",
@@ -14669,7 +15403,7 @@ function EncyclopediaModal({
       border: "1px solid " + (filterTag === tag ? "var(--line-strong)" : "var(--line)"),
       color: filterTag === tag ? "var(--gold)" : "var(--text-2)"
     }
-  }, tag))), React.createElement("div", {
+  }, tag === "all" ? "All" : skillTagName(tag)))), React.createElement("div", {
     className: "row gap-1 mb-2 ai-c"
   }, React.createElement("button", {
     onClick: () => {
@@ -14727,7 +15461,7 @@ function EncyclopediaModal({
         padding: "4px 2px",
         background: "var(--inset)",
         borderRadius: 4,
-        border: "1px solid " + sc.color + "22",
+        border: "1px solid var(--line)",
         cursor: "pointer",
         minHeight: 48
       }
@@ -14773,7 +15507,7 @@ function EncyclopediaModal({
     }
     if (filterTag) {
       displaySkills = displaySkills.filter(sk => genSkillTags(sk).includes(filterTag));
-      filterLabel += ` · #${filterTag} (${displaySkills.length})`;
+      filterLabel += ` · #${skillTagName(filterTag)} (${displaySkills.length})`;
     }
     return React.createElement("div", null, React.createElement("div", {
       className: "mb-2"
@@ -14911,7 +15645,14 @@ function EncyclopediaModal({
     className: "fs-xs c-1"
   }, monsterDetail.schoolName, " \xB7 ", monsterDetail.tier === 2 ? "Tier 2" : "Tier 1"), React.createElement("div", {
     className: "row gap-1 mt-1"
-  }, (monsterDetail._tags || genSkillTags(monsterDetail)).map(t => React.createElement("span", {
+  }, (monsterDetail._tags || genSkillTags(monsterDetail)).map(t => EFFECTS[t] ? React.createElement(EffectChip, {
+    key: t,
+    fx: {
+      id: t,
+      turns: 0
+    },
+    size: "sm"
+  }) : React.createElement("span", {
     key: t,
     style: {
       fontSize: 12,
@@ -14921,7 +15662,7 @@ function EncyclopediaModal({
       border: "1px solid var(--line)",
       color: "var(--gold)"
     }
-  }, t))))), React.createElement("span", {
+  }, skillTagName(t)))))), React.createElement("span", {
     onClick: () => setMonsterDetail(monsterDetail.tier === 2 ? {
       _type: "t2skills"
     } : {
@@ -16102,6 +16843,680 @@ function consumeStack(inv, subtype) {
   };else out.splice(i, 1);
   return out;
 }
+const HUB_TABS = [{
+  k: "home",
+  l: "Adventure",
+  i: "\uE052"
+}, {
+  k: "hero",
+  l: "Character",
+  i: "\uE026"
+}, {
+  k: "arts",
+  l: "Martial Arts",
+  i: "\uE025"
+}, {
+  k: "faction",
+  l: "Factions",
+  i: "\uE04C"
+}, {
+  k: "shop",
+  l: "Shop",
+  i: "\uE05F"
+}, {
+  k: "book",
+  l: "Encyclopedia",
+  i: "\uE05B"
+}];
+function invCount(inv, sub) {
+  return (inv || []).filter(x => x.subtype === sub).reduce((a, x) => a + (x.count || 1), 0);
+}
+function nextMilestone(p) {
+  return (Math.floor((p.endlessMilestone || 0) / 10) + 1) * 10;
+}
+function CurrencyBar({
+  p
+}) {
+  return React.createElement("div", {
+    className: "cur-bar"
+  }, React.createElement("span", {
+    className: "cur",
+    title: "Hunt Essence \u2014 spend it in the Shop"
+  }, React.createElement("span", {
+    className: "cur-i"
+  }, "\u2726"), React.createElement("b", null, p.essence || 0), React.createElement("span", {
+    className: "cur-l"
+  }, "Hunt Essence")), React.createElement("span", {
+    className: "cur",
+    title: "Enhance Stone"
+  }, React.createElement("span", {
+    className: "cur-i"
+  }, "\uE05F"), React.createElement("b", null, invCount(p.inventory, "enhance_stone"))), React.createElement("span", {
+    className: "cur",
+    title: "Reforge Stone"
+  }, React.createElement("span", {
+    className: "cur-i"
+  }, "\uE060"), React.createElement("b", null, invCount(p.inventory, "reforge_stone"))), React.createElement("span", {
+    className: "cur",
+    title: "Reset Pill"
+  }, React.createElement("span", {
+    className: "cur-i"
+  }, "\uD83D\uDD2E"), React.createElement("b", null, p.resetPills || 0)));
+}
+function ModeCard({
+  m,
+  locked,
+  onClick,
+  children,
+  vt
+}) {
+  return React.createElement("button", {
+    className: `btn mode-card${locked ? " locked" : ""}`,
+    disabled: locked,
+    onClick: e => onClick(e),
+    style: {
+      "--cat": m.color
+    },
+    "data-vt": vt
+  }, React.createElement("span", {
+    className: "mc-i"
+  }, m.icon), React.createElement("span", {
+    className: "mc-b"
+  }, React.createElement("span", {
+    className: "mc-n"
+  }, m.name), React.createElement("span", {
+    className: "mc-d"
+  }, m.desc), children), React.createElement("span", {
+    className: "mc-go"
+  }, "\u203A"));
+}
+function HubHome({
+  player,
+  hasPausedRun,
+  onResume,
+  onAbandon,
+  onMode,
+  onHunt,
+  onNewChar,
+  onSave,
+  onImport,
+  onExport,
+  onChangelog
+}) {
+  const best = player.achievements?.endlessBest || 0;
+  const ms = nextMilestone(player);
+  const cta = hasPausedRun ? {
+    t: "⚔ Resume Battle",
+    f: onResume
+  } : !player.storyCleared ? {
+    t: "Start Story",
+    f: e => onMode("normal", e)
+  } : {
+    t: `Continue Endless · Stage ${Math.max(1, best)}`,
+    f: e => onMode("endless", e)
+  };
+  return React.createElement("div", {
+    className: "menu-body"
+  }, React.createElement("aside", {
+    className: "panel panel--main menu-side"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Cultivator"), React.createElement("div", {
+    className: "inset",
+    style: {
+      padding: "8px 10px",
+      marginBottom: 8,
+      display: "flex",
+      gap: 8,
+      alignItems: "center"
+    }
+  }, React.createElement(ElemBadge, {
+    elemId: player.elemId
+  }), React.createElement("div", {
+    className: "ta-l f1"
+  }, React.createElement("div", {
+    className: "c-g fs-sm"
+  }, "Cultivator \xB7 Lv.", player.cl), React.createElement("div", {
+    className: "c-1 fs-xs"
+  }, REALMS[REALM_RANK(player.cl)], " \xB7 CP ", calcCP(player.equips, player.martial)), React.createElement("div", {
+    className: "c-1 fs-xs"
+  }, "Mastery Lv.", player.masteryLv || 0)), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: onNewChar
+  }, "New")), React.createElement("div", {
+    className: "menu-io"
+  }, React.createElement("button", {
+    onClick: onSave,
+    className: "btn btn--sm"
+  }, "\uD83D\uDCBE Save"), React.createElement("label", {
+    className: "btn btn--sm"
+  }, "\uD83D\uDCE5 Import", React.createElement("input", {
+    type: "file",
+    accept: ".json",
+    style: {
+      display: "none"
+    },
+    onChange: e => {
+      const inp = e.target;
+      const f = inp.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        let p = null;
+        try {
+          p = JSON.parse(ev.target.result);
+        } catch (ex) {}
+        onImport(p);
+        inp.value = "";
+      };
+      r.readAsText(f);
+    }
+  })), React.createElement("button", {
+    onClick: onExport,
+    className: "btn btn--sm"
+  }, "\uD83D\uDCE4 Export")), React.createElement("div", {
+    className: "panel-t mt-4"
+  }, React.createElement("span", null, "What's new"), ` · ${CHANGE_LOGS[0].ver}`), React.createElement("div", {
+    className: "inset",
+    style: {
+      padding: "8px 12px"
+    }
+  }, CHANGE_LOGS[0].changes.slice(0, 4).map(c => React.createElement("div", {
+    key: c.cat,
+    className: "mb-2"
+  }, React.createElement("div", {
+    className: "fs-sm b c-1"
+  }, c.cat), React.createElement("ul", {
+    className: "cl-list fs-xs"
+  }, c.items.slice(0, 3).map((it, i) => React.createElement("li", {
+    key: i
+  }, it))))), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: onChangelog
+  }, "All versions"))), React.createElement("main", {
+    className: "panel menu-modes"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Adventure"), React.createElement("button", {
+    className: "btn hub-cta",
+    onClick: e => cta.f(e),
+    "data-vt": "mode"
+  }, cta.t), hasPausedRun && React.createElement("div", {
+    className: "row gap-2 ai-c mb-3"
+  }, React.createElement("span", {
+    className: "fs-xs c-2"
+  }, "An unfinished battle is waiting."), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: onAbandon
+  }, "Abandon it")), React.createElement("div", {
+    className: "hub-modes"
+  }, React.createElement(ModeCard, {
+    m: MODES.normal,
+    onClick: e => onMode("normal", e),
+    vt: "mode"
+  }, player.storyCleared && React.createElement("span", {
+    className: "mc-x"
+  }, "Cleared")), React.createElement(ModeCard, {
+    m: MODES.endless,
+    locked: !player.storyCleared,
+    onClick: e => onMode("endless", e),
+    vt: "mode"
+  }, !player.storyCleared ? React.createElement("span", {
+    className: "mc-x"
+  }, "Clear Story first") : React.createElement("span", {
+    className: "mc-x"
+  }, `Best Stage ${Math.max(1, best)} · Milestone boss at Stage ${ms}`)), HUNT_GROUPS.map(g => {
+    const m = MODES[g.id];
+    const c = player.huntClears?.[g.id];
+    return React.createElement(ModeCard, {
+      key: g.id,
+      m: m,
+      locked: !player.storyCleared,
+      onClick: () => onHunt(g.id)
+    }, !player.storyCleared ? React.createElement("span", {
+      className: "mc-x"
+    }, "Clear Story first") : React.createElement("span", {
+      className: "mc-x"
+    }, c != null && c >= 0 ? `Best clear: ${HUNT_DIFF[c].name}` : "Not cleared yet", React.createElement("span", {
+      className: "mc-sets",
+      "data-notr": true
+    }, g.sets.map(sid => React.createElement("span", {
+      key: sid,
+      title: SET_MAP[sid]?.name
+    }, SET_MAP[sid]?.icon)))));
+  }))));
+}
+function HuntPrepModal({
+  groupId,
+  player,
+  onStart,
+  onClose,
+  onGear
+}) {
+  const g = HUNT_GROUPS.find(x => x.id === groupId);
+  const m = MODES[groupId];
+  const [diff, setDiff] = useState(() => Math.max(0, Math.min(3, (player.huntClears?.[groupId] ?? -1) + 1)));
+  const [set, setSet] = useState(g.sets[0]);
+  const [boss, setBoss] = useState(0);
+  const [seals, setSeals] = useState([]);
+  const togSeal = id => setSeals(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+  const b = g.bosses[boss];
+  const w = HUNT_RARITY[diff];
+  const tot = w.reduce((a, x) => a + x, 0);
+  const ess = HUNT_ESSENCE[diff] + seals.length;
+  const cnt = diff >= 2 ? "2–3" : "1–2";
+  return React.createElement("div", {
+    style: OVL,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in hunt-prep",
+    style: {
+      maxWidth: 860
+    },
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, `${m.name} · Preparation`), React.createElement("button", {
+    onClick: onClose,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), React.createElement("div", {
+    className: "hp-grid"
+  }, React.createElement("section", null, React.createElement("div", {
+    className: "panel-t"
+  }, "1 \xB7 Set to hunt"), React.createElement("div", {
+    className: "hp-sets"
+  }, g.sets.map(sid => {
+    const st = SET_MAP[sid];
+    return React.createElement("button", {
+      key: sid,
+      className: `btn hp-set${set === sid ? " is-sel" : ""}`,
+      onClick: () => setSet(sid)
+    }, React.createElement("span", {
+      className: "fs-lg"
+    }, st.icon), React.createElement("span", {
+      className: "ta-l"
+    }, React.createElement("b", null, st.name), React.createElement("span", {
+      className: "fs-xs c-2 hp-sd"
+    }, `2: ${st.b2?.desc || "—"}`), React.createElement("span", {
+      className: "fs-xs c-2 hp-sd"
+    }, `4: ${st.b4?.desc || "—"}`)));
+  })), React.createElement("div", {
+    className: "panel-t mt-3"
+  }, "2 \xB7 Difficulty"), React.createElement("div", {
+    className: "seg wrap"
+  }, HUNT_DIFF.map((d, i) => React.createElement("button", {
+    key: d.id,
+    className: `btn${diff === i ? " is-sel" : ""}`,
+    onClick: () => setDiff(i)
+  }, d.name))), React.createElement("div", {
+    className: "fs-xs c-2 mt-1"
+  }, `Enemies ${HUNT_DIFF[diff].desc}`), React.createElement("div", {
+    className: "hp-rar mt-2"
+  }, RARITIES.map((r, i) => w[i] > 0 && React.createElement("span", {
+    key: r,
+    className: `hp-r r--${r}`
+  }, React.createElement("span", null, R_NAME[r]), React.createElement("b", null, `${Math.round(w[i] / tot * 100)}%`)))), diff < 2 && React.createElement("div", {
+    className: "fs-xs c-2 mt-1"
+  }, "Legendary and Mythic drop only from Hard.")), React.createElement("section", null, React.createElement("div", {
+    className: "panel-t"
+  }, "3 \xB7 Boss"), React.createElement("div", {
+    className: "seg wrap mb-2"
+  }, g.bosses.map((x, i) => React.createElement("button", {
+    key: x.id,
+    className: `btn${boss === i ? " is-sel" : ""}`,
+    onClick: () => setBoss(i)
+  }, x.name))), React.createElement("div", {
+    className: "inset hp-boss"
+  }, (b.specials || []).map(sp => {
+    const d = BOSS_SPECIALS[sp];
+    return React.createElement("div", {
+      key: sp,
+      className: "hp-sp"
+    }, React.createElement(EffectChip, {
+      fx: {
+        id: d.fx,
+        turns: 0,
+        desc: d.desc
+      }
+    }), React.createElement("div", null, React.createElement("b", null, d.name), React.createElement("div", {
+      className: "fs-xs c-2"
+    }, d.desc), React.createElement("div", {
+      className: "fs-xs"
+    }, React.createElement("span", {
+      className: "c-g"
+    }, "Prepare: "), d.prep)));
+  })), React.createElement("div", {
+    className: "panel-t mt-3"
+  }, "4 \xB7 Trial seals (optional)"), React.createElement("div", {
+    className: "hp-seals"
+  }, HUNT_SEALS.map(sl => React.createElement("button", {
+    key: sl.id,
+    className: `btn hp-seal${seals.includes(sl.id) ? " is-sel" : ""}`,
+    onClick: () => togSeal(sl.id),
+    "aria-pressed": seals.includes(sl.id)
+  }, React.createElement("span", {
+    className: "fs-md"
+  }, sl.icon), React.createElement("span", {
+    className: "ta-l"
+  }, React.createElement("b", null, sl.name), React.createElement("span", {
+    className: "fs-xs c-2 hp-sd"
+  }, sl.desc))))), React.createElement("div", {
+    className: "fs-xs c-2 mt-1"
+  }, "Each seal: +1 Hunt Essence and +4% to raise each drop one rarity."))), React.createElement("div", {
+    className: "hp-foot"
+  }, React.createElement("div", {
+    className: "hp-rew"
+  }, React.createElement("span", null, "Reward on victory:"), " ", React.createElement("b", null, `${cnt} items`), " \xB7 ", React.createElement("b", null, `${SET_MAP[set].name} set`), " \xB7 ", React.createElement("b", {
+    className: "c-g"
+  }, `+${ess} Hunt Essence`)), React.createElement("div", {
+    className: "row gap-2"
+  }, React.createElement("button", {
+    className: "btn",
+    onClick: onGear
+  }, "Check gear"), React.createElement("button", {
+    className: "btn btn--primary btn-lg",
+    "data-vt": "mode",
+    onClick: e => onStart({
+      diff,
+      set,
+      boss,
+      seals
+    }, e)
+  }, "Start Hunt")))));
+}
+const FAC_RANK_LV = [10, 20, 40, 70, 100];
+function FactionView({
+  player,
+  onChangeFaction
+}) {
+  const own = player.elemId;
+  const foe = ELEM_COUNTER_MAP[own];
+  const fl = player.factionLevels || {};
+  const [sel, setSel] = useState(own);
+  useEffect(() => setSel(own), [own]);
+  const e = ELEM_MAP[sel];
+  const mlv = player.masteryLv || 0;
+  const mexp = player.masteryExp || 0;
+  const need = mlv < MAX_MASTERY ? MASTERY_EXP_FOR(mlv) : 0;
+  const lvOf = id => id === own ? mlv : fl[id] || 0;
+  const nextRank = FAC_RANK_LV.find(r => r > mlv);
+  const hatred = FACTION_HATRED[foe] || FACTION_HATRED_FALLBACK;
+  return React.createElement("div", {
+    className: "fac-screen"
+  }, React.createElement("div", {
+    className: "fac-cards"
+  }, ELEMENTS.map(x => {
+    const lv = lvOf(x.id);
+    return React.createElement("button", {
+      key: x.id,
+      className: `btn fac-card el--${x.id}${x.id === sel ? " is-sel" : ""}${x.id === own ? " own" : ""}${x.id === foe ? " foe" : ""}`,
+      onClick: () => setSel(x.id)
+    }, React.createElement("span", {
+      className: "fc-emb"
+    }, x.icon), React.createElement("span", {
+      className: "fc-n"
+    }, x.name), React.createElement("span", {
+      className: "fc-r"
+    }, x.id === own ? getElemTitle(x.id, lv) || "Initiate" : x.id === foe ? "Hatred" : "Neutral"), React.createElement("span", {
+      className: "fc-v"
+    }, lv > 0 ? `+${lv}` : `${lv}`), x.id === own && React.createElement("span", {
+      className: "fc-tag"
+    }, "Your faction"));
+  })), React.createElement("div", {
+    className: `panel panel--main fac-detail el--${sel}`
+  }, React.createElement("div", {
+    className: "fd-head"
+  }, React.createElement("span", {
+    key: sel,
+    className: "fd-emb"
+  }, e.icon), React.createElement("div", {
+    className: "f1 mw0"
+  }, React.createElement("div", {
+    className: "fd-name"
+  }, `${e.name} Faction`), React.createElement("div", {
+    className: "fd-rank"
+  }, sel === own ? getElemTitle(sel, mlv) || "No rank yet" : sel === foe ? "Hatred — your mastery lowers some of your stats" : "Not joined"), React.createElement("div", {
+    className: "fs-sm c-2"
+  }, "Counters ", React.createElement("b", {
+    className: "c-1"
+  }, ELEM_MAP[e.counters]?.name), " · Weak to ", React.createElement("b", {
+    className: "c-1"
+  }, ELEM_MAP[e.weakTo]?.name)), React.createElement("div", {
+    className: "fs-sm c-1 mt-1"
+  }, e.desc)), React.createElement("span", {
+    className: "fd-lv"
+  }, React.createElement("span", {
+    className: "fs-xs c-2"
+  }, "Standing"), React.createElement("b", null, lvOf(sel) > 0 ? `+${lvOf(sel)}` : lvOf(sel)))), sel === own && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "fd-bar",
+    role: "progressbar",
+    "aria-valuenow": mexp,
+    "aria-valuemax": need || 1
+  }, React.createElement("div", {
+    style: {
+      width: `${need ? Math.min(100, mexp / need * 100) : 100}%`
+    }
+  })), React.createElement("div", {
+    className: "fs-xs c-2 mt-1"
+  }, mlv < MAX_MASTERY ? `Mastery Lv.${mlv} · ${mexp} / ${need} to Lv.${mlv + 1}` : "Mastery MAX", nextRank && React.createElement("span", null, " · ", React.createElement("span", null, `Next rank at Lv.${nextRank}`))), React.createElement("div", {
+    className: "fd-ranks"
+  }, FAC_RANK_LV.map((r, i) => React.createElement("div", {
+    key: r,
+    className: `fd-rk${mlv >= r ? " got" : ""}`
+  }, React.createElement("span", {
+    className: "fs-xs"
+  }, `Lv.${r}`), React.createElement("b", null, ELEM_TITLES[sel][i]))))), React.createElement("div", {
+    className: "fd-cols"
+  }, React.createElement("div", null, React.createElement("div", {
+    className: "panel-t mt-3"
+  }, "Milestones"), React.createElement("div", {
+    className: "fd-ms"
+  }, (e.masteryBonus || []).map(mb => {
+    const got = sel === own && mlv >= mb.lv;
+    return React.createElement("div", {
+      key: mb.lv,
+      className: `fd-m${got ? " got" : ""}`
+    }, React.createElement("span", {
+      className: "fd-ml"
+    }, `Lv.${mb.lv}`), React.createElement("span", {
+      className: "f1"
+    }, mb.desc), React.createElement("span", {
+      className: "fd-st",
+      "aria-label": got ? "Unlocked" : "Locked"
+    }, got ? "✓" : "🔒"));
+  }))), sel === own && React.createElement("div", null, React.createElement("div", {
+    className: "panel-t mt-3"
+  }, `Hatred toward ${ELEM_MAP[foe]?.name}`), React.createElement("div", {
+    className: "fs-xs c-2 mb-1"
+  }, "Your mastery also lowers some of your stats, up to Lv.50."), React.createElement("div", {
+    className: "fd-ms"
+  }, Object.entries(hatred).map(([lv, d]) => {
+    const on = mlv >= +lv;
+    return React.createElement("div", {
+      key: lv,
+      className: `fd-m bad${on ? " got" : ""}`
+    }, React.createElement("span", {
+      className: "fd-ml"
+    }, `Lv.${lv}`), React.createElement("span", {
+      className: "f1"
+    }, d), React.createElement("span", {
+      className: "fd-st"
+    }, on ? "●" : "○"));
+  })))), sel !== own && React.createElement("div", {
+    className: "mt-3 row gap-2 ai-c wrap"
+  }, React.createElement("span", {
+    className: "fs-sm c-2"
+  }, `Reset Pills: ${player.resetPills || 0}`), React.createElement("button", {
+    className: "btn",
+    disabled: !(player.resetPills > 0),
+    onClick: () => onChangeFaction(sel)
+  }, "Join this faction (1 Reset Pill)"))));
+}
+const SHOP_PRICE = {
+  epic: 6,
+  legend: 12,
+  mythic: 24
+};
+const SHOP_MATS = [{
+  k: "enhance",
+  n: "Enhance Stone",
+  i: "\uE05F",
+  p: 2,
+  make: () => makeEnhanceStone()
+}, {
+  k: "reforge",
+  n: "Reforge Stone",
+  i: "\uE060",
+  p: 2,
+  make: () => makeReforgeStone()
+}, {
+  k: "sb1",
+  n: "Skill Book 1",
+  i: SKILLBOOK_ICONS[0],
+  p: 1,
+  make: () => makeSkillBook(1)
+}, {
+  k: "sb2",
+  n: "Skill Book 2",
+  i: SKILLBOOK_ICONS[1],
+  p: 2,
+  make: () => makeSkillBook(2)
+}, {
+  k: "sb3",
+  n: "Skill Book 3",
+  i: SKILLBOOK_ICONS[2],
+  p: 3,
+  make: () => makeSkillBook(3)
+}, {
+  k: "reset",
+  n: "Reset Pill",
+  i: "🔮",
+  p: 8,
+  make: () => makeResetPill()
+}];
+function shopSetGroups() {
+  const seen = new Set();
+  return HUNT_GROUPS.map(g => ({
+    g,
+    sets: g.sets.filter(s => !seen.has(s) && seen.add(s))
+  })).filter(x => x.sets.length);
+}
+function shopLock(p, setId, rar) {
+  if (rar === "epic") return null;
+  const need = rar === "legend" ? 2 : 3;
+  const ok = HUNT_GROUPS.some(g => g.sets.includes(setId) && (p.huntClears?.[g.id] ?? -1) >= need);
+  if (ok) return null;
+  const gs = HUNT_GROUPS.filter(g => g.sets.includes(setId)).map(g => g.name).join(" / ");
+  return `${rar === "legend" ? "Clear Hard" : "Clear Insane"} in ${gs}`;
+}
+function ShopView({
+  player,
+  onBuy
+}) {
+  const [set, setSet] = useState("dragon");
+  const [slot, setSlot] = useState("weapon");
+  const [rar, setRar] = useState("epic");
+  const ess = player.essence || 0;
+  const lock = shopLock(player, set, rar);
+  const price = SHOP_PRICE[rar];
+  return React.createElement("div", {
+    className: "shop"
+  }, React.createElement("div", {
+    className: "panel panel--main shop-head"
+  }, React.createElement("span", {
+    className: "shop-ess"
+  }, "\u2726 ", React.createElement("b", null, ess)), React.createElement("div", null, React.createElement("div", {
+    className: "fs-md b"
+  }, "Hunt Essence"), React.createElement("div", {
+    className: "fs-xs c-2"
+  }, `Won by defeating Hunt bosses: Easy ${HUNT_ESSENCE[0]}, Medium ${HUNT_ESSENCE[1]}, Hard ${HUNT_ESSENCE[2]}, Insane ${HUNT_ESSENCE[3]}, +1 per trial seal. Endless milestone bosses also give Essence the first time.`))), React.createElement("div", {
+    className: "shop-grid"
+  }, React.createElement("div", {
+    className: "panel"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Gear of your choice"), React.createElement("div", {
+    className: "fs-xs c-2 mb-2"
+  }, "Pick the set, the slot and the rarity. The main stat and substats are rolled."), shopSetGroups().map(({
+    g,
+    sets
+  }) => React.createElement("div", {
+    key: g.id,
+    className: "mb-2"
+  }, React.createElement("div", {
+    className: "fs-xs c-2 mb-1"
+  }, g.name), React.createElement("div", {
+    className: "shop-sets"
+  }, sets.map(sid => {
+    const st = SET_MAP[sid];
+    return React.createElement("button", {
+      key: sid,
+      className: `btn shop-set${set === sid ? " is-sel" : ""}`,
+      onClick: () => setSet(sid),
+      title: `2: ${st.b2?.desc || "—"} · 4: ${st.b4?.desc || "—"}`
+    }, React.createElement("span", null, st.icon), st.name);
+  })))), React.createElement("div", {
+    className: "fs-xs c-2 mb-1 mt-2"
+  }, "Slot"), React.createElement("div", {
+    className: "seg wrap"
+  }, EQUIP_SLOTS.map(sl => React.createElement("button", {
+    key: sl.id,
+    className: `btn${slot === sl.id ? " is-sel" : ""}`,
+    onClick: () => setSlot(sl.id)
+  }, React.createElement("span", null, sl.icon), " ", sl.name))), React.createElement("div", {
+    className: "fs-xs c-2 mb-1 mt-2"
+  }, "Rarity"), React.createElement("div", {
+    className: "seg wrap"
+  }, ["epic", "legend", "mythic"].map(r => {
+    const lk = shopLock(player, set, r);
+    return React.createElement("button", {
+      key: r,
+      className: `btn r--${r} shop-rar${rar === r ? " is-sel" : ""}`,
+      onClick: () => setRar(r)
+    }, R_NAME[r], " ", React.createElement("span", {
+      className: "c-g"
+    }, `✦${SHOP_PRICE[r]}`), lk && React.createElement("span", {
+      "aria-label": "Locked"
+    }, " \uD83D\uDD12"));
+  })), React.createElement("div", {
+    className: "inset shop-sum mt-3"
+  }, React.createElement("div", {
+    className: "f1"
+  }, React.createElement("b", null, `${R_NAME[rar]} ${EQUIP_SLOTS.find(x => x.id === slot).name}`), " \xB7 ", React.createElement("span", null, `${SET_MAP[set].name} set`), React.createElement("div", {
+    className: "fs-xs c-2"
+  }, `2: ${SET_MAP[set].b2?.desc || "—"} · 4: ${SET_MAP[set].b4?.desc || "—"}`), lock && React.createElement("div", {
+    className: "fs-xs c-d mt-1"
+  }, `Locked: ${lock}`)), React.createElement("button", {
+    className: "btn btn--primary",
+    disabled: !!lock || ess < price,
+    onClick: () => onBuy(makeEquip(1, "endless", {
+      rarity: rar,
+      slot,
+      setId: set
+    }), price)
+  }, `Buy · ✦${price}`))), React.createElement("div", {
+    className: "panel"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Materials"), React.createElement("div", {
+    className: "shop-mats"
+  }, SHOP_MATS.map(x => React.createElement("div", {
+    key: x.k,
+    className: "inset shop-mat"
+  }, React.createElement("span", {
+    className: "fs-lg"
+  }, x.i), React.createElement("span", {
+    className: "f1"
+  }, x.n), React.createElement("button", {
+    className: "btn btn--sm",
+    disabled: ess < x.p,
+    onClick: () => onBuy(x.make(), x.p)
+  }, `✦${x.p}`)))))));
+}
 function App() {
   const [screen, setScreen] = useState("char_select");
   const [player, setPlayer] = useState(null);
@@ -16150,12 +17565,23 @@ function App() {
     return () => window.removeEventListener("homa-lang", on);
   }, []);
   const [showChangelog, setShowChangelog] = useState(false);
-  useEffect(() => {
-    document.documentElement.classList.remove("theme-light");
-    try {
-      localStorage.removeItem("homa_theme");
-    } catch (e) {}
+  const [theme, setThemeState] = useState(getTheme);
+  const setTheme = useCallback(t => {
+    applyTheme(t);
+    setThemeState(t);
   }, []);
+  const [motion, setMotionState] = useState(getMotion);
+  const setMotion = useCallback(m => {
+    applyMotion(m);
+    setMotionState(m);
+  }, []);
+  useEffect(() => {
+    applyTheme(getTheme());
+    applyMotion(getMotion());
+  }, []);
+  const [hubTab, setHubTab] = useState("home");
+  const [huntPrep, setHuntPrep] = useState(null);
+  const [previewMove, setPreviewMove] = useState(null);
   const tip = useTip();
   const flash = useCallback(msg => {
     setToast(msg);
@@ -16179,41 +17605,40 @@ function App() {
       setScreen("menu");
     }
   }, []);
-  const onSelectMode = useCallback((mode, huntDiff) => {
-    if (!player) return;
+  const hubPlayer = useMemo(() => run?.mode === "camp" ? runToPlayer(run) : player, [run, player]);
+  const onSelectMode = useCallback((mode, ev, opt) => {
+    if (!hubPlayer) return;
+    const cur = hubPlayer;
     const p = mode?.startsWith?.("hunt_") ? {
-      ...player,
-      _huntDiff: huntDiff || 0
-    } : player;
+      ...cur,
+      _huntDiff: opt?.diff || 0,
+      _hunt: opt ? {
+        set: opt.set,
+        boss: opt.boss,
+        seals: opt.seals || []
+      } : null
+    } : cur;
     const startStage = mode === "endless" ? Math.max(1, p.achievements?.endlessBest || 1) : 1;
     const r = newRun(p, mode, startStage);
-    setRun(r);
-    setScreen("run");
+    withTransition("zoom", () => {
+      setPlayer(cur);
+      setPausedRun(null);
+      setRun(r);
+      setScreen("run");
+      setTab("battle");
+      setHubTab("home");
+      setShowMenu(false);
+    }, ev?.currentTarget);
     SFX.boss();
-  }, [player]);
+  }, [hubPlayer]);
   const doHuntReplay = useCallback(() => {
     if (!run || !player) return;
-    const p = {
-      ...player,
-      _huntDiff: run.huntDiff || 0
-    };
     const syncP = {
-      ...p,
-      equips: run.equips,
-      inventory: run.inventory,
-      martial: run.martial,
-      gold: run.gold,
-      cl: run.cl,
-      exp: run.exp,
-      elemId: run.elemId,
-      elem: run.elem,
-      buffs: run.buffs,
-      masteryLv: run.masteryLv,
-      masteryExp: run.masteryExp,
-      achievements: run.achievements,
-      pills: run.pills,
-      dustStore: run.dustStore
+      ...runToPlayer(run),
+      _huntDiff: run.huntDiff || 0,
+      _hunt: run.hunt || null
     };
+    setPlayer(runToPlayer(run));
     const r = newRun(syncP, run.mode);
     r.autoMode = false;
     setRun(r);
@@ -16221,54 +17646,35 @@ function App() {
   const onReturnMenu = useCallback(() => {
     if (run) {
       const isResumable = run.phase === "combat" || run.phase === "loot_ready" || run.phase === "transition" || run.phase === "hunt_complete";
-      const ach = {
-        ...(run.achievements || {
-          kills: 0,
-          items: 0,
-          arts: 0,
-          stages: 0,
-          fusions: 0,
-          enhances: 0,
-          endlessBest: 0
-        })
-      };
-      if (run.mode === "endless") ach.endlessBest = Math.max(ach.endlessBest || 0, run.stage || 0);
-      const p = {
-        elemId: run.elemId,
-        elem: run.elem,
-        cl: run.cl,
-        exp: run.exp,
-        pills: run.pills || [],
-        gold: run.gold,
-        buffs: run.buffs,
-        storyCleared: run.storyCleared || run.phase === "victory",
-        equips: run.equips,
-        martial: run.martial,
-        inventory: run.inventory,
-        dustStore: run.dustStore,
-        masteryLv: run.masteryLv || 0,
-        masteryExp: run.masteryExp || 0,
-        resetPills: run.resetPills || 0,
-        lockedGear: run.lockedGear || {},
-        achievements: ach
-      };
-      setPausedRun(isResumable ? run : null);
-      setPlayer(p);
-      setScreen("menu");
+      const p = runToPlayer(run);
+      withTransition("back", () => {
+        setPausedRun(isResumable ? returnMergeSlots(run) : null);
+        setPlayer(p);
+        setRun(null);
+        setScreen("menu");
+        setHubTab("home");
+        setShowMenu(false);
+      });
     }
   }, [run]);
-  const onResumeGame = useCallback(() => {
+  const onResumeGame = useCallback(ev => {
     if (pausedRun) {
-      setRun(pausedRun);
-      setPausedRun(null);
-      setScreen("run");
+      withTransition("zoom", () => {
+        setRun(pausedRun);
+        setPausedRun(null);
+        setScreen("run");
+        setTab("battle");
+        setHubTab("home");
+      }, ev?.currentTarget);
     }
   }, [pausedRun]);
   const onRetry = useCallback(() => {
     if (run && player) {
       const p = {
         ...player,
-        achievements: run.achievements || player.achievements
+        achievements: run.achievements || player.achievements,
+        _huntDiff: run.huntDiff || 0,
+        _hunt: run.hunt || null
       };
       const r = newRun(p, run.mode);
       setRun(r);
@@ -16276,7 +17682,7 @@ function App() {
   }, [run, player]);
   const onRetryStage = useCallback(() => {
     if (!run) return;
-    const enemies = makeWave(run.stage, 1, stageWaves(run.mode, run.stage), run.mode, run.huntDiff || 0);
+    const enemies = makeWave(run.stage, 1, stageWaves(run.mode, run.stage), run.mode, run.huntDiff || 0, run.hunt || null);
     const pSpd = playerSpdOf(run.equips, run.buffs, run.mastery, run.martial);
     const {
       adjustedPSpd,
@@ -16363,8 +17769,79 @@ function App() {
     return true;
   }, [flash]);
   const doExport = useCallback(() => {
-    if (player) exportJSON(player);
-  }, [player]);
+    if (hubPlayer) exportJSON(hubPlayer);
+  }, [hubPlayer]);
+  const goHub = useCallback(k => {
+    if (k === hubTab) return;
+    const order = HUB_TABS.map(t => t.k);
+    withTransition(order.indexOf(k) > order.indexOf(hubTab) ? "push-l" : "push-r", () => {
+      const camp = k === "hero" || k === "arts";
+      setUpgradeTarget(null);
+      setShowMenu(false);
+      if (run?.mode === "camp" && !camp) {
+        setPlayer(runToPlayer(run));
+        setRun(null);
+      } else if (camp && !pausedRun && run?.mode !== "camp" && player) setRun(campRun(player));
+      setHubTab(k);
+    });
+  }, [hubTab, run, player, pausedRun]);
+  const goTab = useCallback(k => {
+    if (k === tab) return;
+    const order = NAV_TABS.map(t => t.k);
+    withTransition(order.indexOf(k) > order.indexOf(tab) ? "push-l" : "push-r", () => {
+      setTab(k);
+      setShowMenu(false);
+    });
+  }, [tab]);
+  const changeFactionHub = useCallback(newElemId => {
+    setPlayer(p => {
+      if (!p || (p.resetPills || 0) <= 0 || newElemId === p.elemId) return p;
+      const fl = {
+        ...(p.factionLevels || {
+          fire: 0,
+          water: 0,
+          wood: 0,
+          earth: 0,
+          metal: 0
+        })
+      };
+      const lv = Math.max(0, fl[newElemId] || 0);
+      return {
+        ...p,
+        elemId: newElemId,
+        elem: ELEM_MAP[newElemId],
+        masteryLv: lv,
+        masteryExp: 0,
+        factionLevels: fl,
+        resetPills: (p.resetPills || 0) - 1
+      };
+    });
+    flash("🔮 Faction changed");
+  }, [flash]);
+  const buyHub = useCallback((item, price) => {
+    const give = p => {
+      if (!p || (p.essence || 0) < price) return p;
+      const e = {
+        ...p,
+        essence: (p.essence || 0) - price
+      };
+      if (item.subtype === "reset_pill") return {
+        ...e,
+        resetPills: (p.resetPills || 0) + 1
+      };
+      return {
+        ...e,
+        inventory: item.stackable ? addToInv(p.inventory || [], item) : [...(p.inventory || []), item]
+      };
+    };
+    setPlayer(give);
+    setPausedRun(pr => pr ? give(pr) : pr);
+    SFX.equip();
+    flash(`✦ ${item.type === "equip" ? item.displayName : item.name}`);
+  }, [flash]);
+  useEffect(() => {
+    if (run?.mode === "camp") saveToLS(runToPlayer(run));
+  }, [run]);
   const doEquip = useCallback(idx => setRun(s => {
     if (s.phase === "combat") return s;
     let {
@@ -16888,6 +18365,16 @@ function App() {
     if (s.selMergeSlot === null) return s;
     const item = s.inventory[idx];
     if (!item || item.type !== "martial") return s;
+    const why = fusionBlock(item);
+    if (why) return {
+      ...s,
+      selMergeSlot: null,
+      log: [...s.log.slice(-60), {
+        id: uid(),
+        msg: `⚠ ${why}`,
+        cls: "sys"
+      }]
+    };
     const inventory = [...s.inventory];
     inventory.splice(idx, 1);
     const slotIsA = s.selMergeSlot === 0;
@@ -16904,6 +18391,14 @@ function App() {
   const doFuse = useCallback(() => setRun(s => {
     if (s.phase === "combat" || !s.mergeA || !s.mergeB) return s;
     const r = fuseSchools(s.mergeA, s.mergeB);
+    if (!r.success && !r.failed) return {
+      ...returnMergeSlots(s),
+      log: [...s.log.slice(-60), {
+        id: uid(),
+        msg: `⚠ ${r.log}`,
+        cls: "sys"
+      }]
+    };
     if (!r.success) return {
       ...s,
       mergeA: null,
@@ -17214,7 +18709,7 @@ function App() {
       });
       SFX.boss();
       const mhT = calcMaxHp(s.equips, stage, cl || 1, s.buffs, s.mastery);
-      const enT = makeWave(stage, wave, tw, mode, s?.huntDiff || player?._huntDiff || 0);
+      const enT = makeWave(stage, wave, tw, mode, s?.huntDiff || player?._huntDiff || 0, s?.hunt || null);
       const psT = playerSpdOf(s.equips, s.buffs, s.mastery, s.martial);
       const {
         adjustedPSpd: apsT,
@@ -17262,7 +18757,7 @@ function App() {
       };
     }
     const maxHp = calcMaxHp(s.equips, stage, cl || 1, s.buffs, s.mastery);
-    const enemies = makeWave(stage, wave, tw, mode, s?.huntDiff || player?._huntDiff || 0);
+    const enemies = makeWave(stage, wave, tw, mode, s?.huntDiff || player?._huntDiff || 0, s?.hunt || null);
     const pSpd = playerSpdOf(s.equips, s.buffs, s.mastery, s.martial);
     const {
       adjustedPSpd,
@@ -17635,9 +19130,10 @@ function App() {
     run,
     doSkill,
     doNext,
-    setTab,
+    setTab: goTab,
     showMenu,
-    setShowMenu
+    setShowMenu,
+    goHub
   };
   useEffect(() => {
     const h = ev => {
@@ -17655,7 +19151,16 @@ function App() {
         return;
       }
       const k = keyRef.current;
-      if (k.screen !== "run" || !k.run) return;
+      if (k.screen === "menu") {
+        if (document.querySelector("[data-close]")) return;
+        const i = +ev.key;
+        if (i >= 1 && i <= HUB_TABS.length) {
+          ev.preventDefault();
+          k.goHub(HUB_TABS[i - 1].k);
+        }
+        return;
+      }
+      if (k.screen !== "run" || !k.run || k.run.mode === "camp") return;
       if (document.querySelector("[data-close]")) return;
       const t = TAB_KEYS[ev.key.toLowerCase()];
       if (t) {
@@ -17692,24 +19197,345 @@ function App() {
     savedPlayer: savedPlayer,
     onLoadSave: onLoadSave
   });
-  if (screen === "menu" && player) return React.createElement(React.Fragment, null, React.createElement(MainMenu, {
-    player: player,
-    onSelectMode: onSelectMode,
-    onNewChar: () => {
-      setPlayer(null);
-      setPausedRun(null);
-      setScreen("char_select");
+  const heroView = run && React.createElement("div", {
+    className: "grid-hero"
+  }, React.createElement("div", {
+    className: "panel hero-left"
+  }, React.createElement(Section, {
+    title: "Realm & Factions"
+  }, React.createElement(PathPanel, {
+    run: run,
+    onChangeElem: () => setShowElemChange(true),
+    onBreakthrough: doBreakthrough
+  })), React.createElement(Section, {
+    title: "Stats",
+    open: typeof window === "undefined" || window.innerWidth > 720
+  }, React.createElement(StatsPanel, {
+    run: run,
+    hoverEquip: hoverEquip,
+    showLv: false
+  })), React.createElement(Section, {
+    title: "Blessings",
+    open: false
+  }, (run.buffs || []).length ? React.createElement("div", {
+    className: "row col gap-2"
+  }, run.buffs.map((b, i) => React.createElement("div", {
+    key: b.id + i,
+    style: {
+      display: "flex",
+      gap: 8,
+      alignItems: "flex-start",
+      fontSize: 14
+    }
+  }, React.createElement("span", {
+    className: "fs-lg"
+  }, b.icon), React.createElement("div", null, React.createElement("b", null, b.name), React.createElement("div", {
+    className: "c-2 fs-xs"
+  }, b.desc))))) : React.createElement("div", {
+    className: "fs-xs c-2"
+  }, "No blessings yet."))), React.createElement("div", {
+    className: "hero-mid"
+  }, React.createElement("div", {
+    className: "panel"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Equipment"), React.createElement(EquipPanel, {
+    run: run,
+    onUneq: doUneqEquip,
+    onEquip: doEquip,
+    onUpgrade: doUpgradeEquip,
+    onEnhance: doEnhance,
+    onReforge: doReforge,
+    tip: tip,
+    locked: inCombat,
+    setHoverEquip: setHoverEquip,
+    onToggleLock: doToggleLock,
+    onSelectForUpgrade: (item, idx) => setUpgradeTarget({
+      item,
+      source: "equip",
+      idx
+    })
+  }), React.createElement("button", {
+    onClick: () => setShowEquipRec(true),
+    className: "btn",
+    style: {
+      marginTop: 8,
+      width: "100%"
+    }
+  }, "Gear Advisor")), liveUpgradeTarget ? React.createElement("div", {
+    className: "panel"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Upgrade"), React.createElement(UniversalUpgradeBox, {
+    item: liveUpgradeTarget.item,
+    source: liveUpgradeTarget.source,
+    idx: liveUpgradeTarget.idx,
+    run: run,
+    locked: inCombat,
+    onClose: () => setUpgradeTarget(null),
+    onUpgrade: (eqIdx, invIdx) => {
+      if (eqIdx !== null) doUpgradeEquip(eqIdx);else if (invIdx !== null) doUpgradeInv(invIdx);
     },
-    onSave: doSave,
-    onImport: applyLoadedSave,
-    onExport: doExport,
-    onResume: onResumeGame,
-    hasPausedRun: !!pausedRun,
-    onChangelog: () => setShowChangelog(true)
+    onEnhance: (eqIdx, invIdx) => {
+      if (eqIdx !== null) doEnhanceAt({
+        source: "equip",
+        idx: eqIdx
+      });else if (invIdx !== null && invIdx !== undefined) doEnhanceAt({
+        source: "inv",
+        idx: invIdx
+      });
+    },
+    onReforge: (eqIdx, subIdx, newKey, invIdx) => {
+      if (eqIdx !== null) doReforgeAt({
+        source: "equip",
+        idx: eqIdx
+      }, subIdx, newKey);else if (invIdx !== null && invIdx !== undefined) doReforgeAt({
+        source: "inv",
+        idx: invIdx
+      }, subIdx, newKey);
+    }
+  })) : React.createElement("div", {
+    className: "panel fs-xs c-1"
+  }, "Select an item's Upgrade button to enhance, reforge or level it here.")), React.createElement("div", {
+    className: "panel hero-right"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, `Inventory · ${(run.inventory || []).filter(it => it.type !== "martial").length}`), React.createElement(InvPanel, {
+    run: run,
+    onEquip: doEquip,
+    onUnequipSlot: doUneqEquip,
+    onPickMerge: pickMerge,
+    onUpgradeInv: doUpgradeInv,
+    onDismantle: idx => {
+      const item = run.inventory[idx];
+      if (item && !inCombat && !item.locked && item.subtype !== "enhance_stone" && item.subtype !== "reforge_stone" && item.subtype !== "skillbook") setDismTarget({
+        item,
+        idx
+      });
+    },
+    onBulkSell: doBulkSell,
+    onToggleLockInv: doToggleLockInv,
+    tip: tip,
+    locked: inCombat,
+    setHoverEquip: setHoverEquip,
+    onSelectForUpgrade: (item, idx) => setUpgradeTarget({
+      item,
+      source: "inv",
+      idx
+    })
+  })));
+  const artsView = run && React.createElement("div", {
+    className: "grid-2"
+  }, React.createElement("div", {
+    className: "panel"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Martial Art"), React.createElement(MartialPanel, {
+    run: run,
+    onUneq: doUneqMartial,
+    onLockMartial: doToggleLockMartial,
+    onSelMerge: selMerge,
+    onMerge: doFuse,
+    onCancelMerge: cancMerge,
+    tip: tip,
+    locked: inCombat
+  }), React.createElement("button", {
+    onClick: () => setShowSkillPlan(true),
+    className: "btn",
+    style: {
+      marginTop: 8,
+      width: "100%"
+    }
+  }, "\u2699 Skill Settings"), React.createElement("div", {
+    className: "panel-t mt-4"
+  }, `Art Library · ${(run.inventory || []).filter(it => it.type === "martial").length}`), React.createElement(InvPanel, {
+    only: "martial",
+    run: run,
+    onEquip: doEquip,
+    onPickMerge: pickMerge,
+    onUpgradeInv: doUpgradeInv,
+    onDismantle: idx => {
+      const item = run.inventory[idx];
+      if (item && !inCombat && !item.locked) setDismTarget({
+        item,
+        idx
+      });
+    },
+    onBulkSell: doBulkSell,
+    onToggleLockInv: doToggleLockInv,
+    tip: tip,
+    locked: inCombat,
+    setHoverEquip: setHoverEquip,
+    onSelectForUpgrade: (item, idx) => setUpgradeTarget({
+      item,
+      source: "inv",
+      idx
+    })
+  })), React.createElement("div", {
+    className: "panel"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Fusion"), React.createElement(FusionBox, {
+    run: run,
+    onSelMerge: selMerge,
+    onMerge: doFuse,
+    onCancelMerge: cancMerge,
+    locked: inCombat
+  })));
+  const sharedModals = React.createElement(React.Fragment, null, run && dismTarget && React.createElement(DismantleModal, {
+    item: dismTarget.item,
+    onConfirm: () => {
+      doDismantle(dismTarget.idx);
+      setDismTarget(null);
+    },
+    onCancel: () => setDismTarget(null)
+  }), run && buffChoices && React.createElement(BuffPickModal, {
+    choices: buffChoices.choices,
+    onPick: doPickBuff
+  }), run && skillBranch && React.createElement(SkillBranchModal, {
+    skillName: skillBranch.skillName,
+    level: skillBranch.level,
+    branches: skillBranch.branches,
+    onPick: doPickSkillBranch
+  }), run && showEquipRec && React.createElement(EquipRecModal, {
+    onClose: () => setShowEquipRec(false),
+    run: run,
+    onAutoEquip: doAutoEquip
   }), showChangelog && React.createElement(ChangelogModal, {
     onClose: () => setShowChangelog(false)
+  }), showSkillPlan && run?.martial && React.createElement(SkillPlanModal, {
+    art: run.martial,
+    onChange: setSkillPlan,
+    onClose: () => setShowSkillPlan(false),
+    ctx: {
+      alive: Math.max(1, run.enemies.filter(e => e.hp > 0).length),
+      boss: run.enemies.some(e => e.hp > 0 && (e.isBoss || e.isElite)),
+      hpPct: run.hp / Math.max(1, run.maxHp)
+    }
+  }), run && showElemChange && React.createElement(ElemChangeModal, {
+    onSelect: doChangeElem,
+    onCancel: () => setShowElemChange(false),
+    currentElem: run.elemId
+  }), toast && React.createElement("div", {
+    className: "toast"
+  }, toast), React.createElement(Tooltip, {
+    tip: tip.tip,
+    pos: tip.pos,
+    equipped: tip.tipEq
   }));
-  if (screen === "run" && run) {
+  const settingsProps = {
+    lang,
+    setLang,
+    sfxOn,
+    setSfxOn,
+    theme,
+    setTheme,
+    motion,
+    setMotion,
+    onChangelog: () => setShowChangelog(true),
+    onClose: () => setShowMenu(false)
+  };
+  if (screen === "menu" && player) {
+    const hp = hubPlayer;
+    const campTab = hubTab === "hero" || hubTab === "arts";
+    return React.createElement("div", {
+      className: "menu-screen hub"
+    }, React.createElement("header", {
+      className: "menu-top"
+    }, React.createElement("span", {
+      className: "menu-title"
+    }, "HoMa: Path of Heroes"), React.createElement("span", {
+      className: "c-2 fs-sm",
+      style: {
+        letterSpacing: 2
+      }
+    }, "v1.0.7"), React.createElement(CurrencyBar, {
+      p: hp
+    }), React.createElement("div", {
+      className: "nav-end"
+    }, React.createElement("button", {
+      "data-menu-btn": true,
+      className: `btn nav-btn btn--icon${showMenu ? " on" : ""}`,
+      onClick: () => setShowMenu(v => !v),
+      title: "Settings",
+      "aria-label": "Settings"
+    }, NAV_ICON.settings), showMenu && React.createElement(SettingsMenu, settingsProps))), React.createElement("div", {
+      className: `hub-view hv-${hubTab}`
+    }, hubTab === "home" && React.createElement(HubHome, {
+      player: hp,
+      hasPausedRun: !!pausedRun,
+      onResume: onResumeGame,
+      onAbandon: () => setPausedRun(null),
+      onMode: onSelectMode,
+      onHunt: id => setHuntPrep(id),
+      onNewChar: () => {
+        setRun(null);
+        setPlayer(null);
+        setPausedRun(null);
+        setScreen("char_select");
+      },
+      onSave: doSave,
+      onImport: applyLoadedSave,
+      onExport: doExport,
+      onChangelog: () => setShowChangelog(true)
+    }), campTab && pausedRun && React.createElement("div", {
+      className: "panel hub-note"
+    }, React.createElement("div", {
+      className: "fs-md b mb-2"
+    }, "An unfinished battle is waiting."), React.createElement("div", {
+      className: "fs-sm c-2 mb-3"
+    }, "Gear and arts can be changed here once that battle is finished or abandoned."), React.createElement("div", {
+      className: "row gap-2 jc-c"
+    }, React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onResumeGame
+    }, "\u2694 Resume Battle"), React.createElement("button", {
+      className: "btn",
+      onClick: () => setPausedRun(null)
+    }, "Abandon it"))), campTab && !pausedRun && run?.mode === "camp" && (hubTab === "hero" ? heroView : artsView), hubTab === "faction" && React.createElement(FactionView, {
+      player: hp,
+      onChangeFaction: changeFactionHub
+    }), hubTab === "shop" && React.createElement(ShopView, {
+      player: hp,
+      onBuy: buyHub
+    }), hubTab === "book" && React.createElement(EncyclopediaModal, {
+      inline: true,
+      onClose: () => goHub("home"),
+      run: run || hp
+    })), React.createElement("nav", {
+      className: "hub-nav",
+      "aria-label": "Main menu"
+    }, HUB_TABS.map((t, i) => React.createElement("button", {
+      key: t.k,
+      className: `btn hub-tab${hubTab === t.k ? " on" : ""}`,
+      onClick: () => goHub(t.k),
+      "aria-keyshortcuts": String(i + 1),
+      "aria-current": hubTab === t.k ? "page" : undefined
+    }, React.createElement("span", {
+      className: "ht-i"
+    }, t.i), React.createElement("span", {
+      className: "ht-l"
+    }, t.l), React.createElement("kbd", {
+      className: "nav-k",
+      "data-notr": true
+    }, i + 1), t.k === "shop" && (hp.essence || 0) >= SHOP_PRICE.epic && React.createElement("span", {
+      className: "dot-new",
+      "aria-label": "You can buy something"
+    })))), huntPrep && React.createElement(HuntPrepModal, {
+      groupId: huntPrep,
+      player: hp,
+      onClose: () => setHuntPrep(null),
+      onGear: () => {
+        setHuntPrep(null);
+        goHub("hero");
+      },
+      onStart: (opt, e) => {
+        setHuntPrep(null);
+        onSelectMode(huntPrep, e, opt);
+      }
+    }), sharedModals);
+  }
+  if (screen === "run" && run && run.mode !== "camp") {
     return React.createElement("div", {
       style: {
         minHeight: "100vh"
@@ -17739,22 +19565,7 @@ function App() {
           return resolveEnemyPhase(ns);
         });
       }
-    }), toast && React.createElement("div", {
-      style: {
-        position: "fixed",
-        top: 10,
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 999,
-        background: "var(--panel-raised)",
-        border: "1px solid var(--line-strong)",
-        borderRadius: 8,
-        padding: "5px 16px",
-        fontSize: 16,
-        color: "var(--gold)",
-        animation: "fadeIn .25s ease-out"
-      }
-    }, toast), React.createElement("div", {
+    }), React.createElement("div", {
       className: "app2"
     }, React.createElement("nav", {
       className: "topnav"
@@ -17762,7 +19573,7 @@ function App() {
       className: "logo"
     }, "HoMa"), NAV_TABS.map(tb => React.createElement("button", {
       key: tb.k,
-      onClick: () => setTab(tb.k),
+      onClick: () => goTab(tb.k),
       className: `btn nav-btn${tab === tb.k ? " on" : ""}`,
       title: `${tb.l} (${tb.key})`,
       "aria-label": tb.l,
@@ -17780,15 +19591,9 @@ function App() {
       onClick: () => setShowMenu(v => !v),
       title: "Settings",
       "aria-label": "Settings"
-    }, NAV_ICON.settings), showMenu && React.createElement(SettingsMenu, {
-      lang: lang,
-      setLang: setLang,
-      sfxOn: sfxOn,
-      setSfxOn: setSfxOn,
-      onReturnMenu: onReturnMenu,
-      onChangelog: () => setShowChangelog(true),
-      onClose: () => setShowMenu(false)
-    }))), React.createElement("div", {
+    }, NAV_ICON.settings), showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
+      onReturnMenu: onReturnMenu
+    })))), React.createElement("div", {
       className: "view"
     }, tab === "battle" && React.createElement(BattleView, {
       run: run,
@@ -17801,199 +19606,19 @@ function App() {
       onAutoToggle: doAutoToggle,
       onAutoSpeed: doAutoSpeed,
       onHuntReplay: doHuntReplay,
+      onPreviewSkill: setPreviewMove,
+      previewMove: previewMove,
       onShowSkillPlan: () => setShowSkillPlan(v => !v)
-    }), tab === "hero" && React.createElement("div", {
-      className: "grid-hero"
-    }, React.createElement("div", {
-      className: "panel hero-left"
-    }, React.createElement(Section, {
-      title: "Realm & Factions"
-    }, React.createElement(PathPanel, {
-      run: run,
-      onChangeElem: () => setShowElemChange(true),
-      onBreakthrough: doBreakthrough
-    })), React.createElement(Section, {
-      title: "Stats",
-      open: typeof window === "undefined" || window.innerWidth > 720
-    }, React.createElement(StatsPanel, {
-      run: run,
-      hoverEquip: hoverEquip,
-      showLv: false
-    })), React.createElement(Section, {
-      title: "Blessings",
-      open: false
-    }, (run.buffs || []).length ? React.createElement("div", {
-      className: "row col gap-2"
-    }, run.buffs.map((b, i) => React.createElement("div", {
-      key: b.id + i,
-      style: {
-        display: "flex",
-        gap: 8,
-        alignItems: "flex-start",
-        fontSize: 14
-      }
-    }, React.createElement("span", {
-      className: "fs-lg"
-    }, b.icon), React.createElement("div", null, React.createElement("b", null, b.name), React.createElement("div", {
-      className: "c-2 fs-xs"
-    }, b.desc))))) : React.createElement("div", {
-      className: "fs-xs c-2"
-    }, "No blessings yet."))), React.createElement("div", {
-      className: "hero-mid"
-    }, React.createElement("div", {
-      className: "panel"
-    }, React.createElement("div", {
-      className: "panel-t"
-    }, "Equipment"), React.createElement(EquipPanel, {
-      run: run,
-      onUneq: doUneqEquip,
-      onEquip: doEquip,
-      onUpgrade: doUpgradeEquip,
-      onEnhance: doEnhance,
-      onReforge: doReforge,
-      tip: tip,
-      locked: inCombat,
-      setHoverEquip: setHoverEquip,
-      onToggleLock: doToggleLock,
-      onSelectForUpgrade: (item, idx) => setUpgradeTarget({
-        item,
-        source: "equip",
-        idx
-      })
-    }), React.createElement("button", {
-      onClick: () => setShowEquipRec(true),
-      className: "btn",
-      style: {
-        marginTop: 8,
-        width: "100%"
-      }
-    }, "Gear Advisor")), liveUpgradeTarget ? React.createElement("div", {
-      className: "panel"
-    }, React.createElement("div", {
-      className: "panel-t"
-    }, "Upgrade"), React.createElement(UniversalUpgradeBox, {
-      item: liveUpgradeTarget.item,
-      source: liveUpgradeTarget.source,
-      idx: liveUpgradeTarget.idx,
-      run: run,
-      locked: inCombat,
-      onClose: () => setUpgradeTarget(null),
-      onUpgrade: (eqIdx, invIdx) => {
-        if (eqIdx !== null) doUpgradeEquip(eqIdx);else if (invIdx !== null) doUpgradeInv(invIdx);
-      },
-      onEnhance: (eqIdx, invIdx) => {
-        if (eqIdx !== null) doEnhanceAt({
-          source: "equip",
-          idx: eqIdx
-        });else if (invIdx !== null && invIdx !== undefined) doEnhanceAt({
-          source: "inv",
-          idx: invIdx
-        });
-      },
-      onReforge: (eqIdx, subIdx, newKey, invIdx) => {
-        if (eqIdx !== null) doReforgeAt({
-          source: "equip",
-          idx: eqIdx
-        }, subIdx, newKey);else if (invIdx !== null && invIdx !== undefined) doReforgeAt({
-          source: "inv",
-          idx: invIdx
-        }, subIdx, newKey);
-      }
-    })) : React.createElement("div", {
-      className: "panel fs-xs c-1"
-    }, "Select an item's Upgrade button to enhance, reforge or level it here.")), React.createElement("div", {
-      className: "panel hero-right"
-    }, React.createElement("div", {
-      className: "panel-t"
-    }, `Inventory · ${(run.inventory || []).filter(it => it.type !== "martial").length}`), React.createElement(InvPanel, {
-      run: run,
-      onEquip: doEquip,
-      onUnequipSlot: doUneqEquip,
-      onPickMerge: pickMerge,
-      onUpgradeInv: doUpgradeInv,
-      onDismantle: idx => {
-        const item = run.inventory[idx];
-        if (item && !inCombat && !item.locked && item.subtype !== "enhance_stone" && item.subtype !== "reforge_stone" && item.subtype !== "skillbook") setDismTarget({
-          item,
-          idx
-        });
-      },
-      onBulkSell: doBulkSell,
-      onToggleLockInv: doToggleLockInv,
-      tip: tip,
-      locked: inCombat,
-      setHoverEquip: setHoverEquip,
-      onSelectForUpgrade: (item, idx) => setUpgradeTarget({
-        item,
-        source: "inv",
-        idx
-      })
-    }))), tab === "arts" && React.createElement("div", {
-      className: "grid-2"
-    }, React.createElement("div", {
-      className: "panel"
-    }, React.createElement("div", {
-      className: "panel-t"
-    }, "Martial Art"), React.createElement(MartialPanel, {
-      run: run,
-      onUneq: doUneqMartial,
-      onLockMartial: doToggleLockMartial,
-      onSelMerge: selMerge,
-      onMerge: doFuse,
-      onCancelMerge: cancMerge,
-      tip: tip,
-      locked: inCombat
-    }), React.createElement("button", {
-      onClick: () => setShowSkillPlan(true),
-      className: "btn",
-      style: {
-        marginTop: 8,
-        width: "100%"
-      }
-    }, "\u2699 Skill Settings"), React.createElement("div", {
-      className: "panel-t mt-4"
-    }, `Art Library · ${(run.inventory || []).filter(it => it.type === "martial").length}`), React.createElement(InvPanel, {
-      only: "martial",
-      run: run,
-      onEquip: doEquip,
-      onPickMerge: pickMerge,
-      onUpgradeInv: doUpgradeInv,
-      onDismantle: idx => {
-        const item = run.inventory[idx];
-        if (item && !inCombat && !item.locked) setDismTarget({
-          item,
-          idx
-        });
-      },
-      onBulkSell: doBulkSell,
-      onToggleLockInv: doToggleLockInv,
-      tip: tip,
-      locked: inCombat,
-      setHoverEquip: setHoverEquip,
-      onSelectForUpgrade: (item, idx) => setUpgradeTarget({
-        item,
-        source: "inv",
-        idx
-      })
-    })), React.createElement("div", {
-      className: "panel"
-    }, React.createElement("div", {
-      className: "panel-t"
-    }, "Fusion"), React.createElement(FusionBox, {
-      run: run,
-      onSelMerge: selMerge,
-      onMerge: doFuse,
-      onCancelMerge: cancMerge,
-      locked: inCombat
-    }))), tab === "book" && React.createElement(EncyclopediaModal, {
+    }), tab === "hero" && heroView, tab === "arts" && artsView, tab === "book" && React.createElement(EncyclopediaModal, {
       inline: true,
-      onClose: () => setTab("battle"),
+      onClose: () => goTab("battle"),
       run: run
     }))), run.phase === "loot" && React.createElement(LootModal, {
       loots: run.pendingLoot,
       expGain: run._lootExp || 0,
       gold: run._lootGold || 0,
       masteryGain: run._lootMastery || 0,
+      essence: run._lootEssence || 0,
       onCollect: collectLoot,
       battleStats: {
         dmgDealt: run._statDmgDealt || 0,
@@ -18020,48 +19645,10 @@ function App() {
     }), run.phase === "victory" && React.createElement(VictoryModal, {
       onMenu: onReturnMenu,
       onEndless: onVictoryEndless
-    }), dismTarget && React.createElement(DismantleModal, {
-      item: dismTarget.item,
-      onConfirm: () => {
-        doDismantle(dismTarget.idx);
-        setDismTarget(null);
-      },
-      onCancel: () => setDismTarget(null)
-    }), buffChoices && React.createElement(BuffPickModal, {
-      choices: buffChoices.choices,
-      onPick: doPickBuff
-    }), skillBranch && React.createElement(SkillBranchModal, {
-      skillName: skillBranch.skillName,
-      level: skillBranch.level,
-      branches: skillBranch.branches,
-      onPick: doPickSkillBranch
     }), showEncyclopedia && React.createElement(EncyclopediaModal, {
       onClose: () => setShowEncyclopedia(false),
       run: run
-    }), showEquipRec && React.createElement(EquipRecModal, {
-      onClose: () => setShowEquipRec(false),
-      run: run,
-      onAutoEquip: doAutoEquip
-    }), showChangelog && React.createElement(ChangelogModal, {
-      onClose: () => setShowChangelog(false)
-    }), "   ", showSkillPlan && run?.martial && React.createElement(SkillPlanModal, {
-      art: run.martial,
-      onChange: setSkillPlan,
-      onClose: () => setShowSkillPlan(false),
-      ctx: {
-        alive: Math.max(1, run.enemies.filter(e => e.hp > 0).length),
-        boss: run.enemies.some(e => e.hp > 0 && (e.isBoss || e.isElite)),
-        hpPct: run.hp / Math.max(1, run.maxHp)
-      }
-    }), showElemChange && React.createElement(ElemChangeModal, {
-      onSelect: doChangeElem,
-      onCancel: () => setShowElemChange(false),
-      currentElem: run.elemId
-    }), React.createElement(Tooltip, {
-      tip: tip.tip,
-      pos: tip.pos,
-      equipped: tip.tipEq
-    }));
+    }), sharedModals);
   }
   return null;
 }
