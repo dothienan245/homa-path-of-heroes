@@ -1,5 +1,6 @@
 import json, sys, time, os, tempfile
 from harness import run_tests, GET_STATE_JS
+import audit
 
 RING = {"id": "t_eq1", "type": "equip", "slot": "ring", "slotName": "Ring", "rarity": "legend", "icon": "💍",
         "displayName": "Legendary Ring", "mainStat": "critD", "mainVal": 20,
@@ -620,6 +621,19 @@ def t_starter_frames(g):
     return {"pass": len(cols) == 1, "detail": f"distinct starter frame colours={cols}"}
 
 
+def t_full_audit(g):
+    """1.0.7 fix — every screen and dialog in both colour sets: text contrast (disabled controls 3:1) and visible control edges."""
+    res = {}
+    for th in ("giay-do", "kim-da"):
+        if th == "kim-da":
+            g.page.evaluate("()=>localStorage.clear()"); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true")
+            g.page.evaluate("()=>localStorage.setItem('homa_lang','en')"); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true")
+        found = audit.walk(g, th)
+        res[th] = {k: (v["txt"][:3] + v["edge"][:3]) for k, v in found.items()}
+    bad = {k: v for k, v in res.items() if v}
+    return {"pass": not bad, "detail": f"problems: {bad if bad else 'none'} (Giấy Dó and Kim Dạ)"}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -627,7 +641,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
