@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.7b</title>
+<title>HoMa: Path of Heroes v1.0.7c</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -525,6 +525,52 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .skill2:disabled .sk-icon,.skill2:disabled .sk-name{color:var(--text-2)}
 .sel:disabled{opacity:1;background:var(--inset);color:var(--text-3)}
 :root[data-theme="giay-do"]{--gold:#6b5214;--gold-hi:#57420f}
+
+/* ===== v1.0.7c: hub and Factions follow the whiteboard proportions (desktop 1 : 2, phone one column) ===== */
+.hub-home{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-3);padding:var(--sp-3) var(--sp-4)}
+.hub-char,.hub-adv{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--sp-3)}
+.hub-char>.panel-t,.hub-adv>.panel-t{margin-bottom:0}
+.hc-top{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center;min-height:0}
+.hc-fig{width:100%;flex:1 1 auto;min-height:150px;max-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);
+  border-radius:var(--rad-m);border:1px solid var(--line);background:radial-gradient(circle at 50% 42%,var(--gold-wash),transparent 70%)}
+.hc-sprite{font-size:clamp(80px,13vh,150px);line-height:1;color:var(--text)}
+.hc-info{display:flex;flex-direction:column;gap:2px}
+.hc-name{font-size:var(--fs-lg);font-weight:600;color:var(--text)}
+.hc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-1)}
+.hc-v{font-size:var(--fs-md);font-weight:600;color:var(--text)}
+.hc-io{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-1)}.hc-io .btn{padding:0 4px;white-space:nowrap}
+.hc-news{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--sp-2) var(--sp-3)}
+.hc-news-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hub-adv .hub-cta{min-height:52px;font-size:var(--fs-lg);margin-bottom:0}
+.hub-adv .hub-modes{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(84px,1fr)}
+.hub-adv .mode-card{min-height:84px}
+.hub-nav{padding:var(--sp-2) max(var(--sp-4),calc((100% - 960px) / 2))}
+.fac-card{min-height:96px;padding:var(--sp-2) var(--sp-1);gap:2px}
+.fac-card .fc-emb{font-size:30px}.fac-card .fc-n{font-size:var(--fs-md)}
+.fac-detail{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:var(--sp-4);align-items:start}
+.fd-side{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center}
+.fd-side .fd-emb{width:96px;height:96px;font-size:56px}
+.fd-side .fd-name{font-size:var(--fs-xl)}
+.fd-stand{display:flex;gap:8px;align-items:baseline}.fd-stand b{font-size:var(--fs-xl);color:var(--text)}
+.fd-side .fd-bar{width:100%;margin-top:0}
+.fd-main{min-width:0}
+.fd-main .fd-ranks{margin-top:0}
+.fd-main .fd-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.fd-hat .sect{border-top:1px solid var(--line);padding-top:var(--sp-2)}
+@media(max-width:1100px){.hub-adv .hub-modes{grid-auto-rows:auto}}
+@media(max-width:900px){.fac-detail{grid-template-columns:1fr}.fd-main .fd-ms{grid-template-columns:1fr}}
+@media(max-width:720px){
+  .hub-home{grid-template-columns:1fr;padding:0;flex:none}
+  .hub-adv{order:-1;overflow:visible}.hub-char{overflow:visible}
+  .hub-adv .hub-modes{grid-template-columns:1fr;grid-auto-rows:auto}
+  .hub-adv .mode-card{min-height:72px}
+  .hc-top{flex-direction:row;text-align:left;align-items:center}
+  .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:52px}.hc-fig .medal,.hc-fig>span:last-child{display:none}
+  .hc-io{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fac-cards{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+  .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:24px}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}
+  .fd-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}.fd-rk{padding:4px 2px}.fd-rk b{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -535,19 +581,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7c - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.7b...":"Loading HoMa v1.0.7b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.7c...":"Loading HoMa v1.0.7c...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7c - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2335,6 +2381,13 @@ Object.assign(I18N_VI, {
   "A new check walks every screen and dialog in both colour sets and fails on low-contrast text or a button without a visible edge": "Bài kiểm tra mới đi qua mọi màn và hộp thoại ở cả hai bộ màu, báo lỗi khi chữ thiếu tương phản hoặc nút không thấy viền",
   "Tests": "Kiểm thử"
 });
+Object.assign(I18N_VI, {
+  "Main menu follows the whiteboard: character column one third with a large figure, stats and save buttons; Adventure two thirds with the six modes in two columns filling the height; the bottom bar is centred": "Menu chính theo bản phác: cột nhân vật chiếm một phần ba với hình nhân vật lớn, chỉ số và các nút lưu; Phiêu lưu chiếm hai phần ba với sáu chế độ xếp hai cột lấp kín chiều cao; thanh dưới nằm giữa",
+  "Factions: compact faction cards; the selected faction shows its emblem, rank and standing on the left and ranks and milestones in two columns on the right, so it fits one screen; Hatred folds away": "Phe phái: thẻ phe gọn hơn; phe đang chọn hiện biểu tượng, bậc và danh vọng ở bên trái, các bậc và mốc xếp hai cột ở bên phải nên vừa một màn; phần Thù hận gập lại",
+  "On phones the main menu shows Adventure first in one column and the Factions detail stacks in one column": "Trên điện thoại, menu chính hiện Phiêu lưu trước theo một cột và phần chi tiết Phe phái xếp một cột",
+  "Ranks": "Các bậc",
+  "Your faction": "Phe của bạn"
+});
 Object.assign(I18N_VI_NUM, {
   "Continue Endless · Stage #": "Tiếp tục Vô Tận · Ải #",
   "Best Stage # · Milestone boss at Stage #": "Ải cao nhất # · Trùm mốc ở Ải #",
@@ -2624,7 +2677,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.0.7b")), React.createElement("button", {
+  }, "v1.0.7c")), React.createElement("button", {
     className: "btn",
     onClick: () => {
       onChangelog();
@@ -14655,6 +14708,13 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.0.7c",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Look",
+    items: ["Main menu follows the whiteboard: character column one third with a large figure, stats and save buttons; Adventure two thirds with the six modes in two columns filling the height; the bottom bar is centred", "Factions: compact faction cards; the selected faction shows its emblem, rank and standing on the left and ranks and milestones in two columns on the right, so it fits one screen; Hatred folds away", "On phones the main menu shows Adventure first in one column and the Factions detail stacks in one column"]
+  }]
+}, {
   ver: "v1.0.7b",
   date: "20/12/2026",
   changes: [{
@@ -16893,36 +16953,44 @@ function HubHome({
     t: `Continue Endless · Stage ${Math.max(1, best)}`,
     f: e => onMode("endless", e)
   };
+  const mastery = getMasteryBonuses(player.elemId, player.masteryLv || 0);
+  const stats = [["HP", calcMaxHp(player.equips, 1, player.cl || 1, player.buffs, mastery)], ["ATK", calcAtk(player.equips, 1, player.cl || 1, player.buffs, mastery)], ["DEF", calcDef(player.equips, player.cl || 1, player.buffs, mastery)], ["SPD", playerSpdOf(player.equips, player.buffs, mastery, player.martial)]];
+  const latest = CHANGE_LOGS[0];
   return React.createElement("div", {
-    className: "menu-body"
+    className: "hub-home"
   }, React.createElement("aside", {
-    className: "panel panel--main menu-side"
+    className: "panel panel--main hub-char"
   }, React.createElement("div", {
     className: "panel-t"
   }, "Cultivator"), React.createElement("div", {
-    className: "inset",
-    style: {
-      padding: "8px 10px",
-      marginBottom: 8,
-      display: "flex",
-      gap: 8,
-      alignItems: "center"
-    }
-  }, React.createElement(ElemBadge, {
-    elemId: player.elemId
-  }), React.createElement("div", {
-    className: "ta-l f1"
+    className: "hc-top"
   }, React.createElement("div", {
-    className: "c-g fs-sm"
-  }, "Cultivator \xB7 Lv.", player.cl), React.createElement("div", {
-    className: "c-1 fs-xs"
-  }, REALMS[REALM_RANK(player.cl)], " \xB7 CP ", calcCP(player.equips, player.martial)), React.createElement("div", {
-    className: "c-1 fs-xs"
-  }, "Mastery Lv.", player.masteryLv || 0)), React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: onNewChar
-  }, "New")), React.createElement("div", {
-    className: "menu-io"
+    className: "hc-fig"
+  }, React.createElement("span", {
+    className: "hc-sprite"
+  }, "\uD83E\uDDD9"), React.createElement(ElemBadge, {
+    elemId: player.elemId
+  })), React.createElement("div", {
+    className: "hc-info"
+  }, React.createElement("div", {
+    className: "hc-name"
+  }, `Cultivator · Lv.${player.cl}`), React.createElement("div", {
+    className: "fs-sm c-2"
+  }, REALMS[REALM_RANK(player.cl)]), React.createElement("div", {
+    className: "fs-sm c-2"
+  }, `CP ${calcCP(player.equips, player.martial)} · Mastery Lv.${player.masteryLv || 0}`), player.martial && React.createElement("div", {
+    className: "fs-sm c-1 mt-1"
+  }, player.martial.moves?.[0]?.icon, " ", player.martial.name))), React.createElement("div", {
+    className: "hc-stats"
+  }, stats.map(([k, v]) => React.createElement("div", {
+    key: k,
+    className: "stat-cell"
+  }, React.createElement("span", {
+    className: "stat-k"
+  }, k), React.createElement("span", {
+    className: "hc-v"
+  }, v)))), React.createElement("div", {
+    className: "hc-io"
   }, React.createElement("button", {
     onClick: onSave,
     className: "btn btn--sm"
@@ -16952,27 +17020,20 @@ function HubHome({
   })), React.createElement("button", {
     onClick: onExport,
     className: "btn btn--sm"
-  }, "\uD83D\uDCE4 Export")), React.createElement("div", {
-    className: "panel-t mt-4"
-  }, React.createElement("span", null, "What's new"), ` · ${CHANGE_LOGS[0].ver}`), React.createElement("div", {
-    className: "inset",
-    style: {
-      padding: "8px 12px"
-    }
-  }, CHANGE_LOGS[0].changes.slice(0, 4).map(c => React.createElement("div", {
-    key: c.cat,
-    className: "mb-2"
-  }, React.createElement("div", {
-    className: "fs-sm b c-1"
-  }, c.cat), React.createElement("ul", {
-    className: "cl-list fs-xs"
-  }, c.items.slice(0, 3).map((it, i) => React.createElement("li", {
-    key: i
-  }, it))))), React.createElement("button", {
+  }, "\uD83D\uDCE4 Export"), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: onNewChar
+  }, "New")), React.createElement("div", {
+    className: "hc-news inset"
+  }, React.createElement("span", {
+    className: "fs-xs c-g b"
+  }, `What's new · ${latest.ver}`), React.createElement("span", {
+    className: "fs-xs c-1 hc-news-t"
+  }, latest.changes[0].items[0]), React.createElement("button", {
     className: "btn btn--sm",
     onClick: onChangelog
   }, "All versions"))), React.createElement("main", {
-    className: "panel menu-modes"
+    className: "panel hub-adv"
   }, React.createElement("div", {
     className: "panel-t"
   }, "Adventure"), React.createElement("button", {
@@ -16980,7 +17041,7 @@ function HubHome({
     onClick: e => cta.f(e),
     "data-vt": "mode"
   }, cta.t), hasPausedRun && React.createElement("div", {
-    className: "row gap-2 ai-c mb-3"
+    className: "row gap-2 ai-c wrap"
   }, React.createElement("span", {
     className: "fs-xs c-2"
   }, "An unfinished battle is waiting."), React.createElement("button", {
@@ -17183,6 +17244,7 @@ function FactionView({
   const lvOf = id => id === own ? mlv : fl[id] || 0;
   const nextRank = FAC_RANK_LV.find(r => r > mlv);
   const hatred = FACTION_HATRED[foe] || FACTION_HATRED_FALLBACK;
+  const isOwn = sel === own;
   return React.createElement("div", {
     className: "fac-screen"
   }, React.createElement("div", {
@@ -17192,44 +17254,33 @@ function FactionView({
     return React.createElement("button", {
       key: x.id,
       className: `btn fac-card el--${x.id}${x.id === sel ? " is-sel" : ""}${x.id === own ? " own" : ""}${x.id === foe ? " foe" : ""}`,
-      onClick: () => setSel(x.id)
+      onClick: () => setSel(x.id),
+      "aria-pressed": x.id === sel
     }, React.createElement("span", {
       className: "fc-emb"
     }, x.icon), React.createElement("span", {
       className: "fc-n"
     }, x.name), React.createElement("span", {
       className: "fc-r"
-    }, x.id === own ? getElemTitle(x.id, lv) || "Initiate" : x.id === foe ? "Hatred" : "Neutral"), React.createElement("span", {
+    }, x.id === own ? getElemTitle(x.id, lv) || "Your faction" : x.id === foe ? "Hatred" : "Neutral"), React.createElement("span", {
       className: "fc-v"
-    }, lv > 0 ? `+${lv}` : `${lv}`), x.id === own && React.createElement("span", {
-      className: "fc-tag"
-    }, "Your faction"));
+    }, lv > 0 ? `+${lv}` : `${lv}`));
   })), React.createElement("div", {
     className: `panel panel--main fac-detail el--${sel}`
-  }, React.createElement("div", {
-    className: "fd-head"
+  }, React.createElement("section", {
+    className: "fd-side"
   }, React.createElement("span", {
     key: sel,
     className: "fd-emb"
   }, e.icon), React.createElement("div", {
-    className: "f1 mw0"
-  }, React.createElement("div", {
     className: "fd-name"
   }, `${e.name} Faction`), React.createElement("div", {
     className: "fd-rank"
-  }, sel === own ? getElemTitle(sel, mlv) || "No rank yet" : sel === foe ? "Hatred — your mastery lowers some of your stats" : "Not joined"), React.createElement("div", {
-    className: "fs-sm c-2"
-  }, "Counters ", React.createElement("b", {
-    className: "c-1"
-  }, ELEM_MAP[e.counters]?.name), " · Weak to ", React.createElement("b", {
-    className: "c-1"
-  }, ELEM_MAP[e.weakTo]?.name)), React.createElement("div", {
-    className: "fs-sm c-1 mt-1"
-  }, e.desc)), React.createElement("span", {
-    className: "fd-lv"
+  }, isOwn ? getElemTitle(sel, mlv) || "No rank yet" : sel === foe ? "Hatred — your mastery lowers some of your stats" : "Not joined"), React.createElement("div", {
+    className: "fd-stand"
   }, React.createElement("span", {
     className: "fs-xs c-2"
-  }, "Standing"), React.createElement("b", null, lvOf(sel) > 0 ? `+${lvOf(sel)}` : lvOf(sel)))), sel === own && React.createElement(React.Fragment, null, React.createElement("div", {
+  }, "Standing"), React.createElement("b", null, lvOf(sel) > 0 ? `+${lvOf(sel)}` : lvOf(sel))), isOwn && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "fd-bar",
     role: "progressbar",
     "aria-valuenow": mexp,
@@ -17239,22 +17290,42 @@ function FactionView({
       width: `${need ? Math.min(100, mexp / need * 100) : 100}%`
     }
   })), React.createElement("div", {
-    className: "fs-xs c-2 mt-1"
-  }, mlv < MAX_MASTERY ? `Mastery Lv.${mlv} · ${mexp} / ${need} to Lv.${mlv + 1}` : "Mastery MAX", nextRank && React.createElement("span", null, " · ", React.createElement("span", null, `Next rank at Lv.${nextRank}`))), React.createElement("div", {
+    className: "fs-xs c-2 ta-c"
+  }, mlv < MAX_MASTERY ? `Mastery Lv.${mlv} · ${mexp} / ${need} to Lv.${mlv + 1}` : "Mastery MAX"), nextRank && React.createElement("div", {
+    className: "fs-xs c-2 ta-c"
+  }, `Next rank at Lv.${nextRank}`)), React.createElement("div", {
+    className: "fd-rel fs-sm c-2"
+  }, "Counters ", React.createElement("b", {
+    className: "c-1"
+  }, ELEM_MAP[e.counters]?.name), " · Weak to ", React.createElement("b", {
+    className: "c-1"
+  }, ELEM_MAP[e.weakTo]?.name)), React.createElement("div", {
+    className: "fs-xs c-1 ta-c"
+  }, e.desc), !isOwn && React.createElement("div", {
+    className: "col gap-1 ai-c mt-2"
+  }, React.createElement("span", {
+    className: "fs-xs c-2"
+  }, `Reset Pills: ${player.resetPills || 0}`), React.createElement("button", {
+    className: "btn btn--sm",
+    disabled: !(player.resetPills > 0),
+    onClick: () => onChangeFaction(sel)
+  }, "Join this faction (1 Reset Pill)"))), React.createElement("section", {
+    className: "fd-main"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Ranks"), React.createElement("div", {
     className: "fd-ranks"
   }, FAC_RANK_LV.map((r, i) => React.createElement("div", {
     key: r,
-    className: `fd-rk${mlv >= r ? " got" : ""}`
+    className: `fd-rk${isOwn && mlv >= r ? " got" : ""}`
   }, React.createElement("span", {
     className: "fs-xs"
-  }, `Lv.${r}`), React.createElement("b", null, ELEM_TITLES[sel][i]))))), React.createElement("div", {
-    className: "fd-cols"
-  }, React.createElement("div", null, React.createElement("div", {
+  }, `Lv.${r}`), React.createElement("b", null, ELEM_TITLES[sel][i])))), React.createElement("div", {
     className: "panel-t mt-3"
   }, "Milestones"), React.createElement("div", {
     className: "fd-ms"
   }, (e.masteryBonus || []).map(mb => {
-    const got = sel === own && mlv >= mb.lv;
+    const got = isOwn && mlv >= mb.lv;
     return React.createElement("div", {
       key: mb.lv,
       className: `fd-m${got ? " got" : ""}`
@@ -17266,9 +17337,12 @@ function FactionView({
       className: "fd-st",
       "aria-label": got ? "Unlocked" : "Locked"
     }, got ? "✓" : "🔒"));
-  }))), sel === own && React.createElement("div", null, React.createElement("div", {
-    className: "panel-t mt-3"
-  }, `Hatred toward ${ELEM_MAP[foe]?.name}`), React.createElement("div", {
+  })), isOwn && React.createElement("div", {
+    className: "fd-hat mt-3"
+  }, React.createElement(Section, {
+    title: `Hatred toward ${ELEM_MAP[foe]?.name}`,
+    open: false
+  }, React.createElement("div", {
     className: "fs-xs c-2 mb-1"
   }, "Your mastery also lowers some of your stats, up to Lv.50."), React.createElement("div", {
     className: "fd-ms"
@@ -17284,15 +17358,7 @@ function FactionView({
     }, d), React.createElement("span", {
       className: "fd-st"
     }, on ? "●" : "○"));
-  })))), sel !== own && React.createElement("div", {
-    className: "mt-3 row gap-2 ai-c wrap"
-  }, React.createElement("span", {
-    className: "fs-sm c-2"
-  }, `Reset Pills: ${player.resetPills || 0}`), React.createElement("button", {
-    className: "btn",
-    disabled: !(player.resetPills > 0),
-    onClick: () => onChangeFaction(sel)
-  }, "Join this faction (1 Reset Pill)"))));
+  })))))));
 }
 const SHOP_PRICE = {
   epic: 6,
@@ -19387,7 +19453,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.0.7b"), React.createElement(CurrencyBar, {
+    }, "v1.0.7c"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

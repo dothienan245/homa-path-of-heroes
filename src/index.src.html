@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.7b</title>
+<title>HoMa: Path of Heroes v1.0.7c</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -524,6 +524,52 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .skill2:disabled .sk-icon,.skill2:disabled .sk-name{color:var(--text-2)}
 .sel:disabled{opacity:1;background:var(--inset);color:var(--text-3)}
 :root[data-theme="giay-do"]{--gold:#6b5214;--gold-hi:#57420f}
+
+/* ===== v1.0.7c: hub and Factions follow the whiteboard proportions (desktop 1 : 2, phone one column) ===== */
+.hub-home{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-3);padding:var(--sp-3) var(--sp-4)}
+.hub-char,.hub-adv{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--sp-3)}
+.hub-char>.panel-t,.hub-adv>.panel-t{margin-bottom:0}
+.hc-top{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center;min-height:0}
+.hc-fig{width:100%;flex:1 1 auto;min-height:150px;max-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);
+  border-radius:var(--rad-m);border:1px solid var(--line);background:radial-gradient(circle at 50% 42%,var(--gold-wash),transparent 70%)}
+.hc-sprite{font-size:clamp(80px,13vh,150px);line-height:1;color:var(--text)}
+.hc-info{display:flex;flex-direction:column;gap:2px}
+.hc-name{font-size:var(--fs-lg);font-weight:600;color:var(--text)}
+.hc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-1)}
+.hc-v{font-size:var(--fs-md);font-weight:600;color:var(--text)}
+.hc-io{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-1)}.hc-io .btn{padding:0 4px;white-space:nowrap}
+.hc-news{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--sp-2) var(--sp-3)}
+.hc-news-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hub-adv .hub-cta{min-height:52px;font-size:var(--fs-lg);margin-bottom:0}
+.hub-adv .hub-modes{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(84px,1fr)}
+.hub-adv .mode-card{min-height:84px}
+.hub-nav{padding:var(--sp-2) max(var(--sp-4),calc((100% - 960px) / 2))}
+.fac-card{min-height:96px;padding:var(--sp-2) var(--sp-1);gap:2px}
+.fac-card .fc-emb{font-size:30px}.fac-card .fc-n{font-size:var(--fs-md)}
+.fac-detail{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:var(--sp-4);align-items:start}
+.fd-side{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center}
+.fd-side .fd-emb{width:96px;height:96px;font-size:56px}
+.fd-side .fd-name{font-size:var(--fs-xl)}
+.fd-stand{display:flex;gap:8px;align-items:baseline}.fd-stand b{font-size:var(--fs-xl);color:var(--text)}
+.fd-side .fd-bar{width:100%;margin-top:0}
+.fd-main{min-width:0}
+.fd-main .fd-ranks{margin-top:0}
+.fd-main .fd-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.fd-hat .sect{border-top:1px solid var(--line);padding-top:var(--sp-2)}
+@media(max-width:1100px){.hub-adv .hub-modes{grid-auto-rows:auto}}
+@media(max-width:900px){.fac-detail{grid-template-columns:1fr}.fd-main .fd-ms{grid-template-columns:1fr}}
+@media(max-width:720px){
+  .hub-home{grid-template-columns:1fr;padding:0;flex:none}
+  .hub-adv{order:-1;overflow:visible}.hub-char{overflow:visible}
+  .hub-adv .hub-modes{grid-template-columns:1fr;grid-auto-rows:auto}
+  .hub-adv .mode-card{min-height:72px}
+  .hc-top{flex-direction:row;text-align:left;align-items:center}
+  .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:52px}.hc-fig .medal,.hc-fig>span:last-child{display:none}
+  .hc-io{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fac-cards{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+  .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:24px}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}
+  .fd-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}.fd-rk{padding:4px 2px}.fd-rk b{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -535,19 +581,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7c - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.7b...":"Loading HoMa v1.0.7b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.7c...":"Loading HoMa v1.0.7c...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7c - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -826,6 +872,7 @@ Object.assign(I18N_VI,{
   "Retry after a Hunt defeat keeps the difficulty and the Hunt setup":"Thử lại sau khi thua Săn giữ nguyên độ khó và lựa chọn Săn",
 });
 Object.assign(I18N_VI,{"Next and Begin on the character screen were light text on a light button; they are gold buttons with dark text now": "Nút Tiếp và Bắt đầu ở màn tạo nhân vật từng có chữ sáng trên nền sáng; nay là nút vàng chữ đậm", "Disabled buttons keep a frame and readable text instead of fading out (skills on cooldown, Confirm, Next)": "Nút đang khóa giữ viền và chữ đọc được thay vì mờ đi (chiêu đang hồi, Xác nhận, Tiếp)", "Encyclopedia filters, Gear Advisor presets, close marks and the Victory buttons use the standard button frame": "Bộ lọc Bách khoa, mẫu của Cố vấn trang bị, dấu đóng và các nút ở màn Chiến thắng dùng viền nút chuẩn", "Kim Dạ: secondary text and red text are brighter so they read on buttons": "Kim Dạ: chữ phụ và chữ đỏ sáng hơn để đọc rõ trên nút", "Character screen: the advantage line under the elements is translated": "Màn tạo nhân vật: dòng lợi thế dưới ngũ hành đã được dịch", "A new check walks every screen and dialog in both colour sets and fails on low-contrast text or a button without a visible edge": "Bài kiểm tra mới đi qua mọi màn và hộp thoại ở cả hai bộ màu, báo lỗi khi chữ thiếu tương phản hoặc nút không thấy viền", "Tests": "Kiểm thử"});
+Object.assign(I18N_VI,{"Main menu follows the whiteboard: character column one third with a large figure, stats and save buttons; Adventure two thirds with the six modes in two columns filling the height; the bottom bar is centred": "Menu chính theo bản phác: cột nhân vật chiếm một phần ba với hình nhân vật lớn, chỉ số và các nút lưu; Phiêu lưu chiếm hai phần ba với sáu chế độ xếp hai cột lấp kín chiều cao; thanh dưới nằm giữa", "Factions: compact faction cards; the selected faction shows its emblem, rank and standing on the left and ranks and milestones in two columns on the right, so it fits one screen; Hatred folds away": "Phe phái: thẻ phe gọn hơn; phe đang chọn hiện biểu tượng, bậc và danh vọng ở bên trái, các bậc và mốc xếp hai cột ở bên phải nên vừa một màn; phần Thù hận gập lại", "On phones the main menu shows Adventure first in one column and the Factions detail stacks in one column": "Trên điện thoại, menu chính hiện Phiêu lưu trước theo một cột và phần chi tiết Phe phái xếp một cột", "Ranks": "Các bậc", "Your faction": "Phe của bạn"});
 Object.assign(I18N_VI_NUM,{
   "Continue Endless · Stage #":"Tiếp tục Vô Tận · Ải #","Best Stage # · Milestone boss at Stage #":"Ải cao nhất # · Trùm mốc ở Ải #",
   "Enemies ≈ Endless Lv.#":"Kẻ địch ≈ Vô Tận Cấp #","#–# items":"#–# món","# Hunt Essence":"# Tinh hoa Săn","Next rank at Lv.#":"Bậc kế ở Cấp #",
@@ -907,7 +954,7 @@ function SettingsMenu({lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMoti
       <div className="seg" data-notr>{THEMES.map(t=><button key={t.k} className={`btn${theme===t.k?" is-sel":""}`} onClick={()=>setTheme(t.k)}>{t.l}</button>)}</div></div>}
     {setMotion&&<div className="set-row"><span>Animations</span>
       <div className="seg">{MOTIONS.map(x=><button key={x.k} className={`btn btn--sm${motion===x.k?" is-sel":""}`} onClick={()=>setMotion(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.0.7b</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.0.7c</span></div>
     <button className="btn" onClick={()=>{onChangelog();onClose()}}>📋 Change Logs</button>
     <button className="btn" onClick={()=>setCredits(!credits)}>Credits</button>
     {credits&&<div className="inset credits" style={{padding:8}}><Credits/></div>}
@@ -3924,6 +3971,9 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.0.7c",date:"20/12/2026",changes:[
+    {cat:"Look",items:["Main menu follows the whiteboard: character column one third with a large figure, stats and save buttons; Adventure two thirds with the six modes in two columns filling the height; the bottom bar is centred","Factions: compact faction cards; the selected faction shows its emblem, rank and standing on the left and ranks and milestones in two columns on the right, so it fits one screen; Hatred folds away","On phones the main menu shows Adventure first in one column and the Factions detail stacks in one column"]},
+  ]},
   {ver:"v1.0.7b",date:"20/12/2026",changes:[
     {cat:"Fixes",items:["Next and Begin on the character screen were light text on a light button; they are gold buttons with dark text now","Disabled buttons keep a frame and readable text instead of fading out (skills on cooldown, Confirm, Next)","Encyclopedia filters, Gear Advisor presets, close marks and the Victory buttons use the standard button frame","Kim Dạ: secondary text and red text are brighter so they read on buttons","Character screen: the advantage line under the elements is translated"]},
     {cat:"Tests",items:["A new check walks every screen and dialog in both colour sets and fails on low-contrast text or a button without a visible edge"]},
@@ -4652,35 +4702,42 @@ function ModeCard({m,locked,onClick,children,vt}){
   </button>;
 }
 function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onNewChar,onSave,onImport,onExport,onChangelog}){
+  // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const ms=nextMilestone(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${Math.max(1,best)}`,f:e=>onMode("endless",e)};
-  return <div className="menu-body">
-    <aside className="panel panel--main menu-side">
+  const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
+  const stats=[["HP",calcMaxHp(player.equips,1,player.cl||1,player.buffs,mastery)],["ATK",calcAtk(player.equips,1,player.cl||1,player.buffs,mastery)],
+    ["DEF",calcDef(player.equips,player.cl||1,player.buffs,mastery)],["SPD",playerSpdOf(player.equips,player.buffs,mastery,player.martial)]];
+  const latest=CHANGE_LOGS[0];
+  return <div className="hub-home">
+    <aside className="panel panel--main hub-char">
       <div className="panel-t">Cultivator</div>
-      <div className="inset" style={{padding:"8px 10px",marginBottom:8,display:"flex",gap:8,alignItems:"center"}}>
-        <ElemBadge elemId={player.elemId}/><div className="ta-l f1">
-          <div className="c-g fs-sm">Cultivator · Lv.{player.cl}</div>
-          <div className="c-1 fs-xs">{REALMS[REALM_RANK(player.cl)]} · CP {calcCP(player.equips,player.martial)}</div>
-          <div className="c-1 fs-xs">Mastery Lv.{player.masteryLv||0}</div>
+      <div className="hc-top">
+        <div className="hc-fig"><span className="hc-sprite">🧙</span><ElemBadge elemId={player.elemId}/></div>
+        <div className="hc-info">
+          <div className="hc-name">{`Cultivator · Lv.${player.cl}`}</div>
+          <div className="fs-sm c-2">{REALMS[REALM_RANK(player.cl)]}</div>
+          <div className="fs-sm c-2">{`CP ${calcCP(player.equips,player.martial)} · Mastery Lv.${player.masteryLv||0}`}</div>
+          {player.martial&&<div className="fs-sm c-1 mt-1">{player.martial.moves?.[0]?.icon} {player.martial.name}</div>}
         </div>
-        <button className="btn btn--sm" onClick={onNewChar}>New</button>
       </div>
-      <div className="menu-io">
+      <div className="hc-stats">{stats.map(([k,v])=><div key={k} className="stat-cell"><span className="stat-k">{k}</span><span className="hc-v">{v}</span></div>)}</div>
+      <div className="hc-io">
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>
         <label className="btn btn--sm">📥 Import<input type="file" accept=".json" style={{display:"none"}} onChange={e=>{const inp=e.target;const f=inp.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{let p=null;try{p=JSON.parse(ev.target.result)}catch(ex){}onImport(p);inp.value=""};r.readAsText(f)}}/></label>
         <button onClick={onExport} className="btn btn--sm">📤 Export</button>
+        <button className="btn btn--sm" onClick={onNewChar}>New</button>
       </div>
-      <div className="panel-t mt-4"><span>What's new</span>{` · ${CHANGE_LOGS[0].ver}`}</div>
-      <div className="inset" style={{padding:"8px 12px"}}>
-        {CHANGE_LOGS[0].changes.slice(0,4).map(c=><div key={c.cat} className="mb-2"><div className="fs-sm b c-1">{c.cat}</div>
-          <ul className="cl-list fs-xs">{c.items.slice(0,3).map((it,i)=><li key={i}>{it}</li>)}</ul></div>)}
+      <div className="hc-news inset">
+        <span className="fs-xs c-g b">{`What's new · ${latest.ver}`}</span>
+        <span className="fs-xs c-1 hc-news-t">{latest.changes[0].items[0]}</span>
         <button className="btn btn--sm" onClick={onChangelog}>All versions</button>
       </div>
     </aside>
-    <main className="panel menu-modes">
+    <main className="panel hub-adv">
       <div className="panel-t">Adventure</div>
       <button className="btn hub-cta" onClick={e=>cta.f(e)} data-vt="mode">{cta.t}</button>
-      {hasPausedRun&&<div className="row gap-2 ai-c mb-3"><span className="fs-xs c-2">An unfinished battle is waiting.</span>
+      {hasPausedRun&&<div className="row gap-2 ai-c wrap"><span className="fs-xs c-2">An unfinished battle is waiting.</span>
         <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>}
       <div className="hub-modes">
         <ModeCard m={MODES.normal} onClick={e=>onMode("normal",e)} vt="mode">
@@ -4740,7 +4797,7 @@ function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
   </div></div>;
 }
 
-// ---- Factions (Warframe Syndicates-style: large emblems, rank ladder, standing bar, milestones)
+// ---- Factions (Warframe Syndicates-style). v1.0.7c: whiteboard layout — compact cards; detail in two columns that fit one screen
 const FAC_RANK_LV=[10,20,40,70,100];
 function FactionView({player,onChangeFaction}){
   const own=player.elemId;const foe=ELEM_COUNTER_MAP[own];const fl=player.factionLevels||{};
@@ -4749,41 +4806,43 @@ function FactionView({player,onChangeFaction}){
   const lvOf=id=>id===own?mlv:(fl[id]||0);
   const nextRank=FAC_RANK_LV.find(r=>r>mlv);
   const hatred=FACTION_HATRED[foe]||FACTION_HATRED_FALLBACK;
+  const isOwn=sel===own;
   return <div className="fac-screen">
     <div className="fac-cards">{ELEMENTS.map(x=>{const lv=lvOf(x.id);
-      return <button key={x.id} className={`btn fac-card el--${x.id}${x.id===sel?" is-sel":""}${x.id===own?" own":""}${x.id===foe?" foe":""}`} onClick={()=>setSel(x.id)}>
-        <span className="fc-emb">{x.icon}</span><span className="fc-n">{x.name}</span>
-        <span className="fc-r">{x.id===own?(getElemTitle(x.id,lv)||"Initiate"):x.id===foe?"Hatred":"Neutral"}</span>
+      return <button key={x.id} className={`btn fac-card el--${x.id}${x.id===sel?" is-sel":""}${x.id===own?" own":""}${x.id===foe?" foe":""}`} onClick={()=>setSel(x.id)} aria-pressed={x.id===sel}>
+        <span className="fc-emb">{x.icon}</span>
+        <span className="fc-n">{x.name}</span>
+        <span className="fc-r">{x.id===own?(getElemTitle(x.id,lv)||"Your faction"):x.id===foe?"Hatred":"Neutral"}</span>
         <span className="fc-v">{lv>0?`+${lv}`:`${lv}`}</span>
-        {x.id===own&&<span className="fc-tag">Your faction</span>}
       </button>})}</div>
     <div className={`panel panel--main fac-detail el--${sel}`}>
-      <div className="fd-head">
+      <section className="fd-side">
         <span key={sel} className="fd-emb">{e.icon}</span>
-        <div className="f1 mw0">
-          <div className="fd-name">{`${e.name} Faction`}</div>
-          <div className="fd-rank">{sel===own?(getElemTitle(sel,mlv)||"No rank yet"):sel===foe?"Hatred — your mastery lowers some of your stats":"Not joined"}</div>
-          <div className="fs-sm c-2">{"Counters "}<b className="c-1">{ELEM_MAP[e.counters]?.name}</b>{" · Weak to "}<b className="c-1">{ELEM_MAP[e.weakTo]?.name}</b></div>
-          <div className="fs-sm c-1 mt-1">{e.desc}</div>
-        </div>
-        <span className="fd-lv"><span className="fs-xs c-2">Standing</span><b>{lvOf(sel)>0?`+${lvOf(sel)}`:lvOf(sel)}</b></span>
-      </div>
-      {sel===own&&<React.Fragment>
-        <div className="fd-bar" role="progressbar" aria-valuenow={mexp} aria-valuemax={need||1}><div style={{width:`${need?Math.min(100,mexp/need*100):100}%`}}/></div>
-        <div className="fs-xs c-2 mt-1">{mlv<MAX_MASTERY?`Mastery Lv.${mlv} · ${mexp} / ${need} to Lv.${mlv+1}`:"Mastery MAX"}{nextRank&&<span>{" · "}<span>{`Next rank at Lv.${nextRank}`}</span></span>}</div>
-        <div className="fd-ranks">{FAC_RANK_LV.map((r,i)=><div key={r} className={`fd-rk${mlv>=r?" got":""}`}><span className="fs-xs">{`Lv.${r}`}</span><b>{ELEM_TITLES[sel][i]}</b></div>)}</div>
-      </React.Fragment>}
-      <div className="fd-cols">
-        <div><div className="panel-t mt-3">Milestones</div>
-          <div className="fd-ms">{(e.masteryBonus||[]).map(mb=>{const got=sel===own&&mlv>=mb.lv;return <div key={mb.lv} className={`fd-m${got?" got":""}`}>
-            <span className="fd-ml">{`Lv.${mb.lv}`}</span><span className="f1">{mb.desc}</span><span className="fd-st" aria-label={got?"Unlocked":"Locked"}>{got?"✓":"🔒"}</span></div>})}</div></div>
-        {sel===own&&<div><div className="panel-t mt-3">{`Hatred toward ${ELEM_MAP[foe]?.name}`}</div>
+        <div className="fd-name">{`${e.name} Faction`}</div>
+        <div className="fd-rank">{isOwn?(getElemTitle(sel,mlv)||"No rank yet"):sel===foe?"Hatred — your mastery lowers some of your stats":"Not joined"}</div>
+        <div className="fd-stand"><span className="fs-xs c-2">Standing</span><b>{lvOf(sel)>0?`+${lvOf(sel)}`:lvOf(sel)}</b></div>
+        {isOwn&&<React.Fragment>
+          <div className="fd-bar" role="progressbar" aria-valuenow={mexp} aria-valuemax={need||1}><div style={{width:`${need?Math.min(100,mexp/need*100):100}%`}}/></div>
+          <div className="fs-xs c-2 ta-c">{mlv<MAX_MASTERY?`Mastery Lv.${mlv} · ${mexp} / ${need} to Lv.${mlv+1}`:"Mastery MAX"}</div>
+          {nextRank&&<div className="fs-xs c-2 ta-c">{`Next rank at Lv.${nextRank}`}</div>}
+        </React.Fragment>}
+        <div className="fd-rel fs-sm c-2">{"Counters "}<b className="c-1">{ELEM_MAP[e.counters]?.name}</b>{" · Weak to "}<b className="c-1">{ELEM_MAP[e.weakTo]?.name}</b></div>
+        <div className="fs-xs c-1 ta-c">{e.desc}</div>
+        {!isOwn&&<div className="col gap-1 ai-c mt-2"><span className="fs-xs c-2">{`Reset Pills: ${player.resetPills||0}`}</span>
+          <button className="btn btn--sm" disabled={!(player.resetPills>0)} onClick={()=>onChangeFaction(sel)}>Join this faction (1 Reset Pill)</button></div>}
+      </section>
+      <section className="fd-main">
+        <div className="panel-t">Ranks</div>
+        <div className="fd-ranks">{FAC_RANK_LV.map((r,i)=><div key={r} className={`fd-rk${isOwn&&mlv>=r?" got":""}`}><span className="fs-xs">{`Lv.${r}`}</span><b>{ELEM_TITLES[sel][i]}</b></div>)}</div>
+        <div className="panel-t mt-3">Milestones</div>
+        <div className="fd-ms">{(e.masteryBonus||[]).map(mb=>{const got=isOwn&&mlv>=mb.lv;return <div key={mb.lv} className={`fd-m${got?" got":""}`}>
+          <span className="fd-ml">{`Lv.${mb.lv}`}</span><span className="f1">{mb.desc}</span><span className="fd-st" aria-label={got?"Unlocked":"Locked"}>{got?"✓":"🔒"}</span></div>})}</div>
+        {isOwn&&<div className="fd-hat mt-3"><Section title={`Hatred toward ${ELEM_MAP[foe]?.name}`} open={false}>
           <div className="fs-xs c-2 mb-1">Your mastery also lowers some of your stats, up to Lv.50.</div>
           <div className="fd-ms">{Object.entries(hatred).map(([lv,d])=>{const on=mlv>=+lv;return <div key={lv} className={`fd-m bad${on?" got":""}`}>
-            <span className="fd-ml">{`Lv.${lv}`}</span><span className="f1">{d}</span><span className="fd-st">{on?"●":"○"}</span></div>})}</div></div>}
-      </div>
-      {sel!==own&&<div className="mt-3 row gap-2 ai-c wrap"><span className="fs-sm c-2">{`Reset Pills: ${player.resetPills||0}`}</span>
-        <button className="btn" disabled={!(player.resetPills>0)} onClick={()=>onChangeFaction(sel)}>Join this faction (1 Reset Pill)</button></div>}
+            <span className="fd-ml">{`Lv.${lv}`}</span><span className="f1">{d}</span><span className="fd-st">{on?"●":"○"}</span></div>})}</div>
+        </Section></div>}
+      </section>
     </div>
   </div>;
 }
@@ -5573,7 +5632,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">HoMa: Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.0.7b</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.0.7c</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}</button>

@@ -634,6 +634,22 @@ def t_full_audit(g):
     return {"pass": not bad, "detail": f"problems: {bad if bad else 'none'} (Giấy Dó and Kim Dạ)"}
 
 
+def t_hub_layout(g):
+    """1.0.7c — hub and Factions: desktop 1440×900 fits one screen with the 1 : 2 split; phone 390 px has no sideways overflow and shows Adventure first."""
+    to_menu_with(g, lambda p: p.update({"storyCleared": True, "masteryLv": 24}))
+    sc = "()=>{const v=document.querySelector('.hub-view');return v.scrollHeight-v.clientHeight}"
+    r = {}
+    r["split"] = g.page.evaluate("()=>{const a=document.querySelector('.hub-char').getBoundingClientRect().width,b=document.querySelector('.hub-adv').getBoundingClientRect().width;return +(b/a).toFixed(2)}")
+    r["hub_scroll"] = g.page.evaluate(sc)
+    g.page.keyboard.press("4"); g.page.wait_for_timeout(400); r["fac_scroll"] = g.page.evaluate(sc)
+    g.page.set_viewport_size({"width": 390, "height": 844}); g.page.keyboard.press("1"); g.page.wait_for_timeout(400)
+    r["phone_over"] = g.page.evaluate(OVERFLOW_JS)
+    r["adv_first"] = g.page.evaluate("()=>document.querySelector('.hub-adv').getBoundingClientRect().top<document.querySelector('.hub-char').getBoundingClientRect().top")
+    g.page.keyboard.press("4"); g.page.wait_for_timeout(400); r["phone_fac_over"] = g.page.evaluate(OVERFLOW_JS)
+    ok = 1.8 <= r["split"] <= 2.2 and r["hub_scroll"] <= 1 and r["fac_scroll"] <= 1 and r["phone_over"] <= 1 and r["adv_first"] and r["phone_fac_over"] <= 1
+    return {"pass": ok, "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -641,7 +657,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
