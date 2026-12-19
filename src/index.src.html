@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.7c</title>
+<title>HoMa: Path of Heroes v1.0.8</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -300,7 +300,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .fxc-t{position:absolute;right:-4px;bottom:-4px;min-width:14px;height:14px;padding:0 2px;border-radius:7px;background:var(--text);color:var(--world-0);font-size:10px;font-weight:700;line-height:14px;text-align:center;font-family:var(--font)}
 .fxc-s{position:absolute;left:-3px;top:-5px;font-size:10px;font-weight:700;color:var(--text);background:var(--world-0);border-radius:3px;padding:0 2px;line-height:12px}
 .fxc.sm{width:20px;height:20px}.fxc.sm .fxc-i{font-size:12px}
-.fxc-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:900;width:max-content;max-width:240px;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:4px;padding:6px 8px;font-size:12px;color:var(--text);text-align:left;white-space:normal;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.fxc-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:900;width:max-content;max-width:240px;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:4px;padding:6px 8px;font-size:12px;color:var(--text);text-align:left;white-space:normal;display:flex;flex-direction:column;gap:2px;pointer-events:auto}
 .fxc-d{color:var(--text-2)}
 .sk-fx{display:flex;gap:3px;justify-content:center;margin-top:2px}
 .fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}.fx-cell{display:flex;gap:var(--sp-2);align-items:flex-start;padding:var(--sp-2)}
@@ -362,30 +362,85 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 :root{--overlay:rgba(15,17,32,.72);--shadow-lg:0 16px 48px rgba(0,0,0,.6);--txt-shadow:0 1px 2px #000;--gold-fill:var(--gold);--on-gold-fill:var(--on-gold);--ctl-line:var(--btn-line);--glow:rgba(220,180,80,.35)}
 /* Giấy Dó — warm paper, ink-violet text, navy buttons, bronze-gold accents (default). Kim Dạ keeps the tokens above. */
 :root[data-theme="giay-do"]{
-  --world-0:#e9dfc9;--world:#f3ecdd;--panel:#fbf7ee;--panel-raised:#ffffff;--inset:#ebe2cf;
-  --line:rgba(122,94,24,.24);--line-strong:rgba(122,94,24,.55);
-  --text:#2a2233;--text-2:#544a5e;--text-3:#62596c;
-  --gold:#7a5e18;--gold-hi:#5e4710;--gold-lo:#9f854d;--gold-wash:rgba(220,180,80,.22);--on-gold:#fbf7ee;
-  --gold-fill:#dcb450;--on-gold-fill:#2a2233;
-  --hp:#2f7235;--danger:#b3392a;--shield:#3764a9;
-  --el-fire:#b43c1f;--el-water:#2063b8;--el-wood:#387235;--el-metal:#5d6673;--el-earth:#805e27;
-  --r-common:#646471;--r-uncommon:#36713e;--r-rare:#2066aa;--r-epic:#8938d1;--r-legend:#7a5e18;--r-mythic:#b92662;
-  --scrollbar:#cdbf9f;--shadow:rgba(60,40,10,.18);--overlay:rgba(42,34,51,.45);--shadow-lg:0 16px 40px rgba(60,40,10,.22);--txt-shadow:0 1px 0 #fff;
-  --btn-bg:#ffffff;--btn-bg-h:#f6efdf;--btn-line:#9f854d;--btn-line-h:#7a5e18;--ctl-line:#9f854d;--glow:rgba(122,94,24,.28);
+  /* v1.0.8: darker aged-paper palette (the v1.0.7 near-white paper was glaring and hid frames) */
+  --world-0:#c9ba99;--world:#d8cbad;--panel:#e6dcc4;--panel-raised:#efe6d1;--inset:#d3c6a8;
+  --line:rgba(94,72,30,.38);--line-strong:rgba(94,72,30,.72);
+  --text:#2a2318;--text-2:#433a2d;--text-3:#4f4536;
+  --gold:#5a4410;--gold-hi:#4a380c;--gold-lo:#8d743e;--gold-wash:rgba(176,132,40,.2);--on-gold:#f3ead6;
+  --gold-fill:#c99d3c;--on-gold-fill:#22190a;
+  --hp:#245a29;--danger:#8f2818;--shield:#1d4c86;
+  --el-fire:#93301a;--el-water:#1a4f92;--el-wood:#2b5c28;--el-metal:#474e58;--el-earth:#62451a;
+  --r-common:#4b4b54;--r-uncommon:#265829;--r-rare:#174d84;--r-epic:#6526a0;--r-legend:#5a4410;--r-mythic:#8e1a49;
+  --scrollbar:#b3a27c;--shadow:rgba(50,34,8,.22);--overlay:rgba(34,26,14,.5);--shadow-lg:0 16px 40px rgba(50,34,8,.28);--txt-shadow:0 1px 0 rgba(255,250,235,.35);
+  --btn-bg:#efe6d1;--btn-bg-h:#f7f0df;--btn-line:#6e5a33;--btn-line-h:#4a3a1c;--ctl-line:#6e5a33;--glow:rgba(107,82,20,.32);
   --bg-overlay:var(--overlay);color-scheme:light}
 :root[data-theme="kim-da"]{color-scheme:dark}
-[data-theme="giay-do"] .world{background:radial-gradient(ellipse at 50% 30%,#fbf6ea 0%,var(--world) 55%,#ece2cc 100%)}
+[data-theme="giay-do"] .world{background:radial-gradient(ellipse at 50% 30%,#e3d7bb 0%,var(--world) 55%,#c9ba99 100%)}
 [data-theme="giay-do"] .world::after{opacity:.12}
-[data-theme="giay-do"] .topnav,[data-theme="giay-do"] .menu-top{background:rgba(251,247,238,.92)}
-[data-theme="giay-do"] .arena2{background:radial-gradient(ellipse at 50% 120%,#e6d8bb 0%,#f0e7d4 45%,#f8f3e8 100%)}
+[data-theme="giay-do"] .topnav,[data-theme="giay-do"] .menu-top{background:rgba(230,220,196,.94)}
+[data-theme="giay-do"] .arena2{background:radial-gradient(ellipse at 50% 120%,#cdbd98 0%,#ddd0b2 45%,#e6dcc4 100%)}
 [data-theme="giay-do"] .log-l.boss{color:var(--danger)}
 [data-theme="giay-do"] .btn--danger{color:var(--danger);border-color:var(--danger)}
 [data-theme="giay-do"] .menu-pop,[data-theme="giay-do"] .ac-pop{box-shadow:var(--shadow-lg)}
 [data-theme="giay-do"] .cr-unit.now{box-shadow:0 0 0 3px var(--glow)}
-[data-theme="giay-do"] .ic-lv,[data-theme="giay-do"] .ic-n,[data-theme="giay-do"] .ic-lock,[data-theme="giay-do"] .ic-set{background:#fffaf0;border:1px solid var(--line)}
-[data-theme="giay-do"] .fxc{background:#fffaf0}
+[data-theme="giay-do"] .ic-lv,[data-theme="giay-do"] .ic-n,[data-theme="giay-do"] .ic-lock,[data-theme="giay-do"] .ic-set{background:#f3ead6;border:1px solid var(--line-strong)}
+[data-theme="giay-do"] .fxc{background:#f3ead6}
 .btn--primary{background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important}
-.btn--primary:hover:not(:disabled){filter:brightness(1.06)}
+.btn--primary:hover:not(:disabled){background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important;filter:brightness(1.07)}
+.set-modal .set-row{padding:6px 0;border-bottom:1px solid var(--line)}.set-links{display:flex;gap:8px;margin:10px 0}.set-links .btn{flex:1}
+/* ---- v1.0.8 Encyclopedia: top bar, list column, page column (one column on phones) */
+.enc{text-align:left}
+.cx-top{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2);flex-shrink:0;flex-wrap:wrap}
+.cx-path{display:flex;align-items:center;gap:4px;min-width:0;flex:1;flex-wrap:wrap}
+.cx-pb{border-color:transparent;background:transparent;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}.cx-pc{font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-search{position:relative;flex:0 1 320px;min-width:200px}.cx-search input{width:100%;min-height:var(--h-ctl);padding:0 10px;border:1px solid var(--ctl-line);border-radius:var(--rad-s);background:var(--btn-bg);color:var(--text);font:inherit;font-size:16px}
+.cx-sugg{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:var(--rad-s);box-shadow:var(--shadow-lg);max-height:60vh;overflow:auto}
+.cx-so{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.cx-so.on,.cx-so:hover{background:var(--gold-wash)}.cx-so b{display:block;font-size:var(--fs-sm)}.cx-so .fs-xs{display:block}
+.cx{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:var(--sp-3)}
+.cx-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding-right:var(--sp-3)}
+.cx-cats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--sp-2)}.cx-cats .btn{gap:4px}
+.cx-filter{display:grid;gap:6px;padding:8px;margin-bottom:var(--sp-2);background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}
+.cx-filter label{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:6px;font-size:var(--fs-sm)}.cx-filter .sel{width:100%}
+.cx-items{flex:1;min-height:0;overflow:auto}
+.cx-gh{width:100%;margin:6px 0 2px}
+.cx-it{display:flex;width:100%;justify-content:flex-start;gap:8px;text-align:left;margin-bottom:2px;border-color:transparent;background:transparent;min-height:36px}
+.cx-it.on{background:var(--gold-wash);border-color:var(--gold)}.cx-in{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cx-is{display:block;font-size:var(--fs-xs);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-ci{display:inline-flex;align-items:center;justify-content:center;min-width:22px;font-size:18px;line-height:1}
+.cx-page{min-height:0;overflow:auto;padding-right:4px}
+.cx-art{max-width:860px}
+.cx-h{display:flex;gap:12px;align-items:center;padding-bottom:var(--sp-2);margin-bottom:var(--sp-3);border-bottom:2px solid var(--gold)}
+.cx-h h2{margin:0;font-size:var(--fs-xl);line-height:1.15}.cx-sub{color:var(--text-2);font-size:var(--fs-sm)}
+.cx-hi{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;flex:none;font-size:30px;border-radius:var(--rad-m);background:var(--inset);border:1px solid var(--line-strong)}
+.cx-h--fac .cx-hi{background:color-mix(in srgb,var(--cat) 22%,var(--inset));border-color:var(--cat);color:var(--cat)}
+.cx-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:var(--sp-3)}
+.cx-cell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}.cx-cell span{font-size:var(--fs-xs);color:var(--text-2)}.cx-cell b{font-size:var(--fs-md)}
+.cx-sec{margin-bottom:var(--sp-3)}.cx-sec h3{margin:0 0 6px;font-size:var(--fs-sm);letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.cx-sec p{margin:0 0 6px;line-height:1.55}
+.cx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cx-chip{min-height:34px;gap:6px;padding:0 10px}
+.cx-tag{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border-radius:14px;background:var(--gold-wash);font-size:var(--fs-xs);color:var(--text-2)}
+.cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.cx-card{flex-direction:column;gap:4px;min-height:84px;padding:8px;text-align:center}
+.cx-list{display:grid;gap:4px}.cx-row{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;text-align:left;padding:6px 10px;min-height:44px}
+.cx-row.static{background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}.cx-row b{display:block}.cx-row .fs-xs{display:block}
+.cx-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}.cx-tbl th,.cx-tbl td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.cx-tbl th{color:var(--text-2);font-weight:600}.cx-tbl tr.on td{background:var(--gold-wash)}
+.cx-tlink{border-color:transparent;background:transparent}
+.cx-br{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cx-brc{padding:6px;background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}
+.cx-brl{font-weight:700;color:var(--gold);text-align:center;margin-bottom:4px}.cx-bro{padding:4px 6px;margin-bottom:4px;border:1px solid var(--line);border-radius:var(--rad-s);background:var(--panel)}.cx-bro b{display:block;font-size:var(--fs-sm)}.cx-bro span{font-size:var(--fs-xs);color:var(--text-2)}
+.cx-bonus{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cx-cycle{display:block;width:min(300px,100%);margin:0 auto var(--sp-3);color:var(--text-2)}
+.cx-node circle{fill:color-mix(in srgb,var(--cat) 20%,var(--panel));stroke:var(--cat);stroke-width:2}.cx-node.on circle{stroke-width:4;fill:color-mix(in srgb,var(--cat) 38%,var(--panel))}
+.cx-ni{font-family:var(--font-icons,inherit);font-size:22px;fill:var(--text)}.cx-nt{font-size:13px;font-weight:600;fill:var(--text)}
+@media(max-width:720px){.cx{grid-template-columns:minmax(0,1fr)}.cx-side{border-right:0;padding-right:0}.cx--page .cx-side{display:none}.cx--list .cx-page{display:none}
+  .cx-search{flex:1 1 100%;order:3}.cx-br{grid-template-columns:minmax(0,1fr)}.cx-cats .btn{font-size:var(--fs-xs)}}
+/* v1.0.8: one tab bar for both screens — under the header on computers, at the bottom on phones */
+.hub>.menu-top{order:0}.hub>.hub-nav{order:1}.hub>.hub-view{order:2}
+@media(min-width:721px){.hub-nav{border-top:0;border-bottom:1px solid var(--line)}.hub-tab{flex-direction:row;gap:8px;min-height:44px}.hub-tab .ht-i{font-size:20px}.hub-tab .nav-k{position:static;margin-left:2px}.hub-tab .dot-new{top:5px;left:auto;right:6px}}
+@media(max-width:720px){.hub>.hub-nav{order:3}}
+.has-dot{position:relative}.has-dot .dot-new{top:3px;left:auto;right:3px}
+.run-where{white-space:nowrap}
+/* v1.0.8: one hover motion for every button-like control */
+.btn,.hub-tab,.nav-btn,.fac-card,.icell,.hub-cta{transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),filter var(--t-fast),box-shadow var(--t-fast)}
 .ctl.go{background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold-lo)}
 .fly-dmg,.flash{text-shadow:var(--txt-shadow)}
 .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:8px;padding:5px 16px;font-size:var(--fs-md);color:var(--gold);box-shadow:var(--shadow-lg);animation:fadeIn .25s ease-out}
@@ -483,6 +538,9 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 @media(max-width:900px){.shop-grid{grid-template-columns:1fr}.shop-head{flex-wrap:wrap}}
 /* ---- battle additions: enemy intent, HP ghost, wave banner, milestone tag */
 .intent{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:600;padding:1px 8px;border-radius:10px;background:var(--panel-raised);border:1px solid var(--danger);color:var(--text);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.cx-open{margin-top:6px;width:100%;pointer-events:auto}
+.intent.full{max-width:none;white-space:normal}.intent b{font-weight:700}.int-eff{display:inline-flex;gap:3px;align-items:center;padding-left:4px;border-left:1px solid var(--line)}
+.intent.lethal{background:var(--danger);color:#fff;border-color:var(--danger)}
 .intent.soon{box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 35%,transparent)}
 .ghost{background:repeating-linear-gradient(45deg,var(--danger) 0 4px,color-mix(in srgb,var(--danger) 45%,transparent) 4px 8px)!important;animation:ghostPulse 1s ease-in-out infinite}
 @keyframes ghostPulse{0%,100%{opacity:.85}50%{opacity:.45}}
@@ -490,6 +548,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .wave-banner{position:absolute;left:0;right:0;top:38%;z-index:6;pointer-events:none;display:flex;justify-content:center}
 .wave-banner>span{padding:6px 28px;font-size:var(--fs-lg);font-weight:700;letter-spacing:.06em;color:var(--text);background:var(--panel-raised);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);
   transform-origin:left center;animation:waveWipe 1.2s cubic-bezier(.2,.7,.2,1) forwards}
+.stage-banner{top:30%}.stage-banner>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 48px;font-size:var(--fs-xl);border-width:3px;animation-duration:1.5s}.stage-banner small{font-size:var(--fs-sm);font-weight:600;color:var(--text-2);letter-spacing:.1em}
 .wave-banner.boss>span{border-color:var(--danger);color:var(--danger)}
 @keyframes waveWipe{0%{clip-path:inset(0 100% 0 0);opacity:1}30%{clip-path:inset(0 0 0 0);opacity:1}80%{opacity:1}100%{opacity:0}}
 .ms-tag{font-size:var(--fs-xs);font-weight:700;padding:0 6px;border-radius:8px;background:var(--danger);color:#fff}
@@ -523,7 +582,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .btn:disabled *{color:inherit}
 .skill2:disabled .sk-icon,.skill2:disabled .sk-name{color:var(--text-2)}
 .sel:disabled{opacity:1;background:var(--inset);color:var(--text-3)}
-:root[data-theme="giay-do"]{--gold:#6b5214;--gold-hi:#57420f}
+
 
 /* ===== v1.0.7c: hub and Factions follow the whiteboard proportions (desktop 1 : 2, phone one column) ===== */
 .hub-home{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-3);padding:var(--sp-3) var(--sp-4)}
@@ -581,19 +640,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7c - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.7c...":"Loading HoMa v1.0.7c...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.8...":"Loading HoMa v1.0.8...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7c - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -800,6 +859,18 @@ _R(/^~(\d+)\/ea$/,m=>`~${m[1]}/mục tiêu`);
 _R(/^(\S+) Faction$/,m=>{const a=trExact(m[1]);return a?`Phe ${a}`:null});
 
 // ===== I18N DATA END =====
+// v1.0.8 strings
+Object.assign(I18N_VI,{"Battle menu": "Menu giao tranh", "Factions (R)": "Phe phái (R)", "Shop (T)": "Cửa hàng (T)", "Encyclopedia (Y)": "Bách khoa (Y)", "Change faction from the main menu.": "Đổi phe ở màn chính.", "New": "Mới", "Change Logs": "Nhật ký thay đổi", "⚙ Settings": "⚙ Cài đặt", "📋 Change Logs": "📋 Nhật ký thay đổi", "📜 Credits": "📜 Ghi công", "Icons": "Biểu tượng", "Fonts": "Phông chữ", "Code": "Mã nguồn", "game-icons.net · CC BY 3.0": "game-icons.net · CC BY 3.0", "SIL Open Font License 1.1": "SIL Open Font License 1.1", "Noto Serif, Noto Sans — SIL Open Font License 1.1.": "Noto Serif, Noto Sans — Giấy phép SIL Open Font License 1.1.", "HoMa: Path of Heroes — MIT. Navigation icons and arrows: HoMa (MIT).": "HoMa: Path of Heroes — MIT. Biểu tượng điều hướng và mũi tên: HoMa (MIT).", "Stage": "Ải", "📖 Encyclopedia": "📖 Bách khoa", "DMG": "ST", "(all)": "(tất cả)", "30% to strike again": "30% đánh thêm lần nữa", "Concepts": "Khái niệm", "Back (Backspace)": "Quay lại (Backspace)", "Back": "Quay lại", "Path": "Đường dẫn", "Search the Encyclopedia…": "Tìm trong Bách khoa…", "Search the Encyclopedia": "Tìm trong Bách khoa", "No page matches.": "Không có trang nào khớp.", "Pick a section above, or search.": "Chọn một mục ở trên, hoặc tìm kiếm.", "Nothing matches these filters.": "Không có kết quả khớp bộ lọc.", "Tier": "Cấp", "Effect": "Hiệu ứng", "Any effect": "Mọi hiệu ứng", "Clear": "Xóa lọc", "T1": "T1", "T2": "T2", "T1 + T2": "T1 + T2", "Everything in HoMa, one page per subject": "Mọi thứ trong HoMa, mỗi chủ thể một trang", "Concept": "Khái niệm", "Stat": "Chỉ số", "Martial art": "Công pháp", "Gear set": "Bộ trang bị", "Factions": "Phe phái", "Related": "Liên quan", "What it does": "Tác dụng", "Where it comes from": "Nguồn có được", "All stats": "Toàn bộ chỉ số", "Soft cap": "Ngưỡng mềm", "Hard cap": "Giới hạn cứng", "Soft": "Mềm", "Hard": "Khó", "Above the soft cap, extra points count half.": "Vượt ngưỡng mềm, phần dư chỉ tính một nửa.", "How it plays": "Lối chơi", "Skills (T1)": "Chiêu thức (T1)", "Effects it uses": "Hiệu ứng sử dụng", "Scales from": "Chỉ số chính", "Style": "Lối đánh", "T2 fusions": "Chiêu dung hợp T2", "ATK + faction": "ATK + phe phái", "Upgrade branches": "Nhánh nâng cấp", "No branch data for this slot.": "Ô này chưa có dữ liệu nhánh.", "Made from": "Tạo từ", "Power": "Sức mạnh", "Cooldown": "Hồi chiêu", "Target": "Mục tiêu", "All enemies": "Tất cả kẻ địch", "One enemy": "Một kẻ địch", "Pieces": "Số món", "Hunts": "Săn", "Shop": "Cửa hàng", "Set bonuses": "Hiệu ứng bộ", "Where to get it": "Nơi có được", "Endless and Story only": "Chỉ Vô Tận và Cốt truyện", "Epic · Legendary after Hard · Mythic after Insane": "Sử thi · Huyền thoại sau khi vượt Khó · Thần thoại sau khi vượt Địa ngục", "Endless and Story waves can drop it.": "Các đợt ở Vô Tận và Cốt truyện có thể rơi bộ này.", "Kind": "Loại", "Lasts": "Kéo dài", "Resisted by": "Kháng bởi", "Buff": "Có lợi", "Debuff": "Bất lợi", "Instant": "Tức thời", "Passive": "Bị động", "Buff — helps its owner": "Có lợi — giúp người mang", "Debuff — harms its owner": "Bất lợi — gây hại người mang", "Instant — happens once": "Tức thời — xảy ra một lần", "Passive — always on": "Bị động — luôn có hiệu lực", "T1 skills that use it": "Chiêu T1 dùng hiệu ứng này", "Enemies that use it": "Kẻ địch dùng hiệu ứng này", "Where it appears": "Nơi xuất hiện", "Skills": "Chiêu thức", "Boss specials": "Đặc tính trùm", "Numbers": "Chỉ số theo ải", "Drops": "Rơi đồ", "HP ×": "HP ×", "ATK ×": "ATK ×", "SPD ×": "SPD ×", "Minions": "Quái thường", "Elites": "Tinh anh", "Bosses": "Trùm", "Hunt bosses": "Trùm Săn", "Every mode, any wave before the boss.": "Mọi chế độ, ở mọi đợt trước trùm.", "Last wave of the stage. Milestone bosses have +30% HP.": "Đợt cuối của ải. Trùm mốc có thêm 30% HP.", "Before trial seals and faction effects.": "Chưa tính ấn thử thách và hiệu ứng phe phái.", "Boss of Story stage 10 and every Endless stage from 10 (milestones every 10 stages).": "Trùm ải 10 Cốt truyện và mọi ải Vô Tận từ ải 10 (trùm mốc mỗi 10 ải).", "Achievements": "Thành tựu", "Your records": "Thành tích của bạn", "Five-faction cycle": "Vòng tương khắc năm phe", "Ranks": "Cấp bậc", "Hatred toward": "Thù ghét với", "How it works": "Cách hoạt động", "Each faction counters the next one along the arrows: ×1.28 damage against it, and it hits you for ×0.80 with −20% CRT. Your faction is the one you joined; its mastery levels give milestones and ranks, and lower some stats toward the faction you counter (Hatred).": "Mỗi phe khắc phe kế tiếp theo chiều mũi tên: gây ×1,28 sát thương lên phe đó, còn phe đó đánh bạn chỉ ×0,80 và −20% CRT. Phe của bạn là phe đã gia nhập; cấp lĩnh ngộ mở các mốc và cấp bậc, đồng thời giảm một số chỉ số với phe bạn khắc (Thù ghét).", "Martial art rarity power": "Sức mạnh công pháp theo độ hiếm", "Formula": "Công thức", "Enemy DEF": "DEF kẻ địch", "Faction": "Phe phái", "Order": "Thứ tự", "Debuffs": "Hiệu ứng bất lợi", "Intent": "Ý định", "CR gauge": "Thanh CR", "Changing it": "Thay đổi thanh CR", "Enemy SPD": "SPD kẻ địch", "Levels": "Cấp", "Fusion": "Dung hợp", "Branches": "Nhánh nâng cấp", "Trial seals": "Ấn thử thách", "Essence": "Tinh hoa", "Milestones": "Các mốc", "Rewards": "Phần thưởng", "Scaling": "Độ khó tăng dần", "Damage you deal": "Sát thương gây ra", "Damage you take": "Sát thương nhận vào", "Turn order (CR gauge)": "Thứ tự lượt (thanh CR)", "Rarity and upgrades": "Độ hiếm và nâng cấp", "Fusion and T2 skills": "Dung hợp và chiêu T2", "Hunts, trial seals and Essence": "Săn, ấn thử thách và Tinh hoa", "Endless milestones": "Mốc Vô Tận", "DMG = scaling stat × skill power × rarity × faction × crit × (1 + DMG%) × (1 − enemy DEF reduction)": "ST = chỉ số chính × sức mạnh chiêu × độ hiếm × phe phái × bạo kích × (1 + DMG%) × (1 − giảm sát thương nhờ DEF địch)", "Reduction = DEF ÷ (DEF + 1200), at most 50%. Pierce% removes part of the DEF first; Pierce skills ignore it all. DEF Break halves it.": "Mức giảm = DEF ÷ (DEF + 1200), tối đa 50%. Pierce% bỏ qua một phần DEF trước; chiêu Xuyên giáp bỏ qua toàn bộ. Phá DEF giảm DEF đi một nửa.", "Hitting the faction you counter: ×1.28. Hitting the faction that counters you: ×0.80 and −20% CRT.": "Đánh phe bạn khắc: ×1,28. Đánh phe khắc bạn: ×0,80 và −20% CRT.", "AoE Resist bosses take 50% from AoE and semi-AoE skills. Shield bosses absorb hits first.": "Trùm Kháng diện rộng chỉ nhận 50% từ chiêu diện rộng và bán diện rộng. Trùm có Khiên hấp thụ đòn trước.", "Hit = max(1, enemy ATK × skill multiplier − your DEF × 0.45) × (1 − DMG Red%)": "Đòn = max(1, ATK địch × hệ số chiêu − DEF của bạn × 0,45) × (1 − DMG Red%)", "Shield absorbs first. Dodge evades the whole hit. Reflect sends 28% back. Counter may strike back with S1.": "Khiên hấp thụ trước. Né tránh bỏ qua cả đòn. Phản đòn trả lại 28%. Phản kích có thể đánh trả bằng S1.", "An enemy debuff lands with (skill chance − your RES), never below 15%. Fortify blocks them.": "Hiệu ứng bất lợi của địch trúng với (tỉ lệ chiêu − RES của bạn), không dưới 15%. Kiên Cố chặn chúng.", "The tag above each enemy shows its next action, the damage it will roughly deal to you and the chance of its effect. A red tag means that hit could knock you out.": "Thẻ trên đầu mỗi kẻ địch cho biết hành động kế tiếp, sát thương ước tính lên bạn và tỉ lệ dính hiệu ứng. Thẻ đỏ nghĩa là đòn đó có thể hạ gục bạn.", "Every unit fills its CR by its SPD. At 100 it acts and drops to 0. The bar at the top of the battle shows who acts next.": "Mỗi đơn vị nạp CR theo SPD của mình. Đến 100 thì hành động và về 0. Thanh ở đầu trận cho biết ai hành động tiếp theo.", "CR Push moves a unit forward; CR Delay moves it back by 25 (down to −50). SPD Down fills the gauge 20% slower.": "Đẩy CR đưa đơn vị lên trước; Trì hoãn CR lùi lại 25 (thấp nhất −50). Giảm SPD làm thanh nạp chậm hơn 20%.", "Enemy SPD above 100 counts only 25%, so very fast enemies do not take every turn.": "SPD của địch trên 100 chỉ tính 25%, nên kẻ địch rất nhanh không chiếm hết lượt.", "Common +3, Uncommon +6, Rare +9, Epic/Legendary/Mythic +15. Every 3 levels adds or raises a substat.": "Thường +3, Không phổ biến +6, Hiếm +9, Sử thi/Huyền thoại/Thần thoại +15. Mỗi 3 cấp thêm hoặc tăng một chỉ số phụ.", "Martial arts of higher rarity multiply their skill power (see the table below).": "Công pháp độ hiếm cao hơn nhân thêm sức mạnh chiêu (xem bảng dưới).", "Fuse two martial arts to make a T2 art. Each slot takes one T2 skill made from the two parents' skills.": "Dung hợp hai công pháp để tạo công pháp T2. Mỗi ô nhận một chiêu T2 tạo từ chiêu của hai công pháp gốc.", "T2 power = 60% of art A's skill + 40% of art B's skill, +12%. Fusing an art with itself adds +5% more.": "Sức mạnh T2 = 60% chiêu của công pháp A + 40% chiêu của công pháp B, +12%. Dung hợp một công pháp với chính nó được thêm +5%.", "Every T2 skill in the same slot shares one upgrade-branch table (+5, +10, +15).": "Mọi chiêu T2 cùng ô dùng chung một bảng nhánh nâng cấp (+5, +10, +15).", "Five waves ending in a Hunt boss. Each Hunt drops the sets of its group. Legendary and Mythic gear only drop from Hard and Insane.": "Năm đợt, kết thúc bằng trùm Săn. Mỗi bãi Săn rơi các bộ của nhóm mình. Đồ Huyền thoại và Thần thoại chỉ rơi ở Khó và Địa ngục.", "Optional: Fury (boss ATK +25%), Bulwark (HP +30%), Swiftness (SPD +15%), Escort (an elite joins). Each seal gives +1 Essence and +4% for every drop to roll one rarity higher.": "Tùy chọn: Cuồng nộ (ATK trùm +25%), Kiên cố (HP +30%), Thần tốc (SPD +15%), Hộ vệ (thêm một tinh anh). Mỗi ấn cho +1 Tinh hoa và +4% để mỗi món rơi lên một bậc hiếm.", "Easy 1, Medium 2, Hard 3, Insane 4 per boss. Spend it in the Shop. Legendary needs a Hard clear of a Hunt holding that set; Mythic needs Insane.": "Dễ 1, Trung bình 2, Khó 3, Địa ngục 4 mỗi trùm. Dùng ở Cửa hàng. Huyền thoại cần vượt Khó ở bãi Săn có bộ đó; Thần thoại cần vượt Địa ngục.", "Every 10th Endless stage ends with a milestone boss: +30% HP and one boss special (Shield, Dual Attack, AoE Resist, Revive, Reflect in turn).": "Cứ mỗi 10 ải Vô Tận kết thúc bằng trùm mốc: +30% HP và một đặc tính trùm (lần lượt Khiên, Đánh kép, Kháng diện rộng, Hồi sinh, Phản đòn).", "The first clear of each milestone gives Essence.": "Lần đầu vượt mỗi mốc được thưởng Tinh hoa.", "Enemies grow faster until stage 20, then slower. From stage 30 bosses carry a regenerating shield.": "Kẻ địch mạnh lên nhanh đến ải 20, sau đó chậm lại. Từ ải 30 trùm có khiên tự hồi.", "Attack power. Most martial arts scale their skills from it.": "Sức tấn công. Phần lớn công pháp tính sức mạnh chiêu từ chỉ số này.", "Health. When it reaches 0 the run ends. Heaven Canon and Blood Fang scale from it.": "Máu. Về 0 thì kết thúc lượt chơi. Thiên Điển và Huyết Nha Công tính theo chỉ số này.", "Every hit you take loses DEF × 0.45. Iron Body and Mountain Wall scale from it.": "Mỗi đòn nhận vào bị trừ DEF × 0,45. Thiết Thân Công và Sơn Bích Công tính theo chỉ số này.", "Fills your CR gauge: twice the SPD means twice the turns. Enemy SPD above 100 counts only 25%.": "Nạp thanh CR: SPD gấp đôi thì số lượt gấp đôi. SPD của địch trên 100 chỉ tính 25%.", "Crit chance, 5% to start. −20% against the faction that counters you. Every point above 100% becomes 2% CDM.": "Tỉ lệ bạo kích, khởi điểm 5%. −20% khi đánh phe khắc bạn. Mỗi điểm vượt 100% đổi thành 2% CDM.", "Crit damage, 150% to start.": "Sát thương bạo kích, khởi điểm 150%.", "Your debuffs land with skill chance + EFF.": "Hiệu ứng bất lợi của bạn trúng với tỉ lệ chiêu + EFF.", "Enemy debuffs land with skill chance − RES, never below 15% (or the skill chance if that is lower).": "Hiệu ứng bất lợi của địch trúng với tỉ lệ chiêu − RES, không dưới 15% (hoặc bằng tỉ lệ chiêu nếu thấp hơn).", "Ignores this share of the enemy's DEF. Skills marked Pierce ignore all of it.": "Bỏ qua phần DEF tương ứng của địch. Chiêu có Xuyên giáp bỏ qua toàn bộ.", "Heals you for this share of the damage you deal.": "Hồi máu theo tỉ lệ sát thương bạn gây ra.", "Lowers every hit you take.": "Giảm mọi đòn bạn nhận.", "Chance to evade an attack completely.": "Tỉ lệ né hoàn toàn một đòn.", "Chance to strike back with S1 when hit. Counter damage = S1 × (1 − rate × 0.2).": "Tỉ lệ đánh trả bằng S1 khi trúng đòn. Sát thương phản kích = S1 × (1 − tỉ lệ × 0,2).", "Heals this share of max HP at the start of each of your turns.": "Hồi tỉ lệ HP tối đa tương ứng ở đầu mỗi lượt của bạn.", "Raises all damage you deal.": "Tăng mọi sát thương bạn gây ra.", "Raises every heal you receive. Heal Block stops all of it.": "Tăng mọi lượng hồi máu bạn nhận. Cấm hồi máu chặn toàn bộ.", "You start a battle with a shield of this share of max HP.": "Bắt đầu trận với khiên bằng tỉ lệ HP tối đa tương ứng.", "Heal power%": "Sức hồi%", "Shield%": "Khiên%", "DMG%": "DMG%", "Gear (ATK+, ATK%), sets, blessings, faction milestones": "Trang bị (ATK+, ATK%), bộ trang bị, phúc lành, mốc phe phái", "Gear (HP+, HP%), realm, sets, blessings": "Trang bị (HP+, HP%), cảnh giới, bộ trang bị, phúc lành", "Gear (DEF+, DEF%), sets, DEF Up": "Trang bị (DEF+, DEF%), bộ trang bị, Tăng DEF", "Gear (SPD+), sets, Void Step and Star Gate passives": "Trang bị (SPD+), bộ trang bị, nội tại Hư Không Bộ và Tinh Môn Quyết", "Gear (CRT%), sets, Fire milestones": "Trang bị (CRT%), bộ trang bị, mốc phe Hỏa", "Gear (CDM%), sets, overflow CRT": "Trang bị (CDM%), bộ trang bị, CRT vượt 100%", "Gear (EFF%), sets": "Trang bị (EFF%), bộ trang bị", "Gear (RES%), sets": "Trang bị (RES%), bộ trang bị", "Sets, Fire milestones, branches": "Bộ trang bị, mốc phe Hỏa, nhánh nâng cấp", "Sets, blessings": "Bộ trang bị, phúc lành", "Sets, Earth milestones, martial passives": "Bộ trang bị, mốc phe Thổ, nội tại công pháp", "Sets, faction milestones": "Bộ trang bị, mốc phe phái", "Sets, martial passives, Fire milestones": "Bộ trang bị, nội tại công pháp, mốc phe Hỏa", "Sets, Water milestones": "Bộ trang bị, mốc phe Thủy", "Sets, blessings, Earth milestones": "Bộ trang bị, phúc lành, mốc phe Thổ"});
+Object.assign(I18N_VI_NUM,{"# pages": "# trang", "# results": "# kết quả", "# turns": "# lượt", "# skills": "# chiêu", "T# skills (#)": "Chiêu T# (#)", "T# skills (fusion) (#)": "Chiêu T# (dung hợp) (#)", "Martial Arts (#)": "Công pháp (#)", "Buffs (#)": "Có lợi (#)", "Debuffs (#)": "Bất lợi (#)", "Instant (#)": "Tức thời (#)", "Passive (#)": "Bị động (#)", "Minions (#)": "Quái thường (#)", "Elites (#)": "Tinh anh (#)", "Bosses (#)": "Trùm (#)", "Hunt bosses (#)": "Trùm Săn (#)", "# pieces": "# món", "Story #": "Cốt truyện #", "Endless #": "Vô Tận #", "Stage #": "Ải #", "Heal #%": "Hồi #%", "Also on # T# skills — filter the list by this effect to see them.": "Còn có ở # chiêu T# — lọc danh sách theo hiệu ứng này để xem.", "Every T# skill in slot S# shares this table.": "Mọi chiêu T# ở ô S# dùng chung bảng này.", "From stage #: #% chance per wave to join (Escort seal in Hunts).": "Từ ải #: #% mỗi đợt xuất hiện (ấn Hộ vệ ở Săn).", "Boss of Story stage # and Endless stage #.": "Trùm ải # Cốt truyện và ải # Vô Tận.", "T# skills (#) are in the list; use the filter or search to find one.": "Chiêu T# (#) nằm trong danh sách; dùng bộ lọc hoặc tìm kiếm để tìm.", "≈# DMG": "≈# ST", "Poison # (#x)": "Trúng độc # (#x)", "≈#": "≈#"});
+_R(/^(.+) × (.+) · S(\d)( · Tier 2)?$/,m=>`${T(m[1])} × ${T(m[2])} · S${m[3]}${m[4]?" · Bậc 2":""}`);
+_R(/^(.+) · S(\d) · Tier 1$/,m=>`${T(m[1])} · S${m[2]} · Bậc 1`);
+_R(/^Hunt bosses of (.+?)( and (.+?))? drop this set\. Endless and Story waves can drop any set\. The Shop sells it for Essence\.$/,m=>`Trùm Săn ở ${T(m[1])}${m[3]?" và "+T(m[3]):""} rơi bộ này. Các đợt ở Vô Tận và Cốt truyện có thể rơi bất kỳ bộ nào. Cửa hàng bán bộ này bằng Tinh hoa.`);
+_R(/^Hunt boss of (.+)\.$/,m=>`Trùm Săn ở ${T(m[1])}.`);
+_R(/^Hatred toward (.+)$/,m=>`Thù ghét với ${T(m[1])}`);
+_R(/^(.+) Faction$/,m=>{const a=trExact(m[1]);return a?`Phe ${a}`:null});
+_R(/^(.+) (\d+)%$/,m=>{const a=trExact(m[1]);return a?`${a} ${m[2]}%`:null});
+Object.assign(I18N_VI,{"In manual play the target moves to the next living enemy after a kill, instead of staying on the dead one": "Khi đánh tay, hạ xong một kẻ địch thì mục tiêu tự chuyển sang kẻ địch còn sống kế tiếp thay vì đứng yên ở kẻ đã gục", "Every button reacts to the pointer the same way; Continue and the other gold buttons keep dark text on gold when pointed at": "Mọi nút phản hồi khi trỏ chuột giống nhau; nút Tiếp tục và các nút vàng khác giữ chữ tối trên nền vàng khi được trỏ vào", "Picking another item closes an upgrade box that was left open": "Chọn sang món đồ khác sẽ đóng hộp nâng cấp đang mở mà chưa dùng", "Enemy intent shows the estimated damage to you and the chance of its effect; a red tag means the hit could knock you out": "Ý định của quái hiện sát thương ước tính lên bạn và tỉ lệ dính hiệu ứng; thẻ đỏ nghĩa là đòn đó có thể hạ gục bạn", "The stage banner plays inside the battle frame, like the wave banner": "Hoạt ảnh qua ải hiện trong khung giao tranh, giống hoạt ảnh qua đợt", "The battle screen has the same six tabs as the main menu: Factions (read only) and Shop (buys into this run). Keys Q W E R T Y": "Màn chơi có đủ sáu tab như màn chính: Phe phái (chỉ xem) và Cửa hàng (đồ mua vào túi của lượt đang chơi). Phím Q W E R T Y", "Tabs sit under the header on computers and at the bottom on phones, on both screens": "Thanh tab nằm dưới tiêu đề trên máy tính và ở đáy màn hình trên điện thoại, ở cả hai màn", "Settings and Credits open as dialogs in the middle of the screen; Credits fold like Change Logs": "Cài đặt và Ghi công mở thành hộp thoại giữa màn hình; Ghi công gập mở theo mục như Nhật ký thay đổi", "Red dots mark tabs with something new: better gear, new arts, faction rank, Shop, Encyclopedia and Change Logs": "Chấm đỏ đánh dấu tab có nội dung mới: đồ tốt hơn, công pháp mới, bậc phe phái, Cửa hàng, Bách khoa và Nhật ký thay đổi", "Giấy Dó colours are now darker aged paper: less glare, and button and effect frames stand out": "Bộ màu Giấy Dó chuyển sang giấy cũ tối hơn: bớt chói, khung nút và khung hiệu ứng nổi rõ", "Every subject has its own page: list on the left, page on the right (one column on phones)": "Mỗi chủ thể có trang riêng: danh sách bên trái, trang bên phải (một cột trên điện thoại)", "Search box with suggestions by name, in English and Vietnamese": "Ô tìm kiếm có gợi ý theo tên, bằng tiếng Anh và tiếng Việt", "Filter martial arts and skills by tier (T1/T2) and by effect": "Lọc công pháp và chiêu thức theo cấp (T1/T2) và theo hiệu ứng", "Linked chips, a back button with the path (Backspace) and a Related section; 📖 buttons in info pop-ups and right-click open the matching page": "Thẻ liên kết, nút quay lại kèm đường dẫn (Backspace) và mục Liên quan; nút 📖 trong ô thông tin nổi và chuột phải mở đúng trang", "Factions replace Elements and are drawn as the five-faction cycle; Stats & Caps updated to this version": "Phe phái thay cho Nguyên tố, vẽ thành vòng tương khắc năm phe; Chỉ số & Giới hạn cập nhật theo phiên bản này", "Battle": "Chiến đấu", "Layout": "Bố cục", "Encyclopedia": "Bách khoa"});
+
 // ===== v1.0.7 strings (Vietnamese) =====
 Object.assign(I18N_VI,{
   "Adventure":"Phiêu lưu","Factions":"Phe phái","Shop":"Cửa hàng","Hunt Essence":"Tinh hoa Săn","Hunt Essence — spend it in the Shop":"Tinh hoa Săn — dùng ở Cửa hàng",
@@ -938,13 +1009,10 @@ function withTransition(kind,fn,srcEl){
   t.finished.then(done,done);
 }
 // v1.0.4: Settings and Menu merged into one small icon (top right)
-function SettingsMenu({lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMotion,onReturnMenu,onChangelog,onClose}){
-  const[credits,setCredits]=useState(false);
-  const ref=useRef(null);
-  useEffect(()=>{const h=ev=>{if(ref.current&&!ref.current.contains(ev.target)&&!ev.target.closest?.("[data-menu-btn]"))onClose()};
-    document.addEventListener("mousedown",h);return()=>document.removeEventListener("mousedown",h)},[onClose]);
-  return <div ref={ref} className="panel panel--main menu-pop fade-in">
-    <div className="panel-t" style={{marginBottom:0}}>Settings</div>
+// v1.0.8: opens as a dialog in the middle of the screen, like Change Logs
+function SettingsMenu({lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMotion,onReturnMenu,onChangelog,onCredits,onClose,logNew}){
+  return <div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in set-modal" role="dialog" aria-modal="true" aria-label="Settings" style={{maxWidth:480,textAlign:"left"}} onClick={e=>e.stopPropagation()}>
+    <div className="modal-h"><span className="modal-t">⚙ Settings</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     <div className="set-row"><span>Language</span>
       {/* v1.0.6: each language is named in itself and never translated */}
       <div className="seg" data-notr>{[["en","English"],["vi","Tiếng Việt"]].map(([k,l])=><button key={k} lang={k} className={`btn${lang===k?" is-sel":""}`} onClick={()=>setLang(k)}>{l}</button>)}</div></div>
@@ -954,13 +1022,29 @@ function SettingsMenu({lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMoti
       <div className="seg" data-notr>{THEMES.map(t=><button key={t.k} className={`btn${theme===t.k?" is-sel":""}`} onClick={()=>setTheme(t.k)}>{t.l}</button>)}</div></div>}
     {setMotion&&<div className="set-row"><span>Animations</span>
       <div className="seg">{MOTIONS.map(x=><button key={x.k} className={`btn btn--sm${motion===x.k?" is-sel":""}`} onClick={()=>setMotion(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.0.7c</span></div>
-    <button className="btn" onClick={()=>{onChangelog();onClose()}}>📋 Change Logs</button>
-    <button className="btn" onClick={()=>setCredits(!credits)}>Credits</button>
-    {credits&&<div className="inset credits" style={{padding:8}}><Credits/></div>}
-    {onReturnMenu&&<button className="btn btn--danger" onClick={()=>{onClose();onReturnMenu()}}>Main Menu</button>}
-  </div>;
+    <div className="set-row"><span>Version</span><span className="c-2">v1.0.8</span></div>
+    <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>📋 Change Logs{logNew&&<span className="dot-new" aria-label="New"/>}</button>
+      <button className="btn" onClick={()=>{onClose();onCredits&&onCredits()}}>📜 Credits</button></div>
+    {onReturnMenu&&<button className="btn btn--danger" style={{width:"100%"}} onClick={()=>{onClose();onReturnMenu()}}>Main Menu</button>}
+  </div></div>;
 }
+// v1.0.8: Credits as a dialog built like Change Logs (folding sections)
+function CreditsModal({onClose}){
+  const secs=[{k:"icons",t:"Icons",sub:"game-icons.net · CC BY 3.0"},...ICON_CREDITS.map(c=>({k:"a-"+c.a,t:c.a,sub:`${c.n} icons`,a:c})),
+    {k:"fonts",t:"Fonts",sub:"SIL Open Font License 1.1"},{k:"code",t:"Code",sub:"MIT"}];
+  const[open,setOpen]=useState(()=>new Set(["icons"]));
+  const tog=v=>setOpen(o=>{const n=new Set(o);n.has(v)?n.delete(v):n.add(v);return n});
+  const body=x=>x.k==="icons"?<div className="mt-2 fs-sm"><span>Icons:</span> <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> — CC BY 3.0 (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">license</a>). <span>Recoloured and packed into a font.</span></div>
+    :x.a?<div className="mt-2 fs-sm c-2" data-notr>{x.a.icons.join(", ")}</div>
+    :x.k==="fonts"?<div className="mt-2 fs-sm">Noto Serif, Noto Sans — SIL Open Font License 1.1.</div>
+    :<div className="mt-2 fs-sm">HoMa: Path of Heroes — MIT. Navigation icons and arrows: HoMa (MIT).</div>;
+  return(<div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in" role="dialog" aria-modal="true" aria-label="Credits" style={{maxWidth:720,textAlign:"left"}} onClick={e=>e.stopPropagation()}>
+    <div className="modal-h"><span className="modal-t">📜 Credits</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
+    {secs.map(x=><div className="inset cl-ver" key={x.k}>
+      <button className={`sect-h cl-h${open.has(x.k)?" open":""}`} onClick={()=>tog(x.k)} aria-expanded={open.has(x.k)}>
+        <span><span style={{fontSize:16,letterSpacing:0,textTransform:"none"}} data-notr={x.a?"":undefined}>{x.t}</span> <span style={{fontSize:12,color:"var(--text-2)",fontWeight:400,letterSpacing:0}}>{x.sub}</span></span><span className="chev"/></button>
+      {open.has(x.k)&&body(x)}</div>)}
+  </div></div>)}
 
 
 
@@ -2249,7 +2333,10 @@ function reviveBosses(enemies,log){
 }
 // Runs everything between two player turns. Returns the state at the start of the player's next turn (pCR 100),
 // or phase "dead". Called after the player acts (pCR 0) and at wave start (pCR from initCR).
-function resolveEnemyPhase(state){
+// v1.0.8: keep the target on a living enemy (manual play kept hitting a dead slot)
+function retarget(s){if(!s||!s.enemies?.length)return s;if(s.enemies[s.targetIdx]?.hp>0)return s;const i=s.enemies.findIndex(e=>e.hp>0);return i>=0&&i!==s.targetIdx?{...s,targetIdx:i}:s}
+function resolveEnemyPhase(state){return retarget(_resolveEnemyPhase(retarget(state)))}
+function _resolveEnemyPhase(state){
   let{pCR,enemies,hp,equips,defBuff,defBuffAmt,log,dodge,reflectActive,martial,elem,buffs,mastery,shield}=state;
   log=[...log];
   const cl=state.cl||1;const maxHp=state.maxHp;const{bonuses}=getSetBonuses(equips);
@@ -2685,7 +2772,8 @@ function applyEnemyEffect(ne,eff,chance,hitDmg,cs){
 // v1.0.3 (option B): which upgrade-branch table a martial art uses
 function martialBranches(martial){if(!martial)return null;
   return(martial.tier||1)>=2?T2_SKILL_LIB._branches(martial):SCHOOL_MAP[martial.schoolId]?.branches||null}
-function executeSkill(s,mi){
+function executeSkill(s,mi){return retarget(_executeSkill(retarget(s),mi))}
+function _executeSkill(s,mi){
   const mart=s.martial;const move=mart?mart.moves[mi]:DEFAULT_S1;
   if(!move||(move.currentCd||0)>0)return s;
   // v6.6.7: Freeze combat RNG — deterministic per action
@@ -3356,8 +3444,10 @@ function Section({title,open:open0=true,children}){
   </div>;
 }
 
-function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked,setHoverEquip,onToggleLock,onSelectForUpgrade}){
+function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked,setHoverEquip,onToggleLock,onSelectForUpgrade,onSelChange}){
   const[forgeSlot,setForgeSlot]=useState(-1);
+  // v1.0.8: picking another item closes an open upgrade box
+  const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}onSelChange&&onSelChange()},[forgeSlot]);
   const[reforgeSubIdx,setReforgeSubIdx]=useState(-1);
   const forgeItem=forgeSlot>=0?run.equips[forgeSlot]:null;
   const forgeCfg=forgeItem?RARITY_CONFIG[forgeItem.rarity]:null;
@@ -3433,11 +3523,12 @@ function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked
     </div>}
   </div>)}
 
-function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot}){
+function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
   const[tab,setTab]=useState("all");const[sellR,setSellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
   const[filterStat,setFilterStat]=useState("");
   const[selInvIdx,setSelInvIdx]=useState(-1);
+  const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}if(selInvIdx>=0&&onSelChange)onSelChange()},[selInvIdx]);
   const[rarF,setRarF]=useState("");const[showSell,setShowSell]=useState(false);const[setF,setSetF]=useState("");   // v1.0.7 (A4): filter by set
   const arts=only==="martial";   // v1.0.5: martial arts live in the Martial Arts tab, not in the gear bag
   const tabs=["all","helmet","weapon","armor","ring","necklace","boots","special"];
@@ -3545,6 +3636,8 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
           {it.type==="martial"&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn" style={{flex:1,fontSize:12,padding:"4px"}}>Equip</button>}
           {it.type==="martial"&&<button onClick={()=>{onToggleLockInv(si);}} className="btn" style={{flex:1,fontSize:12,padding:"4px",color:it.locked?"var(--hp)":"var(--text-2)"}}>
             {it.locked?"🔓 Unlock":"🔒 Lock"}</button>}
+          {(()=>{const ck=it.setId?"set:"+it.setId:it.type==="martial"&&it.schoolId?"art:"+it.schoolId:null;
+            return ck&&codexIndex().map[ck]?<button onClick={()=>openCodex(ck)} className="btn" title="Encyclopedia" aria-label="Encyclopedia" style={{fontSize:12,padding:"4px 8px"}}>📖</button>:null})()}
         </div>
       </div>)})()}
 </div>)}
@@ -3587,7 +3680,7 @@ function MartialPanel({run,onUneq,onLockMartial,onSelMerge,onMerge,onCancelMerge
 function EffectChip({fx,size}){
   const ef=EFFECTS[fx.id]||{name:fx.id,icon:"?",kind:"buff"};
   const[open,setOpen]=useState(false);
-  return <span className={`fxc ${ef.kind==="debuff"?"bad":"good"}${size==="sm"?" sm":""}`} tabIndex={0}
+  return <span className={`fxc ${ef.kind==="debuff"?"bad":"good"}${size==="sm"?" sm":""}`} tabIndex={0} data-codex={EFFECTS[fx.id]?"fx:"+fx.id:undefined}
     onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)} onClick={e=>{e.stopPropagation();setOpen(o=>!o)}} onBlur={()=>setOpen(false)}
     aria-label={ef.name}>
     <span className="fxc-i">{ef.icon}</span>
@@ -3596,7 +3689,8 @@ function EffectChip({fx,size}){
     {open&&<span className="fxc-tip" role="tooltip">
       <b>{ef.name}</b>{fx.turns>0&&<span className="c-2">{` · ${fx.turns}t`}</span>}
       {fx.chance>0&&<span className="fxc-d">{`Chance ${fx.chance}%`}</span>}
-      <span className="fxc-d">{fx.desc||ef.desc}</span></span>}
+      <span className="fxc-d">{fx.desc||ef.desc}</span>
+      {EFFECTS[fx.id]&&<button className="btn btn--sm cx-open" onClick={e=>{e.stopPropagation();openCodex("fx:"+fx.id)}}>📖 Encyclopedia</button>}</span>}
   </span>;
 }
 function EffectRow({list}){
@@ -3680,8 +3774,9 @@ const NAV_ICON={
   settings:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>,
   menu:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>,
 };
-const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"},{k:"arts",l:"Martial Arts",key:"E"},{k:"book",l:"Encyclopedia",key:"R"}];
-const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"book"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
+// v1.0.8: the battle screen has the same six tabs as the main menu (Factions read-only, Shop buys into this run)
+const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"},{k:"arts",l:"Martial Arts",key:"E"},{k:"faction",l:"Factions",key:"R"},{k:"shop",l:"Shop",key:"T"},{k:"book",l:"Encyclopedia",key:"Y"}];
+const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"faction",t:"shop",y:"book"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
 
 // v1.0.4: HP is the only bar in the game
 function HpBar({hp,max,shield,h=8,ghost=0}){
@@ -3695,9 +3790,9 @@ function HpBar({hp,max,shield,h=8,ghost=0}){
 }
 
 // v1.0.4: actor card — the only place a unit's HP is shown (left = your side, right = the target)
-function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,ghost,intent}){
+function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,ghost,intent,codex}){
   const[open,setOpen]=useState(false);
-  return <div className={`panel actor-card ${side}${acting?" acting":""}`}>
+  return <div className={`panel actor-card ${side}${acting?" acting":""}`} data-codex={codex}>
     <div className="ac-head">
       <span className={`medal el--${elemId||"none"}`} style={{width:36,height:36,fontSize:20}}>{icon}</span>
       <div className="f1 mw0">
@@ -3711,9 +3806,10 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,gho
       <EffectRow list={fx}/>
       <HpBar hp={hp} max={maxHp} shield={shield} h={10} ghost={ghost}/>
       <div className="ac-nums"><span>{`HP ${hp}${(shield||0)>0?` +${shield}`:""} / ${maxHp}`}</span>{ghost>0&&<span className="ghost-txt">{`−${ghost}`}</span>}</div>
-      {intent&&<div className="ac-nums"><span>Next turn:</span><IntentTag it={intent}/></div>}
+      {intent&&<div className="ac-nums"><span>Next turn:</span><IntentTag it={intent} full/></div>}
     </div>
-    {open&&<div className="panel ac-pop">{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>}
+    {open&&<div className="panel ac-pop">{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}
+      {codex&&<button className="btn btn--sm cx-open" onClick={()=>openCodex(codex)}>📖 Encyclopedia</button>}</div>}
   </div>;
 }
 
@@ -3746,18 +3842,37 @@ function CrBar({run}){
 
 // v1.0.7 (A1): what an enemy will do on its next turn. The enemy AI picks without randomness, so this is what it will use
 // unless the fight changes first (e.g. its HP drops under 40% and a heal becomes its choice).
-function enemyIntent(e){
+function enemyIntent(e,run){
   if(!e||e.hp<=0)return null;if(e.stunned)return{icon:"💫",name:"Stunned",kind:"skip"};
   const skills=e.skills||[{name:"Action",cd:0,mult:1.0,aoe:false}];const cds=e.skillCds||skills.map(()=>0);
   const sk=skills[(e.provoked||0)>0?0:chooseEnemySkill(e,skills,cds)]||skills[0];
   const kind=sk.heal?"heal":sk.buff?"buff":sk.aoe?"aoe":"atk";
   const icon={heal:"✚",buff:"▲",aoe:"✸",atk:"⚔"}[kind];
-  const fx=sk.eff&&EFFECTS[sk.eff]?`+ ${EFFECTS[sk.eff].name}`:sk.buff&&EFFECTS[sk.buff]?`(${EFFECTS[sk.buff].name})`:sk.heal?`(+${sk.heal}% HP)`:"";
-  return{icon,name:sk.name||"Action",mult:(sk.mult||0)>0?`×${sk.mult}`:"",fx,kind};
+  const fx=sk.buff&&EFFECTS[sk.buff]?`(${EFFECTS[sk.buff].name})`:sk.heal?`(+${sk.heal}% HP)`:"";
+  // v1.0.8: estimated damage to the player and the chance of the effect it carries
+  let dmg=null,eff=null;
+  if(run&&(sk.mult||0)>0&&!sk.heal&&!sk.buff){
+    const cs0=combatStats(run.equips,run.buffs,run.mastery);const mp=martialPassives(run.martial);
+    const dr=Math.min(50,cs0.dmgReduce+mp.dmgReduce)/100;
+    const def=calcDef(run.equips,run.cl||1,run.buffs,run.mastery)+((run.defBuff||0)>0?(run.defBuffAmt||0):0);
+    let a=Math.floor(e.atk*sk.mult);if(e.enraged)a=Math.floor(a*1.1);if((e.atkUp||0)>0)a=Math.floor(a*1.1);
+    if((e.atkDown||0)>0)a=Math.floor(a*(1-(e.atkDownPct||12)/100));
+    dmg=Math.max(1,Math.floor((a-Math.floor(def*0.45))*(1-dr)));
+    if(sk.eff&&EFFECTS[sk.eff]){const res=calcEffRes(run.equips,run.buffs,run.mastery);const base=sk.effC||0;
+      eff={id:sk.eff,icon:EFFECTS[sk.eff].icon,name:EFFECTS[sk.eff].name,chance:Math.round(Math.max(Math.min(base,15),base-res))}}}
+  else if(sk.eff&&EFFECTS[sk.eff])eff={id:sk.eff,icon:EFFECTS[sk.eff].icon,name:EFFECTS[sk.eff].name,chance:null};
+  const lethal=dmg!=null&&run&&dmg>=(run.hp+(run.shield||0));
+  return{icon,name:sk.name||"Action",mult:(sk.mult||0)>0?`×${sk.mult}`:"",fx,kind,dmg,eff,lethal,dual:!!e.hasDualAtk};
 }
-function IntentTag({it,soon}){return it&&<span className={`intent${soon?" soon":""}`} title="What it will do on its next turn">
-  <span>{it.icon}</span><span>{it.name}</span>{it.mult&&<span>{it.mult}</span>}{it.fx&&<span>{it.fx}</span>}</span>}
-function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove}){
+// v1.0.8: compact on the battlefield (icon, damage, effect icon); full on the enemy card
+function IntentTag({it,soon,full}){if(!it)return null;
+  const tip=[`${it.name}${it.mult?" "+it.mult:""}`,it.dmg!=null?`≈${it.dmg} DMG${it.kind==="aoe"?" (all)":""}${it.dual?" · 30% to strike again":""}`:"",
+    it.eff?`${it.eff.name}${it.eff.chance!=null?` ${it.eff.chance}%`:""}`:"",it.fx].filter(Boolean).join(" · ");
+  return <span className={`intent${soon?" soon":""}${it.lethal?" lethal":""}${full?" full":""}`} title={tip} aria-label={tip}>
+  <span>{it.icon}</span>{full&&<span>{it.name}</span>}{it.dmg!=null&&<b>{`≈${it.dmg}`}</b>}{full&&it.dmg!=null&&<span className="fs-xs">DMG</span>}
+  {it.eff&&<span className="int-eff">{it.eff.icon}{full&&<span>{it.eff.name}</span>}{it.eff.chance!=null&&<span>{`${it.eff.chance}%`}</span>}</span>}
+  {full&&it.fx&&<span>{it.fx}</span>}{it.dmg==null&&!full&&it.kind!=="atk"&&<span>{it.name}</span>}</span>}
+function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner}){
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
   const pReady=pCR>=100;
   const rr=REALM_RANK(cl);
@@ -3795,12 +3910,13 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           </div>
           <div className="side side-r">
             {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-              return <div key={e.id} className={`unit enemy${isT?" target":""}${acted?" acted":""}${alive?"":" dead"}`} onClick={()=>alive&&onTarget(i)}
+              return <div key={e.id} className={`unit enemy${isT?" target":""}${acted?" acted":""}${alive?"":" dead"}`} onClick={()=>alive&&onTarget(i)} data-codex={"en:"+e.defId}
                 title={e.name} style={{cursor:alive?"pointer":"default"}}>
-                {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e)} soon={nextKey===e.id}/>}
+                {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
                 <div className="u-sprite" style={{animation:!alive?"emojiDeath .5s ease-out forwards":"idleFloat 2.6s ease-in-out infinite"}}>{ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN}</div>
               </div>})}
           </div>
+          {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
           {phase==="combat"&&wave>0&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
           {castFx&&<div className="flash" key={"p"+run.combatSeq}>{castFx.move.icon} {castFx.move.name}</div>}
           {!castFx&&eFlash&&phase==="combat"&&<div className="flash small" key={"e"+eFlash.k}>{eFlash.by}: {eFlash.name}</div>}
@@ -3810,7 +3926,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             fx={playerEffects(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span> · </span><span>{REALMS[rr]}</span></>}/>
           {tgt?<ActorCard side="right" name={tgt.name} icon={ENEMY_EMOJI[tgt.defId]||ENEMY_ICON_UNKNOWN} elemId={tgt.elemId} hp={tgt.hp} maxHp={tgt.maxHp} shield={tgt.shield}
             fx={enemyEffects(tgt)} info={eInfo(tgt)} acting={nextKey===tgt.id} sub={tgt.isMilestone?"Milestone Boss":tgt.isBoss?"Boss":tgt.isElite?"Elite":null}
-            ghost={ghost} intent={phase==="combat"?enemyIntent(tgt):null}/>
+            ghost={ghost} intent={phase==="combat"?enemyIntent(tgt,run):null} codex={codexIndex().map["en:"+tgt.defId]?"en:"+tgt.defId:undefined}/>
             :<div className="panel actor-card right empty">—</div>}
         </div>
         <div className="skills2">
@@ -3971,6 +4087,13 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.0.8",date:"20/12/2026",changes:[
+    {cat:"Fixes",items:["In manual play the target moves to the next living enemy after a kill, instead of staying on the dead one", "Every button reacts to the pointer the same way; Continue and the other gold buttons keep dark text on gold when pointed at", "Picking another item closes an upgrade box that was left open"]},
+    {cat:"Battle",items:["Enemy intent shows the estimated damage to you and the chance of its effect; a red tag means the hit could knock you out", "The stage banner plays inside the battle frame, like the wave banner"]},
+    {cat:"Layout",items:["The battle screen has the same six tabs as the main menu: Factions (read only) and Shop (buys into this run). Keys Q W E R T Y", "Tabs sit under the header on computers and at the bottom on phones, on both screens", "Settings and Credits open as dialogs in the middle of the screen; Credits fold like Change Logs", "Red dots mark tabs with something new: better gear, new arts, faction rank, Shop, Encyclopedia and Change Logs"]},
+    {cat:"Look",items:["Giấy Dó colours are now darker aged paper: less glare, and button and effect frames stand out"]},
+    {cat:"Encyclopedia",items:["Every subject has its own page: list on the left, page on the right (one column on phones)", "Search box with suggestions by name, in English and Vietnamese", "Filter martial arts and skills by tier (T1/T2) and by effect", "Linked chips, a back button with the path (Backspace) and a Related section; 📖 buttons in info pop-ups and right-click open the matching page", "Factions replace Elements and are drawn as the five-faction cycle; Stats & Caps updated to this version"]},
+  ]},
   {ver:"v1.0.7c",date:"20/12/2026",changes:[
     {cat:"Look",items:["Main menu follows the whiteboard: character column one third with a large figure, stats and save buttons; Adventure two thirds with the six modes in two columns filling the height; the bottom bar is centred","Factions: compact faction cards; the selected faction shows its emblem, rank and standing on the left and ranks and milestones in two columns on the right, so it fits one screen; Hatred folds away","On phones the main menu shows Adventure first in one column and the Factions detail stacks in one column"]},
   ]},
@@ -4137,372 +4260,297 @@ function SkillBranchModal({skillName,level,branches,onPick}){
       </button>))}</div>
   </div></div>)}
 
-function EncyclopediaModal({onClose,run,inline}){
-  const[tab,setTab]=useState("sets");
-  const[monsterDetail,setMonsterDetail]=useState(null);
-  const[t2FilterA,setT2FilterA]=useState(-1);
-  const[filterTag,setFilterTag]=useState("");
-  const[t2FilterB,setT2FilterB]=useState(-1);
-  const[t2Slot,setT2Slot]=useState(-1);
-  // v6.4.4.2: Tabs reordered by relevance
-  const tabs=[{k:"martial",l:"Martial Arts"},{k:"skills",l:"Skills"},{k:"sets",l:"Gear Sets"},{k:"elements",l:"Elements"},{k:"effects",l:"Effects"},{k:"monsters",l:"Enemies"},{k:"stats",l:"Stats & Caps"},{k:"achieve",l:"Achievements"}];   // v1.0.5: full words (Q4)
-  const body=(<React.Fragment>
-    {!inline&&<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,flexShrink:0}}>
-      <div className="fs-lg c-g">Encyclopedia</div>
+// ===== v1.0.8 Encyclopedia: a list on the left and a page for every subject (layout B), global search, filters, cross-links =====
+// Open a page from anywhere in the game (info pop-ups, right-click on things marked data-codex).
+function openCodex(key){try{window.dispatchEvent(new CustomEvent("homa:codex",{detail:key}))}catch(e){}}
+const CODEX_CATS=[
+  {k:"concepts",l:"Concepts",i:"\uE05B"},{k:"stats",l:"Stats & Caps",i:"\uE057"},{k:"factions",l:"Factions",i:"\uE04C"},
+  {k:"arts",l:"Martial Arts",i:"\uE025"},{k:"skills",l:"Skills",i:"\uE027"},{k:"sets",l:"Gear Sets",i:"\uE028"},
+  {k:"effects",l:"Effects",i:"✦"},{k:"enemies",l:"Enemies",i:"\uE064"},{k:"achieve",l:"Achievements",i:"🏆"}];
+// Stats & Caps (v1.0.8: checked against combatStats / calcCritD / enemy turn code of this version)
+const CODEX_STATS=[
+  {k:"atk",n:"ATK",tag:"tag-atk",d:"Attack power. Most martial arts scale their skills from it.",soft:"",hard:"",src:"Gear (ATK+, ATK%), sets, blessings, faction milestones"},
+  {k:"hp",n:"HP",tag:"tag-hp",d:"Health. When it reaches 0 the run ends. Heaven Canon and Blood Fang scale from it.",soft:"",hard:"",src:"Gear (HP+, HP%), realm, sets, blessings"},
+  {k:"def",n:"DEF",tag:"tag-def",d:"Every hit you take loses DEF × 0.45. Iron Body and Mountain Wall scale from it.",soft:"",hard:"",src:"Gear (DEF+, DEF%), sets, DEF Up"},
+  {k:"spd",n:"SPD",tag:"tag-spd",d:"Fills your CR gauge: twice the SPD means twice the turns. Enemy SPD above 100 counts only 25%.",soft:"",hard:"",src:"Gear (SPD+), sets, Void Step and Star Gate passives"},
+  {k:"crt",n:"CRT%",tag:"tag-crt",d:"Crit chance, 5% to start. −20% against the faction that counters you. Every point above 100% becomes 2% CDM.",soft:"",hard:"100%",src:"Gear (CRT%), sets, Fire milestones"},
+  {k:"cdm",n:"CDM%",tag:"tag-crt",d:"Crit damage, 150% to start.",soft:"",hard:"",src:"Gear (CDM%), sets, overflow CRT"},
+  {k:"eff",n:"EFF%",tag:"tag-eff",d:"Your debuffs land with skill chance + EFF.",soft:"",hard:"",src:"Gear (EFF%), sets"},
+  {k:"res",n:"RES%",tag:"tag-def",d:"Enemy debuffs land with skill chance − RES, never below 15% (or the skill chance if that is lower).",soft:"",hard:"",src:"Gear (RES%), sets"},
+  {k:"pierce",n:"Pierce%",tag:"tag-atk",d:"Ignores this share of the enemy's DEF. Skills marked Pierce ignore all of it.",soft:"",hard:"50%",src:"Sets, Fire milestones, branches"},
+  {k:"lifesteal",n:"Lifesteal%",tag:"tag-hp",d:"Heals you for this share of the damage you deal.",soft:"20%",hard:"25%",src:"Sets, blessings"},
+  {k:"dmgred",n:"DMG Red%",tag:"tag-def",d:"Lowers every hit you take.",soft:"40%",hard:"50%",src:"Sets, Earth milestones, martial passives"},
+  {k:"dodge",n:"Dodge%",tag:"tag-spd",d:"Chance to evade an attack completely.",soft:"30%",hard:"40%",src:"Sets, faction milestones"},
+  {k:"counter",n:"Counter%",tag:"tag-atk",d:"Chance to strike back with S1 when hit. Counter damage = S1 × (1 − rate × 0.2).",soft:"",hard:"100%",src:"Sets, martial passives, Fire milestones"},
+  {k:"regen",n:"Regen%",tag:"tag-hp",d:"Heals this share of max HP at the start of each of your turns.",soft:"",hard:"",src:"Sets, faction milestones"},
+  {k:"dmgpct",n:"DMG%",tag:"tag-atk",d:"Raises all damage you deal.",soft:"",hard:"",src:"Sets, faction milestones"},
+  {k:"healpow",n:"Heal power%",tag:"tag-hp",d:"Raises every heal you receive. Heal Block stops all of it.",soft:"",hard:"",src:"Sets, Water milestones"},
+  {k:"shieldpct",n:"Shield%",tag:"tag-def",d:"You start a battle with a shield of this share of max HP.",soft:"",hard:"",src:"Sets, blessings, Earth milestones"},
+];
+const CODEX_CONCEPTS=[
+  {k:"damage",n:"Damage you deal",i:"⚔",body:[
+    ["Formula","DMG = scaling stat × skill power × rarity × faction × crit × (1 + DMG%) × (1 − enemy DEF reduction)"],
+    ["Enemy DEF","Reduction = DEF ÷ (DEF + 1200), at most 50%. Pierce% removes part of the DEF first; Pierce skills ignore it all. DEF Break halves it."],
+    ["Faction","Hitting the faction you counter: ×1.28. Hitting the faction that counters you: ×0.80 and −20% CRT."],
+    ["Bosses","AoE Resist bosses take 50% from AoE and semi-AoE skills. Shield bosses absorb hits first."]],links:["c:received","st:crt","st:pierce","fx:def_break","fac:cycle"]},
+  {k:"received",n:"Damage you take",i:"\uE058",body:[
+    ["Formula","Hit = max(1, enemy ATK × skill multiplier − your DEF × 0.45) × (1 − DMG Red%)"],
+    ["Order","Shield absorbs first. Dodge evades the whole hit. Reflect sends 28% back. Counter may strike back with S1."],
+    ["Debuffs","An enemy debuff lands with (skill chance − your RES), never below 15%. Fortify blocks them."],
+    ["Intent","The tag above each enemy shows its next action, the damage it will roughly deal to you and the chance of its effect. A red tag means that hit could knock you out."]],links:["st:def","st:dmgred","st:dodge","st:res","fx:eff_resist"]},
+  {k:"turns",n:"Turn order (CR gauge)",i:"⏩",body:[
+    ["CR gauge","Every unit fills its CR by its SPD. At 100 it acts and drops to 0. The bar at the top of the battle shows who acts next."],
+    ["Changing it","CR Push moves a unit forward; CR Delay moves it back by 25 (down to −50). SPD Down fills the gauge 20% slower."],
+    ["Enemy SPD","Enemy SPD above 100 counts only 25%, so very fast enemies do not take every turn."]],links:["st:spd","fx:cr_push","fx:cr_delay","fx:spd_down"]},
+  {k:"rarity",n:"Rarity and upgrades",i:"◆",body:[
+    ["Levels","Common +3, Uncommon +6, Rare +9, Epic/Legendary/Mythic +15. Every 3 levels adds or raises a substat."],
+    ["Power","Martial arts of higher rarity multiply their skill power (see the table below)."]],table:"rarity",links:["c:hunt","c:fusion"]},
+  {k:"fusion",n:"Fusion and T2 skills",i:"⚗",body:[
+    ["Fusion","Fuse two martial arts to make a T2 art. Each slot takes one T2 skill made from the two parents' skills."],
+    ["Power","T2 power = 60% of art A's skill + 40% of art B's skill, +12%. Fusing an art with itself adds +5% more."],
+    ["Branches","Every T2 skill in the same slot shares one upgrade-branch table (+5, +10, +15)."]],links:["cat:skills","cat:arts"]},
+  {k:"hunt",n:"Hunts, trial seals and Essence",i:"\uE053",body:[
+    ["Hunts","Five waves ending in a Hunt boss. Each Hunt drops the sets of its group. Legendary and Mythic gear only drop from Hard and Insane."],
+    ["Trial seals","Optional: Fury (boss ATK +25%), Bulwark (HP +30%), Swiftness (SPD +15%), Escort (an elite joins). Each seal gives +1 Essence and +4% for every drop to roll one rarity higher."],
+    ["Essence","Easy 1, Medium 2, Hard 3, Insane 4 per boss. Spend it in the Shop. Legendary needs a Hard clear of a Hunt holding that set; Mythic needs Insane."]],links:["c:endless","cat:sets"]},
+  {k:"endless",n:"Endless milestones",i:"♾",body:[
+    ["Milestones","Every 10th Endless stage ends with a milestone boss: +30% HP and one boss special (Shield, Dual Attack, AoE Resist, Revive, Reflect in turn)."],
+    ["Rewards","The first clear of each milestone gives Essence."],
+    ["Scaling","Enemies grow faster until stage 20, then slower. From stage 30 bosses carry a regenerating shield."]],links:["c:hunt","fx:revive","fx:aoe_resist"]},
+];
+const CODEX_ACH=[{k:"kills",icon:"💀",label:"Monsters Slain"},{k:"items",icon:"📦",label:"Items Collected"},{k:"arts",icon:"📜",label:"Arts Learned"},
+  {k:"stages",icon:"⛰",label:"Stages Cleared"},{k:"fusions",icon:"⚗",label:"Fusions Done"},{k:"enhances",icon:"💎",label:"Enhancements"},{k:"endlessBest",icon:"♾",label:"Endless Best Stage"}];
+const HUNT_BOSSES=HUNT_GROUPS.flatMap(g=>g.bosses.map(b=>({...b,_group:g})));
+const fxOfSkill=m=>genSkillTags(m).filter(t=>EFFECTS[t]);
+let _codexIdx=null;
+function codexIndex(){
+  if(_codexIdx)return _codexIdx;const L=[];
+  const add=(key,cat,name,icon,extra={})=>L.push({key,cat,name,icon,...extra});
+  CODEX_CONCEPTS.forEach(c=>add("c:"+c.k,"concepts",c.n,c.i));
+  CODEX_STATS.forEach(s=>add("st:"+s.k,"stats",s.n,"",{tag:s.tag}));
+  add("fac:cycle","factions","Five-faction cycle","☯");
+  ELEMENTS.forEach(e=>add("fac:"+e.id,"factions",`${e.name} Faction`,e.icon,{el:e.id}));
+  MARTIAL_SCHOOLS.forEach(sc=>add("art:"+sc.id,"arts",sc.name,sc.moves[0]?.icon||"?",{fx:[...new Set(sc.moves.flatMap(fxOfSkill))]}));
+  MARTIAL_SCHOOLS.forEach(sc=>sc.moves.forEach((m,mi)=>add("sk:"+m.id,"skills",m.name,m.icon,{grp:"T1",tier:1,fx:fxOfSkill(m),sub:`${sc.name} · S${mi+1}`})));
+  (T2_SKILL_LIB._all||[]).forEach(sk=>add("t2:"+sk.id,"skills",sk.name,sk.icon,{grp:"T2",tier:2,fx:fxOfSkill(sk),sub:`${MARTIAL_SCHOOLS[sk.parentA.school]?.name} × ${MARTIAL_SCHOOLS[sk.parentB.school]?.name} · S${sk.parentA.slot+1}`}));
+  EQUIP_SETS.forEach(s=>add("set:"+s.id,"sets",s.name,s.icon));
+  ["buff","debuff","instant","passive"].forEach(k=>Object.values(EFFECTS).filter(ef=>ef.kind===k).forEach(ef=>add("fx:"+ef.id,"effects",ef.name,ef.icon,{grp:k})));
+  MINION_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Minions"}));
+  ELITE_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Elites"}));
+  BOSS_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Bosses"}));
+  HUNT_BOSSES.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Hunt bosses"}));
+  add("page:achieve","achieve","Achievements","🏆");
+  _codexIdx={list:L,map:Object.fromEntries(L.map(e=>[e.key,e]))};return _codexIdx;
+}
+const CODEX_GRP_L={T1:"T1 skills",T2:"T2 skills (fusion)",buff:"Buffs",debuff:"Debuffs",instant:"Instant",passive:"Passive"};
+// text used for search: English name, its Vietnamese form, and the sub line
+function codexHay(e){const n=(e.name+" "+(e.sub||""));return(n+" "+trText(n)).toLowerCase()}
+const CodexCtx=React.createContext({go:()=>{}});
+function CxLink({k,label}){const{go}=React.useContext(CodexCtx);const e=codexIndex().map[k];
+  const cat=k.startsWith("cat:")?CODEX_CATS.find(c=>"cat:"+c.k===k):null;
+  if(!e&&!cat)return label?<span>{label}</span>:null;
+  return <button type="button" className="btn cx-chip" onClick={()=>go(k)}><span className="cx-ci">{e?(e.icon||<Tag cls={e.tag||"tag-atk"}>{e.name}</Tag>):cat.i}</span><span>{label||(e?e.name:cat.l)}</span></button>}
+function CxInfo({items}){return <div className="cx-info">{items.filter(Boolean).map(([l,v],i)=><div key={i} className="cx-cell"><span>{l}</span><b>{v}</b></div>)}</div>}
+function CxSec({t,children}){return <section className="cx-sec"><h3>{t}</h3>{children}</section>}
+function CxRel({keys}){const ks=[...new Set(keys.filter(Boolean))].slice(0,6);return ks.length?<CxSec t="Related"><div className="cx-chips">{ks.map(k=><CxLink key={k} k={k}/>)}</div></CxSec>:null}
+function CxBranches({branches}){return branches?<div className="cx-br">{[5,10,15].map(lv=><div key={lv} className="cx-brc"><div className="cx-brl">{`+${lv}`}</div>
+  {(branches[lv]||[]).map((b,i)=><div key={i} className="cx-bro"><b>{b.n}</b><span>{b.d}</span></div>)}</div>)}</div>:<div className="fs-sm c-2">No branch data for this slot.</div>}
+function skillInfo(m){return[["Power",`×${m.power}`],["Cooldown",m.cd>0?`${m.cd} turns`:"—"],["Target",m.aoe?"All enemies":m.semiAoe?`Semi-AoE (${m.semiAoe})`:"One enemy"],
+  m.eff&&EFFECTS[m.eff]?["Effect",`${EFFECTS[m.eff].name} ${m.effChance||0}%`]:null]}
+// enemy numbers at a given stage — the same formulas the battle uses (no random part)
+function codexEnemyAt(def,kind,stage,mode){
+  const em=mode==="endless"?(stage<=20?1+stage*.15:1+20*.15+(stage-20)*.08):1.0+stage*0.05;const ss=1+Math.max(0,stage-3)*0.06;
+  if(kind==="hunt"){const d=HUNT_DIFF[stage];const eq=d.eqStage;const em2=eq<=20?1+eq*.15:1+20*.15+(eq-20)*.08;const ss2=1+Math.max(0,eq-3)*0.06;
+    return{hp:Math.round((100+eq*30+8)*def.hpM*em2*ss2),atk:Math.round((9+eq*4.5+1.3)*def.atkM*em2*ss2),spd:capEnemySpd(Math.floor((62+eq*5.5+1.2)*def.spdM))}}
+  if(kind==="elite"){const hp=70+stage*22+6,atk=7+stage*4+1.1;return{hp:Math.round(hp*def.hpM*em*ss),atk:Math.round(atk*def.atkM*em*ss),spd:capEnemySpd(Math.floor((82+stage*3.5)*def.spdM))}}
+  const boss=kind==="boss";const w=boss?stageWaves(mode,stage):1;
+  const hp=boss?(100+stage*30+w*8):(42+stage*14+w*4),atk=boss?(9+stage*4.5+w*1.3):(5+stage*3.2+w*.9),sp=boss?(88+stage*4.5+w*1.0):(75+stage*3.2+w*0.5);
+  return{hp:Math.round(hp*def.hpM*em*ss),atk:Math.round(atk*def.atkM*em*ss),spd:capEnemySpd(Math.floor(sp*def.spdM))}}
+function enemySkillLine(sk){return[sk.mult>0?`×${sk.mult}`:null,sk.cd>0?`CD ${sk.cd}`:null,sk.aoe?"AoE":null,sk.heal?`Heal ${sk.heal}%`:null,sk.drain?"Drain":null].filter(Boolean).join(" · ")}
+// the five-faction cycle drawn as a ring: each faction points to the one it counters
+function FacCycle({sel,go}){
+  const order=["fire","metal","wood","earth","water"];const R=92,C=130;
+  const pos=order.map((id,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return{id,x:C+R*Math.cos(a),y:C+R*Math.sin(a)}});
+  const P=Object.fromEntries(pos.map(p=>[p.id,p]));
+  return <svg className="cx-cycle" viewBox="0 0 260 260" role="img" aria-label="Five-faction cycle">
+    <defs><marker id="cxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    {pos.map(p=>{const t=P[ELEM_MAP[p.id].counters];const dx=t.x-p.x,dy=t.y-p.y,l=Math.hypot(dx,dy),k=30/l;
+      const on=!sel||sel===p.id||sel===t.id;
+      return <line key={p.id} x1={p.x+dx*k} y1={p.y+dy*k} x2={t.x-dx*k} y2={t.y-dy*k} stroke="currentColor" strokeWidth={on?2.4:1.2} opacity={on?.9:.3} markerEnd="url(#cxa)"/>})}
+    {pos.map(p=><g key={p.id} className={`cx-node el--${p.id}${sel===p.id?" on":""}`} onClick={()=>go&&go("fac:"+p.id)} style={{cursor:"pointer"}}>
+      <circle cx={p.x} cy={p.y} r="26"/><text x={p.x} y={p.y+2} textAnchor="middle" dominantBaseline="middle" className="cx-ni">{ELEM_MAP[p.id].icon}</text>
+      <text x={p.x} y={p.y+42} textAnchor="middle" className="cx-nt">{ELEM_MAP[p.id].name}</text></g>)}
+  </svg>}
+// ---- the pages
+function CodexPage({k,run}){
+  const{go}=React.useContext(CodexCtx);const IDX=codexIndex();
+  const head=(icon,name,sub,cls)=><header className={`cx-h${cls?" "+cls:""}`}><span className="cx-hi">{icon}</span><div className="mw0"><h2>{name}</h2>{sub&&<div className="cx-sub">{sub}</div>}</div></header>;
+  if(k==="home"){return <article className="cx-art">{head("\uE05B","Encyclopedia","Everything in HoMa, one page per subject")}
+    <div className="cx-grid">{CODEX_CATS.map(c=><button key={c.k} className="btn cx-card" onClick={()=>go("cat:"+c.k)}><span className="cx-ci">{c.i}</span><b>{c.l}</b><span className="fs-xs c-2">{`${IDX.list.filter(e=>e.cat===c.k).length} pages`}</span></button>)}</div></article>}
+  if(k.startsWith("cat:")){const c=CODEX_CATS.find(x=>"cat:"+x.k===k);const items=IDX.list.filter(e=>e.cat===c.k&&e.grp!=="T2");
+    return <article className="cx-art">{head(c.i,c.l,`${IDX.list.filter(e=>e.cat===c.k).length} pages`)}
+      {c.k==="factions"&&<FacCycle go={go}/>}
+      <div className="cx-grid">{items.map(e=><button key={e.key} className="btn cx-card" onClick={()=>go(e.key)}><span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><b>{e.name}</b>{e.sub&&<span className="fs-xs c-2">{e.sub}</span>}</button>)}</div>
+      {c.k==="skills"&&<div className="fs-sm c-2 mt-2">{`T2 skills (${(T2_SKILL_LIB._all||[]).length}) are in the list; use the filter or search to find one.`}</div>}</article>}
+  const [pre,id]=[k.slice(0,k.indexOf(":")),k.slice(k.indexOf(":")+1)];
+  if(pre==="c"){const c=CODEX_CONCEPTS.find(x=>x.k===id);if(!c)return null;
+    return <article className="cx-art">{head(c.i,c.n,"Concept")}
+      {c.body.map(([t,d])=><CxSec key={t} t={t}><p>{d}</p></CxSec>)}
+      {c.table==="rarity"&&<CxSec t="Martial art rarity power"><CxInfo items={Object.entries(RARITY_MULT).map(([r,m])=>[R_NAME[r],`×${m}`])}/></CxSec>}
+      <CxRel keys={c.links}/></article>}
+  if(pre==="st"){const s=CODEX_STATS.find(x=>x.k===id);if(!s)return null;
+    return <article className="cx-art">{head(<Tag cls={s.tag}>{s.n}</Tag>,s.n,"Stat")}
+      <CxInfo items={[["Soft cap",s.soft||"—"],["Hard cap",s.hard||"—"]]}/>
+      <CxSec t="What it does"><p>{s.d}</p>{s.soft&&<p className="c-2 fs-sm">Above the soft cap, extra points count half.</p>}</CxSec>
+      <CxSec t="Where it comes from"><p>{s.src}</p></CxSec>
+      <CxSec t="All stats"><table className="cx-tbl"><thead><tr><th>Stat</th><th>Soft</th><th>Hard</th></tr></thead><tbody>
+        {CODEX_STATS.map(x=><tr key={x.k} className={x.k===id?"on":""}><td><button className="btn btn--sm btn--ghost cx-tlink" onClick={()=>go("st:"+x.k)}>{x.n}</button></td><td>{x.soft||"—"}</td><td>{x.hard||"—"}</td></tr>)}</tbody></table></CxSec>
+      <CxRel keys={["c:damage","c:received"]}/></article>}
+  if(pre==="fac"){
+    if(id==="cycle")return <article className="cx-art">{head("☯","Five-faction cycle","Factions")}
+      <FacCycle go={go}/>
+      <CxSec t="How it works"><p>Each faction counters the next one along the arrows: ×1.28 damage against it, and it hits you for ×0.80 with −20% CRT. Your faction is the one you joined; its mastery levels give milestones and ranks, and lower some stats toward the faction you counter (Hatred).</p></CxSec>
+      <CxRel keys={ELEMENTS.map(e=>"fac:"+e.id)}/></article>;
+    const e=ELEM_MAP[id];if(!e)return null;const foe=ELEM_COUNTER_MAP[id];const hat=FACTION_HATRED[foe]||FACTION_HATRED_FALLBACK;
+    return <article className={`cx-art el--${id}`}>{head(e.icon,`${e.name} Faction`,e.desc,"cx-h--fac")}
+      <CxInfo items={[["Counters",ELEM_MAP[e.counters]?.name],["Weak to",ELEM_MAP[e.weakTo]?.name],["Hatred toward",ELEM_MAP[foe]?.name]]}/>
+      <FacCycle sel={id} go={go}/>
+      <CxSec t="Ranks"><div className="fd-ranks">{FAC_RANK_LV.map((r,i)=><div key={r} className="fd-rk"><span className="fs-xs">{`Lv.${r}`}</span><b>{ELEM_TITLES[id][i]}</b></div>)}</div></CxSec>
+      <CxSec t="Milestones"><div className="fd-ms">{(e.masteryBonus||[]).map(mb=><div key={mb.lv} className="fd-m"><span className="fd-ml">{`Lv.${mb.lv}`}</span><span className="f1">{mb.desc}</span></div>)}</div></CxSec>
+      <CxSec t={`Hatred toward ${ELEM_MAP[foe]?.name}`}><div className="fd-ms">{Object.entries(hat).map(([lv,d])=><div key={lv} className="fd-m bad"><span className="fd-ml">{`Lv.${lv}`}</span><span className="f1">{d}</span></div>)}</div></CxSec>
+      <CxRel keys={["fac:cycle","fac:"+e.counters,"fac:"+e.weakTo,"c:damage"]}/></article>}
+  if(pre==="art"){const sc=MARTIAL_SCHOOLS.find(x=>x.id===id);if(!sc)return null;const si=MARTIAL_SCHOOLS.indexOf(sc);
+    const fx=[...new Set(sc.moves.flatMap(fxOfSkill))];
+    return <article className="cx-art">{head(sc.moves[0]?.icon,sc.name,"Martial art")}
+      <CxInfo items={[["Scales from",{atk:"ATK",def:"DEF",hp:"HP",spd:"SPD",atk_elem:"ATK + faction"}[sc.scaleStat]||sc.scaleStat],["Style",(sc.tags||[]).map(t=>t.replace("tag-","").toUpperCase()).join(" · ")],["T2 fusions",`${(T2_SKILL_LIB._all||[]).filter(t=>t.parentA.school===si||t.parentB.school===si).length} skills`]]}/>
+      <CxSec t="How it plays"><p>{sc.desc}</p></CxSec>
+      <CxSec t="Skills (T1)"><div className="cx-list">{sc.moves.map((m,mi)=><button key={m.id} className="btn cx-row" onClick={()=>go("sk:"+m.id)}>
+        <span className="cx-ci">{m.icon}</span><span className="f1 mw0"><b>{`S${mi+1} · ${m.name}`}</b><span className="fs-xs c-2">{m.desc}</span></span>
+        <span className="fs-xs c-2">{`×${m.power}${m.cd?` · CD ${m.cd}`:""}`}</span></button>)}</div></CxSec>
+      {fx.length>0&&<CxSec t="Effects it uses"><div className="cx-chips">{fx.map(f=><CxLink key={f} k={"fx:"+f}/>)}</div></CxSec>}
+      <CxRel keys={["c:fusion","c:rarity",...MARTIAL_SCHOOLS.filter(o=>o!==sc&&o.scaleStat===sc.scaleStat).map(o=>"art:"+o.id)]}/></article>}
+  if(pre==="sk"){let sc=null,mi=0,m=null;MARTIAL_SCHOOLS.forEach(s=>s.moves.forEach((x,i)=>{if(x.id===id){sc=s;mi=i;m=x}}));if(!m)return null;
+    return <article className="cx-art">{head(m.icon,m.name,`${sc.name} · S${mi+1} · Tier 1`)}
+      <CxInfo items={skillInfo(m)}/>
+      <CxSec t="What it does"><p>{m.desc}</p><div className="cx-chips">{genSkillTags(m).map(t=>EFFECTS[t]?<CxLink key={t} k={"fx:"+t}/>:<span key={t} className="cx-tag">{skillTagName(t)}</span>)}</div></CxSec>
+      <CxSec t="Upgrade branches"><CxBranches branches={sc.branches?.[mi]}/></CxSec>
+      <CxRel keys={["art:"+sc.id,...sc.moves.filter(x=>x!==m).map(x=>"sk:"+x.id),"c:fusion"]}/></article>}
+  if(pre==="t2"){const sk=(T2_SKILL_LIB._all||[]).find(x=>x.id===id);if(!sk)return null;const A=MARTIAL_SCHOOLS[sk.parentA.school],Bs=MARTIAL_SCHOOLS[sk.parentB.school];
+    return <article className="cx-art">{head(sk.icon,sk.name,`${A?.name} × ${Bs?.name} · S${sk.parentA.slot+1} · Tier 2`)}
+      <CxInfo items={skillInfo(sk)}/>
+      <CxSec t="What it does"><p>{sk.desc}</p><div className="cx-chips">{genSkillTags(sk).map(t=>EFFECTS[t]?<CxLink key={t} k={"fx:"+t}/>:<span key={t} className="cx-tag">{skillTagName(t)}</span>)}</div></CxSec>
+      <CxSec t="Made from"><div className="cx-chips"><CxLink k={"sk:"+A?.moves[sk.parentA.slot]?.id}/><CxLink k={"sk:"+Bs?.moves[sk.parentB.slot]?.id}/></div></CxSec>
+      <CxSec t="Upgrade branches"><p className="fs-sm c-2">{`Every T2 skill in slot S${sk.parentA.slot+1} shares this table.`}</p><CxBranches branches={T2_SKILL_LIB._branches(sk)[sk.parentA.slot]}/></CxSec>
+      <CxRel keys={["art:"+A?.id,"art:"+Bs?.id,"c:fusion"]}/></article>}
+  if(pre==="set"){const s=EQUIP_SETS.find(x=>x.id===id);if(!s)return null;const groups=HUNT_GROUPS.filter(g=>g.sets.includes(id));
+    const fx=Object.keys(EFFECTS).filter(f=>["b2","b4","b6"].some(b=>s[b]&&new RegExp("\\b"+EFFECTS[f].name+"\\b","i").test(s[b].desc)));
+    return <article className="cx-art">{head(s.icon,s.name,"Gear set")}
+      <CxInfo items={[["Pieces",["b2","b4","b6"].filter(b=>s[b]).map(b=>b.slice(1)).join(" / ")],["Hunts",groups.map(g=>g.name).join(", ")||"Endless and Story only"],["Shop","Epic · Legendary after Hard · Mythic after Insane"]]}/>
+      <CxSec t="Set bonuses">{["b2","b4","b6"].map(b=>s[b]?<div key={b} className="cx-bonus"><b>{`${b.slice(1)} pieces`}</b><span>{s[b].desc}</span></div>:null)}</CxSec>
+      <CxSec t="Where to get it"><p>{groups.length?`Hunt bosses of ${groups.map(g=>g.name).join(" and ")} drop this set. Endless and Story waves can drop any set. The Shop sells it for Essence.`:"Endless and Story waves can drop it."}</p></CxSec>
+      <CxRel keys={[...fx.map(f=>"fx:"+f),...groups.flatMap(g=>g.sets.filter(x=>x!==id).map(x=>"set:"+x)),"c:hunt"]}/></article>}
+  if(pre==="fx"){const ef=EFFECTS[id];if(!ef)return null;
+    const skills=[];MARTIAL_SCHOOLS.forEach(sc=>sc.moves.forEach(m=>{if(fxOfSkill(m).includes(id))skills.push("sk:"+m.id)}));
+    const foes=[...BOSS_DEFS,...MINION_DEFS,...ELITE_DEFS,...HUNT_BOSSES].filter(d=>(d.skills||[]).some(sk=>sk.eff===id||sk.buff===id)||(d.specials||[]).includes(id)).map(d=>"en:"+d.id);
+    const t2n=(T2_SKILL_LIB._all||[]).filter(t=>fxOfSkill(t).includes(id)).length;
+    return <article className="cx-art">{head(<EffectChip fx={{id,turns:0}}/>,ef.name,{buff:"Buff — helps its owner",debuff:"Debuff — harms its owner",instant:"Instant — happens once",passive:"Passive — always on"}[ef.kind])}
+      <CxInfo items={[["Kind",{buff:"Buff",debuff:"Debuff",instant:"Instant",passive:"Passive"}[ef.kind]],["Lasts",ef.dur?`${ef.dur} turns`:"—"],ef.kind==="debuff"?["Resisted by","RES%"]:null]}/>
+      <CxSec t="What it does"><p>{ef.desc}</p></CxSec>
+      {skills.length>0&&<CxSec t="T1 skills that use it"><div className="cx-chips">{skills.map(s=><CxLink key={s} k={s}/>)}</div>{t2n>0&&<p className="fs-sm c-2">{`Also on ${t2n} T2 skills — filter the list by this effect to see them.`}</p>}</CxSec>}
+      {foes.length>0&&<CxSec t="Enemies that use it"><div className="cx-chips">{foes.map(s=><CxLink key={s} k={s}/>)}</div></CxSec>}
+      <CxRel keys={[ef.kind==="debuff"?"st:res":null,ef.kind==="debuff"?"st:eff":null,"c:received"]}/></article>}
+  if(pre==="en"){const ent=IDX.map[k];const def=[...MINION_DEFS,...ELITE_DEFS,...BOSS_DEFS,...HUNT_BOSSES].find(d=>d.id===id);if(!def)return null;
+    const kind=ent.grp==="Minions"?"minion":ent.grp==="Elites"?"elite":ent.grp==="Bosses"?"boss":"hunt";
+    const bi=BOSS_DEFS.indexOf(def);
+    const rows=kind==="hunt"?HUNT_DIFF.map((d,i)=>[d.name,codexEnemyAt(def,"hunt",i)]):kind==="boss"?[[`Story ${bi+1}`,codexEnemyAt(def,"boss",bi+1,"normal")],[`Endless ${bi+1}`,codexEnemyAt(def,"boss",bi+1,"endless")]]
+      :[1,5,10,20].map(st=>[`Stage ${st}`,codexEnemyAt(def,kind,st,kind==="elite"?"endless":"normal")]);
+    const where=kind==="minion"?"Every mode, any wave before the boss.":kind==="elite"?"From stage 4: 40% chance per wave to join (Escort seal in Hunts).":kind==="boss"?(bi<9?`Boss of Story stage ${bi+1} and Endless stage ${bi+1}.`:"Boss of Story stage 10 and every Endless stage from 10 (milestones every 10 stages)."):`Hunt boss of ${def._group.name}.`;
+    const fx=[...new Set([...(def.skills||[]).flatMap(sk=>[sk.eff,sk.buff]).filter(f=>f&&EFFECTS[f]),...(def.specials||[])])];
+    return <article className="cx-art">{head(ent.icon,def.name,ent.grp)}
+      <CxInfo items={[["HP ×",def.hpM],["ATK ×",def.atkM],["SPD ×",def.spdM],kind==="hunt"?["Drops",def._group.sets.map(s=>SET_MAP[s]?.name).join(", ")]:null]}/>
+      <CxSec t="Where it appears"><p>{where}</p></CxSec>
+      <CxSec t="Skills"><div className="cx-list">{(def.skills||[]).map((sk,i)=><div key={i} className="cx-row static"><span className="f1 mw0"><b>{sk.name}</b><span className="fs-xs c-2">{enemySkillLine(sk)}</span></span>
+        {(sk.eff||sk.buff)&&EFFECTS[sk.eff||sk.buff]&&<CxLink k={"fx:"+(sk.eff||sk.buff)} label={`${EFFECTS[sk.eff||sk.buff].name}${sk.effC?` ${sk.effC}%`:""}`}/>}</div>)}</div></CxSec>
+      {(def.specials||[]).length>0&&<CxSec t="Boss specials"><div className="cx-list">{def.specials.map(sp=>BOSS_SPECIALS[sp]&&<div key={sp} className="cx-row static"><span className="f1 mw0"><b>{BOSS_SPECIALS[sp].name}</b><span className="fs-xs c-2">{BOSS_SPECIALS[sp].desc}</span></span><span className="fs-xs c-2">{`Prepare: ${BOSS_SPECIALS[sp].prep}`}</span></div>)}</div></CxSec>}
+      <CxSec t="Numbers"><table className="cx-tbl"><thead><tr><th/><th>HP</th><th>ATK</th><th>SPD</th></tr></thead><tbody>{rows.map(([l,v])=><tr key={l}><td>{l}</td><td>{v.hp}</td><td>{v.atk}</td><td>{v.spd}</td></tr>)}</tbody></table>
+        <p className="fs-xs c-2">{kind==="boss"?"Last wave of the stage. Milestone bosses have +30% HP.":"Before trial seals and faction effects."}</p></CxSec>
+      <CxRel keys={[...fx.map(f=>"fx:"+f),kind==="hunt"?"c:hunt":kind==="boss"?"c:endless":"c:received"]}/></article>}
+  if(k==="page:achieve")return <article className="cx-art">{head("🏆","Achievements","Your records")}
+    <div className="cx-list">{CODEX_ACH.map(a=><div key={a.k} className="cx-row static"><span className="cx-ci">{a.icon}</span><span className="f1">{a.label}</span><b className="c-g">{(run?.achievements||{})[a.k]||0}</b></div>)}</div></article>;
+  return null;
+}
+// ---- the frame: top bar (back, path, search), list column, page column
+function EncyclopediaModal({onClose,run,inline,openKey}){
+  const IDX=codexIndex();
+  const[hist,setHist]=useState(()=>[openKey?.key||"home"]);
+  const cur=hist[hist.length-1];
+  const go=useCallback(k=>{if(!k)return;setHist(h=>h[h.length-1]===k?h:[...h.slice(-40),k])},[]);
+  const back=useCallback(()=>setHist(h=>h.length>1?h.slice(0,-1):h),[]);
+  useEffect(()=>{if(openKey?.key)go(openKey.key)},[openKey?.n]);
+  const ent=IDX.map[cur];const catK=cur.startsWith("cat:")?cur.slice(4):ent?.cat||null;
+  const cat=CODEX_CATS.find(c=>c.k===catK);
+  // filters for Martial Arts and Skills: tier + effect
+  const[fTier,setFTier]=useState("all");const[fFx,setFFx]=useState("");
+  const filtering=(catK==="arts"||catK==="skills")&&(fTier!=="all"||fFx);
+  let list=catK?IDX.list.filter(e=>e.cat===catK):[];
+  if(catK==="arts"||catK==="skills"){
+    const pool=IDX.list.filter(e=>e.cat==="arts"||e.cat==="skills");
+    if(filtering)list=pool.filter(e=>{if(e.cat==="arts"){if(fTier==="t2")return false;return!fFx||(e.fx||[]).includes(fFx)}
+      if(fTier==="t1"&&e.tier!==1)return false;if(fTier==="t2"&&e.tier!==2)return false;return!fFx||(e.fx||[]).includes(fFx)});
+  }
+  const[openGrp,setOpenGrp]=useState({T2:false});
+  const groups=[];list.forEach(e=>{const g=filtering?(e.cat==="arts"?"Martial Arts":e.tier===2?"T2 skills (fusion)":"T1 skills"):(CODEX_GRP_L[e.grp]||e.grp||"");let x=groups.find(y=>y.g===g);if(!x){x={g,raw:e.grp,items:[]};groups.push(x)}x.items.push(e)});
+  // global search with suggestions
+  const[q,setQ]=useState("");const[sOpen,setSOpen]=useState(false);const[sIdx,setSIdx]=useState(0);
+  const sugg=useMemo(()=>{const t=q.trim().toLowerCase();if(t.length<1)return[];
+    const hits=IDX.list.map(e=>{const h=codexHay(e);const i=h.indexOf(t);return i<0?null:{e,s:(h.startsWith(t)?0:1)+(e.grp==="T2"?2:0)+i/100}}).filter(Boolean);
+    hits.sort((a,b)=>a.s-b.s);return hits.slice(0,8).map(x=>x.e)},[q]);
+  const pick=e=>{go(e.key);setQ("");setSOpen(false)};
+  const onKey=ev=>{if(!sugg.length)return;if(ev.key==="ArrowDown"){ev.preventDefault();setSIdx(i=>(i+1)%sugg.length)}
+    else if(ev.key==="ArrowUp"){ev.preventDefault();setSIdx(i=>(i-1+sugg.length)%sugg.length)}
+    else if(ev.key==="Enter"){ev.preventDefault();pick(sugg[Math.min(sIdx,sugg.length-1)])}else if(ev.key==="Escape"){setSOpen(false)}};
+  // keyboard: Backspace or Alt+← goes back (not while typing)
+  useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
+    if(ev.key==="Backspace"||(ev.altKey&&ev.key==="ArrowLeft")){if(document.querySelector(".enc")){ev.preventDefault();back()}}};
+    window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[back]);
+  const pageRef=useRef(null);useEffect(()=>{if(pageRef.current)pageRef.current.scrollTop=0},[cur]);
+  const onPage=!(cur==="home"||cur.startsWith("cat:"));
+  const fxOpts=useMemo(()=>[...new Set(IDX.list.filter(e=>e.cat==="skills").flatMap(e=>e.fx||[]))].map(f=>EFFECTS[f]).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name)),[]);
+  const body=<CodexCtx.Provider value={{go}}>
+    <div className="cx-top">
+      <button className="btn btn--icon" onClick={back} disabled={hist.length<2} aria-label="Back" title="Back (Backspace)">←</button>
+      <nav className="cx-path" aria-label="Path"><button className="btn btn--sm btn--ghost cx-pb" onClick={()=>go("home")}>Encyclopedia</button>
+        {cat&&<><span className="c-2">›</span><button className="btn btn--sm btn--ghost cx-pb" onClick={()=>go("cat:"+cat.k)}>{cat.l}</button></>}
+        {onPage&&ent&&<><span className="c-2">›</span><span className="cx-pc">{ent.name}</span></>}</nav>
+      <div className="cx-search" role="combobox" aria-expanded={sOpen&&sugg.length>0} aria-haspopup="listbox">
+        <input type="search" value={q} placeholder="Search the Encyclopedia…" aria-label="Search the Encyclopedia" onChange={e=>{setQ(e.target.value);setSOpen(true);setSIdx(0)}}
+          onFocus={()=>setSOpen(true)} onBlur={()=>setTimeout(()=>setSOpen(false),150)} onKeyDown={onKey}/>
+        {sOpen&&sugg.length>0&&<div className="cx-sugg" role="listbox">{sugg.map((e,i)=><button key={e.key} role="option" aria-selected={i===sIdx} className={`cx-so${i===sIdx?" on":""}`} onMouseDown={ev=>{ev.preventDefault();pick(e)}}>
+          <span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><span className="f1 mw0"><b>{e.name}</b>{e.sub&&<span className="fs-xs c-2">{e.sub}</span>}</span><span className="fs-xs c-2">{CODEX_CATS.find(c=>c.k===e.cat)?.l}</span></button>)}</div>}
+        {sOpen&&q.trim()&&!sugg.length&&<div className="cx-sugg"><div className="fs-sm c-2" style={{padding:8}}>No page matches.</div></div>}
+      </div>
       {!inline&&<button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button>}
-    </div>}
-    <div className="enc-tabs">
-      {tabs.map(t=><button key={t.k} onClick={()=>{setTab(t.k);setMonsterDetail(null)}} className={`btn${tab===t.k?" is-sel":""}`}>{t.l}</button>)}
     </div>
-    <div className="enc-body">
-
-    {tab==="sets"&&<div className="ta-l">
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:3}}>
-        {EQUIP_SETS.map(s=><div key={s.id} onClick={()=>setMonsterDetail({...s,_type:"set"})} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 4px",background:monsterDetail?.id===s.id?"var(--gold-wash)":"var(--inset)",borderRadius:8,minHeight:50,border:"1px solid "+s.color+"22",cursor:"pointer"}}>
-          <span className="fs-lg">{s.icon}</span>
-          <div className="fs-xs c-1 b ta-c">{s.name}</div>
-        </div>)}</div>
-      {monsterDetail&&monsterDetail._type==="set"&&<div style={{padding:"8px 10px",background:"var(--inset)",borderRadius:8,border:"1px solid "+monsterDetail.color+"22",marginTop:6}}>
-        <div className="row jc-sb ai-c mb-1">
-          <span className="fs-sm c-1 b">{monsterDetail.icon} {monsterDetail.name}</span>
-          <button className="btn btn--icon btn--sm" onClick={()=>setMonsterDetail(null)} aria-label="Close">✕</button>
-        </div>
-        {["b2","b4","b6"].map(b=>monsterDetail[b]?<div className="fs-xs c-1" key={b}>{`(${b.slice(1)}pc)`} {monsterDetail[b].desc}</div>:null)}
-      </div>}
-    </div>}
-
-    {tab==="martial"&&<div className="ta-l">
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:3}}>
-        {MARTIAL_SCHOOLS.map(sc=><div key={sc.id} onClick={()=>setMonsterDetail({...sc,_type:"martial"})} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 4px",background:monsterDetail?.id===sc.id?"var(--gold-wash)":"var(--inset)",borderRadius:8,minHeight:50,border:"1px solid var(--line)",cursor:"pointer"}}>
-          <span className="fs-lg">{sc.moves[0]?.icon||"?"}</span>
-          <div className="fs-xs c-1 b ta-c">{sc.name}</div>
-        </div>)}</div>
-      {monsterDetail&&monsterDetail._type==="martial"&&<div style={{padding:"8px 10px",background:"var(--inset)",borderRadius:8,border:"1px solid "+monsterDetail.color+"22",marginTop:6}}>
-        <div className="row jc-sb ai-c mb-1">
-          <span className="fs-sm c-1 b">{monsterDetail.moves?.[0]?.icon} {monsterDetail.name}</span>
-          <button className="btn btn--icon btn--sm" onClick={()=>setMonsterDetail(null)} aria-label="Close">✕</button>
-        </div>
-        <div className="fs-xs c-1 mb-1">{monsterDetail.desc}</div>
-        {/* v6.6.5: Skill tags */}
-        <div className="row gap-1 mb-1 wrap">{(monsterDetail.tags||[]).map(t=><span key={t} style={{fontSize:12,padding:"1px 5px",borderRadius:4,background:"var(--inset)",border:"1px solid "+monsterDetail.color+"22",color:"var(--text)"}}>{t.replace("tag-","")}</span>)}</div>
-        {(monsterDetail.moves||[]).map((m,mi)=><div key={m.id} style={{fontSize:12,color:"var(--text)",padding:"3px 6px",marginBottom:2,background:"var(--inset)",borderRadius:4}}>
-          <span className="c-1">S{mi+1}: {m.name}</span>
-          {m.power>0&&<span className="c-1"> x{m.power}</span>}
-          {m.cd>0&&<span className="c-g"> CD:{m.cd}</span>}
-          {m.eff&&<span className="c-1"> [{m.eff}]</span>}
-          {m.aoe&&<span className="c-g"> AoE</span>}
-          <div style={{display:"flex",gap:2,marginTop:1}}>{genSkillTags(m).map(t=><span key={t} style={{fontSize:12,padding:"0 3px",borderRadius:4,background:"var(--gold-wash)",color:"var(--text-2)"}}>{skillTagName(t)}</span>)}</div>
-        </div>)}
-      </div>}
-      {/* v6.6.5: Rarity Multiplier reference */}
-      <div style={{marginTop:6,padding:"6px 8px",background:"var(--inset)",borderRadius:4,border:"1px solid var(--line)"}}>
-        <div className="fs-xs c-g b mb-1">Rarity Power Multiplier</div>
-        <div className="row gap-1 wrap">
-          {Object.entries(RARITY_MULT).map(([r,m])=><span key={r} style={{fontSize:12,padding:"2px 6px",borderRadius:4,background:"var(--inset)",border:`1px solid ${R_COLOR[r]}`,color:"var(--text)"}}>{R_NAME[r]}: ×{m}</span>)}
-        </div>
-      </div>
-    </div>}
-
-    {tab==="skills"&&<div className="ta-l">
-      {/* v6.6.5: Tag filter bar */}
-      <div className="row gap-1 wrap mb-2">
-        <span style={{fontSize:12,color:"var(--text)",lineHeight:"22px"}}>Tags:</span>
-        {["all",...Object.keys(TARGET_TAGS),...skillFxIds()].map(tag=>
-          <button key={tag} onClick={()=>setFilterTag(filterTag===tag||tag==="all"?"":tag)} className={`btn btn-xs${filterTag===tag||(tag==="all"&&!filterTag)?" is-sel":""}`}>{tag==="all"?"All":skillTagName(tag)}</button>)}
-      </div>
-      {/* Sub-tabs: T1 vs T2 */}
-      <div className="row gap-1 mb-2 ai-c">
-        <button onClick={()=>{setMonsterDetail({_type:"t1skills"});setT2FilterA(-1);setT2FilterB(-1)}} className={`btn btn--sm${monsterDetail?._type==="t1skills"?" is-sel":""}`}>T1 Skills ({MARTIAL_SCHOOLS.length*3})</button>
-        <button onClick={()=>{setMonsterDetail({_type:"t2skills"});setT2FilterA(-1);setT2FilterB(-1);setT2Slot(-1)}} className={`btn btn--sm${monsterDetail?._type==="t2skills"||monsterDetail?._type==="t2filtered"?" is-sel":""}`}>T2 Skills ({T2_SKILL_LIB._all?.length||0})</button>
-      </div>
-
-      {/* T1 Skills Grid */}
-      {monsterDetail?._type==="t1skills"&&<div>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(10,1fr)",gap:3}}>
-          {MARTIAL_SCHOOLS.map(sc=>sc.moves.map((m,mi)=>{
-            const tags=genSkillTags(m);if(filterTag&&!tags.includes(filterTag))return null;
-            return <div key={m.id} onClick={()=>setMonsterDetail({...m,_type:"skillDetail",schoolName:sc.name,schoolColor:sc.color,slot:mi,_tags:tags})}
-              style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"4px 2px",background:"var(--inset)",borderRadius:4,border:"1px solid var(--line)",cursor:"pointer",minHeight:48}}>
-              <span className="fs-md">{m.icon}</span>
-              <div style={{fontSize:12,color:"var(--text)",textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",maxWidth:"100%"}}>{m.name}</div>
-              <div className="fs-xs c-1">{tags.slice(0,2).join(" ")}</div>
-            </div>})).flat().filter(Boolean)}
-        </div>
-      </div>}
-
-      {/* T2 Skills — Filters + Full Grid */}
-      {(monsterDetail?._type==="t2skills"||monsterDetail?._type==="t2filtered")&&(()=>{
-        // Build pair matrix for filter UI
-        const schools=MARTIAL_SCHOOLS;const n=schools.length;
-        // Filter logic
-        let displaySkills=T2_SKILL_LIB._all||[];
-        let filterLabel="All T2 Skills";
-        if(t2FilterA>=0&&t2FilterB>=0){
-          const a=Math.min(t2FilterA,t2FilterB),b=Math.max(t2FilterA,t2FilterB);
-          displaySkills=T2_SKILL_LIB[`${a}_${b}`]||[];
-          filterLabel=`${schools[t2FilterA]?.name} × ${schools[t2FilterB]?.name} (${displaySkills.length} skills)`;
-        }else if(t2FilterA>=0){
-          displaySkills=displaySkills.filter(sk=>sk.parentA.school===t2FilterA||sk.parentB?.school===t2FilterA||(typeof sk.parentB==="object"&&MARTIAL_SCHOOLS.findIndex(s=>s.id===sk.schoolIdB)===t2FilterA));
-          // Filter by any pair involving school A
-          const idx=t2FilterA;
-          displaySkills=(T2_SKILL_LIB._all||[]).filter(sk=>{
-            const pA=sk.parentA?.school;const pB=sk.parentB?.school;
-            if(pA===undefined)return false;
-            // Find pair key
-            return pA===idx||pB===idx;
-          });
-          filterLabel=`All pairs with ${schools[t2FilterA]?.name} (${displaySkills.length} skills)`;
-        }
-        // Slot filter
-        if(t2Slot>=0){
-          displaySkills=displaySkills.filter(sk=>sk.parentA?.slot===t2Slot);
-          filterLabel+=` · S${t2Slot+1}`;
-        }
-        // v6.6.5: Tag filter
-        if(filterTag){displaySkills=displaySkills.filter(sk=>genSkillTags(sk).includes(filterTag));filterLabel+=` · #${skillTagName(filterTag)} (${displaySkills.length})`}
-        return(<div>
-          {/* School pair selector — matrix of school buttons */}
-          <div className="mb-2">
-            <div className="fs-xs c-1 mb-1">Filter by school pair:</div>
-            <div className="row gap-1 wrap mb-1">
-              <button onClick={()=>{setT2FilterA(-1);setT2FilterB(-1);setT2Slot(-1)}} className={`btn btn-xs${t2FilterA<0?" is-sel":""}`}>All</button>
-              {schools.map((sc,i)=><button key={sc.id} onClick={()=>{
-                if(t2FilterA===i){setT2FilterA(-1);setT2FilterB(-1)} // deselect
-                else if(t2FilterA<0){setT2FilterA(i);setT2FilterB(-1)} // first select
-                else{setT2FilterB(i)} // second select = pair
-              }} className={`btn btn-xs${t2FilterA===i||t2FilterB===i?" is-sel":""}`}>
-                {sc.moves[0]?.icon||"?"} {sc.name.split(" ")[0]}</button>)}
-            </div>
-            {/* Slot filter */}
-            <div className="row gap-1 mb-1">
-              <span style={{fontSize:12,color:"var(--text)",lineHeight:"20px"}}>Slot:</span>
-              {[-1,0,1,2].map(s=><button key={s} onClick={()=>setT2Slot(s)} className={`btn btn-xs${t2Slot===s?" is-sel":""}`}>{s<0?"All":`S${s+1}`}</button>)}
-              <span className="f1"/>
-              <span className="fs-xs c-1 b">{filterLabel}</span>
-            </div>
-          </div>
-          {/* Skills grid — ALL skills visible, scrollable */}
-          <div style={{display:"grid",gridTemplateColumns:"repeat(9,1fr)",gap:2,maxHeight:"52vh",overflowY:"auto",padding:"2px"}}>
-            {displaySkills.map(sk=>{
-              const scA=MARTIAL_SCHOOLS[sk.parentA?.school];
-              const scB=MARTIAL_SCHOOLS[sk.parentB?.school];
-              const pairColor=scA?.color||"#aa88ff";
-              return(<div key={sk.id} onClick={()=>setMonsterDetail({...sk,_type:"skillDetail",schoolColor:pairColor,
-                schoolName:scA&&scB?(scA.id===scB.id?scA.name:`${scA.name.split(" ")[0]}×${scB.name.split(" ")[0]}`):"T2"})}
-                style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"3px 1px",
-                  background:"var(--inset)",borderRadius:4,
-                  border:`1px solid ${pairColor}22`,cursor:"pointer",minHeight:42,position:"relative"}}>
-                <span className="fs-sm">{sk.icon}</span>
-                <div style={{fontSize:12,color:"var(--text)",textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",maxWidth:"100%",lineHeight:1.2}}>{sk.name}</div>
-                <div className="fs-xs c-1">S{(sk.parentA?.slot||0)+1} ×{+(sk.power||0).toFixed(1)}</div>
-              </div>)})}
-          </div>
-          {displaySkills.length===0&&<div style={{textAlign:"center",color:"var(--text)",fontSize:12,padding:16}}>No skills match this filter</div>}
-        </div>)})()}
-
-      {/* Skill Detail Drop Box */}
-      {monsterDetail?._type==="skillDetail"&&<div style={{padding:"10px 14px",background:"var(--inset)",borderRadius:8,marginTop:8,border:"1px solid "+(monsterDetail.schoolColor||"var(--line)")}}>
-        <div className="row jc-sb ai-c mb-2">
-          <div className="row ai-c gap-2">
-            <span className="fs-lg">{monsterDetail.icon}</span>
-            <div>
-              <div className="fs-sm c-1 b">{monsterDetail.name}</div>
-              {monsterDetail.schoolName&&<div className="fs-xs c-1">{monsterDetail.schoolName} · {monsterDetail.tier===2?"Tier 2":"Tier 1"}</div>}
-            {/* v6.6.5: Skill tags */}
-            <div className="row gap-1 mt-1">{(monsterDetail._tags||genSkillTags(monsterDetail)).map(t=>EFFECTS[t]?<EffectChip key={t} fx={{id:t,turns:0}} size="sm"/>:<span key={t} style={{fontSize:12,padding:"1px 4px",borderRadius:4,background:"var(--gold-wash)",border:"1px solid var(--line)",color:"var(--gold)"}}>{skillTagName(t)}</span>)}</div>
-            </div>
-          </div>
-          <button onClick={()=>setMonsterDetail(monsterDetail.tier===2?{_type:"t2skills"}:{_type:"t1skills"})} className="btn btn--icon btn--sm" aria-label="Close">✕</button>
-        </div>
-        <div className="fs-xs c-1 mb-1">{monsterDetail.desc||""}</div>
-        <div className="row gap-2 wrap mb-1">
-          <span className="fs-xs c-1">Power: <b>{monsterDetail.power}</b></span>
-          <span className="fs-xs c-g">CD: <b>{monsterDetail.cd}</b></span>
-          {monsterDetail.aoe&&<span className="fs-xs c-g">AoE</span>}
-          {monsterDetail.eff&&<span className="fs-xs c-1">[{EFFECTS[monsterDetail.eff]?.name||monsterDetail.eff}] {monsterDetail.effChance}%</span>}
-        </div>
-        {monsterDetail.tier===2&&(()=>{
-          // v1.0.3 (option B): every fused T2 art uses one shared T2 branch table per slot
-          const slotIdx=monsterDetail.parentA?.slot??monsterDetail.slot??0;
-          const branches=T2_SKILL_LIB._branches(monsterDetail)[slotIdx];
-          return <div style={{marginTop:4,padding:"6px 8px",background:"var(--inset)",borderRadius:4,border:"1px solid var(--line)"}}>
-            <div className="fs-xs c-1 b mb-1">Upgrade Branches (+5/+10/+15)</div>
-            <div className="fs-xs c-1 mb-1">Fused (T2) arts share one branch table per skill slot (S{slotIdx+1}).</div>
-            {branches?<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4}}>
-              {[5,10,15].map(lv=>{const opts=branches[lv];
-                return <div key={lv} style={{padding:"4px 6px",background:"var(--inset)",borderRadius:4}}>
-                  <div className="fs-xs c-g b ta-c mb-1">+{lv}</div>
-                  {opts?opts.map((b,bi)=><div key={bi} style={{fontSize:12,color:bi===0?"var(--text)":"var(--text)",padding:"2px 4px",marginBottom:2,
-                    background:"var(--inset)",borderRadius:4,border:`1px solid ${bi===0?"var(--line)":"var(--line)"}`}}>
-                    <div className="b">{b.n}</div>
-                    <div className="c-1 fs-xs">{b.d}</div>
-                  </div>):<div className="fs-xs c-1">—</div>}
-                </div>})}
-            </div>:<div className="fs-xs c-1">No branch data for this slot.</div>}
-          </div>})()}
-        {monsterDetail.tier!==2&&monsterDetail.schoolName&&(()=>{
-          // v6.6.7: Show actual branch trees for T1 skills
-          const school=MARTIAL_SCHOOLS.find(s=>s.name===monsterDetail.schoolName);
-          const slotIdx=monsterDetail.slot!==undefined?monsterDetail.slot:0;
-          const branches=school?.branches?.[slotIdx];
-          return <div style={{marginTop:4,padding:"6px 8px",background:"var(--gold-wash)",borderRadius:4,border:"1px solid var(--line)"}}>
-            <div className="fs-xs c-g b mb-1">T1 Upgrade Branches (+5/+10/+15)</div>
-            {branches?<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4}}>
-              {[5,10,15].map(lv=>{const opts=branches[lv];
-                return <div key={lv} style={{padding:"4px 6px",background:"var(--inset)",borderRadius:4}}>
-                  <div className="fs-xs c-g b ta-c mb-1">+{lv}</div>
-                  {opts?opts.map((b,bi)=><div key={bi} style={{fontSize:12,color:bi===0?"var(--text)":"var(--text)",padding:"2px 4px",marginBottom:2,
-                    background:"var(--inset)",borderRadius:4,border:`1px solid ${bi===0?"var(--line)":"var(--line)"}`}}>
-                    <div className="b">{b.n}</div>
-                    <div className="c-1 fs-xs">{b.d}</div>
-                  </div>):<div className="fs-xs c-1">—</div>}
-                </div>})}
-            </div>:<div className="fs-xs c-1">No branch data for this slot.</div>}
-          </div>})()}
-      </div>}
-    </div>}
-
-    {tab==="monsters"&&<div className="ta-l">
-      <div className="fs-sm c-g b mb-2">MINIONS</div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:3,marginBottom:10}}>
-        {MINION_DEFS.map(m=><div key={m.id} onClick={()=>setMonsterDetail(m)} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 4px",background:"var(--inset)",borderRadius:8,minHeight:50,border:"1px solid "+m.color+"22",cursor:"pointer"}}>
-          <span className="fs-lg">{ENEMY_EMOJI[m.id]||"?"}</span>
-          <div className="fs-xs c-1 b ta-c">{m.name}</div>
-        </div>)}</div>
-      <div className="fs-sm c-g b mb-2">ELITES</div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:3,marginBottom:10}}>
-        {ELITE_DEFS.map(ed=><div key={ed.id} onClick={()=>setMonsterDetail(ed)} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 4px",background:"var(--inset)",borderRadius:8,minHeight:50,border:"1px solid "+ed.color+"33",cursor:"pointer"}}>
-          <span className="fs-lg">{ELITE_EMOJI[ed.id]||"?"}</span>
-          <div className="fs-xs c-1 b ta-c">{ed.name}</div>
-        </div>)}</div>
-      <div className="fs-sm c-d b mb-2">BOSSES</div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:3}}>
-        {BOSS_DEFS.map((b,i)=><div key={b.id} onClick={()=>setMonsterDetail(b)} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 4px",background:"var(--inset)",borderRadius:8,minHeight:50,border:"1px solid "+b.color+"33",cursor:"pointer"}}>
-          <span className="fs-lg">{ENEMY_EMOJI[b.id]||"?"}</span>
-          <div className="fs-xs c-1 b ta-c">{b.name}</div>
-        </div>)}</div>
-      {monsterDetail&&!monsterDetail._type&&<div style={{padding:"10px 14px",background:"var(--inset)",border:"1px solid var(--line)",borderRadius:8,marginTop:8,boxShadow:"none"}}>
-        <div className="row jc-sb ai-c mb-2">
-          <div className="fs-md c-1 b">{ENEMY_EMOJI[monsterDetail.id]||(ELITE_EMOJI||{})[monsterDetail.id]||"?"} {monsterDetail.name}</div>
-          <button onClick={()=>setMonsterDetail(null)} className="btn btn--icon btn--sm" aria-label="Close">✕</button>
-        </div>
-        <div className="fs-xs c-1 mb-2">HP:{monsterDetail.hpM}x ATK:{monsterDetail.atkM}x SPD:{monsterDetail.spdM}x</div>
-        {/* v6.6.5: Show base SPD at sample stages */}
-        <div className="fs-xs c-g mb-1">
-          SPD by stage: {[1,5,10,20].map(st=>{
-            const isBoss=BOSS_DEFS.includes(monsterDetail);
-            const raw=capEnemySpd(Math.floor((isBoss?(88+st*4.5):(75+st*3.2))*monsterDetail.spdM));
-            return `St.${st}:${raw}`
-          }).join(" · ")}
-        </div>
-        <div className="fs-sm c-g b mb-1">Skills</div>
-        {(monsterDetail.skills||[]).map((sk,i)=><div key={i} style={{fontSize:12,color:"var(--text)",padding:"4px 6px",marginBottom:3,background:"var(--inset)",borderRadius:4}}>
-          <div className="c-1 b">{sk.name}</div>
-          <div className="fs-xs">{sk.mult>0?"DMG x"+sk.mult:""}{sk.cd>0?" CD:"+sk.cd:""}{sk.aoe?" AoE":""}{sk.eff?" ["+sk.eff+"]":""}{sk.heal?" Heal:"+sk.heal+"%":""}{sk.buff?" Buff:"+sk.buff:""}{sk.drain?" Drain":""}</div>
-        </div>)}
-      </div>}
-    </div>}
-
-    {/* v1.0.6: effects grouped by kind, drawn with the same chip as in battle */}
-    {tab==="effects"&&<div className="ta-l">
-      {[["buff","Buffs — help their owner (gold frame)"],["debuff","Debuffs — harm their owner (red frame)"],["instant","Instant — happen once"],["passive","Passive — always on"]].map(([k,t])=>
-        <div key={k} className="mb-4"><div className="panel-t">{t}</div>
-          <div className="fx-grid">{Object.values(EFFECTS).filter(ef=>ef&&ef.kind===k).map(ef=><div key={ef.id} className="inset fx-cell">
-            <EffectChip fx={{id:ef.id,turns:ef.dur||0}}/>
-            <div className="f1 mw0"><div className="fs-sm b c-1">{ef.name}{ef.dur?<span className="c-2" style={{fontWeight:400}}>{` · ${ef.dur}t`}</span>:null}</div>
-              <div className="fs-xs c-2">{ef.desc}</div></div></div>)}</div></div>)}
-    </div>}
-
-    {tab==="elements"&&<div className="ta-l">
-      {/* v6.6.5: Large gonfalon flags for encyclopedia */}
-      <div style={{display:"flex",justifyContent:"space-between",gap:6,padding:"10px 0"}}>
-        {ELEMENTS.map(el=>{const em=ELEM_MAP[el.id];const isSel=monsterDetail?.id===el.id;
-          return(<div key={el.id} onClick={()=>setMonsterDetail({...em,id:el.id,_type:"elem"})}
-            style={{flex:1,display:"flex",cursor:"pointer",minWidth:0}}>
-            <div className={`fac fac--lg el--${el.id}${isSel?" on":""}`}><span className="fac-i">{em.icon}</span><span className="fac-n">{em.name}</span></div>
-          </div>)})}
-      </div>
-      {monsterDetail&&monsterDetail._type==="elem"&&<div style={{padding:"8px 10px",background:"var(--inset)",borderRadius:8,border:"1px solid "+(monsterDetail.color||"var(--line)")+"22",marginTop:6}}>
-        <div className="row jc-sb ai-c mb-1">
-          <span className="fs-sm c-1 b">{monsterDetail.icon} <span>{`${monsterDetail.name} Faction`}</span></span>
-          <button className="btn btn--icon btn--sm" onClick={()=>setMonsterDetail(null)} aria-label="Close">✕</button>
-        </div>
-        <div className="fs-xs c-1 mb-1">{monsterDetail.desc}</div>
-        <div className="fs-xs c-2 mb-1">Counters: {monsterDetail.counters} (+28%) | Weak: {monsterDetail.weakTo} (-20%)</div>
-        {/* v6.6.5: Favor milestones */}
-        <div className="mb-1">
-          <div className="fs-xs c-1 b mb-1">✦ Favor Milestones</div>
-          {(monsterDetail.masteryBonus||[]).map((mb,i)=>
-            <div key={i} style={{fontSize:12,color:"var(--text)",padding:"1px 4px",lineHeight:1.5}}>{`Lv.${mb.lv}`}<span>: </span>{mb.desc}</div>)}
-        </div>
-        {/* v6.6.7: Differentiated Hatred milestones per faction */}
-        <div>
-          <div className="fs-xs c-d b mb-1">⚠ Hatred Milestones ({ELEM_MAP[ELEM_COUNTER_MAP[monsterDetail.id]]?.icon} {ELEM_MAP[ELEM_COUNTER_MAP[monsterDetail.id]]?.name})</div>
-          {(()=>{const hatedElem=ELEM_COUNTER_MAP[monsterDetail.id];
-            const negDesc=FACTION_HATRED[hatedElem]||FACTION_HATRED_FALLBACK;
-            return Object.entries(negDesc).map(([lv,d],i)=>
-              <div key={i} style={{fontSize:12,color:"var(--danger)",padding:"1px 4px",lineHeight:1.5}}>{`Lv.${lv}`}<span>: </span>{d}</div>)})()}
-        </div>
-      </div>}
-    </div>}
-
-    {tab==="stats"&&<div style={{display:"grid",gap:5,textAlign:"left"}}>
-      <div className="fs-sm c-g b mb-1">Damage Formula</div>
-      <div style={{fontSize:12,padding:"6px 8px",background:"var(--inset)",borderRadius:4,marginBottom:4}}>
-        <div className="c-g b mb-1">Damage Dealt Formula:</div>
-        <div>DMG = ScaleStat × Power × ElemMult × CritMult × (1 − DefReduce)</div>
-        <div className="fs-xs c-2 mt-1">DefReduce = DEF ÷ (DEF + 1200), max 50%. Pierce% ignores part of enemy DEF; skills with "pierce" ignore all of it.</div>
-        <div className="fs-xs c-2 mt-1">AoE modifier: ×0.7 | DEF Break: +50% DMG | Enemy DEF Up: DEF ×1.5</div>
-      </div>
-      <div style={{fontSize:12,padding:"6px 8px",background:"var(--inset)",borderRadius:4,marginBottom:6}}>
-        <div className="c-d b mb-1">Damage Received Formula:</div>
-        <div>RCV = max(1, EnemyATK × SkillMult − DEF × 0.45) × (1 − DMGReduce%)</div>
-        <div className="fs-xs c-2 mt-1">Shield absorbs first | Reflect returns 28% | Dodge negates hit | Counter strikes back with S1</div>
-        <div className="fs-xs c-2 mt-1">Enemy debuffs land with (skill chance − your RES), never below 15%. Fortify blocks them.</div>
-      </div>
-      {/* v6.6.5: Merged Stats + Caps — each stat shows description + cap info */}
-      <div className="fs-xs c-g b mt-1 mb-1">Stat Reference & Caps</div>
-      <div className="fs-xs c-1 mb-1">Soft cap = diminishing returns beyond. Hard cap = absolute maximum.</div>
-      {[
-        {tag:"tag-atk",name:"ATK",desc:"Attack power. Scales most skills.",soft:"No cap",hard:"No limit",color:"var(--text)"},
-        {tag:"tag-hp",name:"HP",desc:"Health points. 0 = run over. HP-scaling (Heaven Canon) has conversion rate.",soft:"No cap",hard:"No limit",color:"var(--text)"},
-        {tag:"tag-def",name:"DEF",desc:"Your DEF: incoming DMG − DEF×0.45. Enemy DEF: your DMG × (1 − DEF/(DEF+1200)), max −50%.",soft:"No cap",hard:"No limit",color:"var(--text)"},
-        {tag:"tag-spd",name:"SPD",desc:"CR gauge: each unit fills CR by SPD; at 100 it acts and drops to 0. Twice the SPD = twice the turns. Enemy SPD above 100 counts 25%.",soft:"No cap",hard:"No limit",color:"var(--text)"},
-        {tag:"tag-crt",name:"CRT%",desc:"Crit chance. -20% vs counter element. Overflow above 100% → CDM at 2:1.",soft:"No cap",hard:"100%",color:"var(--text)"},
-        {tag:"tag-crt",name:"CDM%",desc:"Crit damage multiplier. Base: 150%.",soft:"No cap",hard:"No limit",color:"var(--text)"},
-        {tag:"tag-eff",name:"EFF%",desc:"Your debuffs: Land% = SkillChance + EFF.",soft:"No cap",hard:"No limit",color:"var(--text)"},
-        {tag:"tag-def",name:"RES%",desc:"Enemy debuffs on you: Land% = SkillChance − RES, never below 15% (or the skill chance if lower).",soft:"No cap",hard:"No limit",color:"var(--text)"},
-        {tag:"tag-atk",name:"Pierce%",desc:"Ignores that share of enemy DEF.",soft:"50%",hard:"50%",color:"var(--text)"},
-        {tag:"tag-hp",name:"Lifesteal%",desc:"Heal from damage dealt. Past 20% diminished.",soft:"20%",hard:"25%",color:"var(--text)"},
-        {tag:"tag-def",name:"DMG Red%",desc:"Reduce incoming damage. Past 40% diminished.",soft:"40%",hard:"50%",color:"var(--text)"},
-        {tag:"tag-spd",name:"Dodge%",desc:"Evade attack completely. Past 30% diminished.",soft:"30%",hard:"40%",color:"var(--text)"},
-        {tag:"tag-atk",name:"Counter%",desc:"Chance to strike back with S1 when hit. DMG = S1 × (1 − rate×0.2). At 100%: 80% DMG.",soft:"No cap",hard:"100%",color:"var(--text)"},
-        {tag:"tag-hp",name:"Regen%",desc:"Heals this share of max HP at the start of each of your turns.",soft:"No cap",hard:"No limit",color:"var(--text)"},
-      ].map(s=><div key={s.name} style={{display:"flex",alignItems:"center",gap:6,padding:"5px 8px",background:"var(--inset)",borderRadius:4}}>
-        <Tag cls={s.tag}>{s.name}</Tag>
-        <span className="fs-xs c-1 f1">{s.desc}</span>
-        <span style={{fontSize:12,color:"var(--text)",minWidth:48,textAlign:"right"}}>{s.soft==="No cap"?"—":s.soft}/{s.hard==="No limit"?"∞":s.hard}</span>
-      </div>)}
-    </div>}
-
-    {tab==="achieve"&&<div style={{display:"grid",gap:6,textAlign:"left"}}>
-      {[{k:"kills",icon:"💀",label:"Monsters Slain"},{k:"items",icon:"📦",label:"Items Collected"},
-        {k:"arts",icon:"📜",label:"Arts Learned"},{k:"stages",icon:"⛰",label:"Stages Cleared"},
-        {k:"fusions",icon:"⚗",label:"Fusions Done"},{k:"enhances",icon:"💎",label:"Enhancements"},
-        {k:"endlessBest",icon:"♾",label:"Endless Best Stage"}
-      ].map(a=>{const val=(run?.achievements||{})[a.k]||0;
-        return <div key={a.k} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 10px",background:"var(--inset)",borderRadius:4}}>
-          <span className="fs-lg">{a.icon}</span>
-          <div className="f1"><div className="fs-xs">{a.label}</div></div>
-          <span className="fs-md c-g b">{val}</span>
-        </div>})}
-    </div>}
-
+    <div className={`cx${onPage?" cx--page":" cx--list"}`}>
+      <aside className="cx-side">
+        <div className="cx-cats">{CODEX_CATS.map(c=><button key={c.k} className={`btn btn--sm${catK===c.k?" is-sel":""}`} onClick={()=>go("cat:"+c.k)}><span className="cx-ci">{c.i}</span>{c.l}</button>)}</div>
+        {(catK==="arts"||catK==="skills")&&<div className="cx-filter">
+          <label><span>Tier</span><select className="sel" value={fTier} onChange={e=>setFTier(e.target.value)}><option value="all">T1 + T2</option><option value="t1">T1</option><option value="t2">T2</option></select></label>
+          <label><span>Effect</span><select className="sel" value={fFx} onChange={e=>setFFx(e.target.value)}><option value="">Any effect</option>{fxOpts.map(f=><option key={f.id} value={f.id}>{`${f.icon} ${f.name}`}</option>)}</select></label>
+          {filtering&&<div className="fs-xs c-2">{`${list.length} results`}<button className="btn btn--sm" style={{marginLeft:8}} onClick={()=>{setFTier("all");setFFx("")}}>Clear</button></div>}
+        </div>}
+        <div className="cx-items">{!catK?<div className="fs-sm c-2" style={{padding:8}}>Pick a section above, or search.</div>
+          :groups.map(gr=>{const fold=gr.raw==="T2"&&!filtering;const open=!fold||openGrp.T2;
+            return <div key={gr.g} className="cx-grp">{gr.g&&<button className="sect-h cx-gh" onClick={()=>fold&&setOpenGrp(o=>({...o,T2:!o.T2}))} aria-expanded={open}><span>{`${gr.g} (${gr.items.length})`}</span>{fold&&<span className={`chev${open?" open":""}`}/>}</button>}
+              {open&&gr.items.map(e=><button key={e.key} className={`btn btn--ghost cx-it${e.key===cur?" on":""}`} onClick={()=>go(e.key)} aria-current={e.key===cur?"page":undefined}>
+                <span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><span className="f1 mw0"><span className="cx-in">{e.name}</span>{e.sub&&<span className="cx-is">{e.sub}</span>}</span></button>)}</div>})}
+          {catK&&!groups.length&&<div className="fs-sm c-2" style={{padding:8}}>Nothing matches these filters.</div>}</div>
+      </aside>
+      <div className="cx-page" ref={pageRef}><CodexPage k={cur} run={run}/></div>
     </div>
-  </React.Fragment>);
-  // v1.0.5: inline = fills the content area (tabs stay put, the body scrolls), same frame as every other tab
+  </CodexCtx.Provider>;
   return inline?<div className="panel enc enc--inline">{body}</div>
-    :<div style={OVL}><div className="panel panel--main modal enc fade-in" style={{maxWidth:960}}>{body}</div></div>}
+    :<div style={OVL}><div className="panel panel--main modal enc fade-in" style={{maxWidth:1100,width:"calc(100% - 32px)",height:"calc(100vh - 32px)"}}>{body}</div></div>}
 
 function DismantleModal({item,onConfirm,onCancel}){
   const ri=RARITIES.indexOf(item.rarity);const dust=Math.max(1,(ri+1)*3+(item.level||0)*2);
@@ -4519,14 +4567,9 @@ function DismantleModal({item,onConfirm,onCancel}){
     </div>
   </div></div>)}
 
-function StageTransition({stage,mode,onDone}){
-  useEffect(()=>{const t=setTimeout(onDone,1800);return()=>clearTimeout(t)},[onDone]);
-  return(<div style={{position:"fixed",inset:0,zIndex:800,background:"var(--inset)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8}}>
-    <div style={{width:"100%",height:2,background:C.gold,animation:"stageWipe .5s ease-out forwards",transformOrigin:"left"}}/>
-    <div style={{fontSize:"clamp(16px,4vw,30px)",color:"var(--gold)",textShadow:"none",animation:"goldPulse 1s infinite",letterSpacing:4}}>STAGE {stage}</div>
-    <div style={{color:"var(--text)",fontSize:20,letterSpacing:3}}>{MODES[mode]?.name?.toUpperCase()}</div>
-    <div style={{width:"100%",height:2,background:C.gold,animation:"stageWipe .5s .06s ease-out forwards",transformOrigin:"right"}}/>
-  </div>)}
+// v1.0.8: the stage banner plays inside the battle frame, like the wave banner (it used to cover the whole screen)
+function StageTransition({stage,mode}){
+  return(<div className="wave-banner stage-banner" aria-live="polite"><span><b>{`Stage ${stage}`}</b><small>{MODES[mode]?.name}</small></span></div>)}
 
 // v6.3: Element change modal
 function ElemChangeModal({onSelect,onCancel,currentElem}){
@@ -4682,6 +4725,21 @@ function consumeStack(inv,subtype){
 // ===================== v1.0.7: HUB (main menu), FACTIONS, SHOP, HUNT PREPARATION =====================
 // The main menu is a hub: Adventure in the middle (one big Continue button, then the modes), a bottom bar with
 // Character, Martial Arts, Factions, Shop and Encyclopedia (keys 1–6), currencies at the top.
+// v1.0.8: red dots — a tab shows one while it holds something the player has not looked at yet
+function newsSigs(p){if(!p)return null;
+  const eq=p.equips||[];const gs={};EQUIP_SLOTS.forEach((sl,i)=>{gs[sl.id]=eq[i]?calcGearScore(eq[i]):-1});
+  const inv=p.inventory||[];
+  const hero=inv.filter(x=>x.type==="equip"&&calcGearScore(x)>gs[x.slot]).map(x=>x.id);
+  const arts=inv.filter(x=>x.type==="martial").map(x=>x.id);
+  const rank=FAC_RANK_LV.filter(r=>(p.masteryLv||0)>=r).length;
+  const tiers=HUNT_GROUPS.reduce((a,g)=>a+((p.huntClears?.[g.id]??-1)>=2?1:0)+((p.huntClears?.[g.id]??-1)>=3?1:0),0);
+  const ess=p.essence||0;const afford=[1,2,3,6,8,12,24].filter(c=>ess>=c).length;
+  return{hero,arts,faction:`${p.elemId}:${rank}`,shop:afford>0?`${tiers}:${afford}`:"",book:"v1.0.8",log:CHANGE_LOGS[0].ver}}
+function newsOf(sig,seen){if(!sig||!seen)return{};const o={};
+  ["hero","arts"].forEach(k=>{const s=new Set(seen[k]||[]);o[k]=sig[k].some(id=>!s.has(id))});
+  ["faction","shop","book","log"].forEach(k=>{o[k]=!!sig[k]&&sig[k]!==seen[k]});return o}
+function loadSeen(){try{return JSON.parse(localStorage.getItem("homa_seen")||"null")}catch(e){return null}}
+function saveSeen(v){try{localStorage.setItem("homa_seen",JSON.stringify(v))}catch(e){}}
 const HUB_TABS=[{k:"home",l:"Adventure",i:"\uE052"},{k:"hero",l:"Character",i:"\uE026"},{k:"arts",l:"Martial Arts",i:"\uE025"},
   {k:"faction",l:"Factions",i:"\uE04C"},{k:"shop",l:"Shop",i:"\uE05F"},{k:"book",l:"Encyclopedia",i:"\uE05B"}];
 function invCount(inv,sub){return(inv||[]).filter(x=>x.subtype===sub).reduce((a,x)=>a+(x.count||1),0)}
@@ -4829,7 +4887,8 @@ function FactionView({player,onChangeFaction}){
         <div className="fd-rel fs-sm c-2">{"Counters "}<b className="c-1">{ELEM_MAP[e.counters]?.name}</b>{" · Weak to "}<b className="c-1">{ELEM_MAP[e.weakTo]?.name}</b></div>
         <div className="fs-xs c-1 ta-c">{e.desc}</div>
         {!isOwn&&<div className="col gap-1 ai-c mt-2"><span className="fs-xs c-2">{`Reset Pills: ${player.resetPills||0}`}</span>
-          <button className="btn btn--sm" disabled={!(player.resetPills>0)} onClick={()=>onChangeFaction(sel)}>Join this faction (1 Reset Pill)</button></div>}
+          {onChangeFaction?<button className="btn btn--sm" disabled={!(player.resetPills>0)} onClick={()=>onChangeFaction(sel)}>Join this faction (1 Reset Pill)</button>
+            :<span className="fs-xs c-2">Change faction from the main menu.</span>}</div>}
       </section>
       <section className="fd-main">
         <div className="panel-t">Ranks</div>
@@ -4912,6 +4971,12 @@ function App(){
     return{...upgradeTarget,idx:liveIdx,item:liveItem};
   },[upgradeTarget,run?.equips,run?.inventory]);
   const[showTransition,setShowTransition]=useState(null);
+  // v1.0.8: the stage banner lasts 1.5 s, then combat starts (timer lives here so other tabs do not stall it)
+  useEffect(()=>{if(!showTransition)return;const t=setTimeout(()=>{setShowTransition(null);setRun(prev=>{
+        if(!prev||prev.phase!=="transition")return prev;
+        const mart=prev.martial?{...prev.martial,moves:prev.martial.moves.map(m=>({...m,currentCd:0}))}:prev.martial;
+        const ns={...prev,phase:"combat",martial:mart,_roundNum:0,_lastActor:null,combatSeq:0};
+        return resolveEnemyPhase(ns)})},1500);return()=>clearTimeout(t)},[showTransition]);
   const[savedPlayer,setSavedPlayer]=useState(()=>loadFromLS());
   const[toast,setToast]=useState(null);const[buffChoices,setBuffChoices]=useState(null);
   const[pausedRun,setPausedRun]=useState(null);const[skillBranch,setSkillBranch]=useState(null);
@@ -4924,7 +4989,7 @@ function App(){
   useEffect(()=>{if(_lang)applyLang(_lang);
     const on=()=>setLangState(_lang);window.addEventListener("homa-lang",on);return()=>window.removeEventListener("homa-lang",on)},[]);
   // v1.0.7: two colour sets — Giấy Dó (light, default) and Kim Dạ (dark); motion setting for screen transitions
-  const[showChangelog,setShowChangelog]=useState(false);
+  const[showChangelog,setShowChangelog]=useState(false);const[showCredits,setShowCredits]=useState(false);
   const[theme,setThemeState]=useState(getTheme);const setTheme=useCallback(t=>{applyTheme(t);setThemeState(t)},[]);
   const[motion,setMotionState]=useState(getMotion);const setMotion=useCallback(m=>{applyMotion(m);setMotionState(m)},[]);
   useEffect(()=>{applyTheme(getTheme());applyMotion(getMotion())},[]);
@@ -4942,6 +5007,26 @@ function App(){
       if(p){setPlayer(p);setScreen("menu")}},[]);
   // v1.0.7: the character as the hub sees it (the camp run holds the newest gear while Character / Martial Arts is open)
   const hubPlayer=useMemo(()=>run?.mode==="camp"?runToPlayer(run):player,[run,player]);
+  // v1.0.8: open an Encyclopedia page from anywhere (info pop-ups, right-click on marked things)
+  const[codexReq,setCodexReq]=useState(null);
+  const codexRef=useRef({});
+  useEffect(()=>{const h=ev=>{const k=codexRef.current;const key=ev.detail;if(!key)return;setCodexReq({key,n:Date.now()});
+      if(k.screen==="run"&&k.run&&k.run.mode!=="camp")k.goTab("book");else if(k.screen==="menu")k.goHub("book")};
+    const ctx=ev=>{const el=ev.target.closest?.("[data-codex]");if(!el)return;ev.preventDefault();openCodex(el.dataset.codex)};
+    window.addEventListener("homa:codex",h);document.addEventListener("contextmenu",ctx);
+    return()=>{window.removeEventListener("homa:codex",h);document.removeEventListener("contextmenu",ctx)}},[]);
+  // v1.0.8: red dots
+  const[seen,setSeen]=useState(loadSeen);
+  const newsSrc=screen==="run"&&run&&run.mode!=="camp"?run:hubPlayer;
+  const sig=useMemo(()=>newsSigs(newsSrc),[newsSrc]);
+  const markSeen=useCallback(keys=>{if(!sig)return;setSeen(prev=>{const n={...(prev||{})};keys.forEach(k=>{n[k]=sig[k]});saveSeen(n);return n})},[sig]);
+  // first time with dots: everything counts as seen, except the change log and the encyclopedia after an update
+  const hadSave=useRef((()=>{try{return!!localStorage.getItem(SAVE_KEY)}catch(e){return false}})());
+  useEffect(()=>{if(sig&&!seen){const n={...sig};if(hadSave.current){n.book="";n.log=""}setSeen(n);saveSeen(n)}},[sig,seen]);
+  const news=useMemo(()=>newsOf(sig,seen),[sig,seen]);
+  const activeTab=screen==="run"&&run?.mode!=="camp"?tab:hubTab;
+  useEffect(()=>{if(news[activeTab])markSeen([activeTab])},[activeTab,news,markSeen]);
+  useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
   const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
     const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
     // v6.6.5: Endless continue from endlessBest
@@ -5000,11 +5085,13 @@ function App(){
     const fl={...(p.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};const lv=Math.max(0,fl[newElemId]||0);
     return{...p,elemId:newElemId,elem:ELEM_MAP[newElemId],masteryLv:lv,masteryExp:0,factionLevels:fl,resetPills:(p.resetPills||0)-1}});
     flash("🔮 Faction changed")},[flash]);
-  const buyHub=useCallback((item,price)=>{
-    const give=p=>{if(!p||(p.essence||0)<price)return p;const e={...p,essence:(p.essence||0)-price};
+  const shopGive=(p,item,price)=>{if(!p||(p.essence||0)<price)return p;const e={...p,essence:(p.essence||0)-price};
       if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
       return{...e,inventory:item.stackable?addToInv(p.inventory||[],item):[...(p.inventory||[]),item]}};
+  const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
     setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`✦ ${item.type==="equip"?item.displayName:item.name}`)},[flash]);
+  // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
+  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`✦ ${item.type==="equip"?item.displayName:item.name}`)},[flash]);
   // the camp run is saved like the character
   useEffect(()=>{if(run?.mode==="camp")saveToLS(runToPlayer(run))},[run]);
 
@@ -5546,7 +5633,7 @@ function App(){
 
   const inCombat=run?.phase==="combat";
   // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
-  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,setTab:goTab,showMenu,setShowMenu,goHub};
+  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,setTab:goTab,showMenu,setShowMenu,goHub};codexRef.current={screen,run,goTab,goHub};
   // v1.0.6: Esc closes the top dialog / the ⚙ menu anywhere; Q W E R switch the main tabs during a run
   useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
     if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
@@ -5580,7 +5667,7 @@ function App(){
             <div className="hero-mid">
               <div className="panel"><div className="panel-t">Equipment</div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
                 <button onClick={()=>setShowEquipRec(true)} className="btn" style={{marginTop:8,width:"100%"}}>Gear Advisor</button>
               </div>
               {liveUpgradeTarget?<div className="panel"><div className="panel-t">Upgrade</div>
@@ -5595,7 +5682,7 @@ function App(){
               <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
             </div>
           </div>);
   const artsView=run&&(<div className="grid-2">
@@ -5606,7 +5693,7 @@ function App(){
               <InvPanel only="martial" run={run} onEquip={doEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked)setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
             </div>
             <div className="panel"><div className="panel-t">Fusion</div><FusionBox run={run} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} locked={inCombat}/></div>
           </div>);
@@ -5617,13 +5704,14 @@ function App(){
       {run&&skillBranch&&<SkillBranchModal skillName={skillBranch.skillName} level={skillBranch.level} branches={skillBranch.branches} onPick={doPickSkillBranch}/>}
       {run&&showEquipRec&&<EquipRecModal onClose={()=>setShowEquipRec(false)} run={run} onAutoEquip={doAutoEquip}/>}
       {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
+      {showCredits&&<CreditsModal onClose={()=>setShowCredits(false)}/>}
       {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
         ctx={{alive:Math.max(1,run.enemies.filter(e=>e.hp>0).length),boss:run.enemies.some(e=>e.hp>0&&(e.isBoss||e.isElite)),hpPct:run.hp/Math.max(1,run.maxHp)}}/>}
       {run&&showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
       {toast&&<div className="toast">{toast}</div>}
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
   </React.Fragment>;
-  const settingsProps={lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMotion,onChangelog:()=>setShowChangelog(true),onClose:()=>setShowMenu(false)};
+  const settingsProps={lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMotion,onChangelog:()=>setShowChangelog(true),onCredits:()=>setShowCredits(true),onClose:()=>setShowMenu(false),logNew:news.log};
 
   // v1.0.7: the hub (main menu)
   if(screen==="menu"&&player){
@@ -5632,11 +5720,10 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">HoMa: Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.0.7c</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.0.8</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
-          <button data-menu-btn className={`btn nav-btn btn--icon${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}</button>
-          {showMenu&&<SettingsMenu {...settingsProps}/>}
+          <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
         </div>
       </header>
       <div className={`hub-view hv-${hubTab}`}>
@@ -5650,46 +5737,48 @@ function App(){
         {campTab&&!pausedRun&&run?.mode==="camp"&&(hubTab==="hero"?heroView:artsView)}
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
-        {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp}/>}
+        {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
       </div>
       <nav className="hub-nav" aria-label="Main menu">
         {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-keyshortcuts={String(i+1)} aria-current={hubTab===t.k?"page":undefined}>
           <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><kbd className="nav-k" data-notr>{i+1}</kbd>
-          {t.k==="shop"&&(hp.essence||0)>=SHOP_PRICE.epic&&<span className="dot-new" aria-label="You can buy something"/>}</button>)}
+          {news[t.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
         onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}}/>}
       {sharedModals}
+      {showMenu&&<SettingsMenu {...settingsProps}/>}
     </div>);
   }
 
   if(screen==="run"&&run&&run.mode!=="camp"){
-    return(<div style={{minHeight:"100vh"}}>
-      {showTransition&&<StageTransition stage={showTransition.stage} mode={showTransition.mode} onDone={()=>{setShowTransition(null);setRun(prev=>{
-        if(!prev||prev.phase!=="transition")return prev;
-        const mart=prev.martial?{...prev.martial,moves:prev.martial.moves.map(m=>({...m,currentCd:0}))}:prev.martial;
-        const ns={...prev,phase:"combat",martial:mart,_roundNum:0,_lastActor:null,combatSeq:0};
-        return resolveEnemyPhase(ns)})}}/>}
-      <div className="app2">
-        {/* v1.0.3: one row of icons; each opens one view */}
-        <nav className="topnav">
-          <span className="logo">HoMa</span>
-          {NAV_TABS.map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn nav-btn${tab===tb.k?" on":""}`} title={`${tb.l} (${tb.key})`} aria-label={tb.l} aria-keyshortcuts={tb.key}>
-            {NAV_ICON[tb.k]}<span className="nav-l">{tb.l}</span><kbd className="nav-k" data-notr>{tb.key}</kbd></button>)}
-          <div className="nav-end">
-            <button data-menu-btn className={`btn nav-btn btn--icon${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}</button>
-            {showMenu&&<SettingsMenu {...settingsProps} onReturnMenu={onReturnMenu}/>}
-          </div>
-        </nav>
+    return(<div className="menu-screen hub run-screen">
+      {/* v1.0.8: same frame as the main menu: header, then the six tabs (top on computers, bottom on phones) */}
+      <header className="menu-top">
+        <span className="menu-title">HoMa</span>
+        <span className="c-2 fs-sm run-where">{`Stage ${run.stage}`}<span> · </span>{MODES[run.mode]?.name}</span>
+        <CurrencyBar p={run}/>
+        <div className="nav-end">
+          <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
+        </div>
+      </header>
+      <nav className="hub-nav" aria-label="Battle menu">
+        {NAV_TABS.map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+          <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
+          {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
+      </nav>
+      <div className={`hub-view rv-${tab}`}>
         <div className="view">
           {tab==="battle"&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget}
             onBreakthrough={doBreakthrough} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
             onHuntReplay={doHuntReplay} onPreviewSkill={setPreviewMove} previewMove={previewMove}
-            onShowSkillPlan={()=>setShowSkillPlan(v=>!v)}/>}
+            onShowSkillPlan={()=>setShowSkillPlan(v=>!v)} stageBanner={showTransition}/>}
           {/* v1.0.5: Character and Gear are one screen — stats once (left), equipped (middle), bag (right) */}
           {tab==="hero"&&heroView}
           {tab==="arts"&&artsView}
-          {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={run}/>}
+          {tab==="faction"&&<FactionView player={run}/>}
+          {tab==="shop"&&<ShopView player={run} onBuy={buyRun}/>}
+          {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={run} openKey={codexReq}/>}
         </div>
       </div>
       {run.phase==="loot"&&<LootModal loots={run.pendingLoot} expGain={run._lootExp||0} gold={run._lootGold||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot}
@@ -5701,6 +5790,7 @@ function App(){
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
       {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}
       {sharedModals}
+      {showMenu&&<SettingsMenu {...settingsProps} onReturnMenu={onReturnMenu}/>}
     </div>)}
   return null;
 }
