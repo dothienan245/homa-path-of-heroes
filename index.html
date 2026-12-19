@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.7</title>
+<title>HoMa: Path of Heroes v1.0.8</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -17,9 +17,9 @@
 :root{
   --world-0:#0f1120;--world:#16182a;--panel:#1f2238;--panel-raised:#272b46;--inset:#121428;
   --line:rgba(220,180,80,.18);--line-strong:rgba(220,180,80,.40);
-  --text:#e6dfcc;--text-2:#a3a1b8;--text-3:#9a99b0;
+  --text:#e6dfcc;--text-2:#b3b1c6;--text-3:#9a99b0;
   --gold:#dcb450;--gold-hi:#f0d878;--gold-lo:#9a7a30;--gold-wash:rgba(220,180,80,.10);--on-gold:#16182a;
-  --hp:#6fbf73;--danger:#e0604a;--shield:#6a9ee0;
+  --hp:#6fbf73;--danger:#f08a78;--shield:#6a9ee0;
   --el-fire:#e0674a;--el-water:#4f8fe0;--el-wood:#5fb35a;--el-metal:#c9cdd3;--el-earth:#c99a4e;
   --r-common:#9a9aa6;--r-uncommon:#5fb36b;--r-rare:#5a9ee0;--r-epic:#b07ae0;--r-legend:#dcb450;--r-mythic:#e06a9a;
   --fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:26px;--fs-2xl:34px;
@@ -517,6 +517,14 @@ html[data-vt="fade"]::view-transition-old(root),html[data-vt="fade"]::view-trans
 html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important}
 html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation-duration:.12s!important;animation-iteration-count:1!important;transition-duration:.12s!important}
 html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
+
+/* v1.0.7 fix: a disabled control stays readable — inset fill, strong frame, muted text — instead of fading to 45% */
+.btn:disabled,.btn:disabled:hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none}
+.btn--primary:disabled,.btn--primary:disabled:hover{background:var(--inset)!important;border-color:var(--btn-line)!important;color:var(--text-3)!important}
+.btn:disabled *{color:inherit}
+.skill2:disabled .sk-icon,.skill2:disabled .sk-name{color:var(--text-2)}
+.sel:disabled{opacity:1;background:var(--inset);color:var(--text-3)}
+:root[data-theme="giay-do"]{--gold:#6b5214;--gold-hi:#57420f}
 </style>
 </head>
 <body>
@@ -527,19 +535,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.7...":"Loading HoMa v1.0.7...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.8...":"Loading HoMa v1.0.8...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.7 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2318,6 +2326,15 @@ Object.assign(I18N_VI, {
   "Faction levels are kept when you return to the menu": "Cấp phe phái được giữ khi trở về màn chính",
   "Retry after a Hunt defeat keeps the difficulty and the Hunt setup": "Thử lại sau khi thua Săn giữ nguyên độ khó và lựa chọn Săn"
 });
+Object.assign(I18N_VI, {
+  "Next and Begin on the character screen were light text on a light button; they are gold buttons with dark text now": "Nút Tiếp và Bắt đầu ở màn tạo nhân vật từng có chữ sáng trên nền sáng; nay là nút vàng chữ đậm",
+  "Disabled buttons keep a frame and readable text instead of fading out (skills on cooldown, Confirm, Next)": "Nút đang khóa giữ viền và chữ đọc được thay vì mờ đi (chiêu đang hồi, Xác nhận, Tiếp)",
+  "Encyclopedia filters, Gear Advisor presets, close marks and the Victory buttons use the standard button frame": "Bộ lọc Bách khoa, mẫu của Cố vấn trang bị, dấu đóng và các nút ở màn Chiến thắng dùng viền nút chuẩn",
+  "Kim Dạ: secondary text and red text are brighter so they read on buttons": "Kim Dạ: chữ phụ và chữ đỏ sáng hơn để đọc rõ trên nút",
+  "Character screen: the advantage line under the elements is translated": "Màn tạo nhân vật: dòng lợi thế dưới ngũ hành đã được dịch",
+  "A new check walks every screen and dialog in both colour sets and fails on low-contrast text or a button without a visible edge": "Bài kiểm tra mới đi qua mọi màn và hộp thoại ở cả hai bộ màu, báo lỗi khi chữ thiếu tương phản hoặc nút không thấy viền",
+  "Tests": "Kiểm thử"
+});
 Object.assign(I18N_VI_NUM, {
   "Continue Endless · Stage #": "Tiếp tục Vô Tận · Ải #",
   "Best Stage # · Milestone boss at Stage #": "Ải cao nhất # · Trùm mốc ở Ải #",
@@ -2326,6 +2343,7 @@ Object.assign(I18N_VI_NUM, {
   "# Hunt Essence": "# Tinh hoa Săn",
   "Next rank at Lv.#": "Bậc kế ở Cấp #",
   "Mastery Lv.#": "Lĩnh ngộ Cấp #",
+  "Advantage: #% DMG, Disadvantage: #% CRT #% DMG": "Khi khắc: #% sát thương · Khi bị khắc: #% CRT, #% sát thương",
   "Chance #%": "Tỉ lệ #%",
   "# / # to Lv.#": "# / # tới Cấp #",
   "next rank at Lv.#": "bậc kế ở Cấp #",
@@ -2606,7 +2624,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.0.7")), React.createElement("button", {
+  }, "v1.0.8")), React.createElement("button", {
     className: "btn",
     onClick: () => {
       onChangelog();
@@ -12981,12 +12999,10 @@ function EquipPanel({
       onUneq(forgeSlot);
       setForgeSlot(-1);
     },
-    className: "btn",
+    className: "btn btn--danger",
     style: {
       flex: 1,
       fontSize: 12,
-      color: "var(--danger)",
-      border: "1px solid rgba(224,96,74,.45)",
       padding: "3px"
     }
   }, "\u2715 Unequip"))));
@@ -13361,9 +13377,7 @@ function InvPanel({
       style: {
         flex: 1,
         fontSize: 12,
-        padding: "4px",
-        background: "var(--gold-wash)",
-        color: "var(--gold)"
+        padding: "4px"
       }
     }, "\u2692 Upgrade"), isEq && React.createElement("button", {
       onClick: () => onToggleLockInv(si),
@@ -14399,13 +14413,9 @@ function CharSelectModal({
     }, "\u2190 Back"), React.createElement("button", {
       onClick: () => pickedArt && onStart(elem, pickedArt),
       disabled: !pickedArt,
-      className: "btn",
+      className: "btn btn--primary btn-lg",
       style: {
-        color: pickedArt ? "var(--on-gold)" : "var(--text-3)",
-        border: "none",
-        padding: "7px 20px",
-        fontSize: 20,
-        fontWeight: 600
+        fontSize: 20
       }
     }, "Begin \u2192"))));
   }
@@ -14637,18 +14647,24 @@ function CharSelectModal({
   }, "Advantage: +28% DMG, Disadvantage: -20% CRT -20% DMG")), React.createElement("button", {
     onClick: () => elem && setStep(2),
     disabled: !elem,
-    className: "btn",
+    className: "btn btn--primary btn-lg",
     style: {
       width: "100%",
-      color: elem ? "var(--on-gold)" : "var(--text-3)",
-      border: "none",
-      padding: "9px",
-      fontSize: 20,
-      fontWeight: 600
+      fontSize: 20
     }
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.0.8",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Fixes",
+    items: ["Next and Begin on the character screen were light text on a light button; they are gold buttons with dark text now", "Disabled buttons keep a frame and readable text instead of fading out (skills on cooldown, Confirm, Next)", "Encyclopedia filters, Gear Advisor presets, close marks and the Victory buttons use the standard button frame", "Kim Dạ: secondary text and red text are brighter so they read on buttons", "Character screen: the advantage line under the elements is translated"]
+  }, {
+    cat: "Tests",
+    items: ["A new check walks every screen and dialog in both colour sets and fails on low-contrast text or a button without a visible edge"]
+  }]
+}, {
   ver: "v1.0.7",
   date: "20/12/2026",
   changes: [{
@@ -15047,22 +15063,14 @@ function VictoryModal({
     className: "row gap-2 jc-c"
   }, React.createElement("button", {
     onClick: onEndless,
-    className: "btn",
+    className: "btn btn-lg",
     style: {
-      background: "var(--gold-wash)",
-      border: "1px solid var(--line-strong)",
-      color: "var(--gold)",
-      padding: "7px 18px",
       fontSize: 20
     }
   }, "\u267E Endless"), React.createElement("button", {
     onClick: onMenu,
-    className: "btn",
+    className: "btn btn--primary btn-lg",
     style: {
-      background: "var(--gold)",
-      color: "var(--on-gold)",
-      border: "none",
-      padding: "7px 18px",
       fontSize: 20
     }
   }, "\u2630 Menu"))));
@@ -15395,14 +15403,7 @@ function EncyclopediaModal({
   }, "Tags:"), ["all", ...Object.keys(TARGET_TAGS), ...skillFxIds()].map(tag => React.createElement("button", {
     key: tag,
     onClick: () => setFilterTag(filterTag === tag || tag === "all" ? "" : tag),
-    className: "btn",
-    style: {
-      padding: "1px 6px",
-      fontSize: 12,
-      background: filterTag === tag ? "var(--gold-wash)" : "var(--inset)",
-      border: "1px solid " + (filterTag === tag ? "var(--line-strong)" : "var(--line)"),
-      color: filterTag === tag ? "var(--gold)" : "var(--text-2)"
-    }
+    className: `btn btn-xs${filterTag === tag || tag === "all" && !filterTag ? " is-sel" : ""}`
   }, tag === "all" ? "All" : skillTagName(tag)))), React.createElement("div", {
     className: "row gap-1 mb-2 ai-c"
   }, React.createElement("button", {
@@ -15413,13 +15414,7 @@ function EncyclopediaModal({
       setT2FilterA(-1);
       setT2FilterB(-1);
     },
-    className: "btn",
-    style: {
-      padding: "4px 10px",
-      fontSize: 12,
-      background: monsterDetail?._type === "t1skills" ? "var(--gold-wash)" : "var(--inset)",
-      color: "var(--gold)"
-    }
+    className: `btn btn--sm${monsterDetail?._type === "t1skills" ? " is-sel" : ""}`
   }, "T1 Skills (", MARTIAL_SCHOOLS.length * 3, ")"), React.createElement("button", {
     onClick: () => {
       setMonsterDetail({
@@ -15429,12 +15424,7 @@ function EncyclopediaModal({
       setT2FilterB(-1);
       setT2Slot(-1);
     },
-    className: "btn",
-    style: {
-      padding: "4px 10px",
-      fontSize: 12,
-      background: monsterDetail?._type === "t2skills" || monsterDetail?._type === "t2filtered" ? "var(--inset)" : "var(--inset)"
-    }
+    className: `btn btn--sm${monsterDetail?._type === "t2skills" || monsterDetail?._type === "t2filtered" ? " is-sel" : ""}`
   }, "T2 Skills (", T2_SKILL_LIB._all?.length || 0, ")")), monsterDetail?._type === "t1skills" && React.createElement("div", null, React.createElement("div", {
     style: {
       display: "grid",
@@ -15521,12 +15511,7 @@ function EncyclopediaModal({
         setT2FilterB(-1);
         setT2Slot(-1);
       },
-      className: "btn",
-      style: {
-        padding: "2px 8px",
-        fontSize: 12,
-        background: t2FilterA < 0 ? "var(--inset)" : "var(--inset)"
-      }
+      className: `btn btn-xs${t2FilterA < 0 ? " is-sel" : ""}`
     }, "All"), schools.map((sc, i) => React.createElement("button", {
       key: sc.id,
       onClick: () => {
@@ -15540,12 +15525,7 @@ function EncyclopediaModal({
           setT2FilterB(i);
         }
       },
-      className: "btn",
-      style: {
-        padding: "2px 6px",
-        fontSize: 12,
-        border: "1px solid " + (t2FilterA === i || t2FilterB === i ? sc.color + "66" : "var(--line)")
-      }
+      className: `btn btn-xs${t2FilterA === i || t2FilterB === i ? " is-sel" : ""}`
     }, sc.moves[0]?.icon || "?", " ", sc.name.split(" ")[0]))), React.createElement("div", {
       className: "row gap-1 mb-1"
     }, React.createElement("span", {
@@ -15557,13 +15537,7 @@ function EncyclopediaModal({
     }, "Slot:"), [-1, 0, 1, 2].map(s => React.createElement("button", {
       key: s,
       onClick: () => setT2Slot(s),
-      className: "btn",
-      style: {
-        padding: "1px 6px",
-        fontSize: 12,
-        background: t2Slot === s ? "var(--inset)" : "var(--inset)",
-        border: "1px solid " + (t2Slot === s ? "var(--line)" : "var(--line)")
-      }
+      className: `btn btn-xs${t2Slot === s ? " is-sel" : ""}`
     }, s < 0 ? "All" : `S${s + 1}`)), React.createElement("span", {
       className: "f1"
     }), React.createElement("span", {
@@ -15662,18 +15636,14 @@ function EncyclopediaModal({
       border: "1px solid var(--line)",
       color: "var(--gold)"
     }
-  }, skillTagName(t)))))), React.createElement("span", {
+  }, skillTagName(t)))))), React.createElement("button", {
     onClick: () => setMonsterDetail(monsterDetail.tier === 2 ? {
       _type: "t2skills"
     } : {
       _type: "t1skills"
     }),
-    style: {
-      fontSize: 14,
-      color: "var(--text)",
-      cursor: "pointer",
-      padding: "2px 6px"
-    }
+    className: "btn btn--icon btn--sm",
+    "aria-label": "Close"
   }, "\u2715")), React.createElement("div", {
     className: "fs-xs c-1 mb-1"
   }, monsterDetail.desc || ""), React.createElement("div", {
@@ -15891,12 +15861,8 @@ function EncyclopediaModal({
     className: "fs-md c-1 b"
   }, ENEMY_EMOJI[monsterDetail.id] || (ELITE_EMOJI || {})[monsterDetail.id] || "?", " ", monsterDetail.name), React.createElement("button", {
     onClick: () => setMonsterDetail(null),
-    className: "btn",
-    style: {
-      fontSize: 14,
-      background: "none",
-      border: "none"
-    }
+    className: "btn btn--icon btn--sm",
+    "aria-label": "Close"
   }, "\u2715")), React.createElement("div", {
     className: "fs-xs c-1 mb-2"
   }, "HP:", monsterDetail.hpM, "x ATK:", monsterDetail.atkM, "x SPD:", monsterDetail.spdM, "x"), React.createElement("div", {
@@ -16408,11 +16374,8 @@ function ElemChangeModal({
   }, "Cancel"), React.createElement("button", {
     onClick: () => sel && onSelect(sel),
     disabled: !sel,
-    className: "btn",
+    className: "btn btn--primary btn-md",
     style: {
-      background: sel ? "var(--inset)" : "var(--inset)",
-      color: sel ? "var(--text)" : "var(--text-3)",
-      padding: "6px 14px",
       fontSize: 16
     }
   }, "Confirm"))));
@@ -16495,11 +16458,8 @@ function EquipRecModal({
   }, STAT_PRESETS.map(p => React.createElement("button", {
     key: p.id,
     onClick: () => applyPreset(p),
-    className: "btn",
+    className: "btn btn--sm",
     style: {
-      padding: "4px 8px",
-      fontSize: 12,
-      border: "1px solid " + (p.color || C.gold) + "99",
       display: "flex",
       alignItems: "center",
       gap: 3
@@ -16515,13 +16475,7 @@ function EquipRecModal({
     }
   }, React.createElement("button", {
     onClick: () => applyPreset(p),
-    className: "btn",
-    style: {
-      padding: "3px 7px",
-      fontSize: 12,
-      background: "var(--gold-wash)",
-      color: "var(--gold)"
-    }
+    className: "btn btn--sm"
   }, "\u2B50 ", p.name), React.createElement("span", {
     onClick: () => {
       const nl = customPresets.filter(x => x.id !== p.id);
@@ -16577,13 +16531,8 @@ function EquipRecModal({
     key: i,
     value: v,
     onChange: ev => [setSetPref1, setSetPref2, setSetPref3][i](ev.target.value),
+    className: "sel",
     style: {
-      background: "var(--inset)",
-      border: "1px solid var(--line)",
-      color: "var(--text)",
-      borderRadius: 4,
-      fontSize: 12,
-      padding: "2px 4px",
       flex: 1
     }
   }, React.createElement("option", {
@@ -16609,13 +16558,7 @@ function EquipRecModal({
     }
   }), React.createElement("button", {
     onClick: saveCustom,
-    className: "btn",
-    style: {
-      fontSize: 12,
-      padding: "4px 10px",
-      background: "var(--gold-wash)",
-      color: "var(--gold)"
-    }
+    className: "btn btn--sm"
   }, "Save")), React.createElement("div", {
     className: "row gap-2 jc-c"
   }, React.createElement("button", {
@@ -16674,13 +16617,8 @@ function UniversalUpgradeBox({
     }
   }, "\u2692 UPGRADE"), React.createElement("button", {
     onClick: onClose,
-    className: "btn",
-    style: {
-      fontSize: 12,
-      background: "none",
-      border: "none",
-      padding: "0 4px"
-    }
+    className: "btn btn--icon btn--sm",
+    "aria-label": "Close"
   }, "\u2715")), React.createElement("div", {
     className: "row gap-2 ai-c mb-2"
   }, React.createElement("div", {
@@ -19449,7 +19387,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.0.7"), React.createElement(CurrencyBar, {
+    }, "v1.0.8"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
