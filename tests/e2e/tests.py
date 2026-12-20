@@ -1025,11 +1025,12 @@ def t_v110c(g):
         P.wait_for_timeout(400)
     P.wait_for_timeout(1500)
     r["school_files"] = sorted({u.split("/school/")[1].split("_")[0] for u in reqs if "/school/" in u})
-    r["music_files"] = [u for u in reqs if "/music/" in u]
+    r["music_files"] = sorted({u.split("/music/")[1].split("_")[0] for u in reqs if "/music/" in u})   # v1.1.0d: single instrument notes only
+    r["notes_loaded"] = P.evaluate("MUS.state().loaded")
     r["battle"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.calm]})()")
     r["battle_bpm"] = P.evaluate("MUS.state().bpm")   # Story stage 1 → about 84 BPM
     r["errors"] = [e for e in g.errors if "favicon" not in e][:2]
-    ok = (r["menu"][0] and r["menu"][1] and r["menu"][2] == 64 and len(r["school_files"]) >= 1 and not r["music_files"]
+    ok = (r["menu"][0] and r["menu"][1] and r["menu"][2] == 64 and len(r["school_files"]) >= 1 and set(r["music_files"]) <= {"sao", "trung", "trong", "trongcom", "mo"} and r["notes_loaded"] >= 20
           and r["battle"] == [True, False] and not r["errors"])
     return {"pass": bool(ok), "detail": str(r)}
 
@@ -1066,7 +1067,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c school sounds and live music", t_v110c)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

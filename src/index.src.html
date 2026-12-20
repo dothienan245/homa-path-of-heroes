@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.1.0c</title>
+<title>HoMa: Path of Heroes v1.1.0d</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -797,19 +797,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0c - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0d - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0c...":"Loading HoMa v1.1.0c...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0d...":"Loading HoMa v1.1.0d...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0c - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0d - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -1017,6 +1017,8 @@ _R(/^(\S+) Faction$/,m=>{const a=trExact(m[1]);return a?`Phe ${a}`:null});
 
 // ===== I18N DATA END =====
 // v1.1.0 strings
+Object.assign(I18N_VI,{"Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ": "Từng nốt đơn của sáo trúc, t'rưng, trống cơm, trống đại và mõ", "FluidR3_GM by Frank Wen, via": "FluidR3_GM của Frank Wen, qua"});
+Object.assign(I18N_VI,{"The theme “Đường Anh Hùng” was written for HoMa and is played live by the game — MIT, like the code. Đàn tranh, đàn bầu and the cồng are synthesised.": "Giai điệu “Đường Anh Hùng” được viết riêng cho HoMa và do game chơi trực tiếp — MIT, giống mã nguồn. Đàn tranh, đàn bầu và cồng được tổng hợp bằng code.", "Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ:": "Từng nốt đơn của sáo trúc, t'rưng, trống cơm, trống đại và mõ:", "Trimmed, softened and converted to MP3.": "Đã cắt gọn, làm dịu tiếng và chuyển sang MP3.", "The music now plays on Vietnamese instruments: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ and cồng": "Nhạc nay chơi bằng nhạc cụ Việt: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ và cồng", "Softer sound: the shrill highs are filtered out, and the cymbals are gone": "Tiếng dịu hơn: lọc bớt âm cao chói, bỏ chũm chọe", "The music follows the fight: your skills answer on the trống cơm, crits on the trống đại, kills on the mõ, all on the beat": "Nhạc theo nhịp trận đấu: chiêu của bạn vang trên trống cơm, chí mạng trên trống đại, hạ địch trên mõ, đều đúng phách", "A cleared wave ends with a đàn tranh run; between waves the drums rest; with low HP the đàn bầu takes the tune over a heartbeat; a fall gets a long đàn bầu slide": "Hết đợt có tiếng đàn tranh rải xuống; giữa các đợt trống nghỉ; khi máu thấp, đàn bầu dẫn giai điệu trên nhịp tim; khi gục ngã có tiếng đàn bầu luyến dài"});
 Object.assign(I18N_VI,{"Wide screens get the two-column Gear Advisor of v1.0.9 back, with the settings beside the result; phones keep the short one-column layout": "Màn hình rộng dùng lại Cố vấn trang bị hai cột của v1.0.9, phần thiết lập nằm cạnh kết quả; điện thoại giữ bố cục một cột gọn", "Skill sounds follow the martial school: each T1 school has its own blow and element sound (thunder crackle, fire burst, void warp, ringing iron, bell, poison hiss, rumbling earth, star chimes)": "Âm thanh chiêu thức theo môn phái: mỗi phái T1 có tiếng đòn và tiếng nguyên tố riêng (sét rạn, lửa bùng, hư không xé, sắt ngân, chuông, độc xì, đất rền, sao ngân)", "T2 skills mix the sounds of their two parent schools": "Chiêu T2 pha âm thanh của hai phái gốc", "New music written for HoMa and played live: one theme from the main menu to the last wave": "Nhạc mới viết riêng cho HoMa và được game chơi trực tiếp: một giai điệu từ menu chính tới đợt cuối", "The harder the stage, the faster and darker it plays; the boss wave of milestone and Hunt stages raises the key and brings in the gong": "Ải càng khó, nhạc càng nhanh và càng trầm tối; đợt boss của ải mốc và ải Săn nâng giọng và thêm tiếng cồng", "The music files are gone, so the game downloads about 13 MB less": "Không còn file nhạc, game tải nhẹ hơn khoảng 13 MB", "The theme “Đường Anh Hùng” was written for HoMa and is played live by the game (no recordings) — MIT, like the code.": "Giai điệu “Đường Anh Hùng” được viết riêng cho HoMa và do game chơi trực tiếp (không có bản thu) — MIT, giống mã nguồn.", "The element layer of each martial school's skill sounds was made for HoMa.": "Lớp âm thanh nguyên tố trong chiêu thức của từng môn phái được làm riêng cho HoMa."});
 Object.assign(I18N_VI,{"One character per browser again: the 👥 Characters slots are gone. If you used another slot in v1.1.0, the character you had open is the one you keep": "Mỗi trình duyệt lại chỉ có một nhân vật: bỏ các ô 👥 Nhân vật. Nếu ở v1.1.0 bạn đã dùng ô khác, nhân vật đang mở sẽ là nhân vật được giữ lại", "New character replaces the saved character, as before, after a confirmation with an Export button": "Nhân vật mới thay nhân vật đã lưu như trước, sau một hộp xác nhận có nút Xuất bản lưu"});
 Object.assign(I18N_VI,{"Three save slots: open 👥 Characters on the main menu to play, start or delete a character. New character uses an empty slot instead of replacing yours": "Ba ô lưu: mở 👥 Nhân vật ở màn chính để chơi, tạo hoặc xóa nhân vật. Nhân vật mới dùng ô trống thay vì thay nhân vật hiện tại", "Music and sound effects: calm music in menus, battle music in fights and a boss piece for milestone and Hunt bosses": "Nhạc nền và hiệu ứng âm thanh: nhạc êm ở các màn chính, nhạc chiến đấu trong trận và bản riêng cho Trùm mốc và Trùm Săn", "Settings → Sound: one switch and separate volumes for music, battle effects and interface": "Cài đặt → Âm thanh: một công tắc và âm lượng riêng cho nhạc nền, hiệu ứng chiến đấu và giao diện", "Optional sharing of play data, in two levels asked separately: a short summary after the Story, detailed fight data from Endless stage 20. Both stay off unless you agree, and Settings → Play data can stop or delete them": "Tùy chọn chia sẻ dữ liệu chơi, hai mức hỏi riêng: bản tóm tắt sau Cốt truyện, dữ liệu trận đánh chi tiết từ Vô Tận ải 20. Cả hai đều tắt nếu bạn không đồng ý, và có thể dừng hoặc xóa trong Cài đặt → Dữ liệu chơi", "Settings → Feedback sends a bug report or idea straight to the developer, with game details and your save if you tick them": "Cài đặt → Góp ý gửi báo lỗi hoặc ý tưởng thẳng tới nhà phát triển, kèm thông tin game và bản lưu nếu bạn chọn", "Every new run starts with Auto off at 1×": "Mỗi lượt chơi mới bắt đầu với Tự động tắt, tốc độ 1×", "The wave window no longer waits behind another tab: away from the Battle tab, or with Auto on, loot is collected with a note (rare finds are named)": "Cửa sổ qua đợt không còn chờ sau tab khác: khi không ở tab Chiến đấu hoặc đang bật Tự động, đồ được nhận kèm một thông báo (đồ hiếm có ghi tên)", "Phones: tabs show icons only, and the battle log is folded until you open it": "Điện thoại: tab chỉ hiện biểu tượng, nhật ký trận được thu gọn cho tới khi bạn mở", "Gear Advisor: one short layout on every device — pick a build, see the changes at once, Apply. Priorities, minimums and favoured sets fold away under Fine-tune": "Cố vấn trang bị: một bố cục gọn cho mọi thiết bị — chọn lối xây dựng, xem ngay thay đổi, bấm Áp dụng. Ưu tiên, mức tối thiểu và bộ ưu tiên được gập trong Tinh chỉnh", "Your faction is marked with a badge instead of a gold frame (gold looked like Earth)": "Phe của bạn được đánh dấu bằng huy hiệu thay vì viền vàng (viền vàng trùng màu phe Thổ)", "Red dots are kept per character, so a new character no longer shows the old one's dots": "Dấu đỏ được nhớ theo từng nhân vật, nên nhân vật mới không còn hiện dấu đỏ của nhân vật cũ", "Characters": "Nhân vật", "Play data": "Dữ liệu chơi", "Sound": "Âm thanh"});
@@ -1221,7 +1223,7 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
       <div className="seg">{MOTIONS.map(x=><button key={x.k} className={`btn btn--sm${motion===x.k?" is-sel":""}`} onClick={()=>setMotion(x.k)}>{x.l}</button>)}</div></div>}
     {setLootPop&&<div className="set-row"><span>Loot window</span>
       <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.1.0c</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.1.0d</span></div>
     {TEL.ready()&&<div className="set-row"><span>Play data</span><button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>{"Manage…"}</button></div>}
     {TEL.ready()&&<div className="set-row"><span>Feedback</span><button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>{"💬 Send feedback"}</button></div>}
     <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>📋 Change Logs{logNew&&<span className="dot-new" aria-label="New"/>}</button>
@@ -1235,13 +1237,14 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
 // v1.0.8: Credits as a dialog built like Change Logs (folding sections)
 function CreditsModal({onClose}){
   const secs=[{k:"icons",t:"Icons",sub:"game-icons.net · CC BY 3.0"},...ICON_CREDITS.map(c=>({k:"a-"+c.a,t:c.a,sub:`${c.n} icons`,a:c})),
-    {k:"music",t:"Music",sub:"HoMa · MIT"},{k:"sfx",t:"Sound effects",sub:"Kenney · CC0 + HoMa"},
+    {k:"music",t:"Music",sub:"HoMa · FluidR3 CC BY 3.0"},{k:"sfx",t:"Sound effects",sub:"Kenney · CC0 + HoMa"},
     {k:"fonts",t:"Fonts",sub:"SIL Open Font License 1.1"},{k:"code",t:"Code",sub:"MIT"}];
   const[open,setOpen]=useState(()=>new Set(["icons"]));
   const tog=v=>setOpen(o=>{const n=new Set(o);n.has(v)?n.delete(v):n.add(v);return n});
   const body=x=>x.k==="icons"?<div className="mt-2 fs-sm"><span>Icons:</span> <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> — CC BY 3.0 (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">license</a>). <span>Recoloured and packed into a font.</span></div>
     :x.a?<div className="mt-2 fs-sm c-2" data-notr>{x.a.icons.join(", ")}</div>
-    :x.k==="music"?<div className="mt-2 fs-sm">The theme “Đường Anh Hùng” was written for HoMa and is played live by the game (no recordings) — MIT, like the code.</div>
+    :x.k==="music"?<div className="mt-2 fs-sm"><div className="mb-1">The theme “Đường Anh Hùng” was written for HoMa and is played live by the game — MIT, like the code. Đàn tranh, đàn bầu and the cồng are synthesised.</div>
+        <div><span>Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ:</span> <span data-notr>FluidR3_GM by Frank Wen, via</span> <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">midi-js-soundfonts</a> — <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. <span>Trimmed, softened and converted to MP3.</span></div></div>
     :x.k==="sfx"?<div className="mt-2 fs-sm"><span>Interface Sounds, UI Audio, RPG Audio and Impact Sounds by</span> <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> — CC0. <span>The element layer of each martial school's skill sounds was made for HoMa.</span></div>
     :x.k==="fonts"?<div className="mt-2 fs-sm">Noto Serif, Noto Sans — SIL Open Font License 1.1.</div>
     :<div className="mt-2 fs-sm">HoMa: Path of Heroes — MIT. Navigation icons and arrows: HoMa (MIT).</div>;
@@ -1256,136 +1259,193 @@ function CreditsModal({onClose}){
 
 
 // v1.1.0 — SOUND: music, battle and interface effects, one volume per layer.
-// Effect files live in assets/audio/sfx and load only once sound is on and the player has touched the page. Music has no files (v1.1.0c, see MUS).
+// Files live in assets/audio (sfx/ effects, music/ single instrument notes) and load only once sound is on and the player has touched the page.
 const AUDIO_DEF={on:true,music:0.5,sfx:0.7,ui:0.5};
 function getAudioPrefs(){try{const v=JSON.parse(localStorage.getItem("homa_audio")||"null");if(v&&typeof v==="object")return{...AUDIO_DEF,...v}}catch(e){}return{...AUDIO_DEF}}
-// v1.1.0c — MUSIC: one theme written for HoMa ("Đường Anh Hùng"), played live by Web Audio — no music files.
-// Guzheng-like plucks (Karplus-Strong), a dizi-like flute, a soft pad, and drums are all synthesised here.
-// The same 32-bar tune (A A' B A) runs through menus and fights; what changes is how it is played:
-//   calm (menu, camp)  — slow, gong mode (bright pentatonic), pluck + pad only
-//   intensity 0 → 1    — faster, the mode darkens (gong → shang → yu), accompaniment, flute and drums join
-//   boss wave          — the key rises a semitone, gong strokes, war drums, tremolo on long notes
-// Mode and key change only at the start of a phrase, so the tune never jumps mid-line.
+// v1.1.0d — MUSIC: the theme "Đường Anh Hùng", played live on Vietnamese instruments.
+//   đàn tranh — plucked string model with the Vietnamese ornaments: luyến (slide in), nhấn (press the string to raise the note), rung (vibrato)
+//   đàn bầu   — one-string harmonic tone with the lever bends ("ò e") that give it its voice
+//   sáo trúc  — recorded flute notes (FluidR3, CC BY 3.0) with a puff of bamboo air, láy grace notes and vuốt slides
+//   t'rưng    — bamboo xylophone ostinato (recorded marimba, FluidR3)
+//   trống cơm, trống đại, mõ (FluidR3 recordings) and cồng (synthesised)
+// The same 32-bar tune (A A' B A) runs through menus and fights; how it is played follows the game:
+//   calm (menu, camp)  — slow, điệu Bắc (bright pentatonic), đàn tranh and đàn bầu
+//   intensity 0 → 1    — faster, the mode darkens (Bắc → Thương → Nam), sáo, t'rưng and drums join
+//   between waves      — drums and t'rưng rest until the next wave starts
+//   low HP             — đàn bầu takes the tune, a heartbeat on the trống cơm
+//   boss wave          — the key rises a semitone, cồng strokes, trống đại
+//   what happens in the fight answers on the beat: your skills on the trống cơm, crits on the trống đại, kills on the mõ,
+//   a cleared wave with a đàn tranh run down to the home note, a fall with a long đàn bầu slide.
+// Mode, key and tempo change only at the start of a phrase, so the tune never jumps mid-line. Everything is low-passed: no shrill highs.
 const MUS=(()=>{
-  const SCALES=[[0,2,4,7,9],[0,2,5,7,10],[0,3,5,7,10]];   // gong, shang, yu (all on D)
+  const SCALES=[[0,2,4,7,9],[0,2,5,7,10],[0,3,5,7,10]];
   const TONIC=50;                                          // D3
-  // [start in 16ths, length in 16ths, scale degree] — degree 5 = the octave above degree 0
   const A=[[0,6,0],[6,2,1],[8,8,2],[16,4,4],[20,4,3],[24,2,2],[26,2,1],[28,4,2],[32,4,0],[36,4,2],[40,8,3],[48,12,4],
     [64,4,5],[68,2,4],[70,2,3],[72,4,4],[76,4,2],[80,6,3],[86,2,2],[88,8,1],[96,2,2],[98,2,1],[100,4,0],[104,4,1],[108,4,-1],[112,16,0]];
   const B=[[0,4,3],[4,4,4],[8,6,5],[14,2,4],[16,8,3],[24,4,2],[28,4,3],[32,4,4],[36,2,5],[38,2,6],[40,8,7],[48,4,6],[52,4,5],[56,8,4],
     [64,6,5],[70,2,4],[72,4,3],[76,4,2],[80,4,3],[84,4,2],[88,8,1],[96,4,2],[100,4,1],[104,6,0],[110,2,-1],[112,16,0]];
   const ROOTS_A=[0,4,0,4,4,3,1,0],ROOTS_B=[3,3,2,1,4,3,0,0];
   const FORM=[["A",A,ROOTS_A],["A2",A,ROOTS_A],["B",B,ROOTS_B],["A",A,ROOTS_A]];
-  let ctx=null,out=null,rev=null,bus={},noiseBuf=null,gongBuf=null,pcache={};
-  let timer=null,running=false,nextT=0,step=0,ph=0,rnd=1,jump=null;
-  let want={calm:true,i:0,boss:false},cur={calm:true,i:0,boss:false,mode:0,key:0,bpm:64},bossHit=false;
+  const SAMPLES={sao:["C4","Eb4","Gb4","A4","C5","Eb5","Gb5","A5"],trung:["C4","Eb4","Gb4","A4","C5","Eb5","Gb5","A5","C6"],
+    trong:["C2","G2"],trongcom:["D3","A3"],mo:["C5","G5"]};
+  const PC={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};
+  const nm=s=>{const m=s.match(/^([A-G]b?)(-?\d)$/);return(+m[2]+1)*12+PC[m[1]]};
+  let ctx=null,out=null,rev=null,bus={},noiseBuf=null,gongBuf=null,pcache={},smp={},loading=false,base="";
+  let timer=null,running=false,nextT=0,step=0,ph=0,rnd=7,jump=null,cues=[],lastAct=-1;
+  let want={calm:true,i:0,boss:false,rest:false,low:false,dead:false},cur={calm:true,i:0,boss:false,mode:0,key:0,bpm:64,low:false},bossHit=false;
   const R=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647};
   const hz=m=>440*Math.pow(2,(m-69)/12);
   const midi=(deg,oct)=>{const sc=SCALES[cur.mode];const o=Math.floor(deg/5),k=((deg%5)+5)%5;return TONIC+cur.key+12*(oct+o)+sc[k]};
-  // ---- instruments ----
-  const pluckBuf=m=>{if(pcache[m])return pcache[m];const sr=ctx.sampleRate,f=hz(m),N=Math.max(2,Math.round(sr/f-0.5)),len=Math.floor(sr*(m<55?3.2:2.4));
+  // ---- recorded instruments ----
+  const loadAll=()=>{if(loading||!ctx)return;loading=true;
+    for(const inst in SAMPLES)for(const n of SAMPLES[inst]){const k=inst+"_"+n;
+      fetch(base+"music/"+k+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(d=>{smp[k]=d}).catch(()=>{})}};
+  const nearest=(inst,m)=>{let best=null,bd=99;for(const n of SAMPLES[inst]){const b=smp[inst+"_"+n];if(!b)continue;const d=Math.abs(nm(n)-m);if(d<bd){bd=d;best={b,rate:Math.pow(2,(m-nm(n))/12)}}}return best};
+  const sample=(inst,m,t,vel,dst,dur)=>{const s0=nearest(inst,m);if(!s0)return null;const s=ctx.createBufferSource();s.buffer=s0.b;s.playbackRate.value=s0.rate;
+    const g=ctx.createGain();g.gain.setValueAtTime(vel,t);s.connect(g);g.connect(dst);s.start(t);
+    if(dur){g.gain.setValueAtTime(vel,t+dur);g.gain.linearRampToValueAtTime(0.0001,t+dur+0.15);s.stop(t+dur+0.2)}return{s,g,rate:s0.rate}};
+  const vib=(param,base0,t,depth,rate)=>{const l=ctx.createOscillator(),d=ctx.createGain();l.frequency.value=rate||5.2;d.gain.setValueAtTime(0,t);
+    d.gain.linearRampToValueAtTime(base0*depth,t+0.35);l.connect(d);d.connect(param);l.start(t);return l};
+  // ---- đàn tranh ----
+  const pluckBuf=m=>{if(pcache[m])return pcache[m];const sr=ctx.sampleRate,f=hz(m),N=Math.max(2,Math.round(sr/f-0.5)),len=Math.floor(sr*(m<55?3.4:2.6));
     const b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0),w=new Float32Array(N);let s=m*7919+13;
     for(let i=0;i<N;i++){s=(s*16807)%2147483647;w[i]=(s/2147483647)*2-1}
-    for(let k=0;k<(m>70?1:2);k++)for(let i=1;i<N;i++)w[i]=(w[i]+w[i-1])*0.5;   // softer pick on low strings
-    const rho=m>74?0.9993:0.9986;let p=0,pk=0;
-    for(let i=0;i<len;i++){const q=(p+1)%N;const v=w[p];d[i]=v;w[p]=(v+w[q])*0.5*rho;p=q;if(Math.abs(v)>pk)pk=Math.abs(v)}
-    const fl=Math.floor(sr*0.15);for(let i=0;i<fl;i++)d[len-1-i]*=i/fl;
+    for(let k=0;k<3;k++)for(let i=1;i<N;i++)w[i]=(w[i]+w[i-1])*0.5;                      // a finger, not a pick: no bright edge
+    const pp=Math.max(1,Math.floor(N/6)),w2=Float32Array.from(w);for(let i=0;i<N;i++)w[i]=w2[i]-0.6*w2[(i+pp)%N];   // plucked near the bridge end
+    const rho=m>72?0.9994:0.9989;let p=0,pk=0;
+    for(let i=0;i<len;i++){const q=(p+1)%N;const v=w[p];d[i]=v;w[p]=(v*0.55+w[q]*0.45)*rho;p=q;if(Math.abs(v)>pk)pk=Math.abs(v)}
+    const fl=Math.floor(sr*0.2);for(let i=0;i<fl;i++)d[len-1-i]*=i/fl;
     for(let i=0;i<len;i++)d[i]=d[i]/(pk||1)*0.8;
     return pcache[m]={b,rate:f/(sr/(N+0.5))}};
-  const pluck=(m,t,vel,dst,slide,dur)=>{const pb=pluckBuf(m);const s=ctx.createBufferSource();s.buffer=pb.b;
-    if(slide){s.playbackRate.setValueAtTime(pb.rate*Math.pow(2,-2/12),t);s.playbackRate.exponentialRampToValueAtTime(pb.rate,t+0.08)}else s.playbackRate.value=pb.rate;
+  // orn: "luyen" slide in, "nhan" press up from a lower note, "rung" vibrato on a held note
+  const tranh=(m,t,vel,dst,orn,dur)=>{const pb=pluckBuf(m);const s=ctx.createBufferSource();s.buffer=pb.b;const r=pb.rate;
+    if(orn==="luyen"){s.playbackRate.setValueAtTime(r*Math.pow(2,-2/12),t);s.playbackRate.exponentialRampToValueAtTime(r,t+0.09)}
+    else if(orn==="nhan"){s.playbackRate.setValueAtTime(r*Math.pow(2,-1/12),t);s.playbackRate.setValueAtTime(r*Math.pow(2,-1/12),t+0.1);s.playbackRate.exponentialRampToValueAtTime(r,t+0.24)}
+    else s.playbackRate.value=r;
     const g=ctx.createGain();g.gain.value=vel;s.connect(g);g.connect(dst);s.start(t);
-    if(dur){g.gain.setValueAtTime(vel,t+dur);g.gain.linearRampToValueAtTime(0.0001,t+dur+0.4);s.stop(t+dur+0.45)}};
-  const flute=(m,t,dur,vel,dst)=>{const f=hz(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
-    const o1=ctx.createOscillator(),o2=ctx.createOscillator();o1.type="sine";o2.type="triangle";o1.frequency.value=f;o2.frequency.value=f;
-    const lfo=ctx.createOscillator(),ld=ctx.createGain();lfo.frequency.value=5.2;ld.gain.setValueAtTime(0,t);ld.gain.linearRampToValueAtTime(f*0.012,t+Math.min(0.35,dur));
-    lfo.connect(ld);ld.connect(o1.frequency);ld.connect(o2.frequency);
-    const g2=ctx.createGain();g2.gain.value=0.35;o2.connect(g2);g2.connect(lp);o1.connect(lp);
-    const n=ctx.createBufferSource();n.buffer=noiseBuf;const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f*2;bp.Q.value=2;const ng=ctx.createGain();ng.gain.value=0.25;
-    n.connect(bp);bp.connect(ng);ng.connect(lp);lp.connect(g);g.connect(dst);
-    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vel,t+0.06);g.gain.setValueAtTime(vel*0.85,t+Math.max(0.07,dur-0.08));g.gain.linearRampToValueAtTime(0.0001,t+dur+0.12);
-    [o1,o2,lfo,n].forEach(x=>{x.start(t);x.stop(t+dur+0.15)})};
-  const pad=(ms,t,dur,vel,dst)=>{const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=700;lp.connect(g);g.connect(dst);
-    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vel,t+dur*0.35);g.gain.linearRampToValueAtTime(0.0001,t+dur+0.3);
-    ms.forEach(m=>[-4,4].forEach(dt=>{const o=ctx.createOscillator();o.type="triangle";o.frequency.value=hz(m);o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+dur+0.35)}))};
-  const hitNoise=(t,dur,vel,type,f,q,dst)=>{const s=ctx.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=0.8+R()*0.4;
-    const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||0.8;const g=ctx.createGain();
-    g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(dst);s.start(t);s.stop(t+dur+0.02)};
-  const drum=(t,vel,low)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";const f0=low?72:118;
-    o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*0.5,t+0.18);
-    g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(0.0001,t+(low?0.7:0.45));o.connect(g);g.connect(bus.drum);o.start(t);o.stop(t+0.75);
-    hitNoise(t,0.05,vel*0.35,"lowpass",900,0.7,bus.drum)};
-  const block=(t,vel)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=1150+R()*60;
-    g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);o.connect(g);g.connect(bus.drum);o.start(t);o.stop(t+0.08)};
-  const cym=(t,vel)=>hitNoise(t,0.9,vel,"highpass",6000,0.5,bus.drum);
+    let l=null;if(orn==="rung"||orn==="nhan"){l=vib(s.playbackRate,r,t+0.25,0.011,5.6)}
+    const end=dur?t+dur:t+pb.b.duration;if(dur){g.gain.setValueAtTime(vel,end);g.gain.linearRampToValueAtTime(0.0001,end+0.35)}
+    s.stop(end+0.4);if(l)l.stop(end+0.4)};
+  // ---- đàn bầu: a soft harmonic tone; long notes lean up to the next scale note and come back ("ò e") ----
+  const bau=(m,t,dur,vel,dst,bendTo,slideDown)=>{const f=hz(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1700;lp.connect(g);g.connect(dst);
+    const os=[[1,1],[2,0.16],[3,0.05]].map(([h,a])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type="sine";o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);return o});
+    const setF=(fn)=>os.forEach((o,i)=>fn(o.frequency,[1,2,3][i]));
+    if(slideDown){setF((p,h)=>{p.setValueAtTime(f*h*Math.pow(2,7/12),t);p.exponentialRampToValueAtTime(f*h,t+dur*0.8)})}
+    else if(bendTo&&dur>0.6){const f2=hz(bendTo);setF((p,h)=>{p.setValueAtTime(f*h,t+dur*0.4);p.exponentialRampToValueAtTime(f2*h,t+dur*0.4+0.18);
+      p.setValueAtTime(f2*h,t+dur*0.62);p.exponentialRampToValueAtTime(f*h,t+dur*0.62+0.2)})}
+    const ls=os.map((o,i)=>vib(o.frequency,f*(i+1),t+0.3,0.009,5));
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vel,t+0.012);g.gain.setTargetAtTime(vel*0.45,t+0.02,0.5);
+    g.gain.setValueAtTime(vel*0.4,t+dur);g.gain.linearRampToValueAtTime(0.0001,t+dur+0.35);
+    os.forEach(o=>{o.start(t);o.stop(t+dur+0.4)});ls.forEach(l=>l.stop(t+dur+0.4));
+    const n=ctx.createBufferSource();n.buffer=noiseBuf;const nf=ctx.createBiquadFilter();nf.type="lowpass";nf.frequency.value=900;const ng=ctx.createGain();
+    ng.gain.setValueAtTime(vel*0.25,t);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.03);n.connect(nf);nf.connect(ng);ng.connect(dst);n.start(t);n.stop(t+0.05)};
+  // ---- sáo trúc: recorded notes + a puff of air; láy (grace from above) and vuốt (slide up into the note) ----
+  const sao=(m,t,dur,vel,dst,orn)=>{while(m>81)m-=12;
+    if(orn==="lay"){const gm=m+2;const x=sample("sao",gm,t,vel*0.6,dst,0.06);if(x)t+=0.06}
+    const x=sample("sao",m,t,vel,dst,Math.max(0.15,dur));if(!x)return;
+    if(orn==="vuot"){x.s.playbackRate.setValueAtTime(x.rate*Math.pow(2,-1.5/12),t);x.s.playbackRate.exponentialRampToValueAtTime(x.rate,t+0.12)}
+    if(dur>0.5){const l=vib(x.s.playbackRate,x.rate,t+0.3,0.007,5.4);l.stop(t+dur+0.2)}
+    const n=ctx.createBufferSource();n.buffer=noiseBuf;const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=Math.min(2400,hz(m)*1.5);bp.Q.value=1.2;
+    const ng=ctx.createGain();ng.gain.setValueAtTime(0.0001,t);ng.gain.linearRampToValueAtTime(vel*0.16,t+0.03);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.25);
+    n.connect(bp);bp.connect(ng);ng.connect(dst);n.start(t);n.stop(t+0.3)};
+  const trung=(m,t,vel)=>sample("trung",m,t,vel,bus.trung);
+  const trongcom=(t,vel,hi)=>{const x=sample("trongcom",hi?TONIC+7+cur.key:TONIC+cur.key,t,vel,bus.drum)};
+  const trong=(t,vel,lo)=>sample("trong",lo?TONIC-24+cur.key:TONIC-17+cur.key,t,vel,bus.drum);
+  const mo=(t,vel,hi)=>sample("mo",hi?79:72,t,vel,bus.drum);
   const gong=(t,vel)=>{const s=ctx.createBufferSource();s.buffer=gongBuf;const g=ctx.createGain();g.gain.value=vel;s.connect(g);g.connect(bus.drum);s.start(t)};
   const makeGong=()=>{const sr=ctx.sampleRate,len=Math.floor(sr*4.5),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);
-    const P=[[1,1,3.2],[1.48,0.6,2.4],[1.93,0.5,2],[2.47,0.35,1.5],[3.11,0.25,1.1],[4.2,0.15,0.8]];const f0=78;
-    for(let i=0;i<len;i++){const t=i/sr;const bloom=Math.min(1,t/0.12);let v=0;
-      for(const[r,a,dc]of P)v+=a*Math.sin(2*Math.PI*f0*r*(1-0.01*Math.min(t,2))*t)*Math.exp(-t/dc);d[i]=v*bloom*0.35}
+    const P=[[1,1,3.4],[1.5,0.45,2.2],[2.0,0.3,1.6],[2.7,0.15,1.0]];const f0=72;
+    for(let i=0;i<len;i++){const t=i/sr;const bloom=Math.min(1,t/0.1);let v=0;
+      for(const[r,a,dc]of P)v+=a*Math.sin(2*Math.PI*f0*r*(1-0.008*Math.min(t,2))*t)*Math.exp(-t/dc);d[i]=v*bloom*0.4}
     return b};
   const build=()=>{const sr=ctx.sampleRate;noiseBuf=ctx.createBuffer(1,sr,sr);const nd=noiseBuf.getChannelData(0);for(let i=0;i<sr;i++)nd[i]=Math.random()*2-1;
     gongBuf=makeGong();
-    rev=ctx.createConvolver();const il=Math.floor(sr*2.6),ir=ctx.createBuffer(2,il,sr);
-    for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<il;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/il,3)}
-    rev.buffer=ir;const rg=ctx.createGain();rg.gain.value=0.32;rev.connect(rg);rg.connect(out);
+    const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=4200;tone.Q.value=0.5;tone.connect(out);   // no shrill highs
+    rev=ctx.createConvolver();const il=Math.floor(sr*2.2),ir=ctx.createBuffer(2,il,sr);
+    for(let c=0;c<2;c++){const x=ir.getChannelData(c);let lpv=0;for(let i=0;i<il;i++){lpv=lpv*0.7+(Math.random()*2-1)*0.3;x[i]=lpv*Math.pow(1-i/il,3)}}
+    rev.buffer=ir;const rg=ctx.createGain();rg.gain.value=0.5;rev.connect(rg);rg.connect(tone);
     const mk=(name,pan,send)=>{const g=ctx.createGain();g.gain.value=0;let n=g;
       if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);n=p}
-      n.connect(out);const sg=ctx.createGain();sg.gain.value=send;n.connect(sg);sg.connect(rev);bus[name]=g};
-    mk("mel",0,0.45);mk("arp",-0.3,0.35);mk("bass",0,0.15);mk("flute",0.3,0.5);mk("pad",0,0.6);mk("drum",0,0.2)};
-  // ---- what each layer does at a given intensity ----
-  const lvl=()=>{const c=cur.calm,i=cur.i,b=cur.boss;
-    return{mel:c?0.55:0.5,arp:c?0:Math.min(1,i/0.2)*0.32,bass:b?0.45:i>=0.6?0.32:0,flute:c?0:i>=0.45||b?0.32:0,pad:c?0.2:0.14,drum:c?0:b?0.65:i>=0.25?0.8:0}};
-  const setBus=(t)=>{const L=lvl();for(const k in L)bus[k].gain.setTargetAtTime(L[k],t,0.6)};
-  const phraseStart=t=>{                                   // mode, key and tempo settle here
-    const prevKey=cur.key;
-    cur.calm=want.calm;cur.boss=!want.calm&&want.boss;
+      n.connect(tone);const sg=ctx.createGain();sg.gain.value=send;n.connect(sg);sg.connect(rev);bus[name]=g};
+    mk("tranh",-0.1,0.4);mk("acc",-0.3,0.3);mk("bau",0.1,0.45);mk("sao",0.28,0.45);mk("trung",-0.35,0.25);mk("drum",0,0.18)};
+  // ---- layer levels ----
+  const lvl=()=>{const c=cur.calm,i=cur.i,b=cur.boss,rest=want.rest,dead=want.dead;
+    return{tranh:dead?0.15:0.55,acc:dead?0:c?0.32:0.3,bau:0.42,sao:c?0.3:i>=0.3||b?0.34:0.22,trung:c||rest||dead?0:i>=0.45||b?0.4:0,drum:c||dead?0:rest?0.3:0.75}};
+  const setBus=t=>{const L=lvl();for(const k in L)bus[k].gain.setTargetAtTime(L[k],t,0.35)};
+  const phraseStart=t=>{const prevKey=cur.key;
+    cur.calm=want.calm;cur.boss=!want.calm&&want.boss;cur.low=!want.calm&&want.low;
     cur.i=want.calm?0:cur.i+Math.max(-0.35,Math.min(0.35,want.i-cur.i));
-    cur.mode=cur.calm?0:cur.boss?2:cur.i<0.3?0:cur.i<0.6?1:2;
+    cur.mode=cur.calm?0:cur.boss||cur.low?2:cur.i<0.3?0:cur.i<0.6?1:2;
     cur.key=cur.boss?1:0;
-    cur.bpm=cur.calm?64:cur.boss?124:Math.round(80+36*cur.i);
+    cur.bpm=cur.calm?64:cur.boss?118:Math.round(78+34*cur.i);
     if(cur.boss&&prevKey!==1)bossHit=true;
     setBus(t)};
   const sixteenth=()=>60/cur.bpm/4;
-  const tick=()=>{if(!ctx||ctx.state!=="running"){return}
-    const ahead=ctx.currentTime+0.3;if(nextT<ctx.currentTime-0.2)nextT=ctx.currentTime+0.05;
+  const tick=()=>{if(!ctx||ctx.state!=="running")return;
+    const ahead=ctx.currentTime+0.15;if(nextT<ctx.currentTime-0.2)nextT=ctx.currentTime+0.05;
     while(nextT<ahead){play(nextT);adv()}};
   const adv=()=>{nextT+=sixteenth();step++;
     if(step>=128||(jump&&step%16===0)){if(jump==="top")ph=0;else if(step>=128)ph=(ph+1)%FORM.length;step=0;jump=null;phraseStart(nextT)}};
+  // ---- cues from the fight, played on the next eighth (or beat) so they land in time ----
+  const doCues=t=>{const st=step%16,s16=sixteenth();if(!cues.length)return;const keep=[];
+    for(const q of cues){const due=q.k==="wave"||q.k==="stage"?st%4===0:q.k==="boss"||q.k==="dead"?true:st%2===0;if(!due){keep.push(q);continue}
+      const root=FORM[ph][2][Math.floor(step/16)];
+      if(q.k==="act"){if(!cur.calm)trongcom(t,0.45,R()<0.4)}
+      else if(q.k==="crit"){trong(t,0.7,false);trongcom(t+s16,0.4,true)}
+      else if(q.k==="kill"){mo(t,0.5,true);mo(t+s16,0.35,true);[0,1,2].forEach(k=>tranh(midi(root+k+2,1),t+k*s16*0.5,0.35,bus.tranh,null))}
+      else if(q.k==="wave"){[5,4,3,2,1,0].forEach((d,k)=>tranh(midi(d,1),t+k*s16*0.6,0.4,bus.tranh,k===5?"rung":null));gong(t+s16*3.6,0.3)}
+      else if(q.k==="stage"){gong(t,0.55);[0,1,2,3,4,5].forEach((d,k)=>tranh(midi(d,1),t+k*s16*0.6,0.4,bus.tranh,null))}
+      else if(q.k==="boss"){gong(t,0.85);for(let k=0;k<8;k++)trong(t+k*s16*0.5,0.25+k*0.06,k%2===0)}
+      else if(q.k==="dead")bau(midi(0,1),t,2.6,0.6,bus.bau,null,true)}
+    cues=keep};
   const play=t=>{const[name,mel,roots]=FORM[ph];const bar=Math.floor(step/16),st=step%16,root=roots[bar],c=cur.calm,i=cur.i,b=cur.boss,s16=sixteenth();
-    if(step===0||(bossHit&&st===0)){if(b){gong(t,bossHit?0.9:0.6);bossHit=false}else if(i>=0.7&&!c)cym(t,0.25)}
-    // melody (guzheng) — the calm version leaves out quick notes
-    for(const[p,d,deg]of mel)if(p===step){let dd=deg,oct=1;if(name==="A2"&&p>=112&&R()<0.5)oct=2;
-      const slide=d>=4&&R()<(c?0.25:0.3+0.3*i);const len=d*s16;
-      if(!c&&d>=8&&(i>=0.6||b)){for(let k=0;k<d;k+=1)pluck(midi(dd,oct),t+k*s16,k?0.35:0.7,bus.mel,false,s16)}   // tremolo on held notes
-      else{if(c&&d<=2&&R()<0.5)continue;pluck(midi(dd,oct),t,0.75,bus.mel,slide,null)}
-      if(!c&&(name==="B"||b)&&(i>=0.45||b))flute(midi(dd,dd>=5?1:2),t,len*0.95,0.5,bus.flute)
-      else if(c&&name==="B"&&d>=4)flute(midi(dd,1),t,len*0.95,0.35,bus.flute)}
-    // flute holds a long counter-line in the second A
-    if(!c&&name==="A2"&&i>=0.45&&st===0&&bar%2===0)flute(midi(root+3,1),t,s16*30,0.3,bus.flute);
-    // pad: root and the note three scale steps up, every two bars
-    if(st===0&&bar%2===0)pad([midi(root,-1),midi(root+3,-1)],t,s16*32,c?0.5:0.35,bus.pad);
-    // accompaniment: rolling pattern on the bar's root
-    if(!c){const pat=[0,3,5,3,6,3,5,3];const sub=i>=0.65||b?1:2;if(st%sub===0){const k=Math.floor(st/sub)%8;pluck(midi(root+pat[k],0),t,st%4===0?0.5:0.32,bus.arp,false,null)}}
-    else if(st===0||st===8)pluck(midi(root+(st?3:0),0),t,0.35,bus.arp,false,null);
-    // bass ostinato
-    if((i>=0.6||b)&&!c){const bp=[1,0,1,1,0,1,1,0];if(st%2===0&&bp[st/2])pluck(midi(root,-1),t,st===0?0.8:0.55,bus.bass,false,s16*1.6)}
+    const rest=!c&&want.rest,low=!c&&want.low,dead=want.dead;
+    doCues(t);
+    if(step===0&&b&&!dead){gong(t,bossHit?0.8:0.5);bossHit=false}
+    // melody: đàn tranh; đàn bầu sings phrase B in calm, the whole tune when HP is low, and the long closing notes; sáo carries B in a fight
+    const bauLead=!dead&&((c&&name==="B")||low);
+    const saoLead=!c&&!low&&!dead&&name==="B";
+    for(const[p,d,deg]of mel)if(p===step){const len=d*s16;const m=midi(deg,1);
+      if(c&&d<=2&&R()<0.5&&!bauLead)continue;
+      const dark=cur.mode>0&&(((deg%5)+5)%5===1||((deg%5)+5)%5===4);
+      const orn=d>=6?"rung":dark&&d>=3&&R()<0.6?"nhan":d>=4&&R()<0.3?"luyen":null;
+      if(bauLead)bau(m,t,len*0.95,low?0.42:0.55,bus.bau,d>=8?midi(deg+1,1):null,false);
+      else if(saoLead)sao(m,t,len*0.92,0.55,bus.sao,d>=4&&R()<0.5?"vuot":d>=2&&R()<0.3?"lay":null);
+      else{if(!c&&d>=8&&(i>=0.6||b)&&!rest){for(let k=0;k<d;k+=1)tranh(m,t+k*s16,k?0.3:0.6,bus.tranh,null,s16)}   // vê (tremolo) on long notes
+        else tranh(m,t,0.62,bus.tranh,orn,null)}
+      // closing long notes get an answer: sáo in a fight, đàn bầu when calm
+      if(d>=12&&!bauLead&&!dead){if(c)bau(midi(deg,1),t+s16*2,len*0.8,0.35,bus.bau,midi(deg+1,1),false);else if(!saoLead)sao(midi(deg,1),t+s16*2,len*0.7,0.35,bus.sao,"vuot")}}
+    // sáo holds a soft counter-line in A2
+    if(name==="A2"&&!dead&&st===0&&bar%2===0&&(c||i>=0.3))sao(midi(root+3,0)+12,t,s16*28,c?0.25:0.3,bus.sao,null);
+    // accompaniment: đàn tranh low strings (rolled chords), then t'rưng ostinato as the fight gets harder
+    if(!dead){if(c||rest){if(st===0)[0,3,5].forEach((k,j)=>tranh(midi(root+k,0),t+j*0.07,0.32,bus.acc,null))}
+      else{if(st%4===0)tranh(midi(root+(st===8?3:0),-1),t,0.42,bus.acc,null);
+        if(i>=0.45||b){const pat=[0,3,5,3,7,5,3,5];if(st%2===0)trung(midi(root+pat[st/2],1),t,st%4===0?0.5:0.34)}
+        else if(st%2===0&&st%4!==0)tranh(midi(root+[3,5,3,5][st/2%4],0),t,0.28,bus.acc,null)}}
     // drums
-    if(!c&&(i>=0.25||b)){
-      if(st===4||st===12)block(t,0.35);
-      if(i>=0.45||b){const dp=b?[0,3,6,8,10,12,14]:i>=0.65?[0,6,8,11]:[0,6];if(dp.includes(st))drum(t,st===0?0.9:0.6,st===0)}
-      if((i>=0.65||b)&&(bar===3||bar===7)&&st>=12)drum(t,0.35+0.1*(st-12),false)}};
-  const start=(c,dest)=>{if(running)return;if(!out){ctx=c;out=ctx.createGain();out.gain.value=0;out.connect(dest);build()}
+    if(!c&&!dead){
+      if(rest){if(st===0)mo(t,0.25,false)}
+      else if(low){if(st===0||st===2||st===8||st===10)trongcom(t,st%8===0?0.55:0.35,false);if(st===4||st===12)mo(t,0.22,false)}
+      else{if((i>=0.2||b)&&(st===4||st===12))mo(t,0.3,false);
+        if(i>=0.4||b){const dp=b?[0,3,6,8,10,12,14]:i>=0.65?[0,6,8,11,14]:[0,6,8];if(dp.includes(st))trongcom(t,st===0?0.6:0.42,st===6||st===14)}
+        if((i>=0.65||b)&&st===0)trong(t,0.55,true);
+        if((i>=0.65||b)&&(bar===3||bar===7)&&st>=12)trongcom(t,0.3+0.08*(st-12),true)}}};
+  const start=(c,dest,b)=>{if(running)return;base=b||base;if(!out){ctx=c;out=ctx.createGain();out.gain.value=0;out.connect(dest);build()}loadAll();
     running=true;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(1,ctx.currentTime,0.8);
-    nextT=ctx.currentTime+0.1;step=0;ph=0;phraseStart(nextT);clearInterval(timer);timer=setInterval(tick,60)};
+    nextT=ctx.currentTime+0.1;step=0;ph=0;phraseStart(nextT);clearInterval(timer);timer=setInterval(tick,40)};
   const stop=()=>{if(!running)return;running=false;clearInterval(timer);timer=null;if(out)out.gain.setTargetAtTime(0,ctx.currentTime,0.4)};
-  // set() can be called any time; tempo, layers and mode follow at the next phrase (calm ↔ fight and boss also at the next bar)
-  const set=w=>{const was=want;want={calm:!!w.calm,i:Math.max(0,Math.min(1,w.i||0)),boss:!!w.boss};
-    if(running&&(was.calm!==want.calm||was.boss!==want.boss))jump=was.calm!==want.calm?"top":"bar"};
-  // preview: render a timeline into an OfflineAudioContext (tools only, not used by the game)
-  const bake=(c,dest,plan,secs)=>{ctx=c;out=ctx.createGain();out.connect(dest);pcache={};build();want={calm:true,i:0,boss:false};set(plan[0].w);
-    nextT=0.05;step=0;ph=0;phraseStart(0);let k=1;while(nextT<secs){while(k<plan.length&&plan[k].t<=nextT){running=true;set(plan[k].w);k++}play(nextT);adv()}running=false};
-  return{start,stop,set,bake,state:()=>({...cur,running,phrase:FORM[ph][0],bar:Math.floor(step/16)})};
+  // set() at any time: calm ↔ fight jumps to a new phrase at the next bar; boss and low HP at the next bar; the rest at the next phrase
+  const set=w=>{const was=want;want={calm:!!w.calm,i:Math.max(0,Math.min(1,w.i||0)),boss:!!w.boss,rest:!!w.rest,low:!!w.low,dead:!!w.dead};
+    if(running&&(was.calm!==want.calm||was.boss!==want.boss||was.low!==want.low))jump=was.calm!==want.calm?"top":"bar";
+    if(running&&ctx&&(was.rest!==want.rest||was.dead!==want.dead))setBus(ctx.currentTime)};
+  const cue=k=>{if(!running&&!baking)return;if(k==="act"){const e=Math.floor(step/2);if(e===lastAct)return;lastAct=e}
+    if(cues.length<6)cues.push({k})};
+  // preview: render a timeline into an OfflineAudioContext (tools only); put() hands it the decoded instrument notes
+  let baking=false;
+  const bake=(c,dest,plan,secs)=>{ctx=c;out=ctx.createGain();out.connect(dest);pcache={};build();baking=true;want={calm:true,i:0,boss:false,rest:false,low:false,dead:false};set(plan[0].w||{calm:true});
+    nextT=0.05;step=0;ph=0;phraseStart(0);let k=1;while(nextT<secs){while(k<plan.length&&plan[k].t<=nextT){running=true;if(plan[k].w)set(plan[k].w);if(plan[k].cue)cue(plan[k].cue);running=false;k++}play(nextT);adv()}baking=false};
+  return{start,stop,set,cue,bake,put:(k,b)=>{smp[k]=b},files:()=>Object.entries(SAMPLES).flatMap(([i,ns])=>ns.map(n=>i+"_"+n)),
+    state:()=>({...cur,running,phrase:FORM[ph][0],bar:Math.floor(step/16),loaded:Object.keys(smp).length})};
 })();
 const SFX_FILES={hit:4,skill:3,crit:4,hurt:4,shield:1,kill:1,death:1,boss:1,enrage:1,wave:1,stage:1,loot:1,rare:1,level:1,equip:1,fuse:1,book:1,save:1,
   ui_click:1,ui_open:1,ui_close:1,ui_tab:1,ui_toggle:1,ui_error:1,ui_confirm:1};
@@ -1421,14 +1481,14 @@ const SFX=(()=>{
     kit={...k,aoe:!!move.aoe||/aoe/.test(t),dmg:(move.power||0)>0&&!/^buff|^def_shield|^heal|summon/.test(t),hit:false};if(ready())prepKit(kit)};
   const strike=crit=>{const k=kit;if(!k)return false;k.hit=true;const r=0.97+Math.random()*0.06;
     const ok=play("school/"+k.a+"_b"+(Math.random()<0.5?0:1),0.9,gSfx,r);play("school/"+k.b+"_x",0.62,gSfx,crit?1.08:1);
-    if(crit&&ok)fire("crit");return ok};
+    if(crit&&ok)fire("crit");MUS.cue(crit?"crit":"act");return ok};
   const skill=()=>{if(!ready())return;const k=kit;if(!k){fire("skill");return}
-    if(k.aoe&&k.dmg){play("school/"+k.a+"_ba",0.95,gSfx,1);play("school/"+k.b+"_xa",0.7,gSfx,1);k.hit=true;return}
-    if(!k.dmg){play("school/"+k.b+"_c",0.75,gSfx,1);return}
+    if(k.aoe&&k.dmg){play("school/"+k.a+"_ba",0.95,gSfx,1);play("school/"+k.b+"_xa",0.7,gSfx,1);k.hit=true;MUS.cue("act");return}
+    if(!k.dmg){play("school/"+k.b+"_c",0.75,gSfx,1);MUS.cue("act");return}
     // single-target hit: the hit itself plays the sound; if no hit follows (dodged, special path) play it here
     k.hit=false;setTimeout(()=>{if(kit===k&&!k.hit&&ready())strike(false)},0)};
   // music: one theme played live (see MUS); it only runs while sound and music are on
-  const sync=()=>{if(!ctx)return;if(prefs.on&&prefs.music>0&&unlocked&&music){MUS.set(music);MUS.start(ctx,gMusic)}else MUS.stop()};
+  const sync=()=>{if(!ctx)return;if(prefs.on&&prefs.music>0&&unlocked&&music){MUS.set(music);MUS.start(ctx,gMusic,base())}else MUS.stop()};
   const setMusic=w=>{music=w;if(w&&typeof MUS!=="undefined")MUS.set(w);sync()};
   // browsers allow sound only after a tap or key press
   const unlock=()=>{if(unlocked)return;unlocked=true;if(!prefs.on)return;init();try{ctx.resume()}catch(e){}preload();sync()};
@@ -1438,10 +1498,10 @@ const SFX=(()=>{
     if(prefs.on&&!wasOn&&unlocked){init();try{ctx.resume()}catch(e){}preload()}
     apply();sync()};
   return{
-    hit:()=>{if(ready()&&!strike(false))fire("hit")},crit:()=>{if(ready()&&!strike(true))fire("crit")},skill,use,
+    hit:()=>{if(ready()&&!strike(false)){fire("hit");MUS.cue("act")}},crit:()=>{if(ready()&&!strike(true)){fire("crit");MUS.cue("crit")}},skill,use,
     prepare:martial=>{if(!ready()||!martial)return;(martial.moves||[]).forEach(m=>prepKit(kitOf(m)))},
-    hurt:()=>fire("hurt"),shield:()=>fire("shield"),kill:()=>fire("kill"),
-    die:()=>fire("death"),levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>fire("boss"),wave:()=>fire("wave"),stage:()=>fire("stage"),
+    hurt:()=>fire("hurt"),shield:()=>fire("shield"),kill:()=>{fire("kill");if(ready())MUS.cue("kill")},
+    die:()=>{fire("death");if(ready())MUS.cue("dead")},levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>{fire("boss");if(ready())MUS.cue("boss")},wave:()=>{fire("wave");if(ready())MUS.cue("wave")},stage:()=>{fire("stage");if(ready())MUS.cue("stage")},
     equip:()=>fire("equip"),fuse:()=>fire("fuse"),save:()=>fire("save"),enrage:()=>fire("enrage"),book:()=>fire("book"),
     ui:k=>fire("ui_"+k,true),music:setMusic,mood:m=>setMusic(m==="calm"||!m?{calm:true}:m==="boss"?{i:0.8,boss:true}:{i:0.4}),
     duck:v=>{duck=v;apply()},
@@ -4776,6 +4836,10 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.0d",date:"20/12/2026",changes:[
+    {cat:"Sound",items:["The music now plays on Vietnamese instruments: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ and cồng","Softer sound: the shrill highs are filtered out, and the cymbals are gone",
+      "The music follows the fight: your skills answer on the trống cơm, crits on the trống đại, kills on the mõ, all on the beat",
+      "A cleared wave ends with a đàn tranh run; between waves the drums rest; with low HP the đàn bầu takes the tune over a heartbeat; a fall gets a long đàn bầu slide"]}]},
   {ver:"v1.1.0c",date:"20/12/2026",changes:[
     {cat:"Sound",items:["New music written for HoMa and played live: one theme from the main menu to the last wave","The harder the stage, the faster and darker it plays; the boss wave of milestone and Hunt stages raises the key and brings in the gong","The music files are gone, so the game downloads about 13 MB less",
       "Skill sounds follow the martial school: each T1 school has its own blow and element sound (thunder crackle, fire burst, void warp, ringing iron, bell, poison hiss, rumbling earth, star chimes)","T2 skills mix the sounds of their two parent schools"]},
@@ -6434,8 +6498,10 @@ function App(){
   const musI=calmMusic?0:run.mode==="endless"?Math.min(1,0.3+0.7*Math.min(1,(run.stage||1)/60)+(isMilestoneStage(run.mode,run.stage)?0.1:0))
     :isHunt?0.45+0.15*(run.huntDiff||0):0.1+0.3*Math.min(1,((run.stage||1)-1)/9);
   const musBoss=!calmMusic&&run.wave===run.tw&&run.phase!=="loot_ready"&&(isMilestoneStage(run.mode,run.stage)||isHunt);
-  const musKey=calmMusic?"calm":`${musI.toFixed(2)}|${musBoss}`;
-  useEffect(()=>{SFX.music(calmMusic?{calm:true}:{i:musI,boss:musBoss})},[musKey]);
+  // v1.1.0d: the music also hears the fight — drums rest between waves, đàn bầu and a heartbeat when HP is low, a lament on a fall
+  const musRest=!calmMusic&&run.phase!=="combat"&&run.phase!=="dead",musLow=!calmMusic&&run.phase==="combat"&&run.hp<(run.maxHp||1)*0.35,musDead=!calmMusic&&run.phase==="dead";
+  const musKey=calmMusic?"calm":`${musI.toFixed(2)}|${musBoss}|${musRest}|${musLow}|${musDead}`;
+  useEffect(()=>{SFX.music(calmMusic?{calm:true}:{i:musI,boss:musBoss,rest:musRest,low:musLow,dead:musDead})},[musKey]);
   useEffect(()=>{if(run?.martial)SFX.prepare(run.martial)},[run?.martial?.id]);
   useEffect(()=>{SFX.duck(run&&run.phase==="dead"?0.35:1)},[run?.phase]);
   // v1.1.0: sounds for what happens in a fight, read from the state changes
@@ -6577,7 +6643,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">HoMa: Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.0c</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.0d</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

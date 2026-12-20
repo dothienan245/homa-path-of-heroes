@@ -1,8 +1,14 @@
 HoMa: Path of Heroes — audio credits
 
 MUSIC
-- The theme "Đường Anh Hùng" was written for HoMa and is synthesised live in the browser
-  (see MUS in src/index.src.html). No music files. MIT licence, like the rest of the code.
+- The theme "Đường Anh Hùng" was written for HoMa and is played live in the browser (see MUS in src/index.src.html).
+  Đàn tranh, đàn bầu and the cồng are synthesised by the game. MIT licence, like the rest of the code.
+- assets/audio/music/* — single instrument notes used by the theme:
+  sao_* (flute → sáo trúc), trung_* (marimba → t'rưng), trongcom_* (melodic tom → trống cơm),
+  trong_* (taiko drum → trống đại), mo_* (woodblock → mõ)
+  From FluidR3_GM by Frank Wen, via midi-js-soundfonts (https://github.com/gleitz/midi-js-soundfonts)
+  Licensed under Creative Commons Attribution 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Changes: trimmed, low-passed at 6 kHz, peak-normalised, MP3 64 kbps mono.
 - v1.1.0 used tracks by Shane Ivers / Silverman Sound Studios (CC BY 4.0) and BiteMe Games (CC0);
   they were removed in v1.1.0c.
 
