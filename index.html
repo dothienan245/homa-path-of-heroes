@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.1.0</title>
+<title>HoMa: Path of Heroes v1.1.0b</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -772,16 +772,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .adv2 .adv-done{display:flex;justify-content:space-between;align-items:center;padding:8px 10px}
 .adv2 .adv-more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .adv2 .adv-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
-/* 8: save slots */
-.hc-slots{width:100%;margin-top:var(--sp-1)}
-.slots-m{max-width:520px;width:100%;text-align:left}
-.slots{display:flex;flex-direction:column;gap:var(--sp-2)}
-.slot{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n a" "i a";gap:2px var(--sp-2);padding:10px 12px;align-items:center}
-.slot.on{outline:2px solid var(--gold-fill)}
-.slot-n{grid-area:n;font-weight:600}.slot-i{grid-area:i;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0}
-.slot>.c-2,.slot>.dn{grid-area:i}
-.slot-a{grid-area:a;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:480px){.slot{grid-template-columns:1fr;grid-template-areas:"n" "i" "a"}.slot-a{justify-content:flex-start}}
 .adv2 .adv-more summary::before{content:"▸";margin-right:8px;transition:transform var(--t-fast)}.adv2 .adv-more[open] summary::before{transform:rotate(90deg)}
 /* 10: sound settings */
 .set-vols{display:flex;flex-direction:column;gap:4px;padding:0 0 var(--sp-1) var(--sp-3)}
@@ -807,19 +797,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0...":"Loading HoMa v1.1.0...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0b...":"Loading HoMa v1.1.0b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2464,6 +2454,10 @@ _R(/^(\S+) Faction$/, m => {
   return a ? `Phe ${a}` : null;
 });
 Object.assign(I18N_VI, {
+  "One character per browser again: the 👥 Characters slots are gone. If you used another slot in v1.1.0, the character you had open is the one you keep": "Mỗi trình duyệt lại chỉ có một nhân vật: bỏ các ô 👥 Nhân vật. Nếu ở v1.1.0 bạn đã dùng ô khác, nhân vật đang mở sẽ là nhân vật được giữ lại",
+  "New character replaces the saved character, as before, after a confirmation with an Export button": "Nhân vật mới thay nhân vật đã lưu như trước, sau một hộp xác nhận có nút Xuất bản lưu"
+});
+Object.assign(I18N_VI, {
   "Three save slots: open 👥 Characters on the main menu to play, start or delete a character. New character uses an empty slot instead of replacing yours": "Ba ô lưu: mở 👥 Nhân vật ở màn chính để chơi, tạo hoặc xóa nhân vật. Nhân vật mới dùng ô trống thay vì thay nhân vật hiện tại",
   "Music and sound effects: calm music in menus, battle music in fights and a boss piece for milestone and Hunt bosses": "Nhạc nền và hiệu ứng âm thanh: nhạc êm ở các màn chính, nhạc chiến đấu trong trận và bản riêng cho Trùm mốc và Trùm Săn",
   "Settings → Sound: one switch and separate volumes for music, battle effects and interface": "Cài đặt → Âm thanh: một công tắc và âm lượng riêng cho nhạc nền, hiệu ứng chiến đấu và giao diện",
@@ -2518,7 +2512,7 @@ Object.assign(I18N_VI, {
   "Share detailed fight data?": "Chia sẻ dữ liệu trận đánh chi tiết?",
   "Your highest stage in Story and Endless": "Ải cao nhất của bạn ở Cốt truyện và Vô Tận",
   "How long you have played and how many times you fell": "Thời gian bạn đã chơi và số lần tử trận",
-  "Your level, and which character slot (as a number) it is": "Cấp của bạn, và đây là nhân vật ở ô thứ mấy (dạng số)",
+  "Your level, and how many characters you have made in this browser": "Cấp của bạn, và bạn đã tạo bao nhiêu nhân vật trên trình duyệt này",
   "It shows where players stop, so the early game can be made smoother.": "Dữ liệu cho biết người chơi dừng ở đâu, để phần đầu game được làm mượt hơn.",
   "Each stage you clear: time taken, HP lost, martial art, level, CP, Auto on or off": "Mỗi ải bạn vượt: thời gian, lượng HP mất, công pháp, cấp, CP, có bật Tự động hay không",
   "Each fall: stage, wave, whether it was a boss, and what you chose next": "Mỗi lần tử trận: ải, đợt, có phải Trùm không, và bạn chọn gì sau đó",
@@ -3515,7 +3509,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.0")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.0b")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -3560,7 +3554,7 @@ function SettingsMenu({
     className: "set-danger"
   }, React.createElement("span", {
     className: "fs-xs c-2"
-  }, `Goes into an empty slot, or replaces this character when all ${SLOT_COUNT} slots are used.`), React.createElement("button", {
+  }, "Replaces the character saved in this browser."), React.createElement("button", {
     className: "btn btn--danger",
     onClick: () => {
       onClose();
@@ -10257,25 +10251,34 @@ function advBetter(run, item, cfg, cache) {
   t[si] = item;
   return advScore(advStats(t, cache.c), cache.u, cache.w, cfg.mins) + advSetBonus(t, cfg.sets) > cache.base + 0.05;
 }
-const SLOT_COUNT = 3;
-function getSlot() {
-  try {
-    const n = +localStorage.getItem("homa_slot");
-    return n >= 1 && n <= SLOT_COUNT ? n : 1;
-  } catch (e) {
-    return 1;
-  }
-}
-function setSlot(n) {
-  try {
-    localStorage.setItem("homa_slot", String(n));
-  } catch (e) {}
-}
-function slotKey(n) {
-  n = n || getSlot();
-  return n === 1 ? "homa_save" : "homa_save_" + n;
-}
 const SAVE_KEY = "homa_save";
+(function dropSlots() {
+  try {
+    const ls = localStorage;
+    const raw = ls.getItem("homa_slot");
+    if (raw === null) return;
+    const cur = +raw >= 1 && +raw <= 3 ? +raw : 1;
+    const key = n => n === 1 ? "homa_save" : "homa_save_" + n;
+    for (let n = 1; n <= 3; n++) {
+      if (n === cur) continue;
+      const v = ls.getItem(key(n));
+      if (v) ls.setItem("homa_old_slot_" + n, v);
+    }
+    if (cur !== 1) {
+      const v = ls.getItem(key(cur));
+      if (v) {
+        ls.setItem("homa_save", v);
+        const b = ls.getItem(key(cur) + ":backup");
+        if (b) ls.setItem("homa_save:backup", b);else ls.removeItem("homa_save:backup");
+      } else {
+        ls.removeItem("homa_save");
+        ls.removeItem("homa_save:backup");
+      }
+    }
+    for (let n = 2; n <= 3; n++) [":backup", ":broken", ""].forEach(x => ls.removeItem(key(n) + x));
+    ls.removeItem("homa_slot");
+  } catch (e) {}
+})();
 const LEGACY_SAVE_KEYS = ["homa_v640", "homa_v630", "homa_v626"];
 const SAVE_VERSION = 1;
 function refreshIcons(p) {
@@ -10410,11 +10413,11 @@ function migrateSave(raw) {
 function isPlayerSave(p) {
   return !!(p && typeof p === "object" && p.elemId && ELEM_MAP[p.elemId] && !p._pvp);
 }
-const backupKey = n => slotKey(n) + ":backup",
-  brokenKey = n => slotKey(n) + ":broken";
+const backupKey = () => SAVE_KEY + ":backup",
+  brokenKey = () => SAVE_KEY + ":broken";
 function saveToLS(p) {
   try {
-    const k = slotKey();
+    const k = SAVE_KEY;
     const nv = JSON.stringify({
       ...p,
       saveVersion: SAVE_VERSION,
@@ -10442,63 +10445,10 @@ function readBackupSave() {
     return null;
   }
 }
-function slotInfo(n) {
-  let raw = null;
-  try {
-    raw = localStorage.getItem(slotKey(n));
-  } catch (e) {}
-  if (!raw && n === 1) {
-    for (const k of LEGACY_SAVE_KEYS) {
-      try {
-        raw = localStorage.getItem(k);
-      } catch (e) {}
-      if (raw) break;
-    }
-  }
-  if (!raw) return {
-    n,
-    empty: true
-  };
-  try {
-    const p = JSON.parse(raw);
-    if (!isPlayerSave(p)) return {
-      n,
-      broken: true
-    };
-    return {
-      n,
-      cl: p.cl || 1,
-      elemId: p.elemId,
-      art: p.martial?.name || "",
-      best: p.achievements?.endlessBest || 0,
-      story: !!p.storyCleared,
-      at: p.savedAt || 0
-    };
-  } catch (e) {
-    return {
-      n,
-      broken: true
-    };
-  }
-}
-function emptySlot() {
-  for (let n = 1; n <= SLOT_COUNT; n++) {
-    if (slotInfo(n).empty) return n;
-  }
-  return 0;
-}
-function clearSlot(n) {
-  try {
-    const k = slotKey(n);
-    const v = localStorage.getItem(k);
-    if (v) localStorage.setItem(k + ":backup", v);
-    localStorage.removeItem(k);
-  } catch (e) {}
-}
 function readSave() {
   let raw = null;
   try {
-    raw = localStorage.getItem(slotKey());
+    raw = localStorage.getItem(SAVE_KEY);
   } catch (e) {}
   if (raw) {
     try {
@@ -10518,7 +10468,7 @@ function readSave() {
   };
 }
 function loadFromLS() {
-  for (const key of getSlot() === 1 ? [SAVE_KEY, ...LEGACY_SAVE_KEYS] : [slotKey()]) {
+  for (const key of [SAVE_KEY, ...LEGACY_SAVE_KEYS]) {
     try {
       const d = localStorage.getItem(key);
       if (!d) continue;
@@ -16723,7 +16673,7 @@ function SaveErrorScreen({
 const TEL_TXT = {
   1: {
     t: "Share a short summary of your play?",
-    what: ["Your highest stage in Story and Endless", "How long you have played and how many times you fell", "Your level, and which character slot (as a number) it is"],
+    what: ["Your highest stage in Story and Endless", "How long you have played and how many times you fell", "Your level, and how many characters you have made in this browser"],
     why: "It shows where players stop, so the early game can be made smoother."
   },
   2: {
@@ -16950,78 +16900,6 @@ function FeedbackModal({
     disabled: busy || text.trim().length < 3,
     onClick: send
   }, busy ? "Sending…" : "Send"))));
-}
-function SlotsModal({
-  cur,
-  onOpen,
-  onClose,
-  onExport
-}) {
-  const [ask, setAsk] = useState(0);
-  const [, bump] = useState(0);
-  const list = Array.from({
-    length: SLOT_COUNT
-  }, (_, i) => slotInfo(i + 1));
-  return React.createElement("div", {
-    style: OVL,
-    onClick: onClose
-  }, React.createElement("div", {
-    className: "panel panel--main modal fade-in slots-m",
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": "Characters",
-    onClick: e => e.stopPropagation()
-  }, React.createElement("div", {
-    className: "modal-h"
-  }, React.createElement("span", {
-    className: "modal-t"
-  }, "Characters"), React.createElement("button", {
-    onClick: onClose,
-    "data-close": true,
-    className: "btn btn--icon",
-    "aria-label": "Close"
-  }, "\u2715")), React.createElement("div", {
-    className: "slots"
-  }, list.map(x => React.createElement("div", {
-    key: x.n,
-    className: `inset slot${x.n === cur ? " on" : ""}`
-  }, React.createElement("div", {
-    className: "slot-n"
-  }, `Slot ${x.n}`, x.n === cur && React.createElement("span", {
-    className: "c-2 fs-xs"
-  }, " · playing now")), x.empty ? React.createElement("div", {
-    className: "c-2 fs-sm"
-  }, "Empty") : x.broken ? React.createElement("div", {
-    className: "dn fs-sm"
-  }, "Cannot be read") : React.createElement("div", {
-    className: "slot-i"
-  }, React.createElement(ElemBadge, {
-    elemId: x.elemId
-  }), React.createElement("span", null, React.createElement("b", null, `Lv.${x.cl}`), x.art ? ` · ${x.art}` : ""), React.createElement("span", {
-    className: "c-2 fs-xs"
-  }, x.story ? x.best ? `Endless best: stage ${x.best}` : "Story cleared" : "Story in progress")), React.createElement("div", {
-    className: "slot-a"
-  }, x.n === cur ? React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: onExport
-  }, "\uD83D\uDCE4 Export") : React.createElement("button", {
-    className: "btn btn--sm btn--primary",
-    onClick: () => onOpen(x.n)
-  }, x.empty ? "New character" : "Play"), !x.empty && x.n !== cur && React.createElement("button", {
-    className: "btn btn--sm btn--danger",
-    onClick: () => setAsk(x.n)
-  }, "Delete"))))), React.createElement("div", {
-    className: "fs-xs c-2 mt-2"
-  }, "Each slot keeps its own character and Gear Advisor priorities. Language, theme and sound settings are shared."), ask > 0 && React.createElement(ConfirmModal, {
-    title: `Delete the character in slot ${ask}?`,
-    confirmLabel: "Delete",
-    onCancel: () => setAsk(0),
-    onConfirm: () => {
-      clearSlot(ask);
-      setAsk(0);
-      bump(v => v + 1);
-    }
-  }, React.createElement("p", null, "This cannot be undone. Export the character first if you might want it back."))));
 }
 function CharSelectModal({
   onStart,
@@ -17404,6 +17282,13 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.0b",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Characters",
+    items: ["One character per browser again: the 👥 Characters slots are gone. If you used another slot in v1.1.0, the character you had open is the one you keep", "New character replaces the saved character, as before, after a confirmation with an Export button"]
+  }]
+}, {
   ver: "v1.1.0",
   date: "20/12/2026",
   changes: [{
@@ -19868,8 +19753,6 @@ function HubHome({
   onAbandon,
   onMode,
   onHunt,
-  onSlots,
-  slot,
   onSave,
   onImport,
   onExport,
@@ -19940,10 +19823,7 @@ function HubHome({
   }), React.createElement("button", {
     onClick: onExport,
     className: "btn btn--sm"
-  }, "\uD83D\uDCE4 Export")), React.createElement("button", {
-    onClick: onSlots,
-    className: "btn btn--sm hc-slots"
-  }, `👥 Characters · slot ${slot}/${SLOT_COUNT}`), React.createElement("div", {
+  }, "\uD83D\uDCE4 Export")), React.createElement("div", {
     className: "hc-news inset"
   }, React.createElement("span", {
     className: "fs-xs c-g b"
@@ -20573,12 +20453,7 @@ function App() {
     setScreen("menu");
     SFX.levelUp();
   }, []);
-  const prevSlot = useRef(0);
   const onLoadSave = useCallback(() => {
-    if (prevSlot.current) {
-      setSlot(prevSlot.current);
-      prevSlot.current = 0;
-    }
     const p = loadFromLS();
     if (p) {
       setPlayer(p);
@@ -20587,39 +20462,6 @@ function App() {
     }
   }, []);
   const hubPlayer = useMemo(() => run?.mode === "camp" ? runToPlayer(run) : player, [run, player]);
-  const [showSlots, setShowSlots] = useState(false);
-  const openSlot = useCallback(n => {
-    const cur = getSlot();
-    if (n === cur) {
-      setShowSlots(false);
-      return;
-    }
-    if (player && screen === "menu") saveToLS(hubPlayer || player);
-    setSlot(n);
-    const r = readSave();
-    setRun(null);
-    setPausedRun(null);
-    setShowSlots(false);
-    setShowMenu(false);
-    setHubTab("home");
-    if (r.player) {
-      prevSlot.current = 0;
-      setPlayer(r.player);
-      setSavedPlayer(r.player);
-      setScreen("menu");
-      flash(`Slot ${n}`);
-    } else if (r.broken != null) {
-      setSaveIssue({
-        broken: r.broken,
-        backup: r.backup
-      });
-      setScreen("save_error");
-    } else {
-      prevSlot.current = cur;
-      setPlayer(null);
-      setScreen("char_select");
-    }
-  }, [player, hubPlayer, screen, flash]);
   const [codexReq, setCodexReq] = useState(null);
   const codexRef = useRef({});
   useEffect(() => {
@@ -22331,7 +22173,6 @@ function App() {
       h: window.innerHeight,
       lang,
       screen,
-      slot: getSlot(),
       mode: run?.mode || "",
       stage: run?.stage || 0,
       wave: run?.wave || 0,
@@ -22464,7 +22305,7 @@ function App() {
     onNew: () => {
       try {
         localStorage.setItem(brokenKey(), saveIssue.broken);
-        localStorage.removeItem(slotKey());
+        localStorage.removeItem(SAVE_KEY);
       } catch (e) {}
       setSaveIssue(null);
       setSavedPlayer(null);
@@ -22728,33 +22569,21 @@ function App() {
     pos: tip.pos,
     equipped: tip.tipEq
   }));
-  const freeSlot = askNewChar ? emptySlot() : 0;
   const newCharConfirm = askNewChar && React.createElement(ConfirmModal, {
     title: "Start a new character?",
     confirmLabel: "Start a new character",
-    danger: !freeSlot,
     onCancel: () => setAskNewChar(false),
     onConfirm: () => {
       setAskNewChar(false);
       setShowMenu(false);
-      {
-        const cur = run ? runToPlayer(run) : player;
-        if (cur) saveToLS(cur);
-      }
-      if (freeSlot) {
-        prevSlot.current = getSlot();
-        setSlot(freeSlot);
-      }
       setRun(null);
       setPlayer(null);
       setPausedRun(null);
       setScreen("char_select");
     }
-  }, freeSlot ? React.createElement("p", {
+  }, React.createElement("p", {
     className: "mb-2"
-  }, `The new character goes into the empty slot ${freeSlot}. This character stays in slot ${getSlot()}.`) : React.createElement("p", {
-    className: "mb-2"
-  }, `All ${SLOT_COUNT} slots are in use. The character in slot ${getSlot()} is replaced once the new one starts. Export it first if you want to keep it.`), run && run.mode !== "camp" && React.createElement("p", {
+  }, "The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it."), run && run.mode !== "camp" && React.createElement("p", {
     className: "mb-2"
   }, "The battle in progress ends too."), React.createElement("button", {
     className: "btn btn--sm",
@@ -22792,7 +22621,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.0"), React.createElement(CurrencyBar, {
+    }, "v1.1.0b"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -22814,8 +22643,6 @@ function App() {
       onAbandon: () => setPausedRun(null),
       onMode: onSelectMode,
       onHunt: id => setHuntPrep(id),
-      onSlots: () => setShowSlots(true),
-      slot: getSlot(),
       onSave: doSave,
       onImport: applyLoadedSave,
       onExport: doExport,
@@ -22884,12 +22711,7 @@ function App() {
       }
     }), sharedModals, showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
       onNewChar: () => setAskNewChar(true)
-    })), newCharConfirm, showSlots && React.createElement(SlotsModal, {
-      cur: getSlot(),
-      onOpen: openSlot,
-      onClose: () => setShowSlots(false),
-      onExport: doExport
-    }));
+    })), newCharConfirm);
   }
   if (screen === "run" && run && run.mode !== "camp") {
     return React.createElement("div", {

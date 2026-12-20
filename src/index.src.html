@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.1.0</title>
+<title>HoMa: Path of Heroes v1.1.0b</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -771,16 +771,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .adv2 .adv-done{display:flex;justify-content:space-between;align-items:center;padding:8px 10px}
 .adv2 .adv-more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .adv2 .adv-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
-/* 8: save slots */
-.hc-slots{width:100%;margin-top:var(--sp-1)}
-.slots-m{max-width:520px;width:100%;text-align:left}
-.slots{display:flex;flex-direction:column;gap:var(--sp-2)}
-.slot{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n a" "i a";gap:2px var(--sp-2);padding:10px 12px;align-items:center}
-.slot.on{outline:2px solid var(--gold-fill)}
-.slot-n{grid-area:n;font-weight:600}.slot-i{grid-area:i;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0}
-.slot>.c-2,.slot>.dn{grid-area:i}
-.slot-a{grid-area:a;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:480px){.slot{grid-template-columns:1fr;grid-template-areas:"n" "i" "a"}.slot-a{justify-content:flex-start}}
 .adv2 .adv-more summary::before{content:"▸";margin-right:8px;transition:transform var(--t-fast)}.adv2 .adv-more[open] summary::before{transform:rotate(90deg)}
 /* 10: sound settings */
 .set-vols{display:flex;flex-direction:column;gap:4px;padding:0 0 var(--sp-1) var(--sp-3)}
@@ -807,19 +797,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0...":"Loading HoMa v1.1.0...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0b...":"Loading HoMa v1.1.0b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -1027,8 +1017,9 @@ _R(/^(\S+) Faction$/,m=>{const a=trExact(m[1]);return a?`Phe ${a}`:null});
 
 // ===== I18N DATA END =====
 // v1.1.0 strings
+Object.assign(I18N_VI,{"One character per browser again: the 👥 Characters slots are gone. If you used another slot in v1.1.0, the character you had open is the one you keep": "Mỗi trình duyệt lại chỉ có một nhân vật: bỏ các ô 👥 Nhân vật. Nếu ở v1.1.0 bạn đã dùng ô khác, nhân vật đang mở sẽ là nhân vật được giữ lại", "New character replaces the saved character, as before, after a confirmation with an Export button": "Nhân vật mới thay nhân vật đã lưu như trước, sau một hộp xác nhận có nút Xuất bản lưu"});
 Object.assign(I18N_VI,{"Three save slots: open 👥 Characters on the main menu to play, start or delete a character. New character uses an empty slot instead of replacing yours": "Ba ô lưu: mở 👥 Nhân vật ở màn chính để chơi, tạo hoặc xóa nhân vật. Nhân vật mới dùng ô trống thay vì thay nhân vật hiện tại", "Music and sound effects: calm music in menus, battle music in fights and a boss piece for milestone and Hunt bosses": "Nhạc nền và hiệu ứng âm thanh: nhạc êm ở các màn chính, nhạc chiến đấu trong trận và bản riêng cho Trùm mốc và Trùm Săn", "Settings → Sound: one switch and separate volumes for music, battle effects and interface": "Cài đặt → Âm thanh: một công tắc và âm lượng riêng cho nhạc nền, hiệu ứng chiến đấu và giao diện", "Optional sharing of play data, in two levels asked separately: a short summary after the Story, detailed fight data from Endless stage 20. Both stay off unless you agree, and Settings → Play data can stop or delete them": "Tùy chọn chia sẻ dữ liệu chơi, hai mức hỏi riêng: bản tóm tắt sau Cốt truyện, dữ liệu trận đánh chi tiết từ Vô Tận ải 20. Cả hai đều tắt nếu bạn không đồng ý, và có thể dừng hoặc xóa trong Cài đặt → Dữ liệu chơi", "Settings → Feedback sends a bug report or idea straight to the developer, with game details and your save if you tick them": "Cài đặt → Góp ý gửi báo lỗi hoặc ý tưởng thẳng tới nhà phát triển, kèm thông tin game và bản lưu nếu bạn chọn", "Every new run starts with Auto off at 1×": "Mỗi lượt chơi mới bắt đầu với Tự động tắt, tốc độ 1×", "The wave window no longer waits behind another tab: away from the Battle tab, or with Auto on, loot is collected with a note (rare finds are named)": "Cửa sổ qua đợt không còn chờ sau tab khác: khi không ở tab Chiến đấu hoặc đang bật Tự động, đồ được nhận kèm một thông báo (đồ hiếm có ghi tên)", "Phones: tabs show icons only, and the battle log is folded until you open it": "Điện thoại: tab chỉ hiện biểu tượng, nhật ký trận được thu gọn cho tới khi bạn mở", "Gear Advisor: one short layout on every device — pick a build, see the changes at once, Apply. Priorities, minimums and favoured sets fold away under Fine-tune": "Cố vấn trang bị: một bố cục gọn cho mọi thiết bị — chọn lối xây dựng, xem ngay thay đổi, bấm Áp dụng. Ưu tiên, mức tối thiểu và bộ ưu tiên được gập trong Tinh chỉnh", "Your faction is marked with a badge instead of a gold frame (gold looked like Earth)": "Phe của bạn được đánh dấu bằng huy hiệu thay vì viền vàng (viền vàng trùng màu phe Thổ)", "Red dots are kept per character, so a new character no longer shows the old one's dots": "Dấu đỏ được nhớ theo từng nhân vật, nên nhân vật mới không còn hiện dấu đỏ của nhân vật cũ", "Characters": "Nhân vật", "Play data": "Dữ liệu chơi", "Sound": "Âm thanh"});
-Object.assign(I18N_VI,{"👥 Characters": "👥 Nhân vật", "Characters": "Nhân vật", "· playing now": "· đang chơi", "Empty": "Trống", "Cannot be read": "Không đọc được", "Story cleared": "Đã vượt Cốt truyện", "Story in progress": "Đang chơi Cốt truyện", "Endless best": "Vô Tận cao nhất", "New character": "Nhân vật mới", "Play": "Chơi", "Delete": "Xóa", "Each slot keeps its own character and Gear Advisor priorities. Language, theme and sound settings are shared.": "Mỗi ô giữ một nhân vật riêng cùng ưu tiên của Cố vấn trang bị. Ngôn ngữ, màu giao diện và âm thanh dùng chung.", "This cannot be undone. Export the character first if you might want it back.": "Không thể hoàn tác. Hãy xuất nhân vật trước nếu bạn có thể muốn lấy lại.", "Start a new character in another slot?": "Tạo nhân vật mới ở ô khác?", "Sound": "Âm thanh", "Music": "Nhạc nền", "Battle effects": "Hiệu ứng chiến đấu", "Interface": "Giao diện", "Play data": "Dữ liệu chơi", "Manage…": "Quản lý…", "Feedback": "Góp ý", "💬 Send feedback": "💬 Gửi góp ý", "Sound effects": "Hiệu ứng âm thanh", "Licensed under": "Cấp phép theo", "Loudness evened out and converted to MP3.": "Đã cân độ lớn và chuyển sang MP3.", "Interface Sounds, UI Audio, RPG Audio and Impact Sounds by": "Interface Sounds, UI Audio, RPG Audio và Impact Sounds của", "Your current gear is already the best for this build.": "Trang bị hiện tại đã tốt nhất cho lối xây dựng này.", "Fine-tune": "Tinh chỉnh", "My presets": "Mẫu của tôi", "Your faction": "Phe của bạn", "Show the log": "Mở nhật ký", "Hide the log": "Ẩn nhật ký", "Log": "Nhật ký", "Report": "Báo cáo", "Share a short summary of your play?": "Chia sẻ bản tóm tắt quá trình chơi?", "Share detailed fight data?": "Chia sẻ dữ liệu trận đánh chi tiết?", "Your highest stage in Story and Endless": "Ải cao nhất của bạn ở Cốt truyện và Vô Tận", "How long you have played and how many times you fell": "Thời gian bạn đã chơi và số lần tử trận", "Your level, and which character slot (as a number) it is": "Cấp của bạn, và đây là nhân vật ở ô thứ mấy (dạng số)", "It shows where players stop, so the early game can be made smoother.": "Dữ liệu cho biết người chơi dừng ở đâu, để phần đầu game được làm mượt hơn.", "Each stage you clear: time taken, HP lost, martial art, level, CP, Auto on or off": "Mỗi ải bạn vượt: thời gian, lượng HP mất, công pháp, cấp, CP, có bật Tự động hay không", "Each fall: stage, wave, whether it was a boss, and what you chose next": "Mỗi lần tử trận: ải, đợt, có phải Trùm không, và bạn chọn gì sau đó", "Breakthroughs and Gear Advisor use": "Đột phá và việc dùng Cố vấn trang bị", "It shows which stages, arts and bosses are too hard or too easy, so the balance can be tuned.": "Dữ liệu cho biết ải, công pháp và Trùm nào quá khó hay quá dễ, để chỉnh cân bằng.", "What is sent": "Gửi những gì", "Why": "Để làm gì", "No name, e-mail, IP address or device details are kept. A random code stands for this browser. You can stop or delete everything at any time in Settings → Play data.": "Không lưu tên, e-mail, địa chỉ IP hay thông tin thiết bị. Một mã ngẫu nhiên đại diện cho trình duyệt này. Bạn có thể dừng hoặc xóa toàn bộ bất cứ lúc nào trong Cài đặt → Dữ liệu chơi.", "Ask me later": "Hỏi sau", "No, thanks": "Không, cảm ơn", "Yes, share": "Đồng ý chia sẻ", "Summary": "Tóm tắt", "Detailed fights": "Trận đánh chi tiết", "Sharing": "Đang chia sẻ", "Not sharing": "Không chia sẻ", "Opens after the Story is cleared": "Mở sau khi vượt Cốt truyện", "What each level sends": "Mỗi mức gửi những gì", "Delete my shared data": "Xóa dữ liệu tôi đã chia sẻ", "Delete everything this browser has sent and stop sharing?": "Xóa mọi thứ trình duyệt này đã gửi và dừng chia sẻ?", "Your shared data was deleted": "Đã xóa dữ liệu bạn chia sẻ", "Could not reach the server; sharing is off, try deleting again later": "Không kết nối được máy chủ; đã dừng chia sẻ, hãy thử xóa lại sau", "HoMa has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Both levels are off unless you turn them on.": "HoMa ít người chơi nên cân bằng được kiểm bằng mô phỏng máy. Dữ liệu chơi thật, nếu bạn chọn chia sẻ, cho biết mô phỏng sai ở đâu. Cả hai mức đều tắt cho tới khi bạn bật.", "Data is kept for at most 12 months.": "Dữ liệu được giữ tối đa 12 tháng.", "Bug": "Lỗi", "Idea": "Ý tưởng", "Balance": "Cân bằng", "Other": "Khác", "Kind": "Loại", "Your message": "Nội dung", "What happened, and what did you expect?": "Chuyện gì đã xảy ra, và bạn mong đợi điều gì?", "Tell us what you think": "Cho biết suy nghĩ của bạn", "Include game details (version, screen size, language, current mode and stage)": "Kèm thông tin game (phiên bản, kích thước màn hình, ngôn ngữ, chế độ và ải hiện tại)", "Attach my save, so the problem can be reproduced": "Đính kèm bản lưu để có thể tái hiện lỗi", "Please do not write personal details. Messages are kept for at most 12 months.": "Vui lòng không ghi thông tin cá nhân. Góp ý được giữ tối đa 12 tháng.", "Send": "Gửi", "Sending…": "Đang gửi…", "Thank you — your message was sent": "Cảm ơn bạn — góp ý đã được gửi", "Could not send. Check the connection and try again": "Không gửi được. Kiểm tra kết nối rồi thử lại", "Preset name": "Tên mẫu"});
+Object.assign(I18N_VI,{"👥 Characters": "👥 Nhân vật", "Characters": "Nhân vật", "· playing now": "· đang chơi", "Empty": "Trống", "Cannot be read": "Không đọc được", "Story cleared": "Đã vượt Cốt truyện", "Story in progress": "Đang chơi Cốt truyện", "Endless best": "Vô Tận cao nhất", "New character": "Nhân vật mới", "Play": "Chơi", "Delete": "Xóa", "Each slot keeps its own character and Gear Advisor priorities. Language, theme and sound settings are shared.": "Mỗi ô giữ một nhân vật riêng cùng ưu tiên của Cố vấn trang bị. Ngôn ngữ, màu giao diện và âm thanh dùng chung.", "This cannot be undone. Export the character first if you might want it back.": "Không thể hoàn tác. Hãy xuất nhân vật trước nếu bạn có thể muốn lấy lại.", "Start a new character in another slot?": "Tạo nhân vật mới ở ô khác?", "Sound": "Âm thanh", "Music": "Nhạc nền", "Battle effects": "Hiệu ứng chiến đấu", "Interface": "Giao diện", "Play data": "Dữ liệu chơi", "Manage…": "Quản lý…", "Feedback": "Góp ý", "💬 Send feedback": "💬 Gửi góp ý", "Sound effects": "Hiệu ứng âm thanh", "Licensed under": "Cấp phép theo", "Loudness evened out and converted to MP3.": "Đã cân độ lớn và chuyển sang MP3.", "Interface Sounds, UI Audio, RPG Audio and Impact Sounds by": "Interface Sounds, UI Audio, RPG Audio và Impact Sounds của", "Your current gear is already the best for this build.": "Trang bị hiện tại đã tốt nhất cho lối xây dựng này.", "Fine-tune": "Tinh chỉnh", "My presets": "Mẫu của tôi", "Your faction": "Phe của bạn", "Show the log": "Mở nhật ký", "Hide the log": "Ẩn nhật ký", "Log": "Nhật ký", "Report": "Báo cáo", "Share a short summary of your play?": "Chia sẻ bản tóm tắt quá trình chơi?", "Share detailed fight data?": "Chia sẻ dữ liệu trận đánh chi tiết?", "Your highest stage in Story and Endless": "Ải cao nhất của bạn ở Cốt truyện và Vô Tận", "How long you have played and how many times you fell": "Thời gian bạn đã chơi và số lần tử trận", "Your level, and how many characters you have made in this browser": "Cấp của bạn, và bạn đã tạo bao nhiêu nhân vật trên trình duyệt này", "It shows where players stop, so the early game can be made smoother.": "Dữ liệu cho biết người chơi dừng ở đâu, để phần đầu game được làm mượt hơn.", "Each stage you clear: time taken, HP lost, martial art, level, CP, Auto on or off": "Mỗi ải bạn vượt: thời gian, lượng HP mất, công pháp, cấp, CP, có bật Tự động hay không", "Each fall: stage, wave, whether it was a boss, and what you chose next": "Mỗi lần tử trận: ải, đợt, có phải Trùm không, và bạn chọn gì sau đó", "Breakthroughs and Gear Advisor use": "Đột phá và việc dùng Cố vấn trang bị", "It shows which stages, arts and bosses are too hard or too easy, so the balance can be tuned.": "Dữ liệu cho biết ải, công pháp và Trùm nào quá khó hay quá dễ, để chỉnh cân bằng.", "What is sent": "Gửi những gì", "Why": "Để làm gì", "No name, e-mail, IP address or device details are kept. A random code stands for this browser. You can stop or delete everything at any time in Settings → Play data.": "Không lưu tên, e-mail, địa chỉ IP hay thông tin thiết bị. Một mã ngẫu nhiên đại diện cho trình duyệt này. Bạn có thể dừng hoặc xóa toàn bộ bất cứ lúc nào trong Cài đặt → Dữ liệu chơi.", "Ask me later": "Hỏi sau", "No, thanks": "Không, cảm ơn", "Yes, share": "Đồng ý chia sẻ", "Summary": "Tóm tắt", "Detailed fights": "Trận đánh chi tiết", "Sharing": "Đang chia sẻ", "Not sharing": "Không chia sẻ", "Opens after the Story is cleared": "Mở sau khi vượt Cốt truyện", "What each level sends": "Mỗi mức gửi những gì", "Delete my shared data": "Xóa dữ liệu tôi đã chia sẻ", "Delete everything this browser has sent and stop sharing?": "Xóa mọi thứ trình duyệt này đã gửi và dừng chia sẻ?", "Your shared data was deleted": "Đã xóa dữ liệu bạn chia sẻ", "Could not reach the server; sharing is off, try deleting again later": "Không kết nối được máy chủ; đã dừng chia sẻ, hãy thử xóa lại sau", "HoMa has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Both levels are off unless you turn them on.": "HoMa ít người chơi nên cân bằng được kiểm bằng mô phỏng máy. Dữ liệu chơi thật, nếu bạn chọn chia sẻ, cho biết mô phỏng sai ở đâu. Cả hai mức đều tắt cho tới khi bạn bật.", "Data is kept for at most 12 months.": "Dữ liệu được giữ tối đa 12 tháng.", "Bug": "Lỗi", "Idea": "Ý tưởng", "Balance": "Cân bằng", "Other": "Khác", "Kind": "Loại", "Your message": "Nội dung", "What happened, and what did you expect?": "Chuyện gì đã xảy ra, và bạn mong đợi điều gì?", "Tell us what you think": "Cho biết suy nghĩ của bạn", "Include game details (version, screen size, language, current mode and stage)": "Kèm thông tin game (phiên bản, kích thước màn hình, ngôn ngữ, chế độ và ải hiện tại)", "Attach my save, so the problem can be reproduced": "Đính kèm bản lưu để có thể tái hiện lỗi", "Please do not write personal details. Messages are kept for at most 12 months.": "Vui lòng không ghi thông tin cá nhân. Góp ý được giữ tối đa 12 tháng.", "Send": "Gửi", "Sending…": "Đang gửi…", "Thank you — your message was sent": "Cảm ơn bạn — góp ý đã được gửi", "Could not send. Check the connection and try again": "Không gửi được. Kiểm tra kết nối rồi thử lại", "Preset name": "Tên mẫu"});
 Object.assign(I18N_VI_NUM,{"slot #/#": "ô #/#", "stage #": "ải #", "Slot #": "Ô #", "Delete the character in slot #?": "Xóa nhân vật ở ô #?", "The new character goes into the empty slot #. This character stays in slot #.": "Nhân vật mới vào ô trống #. Nhân vật này vẫn ở ô #.", "All # slots are in use. The character in slot # is replaced once the new one starts. Export it first if you want to keep it.": "Cả # ô đều đã dùng. Nhân vật ở ô # sẽ bị thay khi nhân vật mới bắt đầu. Hãy xuất ra trước nếu muốn giữ.", "Goes into an empty slot, or replaces this character when all # slots are used.": "Vào một ô trống, hoặc thay nhân vật này khi cả # ô đều đã dùng.", "# locked item stayed in the bag.": "# món bị khóa vẫn nằm trong túi.", "# locked items stayed in the bag.": "# món bị khóa vẫn nằm trong túi.", "Opens at Endless stage #": "Mở từ Vô Tận ải #", "# / #": "# / #", "Log · Report · #": "Nhật ký · Báo cáo · #", "CP # → #": "CP # → #"});
 _R(/^★ suits (.+)\. Nothing moves until you press Apply\.$/,m=>`★ hợp với ${T(m[1])}. Không có gì thay đổi cho tới khi bạn bấm Áp dụng.`);
 _R(/^(Music|Battle effects|Interface) volume$/,m=>`Âm lượng ${T(m[1]).toLowerCase()}`);
@@ -1229,14 +1220,14 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
       <div className="seg">{MOTIONS.map(x=><button key={x.k} className={`btn btn--sm${motion===x.k?" is-sel":""}`} onClick={()=>setMotion(x.k)}>{x.l}</button>)}</div></div>}
     {setLootPop&&<div className="set-row"><span>Loot window</span>
       <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.1.0</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.1.0b</span></div>
     {TEL.ready()&&<div className="set-row"><span>Play data</span><button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>{"Manage…"}</button></div>}
     {TEL.ready()&&<div className="set-row"><span>Feedback</span><button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>{"💬 Send feedback"}</button></div>}
     <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>📋 Change Logs{logNew&&<span className="dot-new" aria-label="New"/>}</button>
       <button className="btn" onClick={()=>{onClose();onCredits&&onCredits()}}>📜 Credits</button></div>
     {/* v1.0.9b: the battle screen shows the same Settings as the main menu, plus a way back to it (not red: nothing is lost) */}
     {onReturnMenu&&<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>☰ Back to the main menu</button>}
-    {onNewChar&&<div className="set-danger"><span className="fs-xs c-2">{`Goes into an empty slot, or replaces this character when all ${SLOT_COUNT} slots are used.`}</span>
+    {onNewChar&&<div className="set-danger"><span className="fs-xs c-2">Replaces the character saved in this browser.</span>
       <button className="btn btn--danger" onClick={()=>{onClose();onNewChar()}}>New character…</button></div>}
   </div></div>;
 }
@@ -2344,12 +2335,16 @@ function advBetter(run,item,cfg,cache){if(!item||item.type!=="equip")return fals
 
 // SAVE / LOAD
 // v1.0.1: version-independent key, saveVersion field, one shared migration path
-// v1.1.0: three save slots. Slot 1 keeps the old key so existing saves stay where they are.
-const SLOT_COUNT=3;
-function getSlot(){try{const n=+localStorage.getItem("homa_slot");return n>=1&&n<=SLOT_COUNT?n:1}catch(e){return 1}}
-function setSlot(n){try{localStorage.setItem("homa_slot",String(n))}catch(e){}}
-function slotKey(n){n=n||getSlot();return n===1?"homa_save":"homa_save_"+n}
-const SAVE_KEY="homa_save"; // slot 1
+const SAVE_KEY="homa_save";
+// v1.1.0b: one character per browser again. The character that was open in v1.1.0 becomes the save;
+// the other v1.1.0 slots are kept as hidden copies (homa_old_slot_N) and never shown in the game.
+(function dropSlots(){try{const ls=localStorage;const raw=ls.getItem("homa_slot");if(raw===null)return;
+  const cur=+raw>=1&&+raw<=3?+raw:1;const key=n=>n===1?"homa_save":"homa_save_"+n;
+  for(let n=1;n<=3;n++){if(n===cur)continue;const v=ls.getItem(key(n));if(v)ls.setItem("homa_old_slot_"+n,v)}
+  if(cur!==1){const v=ls.getItem(key(cur));if(v){ls.setItem("homa_save",v);const b=ls.getItem(key(cur)+":backup");if(b)ls.setItem("homa_save:backup",b);else ls.removeItem("homa_save:backup")}
+    else{ls.removeItem("homa_save");ls.removeItem("homa_save:backup")}}
+  for(let n=2;n<=3;n++)[":backup",":broken",""].forEach(x=>ls.removeItem(key(n)+x));
+  ls.removeItem("homa_slot")}catch(e){}})();
 const LEGACY_SAVE_KEYS=["homa_v640","homa_v630","homa_v626"]; // read-only fallbacks, never deleted
 const SAVE_VERSION=1;
 
@@ -2406,26 +2401,18 @@ function migrateSave(raw){
 }
 function isPlayerSave(p){return !!(p&&typeof p==="object"&&p.elemId&&ELEM_MAP[p.elemId]&&!p._pvp)}
 // v1.0.9: every save keeps the previous good copy under homa_save:backup
-const backupKey=n=>slotKey(n)+":backup",brokenKey=n=>slotKey(n)+":broken";
-function saveToLS(p){try{const k=slotKey();const nv=JSON.stringify({...p,saveVersion:SAVE_VERSION,savedAt:Date.now()});const old=localStorage.getItem(k);
+const backupKey=()=>SAVE_KEY+":backup",brokenKey=()=>SAVE_KEY+":broken";
+function saveToLS(p){try{const k=SAVE_KEY;const nv=JSON.stringify({...p,saveVersion:SAVE_VERSION,savedAt:Date.now()});const old=localStorage.getItem(k);
   if(old&&old!==nv){try{if(isPlayerSave(JSON.parse(old)))localStorage.setItem(backupKey(),old)}catch(e){}}
   localStorage.setItem(k,nv);return true}catch(e){return false}}
 function readBackupSave(){try{const b=localStorage.getItem(backupKey());if(!b)return null;const p=migrateSave(JSON.parse(b));return isPlayerSave(p)?p:null}catch(e){return null}}
-// v1.1.0: what the slot list shows, read without touching the game state
-function slotInfo(n){let raw=null;try{raw=localStorage.getItem(slotKey(n))}catch(e){}
-  if(!raw&&n===1){for(const k of LEGACY_SAVE_KEYS){try{raw=localStorage.getItem(k)}catch(e){}if(raw)break}}
-  if(!raw)return{n,empty:true};
-  try{const p=JSON.parse(raw);if(!isPlayerSave(p))return{n,broken:true};
-    return{n,cl:p.cl||1,elemId:p.elemId,art:p.martial?.name||"",best:p.achievements?.endlessBest||0,story:!!p.storyCleared,at:p.savedAt||0}}catch(e){return{n,broken:true}}}
-function emptySlot(){for(let n=1;n<=SLOT_COUNT;n++){if(slotInfo(n).empty)return n}return 0}
-function clearSlot(n){try{const k=slotKey(n);const v=localStorage.getItem(k);if(v)localStorage.setItem(k+":backup",v);localStorage.removeItem(k)}catch(e){}}
 // v1.0.9: a save that exists but cannot be read is reported instead of silently opening character creation
-function readSave(){let raw=null;try{raw=localStorage.getItem(slotKey())}catch(e){}
+function readSave(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}
   if(raw){try{const p=migrateSave(JSON.parse(raw));if(isPlayerSave(p))return{player:p}}catch(e){}
     return{player:null,broken:raw,backup:readBackupSave()}}
   return{player:loadFromLS()}}
 function loadFromLS(){
-  for(const key of getSlot()===1?[SAVE_KEY,...LEGACY_SAVE_KEYS]:[slotKey()]){
+  for(const key of [SAVE_KEY,...LEGACY_SAVE_KEYS]){
     try{const d=localStorage.getItem(key);if(!d)continue;const p=migrateSave(JSON.parse(d));if(isPlayerSave(p))return p}catch(e){}
   }
   return null;
@@ -4463,7 +4450,7 @@ function SaveErrorScreen({broken,backup,onRestore,onImport,onNew}){
 }
 // v1.1.0: play data — asking, the settings panel and feedback
 const TEL_TXT={1:{t:"Share a short summary of your play?",
-    what:["Your highest stage in Story and Endless","How long you have played and how many times you fell","Your level, and which character slot (as a number) it is"],
+    what:["Your highest stage in Story and Endless","How long you have played and how many times you fell","Your level, and how many characters you have made in this browser"],
     why:"It shows where players stop, so the early game can be made smoother."},
   2:{t:"Share detailed fight data?",
     what:["Each stage you clear: time taken, HP lost, martial art, level, CP, Auto on or off","Each fall: stage, wave, whether it was a boss, and what you chose next","Breakthroughs and Gear Advisor use"],
@@ -4519,27 +4506,6 @@ function FeedbackModal({onClose,flash,ctx}){
     <p className="fs-xs c-2 mt-1">Please do not write personal details. Messages are kept for at most 12 months.</p>
     <div className="row gap-2 jc-e mt-2"><button className="btn" onClick={onClose}>Cancel</button>
       <button className="btn btn--primary" disabled={busy||text.trim().length<3} onClick={send}>{busy?"Sending…":"Send"}</button></div>
-  </div></div>}
-// v1.1.0: three characters per browser
-function SlotsModal({cur,onOpen,onClose,onExport}){
-  const[ask,setAsk]=useState(0);const[,bump]=useState(0);
-  const list=Array.from({length:SLOT_COUNT},(_,i)=>slotInfo(i+1));
-  return <div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in slots-m" role="dialog" aria-modal="true" aria-label="Characters" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">Characters</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
-    <div className="slots">{list.map(x=><div key={x.n} className={`inset slot${x.n===cur?" on":""}`}>
-      <div className="slot-n">{`Slot ${x.n}`}{x.n===cur&&<span className="c-2 fs-xs">{" · playing now"}</span>}</div>
-      {x.empty?<div className="c-2 fs-sm">Empty</div>:x.broken?<div className="dn fs-sm">Cannot be read</div>
-        :<div className="slot-i"><ElemBadge elemId={x.elemId}/><span><b>{`Lv.${x.cl}`}</b>{x.art?` · ${x.art}`:""}</span>
-          <span className="c-2 fs-xs">{x.story?(x.best?`Endless best: stage ${x.best}`:"Story cleared"):"Story in progress"}</span></div>}
-      <div className="slot-a">
-        {x.n===cur?<button className="btn btn--sm" onClick={onExport}>📤 Export</button>
-          :<button className="btn btn--sm btn--primary" onClick={()=>onOpen(x.n)}>{x.empty?"New character":"Play"}</button>}
-        {!x.empty&&x.n!==cur&&<button className="btn btn--sm btn--danger" onClick={()=>setAsk(x.n)}>Delete</button>}
-      </div></div>)}</div>
-    <div className="fs-xs c-2 mt-2">Each slot keeps its own character and Gear Advisor priorities. Language, theme and sound settings are shared.</div>
-    {ask>0&&<ConfirmModal title={`Delete the character in slot ${ask}?`} confirmLabel="Delete" onCancel={()=>setAsk(0)}
-      onConfirm={()=>{clearSlot(ask);setAsk(0);bump(v=>v+1)}}>
-      <p>This cannot be undone. Export the character first if you might want it back.</p></ConfirmModal>}
   </div></div>}
 function CharSelectModal({onStart,savedPlayer,onLoadSave}){
   const[step,setStep]=useState(1);const[elem,setElem]=useState(null);const[pickedArt,setPickedArt]=useState(null);
@@ -4664,6 +4630,8 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.0b",date:"20/12/2026",changes:[
+    {cat:"Characters",items:["One character per browser again: the 👥 Characters slots are gone. If you used another slot in v1.1.0, the character you had open is the one you keep","New character replaces the saved character, as before, after a confirmation with an Export button"]}]},
   {ver:"v1.1.0",date:"20/12/2026",changes:[
     {cat:"Characters",items:["Three save slots: open 👥 Characters on the main menu to play, start or delete a character. New character uses an empty slot instead of replacing yours"]},
     {cat:"Sound",items:["Music and sound effects: calm music in menus, battle music in fights and a boss piece for milestone and Hunt bosses", "Settings → Sound: one switch and separate volumes for music, battle effects and interface"]},
@@ -5375,7 +5343,7 @@ function ModeCard({m,locked,onClick,children,vt}){
     <span className="mc-go" aria-hidden="true">{locked?"🔒":"›"}</span>
   </button>;
 }
-function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSlots,slot,onSave,onImport,onExport,onChangelog}){
+function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const ms=nextMilestone(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${Math.max(1,best)}`,f:e=>onMode("endless",e)};
@@ -5401,7 +5369,6 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSlots,s
         <FileButton label="📥 Import" onText={t=>{let p=null;try{p=JSON.parse(t)}catch(ex){}onImport(p)}}/>
         <button onClick={onExport} className="btn btn--sm">📤 Export</button>
       </div>
-      <button onClick={onSlots} className="btn btn--sm hc-slots">{`👥 Characters · slot ${slot}/${SLOT_COUNT}`}</button>
       <div className="hc-news inset">
         <span className="fs-xs c-g b">{`What's new · ${latest.ver}`}</span>
         <span className="fs-xs c-1 hc-news-t">{latest.changes[0].items[0]}</span>
@@ -5628,20 +5595,10 @@ function App(){
   const onCreateChar=useCallback((elemId,art)=>{
     const p=newPlayer(elemId);p.martial=art;// v6.4.2: No pre-existing equipment
     setPlayer(p);setScreen("menu");SFX.levelUp()},[]);
-  // v1.1.0: "Continue" on the creation screen goes back to the slot the player came from
-  const prevSlot=useRef(0);
-  const onLoadSave=useCallback(()=>{if(prevSlot.current){setSlot(prevSlot.current);prevSlot.current=0}
-      const p=loadFromLS(); // v1.0.1: legacy keys handled inside loadFromLS
+  const onLoadSave=useCallback(()=>{const p=loadFromLS(); // v1.0.1: legacy keys handled inside loadFromLS
       if(p){setPlayer(p);setSavedPlayer(p);setScreen("menu")}},[]);
   // v1.0.7: the character as the hub sees it (the camp run holds the newest gear while Character / Martial Arts is open)
   const hubPlayer=useMemo(()=>run?.mode==="camp"?runToPlayer(run):player,[run,player]);
-  const[showSlots,setShowSlots]=useState(false);
-  const openSlot=useCallback(n=>{const cur=getSlot();if(n===cur){setShowSlots(false);return}
-    if(player&&screen==="menu")saveToLS(hubPlayer||player);
-    setSlot(n);const r=readSave();setRun(null);setPausedRun(null);setShowSlots(false);setShowMenu(false);setHubTab("home");
-    if(r.player){prevSlot.current=0;setPlayer(r.player);setSavedPlayer(r.player);setScreen("menu");flash(`Slot ${n}`)}
-    else if(r.broken!=null){setSaveIssue({broken:r.broken,backup:r.backup});setScreen("save_error")}
-    else{prevSlot.current=cur;setPlayer(null);setScreen("char_select")}},[player,hubPlayer,screen,flash]);
   // v1.0.8: open an Encyclopedia page from anywhere (info pop-ups, right-click on marked things)
   const[codexReq,setCodexReq]=useState(null);
   const codexRef=useRef({});
@@ -6279,7 +6236,7 @@ function App(){
       else if((player.achievements?.endlessBest||0)>=20&&TEL.shouldAsk(2)){telAsked.current=true;setTelAsk(2)}},1200);return()=>clearTimeout(t)},[screen,player,showMenu]);
   const telAnswer=(yes,later)=>{const l=telAsk;const p=hubPlayer||player;if(later)TEL.later(l);else{TEL.consent(l,yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes&&l===1)TEL.l1(p)}
     setTelAsk(0);if(!later&&l===1&&(p?.achievements?.endlessBest||0)>=20&&TEL.shouldAsk(2))setTimeout(()=>setTelAsk(2),400)};
-  const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,slot:getSlot(),mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
+  const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
     save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
   useEffect(()=>{if(screen==="menu"&&player){saveToLS(player);setSavedPlayer({...player})}},[screen,player]);
 
@@ -6307,7 +6264,7 @@ function App(){
     onRestore={()=>{const p=saveIssue.backup;try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
     onImport={raw=>{const p=migrateSave(raw);if(!isPlayerSave(p)){flash("❌ Invalid save file");return}
       try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
-    onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(slotKey())}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
+    onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
   if(screen==="char_select")return<CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave}/>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
   const heroView=run&&(<div className="grid-hero">
@@ -6373,12 +6330,9 @@ function App(){
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
   </React.Fragment>;
   // v1.0.9b: one confirmation for New character, used by the main menu and the battle screen
-  const freeSlot=askNewChar?emptySlot():0;
-  const newCharConfirm=askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" danger={!freeSlot} onCancel={()=>setAskNewChar(false)}
-    onConfirm={()=>{setAskNewChar(false);setShowMenu(false);{const cur=run?runToPlayer(run):player;if(cur)saveToLS(cur)}
-      if(freeSlot){prevSlot.current=getSlot();setSlot(freeSlot)}setRun(null);setPlayer(null);setPausedRun(null);setScreen("char_select")}}>
-    {freeSlot?<p className="mb-2">{`The new character goes into the empty slot ${freeSlot}. This character stays in slot ${getSlot()}.`}</p>
-      :<p className="mb-2">{`All ${SLOT_COUNT} slots are in use. The character in slot ${getSlot()} is replaced once the new one starts. Export it first if you want to keep it.`}</p>}
+  const newCharConfirm=askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" onCancel={()=>setAskNewChar(false)}
+    onConfirm={()=>{setAskNewChar(false);setShowMenu(false);setRun(null);setPlayer(null);setPausedRun(null);setScreen("char_select")}}>
+    <p className="mb-2">The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it.</p>
     {run&&run.mode!=="camp"&&<p className="mb-2">The battle in progress ends too.</p>}
     <button className="btn btn--sm" onClick={doExport}>📤 Export the current save</button></ConfirmModal>;
   const settingsProps={onData:()=>setShowData(true),onFeedback:()=>setShowFb(true),lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onChangelog:()=>setShowChangelog(true),onCredits:()=>setShowCredits(true),onClose:()=>setShowMenu(false),logNew:news.log};
@@ -6390,7 +6344,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">HoMa: Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.0</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.0b</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -6399,7 +6353,7 @@ function App(){
       <div className={`hub-view hv-${hubTab}`}>
         {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onHunt={id=>setHuntPrep(id)}
-          onSlots={()=>setShowSlots(true)} slot={getSlot()}
+
           onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
@@ -6419,7 +6373,6 @@ function App(){
       {sharedModals}
       {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)}/>}
       {newCharConfirm}
-      {showSlots&&<SlotsModal cur={getSlot()} onOpen={openSlot} onClose={()=>setShowSlots(false)} onExport={doExport}/>}
     </div>);
   }
 
