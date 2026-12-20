@@ -242,6 +242,8 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .icell.is-sel{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold) inset}
 .ic-icon{font-size:1.625rem;line-height:1;color:var(--text)}.ic-icon.ph{color:var(--text-3);opacity:.7}
 .ic-lv,.ic-n,.ic-lock,.ic-set{position:absolute;font-size:0.6875rem;line-height:1;color:var(--text);background:var(--world-0);border-radius:3px;padding:1px 3px}
+.icell.has-art{background:color-mix(in srgb,var(--cat) 30%,var(--inset))!important;border:2px solid var(--cat)!important;overflow:hidden}
+.ic-art{width:88%;height:88%;object-fit:contain;pointer-events:none}
 .ic-lv{top:2px;left:2px}.ic-n{top:2px;right:2px;font-weight:600}.ic-lock{bottom:2px;right:2px}.ic-set{bottom:2px;left:2px}
 /* Character screen: stats | equipped | bag */
 .grid-hero{display:grid;grid-template-columns:minmax(280px,340px) minmax(300px,1fr) minmax(320px,1.2fr);gap:var(--sp-3);align-items:start}
@@ -16905,6 +16907,12 @@ function SkillPlanModal({
     title: "Order S1 \u2192 S2 \u2192 S3, every rule back to AI decides"
   }, "Reset to default order"))));
 }
+const GEAR_ART = new Set([]);
+function gearArt(it) {
+  if (!it || it.type !== "equip") return null;
+  const k = it.setId || "plain";
+  return GEAR_ART.has(k) ? `assets/gear/${k}_${it.slot}.webp` : null;
+}
 function itemIcon(it) {
   return it.type === "martial" ? it.moves?.[0]?.icon || "📜" : it.icon || SLOT_ICON[it.slot] || "?";
 }
@@ -16926,8 +16934,9 @@ function ItemCell({
 }) {
   const [over, setOver] = useState(false);
   const setInfo = item?.setId ? SET_MAP[item.setId] : null;
+  const art = gearArt(item);
   return React.createElement("div", {
-    className: `icell${item ? ` r--${item.rarity || "common"}` : " empty"}${sel ? " is-sel" : ""}${pick ? " pick" : ""}${dim ? " dim" : ""}${over ? " drop" : ""}`,
+    className: `icell${item ? ` r--${item.rarity || "common"}` : " empty"}${art ? " has-art" : ""}${sel ? " is-sel" : ""}${pick ? " pick" : ""}${dim ? " dim" : ""}${over ? " drop" : ""}`,
     onClick: e => {
       onClick && onClick(e);
       if (onDouble && e.detail >= 2 && e.detail % 2 === 0) onDouble(e);
@@ -16962,7 +16971,13 @@ function ItemCell({
       }
       if (d) onDrop(d);
     } : undefined
-  }, item ? React.createElement(React.Fragment, null, React.createElement("span", {
+  }, item ? React.createElement(React.Fragment, null, art ? React.createElement("img", {
+    className: "ic-art",
+    src: art,
+    alt: "",
+    draggable: false,
+    loading: "lazy"
+  }) : React.createElement("span", {
     className: "ic-icon"
   }, itemIcon(item)), (item.level || 0) > 0 && React.createElement("span", {
     className: "ic-lv"
@@ -16970,7 +16985,7 @@ function ItemCell({
     className: "ic-n"
   }, "\xD7", item.count), item.locked && React.createElement("span", {
     className: "ic-lock"
-  }, "\uD83D\uDD12"), setInfo && React.createElement("span", {
+  }, "\uD83D\uDD12"), setInfo && !art && React.createElement("span", {
     className: "ic-set"
   }, setInfo.icon), up && React.createElement("span", {
     className: "bag-up",
