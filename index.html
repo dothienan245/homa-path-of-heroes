@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.1.0b</title>
+<title>HoMa: Path of Heroes v1.1.0c</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -797,19 +797,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0c - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0b...":"Loading HoMa v1.1.0b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0c...":"Loading HoMa v1.1.0c...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0c - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2454,6 +2454,16 @@ _R(/^(\S+) Faction$/, m => {
   return a ? `Phe ${a}` : null;
 });
 Object.assign(I18N_VI, {
+  "Wide screens get the two-column Gear Advisor of v1.0.9 back, with the settings beside the result; phones keep the short one-column layout": "Màn hình rộng dùng lại Cố vấn trang bị hai cột của v1.0.9, phần thiết lập nằm cạnh kết quả; điện thoại giữ bố cục một cột gọn",
+  "Skill sounds follow the martial school: each T1 school has its own blow and element sound (thunder crackle, fire burst, void warp, ringing iron, bell, poison hiss, rumbling earth, star chimes)": "Âm thanh chiêu thức theo môn phái: mỗi phái T1 có tiếng đòn và tiếng nguyên tố riêng (sét rạn, lửa bùng, hư không xé, sắt ngân, chuông, độc xì, đất rền, sao ngân)",
+  "T2 skills mix the sounds of their two parent schools": "Chiêu T2 pha âm thanh của hai phái gốc",
+  "New music written for HoMa and played live: one theme from the main menu to the last wave": "Nhạc mới viết riêng cho HoMa và được game chơi trực tiếp: một giai điệu từ menu chính tới đợt cuối",
+  "The harder the stage, the faster and darker it plays; the boss wave of milestone and Hunt stages raises the key and brings in the gong": "Ải càng khó, nhạc càng nhanh và càng trầm tối; đợt boss của ải mốc và ải Săn nâng giọng và thêm tiếng cồng",
+  "The music files are gone, so the game downloads about 13 MB less": "Không còn file nhạc, game tải nhẹ hơn khoảng 13 MB",
+  "The theme “Đường Anh Hùng” was written for HoMa and is played live by the game (no recordings) — MIT, like the code.": "Giai điệu “Đường Anh Hùng” được viết riêng cho HoMa và do game chơi trực tiếp (không có bản thu) — MIT, giống mã nguồn.",
+  "The element layer of each martial school's skill sounds was made for HoMa.": "Lớp âm thanh nguyên tố trong chiêu thức của từng môn phái được làm riêng cho HoMa."
+});
+Object.assign(I18N_VI, {
   "One character per browser again: the 👥 Characters slots are gone. If you used another slot in v1.1.0, the character you had open is the one you keep": "Mỗi trình duyệt lại chỉ có một nhân vật: bỏ các ô 👥 Nhân vật. Nếu ở v1.1.0 bạn đã dùng ô khác, nhân vật đang mở sẽ là nhân vật được giữ lại",
   "New character replaces the saved character, as before, after a confirmation with an Export button": "Nhân vật mới thay nhân vật đã lưu như trước, sau một hộp xác nhận có nút Xuất bản lưu"
 });
@@ -3509,7 +3519,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.0b")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.0c")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -3577,11 +3587,11 @@ function CreditsModal({
   })), {
     k: "music",
     t: "Music",
-    sub: "CC BY 4.0 · CC0"
+    sub: "HoMa · MIT"
   }, {
     k: "sfx",
     t: "Sound effects",
-    sub: "Kenney · CC0"
+    sub: "Kenney · CC0 + HoMa"
   }, {
     k: "fonts",
     t: "Fonts",
@@ -3612,39 +3622,13 @@ function CreditsModal({
     "data-notr": true
   }, x.a.icons.join(", ")) : x.k === "music" ? React.createElement("div", {
     className: "mt-2 fs-sm"
-  }, React.createElement("div", {
-    className: "mb-1",
-    "data-notr": true
-  }, "\u201CZen Garden\u201D, \u201CSummer Rain\u201D, \u201CAll The Tea In China\u201D, \u201CMysterious String Quintet\u201D by Shane Ivers \u2014 ", React.createElement("a", {
-    href: "https://www.silvermansound.com",
-    target: "_blank",
-    rel: "noopener"
-  }, "silvermansound.com")), React.createElement("div", {
-    className: "mb-1",
-    "data-notr": true
-  }, "\u201CImperial China Cinematic\u201D by Silverman Sound Studios \u2014 ", React.createElement("a", {
-    href: "https://www.silvermansound.com",
-    target: "_blank",
-    rel: "noopener"
-  }, "silvermansound.com")), React.createElement("div", {
-    className: "mb-2"
-  }, React.createElement("span", null, "Licensed under"), " ", React.createElement("a", {
-    href: "https://creativecommons.org/licenses/by/4.0/",
-    target: "_blank",
-    rel: "noopener"
-  }, "CC BY 4.0"), ". ", React.createElement("span", null, "Loudness evened out and converted to MP3.")), React.createElement("div", {
-    "data-notr": true
-  }, "\u201CDragon Dance\u201D, \u201CLotus Pond\u201D \u2014 BiteMe Games, ", React.createElement("a", {
-    href: "https://bitemegames.itch.io/chinese-game-music",
-    target: "_blank",
-    rel: "noopener"
-  }, "Chinese Game Music"), " (CC0)")) : x.k === "sfx" ? React.createElement("div", {
+  }, "The theme \u201C\u0110\u01B0\u1EDDng Anh H\xF9ng\u201D was written for HoMa and is played live by the game (no recordings) \u2014 MIT, like the code.") : x.k === "sfx" ? React.createElement("div", {
     className: "mt-2 fs-sm"
   }, React.createElement("span", null, "Interface Sounds, UI Audio, RPG Audio and Impact Sounds by"), " ", React.createElement("a", {
     href: "https://kenney.nl",
     target: "_blank",
     rel: "noopener"
-  }, "Kenney"), " \u2014 CC0.") : x.k === "fonts" ? React.createElement("div", {
+  }, "Kenney"), " \u2014 CC0. ", React.createElement("span", null, "The element layer of each martial school's skill sounds was made for HoMa.")) : x.k === "fonts" ? React.createElement("div", {
     className: "mt-2 fs-sm"
   }, "Noto Serif, Noto Sans \u2014 SIL Open Font License 1.1.") : React.createElement("div", {
     className: "mt-2 fs-sm"
@@ -3714,11 +3698,463 @@ function getAudioPrefs() {
     ...AUDIO_DEF
   };
 }
-const MUSIC = {
-  calm: ["zen-garden", "summer-rain", "lotus-pond"],
-  battle: ["dragon-dance", "all-the-tea-in-china", "mysterious-string-quintet"],
-  boss: ["imperial-china-cinematic"]
-};
+const MUS = (() => {
+  const SCALES = [[0, 2, 4, 7, 9], [0, 2, 5, 7, 10], [0, 3, 5, 7, 10]];
+  const TONIC = 50;
+  const A = [[0, 6, 0], [6, 2, 1], [8, 8, 2], [16, 4, 4], [20, 4, 3], [24, 2, 2], [26, 2, 1], [28, 4, 2], [32, 4, 0], [36, 4, 2], [40, 8, 3], [48, 12, 4], [64, 4, 5], [68, 2, 4], [70, 2, 3], [72, 4, 4], [76, 4, 2], [80, 6, 3], [86, 2, 2], [88, 8, 1], [96, 2, 2], [98, 2, 1], [100, 4, 0], [104, 4, 1], [108, 4, -1], [112, 16, 0]];
+  const B = [[0, 4, 3], [4, 4, 4], [8, 6, 5], [14, 2, 4], [16, 8, 3], [24, 4, 2], [28, 4, 3], [32, 4, 4], [36, 2, 5], [38, 2, 6], [40, 8, 7], [48, 4, 6], [52, 4, 5], [56, 8, 4], [64, 6, 5], [70, 2, 4], [72, 4, 3], [76, 4, 2], [80, 4, 3], [84, 4, 2], [88, 8, 1], [96, 4, 2], [100, 4, 1], [104, 6, 0], [110, 2, -1], [112, 16, 0]];
+  const ROOTS_A = [0, 4, 0, 4, 4, 3, 1, 0],
+    ROOTS_B = [3, 3, 2, 1, 4, 3, 0, 0];
+  const FORM = [["A", A, ROOTS_A], ["A2", A, ROOTS_A], ["B", B, ROOTS_B], ["A", A, ROOTS_A]];
+  let ctx = null,
+    out = null,
+    rev = null,
+    bus = {},
+    noiseBuf = null,
+    gongBuf = null,
+    pcache = {};
+  let timer = null,
+    running = false,
+    nextT = 0,
+    step = 0,
+    ph = 0,
+    rnd = 1,
+    jump = null;
+  let want = {
+      calm: true,
+      i: 0,
+      boss: false
+    },
+    cur = {
+      calm: true,
+      i: 0,
+      boss: false,
+      mode: 0,
+      key: 0,
+      bpm: 64
+    },
+    bossHit = false;
+  const R = () => {
+    rnd = rnd * 16807 % 2147483647;
+    return rnd / 2147483647;
+  };
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const midi = (deg, oct) => {
+    const sc = SCALES[cur.mode];
+    const o = Math.floor(deg / 5),
+      k = (deg % 5 + 5) % 5;
+    return TONIC + cur.key + 12 * (oct + o) + sc[k];
+  };
+  const pluckBuf = m => {
+    if (pcache[m]) return pcache[m];
+    const sr = ctx.sampleRate,
+      f = hz(m),
+      N = Math.max(2, Math.round(sr / f - 0.5)),
+      len = Math.floor(sr * (m < 55 ? 3.2 : 2.4));
+    const b = ctx.createBuffer(1, len, sr),
+      d = b.getChannelData(0),
+      w = new Float32Array(N);
+    let s = m * 7919 + 13;
+    for (let i = 0; i < N; i++) {
+      s = s * 16807 % 2147483647;
+      w[i] = s / 2147483647 * 2 - 1;
+    }
+    for (let k = 0; k < (m > 70 ? 1 : 2); k++) for (let i = 1; i < N; i++) w[i] = (w[i] + w[i - 1]) * 0.5;
+    const rho = m > 74 ? 0.9993 : 0.9986;
+    let p = 0,
+      pk = 0;
+    for (let i = 0; i < len; i++) {
+      const q = (p + 1) % N;
+      const v = w[p];
+      d[i] = v;
+      w[p] = (v + w[q]) * 0.5 * rho;
+      p = q;
+      if (Math.abs(v) > pk) pk = Math.abs(v);
+    }
+    const fl = Math.floor(sr * 0.15);
+    for (let i = 0; i < fl; i++) d[len - 1 - i] *= i / fl;
+    for (let i = 0; i < len; i++) d[i] = d[i] / (pk || 1) * 0.8;
+    return pcache[m] = {
+      b,
+      rate: f / (sr / (N + 0.5))
+    };
+  };
+  const pluck = (m, t, vel, dst, slide, dur) => {
+    const pb = pluckBuf(m);
+    const s = ctx.createBufferSource();
+    s.buffer = pb.b;
+    if (slide) {
+      s.playbackRate.setValueAtTime(pb.rate * Math.pow(2, -2 / 12), t);
+      s.playbackRate.exponentialRampToValueAtTime(pb.rate, t + 0.08);
+    } else s.playbackRate.value = pb.rate;
+    const g = ctx.createGain();
+    g.gain.value = vel;
+    s.connect(g);
+    g.connect(dst);
+    s.start(t);
+    if (dur) {
+      g.gain.setValueAtTime(vel, t + dur);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.4);
+      s.stop(t + dur + 0.45);
+    }
+  };
+  const flute = (m, t, dur, vel, dst) => {
+    const f = hz(m),
+      g = ctx.createGain(),
+      lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 3200;
+    const o1 = ctx.createOscillator(),
+      o2 = ctx.createOscillator();
+    o1.type = "sine";
+    o2.type = "triangle";
+    o1.frequency.value = f;
+    o2.frequency.value = f;
+    const lfo = ctx.createOscillator(),
+      ld = ctx.createGain();
+    lfo.frequency.value = 5.2;
+    ld.gain.setValueAtTime(0, t);
+    ld.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.35, dur));
+    lfo.connect(ld);
+    ld.connect(o1.frequency);
+    ld.connect(o2.frequency);
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.35;
+    o2.connect(g2);
+    g2.connect(lp);
+    o1.connect(lp);
+    const n = ctx.createBufferSource();
+    n.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = f * 2;
+    bp.Q.value = 2;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.25;
+    n.connect(bp);
+    bp.connect(ng);
+    ng.connect(lp);
+    lp.connect(g);
+    g.connect(dst);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.06);
+    g.gain.setValueAtTime(vel * 0.85, t + Math.max(0.07, dur - 0.08));
+    g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.12);
+    [o1, o2, lfo, n].forEach(x => {
+      x.start(t);
+      x.stop(t + dur + 0.15);
+    });
+  };
+  const pad = (ms, t, dur, vel, dst) => {
+    const g = ctx.createGain(),
+      lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 700;
+    lp.connect(g);
+    g.connect(dst);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vel, t + dur * 0.35);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.3);
+    ms.forEach(m => [-4, 4].forEach(dt => {
+      const o = ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.value = hz(m);
+      o.detune.value = dt;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + dur + 0.35);
+    }));
+  };
+  const hitNoise = (t, dur, vel, type, f, q, dst) => {
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    s.playbackRate.value = 0.8 + R() * 0.4;
+    const fl = ctx.createBiquadFilter();
+    fl.type = type;
+    fl.frequency.value = f;
+    fl.Q.value = q || 0.8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vel, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl);
+    fl.connect(g);
+    g.connect(dst);
+    s.start(t);
+    s.stop(t + dur + 0.02);
+  };
+  const drum = (t, vel, low) => {
+    const o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.type = "sine";
+    const f0 = low ? 72 : 118;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.5, t + 0.18);
+    g.gain.setValueAtTime(vel, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (low ? 0.7 : 0.45));
+    o.connect(g);
+    g.connect(bus.drum);
+    o.start(t);
+    o.stop(t + 0.75);
+    hitNoise(t, 0.05, vel * 0.35, "lowpass", 900, 0.7, bus.drum);
+  };
+  const block = (t, vel) => {
+    const o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = 1150 + R() * 60;
+    g.gain.setValueAtTime(vel, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    o.connect(g);
+    g.connect(bus.drum);
+    o.start(t);
+    o.stop(t + 0.08);
+  };
+  const cym = (t, vel) => hitNoise(t, 0.9, vel, "highpass", 6000, 0.5, bus.drum);
+  const gong = (t, vel) => {
+    const s = ctx.createBufferSource();
+    s.buffer = gongBuf;
+    const g = ctx.createGain();
+    g.gain.value = vel;
+    s.connect(g);
+    g.connect(bus.drum);
+    s.start(t);
+  };
+  const makeGong = () => {
+    const sr = ctx.sampleRate,
+      len = Math.floor(sr * 4.5),
+      b = ctx.createBuffer(1, len, sr),
+      d = b.getChannelData(0);
+    const P = [[1, 1, 3.2], [1.48, 0.6, 2.4], [1.93, 0.5, 2], [2.47, 0.35, 1.5], [3.11, 0.25, 1.1], [4.2, 0.15, 0.8]];
+    const f0 = 78;
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const bloom = Math.min(1, t / 0.12);
+      let v = 0;
+      for (const [r, a, dc] of P) v += a * Math.sin(2 * Math.PI * f0 * r * (1 - 0.01 * Math.min(t, 2)) * t) * Math.exp(-t / dc);
+      d[i] = v * bloom * 0.35;
+    }
+    return b;
+  };
+  const build = () => {
+    const sr = ctx.sampleRate;
+    noiseBuf = ctx.createBuffer(1, sr, sr);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
+    gongBuf = makeGong();
+    rev = ctx.createConvolver();
+    const il = Math.floor(sr * 2.6),
+      ir = ctx.createBuffer(2, il, sr);
+    for (let c = 0; c < 2; c++) {
+      const x = ir.getChannelData(c);
+      for (let i = 0; i < il; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / il, 3);
+    }
+    rev.buffer = ir;
+    const rg = ctx.createGain();
+    rg.gain.value = 0.32;
+    rev.connect(rg);
+    rg.connect(out);
+    const mk = (name, pan, send) => {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      let n = g;
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = pan;
+        g.connect(p);
+        n = p;
+      }
+      n.connect(out);
+      const sg = ctx.createGain();
+      sg.gain.value = send;
+      n.connect(sg);
+      sg.connect(rev);
+      bus[name] = g;
+    };
+    mk("mel", 0, 0.45);
+    mk("arp", -0.3, 0.35);
+    mk("bass", 0, 0.15);
+    mk("flute", 0.3, 0.5);
+    mk("pad", 0, 0.6);
+    mk("drum", 0, 0.2);
+  };
+  const lvl = () => {
+    const c = cur.calm,
+      i = cur.i,
+      b = cur.boss;
+    return {
+      mel: c ? 0.55 : 0.5,
+      arp: c ? 0 : Math.min(1, i / 0.2) * 0.32,
+      bass: b ? 0.45 : i >= 0.6 ? 0.32 : 0,
+      flute: c ? 0 : i >= 0.45 || b ? 0.32 : 0,
+      pad: c ? 0.2 : 0.14,
+      drum: c ? 0 : b ? 0.65 : i >= 0.25 ? 0.8 : 0
+    };
+  };
+  const setBus = t => {
+    const L = lvl();
+    for (const k in L) bus[k].gain.setTargetAtTime(L[k], t, 0.6);
+  };
+  const phraseStart = t => {
+    const prevKey = cur.key;
+    cur.calm = want.calm;
+    cur.boss = !want.calm && want.boss;
+    cur.i = want.calm ? 0 : cur.i + Math.max(-0.35, Math.min(0.35, want.i - cur.i));
+    cur.mode = cur.calm ? 0 : cur.boss ? 2 : cur.i < 0.3 ? 0 : cur.i < 0.6 ? 1 : 2;
+    cur.key = cur.boss ? 1 : 0;
+    cur.bpm = cur.calm ? 64 : cur.boss ? 124 : Math.round(80 + 36 * cur.i);
+    if (cur.boss && prevKey !== 1) bossHit = true;
+    setBus(t);
+  };
+  const sixteenth = () => 60 / cur.bpm / 4;
+  const tick = () => {
+    if (!ctx || ctx.state !== "running") {
+      return;
+    }
+    const ahead = ctx.currentTime + 0.3;
+    if (nextT < ctx.currentTime - 0.2) nextT = ctx.currentTime + 0.05;
+    while (nextT < ahead) {
+      play(nextT);
+      adv();
+    }
+  };
+  const adv = () => {
+    nextT += sixteenth();
+    step++;
+    if (step >= 128 || jump && step % 16 === 0) {
+      if (jump === "top") ph = 0;else if (step >= 128) ph = (ph + 1) % FORM.length;
+      step = 0;
+      jump = null;
+      phraseStart(nextT);
+    }
+  };
+  const play = t => {
+    const [name, mel, roots] = FORM[ph];
+    const bar = Math.floor(step / 16),
+      st = step % 16,
+      root = roots[bar],
+      c = cur.calm,
+      i = cur.i,
+      b = cur.boss,
+      s16 = sixteenth();
+    if (step === 0 || bossHit && st === 0) {
+      if (b) {
+        gong(t, bossHit ? 0.9 : 0.6);
+        bossHit = false;
+      } else if (i >= 0.7 && !c) cym(t, 0.25);
+    }
+    for (const [p, d, deg] of mel) if (p === step) {
+      let dd = deg,
+        oct = 1;
+      if (name === "A2" && p >= 112 && R() < 0.5) oct = 2;
+      const slide = d >= 4 && R() < (c ? 0.25 : 0.3 + 0.3 * i);
+      const len = d * s16;
+      if (!c && d >= 8 && (i >= 0.6 || b)) {
+        for (let k = 0; k < d; k += 1) pluck(midi(dd, oct), t + k * s16, k ? 0.35 : 0.7, bus.mel, false, s16);
+      } else {
+        if (c && d <= 2 && R() < 0.5) continue;
+        pluck(midi(dd, oct), t, 0.75, bus.mel, slide, null);
+      }
+      if (!c && (name === "B" || b) && (i >= 0.45 || b)) flute(midi(dd, dd >= 5 ? 1 : 2), t, len * 0.95, 0.5, bus.flute);else if (c && name === "B" && d >= 4) flute(midi(dd, 1), t, len * 0.95, 0.35, bus.flute);
+    }
+    if (!c && name === "A2" && i >= 0.45 && st === 0 && bar % 2 === 0) flute(midi(root + 3, 1), t, s16 * 30, 0.3, bus.flute);
+    if (st === 0 && bar % 2 === 0) pad([midi(root, -1), midi(root + 3, -1)], t, s16 * 32, c ? 0.5 : 0.35, bus.pad);
+    if (!c) {
+      const pat = [0, 3, 5, 3, 6, 3, 5, 3];
+      const sub = i >= 0.65 || b ? 1 : 2;
+      if (st % sub === 0) {
+        const k = Math.floor(st / sub) % 8;
+        pluck(midi(root + pat[k], 0), t, st % 4 === 0 ? 0.5 : 0.32, bus.arp, false, null);
+      }
+    } else if (st === 0 || st === 8) pluck(midi(root + (st ? 3 : 0), 0), t, 0.35, bus.arp, false, null);
+    if ((i >= 0.6 || b) && !c) {
+      const bp = [1, 0, 1, 1, 0, 1, 1, 0];
+      if (st % 2 === 0 && bp[st / 2]) pluck(midi(root, -1), t, st === 0 ? 0.8 : 0.55, bus.bass, false, s16 * 1.6);
+    }
+    if (!c && (i >= 0.25 || b)) {
+      if (st === 4 || st === 12) block(t, 0.35);
+      if (i >= 0.45 || b) {
+        const dp = b ? [0, 3, 6, 8, 10, 12, 14] : i >= 0.65 ? [0, 6, 8, 11] : [0, 6];
+        if (dp.includes(st)) drum(t, st === 0 ? 0.9 : 0.6, st === 0);
+      }
+      if ((i >= 0.65 || b) && (bar === 3 || bar === 7) && st >= 12) drum(t, 0.35 + 0.1 * (st - 12), false);
+    }
+  };
+  const start = (c, dest) => {
+    if (running) return;
+    if (!out) {
+      ctx = c;
+      out = ctx.createGain();
+      out.gain.value = 0;
+      out.connect(dest);
+      build();
+    }
+    running = true;
+    out.gain.cancelScheduledValues(ctx.currentTime);
+    out.gain.setTargetAtTime(1, ctx.currentTime, 0.8);
+    nextT = ctx.currentTime + 0.1;
+    step = 0;
+    ph = 0;
+    phraseStart(nextT);
+    clearInterval(timer);
+    timer = setInterval(tick, 60);
+  };
+  const stop = () => {
+    if (!running) return;
+    running = false;
+    clearInterval(timer);
+    timer = null;
+    if (out) out.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+  };
+  const set = w => {
+    const was = want;
+    want = {
+      calm: !!w.calm,
+      i: Math.max(0, Math.min(1, w.i || 0)),
+      boss: !!w.boss
+    };
+    if (running && (was.calm !== want.calm || was.boss !== want.boss)) jump = was.calm !== want.calm ? "top" : "bar";
+  };
+  const bake = (c, dest, plan, secs) => {
+    ctx = c;
+    out = ctx.createGain();
+    out.connect(dest);
+    pcache = {};
+    build();
+    want = {
+      calm: true,
+      i: 0,
+      boss: false
+    };
+    set(plan[0].w);
+    nextT = 0.05;
+    step = 0;
+    ph = 0;
+    phraseStart(0);
+    let k = 1;
+    while (nextT < secs) {
+      while (k < plan.length && plan[k].t <= nextT) {
+        running = true;
+        set(plan[k].w);
+        k++;
+      }
+      play(nextT);
+      adv();
+    }
+    running = false;
+  };
+  return {
+    start,
+    stop,
+    set,
+    bake,
+    state: () => ({
+      ...cur,
+      running,
+      phrase: FORM[ph][0],
+      bar: Math.floor(step / 16)
+    })
+  };
+})();
 const SFX_FILES = {
   hit: 4,
   skill: 3,
@@ -3746,6 +4182,8 @@ const SFX_FILES = {
   ui_error: 1,
   ui_confirm: 1
 };
+const SCHOOL_SFX = ["thunder", "flame", "void", "iron", "heaven", "poison", "mountain", "star"];
+const SFX_KIT_PARTS = ["b0", "b1", "ba", "x", "xa", "c"];
 const SFX = (() => {
   let prefs = getAudioPrefs(),
     ctx = null,
@@ -3756,16 +4194,10 @@ const SFX = (() => {
     unlocked = false;
   const bufs = {},
     loading = {};
-  let mood = null,
-    deck = [null, null],
-    cur = 0,
-    trackIdx = {
-      calm: 0,
-      battle: 0,
-      boss: 0
-    },
-    fadeT = null,
-    duck = 1;
+  let music = null,
+    duck = 1,
+    kit = null;
+  const kitCache = {};
   const base = () => {
     try {
       return new URL("assets/audio/", document.baseURI).href;
@@ -3779,7 +4211,7 @@ const SFX = (() => {
   const apply = () => {
     if (!ctx) return;
     setG(master, prefs.on ? 1 : 0);
-    setG(gMusic, prefs.music * duck);
+    setG(gMusic, prefs.music * duck * 0.7);
     setG(gSfx, prefs.sfx);
     setG(gUi, prefs.ui);
   };
@@ -3811,88 +4243,121 @@ const SFX = (() => {
   const preload = () => Object.entries(SFX_FILES).forEach(([k, n]) => {
     for (let i = 0; i < n; i++) load(n > 1 ? k + i : k);
   });
-  const fire = (k, ui) => {
-    if (!prefs.on || !unlocked || !init()) return;
-    const n = SFX_FILES[k];
-    if (!n) return;
-    const name = n > 1 ? k + Math.floor(Math.random() * n) : k;
+  const play = (name, gain, bus, rate) => {
     const b = bufs[name];
     if (!b) {
       load(name);
-      return;
+      return false;
     }
     try {
       const src = ctx.createBufferSource();
       src.buffer = b;
-      src.playbackRate.value = ui ? 1 : 0.96 + Math.random() * 0.08;
-      src.connect(ui ? gUi : gSfx);
+      src.playbackRate.value = rate || 1;
+      let n = src;
+      if (gain != null && gain !== 1) {
+        const g = ctx.createGain();
+        g.gain.value = gain;
+        src.connect(g);
+        n = g;
+      }
+      n.connect(bus);
       src.start();
-    } catch (e) {}
-  };
-  const mkDeck = () => {
-    const el = new Audio();
-    el.preload = "none";
-    let node = null,
-      g = null;
-    try {
-      node = ctx.createMediaElementSource(el);
-      g = ctx.createGain();
-      g.gain.value = 0;
-      node.connect(g);
-      g.connect(gMusic);
-    } catch (e) {}
-    el.addEventListener("ended", () => {
-      if (mood) next();
-    });
-    return {
-      el,
-      g
-    };
-  };
-  const fadeTo = (d, v, sec) => {
-    if (d && d.g && ctx) {
-      const t = ctx.currentTime;
-      d.g.gain.cancelScheduledValues(t);
-      d.g.gain.setValueAtTime(d.g.gain.value, t);
-      d.g.gain.linearRampToValueAtTime(v, t + sec);
+      return true;
+    } catch (e) {
+      return false;
     }
   };
-  const startTrack = name => {
-    if (!init() || !unlocked) return;
-    if (!deck[0]) {
-      deck = [mkDeck(), mkDeck()];
+  const ready = () => prefs.on && unlocked && init();
+  const fire = (k, ui) => {
+    if (!ready()) return;
+    const n = SFX_FILES[k];
+    if (!n) return;
+    const name = n > 1 ? k + Math.floor(Math.random() * n) : k;
+    play(name, 1, ui ? gUi : gSfx, ui ? 1 : 0.96 + Math.random() * 0.08);
+  };
+  const kitOf = move => {
+    if (!move || !move.id) return null;
+    if (kitCache[move.id] !== undefined) return kitCache[move.id];
+    let k = null;
+    const S = typeof MARTIAL_SCHOOLS !== "undefined" ? MARTIAL_SCHOOLS : [];
+    if (move.parentA && move.parentB) {
+      const a = S[move.parentA.school]?.id,
+        b = S[move.parentB.school]?.id;
+      if (SCHOOL_SFX.includes(a)) k = {
+        a,
+        b: SCHOOL_SFX.includes(b) ? b : a
+      };
+    } else {
+      const sc = S.find(x => (x.moves || []).some(m => m.id === move.id));
+      if (sc && SCHOOL_SFX.includes(sc.id)) k = {
+        a: sc.id,
+        b: sc.id
+      };
     }
-    const old = deck[cur];
-    cur = 1 - cur;
-    const d = deck[cur];
-    fadeTo(old, 0, 1.5);
-    clearTimeout(fadeT);
-    fadeT = setTimeout(() => {
-      try {
-        old.el.pause();
-      } catch (e) {}
-    }, 1600);
-    d.el.src = base() + "music/" + name + ".mp3";
-    d.el.currentTime = 0;
-    const p = d.el.play();
-    if (p && p.catch) p.catch(() => {});
-    fadeTo(d, 1, 1.5);
+    return kitCache[move.id] = k;
   };
-  const next = () => {
-    if (!mood) return;
-    const list = MUSIC[mood];
-    trackIdx[mood] = (trackIdx[mood] + 1) % list.length;
-    startTrack(list[trackIdx[mood]]);
+  const prepKit = k => {
+    if (!k || !ctx) return;
+    [k.a, k.b].forEach(s => SFX_KIT_PARTS.forEach(p => load("school/" + s + "_" + p)));
   };
-  const setMood = m => {
-    if (m === mood) return;
-    mood = m;
-    if (!m) {
-      deck.forEach(d => d && fadeTo(d, 0, 1.2));
+  const use = move => {
+    const k = kitOf(move);
+    if (!k) {
+      kit = null;
       return;
     }
-    if (!prefs.on || prefs.music <= 0 || !unlocked) return;
-    startTrack(MUSIC[m][trackIdx[m] % MUSIC[m].length]);
+    const t = move.type || "";
+    kit = {
+      ...k,
+      aoe: !!move.aoe || /aoe/.test(t),
+      dmg: (move.power || 0) > 0 && !/^buff|^def_shield|^heal|summon/.test(t),
+      hit: false
+    };
+    if (ready()) prepKit(kit);
+  };
+  const strike = crit => {
+    const k = kit;
+    if (!k) return false;
+    k.hit = true;
+    const r = 0.97 + Math.random() * 0.06;
+    const ok = play("school/" + k.a + "_b" + (Math.random() < 0.5 ? 0 : 1), 0.9, gSfx, r);
+    play("school/" + k.b + "_x", 0.62, gSfx, crit ? 1.08 : 1);
+    if (crit && ok) fire("crit");
+    return ok;
+  };
+  const skill = () => {
+    if (!ready()) return;
+    const k = kit;
+    if (!k) {
+      fire("skill");
+      return;
+    }
+    if (k.aoe && k.dmg) {
+      play("school/" + k.a + "_ba", 0.95, gSfx, 1);
+      play("school/" + k.b + "_xa", 0.7, gSfx, 1);
+      k.hit = true;
+      return;
+    }
+    if (!k.dmg) {
+      play("school/" + k.b + "_c", 0.75, gSfx, 1);
+      return;
+    }
+    k.hit = false;
+    setTimeout(() => {
+      if (kit === k && !k.hit && ready()) strike(false);
+    }, 0);
+  };
+  const sync = () => {
+    if (!ctx) return;
+    if (prefs.on && prefs.music > 0 && unlocked && music) {
+      MUS.set(music);
+      MUS.start(ctx, gMusic);
+    } else MUS.stop();
+  };
+  const setMusic = w => {
+    music = w;
+    if (w && typeof MUS !== "undefined") MUS.set(w);
+    sync();
   };
   const unlock = () => {
     if (unlocked) return;
@@ -3903,11 +4368,7 @@ const SFX = (() => {
       ctx.resume();
     } catch (e) {}
     preload();
-    if (mood) {
-      const m = mood;
-      mood = null;
-      setMood(m);
-    }
+    sync();
   };
   if (typeof window !== "undefined") {
     ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, unlock, {
@@ -3921,8 +4382,7 @@ const SFX = (() => {
     });
   }
   const setPrefs = p => {
-    const wasOn = prefs.on,
-      oldMusic = prefs.music;
+    const wasOn = prefs.on;
     prefs = {
       ...prefs,
       ...p
@@ -3938,16 +4398,21 @@ const SFX = (() => {
       preload();
     }
     apply();
-    if (prefs.on && mood && unlocked && (!wasOn || oldMusic <= 0 && prefs.music > 0)) {
-      const m = mood;
-      mood = null;
-      setMood(m);
-    }
+    sync();
   };
   return {
-    hit: () => fire("hit"),
-    skill: () => fire("skill"),
-    crit: () => fire("crit"),
+    hit: () => {
+      if (ready() && !strike(false)) fire("hit");
+    },
+    crit: () => {
+      if (ready() && !strike(true)) fire("crit");
+    },
+    skill,
+    use,
+    prepare: martial => {
+      if (!ready() || !martial) return;
+      (martial.moves || []).forEach(m => prepKit(kitOf(m)));
+    },
     hurt: () => fire("hurt"),
     shield: () => fire("shield"),
     kill: () => fire("kill"),
@@ -3964,7 +4429,15 @@ const SFX = (() => {
     enrage: () => fire("enrage"),
     book: () => fire("book"),
     ui: k => fire("ui_" + k, true),
-    mood: setMood,
+    music: setMusic,
+    mood: m => setMusic(m === "calm" || !m ? {
+      calm: true
+    } : m === "boss" ? {
+      i: 0.8,
+      boss: true
+    } : {
+      i: 0.4
+    }),
     duck: v => {
       duck = v;
       apply();
@@ -12409,6 +12882,7 @@ function _executeSkill(s, mi) {
   const mart = s.martial;
   const move = mart ? mart.moves[mi] : DEFAULT_S1;
   if (!move || (move.currentCd || 0) > 0) return s;
+  SFX.use(move);
   const seq = s.combatSeq || 0;
   freezeCombatRng(seq);
   const {
@@ -17282,6 +17756,16 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.0c",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Sound",
+    items: ["New music written for HoMa and played live: one theme from the main menu to the last wave", "The harder the stage, the faster and darker it plays; the boss wave of milestone and Hunt stages raises the key and brings in the gong", "The music files are gone, so the game downloads about 13 MB less", "Skill sounds follow the martial school: each T1 school has its own blow and element sound (thunder crackle, fire burst, void warp, ringing iron, bell, poison hiss, rumbling earth, star chimes)", "T2 skills mix the sounds of their two parent schools"]
+  }, {
+    cat: "Interface",
+    items: ["Wide screens get the two-column Gear Advisor of v1.0.9 back, with the settings beside the result; phones keep the short one-column layout"]
+  }]
+}, {
   ver: "v1.1.0b",
   date: "20/12/2026",
   changes: [{
@@ -19140,7 +19624,299 @@ function ElemChangeModal({
     }
   }, "Confirm"))));
 }
-function EquipRecModal({
+function useNarrow(px = 720) {
+  const q = `(max-width:${px}px)`;
+  const [n, setN] = useState(() => typeof matchMedia !== "undefined" && matchMedia(q).matches);
+  useEffect(() => {
+    if (typeof matchMedia === "undefined") return;
+    const m = matchMedia(q);
+    const f = () => setN(m.matches);
+    m.addEventListener ? m.addEventListener("change", f) : m.addListener(f);
+    f();
+    return () => {
+      m.removeEventListener ? m.removeEventListener("change", f) : m.removeListener(f);
+    };
+  }, [q]);
+  return n;
+}
+function EquipRecModal(props) {
+  return useNarrow() ? React.createElement(EquipRecModalPhone, props) : React.createElement(EquipRecModalDesk, props);
+}
+function EquipRecModalDesk({
+  onClose,
+  run,
+  onApply,
+  onUndo,
+  locked
+}) {
+  const STAT_ORDER = ["atkPct", "hpPct", "defPct", "critR", "critD", "spd", "eff", "effRes"];
+  const [cfg, setCfg] = useState(() => advSettings(run));
+  const [customPresets, setCustomPresets] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("homa_presets") || "[]");
+    } catch (e) {
+      return [];
+    }
+  });
+  const [presetName, setPresetName] = useState("");
+  const [plan, setPlan] = useState(null);
+  const [applied, setApplied] = useState(false);
+  const upd = c => {
+    setCfg(c);
+    advSave(c, run.charId);
+    setPlan(null);
+    setApplied(false);
+  };
+  const usePreset = p => upd({
+    ...cfg,
+    preset: p.id,
+    prio: {
+      ...p.priorities
+    }
+  });
+  const setPrio = (k, v) => upd({
+    ...cfg,
+    preset: "",
+    prio: {
+      ...cfg.prio,
+      [k]: v
+    }
+  });
+  const setMin = (k, v) => upd({
+    ...cfg,
+    mins: {
+      ...(cfg.mins || {}),
+      [k]: +v || 0
+    }
+  });
+  const setSet = (i, v) => {
+    const a = [...(cfg.sets || [])];
+    a[i] = v;
+    upd({
+      ...cfg,
+      sets: a.filter((x, j) => x || j < i)
+    });
+  };
+  const saveCustom = () => {
+    if (!presetName.trim()) return;
+    const np = {
+      id: Date.now(),
+      name: presetName,
+      priorities: {
+        ...cfg.prio
+      }
+    };
+    const list = [...customPresets, np].slice(-5);
+    setCustomPresets(list);
+    localStorage.setItem("homa_presets", JSON.stringify(list));
+    setPresetName("");
+  };
+  const def = advDefaultPreset(run.martial);
+  const statsRows = plan ? ADV_KEYS.map(k => {
+    const a = Math.round(plan.before[k]),
+      b = Math.round(plan.after[k]);
+    return {
+      k,
+      a,
+      b,
+      d: b - a
+    };
+  }) : [];
+  return React.createElement("div", {
+    style: OVL,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in adv",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Gear Advisor",
+    style: {
+      maxWidth: 760,
+      textAlign: "left"
+    },
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, "Gear Advisor"), React.createElement("button", {
+    onClick: onClose,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), React.createElement("div", {
+    className: "adv-grid"
+  }, React.createElement("section", null, React.createElement("div", {
+    className: "panel-t"
+  }, "Build"), React.createElement("div", {
+    className: "adv-presets"
+  }, STAT_PRESETS.map(p => React.createElement("button", {
+    key: p.id,
+    onClick: () => usePreset(p),
+    className: `btn btn--sm${cfg.preset === p.id ? " is-sel" : ""}`,
+    title: p.desc
+  }, React.createElement("span", null, p.icon || "?"), React.createElement("span", null, p.name), p.id === def && React.createElement("span", {
+    className: "adv-rec"
+  }, `· suits ${run.martial?.name || ""}`))), customPresets.map(p => React.createElement("span", {
+    key: p.id,
+    className: "adv-custom"
+  }, React.createElement("button", {
+    onClick: () => usePreset({
+      id: "c" + p.id,
+      priorities: p.priorities
+    }),
+    className: "btn btn--sm"
+  }, "\u2B50 ", p.name), React.createElement("button", {
+    className: "btn btn--icon btn--sm",
+    "aria-label": "Delete preset",
+    onClick: () => {
+      const nl = customPresets.filter(x => x.id !== p.id);
+      setCustomPresets(nl);
+      localStorage.setItem("homa_presets", JSON.stringify(nl));
+    }
+  }, "\u2715")))), React.createElement("div", {
+    className: "panel-t mt-2"
+  }, "Priorities ", React.createElement("span", {
+    className: "c-2 fs-xs"
+  }, "0 \u2013 5")), React.createElement("div", {
+    className: "adv-sliders"
+  }, STAT_ORDER.map(k => React.createElement("label", {
+    className: "adv-sl",
+    key: k
+  }, React.createElement("span", null, STAT_LABEL[k] || k), React.createElement("input", {
+    type: "range",
+    min: "0",
+    max: "5",
+    value: cfg.prio[k] || 0,
+    onChange: ev => setPrio(k, parseInt(ev.target.value)),
+    "aria-label": `Priority of ${STAT_LABEL[k] || k}`
+  }), React.createElement("b", null, cfg.prio[k] || 0)))), React.createElement("div", {
+    className: "panel-t mt-2"
+  }, "Minimums"), React.createElement("div", {
+    className: "adv-mins"
+  }, React.createElement("label", null, React.createElement("span", null, "SPD at least"), React.createElement("select", {
+    className: "sel",
+    value: cfg.mins?.spd || 0,
+    onChange: e => setMin("spd", e.target.value)
+  }, [0, 100, 130, 160, 200].map(v => React.createElement("option", {
+    key: v,
+    value: v
+  }, v ? v : "—")))), React.createElement("label", null, React.createElement("span", null, "Crit rate at least"), React.createElement("select", {
+    className: "sel",
+    value: cfg.mins?.critR || 0,
+    onChange: e => setMin("critR", e.target.value)
+  }, [0, 50, 70, 100].map(v => React.createElement("option", {
+    key: v,
+    value: v
+  }, v ? `${v}%` : "—"))))), React.createElement("div", {
+    className: "panel-t mt-2"
+  }, "Sets to favour"), React.createElement("div", {
+    className: "adv-mins"
+  }, [0, 1, 2].map(i => React.createElement("select", {
+    key: i,
+    className: "sel",
+    value: (cfg.sets || [])[i] || "",
+    onChange: e => setSet(i, e.target.value),
+    "aria-label": `Set ${i + 1}`
+  }, React.createElement("option", {
+    value: ""
+  }, "Any"), EQUIP_SETS.filter(st => st.b2).map(st => React.createElement("option", {
+    key: st.id,
+    value: st.id
+  }, st.icon, " ", st.name))))), React.createElement("div", {
+    className: "row gap-1 ai-c mt-2"
+  }, React.createElement("input", {
+    value: presetName,
+    onChange: ev => setPresetName(ev.target.value),
+    placeholder: "Preset name",
+    maxLength: 12,
+    className: "adv-name",
+    "aria-label": "Preset name"
+  }), React.createElement("button", {
+    onClick: saveCustom,
+    className: "btn btn--sm"
+  }, "Save preset"))), React.createElement("section", {
+    className: "adv-out"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Preview"), !plan && React.createElement("div", {
+    className: "fs-sm c-2 mb-2"
+  }, "The advisor tries every mix of your worn gear and the unlocked gear in your bag, then shows what would change. Nothing moves until you press Apply."), React.createElement("button", {
+    className: "btn btn--primary",
+    style: {
+      width: "100%"
+    },
+    onClick: () => {
+      setPlan(advPlan(run, cfg));
+      setApplied(false);
+    }
+  }, "Find the best gear"), plan && React.createElement("div", {
+    className: "adv-res"
+  }, plan.changes.length === 0 ? React.createElement("div", {
+    className: "inset fs-sm",
+    style: {
+      padding: 8
+    }
+  }, "Your current gear is already the best for these priorities.") : React.createElement("div", {
+    className: "adv-ch"
+  }, plan.changes.map(ch => React.createElement("div", {
+    key: ch.slot.id,
+    className: "inset adv-row"
+  }, React.createElement("span", {
+    className: "item-ic big"
+  }, ch.slot.icon), React.createElement("span", {
+    className: "adv-sw"
+  }, React.createElement("span", {
+    className: "c-2"
+  }, ch.from ? ch.from.displayName : "—"), React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2192"), React.createElement("b", null, ch.to ? ch.to.displayName : "—"), ch.to && React.createElement("span", {
+    className: "fs-xs",
+    style: {
+      color: R_COLOR[ch.to.rarity]
+    }
+  }, `${R_NAME[ch.to.rarity]}${ch.to.level ? ` +${ch.to.level}` : ""}${ch.to.setId ? ` · ${SET_MAP[ch.to.setId]?.name}` : ""}`)), React.createElement("span", {
+    className: "adv-why"
+  }, ch.why.join(" · "))))), (plan.setsGained.length > 0 || plan.setsLost.length > 0) && React.createElement("div", {
+    className: "fs-xs mt-1"
+  }, plan.setsGained.length > 0 && React.createElement("span", {
+    className: "up"
+  }, `Sets gained: ${plan.setsGained.join(", ")}`), plan.setsGained.length > 0 && plan.setsLost.length > 0 && " · ", plan.setsLost.length > 0 && React.createElement("span", {
+    className: "dn"
+  }, `Sets lost: ${plan.setsLost.join(", ")}`)), React.createElement("table", {
+    className: "sum-table adv-tab"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null), React.createElement("th", null, "Now"), React.createElement("th", null, "After"), React.createElement("th", null))), React.createElement("tbody", null, statsRows.map(r => React.createElement("tr", {
+    key: r.k
+  }, React.createElement("td", null, ADV_LABEL[r.k]), React.createElement("td", null, r.a, ADV_PCT[r.k] ? "%" : ""), React.createElement("td", null, r.b, ADV_PCT[r.k] ? "%" : ""), React.createElement("td", {
+    className: r.d > 0 ? "up" : r.d < 0 ? "dn" : "c-2"
+  }, r.d ? `${r.d > 0 ? "+" : ""}${r.d}` : "="))), React.createElement("tr", null, React.createElement("td", null, "CP"), React.createElement("td", null, plan.cpBefore), React.createElement("td", null, plan.cpAfter), React.createElement("td", {
+    className: plan.cpAfter > plan.cpBefore ? "up" : plan.cpAfter < plan.cpBefore ? "dn" : "c-2"
+  }, plan.cpAfter - plan.cpBefore || "=")))), plan.unmet.length > 0 && React.createElement("div", {
+    className: "fs-xs dn mb-1"
+  }, `No mix reaches the minimums: ${plan.unmet.join(", ")}`), plan.skipped > 0 && React.createElement("div", {
+    className: "fs-xs c-2 mb-1"
+  }, `${plan.skipped} locked item${plan.skipped > 1 ? "s" : ""} in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).`), React.createElement("div", {
+    className: "row gap-2 mt-2"
+  }, !applied ? React.createElement("button", {
+    className: "btn btn--primary f1",
+    disabled: locked || plan.changes.length === 0,
+    onClick: () => {
+      onApply(plan.equips);
+      setApplied(true);
+    }
+  }, locked ? "🔒 In combat" : "Apply") : React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "f1 fs-sm up",
+    role: "status"
+  }, "Applied \u2713"), React.createElement("button", {
+    className: "btn",
+    onClick: () => {
+      onUndo();
+      setApplied(false);
+      setPlan(null);
+    }
+  }, "Undo"))))))));
+}
+function EquipRecModalPhone({
   onClose,
   run,
   onApply,
@@ -22043,10 +22819,21 @@ function App() {
     return () => clearInterval(id);
   }, [run?.autoMode, run?.autoSpeed]);
   const isHunt = !!run && String(run.mode).startsWith("hunt");
-  const musicMood = screen !== "run" || !run || run.mode === "camp" || run.phase === "victory" ? "calm" : run.wave === run.tw && run.phase !== "loot_ready" && (isMilestoneStage(run.mode, run.stage) || isHunt) ? "boss" : "battle";
+  const calmMusic = screen !== "run" || !run || run.mode === "camp" || run.phase === "victory";
+  const musI = calmMusic ? 0 : run.mode === "endless" ? Math.min(1, 0.3 + 0.7 * Math.min(1, (run.stage || 1) / 60) + (isMilestoneStage(run.mode, run.stage) ? 0.1 : 0)) : isHunt ? 0.45 + 0.15 * (run.huntDiff || 0) : 0.1 + 0.3 * Math.min(1, ((run.stage || 1) - 1) / 9);
+  const musBoss = !calmMusic && run.wave === run.tw && run.phase !== "loot_ready" && (isMilestoneStage(run.mode, run.stage) || isHunt);
+  const musKey = calmMusic ? "calm" : `${musI.toFixed(2)}|${musBoss}`;
   useEffect(() => {
-    SFX.mood(musicMood);
-  }, [musicMood]);
+    SFX.music(calmMusic ? {
+      calm: true
+    } : {
+      i: musI,
+      boss: musBoss
+    });
+  }, [musKey]);
+  useEffect(() => {
+    if (run?.martial) SFX.prepare(run.martial);
+  }, [run?.martial?.id]);
   useEffect(() => {
     SFX.duck(run && run.phase === "dead" ? 0.35 : 1);
   }, [run?.phase]);
@@ -22621,7 +23408,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.0b"), React.createElement(CurrencyBar, {
+    }, "v1.1.0c"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
