@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.1.0d</title>
+<title>HoMa: Path of Heroes v1.1.0e</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -797,19 +797,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0d - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0e - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0d...":"Loading HoMa v1.1.0d...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0e...":"Loading HoMa v1.1.0e...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0d - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0e - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -1017,6 +1017,7 @@ _R(/^(\S+) Faction$/,m=>{const a=trExact(m[1]);return a?`Phe ${a}`:null});
 
 // ===== I18N DATA END =====
 // v1.1.0 strings
+Object.assign(I18N_VI,{"Button sounds are now soft wood and bamboo ticks; opening and closing a window plays a soft đàn tranh pluck": "Tiếng nút bấm nay là tiếng gõ gỗ, tre nhẹ; mở và đóng cửa sổ là một tiếng gảy đàn tranh khẽ", "The bright effects (coins, equipping, page turns, wave end) lose their glare; a click never plays twice": "Các hiệu ứng sáng (tiền xu, mặc đồ, lật sách, hết đợt) bớt chói; mỗi lần bấm chỉ kêu một tiếng"});
 Object.assign(I18N_VI,{"Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ": "Từng nốt đơn của sáo trúc, t'rưng, trống cơm, trống đại và mõ", "FluidR3_GM by Frank Wen, via": "FluidR3_GM của Frank Wen, qua"});
 Object.assign(I18N_VI,{"The theme “Đường Anh Hùng” was written for HoMa and is played live by the game — MIT, like the code. Đàn tranh, đàn bầu and the cồng are synthesised.": "Giai điệu “Đường Anh Hùng” được viết riêng cho HoMa và do game chơi trực tiếp — MIT, giống mã nguồn. Đàn tranh, đàn bầu và cồng được tổng hợp bằng code.", "Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ:": "Từng nốt đơn của sáo trúc, t'rưng, trống cơm, trống đại và mõ:", "Trimmed, softened and converted to MP3.": "Đã cắt gọn, làm dịu tiếng và chuyển sang MP3.", "The music now plays on Vietnamese instruments: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ and cồng": "Nhạc nay chơi bằng nhạc cụ Việt: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ và cồng", "Softer sound: the shrill highs are filtered out, and the cymbals are gone": "Tiếng dịu hơn: lọc bớt âm cao chói, bỏ chũm chọe", "The music follows the fight: your skills answer on the trống cơm, crits on the trống đại, kills on the mõ, all on the beat": "Nhạc theo nhịp trận đấu: chiêu của bạn vang trên trống cơm, chí mạng trên trống đại, hạ địch trên mõ, đều đúng phách", "A cleared wave ends with a đàn tranh run; between waves the drums rest; with low HP the đàn bầu takes the tune over a heartbeat; a fall gets a long đàn bầu slide": "Hết đợt có tiếng đàn tranh rải xuống; giữa các đợt trống nghỉ; khi máu thấp, đàn bầu dẫn giai điệu trên nhịp tim; khi gục ngã có tiếng đàn bầu luyến dài"});
 Object.assign(I18N_VI,{"Wide screens get the two-column Gear Advisor of v1.0.9 back, with the settings beside the result; phones keep the short one-column layout": "Màn hình rộng dùng lại Cố vấn trang bị hai cột của v1.0.9, phần thiết lập nằm cạnh kết quả; điện thoại giữ bố cục một cột gọn", "Skill sounds follow the martial school: each T1 school has its own blow and element sound (thunder crackle, fire burst, void warp, ringing iron, bell, poison hiss, rumbling earth, star chimes)": "Âm thanh chiêu thức theo môn phái: mỗi phái T1 có tiếng đòn và tiếng nguyên tố riêng (sét rạn, lửa bùng, hư không xé, sắt ngân, chuông, độc xì, đất rền, sao ngân)", "T2 skills mix the sounds of their two parent schools": "Chiêu T2 pha âm thanh của hai phái gốc", "New music written for HoMa and played live: one theme from the main menu to the last wave": "Nhạc mới viết riêng cho HoMa và được game chơi trực tiếp: một giai điệu từ menu chính tới đợt cuối", "The harder the stage, the faster and darker it plays; the boss wave of milestone and Hunt stages raises the key and brings in the gong": "Ải càng khó, nhạc càng nhanh và càng trầm tối; đợt boss của ải mốc và ải Săn nâng giọng và thêm tiếng cồng", "The music files are gone, so the game downloads about 13 MB less": "Không còn file nhạc, game tải nhẹ hơn khoảng 13 MB", "The theme “Đường Anh Hùng” was written for HoMa and is played live by the game (no recordings) — MIT, like the code.": "Giai điệu “Đường Anh Hùng” được viết riêng cho HoMa và do game chơi trực tiếp (không có bản thu) — MIT, giống mã nguồn.", "The element layer of each martial school's skill sounds was made for HoMa.": "Lớp âm thanh nguyên tố trong chiêu thức của từng môn phái được làm riêng cho HoMa."});
@@ -1223,7 +1224,7 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
       <div className="seg">{MOTIONS.map(x=><button key={x.k} className={`btn btn--sm${motion===x.k?" is-sel":""}`} onClick={()=>setMotion(x.k)}>{x.l}</button>)}</div></div>}
     {setLootPop&&<div className="set-row"><span>Loot window</span>
       <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.1.0d</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.1.0e</span></div>
     {TEL.ready()&&<div className="set-row"><span>Play data</span><button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>{"Manage…"}</button></div>}
     {TEL.ready()&&<div className="set-row"><span>Feedback</span><button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>{"💬 Send feedback"}</button></div>}
     <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>📋 Change Logs{logNew&&<span className="dot-new" aria-label="New"/>}</button>
@@ -1455,12 +1456,13 @@ const SCHOOL_SFX=["thunder","flame","void","iron","heaven","poison","mountain","
 const SFX_KIT_PARTS=["b0","b1","ba","x","xa","c"];
 const SFX=(()=>{
   let prefs=getAudioPrefs(),ctx=null,master,gMusic,gSfx,gUi,unlocked=false;
-  const bufs={},loading={};let music=null,duck=1,kit=null;const kitCache={};
+  const bufs={},loading={};let music=null,duck=1,kit=null,lastUi=0;const kitCache={};
   const base=()=>{try{return new URL("assets/audio/",document.baseURI).href}catch(e){return"assets/audio/"}};
   const setG=(g,v)=>{if(g&&ctx)g.gain.setTargetAtTime(v,ctx.currentTime,0.05)};
   const apply=()=>{if(!ctx)return;setG(master,prefs.on?1:0);setG(gMusic,prefs.music*duck*0.7);setG(gSfx,prefs.sfx);setG(gUi,prefs.ui)};
   const init=()=>{if(ctx||!prefs.on)return!!ctx;try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);
-    gMusic=ctx.createGain();gSfx=ctx.createGain();gUi=ctx.createGain();[gMusic,gSfx,gUi].forEach(g=>g.connect(master));apply()}catch(e){ctx=null}return!!ctx};
+    gMusic=ctx.createGain();gSfx=ctx.createGain();gUi=ctx.createGain();[gMusic,gSfx].forEach(g=>g.connect(master));
+    const uiTone=ctx.createBiquadFilter();uiTone.type="lowpass";uiTone.frequency.value=4500;gUi.connect(uiTone);uiTone.connect(master);apply()}catch(e){ctx=null}return!!ctx};   // v1.1.0e: interface sounds pass a 4.5 kHz low-pass, so they never glare
   const load=name=>{if(bufs[name]||loading[name]||!ctx)return;loading[name]=1;
     fetch(base()+"sfx/"+name+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(d=>{bufs[name]=d}).catch(()=>{}).finally(()=>{loading[name]=0})};
   const preload=()=>Object.entries(SFX_FILES).forEach(([k,n])=>{for(let i=0;i<n;i++)load(n>1?k+i:k)});
@@ -1503,7 +1505,7 @@ const SFX=(()=>{
     hurt:()=>fire("hurt"),shield:()=>fire("shield"),kill:()=>{fire("kill");if(ready())MUS.cue("kill")},
     die:()=>{fire("death");if(ready())MUS.cue("dead")},levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>{fire("boss");if(ready())MUS.cue("boss")},wave:()=>{fire("wave");if(ready())MUS.cue("wave")},stage:()=>{fire("stage");if(ready())MUS.cue("stage")},
     equip:()=>fire("equip"),fuse:()=>fire("fuse"),save:()=>fire("save"),enrage:()=>fire("enrage"),book:()=>fire("book"),
-    ui:k=>fire("ui_"+k,true),music:setMusic,mood:m=>setMusic(m==="calm"||!m?{calm:true}:m==="boss"?{i:0.8,boss:true}:{i:0.4}),
+    ui:k=>{const n=performance.now();if(n-lastUi<70)return;lastUi=n;fire("ui_"+k,true)},music:setMusic,   // v1.1.0e: one tick per click, no stackingmood:m=>setMusic(m==="calm"||!m?{calm:true}:m==="boss"?{i:0.8,boss:true}:{i:0.4}),
     duck:v=>{duck=v;apply()},
     prefs:()=>({...prefs}),setPrefs,
     setSfxMuted:m=>setPrefs({on:!m}),isSfxMuted:()=>!prefs.on,
@@ -1552,6 +1554,7 @@ const TEL=(()=>{
   };
 })();
 // v1.1.0: every button answers with a soft click (tabs and switches have their own sounds); disabled buttons give a short "no"
+// v1.1.0e: the clicks are wood and bamboo ticks, opening and closing a soft đàn tranh pluck (see tools/ui_render.py)
 if(typeof document!=="undefined")document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("button,[role=tab],summary");if(!b)return;
   if(b.disabled||b.getAttribute("aria-disabled")==="true"){SFX.ui("error");return}
   if(b.classList.contains("hub-tab")||b.getAttribute("role")==="tab")SFX.ui("tab");
@@ -4836,6 +4839,8 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.0e",date:"20/12/2026",changes:[
+    {cat:"Sound",items:["Button sounds are now soft wood and bamboo ticks; opening and closing a window plays a soft đàn tranh pluck","The bright effects (coins, equipping, page turns, wave end) lose their glare; a click never plays twice"]}]},
   {ver:"v1.1.0d",date:"20/12/2026",changes:[
     {cat:"Sound",items:["The music now plays on Vietnamese instruments: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ and cồng","Softer sound: the shrill highs are filtered out, and the cymbals are gone",
       "The music follows the fight: your skills answer on the trống cơm, crits on the trống đại, kills on the mõ, all on the beat",
@@ -6643,7 +6648,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">HoMa: Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.0d</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.0e</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
