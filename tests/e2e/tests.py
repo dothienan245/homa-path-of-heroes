@@ -847,6 +847,81 @@ def t_v109(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v109b(g):
+    """1.0.9b — Settings match in both screens (New character in battle), Next hovers like the other buttons, Auto and advisor
+    settings belong to one character, the battle screen keeps its size between turns, tabs are separate blocks,
+    Fallen dialog: Start from Stage 1 asks first and keeps what the run earned."""
+    r = {}; P = g.page
+    g.create_char()
+    rows = lambda: P.evaluate("()=>[...document.querySelectorAll('.set-modal .set-row>span:first-child')].map(e=>e.textContent)")
+    open_settings(g); hub_rows = rows(); close_settings(g)
+    # tabs: every tab is its own block with a gap, and a red dot stays inside its tab
+    r["tabs"] = P.evaluate("""()=>{const t=[...document.querySelectorAll('.hub-tab')].map(e=>e.getBoundingClientRect());
+        const gaps=t.slice(1).map((b,i)=>Math.round(b.left-t[i].right));const bc=getComputedStyle(document.querySelectorAll('.hub-tab')[1]).borderTopColor;
+        const d=[...document.querySelectorAll('.hub-tab .dot-new')].every(x=>{const a=x.getBoundingClientRect(),b=x.closest('.hub-tab').getBoundingClientRect();return a.left>=b.left&&a.right<=b.right&&a.top>=b.top});
+        return [Math.min(...gaps)>=4,bc!=='rgba(0, 0, 0, 0)',d]}""")
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
+    # 1: the same Settings in battle, plus New character and a way back
+    open_settings(g); run_rows = rows()
+    r["settings_same"] = (run_rows == hub_rows, P.locator(".set-modal .set-danger .btn--danger").count() == 1,
+                          P.locator(".set-modal .set-home:not(.btn--danger)").count() == 1)
+    close_settings(g)
+    # 4: sizes stay put over a whole wave
+    js = "()=>['.skills2','.cards','.controls','.arena2'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height)).join(',')"
+    seen = set()
+    for _ in range(150):
+        seen.add(P.evaluate(js))
+        if P.locator(".ctl.go").count(): break
+        sk = P.locator(".skill2:not(.is-dis)")
+        if sk.count(): sk.first.hover(); sk.first.click()
+        P.wait_for_timeout(120)
+    seen.add(P.evaluate(js))
+    r["stable"] = sorted(seen)
+    # 2: Next keeps its gold fill under the pointer
+    go = P.locator(".ctl.go").first
+    bg = lambda: P.evaluate("e=>getComputedStyle(e).backgroundColor", go.element_handle())
+    b0 = bg(); go.hover(); P.wait_for_timeout(250); b1 = bg()
+    r["next_hover"] = (b0 == b1, P.evaluate("e=>getComputedStyle(e).filter", go.element_handle()))
+    # 3: Auto on for this character
+    P.locator(".ctl.auto").click(); P.wait_for_timeout(100); P.locator(".ctl.auto").click()   # on → off → on below
+    P.locator(".ctl.auto").click(); P.wait_for_timeout(100)
+    cid1 = g.state()["run"].get("charId")
+    r["auto_saved"] = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_auto'))")
+    P.locator(".ctl.auto").click(); P.wait_for_timeout(100)    # off again for the death test
+    P.locator(".ctl.auto").click(); P.wait_for_timeout(100)    # and on, so the next character must not inherit it
+    # 6: die (forced), then Start from Stage 1 asks first and keeps what this run earned
+    go2 = P.locator(".ctl.go")
+    P.locator(".ctl.auto").click(); P.wait_for_timeout(100)    # off: control the fight by hand
+    if go2.count(): go2.first.click(); P.wait_for_timeout(700)
+    before = g.state()["run"]; exp0, inv0, st0 = before["exp"], len(before["inventory"]), before["stage"]
+    P.evaluate("()=>{const o=window.executeSkill;window.executeSkill=function(s,mi){const x=o(s,mi);window.executeSkill=o;return {...x,hp:0,phase:'dead'}}}")
+    for _ in range(60):
+        if g.state()["run"]["phase"] == "dead": break
+        sk = P.locator(".skill2:not(.is-dis)")
+        if sk.count(): sk.first.click()
+        P.wait_for_timeout(150)
+    r["dead"] = g.state()["run"]["phase"]
+    r["fallen_btns"] = P.locator(".death-ch .dc-b").count()
+    P.locator(".death-ch .dc-b").nth(1).click(); P.wait_for_timeout(200)
+    r["asks_first"] = (P.locator("[role=alertdialog]", has_text="from Stage 1").count() == 1, g.state()["run"]["phase"])
+    P.locator("[role=alertdialog] .btn--primary").click(); P.wait_for_timeout(400)
+    after = g.state()["run"]
+    r["restart_keeps"] = (after["stage"], after["phase"], after["exp"] == exp0, len(after["inventory"]) == inv0, exp0 > 0)
+    # 3: a new character from battle Settings starts with Auto off
+    open_settings(g); P.locator(".set-modal .set-danger .btn--danger").click(); P.wait_for_timeout(200)
+    r["newchar_battle"] = P.locator("[role=alertdialog]", has_text="battle in progress").count() == 1
+    P.locator("[role=alertdialog] .btn--danger").click(); P.wait_for_timeout(400)
+    g.create_char()
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
+    st = g.state()["run"]
+    r["new_char_auto"] = (st["autoMode"], st["autoSpeed"], st.get("charId") != cid1, bool(cid1))
+    ok = (all(r["tabs"]) and all(r["settings_same"]) and len(r["stable"]) == 1 and r["next_hover"][0] and r["next_hover"][1] != "none"
+          and r["auto_saved"] and r["auto_saved"].get("cid") == cid1 and r["dead"] == "dead" and r["fallen_btns"] == 3
+          and r["asks_first"] == (True, "dead") and r["restart_keeps"][:2] == (1, "combat") and all(r["restart_keeps"][2:])
+          and r["newchar_battle"] and r["new_char_auto"][:2] == (False, 1) and all(r["new_char_auto"][2:]))
+    return {"pass": bool(ok), "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -854,7 +929,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
