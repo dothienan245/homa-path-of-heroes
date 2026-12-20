@@ -43,7 +43,7 @@ def esc(p):
 def save_edit(g, f):
     k = "homa_save"; sv = json.loads(g.ls()[k]); f(sv)
     g.page.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(sv)]); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(400)
-    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(400)
+    (g.page.locator(".hub-home").count() or g.page.get_by_role("button", name="Continue", exact=False).click()); g.page.wait_for_timeout(400)
 
 RING = {"id": "r1", "type": "equip", "slot": "ring", "slotName": "Ring", "rarity": "legend", "icon": "\ue029", "displayName": "Legendary Ring", "mainStat": "critD", "mainVal": 20,
         "allSubStats": [{"key": "atkPct", "val": 10, "rolls": 0}, {"key": "spd", "val": 5, "rolls": 0}, {"key": "critR", "val": 6, "rolls": 0}, {"key": "hpPct", "val": 8, "rolls": 0}],
@@ -59,7 +59,7 @@ def walk(g, theme):
     p.get_by_text("Thunder Sword", exact=True).first.click(); p.wait_for_timeout(200); take(p, "04_create_step2_art", found)
     p.get_by_role("button", name="Begin →").click(); p.wait_for_timeout(400)
     p.reload(); p.wait_for_function("window.homaLoaded===true"); p.wait_for_timeout(300); take(p, "05_continue_screen", found)
-    p.get_by_role("button", name="Continue", exact=False).click(); p.wait_for_timeout(300)
+    (p.locator(".hub-home").count() or p.get_by_role("button", name="Continue", exact=False).click()); p.wait_for_timeout(300)
     save_edit(g, lambda s: s.update({"storyCleared": True, "essence": 30, "resetPills": 2, "cl": 10, "huntClears": {"hunt_atk": 2},
                                      "pills": [{"id": "pl", "type": "special", "subtype": "pill", "name": "Foundation Pill", "icon": "💊", "rarity": "uncommon", "rank": 0, "desc": "", "cp": 0}],
                                      "inventory": [RING, {"id": "st1", "type": "special", "subtype": "enhance_stone", "stackable": True, "name": "Enhance Stone", "icon": "\ue05f", "rarity": "epic", "desc": "", "cp": 0, "count": 2}]}))
