@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.1.0e</title>
+<title>HoMa: Path of Heroes v1.1.0d</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -797,19 +797,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0e - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0d - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0e...":"Loading HoMa v1.1.0e...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0d...":"Loading HoMa v1.1.0d...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0e - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0d - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2454,8 +2454,9 @@ _R(/^(\S+) Faction$/, m => {
   return a ? `Phe ${a}` : null;
 });
 Object.assign(I18N_VI, {
-  "Button sounds are now soft wood and bamboo ticks; opening and closing a window plays a soft đàn tranh pluck": "Tiếng nút bấm nay là tiếng gõ gỗ, tre nhẹ; mở và đóng cửa sổ là một tiếng gảy đàn tranh khẽ",
-  "The bright effects (coins, equipping, page turns, wave end) lose their glare; a click never plays twice": "Các hiệu ứng sáng (tiền xu, mặc đồ, lật sách, hết đợt) bớt chói; mỗi lần bấm chỉ kêu một tiếng"
+  "Buttons sound like real things: a bronze coin for a click, two coins for a switch, a turned page for a tab, a book opened and closed for windows, a light chiêng to confirm, a dull thud for a locked button": "Nút bấm mang tiếng đồ vật thật: một đồng xu cho cú bấm, hai đồng xu cho công tắc, tiếng lật trang khi đổi tab, tiếng mở và gập sách cho cửa sổ, tiếng chiêng nhẹ khi xác nhận, tiếng thịch đục cho nút bị khóa",
+  "Loot, equipping, the encyclopedia, saving, wave end, stage clear, level up and rare finds use the same family: bronze coins, leather, books and chiêng strokes": "Nhặt đồ, mặc đồ, bách khoa, lưu, hết đợt, qua ải, lên cấp và đồ hiếm dùng chung một họ âm thanh: xu đồng, da thuộc, sách và tiếng chiêng",
+  "Every interface sound starts softly and stays below the glare range, so nothing is shrill in headphones; a click never plays twice": "Mọi âm giao diện vào êm và nằm dưới dải gây chói, nên đeo tai nghe không còn gắt; mỗi lần bấm chỉ kêu một tiếng"
 });
 Object.assign(I18N_VI, {
   "Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ": "Từng nốt đơn của sáo trúc, t'rưng, trống cơm, trống đại và mõ",
@@ -3536,7 +3537,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.0e")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.0d")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -4437,7 +4438,7 @@ const SFX = (() => {
       [gMusic, gSfx].forEach(g => g.connect(master));
       const uiTone = ctx.createBiquadFilter();
       uiTone.type = "lowpass";
-      uiTone.frequency.value = 4500;
+      uiTone.frequency.value = 3200;
       gUi.connect(uiTone);
       uiTone.connect(master);
       apply();
@@ -17992,18 +17993,11 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
-  ver: "v1.1.0e",
-  date: "20/12/2026",
-  changes: [{
-    cat: "Sound",
-    items: ["Button sounds are now soft wood and bamboo ticks; opening and closing a window plays a soft đàn tranh pluck", "The bright effects (coins, equipping, page turns, wave end) lose their glare; a click never plays twice"]
-  }]
-}, {
   ver: "v1.1.0d",
   date: "20/12/2026",
   changes: [{
     cat: "Sound",
-    items: ["The music now plays on Vietnamese instruments: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ and cồng", "Softer sound: the shrill highs are filtered out, and the cymbals are gone", "The music follows the fight: your skills answer on the trống cơm, crits on the trống đại, kills on the mõ, all on the beat", "A cleared wave ends with a đàn tranh run; between waves the drums rest; with low HP the đàn bầu takes the tune over a heartbeat; a fall gets a long đàn bầu slide"]
+    items: ["The music now plays on Vietnamese instruments: đàn tranh, đàn bầu, sáo trúc, t'rưng, trống cơm, trống đại, mõ and cồng", "Softer sound: the shrill highs are filtered out, and the cymbals are gone", "The music follows the fight: your skills answer on the trống cơm, crits on the trống đại, kills on the mõ, all on the beat", "A cleared wave ends with a đàn tranh run; between waves the drums rest; with low HP the đàn bầu takes the tune over a heartbeat; a fall gets a long đàn bầu slide", "Buttons sound like real things: a bronze coin for a click, two coins for a switch, a turned page for a tab, a book opened and closed for windows, a light chiêng to confirm, a dull thud for a locked button", "Loot, equipping, the encyclopedia, saving, wave end, stage clear, level up and rare finds use the same family: bronze coins, leather, books and chiêng strokes", "Every interface sound starts softly and stays below the glare range, so nothing is shrill in headphones; a click never plays twice"]
   }]
 }, {
   ver: "v1.1.0c",
@@ -23664,7 +23658,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.0e"), React.createElement(CurrencyBar, {
+    }, "v1.1.0d"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

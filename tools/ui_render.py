@@ -1,26 +1,41 @@
-"""v1.1.0e — soft interface sounds for HoMa, and a gentler top end for the bright effect files.
+"""v1.1.0d — interface and event sounds made from real objects, gentle on headphones.
 
-Interface sounds are rebuilt as wood and bamboo ticks and soft đàn tranh plucks (nothing above ~3.5 kHz).
-Bright effect files (coins, latches, page flips, swishes) are low-passed so they stop cutting through.
+  ui_click   one bronze coin tapped              (Kenney RPG Audio coins: a single clink, pitched down)
+  ui_toggle  two bronze coins
+  ui_tab     a page turned                       (Kenney book_flip)
+  ui_open    a book cover opened                 (Kenney book_open)
+  ui_close   a book closed                       (Kenney book_close)
+  ui_confirm a small chiêng, struck lightly      (Kenney impact_bell, pitched down, short)
+  ui_error   a dull leather thud                 (Kenney drop_leather)
+  loot       a handful of bronze coins; equip a leather strap; book page turns; save a book closed;
+  wave / stage / level / rare  chiêng strokes of different sizes (they replace the electronic chimes)
+Every sound gets a soft start (no click edge), a 4th-order low-pass near 3 kHz and a moderate level:
+sharp edges and energy above 3 kHz are what make a sound glare in headphones.
 
     python3 tools/ui_render.py assets/audio/sfx
 """
-import subprocess, sys, os
+import subprocess, sys
 import numpy as np
 from scipy import signal
 
 SR = 44100
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/audio/sfx"
-rng = np.random.default_rng(42)
+K = "/home/claude/audio_src"
+RPG = K + "/kenney-rpg-audio-for-godot/addons/kenney rpg audio/"
+IMP = K + "/kenney-impact-sounds-for-godot/addons/kenney impact sounds/"
 
 
-def t(sec):
-    return np.arange(int(SR * sec)) / SR
-
-
-def reson(x, f, q):
-    b, a = signal.iirpeak(f / (SR / 2), q)
-    return signal.lfilter(b, a, x)
+def load(path, rate=1.0, start=0.0, length=None):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(np.float64)
+    x = x[int(SR * start):]
+    if length:
+        x = x[: int(SR * length)]
+    if rate != 1.0:   # slower and lower: warmer, more "bronze"
+        n = int(len(x) / rate)
+        x = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+    return x
 
 
 def lp(x, f, order=4):
@@ -28,61 +43,66 @@ def lp(x, f, order=4):
     return signal.lfilter(b, a, x)
 
 
-def wood(f, dec=0.045, ratio=2.6, sec=0.18):
-    """A struck piece of wood or bamboo: a click through two body resonances."""
-    ex = np.zeros(int(SR * sec)); n = int(SR * 0.002)
-    ex[:n] = rng.standard_normal(n) * np.hanning(n)
-    y = reson(ex, f, 18) + 0.35 * reson(ex, f * ratio, 22)
-    y *= np.exp(-t(sec) / dec)
-    return lp(y, 3200)
+def hp(x, f, order=2):
+    b, a = signal.butter(order, f / (SR / 2), "high")
+    return signal.lfilter(b, a, x)
 
 
-def pluck(f, sec=0.6, bright=2):
-    """Karplus-Strong string, plucked with a finger (soft)."""
-    N = int(round(SR / f)); w = rng.uniform(-1, 1, N)
-    for _ in range(bright + 2):
-        w = (w + np.roll(w, 1)) * 0.5
-    out = np.zeros(int(SR * sec)); buf = w.copy(); p = 0
-    for i in range(len(out)):
-        q = (p + 1) % N; v = buf[p]; out[i] = v; buf[p] = (v * 0.55 + buf[q] * 0.45) * 0.998; p = q
-    out *= np.exp(-t(sec) / (sec / 2.5))
-    return lp(out, 3000)
+def trim(x, th=0.004):
+    e = np.abs(x); m = e.max() + 1e-9
+    idx = np.where(e > th * m)[0]
+    return x[max(0, idx[0] - 10): idx[-1] + 50] if len(idx) else x
 
 
-def place(n, *parts):
-    y = np.zeros(int(SR * n))
+def shape(x, attack=0.004, tail=0.04, length=None):
+    """soft start (no click edge), faded end, optional cut"""
+    x = trim(x)
+    if length:
+        x = x[: int(SR * length)]
+    x = x.copy(); a = min(len(x), int(SR * attack)); x[:a] *= np.linspace(0, 1, a) ** 2
+    k = min(len(x), int(SR * tail)); x[-k:] *= np.linspace(1, 0, k)
+    return x
+
+
+def place(sec, *parts):
+    y = np.zeros(int(SR * sec))
     for x, g, off in parts:
-        o = int(SR * off); x = x[: len(y) - o]; y[o:o + len(x)] += g * x
+        o = int(SR * off); x = x[: max(0, len(y) - o)]; y[o:o + len(x)] += g * x
     return y
 
 
-def save(name, x, peak_db):
+def save(name, x, peak_db, cut=3000):
+    x = lp(hp(x, 90), cut)
+    x = shape(x, 0.003, 0.03)
     x = x / (np.abs(x).max() + 1e-9) * 10 ** (peak_db / 20)
-    k = min(len(x), int(SR * 0.01)); x[-k:] *= np.linspace(1, 0, k)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-b:a", "64k",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-b:a", "80k",
                     f"{OUT}/{name}.mp3"], input=x.astype(np.float32).tobytes(), check=True)
 
 
-def soften(name, cutoff):
-    path = f"{OUT}/{name}.mp3"
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
-                         capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, np.float32).astype(np.float64)
-    pk = np.abs(x).max()
-    y = lp(lp(x, cutoff), cutoff * 1.4)
-    save(name, y, 20 * np.log10(pk + 1e-9))
+def coin(rate=0.62):
+    # the first clink of the coin handful, slowed down: one bronze coin, not a jingle of tin
+    return shape(load(RPG + "handle_coins.ogg", rate, 0.143, 0.13), 0.003, 0.06)
+
+
+def chieng(rate, length):
+    return shape(load(IMP + "impact_bell_heavy_002.ogg", rate), 0.006, length * 0.6, length)
 
 
 if __name__ == "__main__":
-    D5, A4, D4 = 587.3, 440.0, 293.7
-    save("ui_click", wood(1150, 0.03, sec=0.1), -4)                                   # small wooden tick
-    save("ui_tab", wood(820, 0.04, 2.4, 0.12), -4)                                    # lower, rounder tick
-    save("ui_toggle", place(0.2, (wood(1250, 0.025, sec=0.1), 1, 0), (wood(950, 0.03, sec=0.1), 0.8, 0.055)), -5)   # phách: two taps
-    save("ui_open", place(0.5, (pluck(A4, 0.45), 0.8, 0), (pluck(D5, 0.45), 1, 0.06)), -8)     # đàn tranh: up a fourth
-    save("ui_close", place(0.5, (pluck(D5, 0.45), 0.8, 0), (pluck(A4, 0.45), 1, 0.06)), -9)    # and back down
-    save("ui_error", place(0.25, (wood(330, 0.05, 2.1, 0.15), 1, 0), (wood(300, 0.05, 2.1, 0.15), 0.8, 0.09)), -7)  # dull double knock
-    # bright effect files: keep their character, take off the glare
-    for name, cut in [("loot", 2500), ("equip", 3500), ("book", 3500), ("wave", 3500), ("save", 4000), ("kill", 4000),
-                      ("fuse", 4000), ("skill0", 3000), ("skill1", 3500), ("skill2", 4000)]:
-        soften(name, cut)
+    save("ui_click", coin(0.52), -7, 2300)
+    save("ui_toggle", place(0.25, (coin(0.56), 1, 0), (coin(0.48), 0.8, 0.07)), -8, 2300)
+    save("ui_tab", shape(load(RPG + "book_flip_3.ogg", 0.92), 0.008, 0.06), -8, 2400)
+    save("ui_open", shape(load(RPG + "book_open.ogg", 0.9), 0.005, 0.05), -10, 2800)
+    save("ui_close", shape(load(RPG + "book_close.ogg", 1.0), 0.004, 0.05), -10, 2800)
+    save("ui_confirm", chieng(0.7, 0.7), -12, 2600)
+    save("ui_error", shape(load(RPG + "drop_leather.ogg", 0.9), 0.004, 0.08, 0.3), -9, 1800)
+    # event sounds of the same family
+    save("loot", shape(load(RPG + "handle_coins.ogg", 0.66), 0.005, 0.1), -8, 2200)
+    save("equip", shape(load(RPG + "handle_small_leather.ogg", 0.95), 0.004, 0.06), -8, 2800)
+    save("book", shape(load(RPG + "book_flip_2.ogg", 0.92), 0.008, 0.08), -7, 2400)
+    save("save", shape(load(RPG + "book_close.ogg", 0.95), 0.004, 0.05), -7, 2800)
+    save("wave", chieng(0.8, 0.6), -10, 2600)
+    save("stage", chieng(0.62, 1.3), -6, 2400)
+    save("level", place(1.4, (chieng(0.7, 1.0), 1, 0), (chieng(0.93, 0.9), 0.7, 0.16)), -6, 2600)
+    save("rare", place(1.0, (chieng(0.9, 0.8), 1, 0), (coin(0.7), 0.6, 0.02)), -8, 2600)
     print("ok")
