@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.9</title>
+<title>HoMa: Path of Heroes v1.0.9b</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -718,6 +718,35 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .skill2.is-dis .sk-icon,.skill2.is-dis .sk-name{color:var(--text-2)}
 .skill2.is-dis:active{transform:none}
 @media(max-width:720px),(pointer:coarse){.nav-btn{min-height:44px}}
+/* ===== v1.0.9b ===== */
+/* 2: Next / Replay Hunt answer the pointer the way the other battle buttons do: the border lights up and the fill brightens (it used to turn dark) */
+.ctl.go:hover:not(:disabled){background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold);filter:brightness(1.07)}
+.ctl.go:active:not(:disabled){transform:scale(.97)}
+/* 4: fixed room for the damage line on skills and for "Next turn" on the enemy card, so nothing jumps between turns */
+.skill2 .sk-meta{min-height:1.4em}
+.ac-intent{min-height:2.75rem}.ac-intent.is-empty{visibility:hidden}
+@media(max-width:720px){.ac-intent{min-height:4.1rem}
+  .controls{flex-wrap:nowrap;gap:6px}.controls .ctl.auto{flex:1 1 auto;min-width:0}.controls .ctl{padding:0 10px}
+  .ctl-l,.controls .ctl.go .sk-key{display:none}}
+/* 5: every tab is its own block, so a red dot clearly belongs to the tab it sits in */
+.hub-nav{gap:var(--sp-2)}
+.hub-tab{background:color-mix(in srgb,var(--btn-bg) 40%,transparent);border-color:var(--line)}
+.ht-s{display:none}
+@media(max-width:720px){.hub-nav{gap:4px}.hub-tab{padding:0 2px}.ht-l,.ht-s{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:560px){
+  html[lang="en"] .hub-tab .ht-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html[lang="en"] .hub-tab .ht-s{display:block;font-size:0.75rem;font-weight:600;letter-spacing:.02em;line-height:1.2;white-space:nowrap}}
+/* 6: the Fallen dialog says what each choice does */
+.death-ch{display:flex;flex-direction:column;gap:var(--sp-2);text-align:left}
+.dc-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;min-height:52px;width:100%}
+.dc-b b{font-size:var(--fs-md)}.dc-b span{font-size:var(--fs-xs);color:var(--text-2);font-weight:400}
+.btn--primary.dc-b span{color:inherit;opacity:.85}
+/* 1: Settings in battle: way back to the main menu */
+.set-home{width:100%;margin-top:var(--sp-1)}
+.ac-intent{justify-content:flex-start}
+/* phones: the card's next-turn tag drops the words that the icons already say (DMG, effect name); the full text stays in its label */
+@media(max-width:720px){.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}}
+@media(max-width:400px){.hub-nav{gap:3px;padding-left:4px;padding-right:4px}.hub-tab{padding:0 1px}.ht-l{font-size:0.6875rem;letter-spacing:-.01em}}
 /* v1.0.9 END */
 </style>
 </head>
@@ -729,19 +758,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.9...":"Loading HoMa v1.0.9...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.9b...":"Loading HoMa v1.0.9b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2386,6 +2415,35 @@ _R(/^(\S+) Faction$/, m => {
   return a ? `Phe ${a}` : null;
 });
 Object.assign(I18N_VI, {
+  "Settings in battle now match the main menu, including New character (with the same confirmation and Export button)": "Cài đặt trong trận nay giống hệt ở màn chính, có cả Nhân vật mới (cùng hộp xác nhận và nút Xuất bản lưu)",
+  "Back to the main menu is an ordinary button, no longer red: nothing is lost": "Nút Về màn chính là nút thường, không còn màu đỏ: không mất gì cả",
+  "Next and Replay Hunt react to the pointer like the other battle buttons (they used to turn dark)": "Nút Tiếp và Săn lại phản hồi khi trỏ chuột giống các nút khác trong trận (trước đây bị tối màu)",
+  "Skill buttons and the enemy card keep their size between turns, so the battle screen no longer jumps when the damage preview appears or disappears": "Nút chiêu và thẻ quái giữ nguyên kích thước giữa các lượt, nên màn chiến đấu không còn nhảy khi sát thương dự kiến hiện hoặc ẩn",
+  "Phones: Next fits on the control row instead of pushing it onto a second line": "Điện thoại: nút Tiếp nằm gọn trên hàng điều khiển thay vì đẩy hàng xuống dòng thứ hai",
+  "The Fallen window says what each choice does. Start from Stage 1 asks first, and now keeps the level, gear and items this run earned (it used to go back to the character as it was when the run began)": "Cửa sổ Tử trận ghi rõ việc của từng lựa chọn. Chơi lại từ ải 1 hỏi trước, và nay giữ cấp, trang bị, vật phẩm nhận được trong lần chơi (trước đây trả nhân vật về như lúc bắt đầu lần chơi)",
+  "Auto and the Gear Advisor's priorities belong to each character: a new or imported character starts with Auto off and its art's default build": "Tự động và ưu tiên của Cố vấn trang bị thuộc về từng nhân vật: nhân vật mới hoặc nhập vào bắt đầu với Tự động tắt và lối xây dựng mặc định của công pháp",
+  "Every tab is its own block, so a red dot clearly belongs to its tab": "Mỗi tab là một khối riêng, nên dấu đỏ thuộc rõ về tab của nó",
+  "Phones in English use short tab names (Play, Hero, Arts, Codex) so each label fits": "Điện thoại ở tiếng Anh dùng tên tab ngắn (Play, Hero, Arts, Codex) để nhãn vừa một dòng",
+  "Back to the main menu": "Về màn chính",
+  "☰ Back to the main menu": "☰ Về màn chính",
+  "The battle in progress ends too.": "Trận đang đánh dở cũng sẽ kết thúc.",
+  "Your level, gear, items and martial arts stay as they are now.": "Cấp, trang bị, vật phẩm và công pháp được giữ nguyên như hiện tại.",
+  "Your level, gear and items are kept.": "Cấp, trang bị và vật phẩm được giữ lại.",
+  "End this run and begin the mode again": "Kết thúc lần chơi này và bắt đầu lại chế độ",
+  "☰ Main menu": "☰ Màn chính",
+  "Main menu": "Màn chính",
+  "Leave the battle for now": "Tạm rời trận đánh"
+});
+Object.assign(I18N_VI_NUM, {
+  "🔄 Retry Stage #": "🔄 Đánh lại ải #",
+  "Retry Stage #": "Đánh lại ải #",
+  "Fight this stage again from wave #": "Đánh lại ải này từ đợt #",
+  "⏮ Start from Stage #": "⏮ Chơi lại từ ải #",
+  "Start from Stage #": "Chơi lại từ ải #",
+  "You fell on Stage #. This run ends and a new one starts at Stage #.": "Bạn tử trận ở ải #. Lần chơi này kết thúc và lần mới bắt đầu từ ải #."
+});
+_R(/^Start (.+) again from Stage 1\?$/, m => `Chơi lại ${T(m[1])} từ ải 1?`);
+Object.assign(I18N_VI, {
   "raises all its stats once": "tăng mọi chỉ số một lần",
   "rerolls one substat": "đổi lại một chỉ số phụ",
   "Upgrade box of a +15 item: raises all its stats once": "Hộp nâng cấp của món +15: tăng mọi chỉ số một lần",
@@ -3275,7 +3333,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.0.9")), React.createElement("div", {
+  }, "v1.0.9b")), React.createElement("div", {
     className: "set-links"
   }, React.createElement("button", {
     className: "btn has-dot",
@@ -3293,15 +3351,12 @@ function SettingsMenu({
       onCredits && onCredits();
     }
   }, "\uD83D\uDCDC Credits")), onReturnMenu && React.createElement("button", {
-    className: "btn btn--danger",
-    style: {
-      width: "100%"
-    },
+    className: "btn set-home",
     onClick: () => {
       onClose();
       onReturnMenu();
     }
-  }, "Main Menu"), onNewChar && React.createElement("div", {
+  }, "\u2630 Back to the main menu"), onNewChar && React.createElement("div", {
     className: "set-danger"
   }, React.createElement("span", {
     className: "fs-xs c-2"
@@ -9345,20 +9400,24 @@ function advDefaultPreset(martial) {
   if (ss === "hp") return "sustain_dps";
   return "crit_burst";
 }
-function advSaved() {
+function advSaved(cid) {
   try {
-    return JSON.parse(localStorage.getItem("homa_advisor") || "null");
+    const v = JSON.parse(localStorage.getItem("homa_advisor") || "null");
+    return v && v.cid && v.cid === cid ? v : null;
   } catch (e) {
     return null;
   }
 }
-function advSave(v) {
+function advSave(v, cid) {
   try {
-    localStorage.setItem("homa_advisor", JSON.stringify(v));
+    localStorage.setItem("homa_advisor", JSON.stringify({
+      ...v,
+      cid
+    }));
   } catch (e) {}
 }
 function advSettings(run) {
-  const sv = advSaved();
+  const sv = advSaved(run.charId);
   if (sv && sv.prio) return sv;
   const p = STAT_PRESETS.find(x => x.id === advDefaultPreset(run.martial)) || STAT_PRESETS[0];
   return {
@@ -9620,6 +9679,18 @@ function migrateSave(raw) {
     } : null);
   }
   refreshIcons(p);
+  if (!p.charId) {
+    p.charId = newCharId();
+    ["homa_auto", "homa_advisor"].forEach(k => {
+      try {
+        const v = JSON.parse(localStorage.getItem(k) || "null");
+        if (v && typeof v === "object" && !v.cid) localStorage.setItem(k, JSON.stringify({
+          ...v,
+          cid: p.charId
+        }));
+      } catch (e) {}
+    });
+  }
   if (Array.isArray(p.inventory) && p.inventory.some(x => x && x.subtype === "reset_pill")) {
     p.resetPills = (p.resetPills || 0) + invCount(p.inventory, "reset_pill");
     p.inventory = p.inventory.filter(x => !x || x.subtype !== "reset_pill");
@@ -11270,8 +11341,12 @@ function fuseSchools(a, b) {
     log: flog
   };
 }
+function newCharId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
 function newPlayer(elemId) {
   return {
+    charId: newCharId(),
     elemId,
     elem: ELEM_MAP[elemId] || ELEMENTS[0],
     cl: 1,
@@ -11330,6 +11405,7 @@ function runToPlayer(run0) {
   };
   if (run.mode === "endless") ach.endlessBest = Math.max(ach.endlessBest || 0, run.stage || 0);
   return {
+    charId: run.charId,
     elemId: run.elemId,
     elem: run.elem,
     cl: run.cl,
@@ -11444,7 +11520,7 @@ function newRun(player, mode = "normal", startStage = 1) {
       msg: `✦ ${MODES[mode]?.name} begins — Stage ${stage}`,
       cls: "sys"
     }],
-    ...getAutoPref(),
+    ...getAutoPref(player.charId),
     _statDmgDealt: 0,
     _statDmgReceived: 0,
     _statHealed: 0,
@@ -12672,10 +12748,10 @@ function genLoot(s) {
     masteryGain
   };
 }
-function getAutoPref() {
+function getAutoPref(cid) {
   try {
     const a = JSON.parse(localStorage.getItem("homa_auto") || "null");
-    if (a) return {
+    if (a && a.cid && a.cid === cid) return {
       autoMode: !!a.on,
       autoSpeed: a.speed === 2 ? 2 : 1
     };
@@ -12685,11 +12761,12 @@ function getAutoPref() {
     autoSpeed: 1
   };
 }
-function setAutoPref(on, speed) {
+function setAutoPref(on, speed, cid) {
   try {
     localStorage.setItem("homa_auto", JSON.stringify({
       on,
-      speed
+      speed,
+      cid
     }));
   } catch (e) {}
 }
@@ -15280,12 +15357,15 @@ function ActorCard({
     className: "ac-nums"
   }, React.createElement("span", null, `HP ${hp}${(shield || 0) > 0 ? ` +${shield}` : ""} / ${maxHp}`), ghost > 0 && React.createElement("span", {
     className: "ghost-txt"
-  }, `−${ghost}`)), intent && React.createElement("div", {
+  }, `−${ghost}`)), intent ? React.createElement("div", {
     className: "ac-nums ac-intent"
   }, React.createElement("span", null, "Next turn:"), React.createElement(IntentTag, {
     it: intent,
     full: true
-  }))), open && React.createElement("div", {
+  })) : React.createElement("div", {
+    className: "ac-nums ac-intent is-empty",
+    "aria-hidden": "true"
+  })), open && React.createElement("div", {
     className: "panel ac-pop"
   }, info.map(([k, v]) => React.createElement("div", {
     key: k
@@ -15653,7 +15733,7 @@ function BattleView({
       className: "sk-meta"
     }, onCd ? `CD ${m.currentCd}` : "", est && React.createElement("span", {
       className: "sk-est"
-    }, onCd ? " " : "", est)));
+    }, onCd ? " " : "", est), !onCd && !est ? "\u00a0" : ""));
   })), React.createElement("div", {
     className: "controls"
   }, React.createElement("button", {
@@ -15671,10 +15751,16 @@ function BattleView({
     className: `btn ctl${skillPlanOf(run.martial, moves.length).freq.some(f => f !== "ai") ? " on" : ""}`,
     title: "Skill Settings",
     "aria-label": "Skill Settings"
-  }, "\u2699 Skills"), canBreak && React.createElement("button", {
+  }, "\u2699", React.createElement("span", {
+    className: "ctl-l"
+  }, " Skills")), canBreak && React.createElement("button", {
     onClick: onBreakthrough,
-    className: "btn ctl hot"
-  }, pillForRank.icon, " Breakthrough"), React.createElement("div", {
+    className: "btn ctl hot",
+    "aria-label": "Breakthrough",
+    title: "Breakthrough"
+  }, pillForRank.icon, React.createElement("span", {
+    className: "ctl-l"
+  }, " Breakthrough")), React.createElement("div", {
     className: "f1"
   }), phase === "loot_ready" && React.createElement("button", {
     onClick: onNext,
@@ -16241,6 +16327,22 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.0.9b",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Settings",
+    items: ["Settings in battle now match the main menu, including New character (with the same confirmation and Export button)", "Back to the main menu is an ordinary button, no longer red: nothing is lost"]
+  }, {
+    cat: "Battle",
+    items: ["Next and Replay Hunt react to the pointer like the other battle buttons (they used to turn dark)", "Skill buttons and the enemy card keep their size between turns, so the battle screen no longer jumps when the damage preview appears or disappears", "Phones: Next fits on the control row instead of pushing it onto a second line", "The Fallen window says what each choice does. Start from Stage 1 asks first, and now keeps the level, gear and items this run earned (it used to go back to the character as it was when the run began)"]
+  }, {
+    cat: "Save",
+    items: ["Auto and the Gear Advisor's priorities belong to each character: a new or imported character starts with Auto off and its art's default build"]
+  }, {
+    cat: "Interface",
+    items: ["Every tab is its own block, so a red dot clearly belongs to its tab", "Phones in English use short tab names (Play, Hero, Arts, Codex) so each label fits"]
+  }]
+}, {
   ver: "v1.0.9",
   date: "20/12/2026",
   changes: [{
@@ -16702,6 +16804,7 @@ function LootModal({
   }, "Collect \u2192"))));
 }
 function DeathModal({
+  stage,
   onMenu,
   onRetry,
   onRetryStage
@@ -16709,7 +16812,10 @@ function DeathModal({
   return React.createElement("div", {
     style: OVL
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
+    className: "panel panel--main modal ev fade-in death-m",
+    role: "alertdialog",
+    "aria-modal": "true",
+    "aria-label": "Fallen",
     style: {
       maxWidth: 520
     }
@@ -16719,30 +16825,18 @@ function DeathModal({
     className: "modal-t c-d mb-1"
   }, "Fallen"), React.createElement("div", {
     className: "c-1 fs-md mb-3"
-  }, "Items preserved."), React.createElement("div", {
-    className: "row gap-1 jc-c wrap"
+  }, "Your level, gear and items are kept."), React.createElement("div", {
+    className: "death-ch"
   }, React.createElement("button", {
     onClick: onRetryStage,
-    className: "btn",
-    style: {
-      padding: "7px 15px",
-      fontSize: "var(--fs-md)"
-    }
-  }, "\uD83D\uDD04 Retry Stage"), React.createElement("button", {
+    className: "btn btn--primary dc-b"
+  }, React.createElement("b", null, `🔄 Retry Stage ${stage}`), React.createElement("span", null, "Fight this stage again from wave 1")), React.createElement("button", {
     onClick: onRetry,
-    className: "btn",
-    style: {
-      padding: "7px 15px",
-      fontSize: "var(--fs-md)"
-    }
-  }, "\u2694 Restart"), React.createElement("button", {
+    className: "btn dc-b"
+  }, React.createElement("b", null, "\u23EE Start from Stage 1"), React.createElement("span", null, "End this run and begin the mode again")), React.createElement("button", {
     onClick: onMenu,
-    className: "btn",
-    style: {
-      padding: "7px 12px",
-      fontSize: "var(--fs-md)"
-    }
-  }, "\u2630 Menu"))));
+    className: "btn dc-b"
+  }, React.createElement("b", null, "\u2630 Main menu"), React.createElement("span", null, "Leave the battle for now")))));
 }
 function VictoryModal({
   onMenu,
@@ -18083,7 +18177,7 @@ function EquipRecModal({
   const [applied, setApplied] = useState(false);
   const upd = c => {
     setCfg(c);
-    advSave(c);
+    advSave(c, run.charId);
     setPlan(null);
     setApplied(false);
   };
@@ -18596,26 +18690,32 @@ function saveSeen(v) {
 const HUB_TABS = [{
   k: "home",
   l: "Adventure",
+  s: "Play",
   i: "\uE052"
 }, {
   k: "hero",
   l: "Character",
+  s: "Hero",
   i: "\uE026"
 }, {
   k: "arts",
   l: "Martial Arts",
+  s: "Arts",
   i: "\uE025"
 }, {
   k: "faction",
   l: "Factions",
+  s: "Factions",
   i: "\uE04C"
 }, {
   k: "shop",
   l: "Shop",
+  s: "Shop",
   i: "\uE05F"
 }, {
   k: "book",
   l: "Encyclopedia",
+  s: "Codex",
   i: "\uE05B"
 }];
 function invCount(inv, sub) {
@@ -19266,6 +19366,7 @@ function App() {
     backup: boot.backup
   } : null);
   const [askNewChar, setAskNewChar] = useState(false);
+  const [askRestart, setAskRestart] = useState(false);
   const [anim, setAnim] = useState(null);
   const [castFx, setCastFx] = useState(null);
   const [tab, setTab] = useState("battle");
@@ -19516,17 +19617,18 @@ function App() {
     }
   }, [pausedRun]);
   const onRetry = useCallback(() => {
-    if (run && player) {
+    if (run) {
+      const cur = runToPlayer(run);
+      setPlayer(cur);
       const p = {
-        ...player,
-        achievements: run.achievements || player.achievements,
+        ...cur,
         _huntDiff: run.huntDiff || 0,
         _hunt: run.hunt || null
       };
       const r = newRun(p, run.mode);
       setRun(r);
     }
-  }, [run, player]);
+  }, [run]);
   const onRetryStage = useCallback(() => {
     if (!run) return;
     const enemies = makeWave(run.stage, 1, stageWaves(run.mode, run.stage), run.mode, run.huntDiff || 0, run.hunt || null);
@@ -20371,14 +20473,14 @@ function App() {
     SFX.levelUp();
   }, [skillBranch]);
   const doAutoToggle = useCallback(() => setRun(s => {
-    setAutoPref(!s.autoMode, s.autoSpeed);
+    setAutoPref(!s.autoMode, s.autoSpeed, s.charId);
     return {
       ...s,
       autoMode: !s.autoMode
     };
   }), []);
   const doAutoSpeed = useCallback(sp => setRun(s => {
-    setAutoPref(s.autoMode, sp);
+    setAutoPref(s.autoMode, sp, s.charId);
     return {
       ...s,
       autoSpeed: sp
@@ -21308,6 +21410,26 @@ function App() {
     pos: tip.pos,
     equipped: tip.tipEq
   }));
+  const newCharConfirm = askNewChar && React.createElement(ConfirmModal, {
+    title: "Start a new character?",
+    confirmLabel: "Start a new character",
+    onCancel: () => setAskNewChar(false),
+    onConfirm: () => {
+      setAskNewChar(false);
+      setShowMenu(false);
+      setRun(null);
+      setPlayer(null);
+      setPausedRun(null);
+      setScreen("char_select");
+    }
+  }, React.createElement("p", {
+    className: "mb-2"
+  }, "The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it."), run && run.mode !== "camp" && React.createElement("p", {
+    className: "mb-2"
+  }, "The battle in progress ends too."), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: doExport
+  }, "\uD83D\uDCE4 Export the current save"));
   const settingsProps = {
     lang,
     setLang,
@@ -21338,7 +21460,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.0.9"), React.createElement(CurrencyBar, {
+    }, "v1.0.9b"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -21408,7 +21530,11 @@ function App() {
       className: "ht-i"
     }, t.i), React.createElement("span", {
       className: "ht-l"
-    }, t.l), React.createElement("kbd", {
+    }, t.l), React.createElement("span", {
+      className: "ht-s",
+      "aria-hidden": "true",
+      "data-notr": true
+    }, t.s), React.createElement("kbd", {
       className: "nav-k",
       "data-notr": true
     }, i + 1), news[t.k] && React.createElement("span", {
@@ -21428,23 +21554,7 @@ function App() {
       }
     }), sharedModals, showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
       onNewChar: () => setAskNewChar(true)
-    })), askNewChar && React.createElement(ConfirmModal, {
-      title: "Start a new character?",
-      confirmLabel: "Start a new character",
-      onCancel: () => setAskNewChar(false),
-      onConfirm: () => {
-        setAskNewChar(false);
-        setRun(null);
-        setPlayer(null);
-        setPausedRun(null);
-        setScreen("char_select");
-      }
-    }, React.createElement("p", {
-      className: "mb-2"
-    }, "The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it."), React.createElement("button", {
-      className: "btn btn--sm",
-      onClick: doExport
-    }, "\uD83D\uDCE4 Export the current save")));
+    })), newCharConfirm);
   }
   if (screen === "run" && run && run.mode !== "camp") {
     return React.createElement("div", {
@@ -21482,7 +21592,11 @@ function App() {
       className: "ht-i"
     }, tb.k === "battle" ? NAV_ICON.battle : HUB_TABS.find(h => h.k === tb.k)?.i), React.createElement("span", {
       className: "ht-l"
-    }, tb.l), React.createElement("kbd", {
+    }, tb.l), React.createElement("span", {
+      className: "ht-s",
+      "aria-hidden": "true",
+      "data-notr": true
+    }, tb.k === "battle" ? "Battle" : HUB_TABS.find(h => h.k === tb.k)?.s), React.createElement("kbd", {
       className: "nav-k",
       "data-notr": true
     }, tb.key), news[tb.k] && React.createElement("span", {
@@ -21542,9 +21656,10 @@ function App() {
           id: e.id
         }))
       }
-    }), run.phase === "dead" && React.createElement(DeathModal, {
+    }), run.phase === "dead" && !askRestart && React.createElement(DeathModal, {
+      stage: run.stage,
       onMenu: onReturnMenu,
-      onRetry: onRetry,
+      onRetry: () => setAskRestart(true),
       onRetryStage: onRetryStage
     }), run.phase === "victory" && React.createElement(VictoryModal, {
       onMenu: onReturnMenu,
@@ -21553,8 +21668,20 @@ function App() {
       onClose: () => setShowEncyclopedia(false),
       run: run
     }), sharedModals, showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
-      onReturnMenu: onReturnMenu
-    })));
+      onReturnMenu: onReturnMenu,
+      onNewChar: () => setAskNewChar(true)
+    })), newCharConfirm, askRestart && React.createElement(ConfirmModal, {
+      title: `Start ${MODES[run.mode]?.name || ""} again from Stage 1?`,
+      danger: false,
+      confirmLabel: "Start from Stage 1",
+      onCancel: () => setAskRestart(false),
+      onConfirm: () => {
+        setAskRestart(false);
+        onRetry();
+      }
+    }, React.createElement("p", {
+      className: "mb-2"
+    }, `You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`), React.createElement("p", null, "Your level, gear, items and martial arts stay as they are now.")));
   }
   return null;
 }

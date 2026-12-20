@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.9</title>
+<title>HoMa: Path of Heroes v1.0.9b</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -717,6 +717,35 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .skill2.is-dis .sk-icon,.skill2.is-dis .sk-name{color:var(--text-2)}
 .skill2.is-dis:active{transform:none}
 @media(max-width:720px),(pointer:coarse){.nav-btn{min-height:44px}}
+/* ===== v1.0.9b ===== */
+/* 2: Next / Replay Hunt answer the pointer the way the other battle buttons do: the border lights up and the fill brightens (it used to turn dark) */
+.ctl.go:hover:not(:disabled){background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold);filter:brightness(1.07)}
+.ctl.go:active:not(:disabled){transform:scale(.97)}
+/* 4: fixed room for the damage line on skills and for "Next turn" on the enemy card, so nothing jumps between turns */
+.skill2 .sk-meta{min-height:1.4em}
+.ac-intent{min-height:2.75rem}.ac-intent.is-empty{visibility:hidden}
+@media(max-width:720px){.ac-intent{min-height:4.1rem}
+  .controls{flex-wrap:nowrap;gap:6px}.controls .ctl.auto{flex:1 1 auto;min-width:0}.controls .ctl{padding:0 10px}
+  .ctl-l,.controls .ctl.go .sk-key{display:none}}
+/* 5: every tab is its own block, so a red dot clearly belongs to the tab it sits in */
+.hub-nav{gap:var(--sp-2)}
+.hub-tab{background:color-mix(in srgb,var(--btn-bg) 40%,transparent);border-color:var(--line)}
+.ht-s{display:none}
+@media(max-width:720px){.hub-nav{gap:4px}.hub-tab{padding:0 2px}.ht-l,.ht-s{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:560px){
+  html[lang="en"] .hub-tab .ht-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html[lang="en"] .hub-tab .ht-s{display:block;font-size:0.75rem;font-weight:600;letter-spacing:.02em;line-height:1.2;white-space:nowrap}}
+/* 6: the Fallen dialog says what each choice does */
+.death-ch{display:flex;flex-direction:column;gap:var(--sp-2);text-align:left}
+.dc-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;min-height:52px;width:100%}
+.dc-b b{font-size:var(--fs-md)}.dc-b span{font-size:var(--fs-xs);color:var(--text-2);font-weight:400}
+.btn--primary.dc-b span{color:inherit;opacity:.85}
+/* 1: Settings in battle: way back to the main menu */
+.set-home{width:100%;margin-top:var(--sp-1)}
+.ac-intent{justify-content:flex-start}
+/* phones: the card's next-turn tag drops the words that the icons already say (DMG, effect name); the full text stays in its label */
+@media(max-width:720px){.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}}
+@media(max-width:400px){.hub-nav{gap:3px;padding-left:4px;padding-right:4px}.hub-tab{padding:0 1px}.ht-l{font-size:0.6875rem;letter-spacing:-.01em}}
 /* v1.0.9 END */
 </style>
 </head>
@@ -729,19 +758,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.9...":"Loading HoMa v1.0.9...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.9b...":"Loading HoMa v1.0.9b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -948,6 +977,10 @@ _R(/^~(\d+)\/ea$/,m=>`~${m[1]}/mục tiêu`);
 _R(/^(\S+) Faction$/,m=>{const a=trExact(m[1]);return a?`Phe ${a}`:null});
 
 // ===== I18N DATA END =====
+// v1.0.9b strings
+Object.assign(I18N_VI,{"Settings in battle now match the main menu, including New character (with the same confirmation and Export button)": "Cài đặt trong trận nay giống hệt ở màn chính, có cả Nhân vật mới (cùng hộp xác nhận và nút Xuất bản lưu)", "Back to the main menu is an ordinary button, no longer red: nothing is lost": "Nút Về màn chính là nút thường, không còn màu đỏ: không mất gì cả", "Next and Replay Hunt react to the pointer like the other battle buttons (they used to turn dark)": "Nút Tiếp và Săn lại phản hồi khi trỏ chuột giống các nút khác trong trận (trước đây bị tối màu)", "Skill buttons and the enemy card keep their size between turns, so the battle screen no longer jumps when the damage preview appears or disappears": "Nút chiêu và thẻ quái giữ nguyên kích thước giữa các lượt, nên màn chiến đấu không còn nhảy khi sát thương dự kiến hiện hoặc ẩn", "Phones: Next fits on the control row instead of pushing it onto a second line": "Điện thoại: nút Tiếp nằm gọn trên hàng điều khiển thay vì đẩy hàng xuống dòng thứ hai", "The Fallen window says what each choice does. Start from Stage 1 asks first, and now keeps the level, gear and items this run earned (it used to go back to the character as it was when the run began)": "Cửa sổ Tử trận ghi rõ việc của từng lựa chọn. Chơi lại từ ải 1 hỏi trước, và nay giữ cấp, trang bị, vật phẩm nhận được trong lần chơi (trước đây trả nhân vật về như lúc bắt đầu lần chơi)", "Auto and the Gear Advisor's priorities belong to each character: a new or imported character starts with Auto off and its art's default build": "Tự động và ưu tiên của Cố vấn trang bị thuộc về từng nhân vật: nhân vật mới hoặc nhập vào bắt đầu với Tự động tắt và lối xây dựng mặc định của công pháp", "Every tab is its own block, so a red dot clearly belongs to its tab": "Mỗi tab là một khối riêng, nên dấu đỏ thuộc rõ về tab của nó", "Phones in English use short tab names (Play, Hero, Arts, Codex) so each label fits": "Điện thoại ở tiếng Anh dùng tên tab ngắn (Play, Hero, Arts, Codex) để nhãn vừa một dòng", "Back to the main menu": "Về màn chính", "☰ Back to the main menu": "☰ Về màn chính", "The battle in progress ends too.": "Trận đang đánh dở cũng sẽ kết thúc.", "Your level, gear, items and martial arts stay as they are now.": "Cấp, trang bị, vật phẩm và công pháp được giữ nguyên như hiện tại.", "Your level, gear and items are kept.": "Cấp, trang bị và vật phẩm được giữ lại.", "End this run and begin the mode again": "Kết thúc lần chơi này và bắt đầu lại chế độ", "☰ Main menu": "☰ Màn chính", "Main menu": "Màn chính", "Leave the battle for now": "Tạm rời trận đánh"});
+Object.assign(I18N_VI_NUM,{"🔄 Retry Stage #": "🔄 Đánh lại ải #", "Retry Stage #": "Đánh lại ải #", "Fight this stage again from wave #": "Đánh lại ải này từ đợt #", "⏮ Start from Stage #": "⏮ Chơi lại từ ải #", "Start from Stage #": "Chơi lại từ ải #", "You fell on Stage #. This run ends and a new one starts at Stage #.": "Bạn tử trận ở ải #. Lần chơi này kết thúc và lần mới bắt đầu từ ải #."});
+_R(/^Start (.+) again from Stage 1\?$/,m=>`Chơi lại ${T(m[1])} từ ải 1?`);
 // v1.0.9 strings
 Object.assign(I18N_VI,{"raises all its stats once": "tăng mọi chỉ số một lần", "rerolls one substat": "đổi lại một chỉ số phụ", "Upgrade box of a +15 item: raises all its stats once": "Hộp nâng cấp của món +15: tăng mọi chỉ số một lần", "Upgrade box of a +15 item: rerolls one substat": "Hộp nâng cấp của món +15: đổi lại một chỉ số phụ"});
 Object.assign(I18N_VI_NUM,{"Upgrade box of a +# item": "Hộp nâng cấp của món +#", "raises this skill by +#": "tăng chiêu này thêm +#", "# item": "# vật phẩm", "# items": "# vật phẩm"});
@@ -1134,10 +1167,11 @@ function SettingsMenu({lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMoti
       <div className="seg">{MOTIONS.map(x=><button key={x.k} className={`btn btn--sm${motion===x.k?" is-sel":""}`} onClick={()=>setMotion(x.k)}>{x.l}</button>)}</div></div>}
     {setLootPop&&<div className="set-row"><span>Loot window</span>
       <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.0.9</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.0.9b</span></div>
     <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>📋 Change Logs{logNew&&<span className="dot-new" aria-label="New"/>}</button>
       <button className="btn" onClick={()=>{onClose();onCredits&&onCredits()}}>📜 Credits</button></div>
-    {onReturnMenu&&<button className="btn btn--danger" style={{width:"100%"}} onClick={()=>{onClose();onReturnMenu()}}>Main Menu</button>}
+    {/* v1.0.9b: the battle screen shows the same Settings as the main menu, plus a way back to it (not red: nothing is lost) */}
+    {onReturnMenu&&<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>☰ Back to the main menu</button>}
     {onNewChar&&<div className="set-danger"><span className="fs-xs c-2">Replaces the character saved in this browser.</span>
       <button className="btn btn--danger" onClick={()=>{onClose();onNewChar()}}>New character…</button></div>}
   </div></div>;
@@ -2118,9 +2152,10 @@ function advSetBonus(eq,pref){const{counts}=getSetBonuses(eq);let b=0;
 // default priorities follow the equipped art
 function advDefaultPreset(martial){const sid=martial?.schoolId,ss=martial?.scaleStat;
   if(["poison","chaos","dream"].includes(sid))return"dot_cc";if(ss==="spd")return"speed_pierce";if(ss==="def")return"tank";if(ss==="hp")return"sustain_dps";return"crit_burst"}
-function advSaved(){try{return JSON.parse(localStorage.getItem("homa_advisor")||"null")}catch(e){return null}}
-function advSave(v){try{localStorage.setItem("homa_advisor",JSON.stringify(v))}catch(e){}}
-function advSettings(run){const sv=advSaved();if(sv&&sv.prio)return sv;const p=STAT_PRESETS.find(x=>x.id===advDefaultPreset(run.martial))||STAT_PRESETS[0];
+// v1.0.9b: the advisor's priorities belong to one character too (cid); others start from their art's default build
+function advSaved(cid){try{const v=JSON.parse(localStorage.getItem("homa_advisor")||"null");return v&&v.cid&&v.cid===cid?v:null}catch(e){return null}}
+function advSave(v,cid){try{localStorage.setItem("homa_advisor",JSON.stringify({...v,cid}))}catch(e){}}
+function advSettings(run){const sv=advSaved(run.charId);if(sv&&sv.prio)return sv;const p=STAT_PRESETS.find(x=>x.id===advDefaultPreset(run.martial))||STAT_PRESETS[0];
   return{preset:p.id,prio:{...p.priorities},sets:[],mins:{}}}
 // best loadout from what is worn + the unlocked gear in the bag
 function advPlan(run,cfg){const c=advCtx(run);const u=advUnits(c);const w=advWeights(cfg.prio);const mins=cfg.mins||{};const pref=cfg.sets||[];
@@ -2205,6 +2240,9 @@ function migrateSave(raw){
     p.equips=(Array.isArray(p.equips)?p.equips:Array(6).fill(null)).map(eq=>eq?(eq.id?eq:{...eq,id:uid()}):null);
   }
   refreshIcons(p);
+  // v1.0.9b: saves made before character ids get one; Auto and advisor settings saved without an id belonged to this character (one save per browser)
+  if(!p.charId){p.charId=newCharId();["homa_auto","homa_advisor"].forEach(k=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");
+    if(v&&typeof v==="object"&&!v.cid)localStorage.setItem(k,JSON.stringify({...v,cid:p.charId}))}catch(e){}})}
   // v1.0.9: Reset Pills lying in the bag become the counter they are everywhere else
   if(Array.isArray(p.inventory)&&p.inventory.some(x=>x&&x.subtype==="reset_pill")){
     p.resetPills=(p.resetPills||0)+invCount(p.inventory,"reset_pill");p.inventory=p.inventory.filter(x=>!x||x.subtype!=="reset_pill")}
@@ -2869,8 +2907,9 @@ function fuseSchools(a,b){
   SFX.fuse();return{success:true,result,log:flog};
 }
 
+function newCharId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function newPlayer(elemId){
-  return{elemId,elem:ELEM_MAP[elemId]||ELEMENTS[0],cl:1,exp:0,pills:[],buffs:[],storyCleared:false,
+  return{charId:newCharId(),elemId,elem:ELEM_MAP[elemId]||ELEMENTS[0],cl:1,exp:0,pills:[],buffs:[],storyCleared:false,
     equips:Array(6).fill(null),martial:null,inventory:[],dustStore:{helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0},
     masteryLv:0,masteryExp:0,resetPills:0,factionLevels:{fire:0,water:0,wood:0,earth:0,metal:0},lockedGear:{},achievements:{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0},
     essence:0,huntClears:{},endlessMilestone:0};   // v1.0.7: Hunt Essence, best Hunt difficulty cleared per Hunt, last Endless milestone rewarded
@@ -2880,7 +2919,7 @@ function runToPlayer(run0){
   const run=returnMergeSlots(run0);
   const ach={...(run.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};
   if(run.mode==="endless")ach.endlessBest=Math.max(ach.endlessBest||0,run.stage||0);
-  return{elemId:run.elemId,elem:run.elem,cl:run.cl,exp:run.exp,pills:run.pills||[],gold:run.gold,
+  return{charId:run.charId,elemId:run.elemId,elem:run.elem,cl:run.cl,exp:run.exp,pills:run.pills||[],gold:run.gold,
     buffs:run.buffs,storyCleared:run.storyCleared||run.phase==="victory",equips:run.equips,martial:run.martial,
     inventory:run.inventory,dustStore:run.dustStore,masteryLv:run.masteryLv||0,masteryExp:run.masteryExp||0,
     resetPills:run.resetPills||0,lockedGear:run.lockedGear||{},factionLevels:run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0},
@@ -2908,7 +2947,7 @@ function newRun(player,mode="normal",startStage=1){
     pendingLoot:[],mergeA:null,mergeB:null,selMergeSlot:null,
     defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,targetIdx:0,
     shield:shieldAmt,maxShield:shieldAmt,huntDiff:player._huntDiff||0,hunt:player._hunt||null,combatSeq:0,_roundNum:0,_lastActor:null,pfx:makePfx(cs0),_adjustedPSpd:adjustedPSpd,
-    log:[{id:uid(),msg:`✦ ${MODES[mode]?.name} begins — Stage ${stage}`,cls:"sys"}],...getAutoPref(),
+    log:[{id:uid(),msg:`✦ ${MODES[mode]?.name} begins — Stage ${stage}`,cls:"sys"}],...getAutoPref(player.charId),
     _statDmgDealt:0,_statDmgReceived:0,_statHealed:0,_entityStats:{},_enemyDmgRecv:{},_playerTurns:0,_enemyTurns:{},_waveEnemies:JSON.parse(JSON.stringify(crE))};
   // v1.0.3: CR gauge decides who acts first
   return resolveEnemyPhase(run);
@@ -3290,8 +3329,9 @@ function genLoot(s){
   return{loots,gold,expGain,masteryGain};
 }
 // v1.0.9: Auto and its speed carry over to the next run
-function getAutoPref(){try{const a=JSON.parse(localStorage.getItem("homa_auto")||"null");if(a)return{autoMode:!!a.on,autoSpeed:a.speed===2?2:1}}catch(e){}return{autoMode:false,autoSpeed:1}}
-function setAutoPref(on,speed){try{localStorage.setItem("homa_auto",JSON.stringify({on,speed}))}catch(e){}}
+// v1.0.9b: Auto belongs to one character (cid); a new or imported character starts with Auto off at 1×
+function getAutoPref(cid){try{const a=JSON.parse(localStorage.getItem("homa_auto")||"null");if(a&&a.cid&&a.cid===cid)return{autoMode:!!a.on,autoSpeed:a.speed===2?2:1}}catch(e){}return{autoMode:false,autoSpeed:1}}
+function setAutoPref(on,speed,cid){try{localStorage.setItem("homa_auto",JSON.stringify({on,speed,cid}))}catch(e){}}
 function waveCleared(s){
   // v6.4: Track achievements
   const kills=s.enemies.filter(e=>e.hp<=0).length;
@@ -4056,7 +4096,9 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,gho
       <EffectRow list={fx}/>
       <HpBar hp={hp} max={maxHp} shield={shield} h={10} ghost={ghost}/>
       <div className="ac-nums"><span>{`HP ${hp}${(shield||0)>0?` +${shield}`:""} / ${maxHp}`}</span>{ghost>0&&<span className="ghost-txt">{`−${ghost}`}</span>}</div>
-      {intent&&<div className="ac-nums ac-intent"><span>Next turn:</span><IntentTag it={intent} full/></div>}
+      {/* v1.0.9b: both cards keep room for "Next turn" (also between waves, when no enemy is shown), so the battle screen does not jump */}
+      {intent?<div className="ac-nums ac-intent"><span>Next turn:</span><IntentTag it={intent} full/></div>
+        :<div className="ac-nums ac-intent is-empty" aria-hidden="true"/>}
     </div>
     {open&&<div className="panel ac-pop">{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}
       {codex&&<button className="btn btn--sm cx-open" onClick={()=>openCodex(codex)}>📖 Encyclopedia</button>}</div>}
@@ -4192,14 +4234,14 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
               <span className="sk-icon">{m.icon}</span>
               <span className="sk-name">{m.name}</span>
               {moveEffects(m).length>0&&<span className="sk-fx">{moveEffects(m).map(f=><EffectChip key={f.id} fx={f} size="sm"/>)}</span>}
-              <span className="sk-meta">{onCd?`CD ${m.currentCd}`:""}{est&&<span className="sk-est">{onCd?" ":""}{est}</span>}</span>
+              <span className="sk-meta">{onCd?`CD ${m.currentCd}`:""}{est&&<span className="sk-est">{onCd?" ":""}{est}</span>}{!onCd&&!est?"\u00a0":""}</span>
             </button>})}
         </div>
         <div className="controls">
           <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode}><span className="dot"/>Auto</button>
           {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl${autoSpeed===sp?" on":""}`}>{sp}×</button>)}
-          <button onClick={onShowSkillPlan} className={`btn ctl${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙ Skills</button>
-          {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot">{pillForRank.icon} Breakthrough</button>}
+          <button onClick={onShowSkillPlan} className={`btn ctl${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙<span className="ctl-l"> Skills</span></button>
+          {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Breakthrough" title="Breakthrough">{pillForRank.icon}<span className="ctl-l"> Breakthrough</span></button>}
           <div className="f1"/>
           {phase==="loot_ready"&&<button onClick={onNext} className="btn ctl go">{hunt&&wave===tw-1?"Boss Wave →":"Next →"}<span className="sk-key in">Space</span></button>}
           {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go">Replay Hunt</button>}
@@ -4376,6 +4418,12 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.0.9b",date:"20/12/2026",changes:[
+    {cat:"Settings",items:["Settings in battle now match the main menu, including New character (with the same confirmation and Export button)", "Back to the main menu is an ordinary button, no longer red: nothing is lost"]},
+    {cat:"Battle",items:["Next and Replay Hunt react to the pointer like the other battle buttons (they used to turn dark)", "Skill buttons and the enemy card keep their size between turns, so the battle screen no longer jumps when the damage preview appears or disappears", "Phones: Next fits on the control row instead of pushing it onto a second line", "The Fallen window says what each choice does. Start from Stage 1 asks first, and now keeps the level, gear and items this run earned (it used to go back to the character as it was when the run began)"]},
+    {cat:"Save",items:["Auto and the Gear Advisor's priorities belong to each character: a new or imported character starts with Auto off and its art's default build"]},
+    {cat:"Interface",items:["Every tab is its own block, so a red dot clearly belongs to its tab", "Phones in English use short tab names (Play, Hero, Arts, Codex) so each label fits"]},
+  ]},
   {ver:"v1.0.9",date:"20/12/2026",changes:[
     {cat:"Save",items:["The game opens on the main menu when a save exists", "A damaged save no longer opens character creation silently: a repair screen offers the backup, an import or a download of the damaged file", "Every save keeps the previous good copy as a backup", "New character moved to Settings, in red, with a confirmation and an Export button"]},
     {cat:"Battle",items:["Loot is collected automatically; the loot window opens only for Legendary or better finds (Settings → Loot window)", "Wave reports (damage dealt and taken, healing, turns for you and each enemy) are kept in a Report tab next to the Log, last 10 waves plus the stage total", "Auto is a wider switch and stays on for the next run", "Phones: the next-turn tag wraps instead of being cut, enemies stay on one row so no intent tag is hidden, and the effect tooltip's Encyclopedia button can be clicked", "Skill buttons show the name, effects and damage only (S1/S2/S3, AoE and per-target notes are in the Encyclopedia)"]},
@@ -4531,15 +4579,16 @@ function LootModal({loots,expGain,gold,masteryGain,essence,onCollect,battleStats
     </div>
   </div></div>)}
 
-function DeathModal({onMenu,onRetry,onRetryStage}){
-  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:520}}>
+// v1.0.9b: each choice says what it does; starting again from Stage 1 asks first
+function DeathModal({stage,onMenu,onRetry,onRetryStage}){
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in death-m" role="alertdialog" aria-modal="true" aria-label="Fallen" style={{maxWidth:520}}>
     <div className="fs-2xl mb-1">💀</div>
     <div className="modal-t c-d mb-1">Fallen</div>
-    <div className="c-1 fs-md mb-3">Items preserved.</div>
-    <div className="row gap-1 jc-c wrap">
-      <button onClick={onRetryStage} className="btn" style={{padding:"7px 15px",fontSize:"var(--fs-md)"}}>🔄 Retry Stage</button>
-      <button onClick={onRetry} className="btn" style={{padding:"7px 15px",fontSize:"var(--fs-md)"}}>⚔ Restart</button>
-      <button onClick={onMenu} className="btn" style={{padding:"7px 12px",fontSize:"var(--fs-md)"}}>☰ Menu</button>
+    <div className="c-1 fs-md mb-3">Your level, gear and items are kept.</div>
+    <div className="death-ch">
+      <button onClick={onRetryStage} className="btn btn--primary dc-b"><b>{`🔄 Retry Stage ${stage}`}</b><span>Fight this stage again from wave 1</span></button>
+      <button onClick={onRetry} className="btn dc-b"><b>⏮ Start from Stage 1</b><span>End this run and begin the mode again</span></button>
+      <button onClick={onMenu} className="btn dc-b"><b>☰ Main menu</b><span>Leave the battle for now</span></button>
     </div>
   </div></div>)}
 
@@ -4888,7 +4937,7 @@ function EquipRecModal({onClose,run,onApply,onUndo,locked}){
   const[cfg,setCfg]=useState(()=>advSettings(run));
   const[customPresets,setCustomPresets]=useState(()=>{try{return JSON.parse(localStorage.getItem("homa_presets")||"[]")}catch(e){return[]}});
   const[presetName,setPresetName]=useState("");const[plan,setPlan]=useState(null);const[applied,setApplied]=useState(false);
-  const upd=c=>{setCfg(c);advSave(c);setPlan(null);setApplied(false)};
+  const upd=c=>{setCfg(c);advSave(c,run.charId);setPlan(null);setApplied(false)};
   const usePreset=p=>upd({...cfg,preset:p.id,prio:{...p.priorities}});
   const setPrio=(k,v)=>upd({...cfg,preset:"",prio:{...cfg.prio,[k]:v}});
   const setMin=(k,v)=>upd({...cfg,mins:{...(cfg.mins||{}),[k]:+v||0}});
@@ -5054,8 +5103,8 @@ function newsOf(sig,seen){if(!sig||!seen)return{};const o={};
   ["faction","shop","book","log"].forEach(k=>{o[k]=!!sig[k]&&sig[k]!==seen[k]});return o}
 function loadSeen(){try{return JSON.parse(localStorage.getItem("homa_seen")||"null")}catch(e){return null}}
 function saveSeen(v){try{localStorage.setItem("homa_seen",JSON.stringify(v))}catch(e){}}
-const HUB_TABS=[{k:"home",l:"Adventure",i:"\uE052"},{k:"hero",l:"Character",i:"\uE026"},{k:"arts",l:"Martial Arts",i:"\uE025"},
-  {k:"faction",l:"Factions",i:"\uE04C"},{k:"shop",l:"Shop",i:"\uE05F"},{k:"book",l:"Encyclopedia",i:"\uE05B"}];
+const HUB_TABS=[{k:"home",l:"Adventure",s:"Play",i:"\uE052"},{k:"hero",l:"Character",s:"Hero",i:"\uE026"},{k:"arts",l:"Martial Arts",s:"Arts",i:"\uE025"},
+  {k:"faction",l:"Factions",s:"Factions",i:"\uE04C"},{k:"shop",l:"Shop",s:"Shop",i:"\uE05F"},{k:"book",l:"Encyclopedia",s:"Codex",i:"\uE05B"}];
 function invCount(inv,sub){return(inv||[]).filter(x=>x.subtype===sub).reduce((a,x)=>a+(x.count||1),0)}
 // v1.0.9: books, stones and pills are counted the same way wherever they show (Items bag, where they are used, Shop)
 function bookCount(inv,tier){return(inv||[]).filter(x=>x.subtype==="skillbook"&&x.tier===tier).reduce((a,x)=>a+(x.count||1),0)}
@@ -5273,6 +5322,7 @@ function App(){
   const[player,setPlayer]=useState(()=>boot.player||null);const[run,setRun]=useState(null);
   const[saveIssue,setSaveIssue]=useState(()=>boot.broken!=null?{broken:boot.broken,backup:boot.backup}:null);
   const[askNewChar,setAskNewChar]=useState(false);
+  const[askRestart,setAskRestart]=useState(false); // v1.0.9b: Start again from Stage 1 asks first
 
   const[anim,setAnim]=useState(null);const[castFx,setCastFx]=useState(null);
   const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
@@ -5366,10 +5416,11 @@ function App(){
     const p=runToPlayer(run);
     withTransition("back",()=>{setPausedRun(isResumable?returnMergeSlots(run):null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
   const onResumeGame=useCallback(ev=>{if(pausedRun){withTransition("zoom",()=>{setRun(pausedRun);setPausedRun(null);setScreen("run");setTab("battle");setHubTab("home")},ev?.currentTarget)}},[pausedRun]);
-  const onRetry=useCallback(()=>{if(run&&player){
-    // v6.6.5: Carry achievements from current run into retry
-    const p={...player,achievements:run.achievements||player.achievements,_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
-    const r=newRun(p,run.mode);setRun(r)}},[run,player]);
+  // v1.0.9b: starting again from Stage 1 keeps everything this run earned (it used to fall back to the character as it was when the run began)
+  const onRetry=useCallback(()=>{if(run){
+    const cur=runToPlayer(run);setPlayer(cur);
+    const p={...cur,_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
+    const r=newRun(p,run.mode);setRun(r)}},[run]);
   const onRetryStage=useCallback(()=>{if(!run)return;
     const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode,run.huntDiff||0,run.hunt||null); // v1.0.1: keep Hunt difficulty on retry
     const pSpd=playerSpdOf(run.equips,run.buffs,run.mastery,run.martial);
@@ -5641,8 +5692,8 @@ function App(){
       return{...s,martial:{...s.martial,moves:nm},log:[...s.log.slice(-60),{id:uid(),msg:`⚡ ${mv.name} → ${branch.n}: ${branch.d}`,cls:"merge"}]}});
     setSkillBranch(null);SFX.levelUp()},[skillBranch]);
 
-  const doAutoToggle=useCallback(()=>setRun(s=>{setAutoPref(!s.autoMode,s.autoSpeed);return{...s,autoMode:!s.autoMode}}),[]);
-  const doAutoSpeed=useCallback(sp=>setRun(s=>{setAutoPref(s.autoMode,sp);return{...s,autoSpeed:sp}}),[]);
+  const doAutoToggle=useCallback(()=>setRun(s=>{setAutoPref(!s.autoMode,s.autoSpeed,s.charId);return{...s,autoMode:!s.autoMode}}),[]);
+  const doAutoSpeed=useCallback(sp=>setRun(s=>{setAutoPref(s.autoMode,sp,s.charId);return{...s,autoSpeed:sp}}),[]);
   // v1.0.5: one Skill Settings panel replaces the GOAP / Manual switch (the plan is stored on the equipped art)
   const[showSkillPlan,setShowSkillPlan]=useState(false);
   const setSkillPlan=useCallback(plan=>setRun(s=>s&&s.martial?{...s,martial:{...s.martial,plan}}:s),[]);
@@ -6005,6 +6056,12 @@ function App(){
       {toast&&<div className="toast">{toast}</div>}
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
   </React.Fragment>;
+  // v1.0.9b: one confirmation for New character, used by the main menu and the battle screen
+  const newCharConfirm=askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" onCancel={()=>setAskNewChar(false)}
+    onConfirm={()=>{setAskNewChar(false);setShowMenu(false);setRun(null);setPlayer(null);setPausedRun(null);setScreen("char_select")}}>
+    <p className="mb-2">The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it.</p>
+    {run&&run.mode!=="camp"&&<p className="mb-2">The battle in progress ends too.</p>}
+    <button className="btn btn--sm" onClick={doExport}>📤 Export the current save</button></ConfirmModal>;
   const settingsProps={lang,setLang,sfxOn,setSfxOn,theme,setTheme,motion,setMotion,lootPop,setLootPop,onChangelog:()=>setShowChangelog(true),onCredits:()=>setShowCredits(true),onClose:()=>setShowMenu(false),logNew:news.log};
 
   // v1.0.7: the hub (main menu)
@@ -6014,7 +6071,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">HoMa: Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.0.9</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.0.9b</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -6035,17 +6092,14 @@ function App(){
       </div>
       <nav className="hub-nav" aria-label="Main menu">
         {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-keyshortcuts={String(i+1)} aria-current={hubTab===t.k?"page":undefined}>
-          <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><kbd className="nav-k" data-notr>{i+1}</kbd>
+          <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{i+1}</kbd>
           {news[t.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
         onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}}/>}
       {sharedModals}
       {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)}/>}
-      {askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" onCancel={()=>setAskNewChar(false)}
-        onConfirm={()=>{setAskNewChar(false);setRun(null);setPlayer(null);setPausedRun(null);setScreen("char_select")}}>
-        <p className="mb-2">The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it.</p>
-        <button className="btn btn--sm" onClick={doExport}>📤 Export the current save</button></ConfirmModal>}
+      {newCharConfirm}
     </div>);
   }
 
@@ -6062,7 +6116,7 @@ function App(){
       </header>
       <nav className="hub-nav" aria-label="Battle menu">
         {NAV_TABS.map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
-          <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
+          <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
           {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
       <div className={`hub-view rv-${tab}`}>
@@ -6084,11 +6138,16 @@ function App(){
           playerSpd:run._adjustedPSpd||calcSpd(run.equips,run.buffs,run.mastery),entityStats:run._entityStats||{},
           enemyDmgRecv:run._enemyDmgRecv||{},playerTurns:run._playerTurns||0,enemyTurns:run._enemyTurns||{},
           enemies:(run._waveEnemies||run.enemies||[]).map(e=>({name:e.name,spd:e.spd,maxHp:e.maxHp,atk:e.atk,defId:e.defId,id:e.id}))}}/>}
-      {run.phase==="dead"&&<DeathModal onMenu={onReturnMenu} onRetry={onRetry} onRetryStage={onRetryStage}/>}
+      {run.phase==="dead"&&!askRestart&&<DeathModal stage={run.stage} onMenu={onReturnMenu} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage}/>}
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
       {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}
       {sharedModals}
-      {showMenu&&<SettingsMenu {...settingsProps} onReturnMenu={onReturnMenu}/>}
+      {showMenu&&<SettingsMenu {...settingsProps} onReturnMenu={onReturnMenu} onNewChar={()=>setAskNewChar(true)}/>}
+      {newCharConfirm}
+      {askRestart&&<ConfirmModal title={`Start ${MODES[run.mode]?.name||""} again from Stage 1?`} danger={false} confirmLabel="Start from Stage 1"
+        onCancel={()=>setAskRestart(false)} onConfirm={()=>{setAskRestart(false);onRetry()}}>
+        <p className="mb-2">{`You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`}</p>
+        <p>Your level, gear, items and martial arts stay as they are now.</p></ConfirmModal>}
     </div>)}
   return null;
 }
