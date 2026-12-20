@@ -13,6 +13,14 @@ REF = {"id": "t_st2", "type": "special", "subtype": "reforge_stone", "stackable"
        "icon": "🔄", "rarity": "rare", "desc": "", "cp": 0, "count": 1}
 
 
+
+def cont(g):
+    """v1.0.9: with a save the game opens on the main menu; older flows clicked Continue on the start screen."""
+    g.page.wait_for_timeout(150)
+    if g.page.locator(".hub-home").count(): return
+    b = g.page.get_by_role("button", name="Continue", exact=False)
+    if b.count(): b.first.click()
+
 def save_key(g):
     ls = g.ls()
     for k in ("homa_save", "homa_v640"):
@@ -29,7 +37,7 @@ def to_menu_with(g, mutate):
     mutate(p)
     g.page.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true", timeout=60000); g.page.wait_for_timeout(400)
-    g.page.get_by_role("button", name="Continue", exact=False).click()
+    cont(g)
     g.page.wait_for_timeout(300)
 
 
@@ -120,7 +128,7 @@ def t_import(g):
     path = os.path.join(tempfile.gettempdir(), "homa_import_test.json"); json.dump(p, open(path, "w"))
     chooser = []
     g.page.on("filechooser", lambda fc: chooser.append(1))
-    g.page.locator("label:has-text('Import') input[type=file]").set_input_files(path)
+    g.page.locator(".hc-io input[type=file]").set_input_files(path)
     g.page.wait_for_timeout(800)
     cl = g.state()["player"]["cl"]
     return {"pass": cl == 37, "detail": f"level after import = {cl} (file had 37); extra file dialog opened = {bool(chooser)}"}
@@ -225,7 +233,7 @@ def t_save_version(g):
     p["cl"] = 42; p.pop("saveVersion", None)
     g.page.evaluate("(v) => { localStorage.clear(); localStorage.setItem('homa_v640', v) }", json.dumps(p))
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true", timeout=60000); g.page.wait_for_timeout(400)
-    g.page.get_by_role("button", name="Continue", exact=False).click()
+    cont(g)
     g.page.wait_for_timeout(500)
     cl = g.state()["player"]["cl"]
     ls = g.ls()
@@ -334,9 +342,9 @@ def t_skill_plan(g):
     g.create_char()
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
     g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
-    g.page.get_by_role("button", name="AI Arrange").click(); g.page.wait_for_timeout(200)
+    g.page.get_by_role("button", name="Let the AI arrange").click(); g.page.wait_for_timeout(200)
     plan_ai = (g.state()["run"]["martial"] or {}).get("plan")
-    g.page.get_by_role("button", name="Reset: AI decides all").click(); g.page.wait_for_timeout(150)
+    g.page.get_by_role("button", name="Reset to default order").click(); g.page.wait_for_timeout(150)
     rows = g.page.locator(".sp-row")
     rows.nth(1).get_by_role("button", name="Up").click(); g.page.wait_for_timeout(150)   # S2 to the top
     rows.nth(0).locator("select").select_option("always")
@@ -423,7 +431,7 @@ CONTRAST_JS = r"""()=>{const P=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)ret
 def contrast_walk(g, theme):
     g.page.evaluate("t=>{localStorage.setItem('homa_theme',t)}", theme)
     g.create_char(); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
-    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    cont(g); g.page.wait_for_timeout(300)
     res = {"theme": [] if g.page.evaluate("document.documentElement.dataset.theme") == theme else ["theme not applied"]}
     res["hub"] = g.page.evaluate(CONTRAST_JS)
     for k, n in [("2", "hub-character"), ("4", "factions"), ("5", "shop"), ("1", "hub")]:
@@ -504,7 +512,7 @@ def t_fusion_keep(g):
     k, p = save_key(g); p["inventory"] = [a1, t2]
     g.page.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
-    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    cont(g); g.page.wait_for_timeout(300)
     refused = g.page.evaluate("""()=>{const r=fuseSchools(%s,%s);return !!(r.invalid&&!r.failed)}""" % (json.dumps(t2), json.dumps(a1)))
     g.page.keyboard.press("3"); g.page.wait_for_timeout(500)
     st = g.state(); camp = st["run"] and st["run"]["mode"] == "camp"
@@ -535,7 +543,7 @@ def t_hunt_systems(g):
     k, p = save_key(g); p["storyCleared"] = True
     g.page.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
-    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    cont(g); g.page.wait_for_timeout(300)
     g.page.get_by_text("Dragon's Lair", exact=True).click(); g.page.wait_for_timeout(250)
     g.page.locator(".hp-set").nth(2).click(); g.page.locator(".hunt-prep .seg button", has_text="Hard").click()
     g.page.locator(".hp-seal").nth(0).click(); g.page.get_by_role("button", name="Start Hunt").click(); g.page.wait_for_timeout(500)
@@ -590,7 +598,7 @@ def t_theme_motion(g):
     g.page.locator(".set-modal button", has_text="Off").click(); m1 = g.page.evaluate("document.documentElement.dataset.motion")
     g.page.locator(".set-modal button", has_text="Full").click()
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); t2 = g.page.evaluate("document.documentElement.dataset.theme")
-    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    cont(g); g.page.wait_for_timeout(300)
     vt = g.page.evaluate("""()=>{window.__vt=[];const o=document.startViewTransition.bind(document);document.startViewTransition=f=>{window.__vt.push(document.documentElement.dataset.vt);return o(f)};return typeof o}""")
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(600)
     g.page.keyboard.press("w"); g.page.wait_for_timeout(400)
@@ -606,7 +614,7 @@ def t_battle_ui(g):
     intents = g.page.locator(".arena2 .intent").count()
     # wait for the player's turn, then point at S1
     for _ in range(20):
-        if not g.page.locator(".skill2").first.is_disabled(): break
+        if g.page.locator(".skill2").first.get_attribute("aria-disabled") != "true": break
         g.page.wait_for_timeout(300)
     g.page.locator(".skill2").first.hover(); g.page.wait_for_timeout(250)
     ghost = g.page.locator(".actor-card .ghost").count()
@@ -694,7 +702,7 @@ def t_v108(g):
     p["inventory"] = [dict(RING, id="t_r1", level=0), dict(RING, id="t_r2", level=0, setId="dragon")]
     g.page.evaluate("([k,v]) => {localStorage.setItem(k, v);localStorage.removeItem('homa_seen')}", [k, json.dumps(p)])   # like a player updating from v1.0.7
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true"); g.page.wait_for_timeout(300)
-    g.page.get_by_role("button", name="Continue", exact=False).click(); g.page.wait_for_timeout(300)
+    cont(g); g.page.wait_for_timeout(300)
     r["dots_hub"] = g.page.evaluate("()=>[...document.querySelectorAll('.hub-tab')].filter(b=>b.querySelector('.dot-new')).map(b=>b.querySelector('.ht-l').textContent)")
     r["dot_settings"] = g.page.locator("[data-menu-btn] .dot-new").count()
     g.page.keyboard.press("2"); g.page.wait_for_timeout(400)
@@ -761,6 +769,84 @@ def t_v108(g):
     return {"pass": ok, "detail": str(r)}
 
 
+def t_v109(g):
+    """1.0.9 — opens on the main menu, damaged save screen + backup, auto loot with wave reports, Items page + books,
+    Gear Advisor preview / apply / undo, art filters, effect tooltip button, Skill Settings labels, red dot top-left, 44 px on phones."""
+    r = {}; P = g.page
+    g.create_char()
+    k, p = save_key(g); p["essence"] = 20; p["cl"] = 12
+    books = P.evaluate("()=>[makeSkillBook(1),makeEnhanceStone(),makeResetPill()].map(x=>({...x,count:2}))")
+    p["inventory"] = [dict(RING, id="t_r1", level=0), dict(RING, id="t_r2", level=3, setId="dragon", locked=True)] + books
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
+    r["opens_on_menu"] = P.locator(".hub-home").count() == 1
+    sv = json.loads(P.evaluate("localStorage.getItem('homa_save')"))
+    r["reset_pill_counter"] = (sv.get("resetPills"), any(x.get("subtype") == "reset_pill" for x in sv["inventory"]))
+    # Items page and books read from the Martial Arts tab
+    P.keyboard.press("2"); P.wait_for_timeout(400)
+    P.locator(".bag-views button").nth(1).click(); P.wait_for_timeout(200)
+    r["items_rows"] = P.locator(".item-row").count()
+    P.keyboard.press("3"); P.wait_for_timeout(400)
+    b = P.locator(".mv-book").first; lv0 = P.evaluate("()=>document.querySelector('.mv-book')?.closest('div')?.innerText||''")
+    b.click(); P.wait_for_timeout(300)
+    r["book_read"] = P.locator(".mv-book").first.inner_text().strip()
+    r["arts_filters"] = P.locator(".bag-f select").count()
+    # Gear Advisor: preview, apply, undo (the locked ring stays out)
+    P.keyboard.press("2"); P.wait_for_timeout(400)
+    worn0 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
+    P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(200)
+    P.get_by_role("button", name="Find the best gear").click(); P.wait_for_timeout(300)
+    r["adv_changes"] = P.locator(".adv-row").count(); r["adv_skipped_note"] = P.locator(".adv-res", has_text="locked item").count()
+    P.get_by_role("button", name="Apply").click(); P.wait_for_timeout(300)
+    worn1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
+    P.get_by_role("button", name="Undo").click(); P.wait_for_timeout(300)
+    worn2 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
+    r["adv_apply_undo"] = ("t_r1" in worn1, "t_r2" not in worn1, worn2 == worn0)
+    P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    # battle: loot is collected without a window; the report is kept
+    P.keyboard.press("1"); P.wait_for_timeout(300)
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
+    for _ in range(120):
+        if P.locator(".ctl.go").count(): break
+        sk = P.locator(".skill2:not(.is-dis)")
+        if sk.count(): sk.first.click()
+        P.wait_for_timeout(200)
+    st = g.state()
+    r["auto_loot"] = (st["run"]["phase"], P.locator(".modal", has_text="Wave Cleared").count())
+    P.locator(".log-tab").nth(1).click(); P.wait_for_timeout(200)
+    r["report"] = P.locator(".rep-h").count() >= 1 and P.locator(".rep-sum").count() == 1
+    # effect tooltip: its Encyclopedia button can be clicked
+    chip = P.locator(".skill2 .fxc").first
+    if chip.count():
+        chip.hover(); P.wait_for_timeout(150)
+        bx = P.locator(".fxc-tip .cx-open").first.bounding_box()   # a real pointer: move from the chip to the button, then press
+        P.mouse.move(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2, steps=8); P.mouse.down(); P.mouse.up(); P.wait_for_timeout(600)
+        r["fx_codex"] = P.locator(".enc--inline").count() > 0
+    else: r["fx_codex"] = None
+    P.keyboard.press("q"); P.wait_for_timeout(300)
+    P.locator("button", has_text="Skills").first.click(); P.wait_for_timeout(200)
+    r["skill_btns"] = P.evaluate("()=>[...document.querySelectorAll('.modal .row .btn')].map(b=>b.textContent)")
+    P.keyboard.press("Escape")
+    # red dot sits at the top-left of a tab
+    r["dot_pos"] = P.evaluate("""()=>{const d=document.querySelector('.hub-tab .dot-new');if(!d)return null;const t=d.closest('.hub-tab').getBoundingClientRect(),b=d.getBoundingClientRect();
+        return [Math.round(b.left-t.left),Math.round(b.top-t.top)]}""")
+    # a damaged save opens the repair screen and the backup can be restored
+    bk = P.evaluate("localStorage.getItem('homa_save:backup')") is not None
+    P.evaluate("()=>{localStorage.setItem('homa_save','{oops')}"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
+    r["broken_screen"] = P.get_by_text("Your save could not be read").count() == 1
+    P.get_by_role("button", name="Restore the backup").click(); P.wait_for_timeout(400)
+    r["restored"] = (bk, P.locator(".hub-home").count() == 1, P.evaluate("!!localStorage.getItem('homa_save:broken')"))
+    # phones: every control at least 44 px tall
+    P.set_viewport_size({"width": 390, "height": 844}); P.wait_for_timeout(300)
+    r["phone_small"] = P.evaluate("""()=>[...document.querySelectorAll('button,select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.top<innerHeight&&q.height<43.5}).map(e=>e.className).slice(0,5)""")
+    ok = (r["opens_on_menu"] and r["reset_pill_counter"] == (2, False) and r["items_rows"] >= 6 and "×1" in r["book_read"] and r["arts_filters"] == 4
+          and r["adv_changes"] >= 1 and r["adv_skipped_note"] == 1 and all(r["adv_apply_undo"]) and r["auto_loot"] == ("loot_ready", 0) and r["report"]
+          and r["fx_codex"] in (True, None) and r["skill_btns"] == ["Let the AI arrange", "Reset to default order"]
+          and r["dot_pos"] is not None and r["dot_pos"][0] <= 8 and r["dot_pos"][1] <= 8
+          and r["broken_screen"] and all(r["restored"]) and not r["phone_small"])
+    return {"pass": bool(ok), "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -768,7 +854,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

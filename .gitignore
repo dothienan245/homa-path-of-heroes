@@ -29,3 +29,4 @@ tests/e2e/sim_results.json
 tests/e2e/results.json
 tests/e2e/sim_players.json
 /node_modules
+tests/e2e/sim_progress.json
