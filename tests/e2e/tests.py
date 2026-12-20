@@ -794,8 +794,7 @@ def t_v109(g):
     # Gear Advisor: preview, apply, undo (the locked ring stays out)
     P.keyboard.press("2"); P.wait_for_timeout(400)
     worn0 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
-    P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(200)
-    P.get_by_role("button", name="Find the best gear").click(); P.wait_for_timeout(300)
+    P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(300)   # v1.1.0: the preview shows at once
     r["adv_changes"] = P.locator(".adv-row").count(); r["adv_skipped_note"] = P.locator(".adv-res", has_text="locked item").count()
     P.get_by_role("button", name="Apply").click(); P.wait_for_timeout(300)
     worn1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
@@ -910,15 +909,111 @@ def t_v109b(g):
     # 3: a new character from battle Settings starts with Auto off
     open_settings(g); P.locator(".set-modal .set-danger .btn--danger").click(); P.wait_for_timeout(200)
     r["newchar_battle"] = P.locator("[role=alertdialog]", has_text="battle in progress").count() == 1
-    P.locator("[role=alertdialog] .btn--danger").click(); P.wait_for_timeout(400)
+    # v1.1.0: with an empty slot the new character goes there, so the button is no longer red
+    P.locator("[role=alertdialog] .btn--danger, [role=alertdialog] .btn--primary").first.click(); P.wait_for_timeout(400)
     g.create_char()
     P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
     st = g.state()["run"]
     r["new_char_auto"] = (st["autoMode"], st["autoSpeed"], st.get("charId") != cid1, bool(cid1))
     ok = (all(r["tabs"]) and all(r["settings_same"]) and len(r["stable"]) == 1 and r["next_hover"][0] and r["next_hover"][1] != "none"
-          and r["auto_saved"] and r["auto_saved"].get("cid") == cid1 and r["dead"] == "dead" and r["fallen_btns"] == 3
+          and r["auto_saved"] is None and r["dead"] == "dead" and r["fallen_btns"] == 3
           and r["asks_first"] == (True, "dead") and r["restart_keeps"][:2] == (1, "combat") and all(r["restart_keeps"][2:])
           and r["newchar_battle"] and r["new_char_auto"][:2] == (False, 1) and all(r["new_char_auto"][2:]))
+    return {"pass": bool(ok), "detail": str(r)}
+
+
+def t_v110(g):
+    """1.1.0 — three save slots, Auto off at every new run, faction badge, red dots per character, phone tabs icon-only
+    and folded log, one-column Gear Advisor, sound settings, play data (two levels, asked separately) and feedback."""
+    r = {}; P = g.page; sent = []
+    def tel(route):
+        req = route.request
+        sent.append((req.url.split("workers.dev")[-1], req.post_data or ""))
+        return route.fulfill(status=200, content_type="application/json", body='{"ok":1}', headers={"access-control-allow-origin": "*"})
+    g.ctx.route("**/homa-telemetry.do-thienan-contact.workers.dev/**", tel)
+    g.create_char()
+    cid1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId")
+    # Auto: on in one run, off again in the next
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
+    P.locator(".ctl.auto").click(); P.wait_for_timeout(200)
+    a1 = g.state()["run"]["autoMode"]
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(600)
+    if P.locator(".hub-cta, .menu-cta").count() == 0: pass
+    P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
+    P.evaluate("()=>{}")
+    abandon = P.locator("button", has_text="Abandon")
+    if abandon.count(): abandon.first.click(); P.wait_for_timeout(300)
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
+    r["auto_reset"] = (a1, g.state()["run"]["autoMode"], g.state()["run"]["autoSpeed"])
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(600)
+    # faction: own faction has a badge and its own colour, not gold
+    P.locator(".hub-tab").nth(3).click(); P.wait_for_timeout(400)
+    r["faction"] = P.evaluate("""()=>{const c=document.querySelector('.fac-card.own');const st=getComputedStyle(c);
+        return [!!c.querySelector('.fc-own'), st.borderTopColor===getComputedStyle(c).getPropertyValue('--cat').trim()||st.borderTopColor!==getComputedStyle(document.querySelector('.fac-card.el--earth')).borderTopColor]}""")
+    P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
+    # slots: a second character in slot 2, then back to slot 1 with the first one intact
+    P.locator(".hc-slots").click(); P.wait_for_timeout(300)
+    r["slots_n"] = P.locator(".slot").count()
+    P.locator(".slot").nth(1).locator(".btn--primary").click(); P.wait_for_timeout(500)
+    g.create_char()
+    cid2 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save_2')).charId")
+    dots2 = P.locator(".hub-tab .dot-new").count()
+    P.locator(".hc-slots").click(); P.wait_for_timeout(300); P.locator(".slot").nth(0).locator(".btn--primary").click(); P.wait_for_timeout(600)
+    r["slots"] = (r["slots_n"] == 3, cid1 != cid2, P.evaluate("localStorage.getItem('homa_slot')") == "1",
+                  P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId") == cid1, dots2 == 0)
+    # sound settings
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300)
+    P.locator(".set-vol input").first.fill("20"); P.wait_for_timeout(100)
+    r["sound"] = (P.locator(".set-vol").count() == 3, abs(P.evaluate("SFX.prefs().music") - 0.2) < 0.01)
+    # feedback goes to the Worker
+    P.locator("[data-act=feedback]").click(); P.wait_for_timeout(300)
+    P.locator(".fb-text").fill("The boss at stage 9 hits too hard"); P.locator(".fb-m .btn--primary").click(); P.wait_for_timeout(600)
+    fb = [b for u, b in sent if u.startswith("/f")]
+    r["feedback"] = bool(fb) and '"kind":"bug"' in fb[0] and "stage 9" in fb[0]
+    # play data: nothing is sent before the player agrees; the summary is asked after the Story, the detailed level from Endless 20
+    r["silent_before"] = not any(u.startswith("/e") for u, b in sent)
+    s1 = P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;s.achievements.endlessBest=22;return JSON.stringify(s)}")
+    P.evaluate("v=>localStorage.setItem('homa_save',v)", s1); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(2000)
+    ask1 = P.locator(".tel-ask", has_text="summary").count()
+    P.locator(".tel-ask .btn--primary").click(); P.wait_for_timeout(900)
+    ask2 = P.locator(".tel-ask", has_text="detailed").count()
+    P.locator(".tel-ask .btn--primary").click(); P.wait_for_timeout(300)
+    P.evaluate("TEL.flush()"); P.wait_for_timeout(600)
+    ev = " ".join(b for u, b in sent if u.startswith("/e"))
+    r["consent"] = (ask1, ask2, '"k":"consent","lvl":1' in ev.replace('"lvl":1,"k":"consent"', '"k":"consent","lvl":1') or ('"consent"' in ev and '"lvl":1' in ev),
+                    '"best":22' in ev, '"k":"sum"' in ev)
+    # delete my data
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator("[data-act=data]").click(); P.wait_for_timeout(300)
+    P.locator(".tel-m .btn--danger").first.click(); P.locator(".tel-m .btn--danger").first.click(); P.wait_for_timeout(600)
+    r["forget"] = (any(u.startswith("/forget") for u, b in sent), P.evaluate("JSON.parse(localStorage.getItem('homa_tel')).l1"))
+    P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    # Gear Advisor: one column, fine-tune folded
+    P.locator(".tel-m [data-close]").click() if P.locator(".tel-m").count() else None
+    P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(500)
+    P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(300)
+    r["advisor"] = (P.locator(".adv2").count() == 1, P.evaluate("!document.querySelector('.adv-more').open"))
+    P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    ok = (r["auto_reset"] == (True, False, 1) and all(r["faction"]) and all(r["slots"]) and all(r["sound"]) and r["feedback"]
+          and r["silent_before"] and r["consent"][:2] == (1, 1) and all(r["consent"][2:]) and r["forget"] == (True, "no") and all(r["advisor"]))
+    return {"pass": bool(ok), "detail": str(r)}
+
+
+t_v110.tel_ask = True
+
+
+def t_v110_phone(g):
+    """1.1.0 phones — tabs show icons only (names stay for screen readers), the battle log is folded until asked for."""
+    r = {}; P = g.page
+    P.set_viewport_size({"width": 390, "height": 844})
+    g.create_char()
+    r["tabs"] = P.evaluate("""()=>[...document.querySelectorAll('.hub-tab')].map(t=>[t.getAttribute('aria-label')||'',
+        [...t.querySelectorAll('.ht-l,.ht-s')].every(x=>getComputedStyle(x).display==='none')])""")
+    P.locator(".mode-card").first.click(); P.wait_for_timeout(1900)
+    folded = P.evaluate("getComputedStyle(document.querySelector('.logpanel .log-body')).display")
+    P.locator(".log-toggle").click(); P.wait_for_timeout(200)
+    opened = P.evaluate("getComputedStyle(document.querySelector('.logpanel .log-body')).display")
+    r["log"] = (folded, opened)
+    ok = all(a and hid for a, hid in r["tabs"]) and folded == "none" and opened != "none"
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -929,7 +1024,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 slots, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

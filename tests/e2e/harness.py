@@ -34,15 +34,19 @@ GET_STATE_JS = r"""
 
 
 class Game:
-    def __init__(self, pw, html_path, label, lang="en", viewport=None):
+    def __init__(self, pw, html_path, label, lang="en", viewport=None, tel_ask=False):
         self.label = label
         self.html = open(html_path, "rb").read()
+        self.root = os.path.dirname(os.path.abspath(html_path))  # v1.1.0: assets/ (sound files) are served from next to index.html
         chrome = os.environ.get("CHROME_PATH")  # optional: use an installed Chrome instead of Playwright's Chromium
         self.browser = pw.chromium.launch(executable_path=chrome, args=["--no-sandbox"]) if chrome else pw.chromium.launch()
         self.ctx = self.browser.new_context(viewport=viewport or {"width": 1440, "height": 900}, accept_downloads=True)
         # v1.0.3: skip the first-launch language picker (lang=None keeps it)
         if lang:
             self.ctx.add_init_script(f"try{{if(!localStorage.getItem('homa_lang'))localStorage.setItem('homa_lang','{lang}')}}catch(e){{}}")
+        # v1.1.0: the play-data question pops up on the menu after the Story; older tests answer "Later" up front
+        if not tel_ask:
+            self.ctx.add_init_script("try{if(!localStorage.getItem('homa_tel'))localStorage.setItem('homa_tel',JSON.stringify({id:'testquiet0000000',seq:0,out:[],chars:{},nChar:0,later1:'1.1.0',later2:'1.1.0'}))}catch(e){}")
         self.page = self.ctx.new_page()
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -54,6 +58,11 @@ class Game:
         for name, path in CDN.items():
             if url.endswith(name):
                 return route.fulfill(status=200, content_type="application/javascript", body=open(path, "rb").read())
+        if url.startswith("http://homa.test/assets/"):
+            f = os.path.join(self.root, url[len("http://homa.test/"):].split("?")[0])
+            if os.path.isfile(f):
+                return route.fulfill(status=200, content_type="audio/mpeg" if f.endswith(".mp3") else "text/plain", body=open(f, "rb").read())
+            return route.fulfill(status=404, body="")
         if url.startswith("http://homa.test/"):
             return route.fulfill(status=200, content_type="text/html; charset=utf-8", body=self.html)
         if "fonts.googleapis.com" in url:
@@ -89,7 +98,7 @@ def run_tests(test_funcs, versions):
         for label, path in versions:
             results[label] = {}
             for name, fn in test_funcs:
-                g = Game(pw, path, label)
+                g = Game(pw, path, label, tel_ask=getattr(fn, "tel_ask", False))
                 try:
                     g.open()
                     res = fn(g)
