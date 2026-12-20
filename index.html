@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.8</title>
+<title>HoMa: Path of Heroes v1.0.8b</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -413,7 +413,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .cx-h{display:flex;gap:12px;align-items:center;padding-bottom:var(--sp-2);margin-bottom:var(--sp-3);border-bottom:2px solid var(--gold)}
 .cx-h h2{margin:0;font-size:var(--fs-xl);line-height:1.15}.cx-sub{color:var(--text-2);font-size:var(--fs-sm)}
 .cx-hi{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;flex:none;font-size:30px;border-radius:var(--rad-m);background:var(--inset);border:1px solid var(--line-strong)}
-.cx-h--fac .cx-hi{background:color-mix(in srgb,var(--cat) 22%,var(--inset));border-color:var(--cat);color:var(--cat)}
 .cx-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:var(--sp-3)}
 .cx-cell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}.cx-cell span{font-size:var(--fs-xs);color:var(--text-2)}.cx-cell b{font-size:var(--fs-md)}
 .cx-sec{margin-bottom:var(--sp-3)}.cx-sec h3{margin:0 0 6px;font-size:var(--fs-sm);letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.cx-sec p{margin:0 0 6px;line-height:1.55}
@@ -429,9 +428,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .cx-br{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cx-brc{padding:6px;background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}
 .cx-brl{font-weight:700;color:var(--gold);text-align:center;margin-bottom:4px}.cx-bro{padding:4px 6px;margin-bottom:4px;border:1px solid var(--line);border-radius:var(--rad-s);background:var(--panel)}.cx-bro b{display:block;font-size:var(--fs-sm)}.cx-bro span{font-size:var(--fs-xs);color:var(--text-2)}
 .cx-bonus{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.cx-cycle{display:block;width:min(300px,100%);margin:0 auto var(--sp-3);color:var(--text-2)}
-.cx-node circle{fill:color-mix(in srgb,var(--cat) 20%,var(--panel));stroke:var(--cat);stroke-width:2}.cx-node.on circle{stroke-width:4;fill:color-mix(in srgb,var(--cat) 38%,var(--panel))}
-.cx-ni{font-family:var(--font-icons,inherit);font-size:22px;fill:var(--text)}.cx-nt{font-size:13px;font-weight:600;fill:var(--text)}
 @media(max-width:720px){.cx{grid-template-columns:minmax(0,1fr)}.cx-side{border-right:0;padding-right:0}.cx--page .cx-side{display:none}.cx--list .cx-page{display:none}
   .cx-search{flex:1 1 100%;order:3}.cx-br{grid-template-columns:minmax(0,1fr)}.cx-cats .btn{font-size:var(--fs-xs)}}
 /* v1.0.8: one tab bar for both screens — under the header on computers, at the bottom on phones */
@@ -640,19 +636,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.8...":"Loading HoMa v1.0.8...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.8b...":"Loading HoMa v1.0.8b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.8b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2297,6 +2293,9 @@ _R(/^(\S+) Faction$/, m => {
   return a ? `Phe ${a}` : null;
 });
 Object.assign(I18N_VI, {
+  "The Encyclopedia no longer has a Factions section: the Factions tab already shows every faction in more detail": "Bách khoa bỏ mục Phe phái: tab Phe phái riêng đã trình bày đầy đủ và chi tiết hơn"
+});
+Object.assign(I18N_VI, {
   "Battle menu": "Menu giao tranh",
   "Factions (R)": "Phe phái (R)",
   "Shop (T)": "Cửa hàng (T)",
@@ -3002,7 +3001,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.0.8")), React.createElement("div", {
+  }, "v1.0.8b")), React.createElement("div", {
     className: "set-links"
   }, React.createElement("button", {
     className: "btn has-dot",
@@ -15247,6 +15246,13 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.0.8b",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Encyclopedia",
+    items: ["The Encyclopedia no longer has a Factions section: the Factions tab already shows every faction in more detail"]
+  }]
+}, {
   ver: "v1.0.8",
   date: "20/12/2026",
   changes: [{
@@ -15796,10 +15802,6 @@ const CODEX_CATS = [{
   l: "Stats & Caps",
   i: "\uE057"
 }, {
-  k: "factions",
-  l: "Factions",
-  i: "\uE04C"
-}, {
   k: "arts",
   l: "Martial Arts",
   i: "\uE025"
@@ -15966,7 +15968,7 @@ const CODEX_CONCEPTS = [{
   n: "Damage you deal",
   i: "⚔",
   body: [["Formula", "DMG = scaling stat × skill power × rarity × faction × crit × (1 + DMG%) × (1 − enemy DEF reduction)"], ["Enemy DEF", "Reduction = DEF ÷ (DEF + 1200), at most 50%. Pierce% removes part of the DEF first; Pierce skills ignore it all. DEF Break halves it."], ["Faction", "Hitting the faction you counter: ×1.28. Hitting the faction that counters you: ×0.80 and −20% CRT."], ["Bosses", "AoE Resist bosses take 50% from AoE and semi-AoE skills. Shield bosses absorb hits first."]],
-  links: ["c:received", "st:crt", "st:pierce", "fx:def_break", "fac:cycle"]
+  links: ["c:received", "st:crt", "st:pierce", "fx:def_break"]
 }, {
   k: "received",
   n: "Damage you take",
@@ -16053,10 +16055,6 @@ function codexIndex() {
   CODEX_CONCEPTS.forEach(c => add("c:" + c.k, "concepts", c.n, c.i));
   CODEX_STATS.forEach(s => add("st:" + s.k, "stats", s.n, "", {
     tag: s.tag
-  }));
-  add("fac:cycle", "factions", "Five-faction cycle", "☯");
-  ELEMENTS.forEach(e => add("fac:" + e.id, "factions", `${e.name} Faction`, e.icon, {
-    el: e.id
   }));
   MARTIAL_SCHOOLS.forEach(sc => add("art:" + sc.id, "arts", sc.name, sc.moves[0]?.icon || "?", {
     fx: [...new Set(sc.moves.flatMap(fxOfSkill))]
@@ -16219,80 +16217,6 @@ function codexEnemyAt(def, kind, stage, mode) {
 function enemySkillLine(sk) {
   return [sk.mult > 0 ? `×${sk.mult}` : null, sk.cd > 0 ? `CD ${sk.cd}` : null, sk.aoe ? "AoE" : null, sk.heal ? `Heal ${sk.heal}%` : null, sk.drain ? "Drain" : null].filter(Boolean).join(" · ");
 }
-function FacCycle({
-  sel,
-  go
-}) {
-  const order = ["fire", "metal", "wood", "earth", "water"];
-  const R = 92,
-    C = 130;
-  const pos = order.map((id, i) => {
-    const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
-    return {
-      id,
-      x: C + R * Math.cos(a),
-      y: C + R * Math.sin(a)
-    };
-  });
-  const P = Object.fromEntries(pos.map(p => [p.id, p]));
-  return React.createElement("svg", {
-    className: "cx-cycle",
-    viewBox: "0 0 260 260",
-    role: "img",
-    "aria-label": "Five-faction cycle"
-  }, React.createElement("defs", null, React.createElement("marker", {
-    id: "cxa",
-    viewBox: "0 0 10 10",
-    refX: "9",
-    refY: "5",
-    markerWidth: "7",
-    markerHeight: "7",
-    orient: "auto"
-  }, React.createElement("path", {
-    d: "M0,0 L10,5 L0,10 z",
-    fill: "currentColor"
-  }))), pos.map(p => {
-    const t = P[ELEM_MAP[p.id].counters];
-    const dx = t.x - p.x,
-      dy = t.y - p.y,
-      l = Math.hypot(dx, dy),
-      k = 30 / l;
-    const on = !sel || sel === p.id || sel === t.id;
-    return React.createElement("line", {
-      key: p.id,
-      x1: p.x + dx * k,
-      y1: p.y + dy * k,
-      x2: t.x - dx * k,
-      y2: t.y - dy * k,
-      stroke: "currentColor",
-      strokeWidth: on ? 2.4 : 1.2,
-      opacity: on ? .9 : .3,
-      markerEnd: "url(#cxa)"
-    });
-  }), pos.map(p => React.createElement("g", {
-    key: p.id,
-    className: `cx-node el--${p.id}${sel === p.id ? " on" : ""}`,
-    onClick: () => go && go("fac:" + p.id),
-    style: {
-      cursor: "pointer"
-    }
-  }, React.createElement("circle", {
-    cx: p.x,
-    cy: p.y,
-    r: "26"
-  }), React.createElement("text", {
-    x: p.x,
-    y: p.y + 2,
-    textAnchor: "middle",
-    dominantBaseline: "middle",
-    className: "cx-ni"
-  }, ELEM_MAP[p.id].icon), React.createElement("text", {
-    x: p.x,
-    y: p.y + 42,
-    textAnchor: "middle",
-    className: "cx-nt"
-  }, ELEM_MAP[p.id].name))));
-}
 function CodexPage({
   k,
   run
@@ -16330,9 +16254,7 @@ function CodexPage({
     const items = IDX.list.filter(e => e.cat === c.k && e.grp !== "T2");
     return React.createElement("article", {
       className: "cx-art"
-    }, head(c.i, c.l, `${IDX.list.filter(e => e.cat === c.k).length} pages`), c.k === "factions" && React.createElement(FacCycle, {
-      go: go
-    }), React.createElement("div", {
+    }, head(c.i, c.l, `${IDX.list.filter(e => e.cat === c.k).length} pages`), React.createElement("div", {
       className: "cx-grid"
     }, items.map(e => React.createElement("button", {
       key: e.key,
@@ -16392,62 +16314,6 @@ function CodexPage({
       onClick: () => go("st:" + x.k)
     }, x.n)), React.createElement("td", null, x.soft || "—"), React.createElement("td", null, x.hard || "—")))))), React.createElement(CxRel, {
       keys: ["c:damage", "c:received"]
-    }));
-  }
-  if (pre === "fac") {
-    if (id === "cycle") return React.createElement("article", {
-      className: "cx-art"
-    }, head("☯", "Five-faction cycle", "Factions"), React.createElement(FacCycle, {
-      go: go
-    }), React.createElement(CxSec, {
-      t: "How it works"
-    }, React.createElement("p", null, "Each faction counters the next one along the arrows: \xD71.28 damage against it, and it hits you for \xD70.80 with \u221220% CRT. Your faction is the one you joined; its mastery levels give milestones and ranks, and lower some stats toward the faction you counter (Hatred).")), React.createElement(CxRel, {
-      keys: ELEMENTS.map(e => "fac:" + e.id)
-    }));
-    const e = ELEM_MAP[id];
-    if (!e) return null;
-    const foe = ELEM_COUNTER_MAP[id];
-    const hat = FACTION_HATRED[foe] || FACTION_HATRED_FALLBACK;
-    return React.createElement("article", {
-      className: `cx-art el--${id}`
-    }, head(e.icon, `${e.name} Faction`, e.desc, "cx-h--fac"), React.createElement(CxInfo, {
-      items: [["Counters", ELEM_MAP[e.counters]?.name], ["Weak to", ELEM_MAP[e.weakTo]?.name], ["Hatred toward", ELEM_MAP[foe]?.name]]
-    }), React.createElement(FacCycle, {
-      sel: id,
-      go: go
-    }), React.createElement(CxSec, {
-      t: "Ranks"
-    }, React.createElement("div", {
-      className: "fd-ranks"
-    }, FAC_RANK_LV.map((r, i) => React.createElement("div", {
-      key: r,
-      className: "fd-rk"
-    }, React.createElement("span", {
-      className: "fs-xs"
-    }, `Lv.${r}`), React.createElement("b", null, ELEM_TITLES[id][i]))))), React.createElement(CxSec, {
-      t: "Milestones"
-    }, React.createElement("div", {
-      className: "fd-ms"
-    }, (e.masteryBonus || []).map(mb => React.createElement("div", {
-      key: mb.lv,
-      className: "fd-m"
-    }, React.createElement("span", {
-      className: "fd-ml"
-    }, `Lv.${mb.lv}`), React.createElement("span", {
-      className: "f1"
-    }, mb.desc))))), React.createElement(CxSec, {
-      t: `Hatred toward ${ELEM_MAP[foe]?.name}`
-    }, React.createElement("div", {
-      className: "fd-ms"
-    }, Object.entries(hat).map(([lv, d]) => React.createElement("div", {
-      key: lv,
-      className: "fd-m bad"
-    }, React.createElement("span", {
-      className: "fd-ml"
-    }, `Lv.${lv}`), React.createElement("span", {
-      className: "f1"
-    }, d))))), React.createElement(CxRel, {
-      keys: ["fac:cycle", "fac:" + e.counters, "fac:" + e.weakTo, "c:damage"]
     }));
   }
   if (pre === "art") {
@@ -20295,7 +20161,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.0.8"), React.createElement(CurrencyBar, {
+    }, "v1.0.8b"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

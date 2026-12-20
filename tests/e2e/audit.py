@@ -96,7 +96,7 @@ def walk(g, theme):
     p.get_by_role("button", name="Auto", exact=True).click()
     for i, nm in enumerate(["24_battle_idle", "25_run_character", "26_run_arts", "26b_run_factions", "26c_run_shop", "27_run_book"]):
         nav.nth(i).click(); p.wait_for_timeout(350); take(p, nm, found)
-    for k in ["cat:arts", "art:thunder", "sk:t1", "t2:t2_0_1_0_0", "fac:cycle", "fac:fire", "set:dragon", "fx:burn", "en:hb_drake", "en:wolf", "st:crt", "c:damage", "page:achieve"]:
+    for k in ["cat:arts", "art:thunder", "sk:t1", "t2:t2_0_1_0_0", "set:dragon", "fx:burn", "en:hb_drake", "en:wolf", "st:crt", "c:damage", "page:achieve"]:
         p.evaluate(f"openCodex('{k}')"); p.wait_for_timeout(150); take(p, f"27_book_{k}", found)
     p.locator(".cx-cats button", has_text="Skills").click(); p.locator(".cx-filter select").nth(1).select_option("stun"); p.wait_for_timeout(150); take(p, "27_book_filter", found)
     p.locator(".cx-search input").fill("dra"); p.wait_for_timeout(200); take(p, "27_book_search", found); p.locator(".cx-search input").fill("")

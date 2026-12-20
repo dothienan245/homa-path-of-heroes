@@ -198,22 +198,23 @@ def t_encyclopedia(g):
     g.page.locator(".cx-it").first.click(); g.page.wait_for_timeout(200)
     txt = g.page.inner_text(".cx-page")
     t2_ok = "shares this table" in txt and any(n in txt for n in ("Sharpen", "Expand", "Charge")) and "If Art A =" not in txt
-    g.page.locator(".cx-search input").fill("fire fac"); g.page.wait_for_timeout(200)
+    # v1.0.8b: no Factions section (the Factions tab has it); search still suggests, links and Back work
+    hat_ok = g.page.locator(".cx-cats button", has_text="Factions").count() == 0 and g.page.evaluate("()=>!codexIndex().list.some(e=>e.key.startsWith('fac:'))")
+    g.page.locator(".cx-search input").fill("burn"); g.page.wait_for_timeout(200)
     sugg = g.page.locator(".cx-so").count()
     g.page.keyboard.press("Enter"); g.page.wait_for_timeout(250)
-    txt = g.page.inner_text(".cx-page")
-    hat_ok = "hatred toward metal" in txt.lower() and "DEF -3%, pierce -3%" in txt   # Fire hates Metal
+    first = g.page.inner_text(".cx-path")
     g.page.locator(".cx-page .cx-chip").first.click(); g.page.wait_for_timeout(200)
     linked = g.page.inner_text(".cx-path")
     g.page.get_by_role("button", name="Back", exact=False).first.click(); g.page.wait_for_timeout(200)
-    back_ok = "Fire Faction" in g.page.inner_text(".cx-path")
+    back_ok = g.page.inner_text(".cx-path") == first and linked != first
     g.page.locator(".cx-cats button", has_text="Martial Arts").click()
     g.page.locator(".cx-filter select").first.select_option("all")
     g.page.locator(".cx-filter select").nth(1).select_option("burn"); g.page.wait_for_timeout(150)
     names = g.page.locator(".cx-it .cx-in").all_inner_texts()
     filt_ok = "Flame Palm" in names and "Thunder Sword" not in names and len(names) > 3
     ok = t2_ok and hat_ok and sugg > 0 and back_ok and filt_ok
-    return {"pass": ok, "detail": f"T2 branches={t2_ok}, hatred page={hat_ok}, suggestions={sugg}, linked→{linked.strip()[:40]!r}, back={back_ok}, burn filter={len(names)} results ok={filt_ok}"}
+    return {"pass": ok, "detail": f"T2 branches={t2_ok}, no Factions section={hat_ok}, suggestions={sugg}, linked→{linked.strip()[:40]!r}, back={back_ok}, burn filter={len(names)} results ok={filt_ok}"}
 
 
 def t_save_version(g):
