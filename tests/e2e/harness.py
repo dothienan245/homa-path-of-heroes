@@ -46,7 +46,7 @@ class Game:
             self.ctx.add_init_script(f"try{{if(!localStorage.getItem('homa_lang'))localStorage.setItem('homa_lang','{lang}')}}catch(e){{}}")
         # v1.1.0: the play-data question pops up on the menu after the Story; older tests answer "Later" up front
         if not tel_ask:
-            self.ctx.add_init_script("try{if(!localStorage.getItem('homa_tel'))localStorage.setItem('homa_tel',JSON.stringify({id:'testquiet0000000',seq:0,out:[],chars:{},nChar:0,later1:'1.1.0',later2:'1.1.0'}))}catch(e){}")
+            self.ctx.add_init_script("try{if(!localStorage.getItem('homa_tel'))localStorage.setItem('homa_tel',JSON.stringify({id:'testquiet0000000',seq:0,out:[],chars:{},nChar:0,later1:'1.1.1',later2:'1.1.1'}))}catch(e){}")
         self.page = self.ctx.new_page()
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -85,7 +85,8 @@ class Game:
         self.page.get_by_text("Fire", exact=True).first.click()
         self.page.get_by_role("button", name="Next →").click()
         self.page.get_by_text("Thunder Sword", exact=True).first.click()
-        self.page.get_by_role("button", name="Begin →").click()
+        self.page.get_by_role("button", name="Next →").click()
+        self.page.get_by_role("button", name="Set out →").click()
         self.page.wait_for_timeout(300)
 
     def close(self):

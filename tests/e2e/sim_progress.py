@@ -95,7 +95,7 @@ PROGRESS_JS = r"""
       if(s.phase==="dead"){M.deaths++;return{p:runToPlayer({...s,hp:s.maxHp}),cleared:false}}
       return{p:runToPlayer(s),cleared:s.phase==="victory"}}
     return{p:runToPlayer(s),cleared:false,out:true}}
-  const snap=(tag,pl)=>M.timeline.push({tag,actions:M.actions,min:+(M.ticks*0.4/60).toFixed(1),cl:pl.cl,cp:calcCP(pl.equips,pl.martial),
+  const snap=(tag,pl)=>M.timeline.push({tag,actions:M.actions,min:+(M.ticks*0.4/60).toFixed(1),cl:pl.cl,cp:calcCP(pl.equips,pl.martial),pw:(typeof powerOf==="function"?powerOf(pl):0),
     gear:pl.equips.map(e=>e?e.rarity[0]+e.level:"-").join(" ")});
   // Story
   for(let st=1;st<=10&&M.actions<cfg.maxActions;st++){let ok=false;

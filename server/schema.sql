@@ -15,3 +15,33 @@ CREATE TABLE IF NOT EXISTS feedback (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   pid  TEXT, ver TEXT, kind TEXT, text TEXT, info TEXT, save TEXT, rcv INTEGER
 );
+
+-- v1.1.1 Hero Board (Bảng Anh Hùng) and PvP. Run once more in the D1 console (every statement is "IF NOT EXISTS").
+-- A hero is keyed by hid, a hash of the character id made in the browser; pid is the browser's random telemetry id.
+CREATE TABLE IF NOT EXISTS heroes (
+  hid TEXT PRIMARY KEY, pid TEXT NOT NULL, season TEXT NOT NULL, ver TEXT,
+  name TEXT, code TEXT, elem TEXT, art TEXT, cl INTEGER,
+  best INTEGER DEFAULT 0,          -- best Endless stage this season, from the logged clears
+  pw INTEGER DEFAULT 0,            -- Power the browser computed (used for matchmaking only; the board recomputes it from the card)
+  card TEXT, gh TEXT,              -- the published hero card and its gear hash
+  status TEXT DEFAULT 'pending',   -- ok | pending | removed
+  why TEXT, rc TEXT,               -- why it waits for review; SHA-256 of the recovery code
+  head TEXT, imp INTEGER DEFAULT 0, reports INTEGER DEFAULT 0,
+  pub INTEGER, upd INTEGER, created INTEGER
+);
+CREATE INDEX IF NOT EXISTS heroes_board ON heroes (season, status, best DESC, pw DESC);
+CREATE INDEX IF NOT EXISTS heroes_pid ON heroes (pid);
+-- hash-chained Endless clears: every clear points to the one before it; rcv is the server's own clock
+CREATE TABLE IF NOT EXISTS clears (
+  hid TEXT, seq INTEGER, season TEXT, ver TEXT, st INTEGER, t INTEGER, gh TEXT, pw INTEGER, h TEXT, ph TEXT, brk INTEGER DEFAULT 0, rcv INTEGER,
+  PRIMARY KEY (hid, h)              -- an older save starts a branch: same seq, another hash
+);
+CREATE INDEX IF NOT EXISTS clears_head ON clears (hid, rcv);
+-- PvP battles: kept for balance work by season and version (no browser id is stored here; not removed by the 12-month clean-up)
+CREATE TABLE IF NOT EXISTS pvp (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, season TEXT, ver TEXT, atk TEXT, def TEXT,
+  atk_art TEXT, def_art TEXT, atk_elem TEXT, def_elem TEXT, atk_pw INTEGER, def_pw INTEGER,
+  win INTEGER, turns INTEGER, def_turns INTEGER, first TEXT, hp_a REAL, hp_d REAL, why TEXT, sec INTEGER, rcv INTEGER
+);
+CREATE INDEX IF NOT EXISTS pvp_season ON pvp (season, ver);
+CREATE TABLE IF NOT EXISTS reports (hid TEXT, pid TEXT, why TEXT, rcv INTEGER, PRIMARY KEY (hid, pid));

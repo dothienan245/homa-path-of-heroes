@@ -697,7 +697,7 @@ def t_v108(g):
     g.page.evaluate("()=>document.documentElement.dataset.theme='giay-do'")
     r["hover"] = hov
     g.page.get_by_role("button", name="Next →").click(); g.page.get_by_text("Thunder Sword", exact=True).first.click()
-    g.page.get_by_role("button", name="Begin →").click(); g.page.wait_for_timeout(300)
+    g.page.get_by_role("button", name="Next →").click(); g.page.get_by_role("button", name="Set out →").click(); g.page.wait_for_timeout(300)
     k, p = save_key(g); p["essence"] = 20
     p["inventory"] = [dict(RING, id="t_r1", level=0), dict(RING, id="t_r2", level=0, setId="dragon")]
     g.page.evaluate("([k,v]) => {localStorage.setItem(k, v);localStorage.removeItem('homa_seen')}", [k, json.dumps(p)])   # like a player updating from v1.0.7
@@ -1060,6 +1060,66 @@ def t_v110_phone(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v111(g):
+    """1.1.1 — generated name and code, three-step opening, Power, world names, volume input, EXP toast, faction identity."""
+    P = g.page; r = {}
+    P.get_by_text("Fire", exact=True).first.click(); r["steps1"] = P.locator(".cs-step").count() == 3
+    r["faction_card"] = "Order of the Sacred Flame" in P.locator(".cs-fac").inner_text()
+    P.get_by_role("button", name="Next →").click(); P.get_by_text("Thunder Sword", exact=True).first.click()
+    P.get_by_role("button", name="Next →").click(); P.wait_for_timeout(200)
+    name3 = P.locator(".cs-hero-name").inner_text().strip()
+    P.get_by_role("button", name="Set out →").click(); P.wait_for_timeout(500)
+    hub = P.locator(".hc-name").inner_text().strip()
+    r["name"] = (name3, hub, name3.replace(" ", "") == hub.replace(" ", ""), bool(__import__("re").search(r"#\d{4}$", hub)))
+    st = P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));return [s.heroName,s.heroCode,powerOf(s)]}")
+    r["saved"] = st
+    r["power_card"] = "Power" in P.locator(".hub-char").inner_text()
+    r["story_rec"] = "Recommended ~" in P.locator(".mode-card").first.inner_text()
+    # an older save without a name gets one, always the same for the same character
+    r["old_name"] = P.evaluate("()=>{const a=migrateSave({elemId:'fire',cl:3,charId:'abc123xyz'}),b=migrateSave({elemId:'fire',cl:3,charId:'abc123xyz'});return [a.heroName,a.heroCode,a.heroName===b.heroName&&a.heroCode===b.heroCode]}")
+    r["world"] = P.evaluate("()=>[REALMS[0],REALMS[9],PILL_NAMES[0],makeResetPill().name,ELEM_TITLES.fire[4],MARTIAL_SCHOOLS[0].name,T2_SKILL_LIB['0_0'][0].name]")
+    # volume: typed value is clamped to 0–100
+    open_settings(g); inp = P.locator(".vol-num input").first; inp.fill("250"); inp.press("Enter"); P.wait_for_timeout(150)
+    r["vol"] = inp.input_value(); close_settings(g)
+    # Power in battle header
+    P.locator(".mode-card").first.click(); P.wait_for_timeout(1900)
+    r["battle_power"] = "Power" in P.locator(".actor-card.left").inner_text()
+    ok = (r["steps1"] and r["faction_card"] and r["name"][2] and r["name"][3] and st[0] and len(st[1]) == 4 and st[2] > 0 and r["power_card"] and r["story_rec"]
+          and r["old_name"][2] and r["world"][:3] == ["Novice", "Everlasting", "Wayfarer Crest"] and r["world"][3] == "Attunement Stone" and r["world"][5] == "Thunder Sword"
+          and r["world"][6].endswith("Mastery") and r["vol"] == "100" and r["battle_power"])
+    return {"pass": bool(ok), "detail": str(r)}
+
+
+def t_v111_card_duel(g):
+    """1.1.1 — a hero card rebuilds the same hero; a duel runs to an end with the PvP rules and leaves the hero untouched; the board fails softly offline."""
+    P = g.page
+    r = P.evaluate(r"""()=>{
+      window._homaSetSeed&&window._homaSetSeed(7);
+      const mk=(elem,school)=>{let p=newPlayer(elem);const sc=MARTIAL_SCHOOLS.find(x=>x.id===school);
+        p.martial={id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"epic",scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:8};
+        p.cl=40;p.masteryLv=30;p.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(20,"endless",{slot:sl.id,rarity:"legend"});e.level=12;return e});return p};
+      const a=mk("fire","flame"),b=mk("metal","iron");
+      // upgrade S3 to +10 with branches, as the game does, then rebuild from the card
+      const tbl=martialBranches(b.martial);let m=b.martial.moves[2];
+      for(let L=1;L<=10;L++){m={...m,skillLv:L,power:+(m.power*1.08).toFixed(3)};const o=tbl?.[2]?.[L];if(o){const pk=o[L===5?1:0];m={...pk.f(m),br:{...(m.br||{}),[L]:pk.n}}}}
+      b.martial.moves[2]=m;
+      const card=heroCard(b);const back=heroFromCard(JSON.parse(JSON.stringify(card)));
+      const legacy={...b,martial:{...b.martial,moves:b.martial.moves.map(x=>{const y={...x};delete y.br;return y})}};
+      const inferred=heroCard(legacy).art.mv[2].br;
+      const same=powerOf(b)===powerOf(back)&&back.martial.moves[2].power===m.power;
+      const before=JSON.stringify(a);let s=newDuel(a,card);const hp0=s.maxHp,base=calcMaxHp(a.equips,1,a.cl,a.buffs,getMasteryBonuses(a.elemId,a.masteryLv));let n=0;
+      while(s.phase==="combat"&&n++<400){if(s.pCR>=100){const ac=autoChoose(s);s=executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)}else s=resolveEnemyPhase(s)}
+      return {same,inferred:JSON.stringify(inferred)===JSON.stringify(card.art.mv[2].br),hash:cardHash(card)===cardHash(heroCard(back)),
+        phase:s.phase,res:s.pvpResult,hpMul:Math.round(hp0/base*100)/100,untouched:JSON.stringify(a)===before,steps:n}}""")
+    g.create_char()
+    P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;localStorage.setItem('homa_save',JSON.stringify(s))}")
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    P.locator(".mode-card", has_text="Hero Board").click(); P.wait_for_timeout(1500)
+    r["board_offline"] = P.locator(".hb-modal").count() == 1 and "cannot be reached" in P.locator(".hb-modal").inner_text()
+    ok = r["same"] and r["inferred"] and r["hash"] and r["phase"] == "pvp_end" and r["res"] and r["hpMul"] == 2 and r["untouched"] and r["board_offline"] and not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": bool(ok), "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -1067,7 +1127,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

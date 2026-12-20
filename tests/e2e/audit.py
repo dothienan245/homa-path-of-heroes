@@ -57,7 +57,8 @@ def walk(g, theme):
     p.get_by_text("Fire", exact=True).first.click(); p.wait_for_timeout(200); take(p, "02_create_step1_fire", found)
     p.get_by_role("button", name="Next →").click(); p.wait_for_timeout(200); take(p, "03_create_step2_empty", found)
     p.get_by_text("Thunder Sword", exact=True).first.click(); p.wait_for_timeout(200); take(p, "04_create_step2_art", found)
-    p.get_by_role("button", name="Begin →").click(); p.wait_for_timeout(400)
+    p.get_by_role("button", name="Next →").click(); p.wait_for_timeout(200); take(p, "04b_create_step3_name", found)
+    p.get_by_role("button", name="Set out →").click(); p.wait_for_timeout(400)
     p.reload(); p.wait_for_function("window.homaLoaded===true"); p.wait_for_timeout(300); take(p, "05_continue_screen", found)
     (p.locator(".hub-home").count() or p.get_by_role("button", name="Continue", exact=False).click()); p.wait_for_timeout(300)
     save_edit(g, lambda s: s.update({"storyCleared": True, "essence": 30, "resetPills": 2, "cl": 10, "huntClears": {"hunt_atk": 2},
