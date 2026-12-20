@@ -1,0 +1,19 @@
+HoMa: Path of Heroes — audio credits
+
+MUSIC (assets/audio/music)
+- zen-garden.mp3, summer-rain.mp3, all-the-tea-in-china.mp3, mysterious-string-quintet.mp3
+  "Zen Garden", "Summer Rain", "All The Tea In China", "Mysterious String Quintet" by Shane Ivers
+  https://www.silvermansound.com — licensed under Creative Commons Attribution 4.0 (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+- imperial-china-cinematic.mp3
+  "Imperial China Cinematic" by Silverman Sound Studios — https://www.silvermansound.com — CC BY 4.0
+  Changes: loudness normalised (-18 LUFS), re-encoded as MP3 80 kbps.
+- dragon-dance.mp3, lotus-pond.mp3
+  "Dragon Dance", "Lotus Pond" from "Chinese Game Music" by BiteMe Games — CC0 1.0
+  https://bitemegames.itch.io/chinese-game-music
+  Changes: loop version repeated three times with a fade-out, loudness normalised, MP3.
+
+SOUND EFFECTS (assets/audio/sfx)
+- Interface Sounds, UI Audio, RPG Audio, Impact Sounds by Kenney (www.kenney.nl) — CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Changes: silence trimmed, peak-normalised, MP3 64 kbps mono.

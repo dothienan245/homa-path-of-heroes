@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>HoMa: Path of Heroes v1.0.9b</title>
+<title>HoMa: Path of Heroes v1.1.0</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -470,7 +470,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .mc-x{font-size:var(--fs-xs);color:var(--text-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mc-sets{display:inline-flex;gap:4px;font-size:0.9375rem;color:var(--text)}
 .mc-go{font-size:1.375rem;color:var(--text-2)}
-.fac-card.own{border-color:var(--gold)}
+.fac-card.own{border-color:var(--cat);border-width:2px}
 @media(max-width:900px){.fc-tag{display:none}}
 @media(max-width:720px){.hub-view>.menu-body{flex:none;overflow:visible}.hub .menu-modes{order:-1}.hub .menu-top{gap:var(--sp-2)}.hub .menu-top .nav-end{margin-left:auto;order:2}.hub .cur-bar{order:3}
   .hub .menu-title{font-size:var(--fs-md)}}
@@ -747,6 +747,55 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 /* phones: the card's next-turn tag drops the words that the icons already say (DMG, effect name); the full text stays in its label */
 @media(max-width:720px){.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}}
 @media(max-width:400px){.hub-nav{gap:3px;padding-left:4px;padding-right:4px}.hub-tab{padding:0 1px}.ht-l{font-size:0.6875rem;letter-spacing:-.01em}}
+/* ===== v1.1.0 ===== */
+/* 1: phone tabs show the icon only (the name stays for screen readers and as a tooltip) */
+@media(max-width:720px){.hub-tab .ht-l,.hub-tab .ht-s{display:none!important}.hub-tab .ht-i{font-size:1.375rem}.hub-tab{min-height:48px}}
+/* 2: phone log folds away until asked for */
+.log-toggle{display:none}
+@media(max-width:720px){.log-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:var(--sp-2);min-height:44px;border:0;border-radius:0;background:color-mix(in srgb,var(--text) 7%,transparent)}
+  .logpanel:not(.open){height:auto!important;min-height:0!important}.logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body{display:none}
+  .logpanel.open>.log-body{max-height:40vh}}
+/* 4: your faction: a badge in the corner instead of a gold frame */
+.fc-own{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:0.75rem;font-weight:700;background:var(--text);color:var(--panel);line-height:1}
+/* 7: Gear Advisor — one column on every device */
+.adv2{max-width:560px;width:100%;text-align:left;display:flex;flex-direction:column;gap:var(--sp-2)}
+.adv2 .adv-presets{display:flex;flex-wrap:wrap;gap:6px}
+.adv2 .adv-presets .btn{gap:4px}.adv2 .adv-rec{color:var(--gold)}
+.adv2 .adv-hint{margin-top:-2px}
+.adv2 .adv-ch{display:flex;flex-direction:column;gap:4px;max-height:38vh;overflow:auto}
+.adv2 .adv-row{display:flex;gap:var(--sp-2);align-items:center;padding:6px 8px}
+.adv2 .adv-sw{display:flex;flex-direction:column;min-width:0}
+.adv2 .adv-sw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adv2 .adv-sum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-sm);margin-top:var(--sp-1)}
+.adv2 .adv-apply{width:100%;margin-top:var(--sp-2)}
+.adv2 .adv-done{display:flex;justify-content:space-between;align-items:center;padding:8px 10px}
+.adv2 .adv-more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.adv2 .adv-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
+/* 8: save slots */
+.hc-slots{width:100%;margin-top:var(--sp-1)}
+.slots-m{max-width:520px;width:100%;text-align:left}
+.slots{display:flex;flex-direction:column;gap:var(--sp-2)}
+.slot{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n a" "i a";gap:2px var(--sp-2);padding:10px 12px;align-items:center}
+.slot.on{outline:2px solid var(--gold-fill)}
+.slot-n{grid-area:n;font-weight:600}.slot-i{grid-area:i;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0}
+.slot>.c-2,.slot>.dn{grid-area:i}
+.slot-a{grid-area:a;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:480px){.slot{grid-template-columns:1fr;grid-template-areas:"n" "i" "a"}.slot-a{justify-content:flex-start}}
+.adv2 .adv-more summary::before{content:"▸";margin-right:8px;transition:transform var(--t-fast)}.adv2 .adv-more[open] summary::before{transform:rotate(90deg)}
+/* 10: sound settings */
+.set-vols{display:flex;flex-direction:column;gap:4px;padding:0 0 var(--sp-1) var(--sp-3)}
+.set-vol{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,2fr) 3rem;gap:var(--sp-2);align-items:center;font-size:var(--fs-sm);min-height:44px}
+.set-vol input{width:100%;accent-color:var(--gold)}.set-vol b{text-align:right;font-variant-numeric:tabular-nums}
+/* play data and feedback */
+.tel-ask,.tel-m,.fb-m{max-width:520px;width:100%;text-align:left}
+.tel-ul{margin:0 0 var(--sp-2) 1.2rem;padding:0;font-size:var(--fs-sm);display:flex;flex-direction:column;gap:2px}
+.tel-row{display:flex;gap:var(--sp-2);align-items:center;padding:10px 12px;margin-bottom:var(--sp-1)}
+.tel-m details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.fb-text{width:100%;min-height:8rem;resize:vertical;padding:8px 10px;font:inherit;font-size:var(--fs-md);color:var(--text);background:var(--inset);border:1px solid var(--line);border-radius:var(--r-sm,6px)}
+.fb-chk{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-sm);margin-top:6px;min-height:32px}.fb-chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold)}
+.fb-m .seg{display:flex;flex-wrap:wrap;gap:4px}
+/* v1.1.0 END */
 /* v1.0.9 END */
 </style>
 </head>
@@ -758,19 +807,19 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.0.9b...":"Loading HoMa v1.0.9b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải HoMa v1.1.0...":"Loading HoMa v1.1.0...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[HoMa] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.0.9b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">HoMa v1.1.0 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2415,6 +2464,122 @@ _R(/^(\S+) Faction$/, m => {
   return a ? `Phe ${a}` : null;
 });
 Object.assign(I18N_VI, {
+  "Three save slots: open 👥 Characters on the main menu to play, start or delete a character. New character uses an empty slot instead of replacing yours": "Ba ô lưu: mở 👥 Nhân vật ở màn chính để chơi, tạo hoặc xóa nhân vật. Nhân vật mới dùng ô trống thay vì thay nhân vật hiện tại",
+  "Music and sound effects: calm music in menus, battle music in fights and a boss piece for milestone and Hunt bosses": "Nhạc nền và hiệu ứng âm thanh: nhạc êm ở các màn chính, nhạc chiến đấu trong trận và bản riêng cho Trùm mốc và Trùm Săn",
+  "Settings → Sound: one switch and separate volumes for music, battle effects and interface": "Cài đặt → Âm thanh: một công tắc và âm lượng riêng cho nhạc nền, hiệu ứng chiến đấu và giao diện",
+  "Optional sharing of play data, in two levels asked separately: a short summary after the Story, detailed fight data from Endless stage 20. Both stay off unless you agree, and Settings → Play data can stop or delete them": "Tùy chọn chia sẻ dữ liệu chơi, hai mức hỏi riêng: bản tóm tắt sau Cốt truyện, dữ liệu trận đánh chi tiết từ Vô Tận ải 20. Cả hai đều tắt nếu bạn không đồng ý, và có thể dừng hoặc xóa trong Cài đặt → Dữ liệu chơi",
+  "Settings → Feedback sends a bug report or idea straight to the developer, with game details and your save if you tick them": "Cài đặt → Góp ý gửi báo lỗi hoặc ý tưởng thẳng tới nhà phát triển, kèm thông tin game và bản lưu nếu bạn chọn",
+  "Every new run starts with Auto off at 1×": "Mỗi lượt chơi mới bắt đầu với Tự động tắt, tốc độ 1×",
+  "The wave window no longer waits behind another tab: away from the Battle tab, or with Auto on, loot is collected with a note (rare finds are named)": "Cửa sổ qua đợt không còn chờ sau tab khác: khi không ở tab Chiến đấu hoặc đang bật Tự động, đồ được nhận kèm một thông báo (đồ hiếm có ghi tên)",
+  "Phones: tabs show icons only, and the battle log is folded until you open it": "Điện thoại: tab chỉ hiện biểu tượng, nhật ký trận được thu gọn cho tới khi bạn mở",
+  "Gear Advisor: one short layout on every device — pick a build, see the changes at once, Apply. Priorities, minimums and favoured sets fold away under Fine-tune": "Cố vấn trang bị: một bố cục gọn cho mọi thiết bị — chọn lối xây dựng, xem ngay thay đổi, bấm Áp dụng. Ưu tiên, mức tối thiểu và bộ ưu tiên được gập trong Tinh chỉnh",
+  "Your faction is marked with a badge instead of a gold frame (gold looked like Earth)": "Phe của bạn được đánh dấu bằng huy hiệu thay vì viền vàng (viền vàng trùng màu phe Thổ)",
+  "Red dots are kept per character, so a new character no longer shows the old one's dots": "Dấu đỏ được nhớ theo từng nhân vật, nên nhân vật mới không còn hiện dấu đỏ của nhân vật cũ",
+  "Characters": "Nhân vật",
+  "Play data": "Dữ liệu chơi",
+  "Sound": "Âm thanh"
+});
+Object.assign(I18N_VI, {
+  "👥 Characters": "👥 Nhân vật",
+  "Characters": "Nhân vật",
+  "· playing now": "· đang chơi",
+  "Empty": "Trống",
+  "Cannot be read": "Không đọc được",
+  "Story cleared": "Đã vượt Cốt truyện",
+  "Story in progress": "Đang chơi Cốt truyện",
+  "Endless best": "Vô Tận cao nhất",
+  "New character": "Nhân vật mới",
+  "Play": "Chơi",
+  "Delete": "Xóa",
+  "Each slot keeps its own character and Gear Advisor priorities. Language, theme and sound settings are shared.": "Mỗi ô giữ một nhân vật riêng cùng ưu tiên của Cố vấn trang bị. Ngôn ngữ, màu giao diện và âm thanh dùng chung.",
+  "This cannot be undone. Export the character first if you might want it back.": "Không thể hoàn tác. Hãy xuất nhân vật trước nếu bạn có thể muốn lấy lại.",
+  "Start a new character in another slot?": "Tạo nhân vật mới ở ô khác?",
+  "Sound": "Âm thanh",
+  "Music": "Nhạc nền",
+  "Battle effects": "Hiệu ứng chiến đấu",
+  "Interface": "Giao diện",
+  "Play data": "Dữ liệu chơi",
+  "Manage…": "Quản lý…",
+  "Feedback": "Góp ý",
+  "💬 Send feedback": "💬 Gửi góp ý",
+  "Sound effects": "Hiệu ứng âm thanh",
+  "Licensed under": "Cấp phép theo",
+  "Loudness evened out and converted to MP3.": "Đã cân độ lớn và chuyển sang MP3.",
+  "Interface Sounds, UI Audio, RPG Audio and Impact Sounds by": "Interface Sounds, UI Audio, RPG Audio và Impact Sounds của",
+  "Your current gear is already the best for this build.": "Trang bị hiện tại đã tốt nhất cho lối xây dựng này.",
+  "Fine-tune": "Tinh chỉnh",
+  "My presets": "Mẫu của tôi",
+  "Your faction": "Phe của bạn",
+  "Show the log": "Mở nhật ký",
+  "Hide the log": "Ẩn nhật ký",
+  "Log": "Nhật ký",
+  "Report": "Báo cáo",
+  "Share a short summary of your play?": "Chia sẻ bản tóm tắt quá trình chơi?",
+  "Share detailed fight data?": "Chia sẻ dữ liệu trận đánh chi tiết?",
+  "Your highest stage in Story and Endless": "Ải cao nhất của bạn ở Cốt truyện và Vô Tận",
+  "How long you have played and how many times you fell": "Thời gian bạn đã chơi và số lần tử trận",
+  "Your level, and which character slot (as a number) it is": "Cấp của bạn, và đây là nhân vật ở ô thứ mấy (dạng số)",
+  "It shows where players stop, so the early game can be made smoother.": "Dữ liệu cho biết người chơi dừng ở đâu, để phần đầu game được làm mượt hơn.",
+  "Each stage you clear: time taken, HP lost, martial art, level, CP, Auto on or off": "Mỗi ải bạn vượt: thời gian, lượng HP mất, công pháp, cấp, CP, có bật Tự động hay không",
+  "Each fall: stage, wave, whether it was a boss, and what you chose next": "Mỗi lần tử trận: ải, đợt, có phải Trùm không, và bạn chọn gì sau đó",
+  "Breakthroughs and Gear Advisor use": "Đột phá và việc dùng Cố vấn trang bị",
+  "It shows which stages, arts and bosses are too hard or too easy, so the balance can be tuned.": "Dữ liệu cho biết ải, công pháp và Trùm nào quá khó hay quá dễ, để chỉnh cân bằng.",
+  "What is sent": "Gửi những gì",
+  "Why": "Để làm gì",
+  "No name, e-mail, IP address or device details are kept. A random code stands for this browser. You can stop or delete everything at any time in Settings → Play data.": "Không lưu tên, e-mail, địa chỉ IP hay thông tin thiết bị. Một mã ngẫu nhiên đại diện cho trình duyệt này. Bạn có thể dừng hoặc xóa toàn bộ bất cứ lúc nào trong Cài đặt → Dữ liệu chơi.",
+  "Ask me later": "Hỏi sau",
+  "No, thanks": "Không, cảm ơn",
+  "Yes, share": "Đồng ý chia sẻ",
+  "Summary": "Tóm tắt",
+  "Detailed fights": "Trận đánh chi tiết",
+  "Sharing": "Đang chia sẻ",
+  "Not sharing": "Không chia sẻ",
+  "Opens after the Story is cleared": "Mở sau khi vượt Cốt truyện",
+  "What each level sends": "Mỗi mức gửi những gì",
+  "Delete my shared data": "Xóa dữ liệu tôi đã chia sẻ",
+  "Delete everything this browser has sent and stop sharing?": "Xóa mọi thứ trình duyệt này đã gửi và dừng chia sẻ?",
+  "Your shared data was deleted": "Đã xóa dữ liệu bạn chia sẻ",
+  "Could not reach the server; sharing is off, try deleting again later": "Không kết nối được máy chủ; đã dừng chia sẻ, hãy thử xóa lại sau",
+  "HoMa has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Both levels are off unless you turn them on.": "HoMa ít người chơi nên cân bằng được kiểm bằng mô phỏng máy. Dữ liệu chơi thật, nếu bạn chọn chia sẻ, cho biết mô phỏng sai ở đâu. Cả hai mức đều tắt cho tới khi bạn bật.",
+  "Data is kept for at most 12 months.": "Dữ liệu được giữ tối đa 12 tháng.",
+  "Bug": "Lỗi",
+  "Idea": "Ý tưởng",
+  "Balance": "Cân bằng",
+  "Other": "Khác",
+  "Kind": "Loại",
+  "Your message": "Nội dung",
+  "What happened, and what did you expect?": "Chuyện gì đã xảy ra, và bạn mong đợi điều gì?",
+  "Tell us what you think": "Cho biết suy nghĩ của bạn",
+  "Include game details (version, screen size, language, current mode and stage)": "Kèm thông tin game (phiên bản, kích thước màn hình, ngôn ngữ, chế độ và ải hiện tại)",
+  "Attach my save, so the problem can be reproduced": "Đính kèm bản lưu để có thể tái hiện lỗi",
+  "Please do not write personal details. Messages are kept for at most 12 months.": "Vui lòng không ghi thông tin cá nhân. Góp ý được giữ tối đa 12 tháng.",
+  "Send": "Gửi",
+  "Sending…": "Đang gửi…",
+  "Thank you — your message was sent": "Cảm ơn bạn — góp ý đã được gửi",
+  "Could not send. Check the connection and try again": "Không gửi được. Kiểm tra kết nối rồi thử lại",
+  "Preset name": "Tên mẫu"
+});
+Object.assign(I18N_VI_NUM, {
+  "slot #/#": "ô #/#",
+  "stage #": "ải #",
+  "Slot #": "Ô #",
+  "Delete the character in slot #?": "Xóa nhân vật ở ô #?",
+  "The new character goes into the empty slot #. This character stays in slot #.": "Nhân vật mới vào ô trống #. Nhân vật này vẫn ở ô #.",
+  "All # slots are in use. The character in slot # is replaced once the new one starts. Export it first if you want to keep it.": "Cả # ô đều đã dùng. Nhân vật ở ô # sẽ bị thay khi nhân vật mới bắt đầu. Hãy xuất ra trước nếu muốn giữ.",
+  "Goes into an empty slot, or replaces this character when all # slots are used.": "Vào một ô trống, hoặc thay nhân vật này khi cả # ô đều đã dùng.",
+  "# locked item stayed in the bag.": "# món bị khóa vẫn nằm trong túi.",
+  "# locked items stayed in the bag.": "# món bị khóa vẫn nằm trong túi.",
+  "Opens at Endless stage #": "Mở từ Vô Tận ải #",
+  "# / #": "# / #",
+  "Log · Report · #": "Nhật ký · Báo cáo · #",
+  "CP # → #": "CP # → #"
+});
+_R(/^★ suits (.+)\. Nothing moves until you press Apply\.$/, m => `★ hợp với ${T(m[1])}. Không có gì thay đổi cho tới khi bạn bấm Áp dụng.`);
+_R(/^(Music|Battle effects|Interface) volume$/, m => `Âm lượng ${T(m[1]).toLowerCase()}`);
+_R(/^Delete preset (.+)$/, m => `Xóa mẫu ${m[1]}`);
+_R(/^Minimums not reached: (.+)$/, m => `Chưa đạt mức tối thiểu: ${m[1]}`);
+_R(/^Browser code: ([a-z0-9]+)\. Data is kept for at most 12 months\.$/, m => `Mã trình duyệt: ${m[1]}. Dữ liệu được giữ tối đa 12 tháng.`);
+Object.assign(I18N_VI, {
   "Settings in battle now match the main menu, including New character (with the same confirmation and Export button)": "Cài đặt trong trận nay giống hệt ở màn chính, có cả Nhân vật mới (cùng hộp xác nhận và nút Xuất bản lưu)",
   "Back to the main menu is an ordinary button, no longer red: nothing is lost": "Nút Về màn chính là nút thường, không còn màu đỏ: không mất gì cả",
   "Next and Replay Hunt react to the pointer like the other battle buttons (they used to turn dark)": "Nút Tiếp và Săn lại phản hồi khi trỏ chuột giống các nút khác trong trận (trước đây bị tối màu)",
@@ -3247,10 +3412,12 @@ function withTransition(kind, fn, srcEl) {
   t.finished.then(done, done);
 }
 function SettingsMenu({
+  onData,
+  onFeedback,
   lang,
   setLang,
-  sfxOn,
-  setSfxOn,
+  aud,
+  setAud,
   theme,
   setTheme,
   motion,
@@ -3299,12 +3466,27 @@ function SettingsMenu({
   }, l)))), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Sound"), React.createElement("button", {
-    className: `btn${sfxOn ? " is-sel" : ""}`,
-    onClick: () => {
-      SFX.setSfxMuted(sfxOn);
-      setSfxOn(!sfxOn);
-    }
-  }, sfxOn ? "🔊 On" : "🔇 Off")), setTheme && React.createElement("div", {
+    className: `btn${aud.on ? " is-sel" : ""}`,
+    "aria-pressed": aud.on,
+    onClick: () => setAud({
+      on: !aud.on
+    })
+  }, aud.on ? "🔊 On" : "🔇 Off")), aud.on && React.createElement("div", {
+    className: "set-vols"
+  }, [["music", "Music"], ["sfx", "Battle effects"], ["ui", "Interface"]].map(([k, l]) => React.createElement("label", {
+    key: k,
+    className: "set-vol"
+  }, React.createElement("span", null, l), React.createElement("input", {
+    type: "range",
+    min: "0",
+    max: "100",
+    step: "5",
+    value: Math.round(aud[k] * 100),
+    onChange: e => setAud({
+      [k]: +e.target.value / 100
+    }),
+    "aria-label": `${l} volume`
+  }), React.createElement("b", null, `${Math.round(aud[k] * 100)}%`)))), setTheme && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Colours"), React.createElement("div", {
     className: "seg",
@@ -3333,7 +3515,25 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.0.9b")), React.createElement("div", {
+  }, "v1.1.0")), TEL.ready() && React.createElement("div", {
+    className: "set-row"
+  }, React.createElement("span", null, "Play data"), React.createElement("button", {
+    className: "btn",
+    "data-act": "data",
+    onClick: () => {
+      onClose();
+      onData();
+    }
+  }, "Manage…")), TEL.ready() && React.createElement("div", {
+    className: "set-row"
+  }, React.createElement("span", null, "Feedback"), React.createElement("button", {
+    className: "btn",
+    "data-act": "feedback",
+    onClick: () => {
+      onClose();
+      onFeedback();
+    }
+  }, "💬 Send feedback")), React.createElement("div", {
     className: "set-links"
   }, React.createElement("button", {
     className: "btn has-dot",
@@ -3360,7 +3560,7 @@ function SettingsMenu({
     className: "set-danger"
   }, React.createElement("span", {
     className: "fs-xs c-2"
-  }, "Replaces the character saved in this browser."), React.createElement("button", {
+  }, `Goes into an empty slot, or replaces this character when all ${SLOT_COUNT} slots are used.`), React.createElement("button", {
     className: "btn btn--danger",
     onClick: () => {
       onClose();
@@ -3381,6 +3581,14 @@ function CreditsModal({
     sub: `${c.n} icons`,
     a: c
   })), {
+    k: "music",
+    t: "Music",
+    sub: "CC BY 4.0 · CC0"
+  }, {
+    k: "sfx",
+    t: "Sound effects",
+    sub: "Kenney · CC0"
+  }, {
     k: "fonts",
     t: "Fonts",
     sub: "SIL Open Font License 1.1"
@@ -3408,7 +3616,41 @@ function CreditsModal({
   }, "license"), "). ", React.createElement("span", null, "Recoloured and packed into a font.")) : x.a ? React.createElement("div", {
     className: "mt-2 fs-sm c-2",
     "data-notr": true
-  }, x.a.icons.join(", ")) : x.k === "fonts" ? React.createElement("div", {
+  }, x.a.icons.join(", ")) : x.k === "music" ? React.createElement("div", {
+    className: "mt-2 fs-sm"
+  }, React.createElement("div", {
+    className: "mb-1",
+    "data-notr": true
+  }, "\u201CZen Garden\u201D, \u201CSummer Rain\u201D, \u201CAll The Tea In China\u201D, \u201CMysterious String Quintet\u201D by Shane Ivers \u2014 ", React.createElement("a", {
+    href: "https://www.silvermansound.com",
+    target: "_blank",
+    rel: "noopener"
+  }, "silvermansound.com")), React.createElement("div", {
+    className: "mb-1",
+    "data-notr": true
+  }, "\u201CImperial China Cinematic\u201D by Silverman Sound Studios \u2014 ", React.createElement("a", {
+    href: "https://www.silvermansound.com",
+    target: "_blank",
+    rel: "noopener"
+  }, "silvermansound.com")), React.createElement("div", {
+    className: "mb-2"
+  }, React.createElement("span", null, "Licensed under"), " ", React.createElement("a", {
+    href: "https://creativecommons.org/licenses/by/4.0/",
+    target: "_blank",
+    rel: "noopener"
+  }, "CC BY 4.0"), ". ", React.createElement("span", null, "Loudness evened out and converted to MP3.")), React.createElement("div", {
+    "data-notr": true
+  }, "\u201CDragon Dance\u201D, \u201CLotus Pond\u201D \u2014 BiteMe Games, ", React.createElement("a", {
+    href: "https://bitemegames.itch.io/chinese-game-music",
+    target: "_blank",
+    rel: "noopener"
+  }, "Chinese Game Music"), " (CC0)")) : x.k === "sfx" ? React.createElement("div", {
+    className: "mt-2 fs-sm"
+  }, React.createElement("span", null, "Interface Sounds, UI Audio, RPG Audio and Impact Sounds by"), " ", React.createElement("a", {
+    href: "https://kenney.nl",
+    target: "_blank",
+    rel: "noopener"
+  }, "Kenney"), " \u2014 CC0.") : x.k === "fonts" ? React.createElement("div", {
     className: "mt-2 fs-sm"
   }, "Noto Serif, Noto Sans \u2014 SIL Open Font License 1.1.") : React.createElement("div", {
     className: "mt-2 fs-sm"
@@ -3460,55 +3702,504 @@ function CreditsModal({
     className: "chev"
   })), open.has(x.k) && body(x)))));
 }
-const SFX = (() => {
-  let ctx,
-    sfxMuted = false,
-    vol = 0.25;
-  const getCtx = () => {
-    if (!ctx) try {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {}
-    return ctx;
-  };
-  const play = (freq, type, dur, v = 0.2) => {
-    if (sfxMuted) return;
-    try {
-      const c = getCtx();
-      if (!c) return;
-      const o = c.createOscillator(),
-        g = c.createGain();
-      o.type = type;
-      o.frequency.value = freq;
-      g.gain.value = v * vol;
-      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
-      o.connect(g);
-      g.connect(c.destination);
-      o.start();
-      o.stop(c.currentTime + dur);
-    } catch (e) {}
-  };
-  const chord = (ns, t, d, v) => ns.forEach((n, i) => setTimeout(() => play(n, t, d, v), i * 65));
+const AUDIO_DEF = {
+  on: true,
+  music: 0.5,
+  sfx: 0.7,
+  ui: 0.5
+};
+function getAudioPrefs() {
+  try {
+    const v = JSON.parse(localStorage.getItem("homa_audio") || "null");
+    if (v && typeof v === "object") return {
+      ...AUDIO_DEF,
+      ...v
+    };
+  } catch (e) {}
   return {
-    hit: () => play(220, 'square', 0.08, 0.12),
-    skill: () => play(600, 'sine', 0.14, 0.14),
-    crit: () => {
-      play(800, 'sine', 0.1, 0.17);
-      setTimeout(() => play(1200, 'sine', 0.07, 0.11), 60);
+    ...AUDIO_DEF
+  };
+}
+const MUSIC = {
+  calm: ["zen-garden", "summer-rain", "lotus-pond"],
+  battle: ["dragon-dance", "all-the-tea-in-china", "mysterious-string-quintet"],
+  boss: ["imperial-china-cinematic"]
+};
+const SFX_FILES = {
+  hit: 4,
+  skill: 3,
+  crit: 4,
+  hurt: 4,
+  shield: 1,
+  kill: 1,
+  death: 1,
+  boss: 1,
+  enrage: 1,
+  wave: 1,
+  stage: 1,
+  loot: 1,
+  rare: 1,
+  level: 1,
+  equip: 1,
+  fuse: 1,
+  book: 1,
+  save: 1,
+  ui_click: 1,
+  ui_open: 1,
+  ui_close: 1,
+  ui_tab: 1,
+  ui_toggle: 1,
+  ui_error: 1,
+  ui_confirm: 1
+};
+const SFX = (() => {
+  let prefs = getAudioPrefs(),
+    ctx = null,
+    master,
+    gMusic,
+    gSfx,
+    gUi,
+    unlocked = false;
+  const bufs = {},
+    loading = {};
+  let mood = null,
+    deck = [null, null],
+    cur = 0,
+    trackIdx = {
+      calm: 0,
+      battle: 0,
+      boss: 0
     },
-    die: () => play(100, 'sawtooth', 0.22, 0.1),
-    levelUp: () => chord([523, 659, 784], 'sine', 0.1, 0.14),
-    loot: () => play(880, 'triangle', 0.1, 0.09),
-    boss: () => play(120, 'sawtooth', 0.35, 0.13),
-    equip: () => chord([440, 554], 'triangle', 0.07, 0.09),
-    fuse: () => chord([330, 440, 660, 880], 'sine', 0.09, 0.12),
-    save: () => chord([660, 880], 'triangle', 0.05, 0.07),
-    enrage: () => play(150, 'sawtooth', 0.2, 0.15),
-    setSfxMuted: m => {
-      sfxMuted = m;
+    fadeT = null,
+    duck = 1;
+  const base = () => {
+    try {
+      return new URL("assets/audio/", document.baseURI).href;
+    } catch (e) {
+      return "assets/audio/";
+    }
+  };
+  const setG = (g, v) => {
+    if (g && ctx) g.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+  };
+  const apply = () => {
+    if (!ctx) return;
+    setG(master, prefs.on ? 1 : 0);
+    setG(gMusic, prefs.music * duck);
+    setG(gSfx, prefs.sfx);
+    setG(gUi, prefs.ui);
+  };
+  const init = () => {
+    if (ctx || !prefs.on) return !!ctx;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+      gMusic = ctx.createGain();
+      gSfx = ctx.createGain();
+      gUi = ctx.createGain();
+      [gMusic, gSfx, gUi].forEach(g => g.connect(master));
+      apply();
+    } catch (e) {
+      ctx = null;
+    }
+    return !!ctx;
+  };
+  const load = name => {
+    if (bufs[name] || loading[name] || !ctx) return;
+    loading[name] = 1;
+    fetch(base() + "sfx/" + name + ".mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(d => {
+      bufs[name] = d;
+    }).catch(() => {}).finally(() => {
+      loading[name] = 0;
+    });
+  };
+  const preload = () => Object.entries(SFX_FILES).forEach(([k, n]) => {
+    for (let i = 0; i < n; i++) load(n > 1 ? k + i : k);
+  });
+  const fire = (k, ui) => {
+    if (!prefs.on || !unlocked || !init()) return;
+    const n = SFX_FILES[k];
+    if (!n) return;
+    const name = n > 1 ? k + Math.floor(Math.random() * n) : k;
+    const b = bufs[name];
+    if (!b) {
+      load(name);
+      return;
+    }
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = b;
+      src.playbackRate.value = ui ? 1 : 0.96 + Math.random() * 0.08;
+      src.connect(ui ? gUi : gSfx);
+      src.start();
+    } catch (e) {}
+  };
+  const mkDeck = () => {
+    const el = new Audio();
+    el.preload = "none";
+    let node = null,
+      g = null;
+    try {
+      node = ctx.createMediaElementSource(el);
+      g = ctx.createGain();
+      g.gain.value = 0;
+      node.connect(g);
+      g.connect(gMusic);
+    } catch (e) {}
+    el.addEventListener("ended", () => {
+      if (mood) next();
+    });
+    return {
+      el,
+      g
+    };
+  };
+  const fadeTo = (d, v, sec) => {
+    if (d && d.g && ctx) {
+      const t = ctx.currentTime;
+      d.g.gain.cancelScheduledValues(t);
+      d.g.gain.setValueAtTime(d.g.gain.value, t);
+      d.g.gain.linearRampToValueAtTime(v, t + sec);
+    }
+  };
+  const startTrack = name => {
+    if (!init() || !unlocked) return;
+    if (!deck[0]) {
+      deck = [mkDeck(), mkDeck()];
+    }
+    const old = deck[cur];
+    cur = 1 - cur;
+    const d = deck[cur];
+    fadeTo(old, 0, 1.5);
+    clearTimeout(fadeT);
+    fadeT = setTimeout(() => {
+      try {
+        old.el.pause();
+      } catch (e) {}
+    }, 1600);
+    d.el.src = base() + "music/" + name + ".mp3";
+    d.el.currentTime = 0;
+    const p = d.el.play();
+    if (p && p.catch) p.catch(() => {});
+    fadeTo(d, 1, 1.5);
+  };
+  const next = () => {
+    if (!mood) return;
+    const list = MUSIC[mood];
+    trackIdx[mood] = (trackIdx[mood] + 1) % list.length;
+    startTrack(list[trackIdx[mood]]);
+  };
+  const setMood = m => {
+    if (m === mood) return;
+    mood = m;
+    if (!m) {
+      deck.forEach(d => d && fadeTo(d, 0, 1.2));
+      return;
+    }
+    if (!prefs.on || prefs.music <= 0 || !unlocked) return;
+    startTrack(MUSIC[m][trackIdx[m] % MUSIC[m].length]);
+  };
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    if (!prefs.on) return;
+    init();
+    try {
+      ctx.resume();
+    } catch (e) {}
+    preload();
+    if (mood) {
+      const m = mood;
+      mood = null;
+      setMood(m);
+    }
+  };
+  if (typeof window !== "undefined") {
+    ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, unlock, {
+      once: false,
+      passive: true,
+      capture: true
+    }));
+    document.addEventListener("visibilitychange", () => {
+      if (!ctx) return;
+      if (document.hidden) ctx.suspend && ctx.suspend();else if (prefs.on) ctx.resume && ctx.resume();
+    });
+  }
+  const setPrefs = p => {
+    const wasOn = prefs.on,
+      oldMusic = prefs.music;
+    prefs = {
+      ...prefs,
+      ...p
+    };
+    try {
+      localStorage.setItem("homa_audio", JSON.stringify(prefs));
+    } catch (e) {}
+    if (prefs.on && !wasOn && unlocked) {
+      init();
+      try {
+        ctx.resume();
+      } catch (e) {}
+      preload();
+    }
+    apply();
+    if (prefs.on && mood && unlocked && (!wasOn || oldMusic <= 0 && prefs.music > 0)) {
+      const m = mood;
+      mood = null;
+      setMood(m);
+    }
+  };
+  return {
+    hit: () => fire("hit"),
+    skill: () => fire("skill"),
+    crit: () => fire("crit"),
+    hurt: () => fire("hurt"),
+    shield: () => fire("shield"),
+    kill: () => fire("kill"),
+    die: () => fire("death"),
+    levelUp: () => fire("level"),
+    loot: () => fire("loot"),
+    rare: () => fire("rare"),
+    boss: () => fire("boss"),
+    wave: () => fire("wave"),
+    stage: () => fire("stage"),
+    equip: () => fire("equip"),
+    fuse: () => fire("fuse"),
+    save: () => fire("save"),
+    enrage: () => fire("enrage"),
+    book: () => fire("book"),
+    ui: k => fire("ui_" + k, true),
+    mood: setMood,
+    duck: v => {
+      duck = v;
+      apply();
     },
-    isSfxMuted: () => sfxMuted
+    prefs: () => ({
+      ...prefs
+    }),
+    setPrefs,
+    setSfxMuted: m => setPrefs({
+      on: !m
+    }),
+    isSfxMuted: () => !prefs.on
   };
 })();
+const TEL_URL = "https://homa-telemetry.do-thienan-contact.workers.dev";
+const TEL_VER = "1.1.0";
+function hash8(x) {
+  let h = 2166136261;
+  const s = String(x || "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+const TEL = (() => {
+  const load = () => {
+    try {
+      return JSON.parse(localStorage.getItem("homa_tel") || "null") || {};
+    } catch (e) {
+      return {};
+    }
+  };
+  let st = load();
+  let paused = false,
+    busy = false;
+  const save = () => {
+    try {
+      localStorage.setItem("homa_tel", JSON.stringify(st));
+    } catch (e) {}
+  };
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, "0")).join("").slice(0, 16);
+  if (!st.id) {
+    st = {
+      id: newId(),
+      seq: 0,
+      out: [],
+      chars: {},
+      nChar: 0
+    };
+    save();
+  }
+  st.out = st.out || [];
+  st.chars = st.chars || {};
+  const on = l => st["l" + l] === "yes" && !!TEL_URL;
+  const charOf = cid => {
+    let c = st.chars[cid];
+    if (!c) {
+      st.nChar = (st.nChar || 0) + 1;
+      c = st.chars[cid] = {
+        n: st.nChar,
+        play: 0,
+        deaths: 0,
+        c: hash8(cid)
+      };
+      save();
+    }
+    return c;
+  };
+  const send = beacon => {
+    if (!TEL_URL || paused || busy || !st.out.length) return;
+    const batch = st.out.slice(0, 50);
+    const body = JSON.stringify({
+      v: TEL_VER,
+      id: st.id,
+      ev: batch
+    });
+    const drop = () => {
+      const ss = new Set(batch.map(e => e.s));
+      st.out = st.out.filter(e => !ss.has(e.s));
+      save();
+    };
+    if (beacon && navigator.sendBeacon) {
+      try {
+        if (navigator.sendBeacon(TEL_URL + "/e", new Blob([body], {
+          type: "text/plain"
+        }))) drop();
+      } catch (e) {}
+      return;
+    }
+    busy = true;
+    fetch(TEL_URL + "/e", {
+      method: "POST",
+      body,
+      headers: {
+        "content-type": "text/plain"
+      },
+      keepalive: true
+    }).then(r => r.json().catch(() => ({})).then(j => {
+      if (j && j.pause) paused = true;
+      if (r.ok || r.status === 400) drop();
+    })).catch(() => {}).finally(() => {
+      busy = false;
+    });
+  };
+  const push = (lvl, k, data, force) => {
+    if (!force && !on(lvl)) return;
+    st.seq = (st.seq || 0) + 1;
+    st.out.push({
+      s: st.seq,
+      t: Date.now(),
+      lvl,
+      k,
+      ...data
+    });
+    if (st.out.length > 300) st.out = st.out.slice(-300);
+    save();
+    if (st.out.length >= 20) send();
+  };
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) send(true);
+    });
+    setInterval(() => send(), 90e3);
+  }
+  return {
+    ready: () => !!TEL_URL,
+    id: () => st.id,
+    state: l => st["l" + l] || null,
+    shouldAsk: l => !!TEL_URL && !st["l" + l] && st["later" + l] !== TEL_VER,
+    later: l => {
+      st["later" + l] = TEL_VER;
+      save();
+    },
+    consent: (l, yes, extra) => {
+      const was = st["l" + l];
+      st["l" + l] = yes ? "yes" : "no";
+      save();
+      if (yes) push(l, "consent", {
+        ...(extra || {})
+      });else if (was === "yes") {
+        push(l, "off", {}, true);
+        send();
+      }
+    },
+    forget: () => {
+      const id = st.id;
+      st = {
+        id: newId(),
+        seq: 0,
+        out: [],
+        chars: {},
+        nChar: 0,
+        l1: "no",
+        l2: "no"
+      };
+      save();
+      if (TEL_URL) return fetch(TEL_URL + "/forget", {
+        method: "POST",
+        body: JSON.stringify({
+          id
+        }),
+        headers: {
+          "content-type": "text/plain"
+        }
+      }).then(r => r.ok).catch(() => false);
+      return Promise.resolve(false);
+    },
+    char: charOf,
+    saveNow: save,
+    tick: (cid, sec) => {
+      if (!on(1) && !on(2)) return;
+      const c = charOf(cid);
+      c.play += sec;
+      save();
+    },
+    death: cid => {
+      const c = charOf(cid);
+      c.deaths++;
+      save();
+    },
+    l1: p => {
+      if (!on(1) || !p) return;
+      const c = charOf(p.charId);
+      push(1, "sum", {
+        c: c.c,
+        n: c.n,
+        story: !!p.storyCleared,
+        best: p.achievements?.endlessBest || 0,
+        cl: p.cl || 1,
+        play: Math.round(c.play / 60),
+        deaths: c.deaths
+      });
+    },
+    l2: (k, cid, data) => {
+      if (!on(2)) return;
+      const c = charOf(cid);
+      push(2, k, {
+        c: c.c,
+        n: c.n,
+        ...data
+      });
+    },
+    feedback: o => {
+      if (!TEL_URL) return Promise.resolve(false);
+      return fetch(TEL_URL + "/f", {
+        method: "POST",
+        body: JSON.stringify({
+          v: TEL_VER,
+          id: st.id,
+          ...o
+        }),
+        headers: {
+          "content-type": "text/plain"
+        }
+      }).then(r => r.ok).catch(() => false);
+    },
+    flush: () => send()
+  };
+})();
+if (typeof document !== "undefined") document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("button,[role=tab],summary");
+  if (!b) return;
+  if (b.disabled || b.getAttribute("aria-disabled") === "true") {
+    SFX.ui("error");
+    return;
+  }
+  if (b.classList.contains("hub-tab") || b.getAttribute("role") === "tab") SFX.ui("tab");else if (b.hasAttribute("data-close")) SFX.ui("close");else if (b.closest(".seg") || b.hasAttribute("aria-pressed")) SFX.ui("toggle");else SFX.ui("click");
+}, true);
 const RARITIES = ["common", "uncommon", "rare", "epic", "legend", "mythic"];
 const R_NAME = {
   common: "Common",
@@ -9566,6 +10257,24 @@ function advBetter(run, item, cfg, cache) {
   t[si] = item;
   return advScore(advStats(t, cache.c), cache.u, cache.w, cfg.mins) + advSetBonus(t, cfg.sets) > cache.base + 0.05;
 }
+const SLOT_COUNT = 3;
+function getSlot() {
+  try {
+    const n = +localStorage.getItem("homa_slot");
+    return n >= 1 && n <= SLOT_COUNT ? n : 1;
+  } catch (e) {
+    return 1;
+  }
+}
+function setSlot(n) {
+  try {
+    localStorage.setItem("homa_slot", String(n));
+  } catch (e) {}
+}
+function slotKey(n) {
+  n = n || getSlot();
+  return n === 1 ? "homa_save" : "homa_save_" + n;
+}
 const SAVE_KEY = "homa_save";
 const LEGACY_SAVE_KEYS = ["homa_v640", "homa_v630", "homa_v626"];
 const SAVE_VERSION = 1;
@@ -9701,21 +10410,23 @@ function migrateSave(raw) {
 function isPlayerSave(p) {
   return !!(p && typeof p === "object" && p.elemId && ELEM_MAP[p.elemId] && !p._pvp);
 }
-const SAVE_BACKUP_KEY = SAVE_KEY + ":backup",
-  SAVE_BROKEN_KEY = SAVE_KEY + ":broken";
+const backupKey = n => slotKey(n) + ":backup",
+  brokenKey = n => slotKey(n) + ":broken";
 function saveToLS(p) {
   try {
+    const k = slotKey();
     const nv = JSON.stringify({
       ...p,
-      saveVersion: SAVE_VERSION
+      saveVersion: SAVE_VERSION,
+      savedAt: Date.now()
     });
-    const old = localStorage.getItem(SAVE_KEY);
+    const old = localStorage.getItem(k);
     if (old && old !== nv) {
       try {
-        if (isPlayerSave(JSON.parse(old))) localStorage.setItem(SAVE_BACKUP_KEY, old);
+        if (isPlayerSave(JSON.parse(old))) localStorage.setItem(backupKey(), old);
       } catch (e) {}
     }
-    localStorage.setItem(SAVE_KEY, nv);
+    localStorage.setItem(k, nv);
     return true;
   } catch (e) {
     return false;
@@ -9723,7 +10434,7 @@ function saveToLS(p) {
 }
 function readBackupSave() {
   try {
-    const b = localStorage.getItem(SAVE_BACKUP_KEY);
+    const b = localStorage.getItem(backupKey());
     if (!b) return null;
     const p = migrateSave(JSON.parse(b));
     return isPlayerSave(p) ? p : null;
@@ -9731,10 +10442,63 @@ function readBackupSave() {
     return null;
   }
 }
+function slotInfo(n) {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(slotKey(n));
+  } catch (e) {}
+  if (!raw && n === 1) {
+    for (const k of LEGACY_SAVE_KEYS) {
+      try {
+        raw = localStorage.getItem(k);
+      } catch (e) {}
+      if (raw) break;
+    }
+  }
+  if (!raw) return {
+    n,
+    empty: true
+  };
+  try {
+    const p = JSON.parse(raw);
+    if (!isPlayerSave(p)) return {
+      n,
+      broken: true
+    };
+    return {
+      n,
+      cl: p.cl || 1,
+      elemId: p.elemId,
+      art: p.martial?.name || "",
+      best: p.achievements?.endlessBest || 0,
+      story: !!p.storyCleared,
+      at: p.savedAt || 0
+    };
+  } catch (e) {
+    return {
+      n,
+      broken: true
+    };
+  }
+}
+function emptySlot() {
+  for (let n = 1; n <= SLOT_COUNT; n++) {
+    if (slotInfo(n).empty) return n;
+  }
+  return 0;
+}
+function clearSlot(n) {
+  try {
+    const k = slotKey(n);
+    const v = localStorage.getItem(k);
+    if (v) localStorage.setItem(k + ":backup", v);
+    localStorage.removeItem(k);
+  } catch (e) {}
+}
 function readSave() {
   let raw = null;
   try {
-    raw = localStorage.getItem(SAVE_KEY);
+    raw = localStorage.getItem(slotKey());
   } catch (e) {}
   if (raw) {
     try {
@@ -9754,7 +10518,7 @@ function readSave() {
   };
 }
 function loadFromLS() {
-  for (const key of [SAVE_KEY, ...LEGACY_SAVE_KEYS]) {
+  for (const key of getSlot() === 1 ? [SAVE_KEY, ...LEGACY_SAVE_KEYS] : [slotKey()]) {
     try {
       const d = localStorage.getItem(key);
       if (!d) continue;
@@ -11520,7 +12284,8 @@ function newRun(player, mode = "normal", startStage = 1) {
       msg: `✦ ${MODES[mode]?.name} begins — Stage ${stage}`,
       cls: "sys"
     }],
-    ...getAutoPref(player.charId),
+    autoMode: false,
+    autoSpeed: 1,
     _statDmgDealt: 0,
     _statDmgReceived: 0,
     _statHealed: 0,
@@ -15570,9 +16335,10 @@ function BattleView({
   const moves = martial?.moves || [DEFAULT_S1];
   const logRef = useRef(null);
   const [logView, setLogView] = useState("log");
+  const [logOpen, setLogOpen] = useState(false);
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [run.log.length, logView]);
+  }, [run.log.length, logView, logOpen]);
   const tgt = run.enemies[targetIdx]?.hp > 0 ? run.enemies[targetIdx] : run.enemies.find(e => e.hp > 0);
   const cs = combatStats(equips, buffs, mastery);
   const pSpd = run._adjustedPSpd || playerSpdOf(equips, buffs, mastery, martial);
@@ -15771,8 +16537,16 @@ function BattleView({
     onClick: onHuntReplay,
     className: "btn ctl go"
   }, "Replay Hunt"))), React.createElement("div", {
-    className: "panel logpanel"
-  }, React.createElement("div", {
+    className: `panel logpanel${logOpen ? " open" : ""}`
+  }, React.createElement("button", {
+    className: "btn log-toggle",
+    "aria-expanded": logOpen,
+    onClick: () => setLogOpen(o => !o)
+  }, React.createElement("span", null, logOpen ? "Hide the log" : "Show the log"), React.createElement("span", {
+    className: "c-2 fs-xs"
+  }, (run.reports || []).length ? `Log · Report · ${run.reports.length}` : "Log · Report"), React.createElement("span", {
+    "aria-hidden": "true"
+  }, logOpen ? "▴" : "▾")), React.createElement("div", {
     className: "log-tabs",
     role: "tablist"
   }, React.createElement("button", {
@@ -15945,6 +16719,309 @@ function SaveErrorScreen({
       onNew();
     }
   }, "The damaged save is kept aside in this browser (homa_save:broken) and can still be downloaded later.")));
+}
+const TEL_TXT = {
+  1: {
+    t: "Share a short summary of your play?",
+    what: ["Your highest stage in Story and Endless", "How long you have played and how many times you fell", "Your level, and which character slot (as a number) it is"],
+    why: "It shows where players stop, so the early game can be made smoother."
+  },
+  2: {
+    t: "Share detailed fight data?",
+    what: ["Each stage you clear: time taken, HP lost, martial art, level, CP, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Breakthroughs and Gear Advisor use"],
+    why: "It shows which stages, arts and bosses are too hard or too easy, so the balance can be tuned."
+  }
+};
+function TelInfo({
+  l
+}) {
+  const x = TEL_TXT[l];
+  return React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "fs-sm mb-1"
+  }, React.createElement("b", null, "What is sent")), React.createElement("ul", {
+    className: "tel-ul"
+  }, x.what.map(w => React.createElement("li", {
+    key: w
+  }, w))), React.createElement("div", {
+    className: "fs-sm mb-1"
+  }, React.createElement("b", null, "Why")), React.createElement("p", {
+    className: "fs-sm mb-2"
+  }, x.why), React.createElement("p", {
+    className: "fs-xs c-2"
+  }, "No name, e-mail, IP address or device details are kept. A random code stands for this browser. You can stop or delete everything at any time in Settings \u2192 Play data."));
+}
+function TelAsk({
+  l,
+  onYes,
+  onNo,
+  onLater
+}) {
+  return React.createElement("div", {
+    style: OVL
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in tel-ask",
+    role: "alertdialog",
+    "aria-modal": "true",
+    "aria-label": TEL_TXT[l].t
+  }, React.createElement("div", {
+    className: "modal-t mb-2"
+  }, TEL_TXT[l].t), React.createElement(TelInfo, {
+    l: l
+  }), React.createElement("div", {
+    className: "row gap-2 jc-e wrap mt-2"
+  }, React.createElement("button", {
+    className: "btn",
+    onClick: onLater
+  }, "Ask me later"), React.createElement("button", {
+    className: "btn",
+    onClick: onNo
+  }, "No, thanks"), React.createElement("button", {
+    className: "btn btn--primary",
+    onClick: onYes
+  }, "Yes, share"))));
+}
+function DataModal({
+  p,
+  onClose,
+  flash
+}) {
+  const [, bump] = useState(0);
+  const [sure, setSure] = useState(false);
+  const can1 = !!p?.storyCleared,
+    can2 = (p?.achievements?.endlessBest || 0) >= 20;
+  const row = (l, can) => React.createElement("div", {
+    className: "inset tel-row",
+    key: l
+  }, React.createElement("div", {
+    className: "f1 mw0"
+  }, React.createElement("div", {
+    className: "fs-md"
+  }, React.createElement("b", null, l === 1 ? "Summary" : "Detailed fights")), React.createElement("div", {
+    className: "fs-xs c-2"
+  }, can ? TEL.state(l) === "yes" ? "Sharing" : "Not sharing" : l === 1 ? "Opens after the Story is cleared" : "Opens at Endless stage 20")), can && React.createElement("button", {
+    className: `btn btn--sm${TEL.state(l) === "yes" ? " is-sel" : ""}`,
+    "aria-pressed": TEL.state(l) === "yes",
+    onClick: () => {
+      TEL.consent(l, TEL.state(l) !== "yes", {
+        best: p?.achievements?.endlessBest || 0,
+        story: !!p?.storyCleared
+      });
+      bump(v => v + 1);
+    }
+  }, TEL.state(l) === "yes" ? "On" : "Off"));
+  return React.createElement("div", {
+    style: OVL,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in tel-m",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Play data",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, "Play data"), React.createElement("button", {
+    onClick: onClose,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), React.createElement("p", {
+    className: "fs-sm mb-2"
+  }, "HoMa has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Both levels are off unless you turn them on."), row(1, can1), row(2, can2), React.createElement("details", {
+    className: "mt-2"
+  }, React.createElement("summary", {
+    className: "fs-sm"
+  }, "What each level sends"), React.createElement("div", {
+    className: "mt-1"
+  }, React.createElement("div", {
+    className: "fs-sm mb-1"
+  }, React.createElement("b", null, "Summary")), React.createElement(TelInfo, {
+    l: 1
+  }), React.createElement("div", {
+    className: "fs-sm mb-1 mt-2"
+  }, React.createElement("b", null, "Detailed fights")), React.createElement(TelInfo, {
+    l: 2
+  }))), React.createElement("div", {
+    className: "row gap-2 ai-c wrap mt-2"
+  }, !sure ? React.createElement("button", {
+    className: "btn btn--sm btn--danger",
+    onClick: () => setSure(true)
+  }, "Delete my shared data") : React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "fs-sm"
+  }, "Delete everything this browser has sent and stop sharing?"), React.createElement("button", {
+    className: "btn btn--sm btn--danger",
+    onClick: () => {
+      TEL.forget().then(ok => flash(ok ? "Your shared data was deleted" : "Could not reach the server; sharing is off, try deleting again later"));
+      setSure(false);
+      bump(v => v + 1);
+    }
+  }, "Delete"), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: () => setSure(false)
+  }, "Cancel"))), React.createElement("div", {
+    className: "fs-xs c-2 mt-2"
+  }, `Browser code: ${TEL.id()}. Data is kept for at most 12 months.`)));
+}
+function FeedbackModal({
+  onClose,
+  flash,
+  ctx
+}) {
+  const [kind, setKind] = useState("bug");
+  const [text, setText] = useState("");
+  const [info, setInfo] = useState(true);
+  const [withSave, setWithSave] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = () => {
+    if (text.trim().length < 3 || busy) return;
+    setBusy(true);
+    TEL.feedback({
+      kind,
+      text: text.trim(),
+      info: info ? ctx.info : null,
+      save: withSave ? ctx.save() : null
+    }).then(ok => {
+      setBusy(false);
+      if (ok) {
+        flash("Thank you — your message was sent");
+        onClose();
+      } else flash("Could not send. Check the connection and try again");
+    });
+  };
+  return React.createElement("div", {
+    style: OVL,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in fb-m",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Feedback",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, "Feedback"), React.createElement("button", {
+    onClick: onClose,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), React.createElement("div", {
+    className: "seg mb-2",
+    role: "group",
+    "aria-label": "Kind"
+  }, [["bug", "Bug"], ["idea", "Idea"], ["balance", "Balance"], ["other", "Other"]].map(([k, l]) => React.createElement("button", {
+    key: k,
+    className: `btn${kind === k ? " is-sel" : ""}`,
+    "aria-pressed": kind === k,
+    onClick: () => setKind(k)
+  }, l))), React.createElement("textarea", {
+    className: "fb-text",
+    value: text,
+    onChange: e => setText(e.target.value.slice(0, 2000)),
+    rows: 6,
+    "aria-label": "Your message",
+    placeholder: kind === "bug" ? "What happened, and what did you expect?" : "Tell us what you think"
+  }), React.createElement("div", {
+    className: "fs-xs c-2 ta-r"
+  }, `${text.length} / 2000`), React.createElement("label", {
+    className: "fb-chk"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: info,
+    onChange: e => setInfo(e.target.checked)
+  }), React.createElement("span", null, "Include game details (version, screen size, language, current mode and stage)")), React.createElement("label", {
+    className: "fb-chk"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: withSave,
+    onChange: e => setWithSave(e.target.checked)
+  }), React.createElement("span", null, "Attach my save, so the problem can be reproduced")), React.createElement("p", {
+    className: "fs-xs c-2 mt-1"
+  }, "Please do not write personal details. Messages are kept for at most 12 months."), React.createElement("div", {
+    className: "row gap-2 jc-e mt-2"
+  }, React.createElement("button", {
+    className: "btn",
+    onClick: onClose
+  }, "Cancel"), React.createElement("button", {
+    className: "btn btn--primary",
+    disabled: busy || text.trim().length < 3,
+    onClick: send
+  }, busy ? "Sending…" : "Send"))));
+}
+function SlotsModal({
+  cur,
+  onOpen,
+  onClose,
+  onExport
+}) {
+  const [ask, setAsk] = useState(0);
+  const [, bump] = useState(0);
+  const list = Array.from({
+    length: SLOT_COUNT
+  }, (_, i) => slotInfo(i + 1));
+  return React.createElement("div", {
+    style: OVL,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in slots-m",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Characters",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, "Characters"), React.createElement("button", {
+    onClick: onClose,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), React.createElement("div", {
+    className: "slots"
+  }, list.map(x => React.createElement("div", {
+    key: x.n,
+    className: `inset slot${x.n === cur ? " on" : ""}`
+  }, React.createElement("div", {
+    className: "slot-n"
+  }, `Slot ${x.n}`, x.n === cur && React.createElement("span", {
+    className: "c-2 fs-xs"
+  }, " · playing now")), x.empty ? React.createElement("div", {
+    className: "c-2 fs-sm"
+  }, "Empty") : x.broken ? React.createElement("div", {
+    className: "dn fs-sm"
+  }, "Cannot be read") : React.createElement("div", {
+    className: "slot-i"
+  }, React.createElement(ElemBadge, {
+    elemId: x.elemId
+  }), React.createElement("span", null, React.createElement("b", null, `Lv.${x.cl}`), x.art ? ` · ${x.art}` : ""), React.createElement("span", {
+    className: "c-2 fs-xs"
+  }, x.story ? x.best ? `Endless best: stage ${x.best}` : "Story cleared" : "Story in progress")), React.createElement("div", {
+    className: "slot-a"
+  }, x.n === cur ? React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: onExport
+  }, "\uD83D\uDCE4 Export") : React.createElement("button", {
+    className: "btn btn--sm btn--primary",
+    onClick: () => onOpen(x.n)
+  }, x.empty ? "New character" : "Play"), !x.empty && x.n !== cur && React.createElement("button", {
+    className: "btn btn--sm btn--danger",
+    onClick: () => setAsk(x.n)
+  }, "Delete"))))), React.createElement("div", {
+    className: "fs-xs c-2 mt-2"
+  }, "Each slot keeps its own character and Gear Advisor priorities. Language, theme and sound settings are shared."), ask > 0 && React.createElement(ConfirmModal, {
+    title: `Delete the character in slot ${ask}?`,
+    confirmLabel: "Delete",
+    onCancel: () => setAsk(0),
+    onConfirm: () => {
+      clearSlot(ask);
+      setAsk(0);
+      bump(v => v + 1);
+    }
+  }, React.createElement("p", null, "This cannot be undone. Export the character first if you might want it back."))));
 }
 function CharSelectModal({
   onStart,
@@ -16327,6 +17404,25 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.0",
+  date: "20/12/2026",
+  changes: [{
+    cat: "Characters",
+    items: ["Three save slots: open 👥 Characters on the main menu to play, start or delete a character. New character uses an empty slot instead of replacing yours"]
+  }, {
+    cat: "Sound",
+    items: ["Music and sound effects: calm music in menus, battle music in fights and a boss piece for milestone and Hunt bosses", "Settings → Sound: one switch and separate volumes for music, battle effects and interface"]
+  }, {
+    cat: "Play data",
+    items: ["Optional sharing of play data, in two levels asked separately: a short summary after the Story, detailed fight data from Endless stage 20. Both stay off unless you agree, and Settings → Play data can stop or delete them", "Settings → Feedback sends a bug report or idea straight to the developer, with game details and your save if you tick them"]
+  }, {
+    cat: "Battle",
+    items: ["Every new run starts with Auto off at 1×", "The wave window no longer waits behind another tab: away from the Battle tab, or with Auto on, loot is collected with a note (rare finds are named)"]
+  }, {
+    cat: "Interface",
+    items: ["Phones: tabs show icons only, and the battle log is folded until you open it", "Gear Advisor: one short layout on every device — pick a build, see the changes at once, Apply. Priorities, minimums and favoured sets fold away under Fine-tune", "Your faction is marked with a badge instead of a gold frame (gold looked like Earth)", "Red dots are kept per character, so a new character no longer shows the old one's dots"]
+  }]
+}, {
   ver: "v1.0.9b",
   date: "20/12/2026",
   changes: [{
@@ -16794,7 +17890,10 @@ function LootModal({
       fontSize: "var(--fs-sm)"
     }
   }, "\uD83D\uDCCA"), React.createElement("button", {
-    onClick: onCollect,
+    onClick: () => {
+      SFX.loot();
+      onCollect();
+    },
     className: "btn btn--primary",
     style: {
       padding: "8px 20px",
@@ -18173,12 +19272,11 @@ function EquipRecModal({
     }
   });
   const [presetName, setPresetName] = useState("");
-  const [plan, setPlan] = useState(null);
   const [applied, setApplied] = useState(false);
+  const plan = useMemo(() => applied ? null : advPlan(run, cfg), [cfg, run.equips, run.inventory, applied]);
   const upd = c => {
     setCfg(c);
     advSave(c, run.charId);
-    setPlan(null);
     setApplied(false);
   };
   const usePreset = p => upd({
@@ -18225,8 +19323,13 @@ function EquipRecModal({
     localStorage.setItem("homa_presets", JSON.stringify(list));
     setPresetName("");
   };
+  const delCustom = id => {
+    const nl = customPresets.filter(x => x.id !== id);
+    setCustomPresets(nl);
+    localStorage.setItem("homa_presets", JSON.stringify(nl));
+  };
   const def = advDefaultPreset(run.martial);
-  const statsRows = plan ? ADV_KEYS.map(k => {
+  const rows = plan ? ADV_KEYS.map(k => {
     const a = Math.round(plan.before[k]),
       b = Math.round(plan.after[k]);
     return {
@@ -18235,19 +19338,16 @@ function EquipRecModal({
       b,
       d: b - a
     };
-  }) : [];
+  }).filter(r => r.d !== 0) : [];
+  const dcp = plan ? plan.cpAfter - plan.cpBefore : 0;
   return React.createElement("div", {
     style: OVL,
     onClick: onClose
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in adv",
+    className: "panel panel--main modal fade-in adv adv2",
     role: "dialog",
     "aria-modal": "true",
     "aria-label": "Gear Advisor",
-    style: {
-      maxWidth: 760,
-      textAlign: "left"
-    },
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -18259,36 +19359,83 @@ function EquipRecModal({
     className: "btn btn--icon",
     "aria-label": "Close"
   }, "\u2715")), React.createElement("div", {
-    className: "adv-grid"
-  }, React.createElement("section", null, React.createElement("div", {
-    className: "panel-t"
-  }, "Build"), React.createElement("div", {
-    className: "adv-presets"
+    className: "adv-presets",
+    role: "group",
+    "aria-label": "Build"
   }, STAT_PRESETS.map(p => React.createElement("button", {
     key: p.id,
     onClick: () => usePreset(p),
+    "aria-pressed": cfg.preset === p.id,
     className: `btn btn--sm${cfg.preset === p.id ? " is-sel" : ""}`,
     title: p.desc
   }, React.createElement("span", null, p.icon || "?"), React.createElement("span", null, p.name), p.id === def && React.createElement("span", {
     className: "adv-rec"
-  }, `· suits ${run.martial?.name || ""}`))), customPresets.map(p => React.createElement("span", {
+  }, "\u2605"))), customPresets.map(p => React.createElement("button", {
     key: p.id,
-    className: "adv-custom"
-  }, React.createElement("button", {
     onClick: () => usePreset({
       id: "c" + p.id,
       priorities: p.priorities
     }),
-    className: "btn btn--sm"
-  }, "\u2B50 ", p.name), React.createElement("button", {
-    className: "btn btn--icon btn--sm",
-    "aria-label": "Delete preset",
+    "aria-pressed": cfg.preset === "c" + p.id,
+    className: `btn btn--sm${cfg.preset === "c" + p.id ? " is-sel" : ""}`
+  }, "\u2B50 ", p.name))), React.createElement("div", {
+    className: "fs-xs c-2 adv-hint"
+  }, `★ suits ${run.martial?.name || "your art"}. Nothing moves until you press Apply.`), applied ? React.createElement("div", {
+    className: "inset adv-done"
+  }, React.createElement("span", {
+    className: "up",
+    role: "status"
+  }, "Applied \u2713"), React.createElement("button", {
+    className: "btn btn--sm",
     onClick: () => {
-      const nl = customPresets.filter(x => x.id !== p.id);
-      setCustomPresets(nl);
-      localStorage.setItem("homa_presets", JSON.stringify(nl));
+      onUndo();
+      setApplied(false);
     }
-  }, "\u2715")))), React.createElement("div", {
+  }, "Undo")) : plan && React.createElement("div", {
+    className: "adv-res"
+  }, plan.changes.length === 0 ? React.createElement("div", {
+    className: "inset fs-sm adv-done"
+  }, "Your current gear is already the best for this build.") : React.createElement("div", {
+    className: "adv-ch"
+  }, plan.changes.map(ch => React.createElement("div", {
+    key: ch.slot.id,
+    className: "inset adv-row"
+  }, React.createElement("span", {
+    className: "item-ic"
+  }, ch.slot.icon), React.createElement("span", {
+    className: "adv-sw"
+  }, React.createElement("b", null, ch.to ? ch.to.displayName : "—"), ch.to && React.createElement("span", {
+    className: "fs-xs",
+    style: {
+      color: R_COLOR[ch.to.rarity]
+    }
+  }, `${ch.to.level ? `+${ch.to.level}` : "+0"}${ch.to.setId ? ` · ${SET_MAP[ch.to.setId]?.name}` : ""}`), React.createElement("span", {
+    className: "fs-xs c-2"
+  }, ch.why.join(" · ")))))), plan.changes.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "adv-sum"
+  }, React.createElement("span", null, `CP ${plan.cpBefore} → ${plan.cpAfter}`, dcp !== 0 && React.createElement("b", {
+    className: dcp > 0 ? "up" : "dn"
+  }, ` (${dcp > 0 ? "+" : ""}${dcp})`)), rows.map(r => React.createElement("span", {
+    key: r.k,
+    className: r.d > 0 ? "up" : "dn"
+  }, `${ADV_LABEL[r.k]} ${r.d > 0 ? "+" : ""}${r.d}${ADV_PCT[r.k] ? "%" : ""}`)), plan.setsGained.length > 0 && React.createElement("span", {
+    className: "up"
+  }, `+ ${plan.setsGained.join(", ")}`), plan.setsLost.length > 0 && React.createElement("span", {
+    className: "dn"
+  }, `− ${plan.setsLost.join(", ")}`)), plan.unmet.length > 0 && React.createElement("div", {
+    className: "fs-xs dn"
+  }, `Minimums not reached: ${plan.unmet.join(", ")}`), plan.skipped > 0 && React.createElement("div", {
+    className: "fs-xs c-2"
+  }, `${plan.skipped} locked item${plan.skipped > 1 ? "s" : ""} stayed in the bag.`), React.createElement("button", {
+    className: "btn btn--primary adv-apply",
+    disabled: locked,
+    onClick: () => {
+      onApply(plan.equips);
+      setApplied(true);
+    }
+  }, locked ? "🔒 In combat" : "Apply"))), React.createElement("details", {
+    className: "adv-more"
+  }, React.createElement("summary", null, "Fine-tune"), React.createElement("div", {
     className: "panel-t mt-2"
   }, "Priorities ", React.createElement("span", {
     className: "c-2 fs-xs"
@@ -18338,7 +19485,9 @@ function EquipRecModal({
     key: st.id,
     value: st.id
   }, st.icon, " ", st.name))))), React.createElement("div", {
-    className: "row gap-1 ai-c mt-2"
+    className: "panel-t mt-2"
+  }, "My presets"), React.createElement("div", {
+    className: "row gap-1 ai-c wrap"
   }, React.createElement("input", {
     value: presetName,
     onChange: ev => setPresetName(ev.target.value),
@@ -18349,86 +19498,12 @@ function EquipRecModal({
   }), React.createElement("button", {
     onClick: saveCustom,
     className: "btn btn--sm"
-  }, "Save preset"))), React.createElement("section", {
-    className: "adv-out"
-  }, React.createElement("div", {
-    className: "panel-t"
-  }, "Preview"), !plan && React.createElement("div", {
-    className: "fs-sm c-2 mb-2"
-  }, "The advisor tries every mix of your worn gear and the unlocked gear in your bag, then shows what would change. Nothing moves until you press Apply."), React.createElement("button", {
-    className: "btn btn--primary",
-    style: {
-      width: "100%"
-    },
-    onClick: () => {
-      setPlan(advPlan(run, cfg));
-      setApplied(false);
-    }
-  }, "Find the best gear"), plan && React.createElement("div", {
-    className: "adv-res"
-  }, plan.changes.length === 0 ? React.createElement("div", {
-    className: "inset fs-sm",
-    style: {
-      padding: 8
-    }
-  }, "Your current gear is already the best for these priorities.") : React.createElement("div", {
-    className: "adv-ch"
-  }, plan.changes.map(ch => React.createElement("div", {
-    key: ch.slot.id,
-    className: "inset adv-row"
-  }, React.createElement("span", {
-    className: "item-ic big"
-  }, ch.slot.icon), React.createElement("span", {
-    className: "adv-sw"
-  }, React.createElement("span", {
-    className: "c-2"
-  }, ch.from ? ch.from.displayName : "—"), React.createElement("span", {
-    "aria-hidden": "true"
-  }, "\u2192"), React.createElement("b", null, ch.to ? ch.to.displayName : "—"), ch.to && React.createElement("span", {
-    className: "fs-xs",
-    style: {
-      color: R_COLOR[ch.to.rarity]
-    }
-  }, `${R_NAME[ch.to.rarity]}${ch.to.level ? ` +${ch.to.level}` : ""}${ch.to.setId ? ` · ${SET_MAP[ch.to.setId]?.name}` : ""}`)), React.createElement("span", {
-    className: "adv-why"
-  }, ch.why.join(" · "))))), (plan.setsGained.length > 0 || plan.setsLost.length > 0) && React.createElement("div", {
-    className: "fs-xs mt-1"
-  }, plan.setsGained.length > 0 && React.createElement("span", {
-    className: "up"
-  }, `Sets gained: ${plan.setsGained.join(", ")}`), plan.setsGained.length > 0 && plan.setsLost.length > 0 && " · ", plan.setsLost.length > 0 && React.createElement("span", {
-    className: "dn"
-  }, `Sets lost: ${plan.setsLost.join(", ")}`)), React.createElement("table", {
-    className: "sum-table adv-tab"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null), React.createElement("th", null, "Now"), React.createElement("th", null, "After"), React.createElement("th", null))), React.createElement("tbody", null, statsRows.map(r => React.createElement("tr", {
-    key: r.k
-  }, React.createElement("td", null, ADV_LABEL[r.k]), React.createElement("td", null, r.a, ADV_PCT[r.k] ? "%" : ""), React.createElement("td", null, r.b, ADV_PCT[r.k] ? "%" : ""), React.createElement("td", {
-    className: r.d > 0 ? "up" : r.d < 0 ? "dn" : "c-2"
-  }, r.d ? `${r.d > 0 ? "+" : ""}${r.d}` : "="))), React.createElement("tr", null, React.createElement("td", null, "CP"), React.createElement("td", null, plan.cpBefore), React.createElement("td", null, plan.cpAfter), React.createElement("td", {
-    className: plan.cpAfter > plan.cpBefore ? "up" : plan.cpAfter < plan.cpBefore ? "dn" : "c-2"
-  }, plan.cpAfter - plan.cpBefore || "=")))), plan.unmet.length > 0 && React.createElement("div", {
-    className: "fs-xs dn mb-1"
-  }, `No mix reaches the minimums: ${plan.unmet.join(", ")}`), plan.skipped > 0 && React.createElement("div", {
-    className: "fs-xs c-2 mb-1"
-  }, `${plan.skipped} locked item${plan.skipped > 1 ? "s" : ""} in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).`), React.createElement("div", {
-    className: "row gap-2 mt-2"
-  }, !applied ? React.createElement("button", {
-    className: "btn btn--primary f1",
-    disabled: locked || plan.changes.length === 0,
-    onClick: () => {
-      onApply(plan.equips);
-      setApplied(true);
-    }
-  }, locked ? "🔒 In combat" : "Apply") : React.createElement(React.Fragment, null, React.createElement("span", {
-    className: "f1 fs-sm up",
-    role: "status"
-  }, "Applied \u2713"), React.createElement("button", {
-    className: "btn",
-    onClick: () => {
-      onUndo();
-      setApplied(false);
-      setPlan(null);
-    }
-  }, "Undo"))))))));
+  }, "Save preset"), customPresets.map(p => React.createElement("button", {
+    key: p.id,
+    className: "btn btn--sm",
+    "aria-label": `Delete preset ${p.name}`,
+    onClick: () => delCustom(p.id)
+  }, "\u2715 ", p.name))))));
 }
 function UniversalUpgradeBox({
   item,
@@ -18655,6 +19730,7 @@ function newsSigs(p) {
   const ess = p.essence || 0;
   const afford = [1, 2, 3, 6, 8, 12, 24].filter(c => ess >= c).length;
   return {
+    cid: p.charId || "_",
     hero,
     arts,
     faction: `${p.elemId}:${rank}`,
@@ -18662,6 +19738,15 @@ function newsSigs(p) {
     book: "v1.0.8",
     log: CHANGE_LOGS[0].ver
   };
+}
+const SEEN_CHAR = ["hero", "arts", "faction", "shop"];
+function seenView(seen, cid) {
+  const c = seen && seen.c && seen.c[cid];
+  return c ? {
+    ...c,
+    log: seen.log,
+    book: seen.book
+  } : null;
 }
 function newsOf(sig, seen) {
   if (!sig || !seen) return {};
@@ -18783,7 +19868,8 @@ function HubHome({
   onAbandon,
   onMode,
   onHunt,
-  onNewChar,
+  onSlots,
+  slot,
   onSave,
   onImport,
   onExport,
@@ -18854,7 +19940,10 @@ function HubHome({
   }), React.createElement("button", {
     onClick: onExport,
     className: "btn btn--sm"
-  }, "\uD83D\uDCE4 Export")), React.createElement("div", {
+  }, "\uD83D\uDCE4 Export")), React.createElement("button", {
+    onClick: onSlots,
+    className: "btn btn--sm hc-slots"
+  }, `👥 Characters · slot ${slot}/${SLOT_COUNT}`), React.createElement("div", {
     className: "hc-news inset"
   }, React.createElement("span", {
     className: "fs-xs c-g b"
@@ -19087,7 +20176,11 @@ function FactionView({
       className: `btn fac-card el--${x.id}${x.id === sel ? " is-sel" : ""}${x.id === own ? " own" : ""}${x.id === foe ? " foe" : ""}`,
       onClick: () => setSel(x.id),
       "aria-pressed": x.id === sel
-    }, React.createElement("span", {
+    }, x.id === own && React.createElement("span", {
+      className: "fc-own",
+      title: "Your faction",
+      "aria-label": "Your faction"
+    }, "\u2713"), React.createElement("span", {
       className: "fc-emb"
     }, x.icon), React.createElement("span", {
       className: "fc-n"
@@ -19424,7 +20517,11 @@ function App() {
   const [showEncyclopedia, setShowEncyclopedia] = useState(false);
   const [showEquipRec, setShowEquipRec] = useState(false);
   const [showElemChange, setShowElemChange] = useState(false);
-  const [sfxOn, setSfxOn] = useState(true);
+  const [aud, setAudState] = useState(() => SFX.prefs());
+  const setAud = useCallback(p => {
+    SFX.setPrefs(p);
+    setAudState(SFX.prefs());
+  }, []);
   const [lang, setLangState] = useState(_lang);
   const setLang = useCallback(l => {
     applyLang(l);
@@ -19476,14 +20573,53 @@ function App() {
     setScreen("menu");
     SFX.levelUp();
   }, []);
+  const prevSlot = useRef(0);
   const onLoadSave = useCallback(() => {
+    if (prevSlot.current) {
+      setSlot(prevSlot.current);
+      prevSlot.current = 0;
+    }
     const p = loadFromLS();
     if (p) {
       setPlayer(p);
+      setSavedPlayer(p);
       setScreen("menu");
     }
   }, []);
   const hubPlayer = useMemo(() => run?.mode === "camp" ? runToPlayer(run) : player, [run, player]);
+  const [showSlots, setShowSlots] = useState(false);
+  const openSlot = useCallback(n => {
+    const cur = getSlot();
+    if (n === cur) {
+      setShowSlots(false);
+      return;
+    }
+    if (player && screen === "menu") saveToLS(hubPlayer || player);
+    setSlot(n);
+    const r = readSave();
+    setRun(null);
+    setPausedRun(null);
+    setShowSlots(false);
+    setShowMenu(false);
+    setHubTab("home");
+    if (r.player) {
+      prevSlot.current = 0;
+      setPlayer(r.player);
+      setSavedPlayer(r.player);
+      setScreen("menu");
+      flash(`Slot ${n}`);
+    } else if (r.broken != null) {
+      setSaveIssue({
+        broken: r.broken,
+        backup: r.backup
+      });
+      setScreen("save_error");
+    } else {
+      prevSlot.current = cur;
+      setPlayer(null);
+      setScreen("char_select");
+    }
+  }, [player, hubPlayer, screen, flash]);
   const [codexReq, setCodexReq] = useState(null);
   const codexRef = useRef({});
   useEffect(() => {
@@ -19517,11 +20653,18 @@ function App() {
     if (!sig) return;
     setSeen(prev => {
       const n = {
-        ...(prev || {})
+        ...(prev || {}),
+        c: {
+          ...(prev?.c || {})
+        }
+      };
+      const mine = {
+        ...(n.c[sig.cid] || {})
       };
       keys.forEach(k => {
-        n[k] = sig[k];
+        if (SEEN_CHAR.includes(k)) mine[k] = sig[k];else n[k] = sig[k];
       });
+      n.c[sig.cid] = mine;
       saveSeen(n);
       return n;
     });
@@ -19534,19 +20677,23 @@ function App() {
     }
   })());
   useEffect(() => {
-    if (sig && !seen) {
-      const n = {
-        ...sig
-      };
-      if (hadSave.current) {
-        n.book = "";
-        n.log = "";
+    if (!sig || seen && seen.c && seen.c[sig.cid]) return;
+    const n = {
+      ...(seen || {}),
+      c: {
+        ...(seen?.c || {})
       }
-      setSeen(n);
-      saveSeen(n);
+    };
+    SEEN_CHAR.forEach(k => delete n[k]);
+    n.c[sig.cid] = Object.fromEntries(SEEN_CHAR.map(k => [k, sig[k]]));
+    if (!seen) {
+      n.log = hadSave.current ? "" : sig.log;
+      n.book = hadSave.current ? "" : sig.book;
     }
+    setSeen(n);
+    saveSeen(n);
   }, [sig, seen]);
-  const news = useMemo(() => newsOf(sig, seen), [sig, seen]);
+  const news = useMemo(() => newsOf(sig, seenView(seen, sig?.cid)), [sig, seen]);
   const activeTab = screen === "run" && run?.mode !== "camp" ? tab : hubTab;
   useEffect(() => {
     if (news[activeTab]) markSeen([activeTab]);
@@ -19631,6 +20778,11 @@ function App() {
   }, [run]);
   const onRetryStage = useCallback(() => {
     if (!run) return;
+    TEL.l2("choice", run.charId, {
+      c: "retry",
+      mode: run.mode,
+      stage: run.stage
+    });
     const enemies = makeWave(run.stage, 1, stageWaves(run.mode, run.stage), run.mode, run.huntDiff || 0, run.hunt || null);
     const pSpd = playerSpdOf(run.equips, run.buffs, run.mastery, run.martial);
     const {
@@ -20403,6 +21555,9 @@ function App() {
     setRun(s => {
       const cl = s.cl || 1;
       if (cl % 10 !== 0 || cl >= MAX_CHAR_LV) return s;
+      TEL.l2("break", s.charId, {
+        cl
+      });
       const rank = REALM_RANK(cl);
       const pillIdx = (s.pills || []).findIndex(p => p.rank === rank);
       if (pillIdx < 0) return s;
@@ -20472,20 +21627,14 @@ function App() {
     setSkillBranch(null);
     SFX.levelUp();
   }, [skillBranch]);
-  const doAutoToggle = useCallback(() => setRun(s => {
-    setAutoPref(!s.autoMode, s.autoSpeed, s.charId);
-    return {
-      ...s,
-      autoMode: !s.autoMode
-    };
-  }), []);
-  const doAutoSpeed = useCallback(sp => setRun(s => {
-    setAutoPref(s.autoMode, sp, s.charId);
-    return {
-      ...s,
-      autoSpeed: sp
-    };
-  }), []);
+  const doAutoToggle = useCallback(() => setRun(s => ({
+    ...s,
+    autoMode: !s.autoMode
+  })), []);
+  const doAutoSpeed = useCallback(sp => setRun(s => ({
+    ...s,
+    autoSpeed: sp
+  })), []);
   const [showSkillPlan, setShowSkillPlan] = useState(false);
   const setSkillPlan = useCallback(plan => setRun(s => s && s.martial ? {
     ...s,
@@ -20497,6 +21646,10 @@ function App() {
   const advUndo = useRef(null);
   const doApplyLoadout = useCallback(newEq => {
     if (!run || run.phase === "combat") return;
+    TEL.l2("advisor", run.charId, {
+      cl: run.cl || 1,
+      stage: run.stage || 0
+    });
     advUndo.current = {
       equips: run.equips,
       inventory: run.inventory
@@ -20762,12 +21915,16 @@ function App() {
       achievements: ach
     };
   }), []);
+  const lootWin = !!run && run.phase === "loot" && lootNeedsWindow(run.pendingLoot, lootPop) && screen === "run" && tab === "battle" && !run.autoMode;
   useEffect(() => {
-    if (!run || run.phase !== "loot" || lootNeedsWindow(run.pendingLoot, lootPop)) return;
+    if (!run || run.phase !== "loot" || lootWin) return;
     const n = (run.pendingLoot || []).length;
+    const best = [...(run.pendingLoot || [])].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity))[0];
+    const rare = best && RARITIES.indexOf(best.rarity) >= RARITIES.indexOf("legend");
     collectLoot();
-    flash(`+${run._lootExp || 0} EXP${n ? ` · ${n} item${n > 1 ? "s" : ""}` : ""}`);
-  }, [run?.phase, run?.pendingLoot, lootPop, collectLoot, flash]);
+    if (rare) SFX.rare();else if (n) SFX.loot();
+    flash(`+${run._lootExp || 0} EXP${n ? ` · ${n} item${n > 1 ? "s" : ""}` : ""}${rare ? ` · ★ ${best.type === "equip" ? best.displayName : best.name}` : ""}`);
+  }, [run?.phase, run?.pendingLoot, lootWin, collectLoot, flash]);
   useEffect(() => {
     if (!run || run.phase !== "combat" || run.pCR >= 100 || run.autoMode) return;
     var t = setTimeout(() => {
@@ -21043,6 +22200,154 @@ function App() {
     }, delay);
     return () => clearInterval(id);
   }, [run?.autoMode, run?.autoSpeed]);
+  const isHunt = !!run && String(run.mode).startsWith("hunt");
+  const musicMood = screen !== "run" || !run || run.mode === "camp" || run.phase === "victory" ? "calm" : run.wave === run.tw && run.phase !== "loot_ready" && (isMilestoneStage(run.mode, run.stage) || isHunt) ? "boss" : "battle";
+  useEffect(() => {
+    SFX.mood(musicMood);
+  }, [musicMood]);
+  useEffect(() => {
+    SFX.duck(run && run.phase === "dead" ? 0.35 : 1);
+  }, [run?.phase]);
+  const sndRef = useRef({});
+  useEffect(() => {
+    if (!run || run.mode === "camp") {
+      sndRef.current = {};
+      return;
+    }
+    const o = sndRef.current;
+    if (o.wave != null && run.stage === o.stage && run.wave !== o.wave && run.wave === run.tw) SFX.boss();
+    if (o.hp != null && run.hp < o.hp && run.stage === o.stage && run.wave === o.wave) SFX.hurt();
+    const dead = (run.enemies || []).filter(e => e.hp <= 0).length;
+    if (o.dead != null && dead > o.dead && run.wave === o.wave) SFX.kill();
+    if (o.phase !== run.phase) {
+      if (run.phase === "dead") SFX.die();else if (run.phase === "loot" || run.phase === "loot_ready" && o.phase === "combat") SFX.wave();else if (run.phase === "transition") SFX.stage();else if (run.phase === "victory") SFX.levelUp();
+    }
+    if (o.cl != null && run.cl > o.cl) SFX.levelUp();
+    const tel = o.tel || {};
+    if (run.phase === "combat" && (tel.stage !== run.stage || tel.mode !== run.mode)) Object.assign(tel, {
+      stage: run.stage,
+      mode: run.mode,
+      t0: Date.now(),
+      minHp: run.hp,
+      tries: tel.stage === run.stage ? tel.tries : 0
+    });
+    if (run.phase === "combat" && tel.t0) tel.minHp = Math.min(tel.minHp ?? run.hp, run.hp);
+    const doneStage = tel.t0 && tel.stage != null && (run.stage > tel.stage || run.phase === "victory" || run.phase === "hunt_complete");
+    if (doneStage) {
+      TEL.l2("stage", run.charId, {
+        mode: tel.mode,
+        stage: tel.stage,
+        sec: Math.round((Date.now() - tel.t0) / 1000),
+        hpLost: Math.round(100 * (1 - (tel.minHp || 0) / Math.max(1, run.maxHp || 1))),
+        art: run.martial?.schoolId || "",
+        cl: run.cl || 1,
+        cp: calcCP(run.equips, run.martial),
+        auto: !!run.autoMode,
+        sp: run.autoSpeed || 1,
+        tries: tel.tries || 0
+      });
+      tel.t0 = 0;
+    }
+    if (o.phase !== run.phase && run.phase === "dead") {
+      TEL.death(run.charId);
+      tel.tries = (tel.tries || 0) + 1;
+      tel.t0 = 0;
+      tel.stage = null;
+      TEL.l2("death", run.charId, {
+        mode: run.mode,
+        stage: run.stage,
+        wave: run.wave,
+        boss: run.wave === run.tw,
+        auto: !!run.autoMode,
+        cl: run.cl || 1
+      });
+    }
+    sndRef.current = {
+      stage: run.stage,
+      wave: run.wave,
+      hp: run.hp,
+      dead,
+      phase: run.phase,
+      cl: run.cl,
+      tel
+    };
+  }, [run]);
+  const telP = useRef(null);
+  telP.current = run && run.mode !== "camp" ? runToPlayer(run) : hubPlayer || player;
+  useEffect(() => {
+    let n = 0;
+    const id = setInterval(() => {
+      const p = telP.current;
+      if (!p || document.hidden) return;
+      TEL.tick(p.charId, 30);
+      if (++n % 20 === 0) TEL.l1(p);
+    }, 30000);
+    const vis = () => {
+      if (document.hidden && telP.current) {
+        TEL.l1(telP.current);
+        TEL.flush();
+      }
+    };
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", vis);
+    };
+  }, []);
+  const [telAsk, setTelAsk] = useState(0);
+  const [showData, setShowData] = useState(false);
+  const [showFb, setShowFb] = useState(false);
+  const telAsked = useRef(false);
+  useEffect(() => {
+    if (screen !== "menu" || !player || telAsked.current || showMenu) return;
+    const t = setTimeout(() => {
+      if (player.storyCleared && TEL.shouldAsk(1)) {
+        telAsked.current = true;
+        setTelAsk(1);
+      } else if ((player.achievements?.endlessBest || 0) >= 20 && TEL.shouldAsk(2)) {
+        telAsked.current = true;
+        setTelAsk(2);
+      }
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [screen, player, showMenu]);
+  const telAnswer = (yes, later) => {
+    const l = telAsk;
+    const p = hubPlayer || player;
+    if (later) TEL.later(l);else {
+      TEL.consent(l, yes, {
+        best: p?.achievements?.endlessBest || 0,
+        story: !!p?.storyCleared
+      });
+      if (yes && l === 1) TEL.l1(p);
+    }
+    setTelAsk(0);
+    if (!later && l === 1 && (p?.achievements?.endlessBest || 0) >= 20 && TEL.shouldAsk(2)) setTimeout(() => setTelAsk(2), 400);
+  };
+  const fbCtx = {
+    info: {
+      v: TEL_VER,
+      w: window.innerWidth,
+      h: window.innerHeight,
+      lang,
+      screen,
+      slot: getSlot(),
+      mode: run?.mode || "",
+      stage: run?.stage || 0,
+      wave: run?.wave || 0,
+      cl: (hubPlayer || player)?.cl || 0
+    },
+    save: () => {
+      try {
+        return JSON.stringify({
+          ...(run && run.mode !== "camp" ? runToPlayer(run) : hubPlayer || player),
+          saveVersion: SAVE_VERSION
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+  };
   useEffect(() => {
     if (screen === "menu" && player) {
       saveToLS(player);
@@ -21133,7 +22438,7 @@ function App() {
     onRestore: () => {
       const p = saveIssue.backup;
       try {
-        localStorage.setItem(SAVE_BROKEN_KEY, saveIssue.broken);
+        localStorage.setItem(brokenKey(), saveIssue.broken);
       } catch (e) {}
       saveToLS(p);
       setSaveIssue(null);
@@ -21148,7 +22453,7 @@ function App() {
         return;
       }
       try {
-        localStorage.setItem(SAVE_BROKEN_KEY, saveIssue.broken);
+        localStorage.setItem(brokenKey(), saveIssue.broken);
       } catch (e) {}
       saveToLS(p);
       setSaveIssue(null);
@@ -21158,8 +22463,8 @@ function App() {
     },
     onNew: () => {
       try {
-        localStorage.setItem(SAVE_BROKEN_KEY, saveIssue.broken);
-        localStorage.removeItem(SAVE_KEY);
+        localStorage.setItem(brokenKey(), saveIssue.broken);
+        localStorage.removeItem(slotKey());
       } catch (e) {}
       setSaveIssue(null);
       setSavedPlayer(null);
@@ -21403,6 +22708,19 @@ function App() {
     onSelect: doChangeElem,
     onCancel: () => setShowElemChange(false),
     currentElem: run.elemId
+  }), telAsk > 0 && React.createElement(TelAsk, {
+    l: telAsk,
+    onYes: () => telAnswer(true),
+    onNo: () => telAnswer(false),
+    onLater: () => telAnswer(false, true)
+  }), showData && React.createElement(DataModal, {
+    p: hubPlayer || player,
+    onClose: () => setShowData(false),
+    flash: flash
+  }), showFb && React.createElement(FeedbackModal, {
+    onClose: () => setShowFb(false),
+    flash: flash,
+    ctx: fbCtx
   }), toast && React.createElement("div", {
     className: "toast"
   }, toast), React.createElement(Tooltip, {
@@ -21410,31 +22728,45 @@ function App() {
     pos: tip.pos,
     equipped: tip.tipEq
   }));
+  const freeSlot = askNewChar ? emptySlot() : 0;
   const newCharConfirm = askNewChar && React.createElement(ConfirmModal, {
     title: "Start a new character?",
     confirmLabel: "Start a new character",
+    danger: !freeSlot,
     onCancel: () => setAskNewChar(false),
     onConfirm: () => {
       setAskNewChar(false);
       setShowMenu(false);
+      {
+        const cur = run ? runToPlayer(run) : player;
+        if (cur) saveToLS(cur);
+      }
+      if (freeSlot) {
+        prevSlot.current = getSlot();
+        setSlot(freeSlot);
+      }
       setRun(null);
       setPlayer(null);
       setPausedRun(null);
       setScreen("char_select");
     }
-  }, React.createElement("p", {
+  }, freeSlot ? React.createElement("p", {
     className: "mb-2"
-  }, "The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it."), run && run.mode !== "camp" && React.createElement("p", {
+  }, `The new character goes into the empty slot ${freeSlot}. This character stays in slot ${getSlot()}.`) : React.createElement("p", {
+    className: "mb-2"
+  }, `All ${SLOT_COUNT} slots are in use. The character in slot ${getSlot()} is replaced once the new one starts. Export it first if you want to keep it.`), run && run.mode !== "camp" && React.createElement("p", {
     className: "mb-2"
   }, "The battle in progress ends too."), React.createElement("button", {
     className: "btn btn--sm",
     onClick: doExport
   }, "\uD83D\uDCE4 Export the current save"));
   const settingsProps = {
+    onData: () => setShowData(true),
+    onFeedback: () => setShowFb(true),
     lang,
     setLang,
-    sfxOn,
-    setSfxOn,
+    aud,
+    setAud,
     theme,
     setTheme,
     motion,
@@ -21460,7 +22792,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.0.9b"), React.createElement(CurrencyBar, {
+    }, "v1.1.0"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -21482,12 +22814,8 @@ function App() {
       onAbandon: () => setPausedRun(null),
       onMode: onSelectMode,
       onHunt: id => setHuntPrep(id),
-      onNewChar: () => {
-        setRun(null);
-        setPlayer(null);
-        setPausedRun(null);
-        setScreen("char_select");
-      },
+      onSlots: () => setShowSlots(true),
+      slot: getSlot(),
       onSave: doSave,
       onImport: applyLoadedSave,
       onExport: doExport,
@@ -21524,6 +22852,8 @@ function App() {
       key: t.k,
       className: `btn hub-tab${hubTab === t.k ? " on" : ""}`,
       onClick: () => goHub(t.k),
+      "aria-label": t.l,
+      title: t.l,
       "aria-keyshortcuts": String(i + 1),
       "aria-current": hubTab === t.k ? "page" : undefined
     }, React.createElement("span", {
@@ -21554,7 +22884,12 @@ function App() {
       }
     }), sharedModals, showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
       onNewChar: () => setAskNewChar(true)
-    })), newCharConfirm);
+    })), newCharConfirm, showSlots && React.createElement(SlotsModal, {
+      cur: getSlot(),
+      onOpen: openSlot,
+      onClose: () => setShowSlots(false),
+      onExport: doExport
+    }));
   }
   if (screen === "run" && run && run.mode !== "camp") {
     return React.createElement("div", {
@@ -21585,6 +22920,7 @@ function App() {
       key: tb.k,
       onClick: () => goTab(tb.k),
       className: `btn hub-tab${tab === tb.k ? " on" : ""}`,
+      "aria-label": tb.l,
       title: `${tb.l} (${tb.key})`,
       "aria-keyshortcuts": tb.key,
       "aria-current": tab === tb.k ? "page" : undefined
@@ -21631,7 +22967,7 @@ function App() {
       onClose: () => goTab("battle"),
       run: run,
       openKey: codexReq
-    }))), run.phase === "loot" && React.createElement(LootModal, {
+    }))), run.phase === "loot" && lootWin && React.createElement(LootModal, {
       loots: run.pendingLoot,
       expGain: run._lootExp || 0,
       gold: run._lootGold || 0,
@@ -21658,7 +22994,14 @@ function App() {
       }
     }), run.phase === "dead" && !askRestart && React.createElement(DeathModal, {
       stage: run.stage,
-      onMenu: onReturnMenu,
+      onMenu: () => {
+        TEL.l2("choice", run.charId, {
+          c: "menu",
+          mode: run.mode,
+          stage: run.stage
+        });
+        onReturnMenu();
+      },
       onRetry: () => setAskRestart(true),
       onRetryStage: onRetryStage
     }), run.phase === "victory" && React.createElement(VictoryModal, {
@@ -21677,6 +23020,11 @@ function App() {
       onCancel: () => setAskRestart(false),
       onConfirm: () => {
         setAskRestart(false);
+        TEL.l2("choice", run.charId, {
+          c: "restart",
+          mode: run.mode,
+          stage: run.stage
+        });
         onRetry();
       }
     }, React.createElement("p", {
