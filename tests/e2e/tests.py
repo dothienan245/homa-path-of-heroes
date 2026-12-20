@@ -923,7 +923,7 @@ def t_v109b(g):
 
 
 def t_v110(g):
-    """1.1.0 — three save slots, Auto off at every new run, faction badge, red dots per character, phone tabs icon-only
+    """1.1.0 (+1.1.0b: one character, old slots folded in) — Auto off at every new run, faction badge, red dots per character, phone tabs icon-only
     and folded log, one-column Gear Advisor, sound settings, play data (two levels, asked separately) and feedback."""
     r = {}; P = g.page; sent = []
     def tel(route):
@@ -951,16 +951,24 @@ def t_v110(g):
     r["faction"] = P.evaluate("""()=>{const c=document.querySelector('.fac-card.own');const st=getComputedStyle(c);
         return [!!c.querySelector('.fc-own'), st.borderTopColor===getComputedStyle(c).getPropertyValue('--cat').trim()||st.borderTopColor!==getComputedStyle(document.querySelector('.fac-card.el--earth')).borderTopColor]}""")
     P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
-    # slots: a second character in slot 2, then back to slot 1 with the first one intact
-    P.locator(".hc-slots").click(); P.wait_for_timeout(300)
-    r["slots_n"] = P.locator(".slot").count()
-    P.locator(".slot").nth(1).locator(".btn--primary").click(); P.wait_for_timeout(500)
+    # v1.1.0b: no character slots. New character replaces this one after a red confirmation with Export; red dots start clean
+    r["no_slots_ui"] = P.locator(".hc-slots, .slots-m").count() == 0
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-modal .set-danger .btn--danger").click(); P.wait_for_timeout(200)
+    dlg = P.locator("[role=alertdialog]")
+    confirm_ok = (dlg.locator(".btn--danger").count() == 1, dlg.locator("button", has_text="Export").count() == 1)
+    dlg.locator(".btn--danger").click(); P.wait_for_timeout(400)
     g.create_char()
-    cid2 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save_2')).charId")
+    cid2 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId")
     dots2 = P.locator(".hub-tab .dot-new").count()
-    P.locator(".hc-slots").click(); P.wait_for_timeout(300); P.locator(".slot").nth(0).locator(".btn--primary").click(); P.wait_for_timeout(600)
-    r["slots"] = (r["slots_n"] == 3, cid1 != cid2, P.evaluate("localStorage.getItem('homa_slot')") == "1",
-                  P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId") == cid1, dots2 == 0)
+    r["slots"] = (r["no_slots_ui"], *confirm_ok, cid1 != cid2, dots2 == 0, P.evaluate("Object.keys(localStorage).filter(k=>/^homa_save_|homa_slot/.test(k)).length") == 0)
+    # a v1.1.0 player who was playing in slot 2 keeps that character; slot 1 is kept as a hidden copy
+    P.evaluate("""()=>{const a=localStorage.getItem('homa_save');const b=JSON.parse(a);b.charId='slot2char';b.cl=7;
+        localStorage.setItem('homa_save_2',JSON.stringify(b));localStorage.setItem('homa_slot','2')}""")
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600)
+    r["migrate"] = P.evaluate("""()=>[JSON.parse(localStorage.getItem('homa_save')).charId==='slot2char',
+        JSON.parse(localStorage.getItem('homa_old_slot_1')||'{}').charId===%r, localStorage.getItem('homa_slot')===null,
+        localStorage.getItem('homa_save_2')===null]""" % cid2)
+    r["migrate"].append(P.locator(".hc-slots").count() == 0)
     # sound settings
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300)
     P.locator(".set-vol input").first.fill("20"); P.wait_for_timeout(100)
@@ -993,7 +1001,7 @@ def t_v110(g):
     P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(300)
     r["advisor"] = (P.locator(".adv2").count() == 1, P.evaluate("!document.querySelector('.adv-more').open"))
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
-    ok = (r["auto_reset"] == (True, False, 1) and all(r["faction"]) and all(r["slots"]) and all(r["sound"]) and r["feedback"]
+    ok = (r["auto_reset"] == (True, False, 1) and all(r["faction"]) and all(r["slots"]) and all(r["migrate"]) and all(r["sound"]) and r["feedback"]
           and r["silent_before"] and r["consent"][:2] == (1, 1) and all(r["consent"][2:]) and r["forget"] == (True, "no") and all(r["advisor"]))
     return {"pass": bool(ok), "detail": str(r)}
 
@@ -1024,7 +1032,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 slots, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
