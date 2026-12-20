@@ -1084,9 +1084,11 @@ def t_v111(g):
     # Power in battle header
     P.locator(".mode-card").first.click(); P.wait_for_timeout(1900)
     r["battle_power"] = "Power" in P.locator(".actor-card.left").inner_text()
+    r["cc0"] = P.evaluate("()=>{const l=_lang;applyLang('vi');const x=trText('Sound effects: Kenney (CC0)');applyLang(l);return x}")
+    r["cd_reset"] = P.evaluate("()=>{const p=newPlayer('fire');const sc=MARTIAL_SCHOOLS[0];p.martial={...sc,schoolId:sc.id,type:'martial',moves:sc.moves.map(m=>({...m,currentCd:3}))};return newRun(p,'normal').martial.moves.every(m=>m.currentCd===0)}")
     ok = (r["steps1"] and r["faction_card"] and r["name"][2] and r["name"][3] and st[0] and len(st[1]) == 4 and st[2] > 0 and r["power_card"] and r["story_rec"]
           and r["old_name"][2] and r["world"][:3] == ["Novice", "Everlasting", "Wayfarer Crest"] and r["world"][3] == "Attunement Stone" and r["world"][5] == "Thunder Sword"
-          and r["world"][6].endswith("Mastery") and r["vol"] == "100" and r["battle_power"])
+          and r["world"][6].endswith("Mastery") and r["vol"] == "100" and r["battle_power"] and "CC0" in r["cc0"] and r["cd_reset"])
     return {"pass": bool(ok), "detail": str(r)}
 
 

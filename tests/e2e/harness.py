@@ -46,6 +46,7 @@ class Game:
             self.ctx.add_init_script(f"try{{if(!localStorage.getItem('homa_lang'))localStorage.setItem('homa_lang','{lang}')}}catch(e){{}}")
         # v1.1.0: the play-data question pops up on the menu after the Story; older tests answer "Later" up front
         if not tel_ask:
+            self.ctx.add_init_script("try{if(!localStorage.getItem('homa_seen'))localStorage.setItem('homa_seen',JSON.stringify({equip:1,set:1,martial:1,skillbook:1,pill:1,reset_pill:1,enhance_stone:1,reforge_stone:1}))}catch(e){}")   # v1.1.1b: no first-find cards in tests
             self.ctx.add_init_script("try{if(!localStorage.getItem('homa_tel'))localStorage.setItem('homa_tel',JSON.stringify({id:'testquiet0000000',seq:0,out:[],chars:{},nChar:0,later1:'1.1.1',later2:'1.1.1'}))}catch(e){}")
         self.page = self.ctx.new_page()
         self.errors = []
