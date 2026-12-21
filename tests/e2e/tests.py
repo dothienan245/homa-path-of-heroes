@@ -1307,6 +1307,7 @@ def t_v112e_ui(g):
     P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
     row = P.locator(".hb-row").first
     r["row_words"] = not any(w in row.inner_text() for w in ("Total Power", "Stage", "Level"))
+    r["no_browser_tr"] = P.evaluate("()=>document.documentElement.getAttribute('translate')==='no'&&!!document.querySelector('meta[name=google][content=notranslate]')")   # 1.1.2f
     r["centred"] = P.evaluate("()=>[...document.querySelectorAll('.hb-row .hb-num')].every(e=>getComputedStyle(e).alignItems==='center')")
     r["same_sets"] = P.locator(".hb-row .hb-setc").inner_text() == P.locator(".hb-detp .hb-stats .hb-setc").inner_text()
     P.locator(".hub-tab", has_text="Adventure").click(); P.wait_for_timeout(300)
@@ -1322,7 +1323,7 @@ def t_v112e_ui(g):
             inside.append(b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 1440 and b["y"] + b["height"] <= 900)
         P.mouse.move(1, 1); P.wait_for_timeout(300)
     r["tips"] = inside
-    ok = r["row_words"] and r["centred"] and r["same_sets"] and inside and all(inside) and not [e for e in g.errors if "Failed to load resource" not in e]
+    ok = r["row_words"] and r["no_browser_tr"] and r["centred"] and r["same_sets"] and inside and all(inside) and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
 
 
