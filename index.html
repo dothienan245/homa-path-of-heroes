@@ -250,6 +250,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 /* v1.1.2d: painted gear outside the cells */
 .gear-pic{display:inline-block;object-fit:contain;vertical-align:middle;pointer-events:none}
 .gp-nm{display:flex;align-items:center;gap:6px}
+.adv-pic{display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--cat,var(--line));background:color-mix(in srgb,var(--cat,transparent) 22%,var(--inset))}
 .up-pic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;border:2px solid var(--cat);background:color-mix(in srgb,var(--cat) 30%,var(--inset))}
 .cx-gear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .cx-gear figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:6px 4px}
@@ -616,6 +617,11 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .hc-info{display:flex;flex-direction:column;gap:2px}
 .hc-name{font-size:var(--fs-lg);font-weight:600;color:var(--text)}
 .hc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-1)}
+/* v1.1.2f: stat rows — a thin rule under each, name left, value right, no boxes */
+.stl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-3);font-size:var(--fs-sm)}
+.stl-r{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:3px 0;border-bottom:1px solid var(--line);min-width:0}
+.stl-k{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stl-v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.stl-d{font-size:var(--fs-xs);margin-left:4px}.stl-h{grid-column:1/-1;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
 .hc-v{font-size:var(--fs-md);font-weight:600;color:var(--text)}
 .hc-io{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-1)}.hc-io .btn{padding:0 4px;white-space:nowrap}
 .hc-news{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--sp-2) var(--sp-3)}
@@ -903,7 +909,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 
 /* ===== v1.1.2: battle screen fixes and the landscape phone layout ===== */
 /* item 1: a small info button (its touch area stays larger) */
-.ac-i{width:22px!important;min-height:22px!important;height:22px;padding:0;font-size:.75rem;flex:0 0 auto}
+.ac-i{width:22px!important;min-width:22px!important;max-width:22px;min-height:22px!important;height:22px;padding:0;font-size:.75rem;flex:0 0 auto;aspect-ratio:1;line-height:1}
 .ac-i::after{content:"";position:absolute;inset:-10px}
 /* item 3: both cards keep the same head and effect row height, so the HP bars line up */
 .cards{align-items:stretch}.ac-head{min-height:40px}.ac-hp{justify-content:flex-start}
@@ -960,7 +966,30 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
   .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}.hc-fig .medal,.hc-fig>span:last-child{display:none}
   .hub-char{overflow:auto}.hub-char>*,.hub-adv>*{flex-shrink:0}.mode-card{min-height:0;padding:6px 8px}.mode-card .mc-d{font-size:var(--fs-xs)}
+  /* v1.1.2f — one reading size for phones held sideways: smaller type, tighter boxes, less scrolling */
+  :root{--fs-xs:.6875rem;--fs-sm:.75rem;--fs-md:.8125rem;--fs-lg:1rem;--fs-xl:1.2rem;--fs-2xl:1.45rem}
+  .panel{padding:8px 10px}.inset{padding:6px 8px}.panel-t{margin-bottom:4px}.section-h,.sec-h{padding:4px 0}
+  .stl{font-size:var(--fs-xs)}.stl-r{padding:2px 0}
+  .mode-card .mc-n{font-size:var(--fs-md)}.mode-card .mc-i{font-size:1.4rem}.hub-cta,.cta-big{min-height:38px!important;font-size:var(--fs-md)!important}
+  .hc-top{gap:6px}.hc-name{font-size:var(--fs-md)}
+  .modal{padding:10px 12px}
+  /* opening: ring on the left, the faction card and Next on the right */
+  .cs-open{max-width:min(760px,96vw)!important;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"t t" "s s" "d d" "c c" "r side";column-gap:14px;align-items:start}
+  .cs-open>.cs-title{grid-area:t;margin:0!important}.cs-open>.cs-steps{grid-area:s;margin:0}.cs-open>.fs-xs{grid-area:d;margin:2px 0 6px!important}
+  .cs-open>.btn{grid-area:c}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
+  .cs-open .penta-legend{font-size:.625rem}
+  /* skills show their effects again, on a second line */
+  .skill2{flex-direction:column!important;min-height:50px!important;gap:1px}.skill2 .sk-fx{display:flex!important;margin-top:0}
+  .skill2 .sk-fx .fxc{font-size:.5625rem;padding:0 4px;min-height:16px}
+  /* Character and Martial Arts: three columns that each scroll on their own, instead of one long page */
+  .grid-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.15fr)!important;gap:6px;padding:4px 0}
+  .grid-hero>.hero-right{grid-column:auto!important}
+  .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 44px)!important;overflow:auto;min-height:0}
+  .fac-cards{gap:4px}.fac-card{min-height:0!important;padding:4px 2px!important;gap:0}.fac-card .fc-i,.fac-card .fs-lg{font-size:1rem}
+  .paperdoll{gap:4px;padding:0}.pd-col{gap:4px}.pd-fig{min-height:0;gap:4px}.pd-sprite{font-size:3.2rem}.pd-slot .icell{--cell:44px;width:44px;height:44px}.pd-l{font-size:.625rem}
+  .menu-body{padding:4px 6px;gap:6px}.sect-h{min-height:26px;font-size:var(--fs-xs)}.sect{padding:2px 0}
 }
+.cs-pick{text-align:center;padding:6px 0}
 .up-modal{max-width:560px;width:94%;max-height:92dvh;overflow:auto;text-align:left}
 
 /* v1.1.2b: branch options line up; the Shadow's HP; Tab bar modes (Settings) */
@@ -3013,7 +3042,32 @@ Object.assign(I18N_VI, {
   "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload.": "Lỗi này thường do tính năng tự dịch của trình duyệt. Hãy tắt dịch cho trang này (game đã có tiếng Việt trong Cài đặt), rồi tải lại.",
   "Play in landscape": "Chơi màn hình ngang",
   "Your phone keeps the screen sideways while the game is full screen.": "Điện thoại giữ màn hình nằm ngang khi game ở chế độ toàn màn hình.",
-  "Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen": "Điện thoại: nút Chơi màn hình ngang ở màn yêu cầu xoay máy giữ game nằm ngang ở chế độ toàn màn hình (trình duyệt Android; Safari trên iPhone không cho phép, nên vẫn cần tự xoay máy). Khi thêm vào màn hình chính, game mở nằm ngang và toàn màn hình"
+  "Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen": "Điện thoại: nút Chơi màn hình ngang ở màn yêu cầu xoay máy giữ game nằm ngang ở chế độ toàn màn hình (trình duyệt Android; Safari trên iPhone không cho phép, nên vẫn cần tự xoay máy). Khi thêm vào màn hình chính, game mở nằm ngang và toàn màn hình",
+  "Damage Bonus": "Thưởng sát thương",
+  "Armor Penetration": "Xuyên giáp",
+  "Counter Chance": "Tỉ lệ phản đòn",
+  "HP Regen per Turn": "Hồi máu mỗi lượt",
+  "Starting Shield": "Khiên đầu trận",
+  "Healing Bonus": "Thưởng hồi máu",
+  "Damage over Time": "Sát thương theo lượt",
+  "Burn Damage": "Sát thương thiêu đốt",
+  "Element Crit": "Chí mạng nguyên tố",
+  "DEF to ATK": "Chuyển DEF thành ATK",
+  "ATK at High HP": "ATK khi nhiều máu",
+  "Double Strike": "Đánh kép",
+  "Extra Turn": "Thêm lượt",
+  "Nullify on Dodge": "Vô hiệu khi né",
+  "Slow from DoT": "Làm chậm từ sát thương theo lượt",
+  "Debuff Duration": "Thời gian hiệu ứng xấu",
+  "Burn Taken": "Thiêu đốt phải chịu",
+  "Pick an element on the ring.": "Chọn một hệ trên vòng.",
+  "Gear is named by its slot and set, such as Helmet · Dragon; rarity shows only on its tag": "Trang bị được gọi theo ô và bộ, ví dụ Mũ · Long; độ hiếm chỉ hiện ở nhãn",
+  "The item window stays inside the browser window, also for pieces in the lowest bag cells": "Cửa sổ thông tin trang bị luôn nằm trong cửa sổ trình duyệt, kể cả với ô thấp nhất trong túi",
+  "Stats on the main menu and in Character are rows (name left, value right) and include every number a fight uses: Damage Reduction, Dodge, Counter Chance, Lifesteal and the rest appear when your hero has them": "Chỉ số ở menu chính và tab Nhân vật hiện thành dòng (tên bên trái, số bên phải) và gồm mọi chỉ số dùng trong chiến đấu: Giảm sát thương, Né tránh, Tỉ lệ phản đòn, Hút máu… hiện khi anh hùng có",
+  "Battle: the small HP bars under the fighters are gone; the status cards keep the detailed ones": "Trận đấu: bỏ thanh máu nhỏ dưới nhân vật; thẻ trạng thái vẫn có thanh máu chi tiết",
+  "Phones held sideways: smaller type and tighter boxes, the opening fits one screen, Character and Martial Arts use three columns, skill buttons show their effects again, and the round i button keeps its shape": "Điện thoại nằm ngang: chữ nhỏ hơn, khung gọn hơn, màn mở đầu vừa một màn hình, tab Nhân vật và Công pháp chia ba cột, nút chiêu hiện lại hiệu ứng, nút i giữ hình tròn",
+  "Gear Advisor, gear details and the forge show the piece's own picture": "Gợi ý trang bị, chi tiết trang bị và lò rèn hiện hình của chính món đó",
+  "Painted gear for four more sets: Indomitable, Jade, Mirage and Phantom": "Thêm hình trang bị cho bốn bộ: Bất Khuất, Ngọc, Ảo Cảnh và Ảo Ảnh"
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -15559,7 +15613,7 @@ function waveCleared(s) {
       turns: et[e.id] || 0
     })),
     loot: loots.map(l => ({
-      n: l.type === "equip" ? l.displayName : l.name,
+      n: gearLabel(l),
       r: l.rarity || null
     })),
     exp: expGain,
@@ -15585,7 +15639,7 @@ function waveCleared(s) {
       cls: "sys"
     }, ...loots.map(l => ({
       id: uid(),
-      msg: `💎 ${l.type === "equip" ? l.displayName : l.name}`,
+      msg: `💎 ${gearLabel(l)}`,
       cls: "loot"
     })), ...extraLog]
   }, expGain);
@@ -16268,13 +16322,48 @@ function Tooltip({
   pos,
   equipped
 }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !tip) return;
+    const W = window.innerWidth,
+      H = window.innerHeight;
+    const w = el.offsetWidth,
+      h = el.offsetHeight;
+    let x = pos.x + 14;
+    if (x + w > W - 6) x = pos.x - w - 14;
+    x = Math.max(6, Math.min(x, W - w - 6));
+    let y = pos.y - 8;
+    if (y + h > H - 6) y = H - h - 6;
+    y = Math.max(6, y);
+    el.style.left = `${Math.round(x)}px`;
+    el.style.top = `${Math.round(y)}px`;
+    el.style.visibility = "visible";
+  });
   if (!tip) return null;
+  return React.createElement("div", {
+    ref: ref,
+    className: "tip-layer",
+    style: {
+      position: "fixed",
+      zIndex: 9999,
+      left: 0,
+      top: 0,
+      visibility: "hidden",
+      pointerEvents: "none",
+      maxHeight: "calc(100vh - 12px)",
+      overflow: "hidden"
+    }
+  }, React.createElement(TooltipBody, {
+    tip: tip,
+    equipped: equipped
+  }));
+}
+function TooltipBody({
+  tip,
+  equipped
+}) {
   var hasEq = equipped && tip.type === "equip" && equipped.id !== tip.id;
-  var w = hasEq ? 460 : 240;
-  var x = pos.x + 12,
-    y = pos.y - 8;
-  if (x + w > window.innerWidth) x = pos.x - w - 4;
-  if (y + 300 > window.innerHeight) y = Math.max(8, window.innerHeight - 300);
   function renderGearPanel(it, label) {
     var gs = calcGearScore(it);
     var vis = getVisibleSubCount(it);
@@ -16301,7 +16390,7 @@ function Tooltip({
       it,
       size: 32,
       glyph: it.icon || ""
-    }), " " + it.displayName), React.createElement("div", {
+    }), " " + gearLabel(it)), React.createElement("div", {
       key: "badges",
       style: {
         display: "flex",
@@ -16391,13 +16480,9 @@ function Tooltip({
     var diff = calcGearScore(tip) - calcGearScore(equipped);
     return React.createElement("div", {
       style: {
-        position: "fixed",
-        zIndex: 9999,
-        left: x,
-        top: y,
-        pointerEvents: "none",
         display: "flex",
-        gap: 6
+        gap: 6,
+        maxWidth: "calc(100vw - 12px)"
       }
     }, React.createElement("div", {
       style: {
@@ -16430,11 +16515,6 @@ function Tooltip({
   if (tip.type === "equip") {
     return React.createElement("div", {
       style: {
-        position: "fixed",
-        zIndex: 9999,
-        left: x,
-        top: y,
-        pointerEvents: "none",
         background: "var(--inset)",
         border: "1px solid " + (R_COLOR[tip.rarity] || "var(--line)"),
         borderRadius: 8,
@@ -16446,11 +16526,6 @@ function Tooltip({
   }
   return React.createElement("div", {
     style: {
-      position: "fixed",
-      zIndex: 9999,
-      left: x,
-      top: y,
-      pointerEvents: "none",
       background: "var(--inset)",
       border: `1px solid ${R_COLOR[tip.rarity] || "var(--line)"}`,
       borderRadius: 8,
@@ -16462,7 +16537,7 @@ function Tooltip({
     }
   }, React.createElement("div", {
     className: "b fs-sm c-1 mb-1"
-  }, tip.icon || SLOT_ICON[tip.slot] || "", " ", tip.displayName || tip.name), tip.type === "martial" && React.createElement(React.Fragment, null, React.createElement("div", {
+  }, tip.icon || SLOT_ICON[tip.slot] || "", " ", gearLabel(tip)), tip.type === "martial" && React.createElement(React.Fragment, null, React.createElement("div", {
     style: {
       fontSize: "var(--fs-xs)",
       color: "var(--text)",
@@ -16505,6 +16580,74 @@ const STAT_FULL = {
   EFF: "Effectiveness",
   RES: "Effect Resistance"
 };
+const STAT_EXTRA = [["dmgPct", "Damage Bonus"], ["pierce", "Armor Penetration"], ["lifesteal", "Lifesteal"], ["dmgReduce", "Damage Reduction"], ["dodge", "Dodge"], ["counter", "Counter Chance"], ["reflect", "Reflect"], ["hpRegen", "HP Regen per Turn"], ["shieldPct", "Starting Shield"], ["healPow", "Healing Bonus"], ["dotDmg", "Damage over Time"], ["burnDmg", "Burn Damage"], ["elemCrit", "Element Crit"], ["defAtk", "DEF to ATK"], ["highHpAtk", "ATK at High HP"], ["armorShred", "Armor Shred"], ["defBreak", "DEF Break"], ["dualAtk", "Double Strike"], ["extraTurn", "Extra Turn"], ["fortify", "Fortify"], ["nullifyOnDodge", "Nullify on Dodge"], ["dotSlow", "Slow from DoT"], ["debuffDur", "Debuff Duration"], ["burnTaken", "Burn Taken"]];
+function statRows({
+  equips,
+  stage = 1,
+  cl = 1,
+  buffs,
+  mastery,
+  martial
+}) {
+  const cs = combatStats(equips, buffs, mastery),
+    mp = martialPassives(martial);
+  const core = [["HP", calcMaxHp(equips, stage, cl, buffs, mastery), "hp"], ["ATK", calcAtk(equips, stage, cl, buffs, mastery), "atk"], ["DEF", calcDef(equips, cl, buffs, mastery), "def"], ["SPD", playerSpdOf(equips, buffs, mastery, martial), "spd"], ["CRT", Math.min(calcCritR(equips, buffs, mastery), 100), "critR", "%"], ["CDM", calcCritD(equips, buffs, mastery), "critD", "%"], ["EFF", calcEff(equips, buffs, mastery), "eff", "%"], ["RES", calcEffRes(equips, buffs, mastery), "effRes", "%"]].map(([k, v, id, u]) => ({
+    id,
+    label: STAT_FULL[k],
+    v: Math.round(v),
+    u: u || ""
+  }));
+  const ex = {
+    ...cs,
+    dmgReduce: Math.min(50, cs.dmgReduce + mp.dmgReduce),
+    counter: clamp(cs.counter + mp.counterChance, 0, 100)
+  };
+  const extra = STAT_EXTRA.map(([id, label]) => ({
+    id,
+    label,
+    v: Math.round((ex[id] || 0) * 10) / 10,
+    u: "%"
+  })).filter(r => r.v);
+  return {
+    core,
+    extra
+  };
+}
+function StatRows({
+  P,
+  pre
+}) {
+  const {
+    core,
+    extra
+  } = statRows(P);
+  const pv = {};
+  if (pre) {
+    const q = statRows(pre);
+    [...q.core, ...q.extra].forEach(r => pv[r.id] = r.v);
+  }
+  const row = r => {
+    const d = pre ? Math.round(((pv[r.id] || 0) - r.v) * 10) / 10 : 0;
+    return React.createElement("div", {
+      key: r.id,
+      className: "stl-r"
+    }, React.createElement("span", {
+      className: "stl-k"
+    }, r.label), React.createElement("span", {
+      className: "stl-v"
+    }, `${r.v}${r.u}`, d !== 0 && React.createElement("span", {
+      className: "stl-d",
+      style: {
+        color: d > 0 ? "var(--hp)" : "var(--danger)"
+      }
+    }, `${d > 0 ? "+" : ""}${d}${r.u}`)));
+  };
+  return React.createElement("div", {
+    className: "stl"
+  }, core.map(row), extra.length > 0 && React.createElement("div", {
+    className: "stl-h fs-xs c-2"
+  }, "Combat"), extra.map(row));
+}
 function StatsPanel({
   run,
   hoverEquip,
@@ -16535,13 +16678,15 @@ function StatsPanel({
     })
   });
   const cur = calc(equips);
-  let pre = null;
+  let pre = null,
+    hoverPre = null;
   if (hoverEquip && hoverEquip.type === "equip") {
     const si = EQUIP_SLOTS.findIndex(sl => sl.id === hoverEquip.slot);
     if (si >= 0) {
       const te = [...equips];
       te[si] = hoverEquip;
       pre = calc(te);
+      hoverPre = te;
     }
   }
   const {
@@ -16622,27 +16767,24 @@ function StatsPanel({
       padding: "1px 5px",
       fontWeight: 600
     }
-  }, n))), React.createElement("div", {
-    className: "stat-grid"
-  }, rows.map(r => {
-    const rv = typeof r.v === "number" ? r.v : r.n || 0;
-    const pv = pre ? pre[r.k] : null;
-    const delta = pv !== null && pv !== undefined ? typeof r.v === "number" ? pv - r.v : pv - (r.n || 0) : 0;
-    return React.createElement("div", {
-      key: r.l,
-      className: "stat-cell",
-      title: STAT_FULL[r.l] || r.l
-    }, React.createElement("span", {
-      className: "stat-k"
-    }, r.l), React.createElement("span", {
-      className: "stat-v"
-    }, r.v), delta !== 0 && React.createElement("span", {
-      className: "stat-d",
-      style: {
-        color: delta > 0 ? "var(--hp)" : "var(--danger)"
-      }
-    }, delta > 0 ? "+" : "", delta, typeof r.v === "number" ? "" : "%"));
-  })), React.createElement("div", {
+  }, n))), React.createElement(StatRows, {
+    P: {
+      equips,
+      stage,
+      cl,
+      buffs,
+      mastery,
+      martial
+    },
+    pre: hoverPre ? {
+      equips: hoverPre,
+      stage,
+      cl,
+      buffs,
+      mastery,
+      martial
+    } : null
+  }), React.createElement("div", {
     style: {
       display: "flex",
       gap: 4,
@@ -17452,10 +17594,17 @@ function SkillPlanModal({
     title: "Order S1 \u2192 S2 \u2192 S3, every rule back to AI decides"
   }, "Reset to default order"))));
 }
-const GEAR_ART = new Set(["aegis", "berserker", "dragon", "gambler", "guardian"]);
+const GEAR_ART = new Set(["aegis", "berserker", "dragon", "gambler", "guardian", "immortal", "jade", "mirage", "phantom"]);
 function gearArtOf(set, slot) {
   const k = set || "plain";
   return GEAR_ART.has(k) && slot ? `assets/gear/${k}_${slot}.webp` : null;
+}
+function gearLabel(it) {
+  if (!it) return "";
+  if (it.type !== "equip") return it.displayName || it.name || "";
+  const sd = EQUIP_SLOTS.find(x => x.id === it.slot);
+  const st = it.setId && SET_MAP[it.setId];
+  return st ? `${sd?.name || it.slotName || ""} · ${st.name}` : sd?.name || it.slotName || it.displayName || "";
 }
 function gearArt(it) {
   if (!it || it.type !== "equip") return null;
@@ -17682,11 +17831,20 @@ function EquipPanel({
     className: "row ai-c gap-2 mb-2"
   }, React.createElement("div", {
     className: "fs-xl"
-  }, forgeItem.icon), React.createElement("div", {
+  }, React.createElement("span", {
+    className: "up-pic",
+    style: {
+      "--cat": R_COLOR[forgeItem.rarity]
+    }
+  }, React.createElement(GearPic, {
+    it: forgeItem,
+    size: 52,
+    glyph: forgeItem.icon
+  }))), React.createElement("div", {
     className: "f1"
   }, React.createElement("div", {
     className: "fs-sm c-1 b"
-  }, forgeItem.displayName, " ", React.createElement("span", {
+  }, gearLabel(forgeItem), " ", React.createElement("span", {
     className: "gear-score"
   }, "GS:", calcGearScore(forgeItem)), forgeItem.enhanced && React.createElement("span", {
     style: {
@@ -18379,11 +18537,20 @@ function InvPanel({
       className: "row ai-c gap-2 mb-2"
     }, React.createElement("div", {
       className: "fs-xl"
-    }, it.type === "martial" ? it.moves?.[0]?.icon || "📜" : it.icon || "?"), React.createElement("div", {
+    }, it.type === "martial" ? it.moves?.[0]?.icon || "📜" : React.createElement("span", {
+      className: "up-pic",
+      style: {
+        "--cat": R_COLOR[it.rarity]
+      }
+    }, React.createElement(GearPic, {
+      it: it,
+      size: 52,
+      glyph: it.icon || "?"
+    }))), React.createElement("div", {
       className: "f1"
     }, React.createElement("div", {
       className: "fs-sm c-1 b"
-    }, it.displayName || it.name, " ", isEq && React.createElement("span", {
+    }, gearLabel(it), " ", isEq && React.createElement("span", {
       className: "gear-score"
     }, "GS:", calcGearScore(it)), it.enhanced && React.createElement("span", {
       style: {
@@ -19748,14 +19915,7 @@ function BattleView({
     style: {
       animation: anim === "attacking" ? "emojiAttack .4s ease-out" : anim === "casting" ? "emojiSkill .4s ease-out" : "idleFloat 2.4s ease-in-out infinite"
     }
-  }, "\uD83E\uDDD9"), React.createElement("span", {
-    className: "u-hp",
-    "aria-hidden": "true"
-  }, React.createElement("i", {
-    style: {
-      width: `${Math.max(0, Math.min(100, run.hp / Math.max(1, run.maxHp) * 100))}%`
-    }
-  }))), run.clone && run.clone.hp > 0 && React.createElement("div", {
+  }, "\uD83E\uDDD9")), run.clone && run.clone.hp > 0 && React.createElement("div", {
     className: "unit clone",
     title: `Shadow · ${run.clone.hp}/${run.clone.maxHp}`,
     style: {
@@ -19766,14 +19926,7 @@ function BattleView({
   }, "\uD83D\uDC7B"), React.createElement("span", {
     className: "u-tag",
     "aria-hidden": "true"
-  }, "Clone"), React.createElement("span", {
-    className: "u-hp",
-    "aria-hidden": "true"
-  }, React.createElement("i", {
-    style: {
-      width: `${Math.max(0, Math.min(100, run.clone.hp / Math.max(1, run.clone.maxHp) * 100))}%`
-    }
-  })))), React.createElement("div", {
+  }, "Clone"))), React.createElement("div", {
     className: "side side-r"
   }, run.enemies.map((e, i) => {
     const alive = e.hp > 0;
@@ -19797,14 +19950,7 @@ function BattleView({
       style: {
         animation: !alive ? "emojiDeath .5s ease-out forwards" : "idleFloat 2.6s ease-in-out infinite"
       }
-    }, ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN), React.createElement("span", {
-      className: "u-hp",
-      "aria-hidden": "true"
-    }, React.createElement("i", {
-      style: {
-        width: `${Math.max(0, Math.min(100, e.hp / Math.max(1, e.maxHp) * 100))}%`
-      }
-    })));
+    }, ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN));
   })), stageBanner && React.createElement(StageTransition, {
     key: `sb${stageBanner.stage}`,
     stage: stageBanner.stage,
@@ -20601,12 +20747,12 @@ function CharSelectModal({
   return React.createElement("div", {
     style: OVL
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
+    className: "panel panel--main modal ev fade-in cs-open",
     style: {
       maxWidth: 620
     }
   }, React.createElement("div", {
-    className: "fs-xl c-g mb-1"
+    className: "fs-xl c-g mb-1 cs-title"
   }, "Path of Heroes"), React.createElement(CsSteps, {
     step: 1
   }), React.createElement("div", {
@@ -20621,7 +20767,8 @@ function CharSelectModal({
       marginBottom: 10
     }
   }, "\uD83D\uDCC2 Continue \u2014 Lv.", savedPlayer.cl, " ", REALMS[REALM_RANK(savedPlayer.cl)]), (() => {
-    const S = Math.max(280, Math.min(360, (typeof window !== "undefined" ? window.innerWidth : 400) - 56));
+    const short = typeof window !== "undefined" && window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
+    const S = short ? Math.max(180, Math.min(300, window.innerHeight - 150)) : Math.max(280, Math.min(360, (typeof window !== "undefined" ? window.innerWidth : 400) - 56));
     const R = Math.round(S * 0.4);
     const cx = S / 2;
     const cy = S / 2;
@@ -20669,11 +20816,12 @@ function CharSelectModal({
     const selIdx = elem ? nodes.findIndex(n => n.e.id === elem) : -1;
     const selElem = selIdx >= 0 ? nodes[selIdx].e : null;
     return React.createElement("div", {
+      className: "cs-ring",
       style: {
         position: "relative",
         width: S,
         height: S,
-        margin: "0 auto 64px"
+        margin: short ? "0 auto 44px" : "0 auto 64px"
       }
     }, React.createElement("svg", {
       viewBox: `0 0 ${S} ${S}`,
@@ -20837,7 +20985,9 @@ function CharSelectModal({
         color: "var(--danger)"
       }
     }, `${ELEM_MAP[selElem.weakTo]?.icon} ${ELEM_MAP[selElem.weakTo]?.name} −20%`)));
-  })(), elem && React.createElement("div", {
+  })(), React.createElement("div", {
+    className: "cs-side"
+  }, elem && React.createElement("div", {
     className: "cs-fac",
     style: {
       borderColor: `${ELEM_MAP[elem]?.color}55`
@@ -20854,7 +21004,9 @@ function CharSelectModal({
     bars: FACTION_INFO[elem]?.bars || [3, 3, 3]
   }), React.createElement("div", {
     className: "fs-xs c-2 mt-1"
-  }, "Strong vs element: +28% damage \xB7 Weak vs element: \u221220% crit rate, \u221220% damage")), React.createElement("button", {
+  }, "Strong vs element: +28% damage \xB7 Weak vs element: \u221220% crit rate, \u221220% damage")), !elem && React.createElement("div", {
+    className: "fs-sm c-2 cs-pick"
+  }, "Pick an element on the ring."), React.createElement("button", {
     onClick: () => elem && setStep(2),
     disabled: !elem,
     className: "btn btn--primary btn-lg",
@@ -20862,7 +21014,7 @@ function CharSelectModal({
       width: "100%",
       fontSize: "var(--fs-lg)"
     }
-  }, "Next \u2192")));
+  }, "Next \u2192"))));
 }
 const CHANGE_LOGS = [{
   ver: "v1.1.2f",
@@ -20870,6 +21022,12 @@ const CHANGE_LOGS = [{
   changes: [{
     cat: "Fixes",
     items: ["The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings", "Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen"]
+  }, {
+    cat: "Art",
+    items: ["Painted gear for four more sets: Indomitable, Jade, Mirage and Phantom"]
+  }, {
+    cat: "Interface",
+    items: ["Gear is named by its slot and set, such as Helmet \u00b7 Dragon; rarity shows only on its tag", "The item window stays inside the browser window, also for pieces in the lowest bag cells", "Stats on the main menu and in Character are rows (name left, value right) and include every number a fight uses: Damage Reduction, Dodge, Counter Chance, Lifesteal and the rest appear when your hero has them", "Battle: the small HP bars under the fighters are gone; the status cards keep the detailed ones", "Phones held sideways: smaller type and tighter boxes, the opening fits one screen, Character and Martial Arts use three columns, skill buttons show their effects again, and the round i button keeps its shape", "Gear Advisor, gear details and the forge show the piece's own picture"]
   }]
 }, {
   ver: "v1.1.2e",
@@ -21439,7 +21597,7 @@ function LootModal({
       glyph: item.icon || SLOT_ICON[item.slot] || "?"
     })), React.createElement("div", {
       className: "fs-xs c-1"
-    }, item.type === "equip" ? item.displayName : item.name));
+    }, gearLabel(item)));
   })), showSummary && battleStats && (() => {
     const es = battleStats.entityStats || {};
     const eRecv = battleStats.enemyDmgRecv || {};
@@ -22762,7 +22920,7 @@ function DismantleModal({
     className: "fs-lg mb-1"
   }, item.icon || "?"), React.createElement("div", {
     className: "fs-lg c-1 mb-1"
-  }, item.displayName || item.name), React.createElement("div", {
+  }, gearLabel(item)), React.createElement("div", {
     className: "fs-md c-g mb-3"
   }, isMartial ? "→ Random Manual" : `→ ${dust} Dust`), React.createElement("div", {
     className: "row gap-2 jc-c"
@@ -23093,19 +23251,28 @@ function EquipRecModalDesk({
     key: ch.slot.id,
     className: "inset adv-row"
   }, React.createElement("span", {
-    className: "item-ic big"
-  }, ch.slot.icon), React.createElement("span", {
+    className: "item-ic big adv-pic",
+    style: ch.to ? {
+      "--cat": R_COLOR[ch.to.rarity]
+    } : undefined
+  }, React.createElement(GearPic, {
+    it: ch.to,
+    set: ch.to?.setId,
+    slot: ch.slot.id,
+    size: 40,
+    glyph: ch.slot.icon
+  })), React.createElement("span", {
     className: "adv-sw"
   }, React.createElement("span", {
     className: "c-2"
-  }, ch.from ? ch.from.displayName : "—"), React.createElement("span", {
+  }, ch.from ? gearLabel(ch.from) : "—"), React.createElement("span", {
     "aria-hidden": "true"
-  }, "\u2192"), React.createElement("b", null, ch.to ? ch.to.displayName : "—"), ch.to && React.createElement("span", {
+  }, "\u2192"), React.createElement("b", null, ch.to ? gearLabel(ch.to) : "—"), ch.to && React.createElement("span", {
     className: "fs-xs",
     style: {
       color: R_COLOR[ch.to.rarity]
     }
-  }, `${R_NAME[ch.to.rarity]}${ch.to.level ? ` +${ch.to.level}` : ""}${ch.to.setId ? ` · ${SET_MAP[ch.to.setId]?.name}` : ""}`)), React.createElement("span", {
+  }, `${R_NAME[ch.to.rarity]}${ch.to.level ? ` +${ch.to.level}` : ""}`)), React.createElement("span", {
     className: "adv-why"
   }, ch.why.join(" · "))))), (plan.setsGained.length > 0 || plan.setsLost.length > 0) && React.createElement("div", {
     className: "fs-xs mt-1"
@@ -23292,15 +23459,24 @@ function EquipRecModalPhone({
     key: ch.slot.id,
     className: "inset adv-row"
   }, React.createElement("span", {
-    className: "item-ic"
-  }, ch.slot.icon), React.createElement("span", {
+    className: "item-ic adv-pic",
+    style: ch.to ? {
+      "--cat": R_COLOR[ch.to.rarity]
+    } : undefined
+  }, React.createElement(GearPic, {
+    it: ch.to,
+    set: ch.to?.setId,
+    slot: ch.slot.id,
+    size: 32,
+    glyph: ch.slot.icon
+  })), React.createElement("span", {
     className: "adv-sw"
-  }, React.createElement("b", null, ch.to ? ch.to.displayName : "—"), ch.to && React.createElement("span", {
+  }, React.createElement("b", null, ch.to ? gearLabel(ch.to) : "—"), ch.to && React.createElement("span", {
     className: "fs-xs",
     style: {
       color: R_COLOR[ch.to.rarity]
     }
-  }, `${ch.to.level ? `+${ch.to.level}` : "+0"}${ch.to.setId ? ` · ${SET_MAP[ch.to.setId]?.name}` : ""}`), React.createElement("span", {
+  }, `${R_NAME[ch.to.rarity]} ${ch.to.level ? `+${ch.to.level}` : "+0"}`), React.createElement("span", {
     className: "fs-xs c-2"
   }, ch.why.join(" · ")))))), plan.changes.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "adv-sum"
@@ -23461,7 +23637,7 @@ function UniversalUpgradeBox({
       textOverflow: "ellipsis",
       whiteSpace: "nowrap"
     }
-  }, item.displayName, item.level > 0 && React.createElement("span", {
+  }, gearLabel(item), item.level > 0 && React.createElement("span", {
     className: "c-1"
   }, " +", item.level), item.enhanced && React.createElement("span", {
     className: "c-1"
@@ -23837,16 +24013,16 @@ function HubHome({
     className: "c-g"
   }, `Power ${powerOf(player)}`), ` · Proficiency Lv.${player.masteryLv || 0}`), player.martial && React.createElement("div", {
     className: "fs-sm c-1 mt-1"
-  }, player.martial.moves?.[0]?.icon, " ", player.martial.name))), React.createElement("div", {
-    className: "hc-stats"
-  }, stats.map(([k, v]) => React.createElement("div", {
-    key: k,
-    className: "stat-cell"
-  }, React.createElement("span", {
-    className: "stat-k"
-  }, k), React.createElement("span", {
-    className: "hc-v"
-  }, v)))), React.createElement("div", {
+  }, player.martial.moves?.[0]?.icon, " ", player.martial.name))), React.createElement(StatRows, {
+    P: {
+      equips: player.equips,
+      stage: 1,
+      cl: player.cl || 1,
+      buffs: player.buffs,
+      mastery,
+      martial: player.martial
+    }
+  }), React.createElement("div", {
     className: "hc-io"
   }, React.createElement("button", {
     onClick: onSave,
@@ -25632,12 +25808,12 @@ function App() {
     setPlayer(give);
     setPausedRun(pr => pr ? give(pr) : pr);
     SFX.equip();
-    flash(`✦ ${item.type === "equip" ? item.displayName : item.name}`);
+    flash(`✦ ${gearLabel(item)}`);
   }, [flash]);
   const buyRun = useCallback((item, price) => {
     setRun(r => shopGive(r, item, price));
     SFX.equip();
-    flash(`✦ ${item.type === "equip" ? item.displayName : item.name}`);
+    flash(`✦ ${gearLabel(item)}`);
   }, [flash]);
   useEffect(() => {
     if (run?.mode === "camp") saveToLS(runToPlayer(run));
@@ -25802,7 +25978,7 @@ function App() {
       achievements: ach,
       log: [...s.log.slice(-60), {
         id: uid(),
-        msg: `✦ Equipped ${item.displayName || item.name}`,
+        msg: `✦ Equipped ${gearLabel(item)}`,
         cls: "sys"
       }]
     };
@@ -25895,7 +26071,7 @@ function App() {
       maxHp,
       log: [...s.log.slice(-60), {
         id: uid(),
-        msg: `⬆ ${e.displayName} +${nLv}`,
+        msg: `⬆ ${gearLabel(e)} +${nLv}`,
         cls: "sys"
       }]
     };
@@ -25940,7 +26116,7 @@ function App() {
       achievements: ach,
       log: [...s.log.slice(-60), {
         id: uid(),
-        msg: `💎 Enhanced ${upd.displayName}!`,
+        msg: `💎 Enhanced ${gearLabel(upd)}!`,
         cls: "merge"
       }]
     };
@@ -25984,7 +26160,7 @@ function App() {
       hp: Math.max(1, Math.min(s.hp + (maxHp - s.maxHp), maxHp)),
       log: [...s.log.slice(-60), {
         id: uid(),
-        msg: `🔄 Reforged ${upd.displayName} sub!`,
+        msg: `🔄 Reforged ${gearLabel(upd)} sub!`,
         cls: "merge"
       }]
     };
@@ -26045,7 +26221,7 @@ function App() {
       dustStore,
       log: [...s.log.slice(-60), {
         id: uid(),
-        msg: `⬆ ${upd.displayName} +${nLv}`,
+        msg: `⬆ ${gearLabel(upd)} +${nLv}`,
         cls: "sys"
       }]
     };
@@ -26634,7 +26810,7 @@ function App() {
     const rare = best && RARITIES.indexOf(best.rarity) >= RARITIES.indexOf("legend");
     collectLoot();
     if (rare) SFX.rare();else if (n) SFX.loot();
-    flash(`+${run._lootExp || 0} EXP${n ? ` · ${n} item${n > 1 ? "s" : ""}` : ""}${rare ? ` · ★ ${best.type === "equip" ? best.displayName : best.name}` : ""}`);
+    flash(`+${run._lootExp || 0} EXP${n ? ` · ${n} item${n > 1 ? "s" : ""}` : ""}${rare ? ` · ★ ${gearLabel(best)}` : ""}`);
   }, [run?.phase, run?.pendingLoot, lootWin, collectLoot, flash]);
   useEffect(() => {
     if (!run || run.phase !== "combat" || run.pCR >= 100 || run.autoMode) return;

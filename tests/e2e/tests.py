@@ -156,7 +156,7 @@ def t_upgrade_inventory(g):
     ring = next((x for x in inv if x["id"] == "t_eq1"), None)
     enh_ok = bool(ring and ring.get("enhanced")) and stones(inv, "enhance_stone") == enh0 - 1  # loot may add stones
     box_text = left.inner_text()
-    box_follows = "Legendary Ring" in box_text
+    box_follows = "Ring" in box_text and "Legendary Ring" not in box_text   # 1.1.2f: gear is named slot · set
     # Reforge the first substat (Reroll keeps the stat, changes the value)
     ref_ok = False
     try:
@@ -1259,7 +1259,7 @@ def t_v112e(g):
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(800)
     r["cells"] = (P.locator(".hero-right .icell.has-art").count(), P.evaluate("()=>[...document.querySelectorAll('.hero-right .ic-art')].every(i=>i.complete&&i.naturalWidth===256)"))
     r["badge"] = P.locator(".hero-right .icell.has-art .ic-set").count() == 1   # v1.1.2d: painted gear keeps the small set badge
-    ok = len(sets) == 5 and not r["files"] and r["cells"] == (1, True) and r["badge"]
+    ok = len(sets) == 9 and not r["files"] and r["cells"] == (1, True) and r["badge"]
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1314,7 +1314,11 @@ def t_v112e_ui(g):
     r["centred"] = P.evaluate("()=>[...document.querySelectorAll('.hb-row .hb-num')].every(e=>getComputedStyle(e).alignItems==='center')")
     r["same_sets"] = P.locator(".hb-row .hb-setc").inner_text() == P.locator(".hb-detp .hb-stats .hb-setc").inner_text()
     P.locator(".hub-tab", has_text="Adventure").click(); P.wait_for_timeout(300)
+    # 1.1.2f: stats as rows (all 8 core numbers), gear named slot · set
+    r["stat_rows"] = P.locator(".hub-home .stl-r").count() >= 8 and P.locator(".hub-home .stat-cell").count() == 0
+    r["gear_name"] = P.evaluate("()=>{const e=makeEquip(5,'endless',{slot:'helmet',rarity:'epic'});e.setId='dragon';return gearLabel(e)}") == "Helmet · Dragon"
     P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2500)
+    r["no_tile_hp"] = P.locator(".u-hp").count() == 0 and P.locator(".actor-card").count() >= 2
     inside = []
     chips = P.locator(".fxc")
     for i in range(chips.count()):
@@ -1326,7 +1330,7 @@ def t_v112e_ui(g):
             inside.append(b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 1440 and b["y"] + b["height"] <= 900)
         P.mouse.move(1, 1); P.wait_for_timeout(300)
     r["tips"] = inside
-    ok = r["row_words"] and r["no_browser_tr"] and r["landscape"] and r["centred"] and r["same_sets"] and inside and all(inside) and not [e for e in g.errors if "Failed to load resource" not in e]
+    ok = r["row_words"] and r["no_browser_tr"] and r["landscape"] and r["stat_rows"] and r["gear_name"] and r["no_tile_hp"] and r["centred"] and r["same_sets"] and inside and all(inside) and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
 
 
