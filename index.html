@@ -5,6 +5,7 @@
 <meta charset="UTF-8"/>
 <!-- v1.1.2f: the game has its own Vietnamese; a browser translation rewrites the page under React and crashes it (removeChild) -->
 <meta name="google" content="notranslate"/>
+<link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
 <title>Path of Heroes · Con đường Anh Hùng v1.1.2f</title>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -920,6 +921,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:600px){
   .rotate-gate{display:flex;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;background:var(--world,#e6dcc4);color:var(--text)}
   .rotate-gate .rg-i{font-size:3.5rem;animation:rgTurn 2.4s ease-in-out infinite}
+  .rotate-gate [hidden]{display:none!important}.rotate-gate .btn{min-height:48px;padding:0 1.4rem;font-size:1.05rem}.rotate-gate .rg-note{font-size:.85rem;opacity:.75;max-width:22rem}
 }
 @keyframes rgTurn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 /* landscape phones (short screens): tabs become a rail on the left, the battle fits one screen */
@@ -980,7 +982,19 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 <body>
 <div id="root"></div>
 <button type="button" id="tabs-peek" class="tabs-peek" aria-label="Show the tabs" title="Show the tabs">☰</button>
-<div class="rotate-gate" role="alert"><div class="rg-i" aria-hidden="true">📱</div><p>Turn your phone sideways to play Path of Heroes.</p></div>
+<div class="rotate-gate" role="alert"><div class="rg-i" aria-hidden="true">📱</div><p>Turn your phone sideways to play Path of Heroes.</p>
+<button type="button" id="rg-lock" class="btn btn--primary" hidden>Play in landscape</button><p class="rg-note" id="rg-note" hidden>Your phone keeps the screen sideways while the game is full screen.</p></div>
+<script>
+// v1.1.2f: a browser can only hold the screen sideways in full screen (Android Chrome, Edge, Samsung Internet) or when the game is
+// installed to the home screen (the manifest asks for landscape). iPhone Safari allows neither, so there the player turns the phone.
+(function(){var b=document.getElementById("rg-lock"),n=document.getElementById("rg-note"),d=document.documentElement;
+  var can=!!(d.requestFullscreen&&window.screen&&screen.orientation&&screen.orientation.lock);if(!can||!b)return;b.hidden=false;n.hidden=false;
+  var lock=function(){return screen.orientation.lock("landscape").catch(function(){})};
+  b.addEventListener("click",function(){var p=document.fullscreenElement?Promise.resolve():d.requestFullscreen({navigationUI:"hide"});
+    p.then(lock).catch(function(){})});
+  // back from full screen the lock is gone; if the phone is upright again, the gate (and its button) shows by itself
+})();
+</script>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
 <script>
@@ -2996,7 +3010,10 @@ Object.assign(I18N_VI, {
   "The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings": "Tắt tính năng tự dịch trang của trình duyệt cho game: nó sửa trang ngầm dưới game và làm game dừng với lỗi \"removeChild\". Tiếng Việt của game nằm trong Cài đặt",
   "Game Error": "Lỗi trò chơi",
   "Reload": "Tải lại",
-  "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload.": "Lỗi này thường do tính năng tự dịch của trình duyệt. Hãy tắt dịch cho trang này (game đã có tiếng Việt trong Cài đặt), rồi tải lại."
+  "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload.": "Lỗi này thường do tính năng tự dịch của trình duyệt. Hãy tắt dịch cho trang này (game đã có tiếng Việt trong Cài đặt), rồi tải lại.",
+  "Play in landscape": "Chơi màn hình ngang",
+  "Your phone keeps the screen sideways while the game is full screen.": "Điện thoại giữ màn hình nằm ngang khi game ở chế độ toàn màn hình.",
+  "Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen": "Điện thoại: nút Chơi màn hình ngang ở màn yêu cầu xoay máy giữ game nằm ngang ở chế độ toàn màn hình (trình duyệt Android; Safari trên iPhone không cho phép, nên vẫn cần tự xoay máy). Khi thêm vào màn hình chính, game mở nằm ngang và toàn màn hình"
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -20852,7 +20869,7 @@ const CHANGE_LOGS = [{
   date: "22/12/2026",
   changes: [{
     cat: "Fixes",
-    items: ["The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings"]
+    items: ["The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings", "Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen"]
   }]
 }, {
   ver: "v1.1.2e",
