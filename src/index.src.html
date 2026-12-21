@@ -1774,6 +1774,11 @@ const TEL=(()=>{
   const push=(lvl,k,data,force)=>{if(!force&&!on(lvl))return;st.seq=(st.seq||0)+1;st.out.push({s:st.seq,t:Date.now(),lvl,k,...data});
     if(st.out.length>300)st.out=st.out.slice(-300);save();if(st.out.length>=20)send()};
   if(typeof document!=="undefined"){document.addEventListener("visibilitychange",()=>{if(document.hidden)send(true)});setInterval(()=>send(),90e3)}
+  // When the server's data is cleared, a browser that agreed earlier sends its agreement again on the next load
+  // (it is the player's own answer, kept here), so detailed data and the Hero Board keep working without asking again.
+  const CONSENT_EPOCH="2026-12-22b";
+  if(typeof document!=="undefined"&&st.ce!==CONSENT_EPOCH){let n=0;
+    [1,2].forEach(l=>{if(st["l"+l]==="yes"){push(l,"consent",{best:0,again:1});n++}});st.ce=CONSENT_EPOCH;save();if(n)setTimeout(()=>send(),1500)}
   return{
     ready:()=>!!TEL_URL,id:()=>st.id,state:l=>st["l"+l]||null,agreedVer:l=>st["v"+l]||(st["l"+l]==="yes"?"1.1.0":null),
     shouldAsk:l=>!!TEL_URL&&!st["l"+l]&&st["later"+l]!==TEL_VER,
@@ -1809,7 +1814,7 @@ const BOARD=(()=>{
   let inflightB=null;
   const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes")return Promise.resolve();busy=true;
     const by={};st.out.forEach(e=>{(by[e.hid]=by[e.hid]||[]).push(e)});const[hid,ev]=Object.entries(by)[0];
-    return inflightB=post("/b/log",{hid,ev:ev.slice(0,10).map(({hid:_,...e})=>e)}).then(j=>{if(j&&(j.ok!==undefined||j._status===400)){const ss=new Set(ev.slice(0,10).map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));save()}})
+    return inflightB=TEL.flushAll().then(()=>post("/b/log",{hid,ev:ev.slice(0,10).map(({hid:_,...e})=>e)})).then(j=>{if(j&&j.error!=="l2"&&(j.ok!==undefined||j._status===400)){const ss=new Set(ev.slice(0,10).map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));save()}})
       .finally(()=>{busy=false;inflightB=null})};
   const flushAll=async()=>{for(let i=0;i<12&&st.out.length;i++){const n=st.out.length;await flush();if(st.out.length>=n)break}};
   if(typeof document!=="undefined")setInterval(()=>flush(),60e3);

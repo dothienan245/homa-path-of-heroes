@@ -5449,6 +5449,22 @@ const TEL = (() => {
     });
     setInterval(() => send(), 90e3);
   }
+  const CONSENT_EPOCH = "2026-12-22b";
+  if (typeof document !== "undefined" && st.ce !== CONSENT_EPOCH) {
+    let n = 0;
+    [1, 2].forEach(l => {
+      if (st["l" + l] === "yes") {
+        push(l, "consent", {
+          best: 0,
+          again: 1
+        });
+        n++;
+      }
+    });
+    st.ce = CONSENT_EPOCH;
+    save();
+    if (n) setTimeout(() => send(), 1500);
+  }
   return {
     ready: () => !!TEL_URL,
     id: () => st.id,
@@ -5605,14 +5621,14 @@ const BOARD = (() => {
       (by[e.hid] = by[e.hid] || []).push(e);
     });
     const [hid, ev] = Object.entries(by)[0];
-    return inflightB = post("/b/log", {
+    return inflightB = TEL.flushAll().then(() => post("/b/log", {
       hid,
       ev: ev.slice(0, 10).map(({
         hid: _,
         ...e
       }) => e)
-    }).then(j => {
-      if (j && (j.ok !== undefined || j._status === 400)) {
+    })).then(j => {
+      if (j && j.error !== "l2" && (j.ok !== undefined || j._status === 400)) {
         const ss = new Set(ev.slice(0, 10).map(e => e.seq));
         st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
         save();
