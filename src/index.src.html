@@ -249,6 +249,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 /* v1.1.2d: painted gear outside the cells */
 .gear-pic{display:inline-block;object-fit:contain;vertical-align:middle;pointer-events:none}
 .gp-nm{display:flex;align-items:center;gap:6px}
+.adv-pic{display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--cat,var(--line));background:color-mix(in srgb,var(--cat,transparent) 22%,var(--inset))}
 .up-pic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;border:2px solid var(--cat);background:color-mix(in srgb,var(--cat) 30%,var(--inset))}
 .cx-gear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .cx-gear figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:6px 4px}
@@ -615,6 +616,11 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .hc-info{display:flex;flex-direction:column;gap:2px}
 .hc-name{font-size:var(--fs-lg);font-weight:600;color:var(--text)}
 .hc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-1)}
+/* v1.1.2f: stat rows — a thin rule under each, name left, value right, no boxes */
+.stl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-3);font-size:var(--fs-sm)}
+.stl-r{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:3px 0;border-bottom:1px solid var(--line);min-width:0}
+.stl-k{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stl-v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.stl-d{font-size:var(--fs-xs);margin-left:4px}.stl-h{grid-column:1/-1;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
 .hc-v{font-size:var(--fs-md);font-weight:600;color:var(--text)}
 .hc-io{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-1)}.hc-io .btn{padding:0 4px;white-space:nowrap}
 .hc-news{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--sp-2) var(--sp-3)}
@@ -902,7 +908,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 
 /* ===== v1.1.2: battle screen fixes and the landscape phone layout ===== */
 /* item 1: a small info button (its touch area stays larger) */
-.ac-i{width:22px!important;min-height:22px!important;height:22px;padding:0;font-size:.75rem;flex:0 0 auto}
+.ac-i{width:22px!important;min-width:22px!important;max-width:22px;min-height:22px!important;height:22px;padding:0;font-size:.75rem;flex:0 0 auto;aspect-ratio:1;line-height:1}
 .ac-i::after{content:"";position:absolute;inset:-10px}
 /* item 3: both cards keep the same head and effect row height, so the HP bars line up */
 .cards{align-items:stretch}.ac-head{min-height:40px}.ac-hp{justify-content:flex-start}
@@ -959,7 +965,30 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
   .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}.hc-fig .medal,.hc-fig>span:last-child{display:none}
   .hub-char{overflow:auto}.hub-char>*,.hub-adv>*{flex-shrink:0}.mode-card{min-height:0;padding:6px 8px}.mode-card .mc-d{font-size:var(--fs-xs)}
+  /* v1.1.2f — one reading size for phones held sideways: smaller type, tighter boxes, less scrolling */
+  :root{--fs-xs:.6875rem;--fs-sm:.75rem;--fs-md:.8125rem;--fs-lg:1rem;--fs-xl:1.2rem;--fs-2xl:1.45rem}
+  .panel{padding:8px 10px}.inset{padding:6px 8px}.panel-t{margin-bottom:4px}.section-h,.sec-h{padding:4px 0}
+  .stl{font-size:var(--fs-xs)}.stl-r{padding:2px 0}
+  .mode-card .mc-n{font-size:var(--fs-md)}.mode-card .mc-i{font-size:1.4rem}.hub-cta,.cta-big{min-height:38px!important;font-size:var(--fs-md)!important}
+  .hc-top{gap:6px}.hc-name{font-size:var(--fs-md)}
+  .modal{padding:10px 12px}
+  /* opening: ring on the left, the faction card and Next on the right */
+  .cs-open{max-width:min(760px,96vw)!important;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"t t" "s s" "d d" "c c" "r side";column-gap:14px;align-items:start}
+  .cs-open>.cs-title{grid-area:t;margin:0!important}.cs-open>.cs-steps{grid-area:s;margin:0}.cs-open>.fs-xs{grid-area:d;margin:2px 0 6px!important}
+  .cs-open>.btn{grid-area:c}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
+  .cs-open .penta-legend{font-size:.625rem}
+  /* skills show their effects again, on a second line */
+  .skill2{flex-direction:column!important;min-height:50px!important;gap:1px}.skill2 .sk-fx{display:flex!important;margin-top:0}
+  .skill2 .sk-fx .fxc{font-size:.5625rem;padding:0 4px;min-height:16px}
+  /* Character and Martial Arts: three columns that each scroll on their own, instead of one long page */
+  .grid-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.15fr)!important;gap:6px;padding:4px 0}
+  .grid-hero>.hero-right{grid-column:auto!important}
+  .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 44px)!important;overflow:auto;min-height:0}
+  .fac-cards{gap:4px}.fac-card{min-height:0!important;padding:4px 2px!important;gap:0}.fac-card .fc-i,.fac-card .fs-lg{font-size:1rem}
+  .paperdoll{gap:4px;padding:0}.pd-col{gap:4px}.pd-fig{min-height:0;gap:4px}.pd-sprite{font-size:3.2rem}.pd-slot .icell{--cell:44px;width:44px;height:44px}.pd-l{font-size:.625rem}
+  .menu-body{padding:4px 6px;gap:6px}.sect-h{min-height:26px;font-size:var(--fs-xs)}.sect{padding:2px 0}
 }
+.cs-pick{text-align:center;padding:6px 0}
 .up-modal{max-width:560px;width:94%;max-height:92dvh;overflow:auto;text-align:left}
 
 /* v1.1.2b: branch options line up; the Shadow's HP; Tab bar modes (Settings) */
@@ -1284,7 +1313,7 @@ _R(/^Shadow (\d+)\/(\d+) HP · takes hits for you$/,m=>`Bóng ${m[1]}/${m[2]} HP
 Object.assign(I18N_VI,{"Cancel":"Hủy","Sells every unlocked item the filters above show":"Bán mọi món chưa khóa đang hiện theo bộ lọc phía trên"});Object.assign(I18N_VI_NUM,{"Sell # shown":"Bán # món đang hiện","Clear shown (#)…":"Dọn các món đang hiện (#)…"});
 Object.assign(I18N_VI,{"A second quick double-click on the next item now equips it too (the browser only counted the first pair)": "Nhấp đúp nhanh lần thứ hai vào món kế tiếp nay cũng mặc được (trước đây trình duyệt chỉ tính cặp nhấp đầu)", "Skill cooldowns reset when a run starts again, also after Try again": "Thời gian hồi chiêu được đặt lại khi bắt đầu lại lượt chơi, kể cả sau Thử lại", "Effect descriptions stay inside the battle frame": "Bảng mô tả hiệu ứng không còn tràn ra khỏi khung trận", "Licence names such as CC0 are no longer translated": "Tên giấy phép như CC0 không còn bị dịch nhầm", "Crests for ranks you have already passed no longer drop": "Huy hiệu của các bậc đã vượt qua sẽ không rơi nữa", "Five Reaches picture: solid arcs show the generating ring, dashed arrows who beats whom with +28% and −20%": "Hình Ngũ Vực: cung liền là tương sinh, mũi tên nét đứt là tương khắc kèm +28% và −20%", "Units in battle share one tile style: size by role, colour by element, a gold ring for the target and a small HP bar": "Nhân vật và quái trong trận dùng chung một kiểu khung: cỡ theo vai trò, màu theo hệ, viền vàng cho mục tiêu và thanh HP nhỏ", "The Phantom shadow shows its HP on the hero card and counts as an effect": "Bóng của Ảo Ảnh Đoạn Hồn hiện HP trên thẻ nhân vật và được tính là một hiệu ứng", "A short card explains each kind of item the first time you find it": "Lần đầu nhặt được mỗi loại vật phẩm sẽ có một thẻ giới thiệu ngắn", "Bag: clear every unlocked item the filters show, after a confirm": "Túi đồ: dọn mọi món chưa khóa đang hiện theo bộ lọc, có bước xác nhận", "Build presets sit in an even grid": "Các lối xây dựng sẵn được xếp thành lưới đều nhau", "Giấy Dó: item rarity shows as a tinted fill, not only a thin border": "Giấy Dó: độ hiếm hiện bằng màu nền, không chỉ bằng viền mảnh", "Duel rules sit at the top of the Hero Board": "Luật song đấu nằm ngay đầu Bảng Anh Hùng", "Opening: the martial art note no longer suggests the choice is final": "Màn mở đầu: ghi chú công pháp không còn gợi ý rằng lựa chọn là vĩnh viễn", "Fixes": "Sửa lỗi", "Gameplay": "Lối chơi", "Interface": "Giao diện"});
 // v1.1.2 strings
-Object.assign(I18N_VI,{"Damage Reduction": "Giảm sát thương", "HP Cost": "Hiến máu", "🗑 Bulk dismantle": "🗑 Phân rã hàng loạt", "Bulk dismantle": "Phân rã hàng loạt", "No set": "Không thuộc bộ", "Up to": "Đến", "Dismantle": "Phân rã", "Fast ATK damage that hits every enemy and can Stun them all.": "Sát thương ATK nhanh, đánh mọi kẻ địch và có thể gây Choáng cả nhóm.", "Sets enemies on Burn with every strike and adds one heavy single hit.": "Gây Thiêu đốt ở mỗi đòn và có thêm một đòn đơn rất nặng.", "SPD-based strikes that ignore DEF (Pierce) and grant Dodge.": "Đòn đánh theo SPD, bỏ qua DEF (Xuyên giáp) và cho Né tránh.", "Holds the line with DEF Up and Regen, then Stuns enemies around you.": "Trụ vững bằng Tăng DEF và Hồi phục, rồi gây Choáng các kẻ địch xung quanh.", "Damage from max HP that heals you through Lifesteal.": "Sát thương theo HP tối đa, hồi máu cho bạn bằng Hút máu.", "Stacks Poison, then a Detonate turns every debuff into true damage.": "Cộng dồn Trúng độc, rồi Kích nổ biến mọi hiệu ứng bất lợi thành sát thương chuẩn.", "DEF-based hits and a Shield from DEF; a landed Stun gives another Shield.": "Đòn đánh theo DEF và Khiên theo DEF; gây Choáng thành công sẽ nhận thêm Khiên.", "SPD-based burst that ignores DEF (Pierce) and ends in a huge hit on all enemies.": "Bộc phá theo SPD, bỏ qua DEF (Xuyên giáp) và kết thúc bằng đòn cực mạnh lên mọi kẻ địch.", "Heals through Lifesteal, then pays an HP Cost for one huge hit.": "Hồi máu bằng Hút máu, rồi trả Hiến máu để tung một đòn cực mạnh.", "ATK hits that Stun, push enemies back with CR Delay and drain all enemies at once.": "Đòn ATK gây Choáng, đẩy lùi kẻ địch bằng Lùi CR và hút máu mọi kẻ địch cùng lúc.", "Wears enemies down with SPD Down, ATK Down and Stun.": "Bào mòn kẻ địch bằng Giảm SPD, Giảm ATK và Choáng.", "A special first-tier art that cannot be fused. Summons a Shadow Clone to take hits, stacks Afterimage, then sets off a Clone Bomb on all enemies.": "Công pháp đặc biệt bậc 1, không thể dung hợp. Triệu hồi Bóng phân thân để đỡ đòn, cộng dồn Tàn ảnh, rồi kích Bom Phân thân lên mọi kẻ địch.", "Turn your phone sideways to play Path of Heroes.": "Xoay ngang điện thoại để chơi Con đường Anh Hùng.", "Upgrade": "Nâng cấp", "The Hero Board is now the 7th tab of the main menu: the list on the left with a Level column, the chosen hero on the right (stats, martial art, skill levels and gear); on small screens the hero opens as a sheet": "Bảng Anh Hùng giờ là tab thứ 7 của menu chính: danh sách bên trái có cột Cấp, nhân vật được chọn bên phải (chỉ số, công pháp, cấp chiêu và trang bị); trên màn hình nhỏ, nhân vật mở dạng bảng trượt", "A new season, 1.1.2: the 1.1.1 board was cleared": "Mùa mới 1.1.2: bảng của mùa 1.1.1 đã được xóa", "Gear is checked piece by piece: a piece seen in one of your logged Endless clears is accepted at once; a new piece shows after your next logged clear, and the board keeps your last checked hero until then": "Trang bị được kiểm tra từng món: món đã xuất hiện trong một ải Vô Tận có ghi nhận được chấp nhận ngay; món mới hiện sau ải ghi nhận kế tiếp, trong lúc đó bảng giữ nhân vật đã kiểm tra gần nhất của bạn", "Levelling up after a clear no longer sends your hero to review, and publishing right after agreeing to share play data no longer says it is off": "Lên cấp sau khi vượt ải không còn đưa nhân vật vào diện chờ duyệt, và công bố ngay sau khi đồng ý chia sẻ dữ liệu chơi không còn báo đang tắt", "Review by hand is kept for older or imported saves, clears faster than a real stage, three player reports and numbers that look impossible": "Chỉ còn duyệt tay khi dùng bản lưu cũ hoặc nhập từ ngoài, vượt ải nhanh hơn trận thật, có ba báo cáo từ người chơi, hoặc chỉ số trông không thể có", "The duel result has Summary, Skills and Battle log tabs: damage, healing and uses of each skill on both sides and an HP line over the fight": "Kết quả song đấu có các thẻ Tổng quan, Chiêu thức và Nhật ký: sát thương, hồi máu, số lần dùng từng chiêu của cả hai bên và đường HP suốt trận", "Phones play sideways: a turn-your-phone screen shows when the phone is upright": "Điện thoại chơi theo chiều ngang: khi cầm dọc sẽ hiện màn hình nhắc xoay điện thoại", "Sideways layout: the tabs become a rail on the left, the battle fits one screen with the hero and target cards on the right, smaller skill buttons and the log folded": "Bố cục ngang: các tab thành cột bên trái, trận đấu vừa một màn hình với thẻ nhân vật và mục tiêu bên phải, nút chiêu nhỏ hơn và nhật ký thu gọn", "The turn order is a thin bar instead of a box": "Thứ tự lượt là một thanh mảnh thay cho khung", "The info button on the cards is smaller": "Nút thông tin trên thẻ nhỏ hơn", "The hero and target cards keep the same height, so their HP bars line up": "Thẻ nhân vật và mục tiêu cao bằng nhau nên thanh HP thẳng hàng", "The forecast tag sits above each enemy, so its frame no longer changes size": "Ô dự báo nằm trên đầu mỗi kẻ địch nên khung không còn đổi cỡ", "After a whole stage, Main menu sits next to Next": "Sau khi xong cả ải, nút Menu chính nằm cạnh nút Tiếp", "Auto: effect skills look for a target that does not have the effect yet and weigh the target's RES; DEF Up and Regen skills such as Iron Skin are now cast (about 8 times as often in 200 test duels)": "Tự động: chiêu hiệu ứng tìm mục tiêu chưa có hiệu ứng đó và tính đến RES của mục tiêu; chiêu Tăng DEF và Hồi phục như Iron Skin giờ được dùng (nhiều hơn khoảng 8 lần trong 200 trận thử)", "Every skill and branch text is written from the numbers the game uses: the main effect first, effect names as in the Encyclopedia, at most two sentences": "Mọi mô tả chiêu và nhánh được viết từ chính số liệu game dùng: hiệu ứng chính trước, tên hiệu ứng như trong Bách khoa, tối đa hai câu", "Three new entries in the effect list: Damage Reduction, Clone Bomb and HP Cost": "Ba mục mới trong danh sách hiệu ứng: Giảm sát thương, Bom Phân thân và Hiến máu", "Bulk dismantle for spare arts by school, tier and rarity, with a confirm; you get skill books back as with one art": "Phân rã hàng loạt công pháp dư theo môn phái, bậc và độ hiếm, có bước xác nhận; nhận lại sách võ như khi phân rã từng cuốn", "Clear bag by gear type, by set (or gear with no set) and by rarity; every clean-up asks first and says how many items it removes": "Dọn túi theo loại trang bị, theo bộ (hoặc đồ không thuộc bộ) và theo độ hiếm; mọi lần dọn đều hỏi trước và cho biết số món sẽ bị xóa", "Upgrading opens over the screen, so nothing has to be scrolled to reach it": "Bảng nâng cấp mở đè lên màn hình nên không cần cuộn để tới", "The first-find cards no longer come back: each kind of item is explained once": "Thẻ giới thiệu vật phẩm mới không còn lặp lại: mỗi loại chỉ giải thích một lần", "Hero Board": "Bảng Anh Hùng", "Phones": "Điện thoại", "Battle": "Chiến đấu", "Martial arts": "Công pháp", "Bag and character": "Túi đồ và nhân vật", "Rank": "Hạng", "Level": "Cấp", "Hero": "Nhân vật", "Martial Art · skill order": "Công pháp · thứ tự chiêu", "Choose a hero to see the build.": "Chọn một nhân vật để xem bộ đồ và công pháp.", "This card cannot be read.": "Không đọc được thẻ này.", "Gear · the background colour shows rarity": "Trang bị · màu nền thể hiện độ hiếm", "Your entry:": "Mục của bạn:", "on the board": "đang trên bảng", "appears after your next logged clear": "hiện sau ải ghi nhận kế tiếp", "waiting for review": "chờ duyệt", "an older save": "bản lưu cũ hơn", "an imported save": "bản lưu nhập từ tệp", "clears faster than a real stage": "vượt ải nhanh hơn trận thật", "reports from players": "người chơi báo cáo", "numbers that look impossible": "chỉ số trông không thể có", "check": "kiểm tra", "Update": "Cập nhật", "Updated": "Đã cập nhật", "Published": "Đã công bố", "Your hero appears after your next logged Endless clear with this gear": "Nhân vật của bạn sẽ hiện sau ải Vô Tận ghi nhận kế tiếp với bộ đồ này", "The server has not received your play-data agreement yet. Try again in a moment.": "Máy chủ chưa nhận được đồng ý chia sẻ dữ liệu chơi của bạn. Hãy thử lại sau giây lát.", "Summary": "Tổng quan", "Skills": "Chiêu thức", "Battle log": "Nhật ký trận", "Damage dealt": "Sát thương gây ra", "Healing": "Hồi máu", "Turns": "Lượt", "HP left": "HP còn lại", "You": "Bạn", "Opponent": "Đối thủ", "Skill": "Chiêu", "Uses": "Lần dùng", "Damage": "Sát thương", "HP after each of your turns": "HP sau mỗi lượt của bạn", "Main menu": "Menu chính", "Save this run and go back to the main menu": "Lưu lượt chơi và về menu chính", "Board": "Bảng", "Your hero stands on the Hero Board": "Nhân vật của bạn đã có mặt trên Bảng Anh Hùng", "Flame Palm's Ignition branch now sets off Burn as its name says: the target's Burn deals twice its remaining damage at once (it only worked on Poison before)": "Nhánh Ignition của Hỏa Diễm Chưởng giờ kích nổ Thiêu đốt đúng như tên gọi: Thiêu đốt trên mục tiêu gây ngay gấp đôi sát thương còn lại (trước đây chỉ tác dụng lên Trúng độc)", "Tab bar": "Thanh tab", "Full": "Đầy đủ", "Compact": "Gọn", "Hidden": "Ẩn", "Show the tabs": "Hiện các tab", "↺ Reset filters": "↺ Đặt lại bộ lọc", "Show everything again, sorted by rarity": "Hiện lại tất cả, xếp theo độ hiếm", "Shadow": "Bóng", "Shadow Clone: takes the hits meant for you": "Bóng phân thân: đỡ các đòn nhắm vào bạn", "👻 Shadow Clone": "👻 Bóng phân thân", "Clone": "Phân thân", "Now:": "Hiện tại:", "The two choices in the skill branch window line up, and each shows the change from the skill as it is now (for example power ×1.83 → ×2.75, Stun chance 40% → 55%)": "Hai lựa chọn trong cửa sổ chọn nhánh chiêu thẳng hàng, mỗi lựa chọn ghi thay đổi tính từ chiêu hiện tại (ví dụ sức mạnh ×1.83 → ×2.75, tỉ lệ Choáng 40% → 55%)", "Hero Board: fast Endless clears count again, so the board shows the stage you really reached and your hero is no longer taken off the board for clearing quickly": "Bảng Anh Hùng: ải Vô Tận vượt nhanh lại được tính, nên bảng ghi đúng ải bạn đã vượt và nhân vật không còn bị gỡ khỏi bảng vì vượt ải nhanh", "Bag and art library: ↺ Reset filters puts every filter and the sort back": "Túi đồ và kho công pháp: nút ↺ Đặt lại bộ lọc đưa mọi bộ lọc và cách xếp về ban đầu", "Phantom Severance: the Shadow Clone has its own violet HP bar on the hero card with its turns left, and its tile is labelled": "Ảo Ảnh Đoạn Hồn: Bóng phân thân có thanh HP màu tím riêng trên thẻ nhân vật kèm số lượt còn lại, và ô của nó có nhãn", "Settings → Tab bar: Standard, Compact (icons only) or Hidden (☰ in the corner brings the tabs back), on computers and phones": "Cài đặt → Thanh tab: Đầy đủ, Gọn (chỉ biểu tượng) hoặc Ẩn (nút ☰ ở góc để hiện lại), trên máy tính và điện thoại", "Fixes": "Sửa lỗi", "Interface": "Giao diện", "Standard": "Đầy đủ", "Duels need detailed play data (Settings → Play data)": "Khiêu chiến cần chia sẻ dữ liệu trận chi tiết (Cài đặt → Dữ liệu chơi)", "The Hero Board cannot be reached": "Không kết nối được Bảng Anh Hùng", "Unverified": "Chưa xác minh", "It stays on the board until it is checked.": "Vẫn giữ trên bảng cho tới khi được kiểm tra.", "Power does not match its build": "Lực chiến không khớp với trang bị", "the frame colour shows rarity": "màu viền thể hiện độ hiếm", "stats stay hidden until you fight": "chỉ số được ẩn cho tới khi giao đấu", "Your hero is entered automatically.": "Anh hùng của bạn được ghi danh tự động.", "Enter now": "Ghi danh ngay", "Your next Endless clear (stage 20 or higher) enters your hero": "Lần vượt ải Vô tận tiếp theo (từ ải 20) sẽ ghi danh anh hùng của bạn", "Your hero now stands on the Hero Board": "Anh hùng của bạn đã có tên trên Bảng Anh Hùng", "Everyone can look. Heroes who share detailed play data are entered on the board at Endless stage 20 and can fight duels — turn it on in Settings → Play data.": "Ai cũng xem được. Anh hùng chia sẻ dữ liệu trận chi tiết được ghi danh khi tới ải Vô tận 20 và có thể khiêu chiến — bật trong Cài đặt → Dữ liệu chơi.", "No hero has been entered this season yet.": "Mùa này chưa có anh hùng nào được ghi danh.", "Martial Art · sets": "Võ học · bộ trang bị", "sets": "bộ trang bị", "Agree": "Đồng ý", "Gear no longer shows up in the art library, and the gear upgrade window no longer follows you into Martial Arts: every item now has its own id (two items could share one before), and the chosen item is followed by id": "Trang bị không còn lẫn vào kho công pháp, cửa sổ nâng cấp trang bị cũng không còn theo sang tab Công pháp: mỗi vật phẩm có mã riêng (trước đây hai vật phẩm có thể trùng mã), vật phẩm đang chọn được theo dõi theo mã", "Replaying a Hunt keeps your battle settings (Auto and its speed)": "Chơi lại màn Săn giữ nguyên cài đặt chiến đấu (Tự động và tốc độ)", "Hero Board: strong heroes are no longer held back as \"waiting for review\" (the check against recommended Power was too strict at high stages)": "Bảng Anh Hùng: anh hùng mạnh không còn bị giữ lại \"chờ duyệt\" (phép so với Lực chiến đề nghị quá chặt ở ải cao)", "Nothing waits for review any more: the best stage comes only from logged clears, gear must be legal and seen in a clear, and an entry from an older or imported save stays on the board with an Unverified mark": "Không còn chờ duyệt: ải cao nhất chỉ tính từ các lần vượt ải có ghi nhận, trang bị phải hợp lệ và đã xuất hiện trong một lần vượt ải; mục từ bản lưu cũ hoặc nhập từ tệp vẫn ở trên bảng với dấu Chưa xác minh", "The board shows Power, level, stage, martial art with skill levels, and gear by rarity, enhancement and set. Stats, substats and skill order stay hidden; they are loaded only when you start a duel": "Bảng hiển thị Lực chiến, cấp, ải, võ học kèm cấp chiêu, và trang bị theo độ hiếm, cường hoá, bộ. Chỉ số, chỉ số phụ và thứ tự chiêu được ẩn; chỉ tải khi bắt đầu khiêu chiến", "The Hero Board lives only in its tab; everyone can look, duels need detailed play data": "Bảng Anh Hùng chỉ còn ở tab riêng; ai cũng xem được, khiêu chiến cần dữ liệu trận chi tiết", "Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board": "Hình vẽ trang bị cho năm bộ: Thánh Thuẫn, Long, Cuồng Chiến, Đổ Thần và Thủ Hộ. Mỗi món có hình riêng trên nền màu theo độ hiếm, ở túi đồ, ô đang mặc, khung thông tin, cửa sổ nâng cấp, chiến lợi phẩm và Bảng Anh Hùng", "Encyclopedia: a set's page shows its six pieces when the set is painted": "Bách khoa: trang của một bộ hiện đủ sáu món khi bộ đó đã có hình", "Art": "Hình ảnh", "The six pieces": "Sáu món", "Effect descriptions open on top of the page and stay inside the browser window, so they are never cut off": "Mô tả hiệu ứng hiện trên cùng trang và luôn nằm trong cửa sổ trình duyệt, không bị cắt chữ", "Hero Board: sets look the same in the list and in the hero's details (set badge and count, the name on hover)": "Bảng Anh Hùng: bộ trang bị hiển thị giống nhau ở danh sách và ở chi tiết anh hùng (biểu tượng bộ và số món, tên khi rê chuột)", "Hero Board list: Level, Stage and Total Power are no longer repeated under each number, and the number columns and their headings are centred": "Danh sách Bảng Anh Hùng: Cấp, Ải và Lực chiến không còn lặp dưới mỗi số; các cột số và tiêu đề được căn giữa", "The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings": "Tắt tính năng tự dịch trang của trình duyệt cho game: nó sửa trang ngầm dưới game và làm game dừng với lỗi \"removeChild\". Tiếng Việt của game nằm trong Cài đặt", "Game Error": "Lỗi trò chơi", "Reload": "Tải lại", "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload.": "Lỗi này thường do tính năng tự dịch của trình duyệt. Hãy tắt dịch cho trang này (game đã có tiếng Việt trong Cài đặt), rồi tải lại.", "Play in landscape": "Chơi màn hình ngang", "Your phone keeps the screen sideways while the game is full screen.": "Điện thoại giữ màn hình nằm ngang khi game ở chế độ toàn màn hình.", "Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen": "Điện thoại: nút Chơi màn hình ngang ở màn yêu cầu xoay máy giữ game nằm ngang ở chế độ toàn màn hình (trình duyệt Android; Safari trên iPhone không cho phép, nên vẫn cần tự xoay máy). Khi thêm vào màn hình chính, game mở nằm ngang và toàn màn hình"});
+Object.assign(I18N_VI,{"Damage Reduction": "Giảm sát thương", "HP Cost": "Hiến máu", "🗑 Bulk dismantle": "🗑 Phân rã hàng loạt", "Bulk dismantle": "Phân rã hàng loạt", "No set": "Không thuộc bộ", "Up to": "Đến", "Dismantle": "Phân rã", "Fast ATK damage that hits every enemy and can Stun them all.": "Sát thương ATK nhanh, đánh mọi kẻ địch và có thể gây Choáng cả nhóm.", "Sets enemies on Burn with every strike and adds one heavy single hit.": "Gây Thiêu đốt ở mỗi đòn và có thêm một đòn đơn rất nặng.", "SPD-based strikes that ignore DEF (Pierce) and grant Dodge.": "Đòn đánh theo SPD, bỏ qua DEF (Xuyên giáp) và cho Né tránh.", "Holds the line with DEF Up and Regen, then Stuns enemies around you.": "Trụ vững bằng Tăng DEF và Hồi phục, rồi gây Choáng các kẻ địch xung quanh.", "Damage from max HP that heals you through Lifesteal.": "Sát thương theo HP tối đa, hồi máu cho bạn bằng Hút máu.", "Stacks Poison, then a Detonate turns every debuff into true damage.": "Cộng dồn Trúng độc, rồi Kích nổ biến mọi hiệu ứng bất lợi thành sát thương chuẩn.", "DEF-based hits and a Shield from DEF; a landed Stun gives another Shield.": "Đòn đánh theo DEF và Khiên theo DEF; gây Choáng thành công sẽ nhận thêm Khiên.", "SPD-based burst that ignores DEF (Pierce) and ends in a huge hit on all enemies.": "Bộc phá theo SPD, bỏ qua DEF (Xuyên giáp) và kết thúc bằng đòn cực mạnh lên mọi kẻ địch.", "Heals through Lifesteal, then pays an HP Cost for one huge hit.": "Hồi máu bằng Hút máu, rồi trả Hiến máu để tung một đòn cực mạnh.", "ATK hits that Stun, push enemies back with CR Delay and drain all enemies at once.": "Đòn ATK gây Choáng, đẩy lùi kẻ địch bằng Lùi CR và hút máu mọi kẻ địch cùng lúc.", "Wears enemies down with SPD Down, ATK Down and Stun.": "Bào mòn kẻ địch bằng Giảm SPD, Giảm ATK và Choáng.", "A special first-tier art that cannot be fused. Summons a Shadow Clone to take hits, stacks Afterimage, then sets off a Clone Bomb on all enemies.": "Công pháp đặc biệt bậc 1, không thể dung hợp. Triệu hồi Bóng phân thân để đỡ đòn, cộng dồn Tàn ảnh, rồi kích Bom Phân thân lên mọi kẻ địch.", "Turn your phone sideways to play Path of Heroes.": "Xoay ngang điện thoại để chơi Con đường Anh Hùng.", "Upgrade": "Nâng cấp", "The Hero Board is now the 7th tab of the main menu: the list on the left with a Level column, the chosen hero on the right (stats, martial art, skill levels and gear); on small screens the hero opens as a sheet": "Bảng Anh Hùng giờ là tab thứ 7 của menu chính: danh sách bên trái có cột Cấp, nhân vật được chọn bên phải (chỉ số, công pháp, cấp chiêu và trang bị); trên màn hình nhỏ, nhân vật mở dạng bảng trượt", "A new season, 1.1.2: the 1.1.1 board was cleared": "Mùa mới 1.1.2: bảng của mùa 1.1.1 đã được xóa", "Gear is checked piece by piece: a piece seen in one of your logged Endless clears is accepted at once; a new piece shows after your next logged clear, and the board keeps your last checked hero until then": "Trang bị được kiểm tra từng món: món đã xuất hiện trong một ải Vô Tận có ghi nhận được chấp nhận ngay; món mới hiện sau ải ghi nhận kế tiếp, trong lúc đó bảng giữ nhân vật đã kiểm tra gần nhất của bạn", "Levelling up after a clear no longer sends your hero to review, and publishing right after agreeing to share play data no longer says it is off": "Lên cấp sau khi vượt ải không còn đưa nhân vật vào diện chờ duyệt, và công bố ngay sau khi đồng ý chia sẻ dữ liệu chơi không còn báo đang tắt", "Review by hand is kept for older or imported saves, clears faster than a real stage, three player reports and numbers that look impossible": "Chỉ còn duyệt tay khi dùng bản lưu cũ hoặc nhập từ ngoài, vượt ải nhanh hơn trận thật, có ba báo cáo từ người chơi, hoặc chỉ số trông không thể có", "The duel result has Summary, Skills and Battle log tabs: damage, healing and uses of each skill on both sides and an HP line over the fight": "Kết quả song đấu có các thẻ Tổng quan, Chiêu thức và Nhật ký: sát thương, hồi máu, số lần dùng từng chiêu của cả hai bên và đường HP suốt trận", "Phones play sideways: a turn-your-phone screen shows when the phone is upright": "Điện thoại chơi theo chiều ngang: khi cầm dọc sẽ hiện màn hình nhắc xoay điện thoại", "Sideways layout: the tabs become a rail on the left, the battle fits one screen with the hero and target cards on the right, smaller skill buttons and the log folded": "Bố cục ngang: các tab thành cột bên trái, trận đấu vừa một màn hình với thẻ nhân vật và mục tiêu bên phải, nút chiêu nhỏ hơn và nhật ký thu gọn", "The turn order is a thin bar instead of a box": "Thứ tự lượt là một thanh mảnh thay cho khung", "The info button on the cards is smaller": "Nút thông tin trên thẻ nhỏ hơn", "The hero and target cards keep the same height, so their HP bars line up": "Thẻ nhân vật và mục tiêu cao bằng nhau nên thanh HP thẳng hàng", "The forecast tag sits above each enemy, so its frame no longer changes size": "Ô dự báo nằm trên đầu mỗi kẻ địch nên khung không còn đổi cỡ", "After a whole stage, Main menu sits next to Next": "Sau khi xong cả ải, nút Menu chính nằm cạnh nút Tiếp", "Auto: effect skills look for a target that does not have the effect yet and weigh the target's RES; DEF Up and Regen skills such as Iron Skin are now cast (about 8 times as often in 200 test duels)": "Tự động: chiêu hiệu ứng tìm mục tiêu chưa có hiệu ứng đó và tính đến RES của mục tiêu; chiêu Tăng DEF và Hồi phục như Iron Skin giờ được dùng (nhiều hơn khoảng 8 lần trong 200 trận thử)", "Every skill and branch text is written from the numbers the game uses: the main effect first, effect names as in the Encyclopedia, at most two sentences": "Mọi mô tả chiêu và nhánh được viết từ chính số liệu game dùng: hiệu ứng chính trước, tên hiệu ứng như trong Bách khoa, tối đa hai câu", "Three new entries in the effect list: Damage Reduction, Clone Bomb and HP Cost": "Ba mục mới trong danh sách hiệu ứng: Giảm sát thương, Bom Phân thân và Hiến máu", "Bulk dismantle for spare arts by school, tier and rarity, with a confirm; you get skill books back as with one art": "Phân rã hàng loạt công pháp dư theo môn phái, bậc và độ hiếm, có bước xác nhận; nhận lại sách võ như khi phân rã từng cuốn", "Clear bag by gear type, by set (or gear with no set) and by rarity; every clean-up asks first and says how many items it removes": "Dọn túi theo loại trang bị, theo bộ (hoặc đồ không thuộc bộ) và theo độ hiếm; mọi lần dọn đều hỏi trước và cho biết số món sẽ bị xóa", "Upgrading opens over the screen, so nothing has to be scrolled to reach it": "Bảng nâng cấp mở đè lên màn hình nên không cần cuộn để tới", "The first-find cards no longer come back: each kind of item is explained once": "Thẻ giới thiệu vật phẩm mới không còn lặp lại: mỗi loại chỉ giải thích một lần", "Hero Board": "Bảng Anh Hùng", "Phones": "Điện thoại", "Battle": "Chiến đấu", "Martial arts": "Công pháp", "Bag and character": "Túi đồ và nhân vật", "Rank": "Hạng", "Level": "Cấp", "Hero": "Nhân vật", "Martial Art · skill order": "Công pháp · thứ tự chiêu", "Choose a hero to see the build.": "Chọn một nhân vật để xem bộ đồ và công pháp.", "This card cannot be read.": "Không đọc được thẻ này.", "Gear · the background colour shows rarity": "Trang bị · màu nền thể hiện độ hiếm", "Your entry:": "Mục của bạn:", "on the board": "đang trên bảng", "appears after your next logged clear": "hiện sau ải ghi nhận kế tiếp", "waiting for review": "chờ duyệt", "an older save": "bản lưu cũ hơn", "an imported save": "bản lưu nhập từ tệp", "clears faster than a real stage": "vượt ải nhanh hơn trận thật", "reports from players": "người chơi báo cáo", "numbers that look impossible": "chỉ số trông không thể có", "check": "kiểm tra", "Update": "Cập nhật", "Updated": "Đã cập nhật", "Published": "Đã công bố", "Your hero appears after your next logged Endless clear with this gear": "Nhân vật của bạn sẽ hiện sau ải Vô Tận ghi nhận kế tiếp với bộ đồ này", "The server has not received your play-data agreement yet. Try again in a moment.": "Máy chủ chưa nhận được đồng ý chia sẻ dữ liệu chơi của bạn. Hãy thử lại sau giây lát.", "Summary": "Tổng quan", "Skills": "Chiêu thức", "Battle log": "Nhật ký trận", "Damage dealt": "Sát thương gây ra", "Healing": "Hồi máu", "Turns": "Lượt", "HP left": "HP còn lại", "You": "Bạn", "Opponent": "Đối thủ", "Skill": "Chiêu", "Uses": "Lần dùng", "Damage": "Sát thương", "HP after each of your turns": "HP sau mỗi lượt của bạn", "Main menu": "Menu chính", "Save this run and go back to the main menu": "Lưu lượt chơi và về menu chính", "Board": "Bảng", "Your hero stands on the Hero Board": "Nhân vật của bạn đã có mặt trên Bảng Anh Hùng", "Flame Palm's Ignition branch now sets off Burn as its name says: the target's Burn deals twice its remaining damage at once (it only worked on Poison before)": "Nhánh Ignition của Hỏa Diễm Chưởng giờ kích nổ Thiêu đốt đúng như tên gọi: Thiêu đốt trên mục tiêu gây ngay gấp đôi sát thương còn lại (trước đây chỉ tác dụng lên Trúng độc)", "Tab bar": "Thanh tab", "Full": "Đầy đủ", "Compact": "Gọn", "Hidden": "Ẩn", "Show the tabs": "Hiện các tab", "↺ Reset filters": "↺ Đặt lại bộ lọc", "Show everything again, sorted by rarity": "Hiện lại tất cả, xếp theo độ hiếm", "Shadow": "Bóng", "Shadow Clone: takes the hits meant for you": "Bóng phân thân: đỡ các đòn nhắm vào bạn", "👻 Shadow Clone": "👻 Bóng phân thân", "Clone": "Phân thân", "Now:": "Hiện tại:", "The two choices in the skill branch window line up, and each shows the change from the skill as it is now (for example power ×1.83 → ×2.75, Stun chance 40% → 55%)": "Hai lựa chọn trong cửa sổ chọn nhánh chiêu thẳng hàng, mỗi lựa chọn ghi thay đổi tính từ chiêu hiện tại (ví dụ sức mạnh ×1.83 → ×2.75, tỉ lệ Choáng 40% → 55%)", "Hero Board: fast Endless clears count again, so the board shows the stage you really reached and your hero is no longer taken off the board for clearing quickly": "Bảng Anh Hùng: ải Vô Tận vượt nhanh lại được tính, nên bảng ghi đúng ải bạn đã vượt và nhân vật không còn bị gỡ khỏi bảng vì vượt ải nhanh", "Bag and art library: ↺ Reset filters puts every filter and the sort back": "Túi đồ và kho công pháp: nút ↺ Đặt lại bộ lọc đưa mọi bộ lọc và cách xếp về ban đầu", "Phantom Severance: the Shadow Clone has its own violet HP bar on the hero card with its turns left, and its tile is labelled": "Ảo Ảnh Đoạn Hồn: Bóng phân thân có thanh HP màu tím riêng trên thẻ nhân vật kèm số lượt còn lại, và ô của nó có nhãn", "Settings → Tab bar: Standard, Compact (icons only) or Hidden (☰ in the corner brings the tabs back), on computers and phones": "Cài đặt → Thanh tab: Đầy đủ, Gọn (chỉ biểu tượng) hoặc Ẩn (nút ☰ ở góc để hiện lại), trên máy tính và điện thoại", "Fixes": "Sửa lỗi", "Interface": "Giao diện", "Standard": "Đầy đủ", "Duels need detailed play data (Settings → Play data)": "Khiêu chiến cần chia sẻ dữ liệu trận chi tiết (Cài đặt → Dữ liệu chơi)", "The Hero Board cannot be reached": "Không kết nối được Bảng Anh Hùng", "Unverified": "Chưa xác minh", "It stays on the board until it is checked.": "Vẫn giữ trên bảng cho tới khi được kiểm tra.", "Power does not match its build": "Lực chiến không khớp với trang bị", "the frame colour shows rarity": "màu viền thể hiện độ hiếm", "stats stay hidden until you fight": "chỉ số được ẩn cho tới khi giao đấu", "Your hero is entered automatically.": "Anh hùng của bạn được ghi danh tự động.", "Enter now": "Ghi danh ngay", "Your next Endless clear (stage 20 or higher) enters your hero": "Lần vượt ải Vô tận tiếp theo (từ ải 20) sẽ ghi danh anh hùng của bạn", "Your hero now stands on the Hero Board": "Anh hùng của bạn đã có tên trên Bảng Anh Hùng", "Everyone can look. Heroes who share detailed play data are entered on the board at Endless stage 20 and can fight duels — turn it on in Settings → Play data.": "Ai cũng xem được. Anh hùng chia sẻ dữ liệu trận chi tiết được ghi danh khi tới ải Vô tận 20 và có thể khiêu chiến — bật trong Cài đặt → Dữ liệu chơi.", "No hero has been entered this season yet.": "Mùa này chưa có anh hùng nào được ghi danh.", "Martial Art · sets": "Võ học · bộ trang bị", "sets": "bộ trang bị", "Agree": "Đồng ý", "Gear no longer shows up in the art library, and the gear upgrade window no longer follows you into Martial Arts: every item now has its own id (two items could share one before), and the chosen item is followed by id": "Trang bị không còn lẫn vào kho công pháp, cửa sổ nâng cấp trang bị cũng không còn theo sang tab Công pháp: mỗi vật phẩm có mã riêng (trước đây hai vật phẩm có thể trùng mã), vật phẩm đang chọn được theo dõi theo mã", "Replaying a Hunt keeps your battle settings (Auto and its speed)": "Chơi lại màn Săn giữ nguyên cài đặt chiến đấu (Tự động và tốc độ)", "Hero Board: strong heroes are no longer held back as \"waiting for review\" (the check against recommended Power was too strict at high stages)": "Bảng Anh Hùng: anh hùng mạnh không còn bị giữ lại \"chờ duyệt\" (phép so với Lực chiến đề nghị quá chặt ở ải cao)", "Nothing waits for review any more: the best stage comes only from logged clears, gear must be legal and seen in a clear, and an entry from an older or imported save stays on the board with an Unverified mark": "Không còn chờ duyệt: ải cao nhất chỉ tính từ các lần vượt ải có ghi nhận, trang bị phải hợp lệ và đã xuất hiện trong một lần vượt ải; mục từ bản lưu cũ hoặc nhập từ tệp vẫn ở trên bảng với dấu Chưa xác minh", "The board shows Power, level, stage, martial art with skill levels, and gear by rarity, enhancement and set. Stats, substats and skill order stay hidden; they are loaded only when you start a duel": "Bảng hiển thị Lực chiến, cấp, ải, võ học kèm cấp chiêu, và trang bị theo độ hiếm, cường hoá, bộ. Chỉ số, chỉ số phụ và thứ tự chiêu được ẩn; chỉ tải khi bắt đầu khiêu chiến", "The Hero Board lives only in its tab; everyone can look, duels need detailed play data": "Bảng Anh Hùng chỉ còn ở tab riêng; ai cũng xem được, khiêu chiến cần dữ liệu trận chi tiết", "Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board": "Hình vẽ trang bị cho năm bộ: Thánh Thuẫn, Long, Cuồng Chiến, Đổ Thần và Thủ Hộ. Mỗi món có hình riêng trên nền màu theo độ hiếm, ở túi đồ, ô đang mặc, khung thông tin, cửa sổ nâng cấp, chiến lợi phẩm và Bảng Anh Hùng", "Encyclopedia: a set's page shows its six pieces when the set is painted": "Bách khoa: trang của một bộ hiện đủ sáu món khi bộ đó đã có hình", "Art": "Hình ảnh", "The six pieces": "Sáu món", "Effect descriptions open on top of the page and stay inside the browser window, so they are never cut off": "Mô tả hiệu ứng hiện trên cùng trang và luôn nằm trong cửa sổ trình duyệt, không bị cắt chữ", "Hero Board: sets look the same in the list and in the hero's details (set badge and count, the name on hover)": "Bảng Anh Hùng: bộ trang bị hiển thị giống nhau ở danh sách và ở chi tiết anh hùng (biểu tượng bộ và số món, tên khi rê chuột)", "Hero Board list: Level, Stage and Total Power are no longer repeated under each number, and the number columns and their headings are centred": "Danh sách Bảng Anh Hùng: Cấp, Ải và Lực chiến không còn lặp dưới mỗi số; các cột số và tiêu đề được căn giữa", "The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings": "Tắt tính năng tự dịch trang của trình duyệt cho game: nó sửa trang ngầm dưới game và làm game dừng với lỗi \"removeChild\". Tiếng Việt của game nằm trong Cài đặt", "Game Error": "Lỗi trò chơi", "Reload": "Tải lại", "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload.": "Lỗi này thường do tính năng tự dịch của trình duyệt. Hãy tắt dịch cho trang này (game đã có tiếng Việt trong Cài đặt), rồi tải lại.", "Play in landscape": "Chơi màn hình ngang", "Your phone keeps the screen sideways while the game is full screen.": "Điện thoại giữ màn hình nằm ngang khi game ở chế độ toàn màn hình.", "Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen": "Điện thoại: nút Chơi màn hình ngang ở màn yêu cầu xoay máy giữ game nằm ngang ở chế độ toàn màn hình (trình duyệt Android; Safari trên iPhone không cho phép, nên vẫn cần tự xoay máy). Khi thêm vào màn hình chính, game mở nằm ngang và toàn màn hình", "Damage Bonus": "Thưởng sát thương", "Armor Penetration": "Xuyên giáp", "Counter Chance": "Tỉ lệ phản đòn", "HP Regen per Turn": "Hồi máu mỗi lượt", "Starting Shield": "Khiên đầu trận", "Healing Bonus": "Thưởng hồi máu", "Damage over Time": "Sát thương theo lượt", "Burn Damage": "Sát thương thiêu đốt", "Element Crit": "Chí mạng nguyên tố", "DEF to ATK": "Chuyển DEF thành ATK", "ATK at High HP": "ATK khi nhiều máu", "Double Strike": "Đánh kép", "Extra Turn": "Thêm lượt", "Nullify on Dodge": "Vô hiệu khi né", "Slow from DoT": "Làm chậm từ sát thương theo lượt", "Debuff Duration": "Thời gian hiệu ứng xấu", "Burn Taken": "Thiêu đốt phải chịu", "Pick an element on the ring.": "Chọn một hệ trên vòng.", "Gear is named by its slot and set, such as Helmet · Dragon; rarity shows only on its tag": "Trang bị được gọi theo ô và bộ, ví dụ Mũ · Long; độ hiếm chỉ hiện ở nhãn", "The item window stays inside the browser window, also for pieces in the lowest bag cells": "Cửa sổ thông tin trang bị luôn nằm trong cửa sổ trình duyệt, kể cả với ô thấp nhất trong túi", "Stats on the main menu and in Character are rows (name left, value right) and include every number a fight uses: Damage Reduction, Dodge, Counter Chance, Lifesteal and the rest appear when your hero has them": "Chỉ số ở menu chính và tab Nhân vật hiện thành dòng (tên bên trái, số bên phải) và gồm mọi chỉ số dùng trong chiến đấu: Giảm sát thương, Né tránh, Tỉ lệ phản đòn, Hút máu… hiện khi anh hùng có", "Battle: the small HP bars under the fighters are gone; the status cards keep the detailed ones": "Trận đấu: bỏ thanh máu nhỏ dưới nhân vật; thẻ trạng thái vẫn có thanh máu chi tiết", "Phones held sideways: smaller type and tighter boxes, the opening fits one screen, Character and Martial Arts use three columns, skill buttons show their effects again, and the round i button keeps its shape": "Điện thoại nằm ngang: chữ nhỏ hơn, khung gọn hơn, màn mở đầu vừa một màn hình, tab Nhân vật và Công pháp chia ba cột, nút chiêu hiện lại hiệu ứng, nút i giữ hình tròn", "Gear Advisor, gear details and the forge show the piece's own picture": "Gợi ý trang bị, chi tiết trang bị và lò rèn hiện hình của chính món đó", "Painted gear for four more sets: Indomitable, Jade, Mirage and Phantom": "Thêm hình trang bị cho bốn bộ: Bất Khuất, Ngọc, Ảo Cảnh và Ảo Ảnh"});
 Object.assign(I18N_VI_NUM,{"Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.", "Instant: destroys your Shadow Clone and hits every enemy for #× the HP the Clone has lost, at least #% of its max HP. Each Afterimage stack on a target adds #%.": "Tức thì: phá Phân thân của bạn và đánh mọi kẻ địch bằng #× lượng HP Phân thân đã mất, tối thiểu #% HP tối đa của nó. Mỗi tầng Tàn ảnh trên mục tiêu cộng thêm #%.", "Instant: the skill costs #% of your max HP; a Shield pays up to half of it. It never takes you below # HP.": "Tức thì: chiêu tốn #% HP tối đa; Khiên gánh tối đa một nửa. Không bao giờ khiến HP xuống dưới #.", "Dismantle # arts? You get skill books back. This cannot be undone.": "Phân rã # công pháp? Bạn nhận lại sách võ. Không thể hoàn tác.", "Sell # items for dust? This cannot be undone.": "Bán # món lấy bụi nâng cấp? Không thể hoàn tác.", "Locked items are kept. # match.": "Món đã khóa được giữ lại. Khớp # món.", "Dismantle #…": "Phân rã #…", "Sell #…": "Bán #…", "Rebuilt with v#.#.# rules": "Dựng lại theo luật v#.#.#", "rank #": "hạng #", "stage #": "ải #", "# new piece(s) appear after your next logged Endless clear": "# món mới sẽ hiện sau ải Vô Tận ghi nhận kế tiếp", "Season #.#": "Mùa #.#", "Near your Power (#)": "Gần Lực chiến của bạn (#)", "Rebuilt with v#.# rules": "Dựng lại theo luật v#.#", "💥 Ignition: Burn #t → #": "💥 Ignition: Thiêu đốt # lượt → #", "👻 Shadow Clone · # turns": "👻 Bóng phân thân · # lượt", "Now: #": "Hiện tại: #", "reached +#!": "đạt +#!", "Your hero is entered automatically when you clear Endless stage # (your best: #).": "Anh hùng của bạn được ghi danh tự động khi vượt ải Vô tận # (thành tích: #).", "Viewing is open to everyone; duels need detailed play data and Endless #.": "Ai cũng xem được; khiêu chiến cần dữ liệu trận chi tiết và ải Vô tận #.", "Heroes are now entered on the board automatically from Endless stage # (stats stay hidden). Agree to the updated play-data text, or keep using Enter now.": "Từ nay anh hùng được ghi danh tự động từ ải Vô tận # (chỉ số được ẩn). Đồng ý với nội dung dữ liệu chơi mới, hoặc tiếp tục dùng Ghi danh ngay.", "Hero Board: your Endless clears as a chained log; from Endless stage # your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results": "Bảng Anh Hùng: các lần vượt ải Vô tận dưới dạng chuỗi nhật ký; từ ải Vô tận # anh hùng được ghi danh tự động (tên và mã tạo sẵn, Lực chiến, cấp, võ học, độ hiếm, cường hoá và bộ trang bị — chỉ số được ẩn); kết quả khiêu chiến", "No Publish button: heroes who share detailed play data are entered when they clear Endless stage # and updated after each new best": "Bỏ nút Đăng: anh hùng chia sẻ dữ liệu trận chi tiết được ghi danh khi vượt ải Vô tận # và cập nhật sau mỗi thành tích mới", "Both levels are asked from the start instead of after the Story and Endless #; you can change them at any time in Settings → Play data": "Cả hai mức được hỏi ngay từ đầu thay vì sau Cốt truyện và ải Vô tận #; có thể đổi bất cứ lúc nào trong Cài đặt → Dữ liệu chơi", "The Hero Board starts again for v#c: the old entries and duels were cleared, and your hero is entered again at your next Endless clear from stage #": "Bảng Anh Hùng bắt đầu lại cho v#c: các mục và trận song đấu cũ đã được xoá, anh hùng của bạn được ghi danh lại ở lần vượt ải Vô tận tiếp theo từ ải #", "Hero Board: a stage now counts as cleared the moment its last wave falls, so going to the main menu right after clearing Endless stage # still enters your hero (the clear was only logged when the next stage began)": "Bảng Anh Hùng: một ải được tính là đã vượt ngay khi đợt quái cuối gục ngã, nên về menu chính ngay sau khi vượt ải Vô tận # vẫn ghi danh anh hùng (trước đây lần vượt ải chỉ được ghi khi ải tiếp theo bắt đầu)", "Hero Board: every new best updates your entry at once, so its Power, level and gear are those of the clear that set the stage (updates were limited to one every # minutes, so the stage moved on while Power stayed behind)": "Bảng Anh Hùng: mỗi thành tích mới cập nhật mục của bạn ngay, nên Lực chiến, cấp và trang bị là của lần vượt ải đạt thành tích đó (trước đây chỉ được cập nhật mỗi # phút một lần, nên ải tăng mà Lực chiến vẫn cũ)"});
 // v1.1.2 strings end
 // v1.1.0 strings
@@ -4114,11 +4143,11 @@ function waveCleared(s){
   const es=s._entityStats||{},er=s._enemyDmgRecv||{},et=s._enemyTurns||{};
   const report={k:uid(),stage:s.stage,wave:s.wave,tw:s.tw,mode:s.mode,dmg:s._statDmgDealt||0,recv:s._statDmgReceived||0,heal:s._statHealed||0,turns:s._playerTurns||0,
     enemies:(s._waveEnemies||s.enemies||[]).map(e=>({defId:e.defId,name:e.name,dmg:(es[e.id]||{}).dmg||0,recv:er[e.id]||0,turns:et[e.id]||0})),
-    loot:loots.map(l=>({n:l.type==="equip"?l.displayName:l.name,r:l.rarity||null})),exp:expGain,mastery:masteryGain,ess:essGain};
+    loot:loots.map(l=>({n:gearLabel(l),r:l.rarity||null})),exp:expGain,mastery:masteryGain,ess:essGain};
   let ns=applyExp({...s,phase:"loot",pendingLoot:loots,reports:[...(s.reports||[]).slice(-9),report],_lootExp:expGain,_lootMastery:masteryGain,_lootEssence:essGain,martial,
     essence,huntClears,endlessMilestone,
     achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`✅ Wave ${s.wave} cleared! +${gold}💠 +${expGain}EXP`,cls:"sys"},
-      ...loots.map(l=>({id:uid(),msg:`💎 ${l.type==="equip"?l.displayName:l.name}`,cls:"loot"})),...extraLog]},expGain);
+      ...loots.map(l=>({id:uid(),msg:`💎 ${gearLabel(l)}`,cls:"loot"})),...extraLog]},expGain);
   ns=applyMasteryExp(ns,masteryGain);
   return ns;
 }
@@ -4267,19 +4296,23 @@ function useTip(){const[tip,setTip]=useState(null);const[pos,setPos]=useState({x
   const show=useCallback((e,item,eq)=>{setPos({x:e.clientX,y:e.clientY});setTip(item);setTipEq(eq||null)},[]);
   const hide=useCallback(()=>{setTip(null);setTipEq(null)},[]);return{tip,pos,tipEq,show,hide}}
 
+// v1.1.2f: the item window is measured after it is drawn and kept inside the browser window
+// (beside the pointer when there is room, otherwise on the other side or moved up), so low bag cells no longer cut it
 function Tooltip({tip,pos,equipped}){
+  const ref=useRef(null);
+  useLayoutEffect(()=>{const el=ref.current;if(!el||!tip)return;const W=window.innerWidth,H=window.innerHeight;
+    const w=el.offsetWidth,h=el.offsetHeight;let x=pos.x+14;if(x+w>W-6)x=pos.x-w-14;x=Math.max(6,Math.min(x,W-w-6));
+    let y=pos.y-8;if(y+h>H-6)y=H-h-6;y=Math.max(6,y);el.style.left=`${Math.round(x)}px`;el.style.top=`${Math.round(y)}px`;el.style.visibility="visible"});
   if(!tip)return null;
+  return <div ref={ref} className="tip-layer" style={{position:"fixed",zIndex:9999,left:0,top:0,visibility:"hidden",pointerEvents:"none",maxHeight:"calc(100vh - 12px)",overflow:"hidden"}}><TooltipBody tip={tip} equipped={equipped}/></div>}
+function TooltipBody({tip,equipped}){
   var hasEq=equipped&&tip.type==="equip"&&equipped.id!==tip.id;
-  var w=hasEq?460:240;
-  var x=pos.x+12,y=pos.y-8;
-  if(x+w>window.innerWidth)x=pos.x-w-4;
-  if(y+300>window.innerHeight)y=Math.max(8,window.innerHeight-300);
   function renderGearPanel(it,label){
     var gs=calcGearScore(it);var vis=getVisibleSubCount(it);var mm=mainStatValue(it);
     var si=it.setId?SET_MAP[it.setId]:null;
     var children=[
       label?React.createElement("div",{key:"lb",style:{fontSize:"var(--fs-xs)",color:"var(--gold)",fontWeight:600,marginBottom:3}},label):null,
-      React.createElement("div",{key:"nm",className:"gp-nm",style:{fontWeight:600,fontSize:"var(--fs-sm)",color:"var(--text)",marginBottom:2}},React.createElement(GearPic,{it,size:32,glyph:it.icon||""})," "+it.displayName),
+      React.createElement("div",{key:"nm",className:"gp-nm",style:{fontWeight:600,fontSize:"var(--fs-sm)",color:"var(--text)",marginBottom:2}},React.createElement(GearPic,{it,size:32,glyph:it.icon||""})," "+gearLabel(it)),
       React.createElement("div",{key:"badges",style:{display:"flex",gap:4,marginBottom:3,flexWrap:"wrap"}},
         React.createElement("span",{key:"r",style:{fontSize:"var(--fs-xs)",color:"var(--text)",border:"1px solid "+R_COLOR[it.rarity],borderRadius:4,padding:"0 3px"}},R_NAME[it.rarity]),
         it.level>0?React.createElement("span",{key:"lv",style:{fontSize:"var(--fs-xs)",color:"var(--text)"}},"+"+it.level):null,
@@ -4301,7 +4334,7 @@ function Tooltip({tip,pos,equipped}){
   }
   if(tip.type==="equip"&&hasEq){
     var diff=calcGearScore(tip)-calcGearScore(equipped);
-    return React.createElement("div",{style:{position:"fixed",zIndex:9999,left:x,top:y,pointerEvents:"none",display:"flex",gap:6}},
+    return React.createElement("div",{style:{display:"flex",gap:6,maxWidth:"calc(100vw - 12px)"}},
       React.createElement("div",{style:{background:"var(--inset)",border:"1px solid var(--line)",borderRadius:8,padding:"8px 10px",maxWidth:220,boxShadow:"none"}},renderGearPanel(equipped,"Equipped")),
       React.createElement("div",{style:{background:"var(--inset)",border:"1px solid "+R_COLOR[tip.rarity],borderRadius:8,padding:"8px 10px",maxWidth:220,boxShadow:"none"}},
         renderGearPanel(tip,"Hovered"),
@@ -4309,11 +4342,11 @@ function Tooltip({tip,pos,equipped}){
           diff>0?String.fromCharCode(9650)+" +"+diff+" GS":diff<0?String.fromCharCode(9660)+" "+diff+" GS":"= Same")));
   }
   if(tip.type==="equip"){
-    return React.createElement("div",{style:{position:"fixed",zIndex:9999,left:x,top:y,pointerEvents:"none",background:"var(--inset)",border:"1px solid "+(R_COLOR[tip.rarity]||"var(--line)"),borderRadius:8,padding:"8px 10px",maxWidth:240,boxShadow:"none"}},
+    return React.createElement("div",{style:{background:"var(--inset)",border:"1px solid "+(R_COLOR[tip.rarity]||"var(--line)"),borderRadius:8,padding:"8px 10px",maxWidth:240,boxShadow:"none"}},
       renderGearPanel(tip,null));
   }
-  return(<div style={{position:"fixed",zIndex:9999,left:x,top:y,pointerEvents:"none",background:"var(--inset)",border:`1px solid ${R_COLOR[tip.rarity]||"var(--line)"}`,borderRadius:8,padding:"8px 10px",maxWidth:240,fontSize:"var(--fs-xs)",lineHeight:1.4,boxShadow:"none"}}>
-    <div className="b fs-sm c-1 mb-1">{tip.icon||SLOT_ICON[tip.slot]||""} {tip.displayName||tip.name}</div>
+  return(<div style={{background:"var(--inset)",border:`1px solid ${R_COLOR[tip.rarity]||"var(--line)"}`,borderRadius:8,padding:"8px 10px",maxWidth:240,fontSize:"var(--fs-xs)",lineHeight:1.4,boxShadow:"none"}}>
+    <div className="b fs-sm c-1 mb-1">{tip.icon||SLOT_ICON[tip.slot]||""} {gearLabel(tip)}</div>
     {tip.type==="martial"&&<React.Fragment>
       <div style={{fontSize:"var(--fs-xs)",color:"var(--text)",fontStyle:"italic",marginBottom:2}}>{tip.desc}</div>
       <div className="row gap-1 mb-1">{(tip.tags||[]).map(t=><Tag key={t} cls={t}>{t.replace("tag-","").toUpperCase()}</Tag>)}</div>
@@ -4326,15 +4359,32 @@ function Tooltip({tip,pos,equipped}){
     {tip.type==="special"&&<div style={{fontSize:"var(--fs-xs)",color:"var(--text)",fontStyle:"italic"}}>{tip.desc}</div>}
   </div>)}
 const STAT_FULL={HP:"Health",ATK:"Attack",DEF:"Defense",SPD:"Speed",CRT:"Crit Rate",CDM:"Crit Damage",EFF:"Effectiveness",RES:"Effect Resistance"};
+// v1.1.2f: every number a fight uses, as rows (name on the left, value on the right). Secondary stats show only when the hero has them.
+const STAT_EXTRA=[["dmgPct","Damage Bonus"],["pierce","Armor Penetration"],["lifesteal","Lifesteal"],["dmgReduce","Damage Reduction"],["dodge","Dodge"],
+  ["counter","Counter Chance"],["reflect","Reflect"],["hpRegen","HP Regen per Turn"],["shieldPct","Starting Shield"],["healPow","Healing Bonus"],["dotDmg","Damage over Time"],
+  ["burnDmg","Burn Damage"],["elemCrit","Element Crit"],["defAtk","DEF to ATK"],["highHpAtk","ATK at High HP"],["armorShred","Armor Shred"],["defBreak","DEF Break"],
+  ["dualAtk","Double Strike"],["extraTurn","Extra Turn"],["fortify","Fortify"],["nullifyOnDodge","Nullify on Dodge"],["dotSlow","Slow from DoT"],["debuffDur","Debuff Duration"],["burnTaken","Burn Taken"]];
+function statRows({equips,stage=1,cl=1,buffs,mastery,martial}){
+  const cs=combatStats(equips,buffs,mastery),mp=martialPassives(martial);
+  const core=[["HP",calcMaxHp(equips,stage,cl,buffs,mastery),"hp"],["ATK",calcAtk(equips,stage,cl,buffs,mastery),"atk"],["DEF",calcDef(equips,cl,buffs,mastery),"def"],
+    ["SPD",playerSpdOf(equips,buffs,mastery,martial),"spd"],["CRT",Math.min(calcCritR(equips,buffs,mastery),100),"critR","%"],["CDM",calcCritD(equips,buffs,mastery),"critD","%"],
+    ["EFF",calcEff(equips,buffs,mastery),"eff","%"],["RES",calcEffRes(equips,buffs,mastery),"effRes","%"]].map(([k,v,id,u])=>({id,label:STAT_FULL[k],v:Math.round(v),u:u||""}));
+  const ex={...cs,dmgReduce:Math.min(50,cs.dmgReduce+mp.dmgReduce),counter:clamp(cs.counter+mp.counterChance,0,100)};
+  const extra=STAT_EXTRA.map(([id,label])=>({id,label,v:Math.round((ex[id]||0)*10)/10,u:"%"})).filter(r=>r.v);
+  return{core,extra}}
+function StatRows({P,pre}){const{core,extra}=statRows(P);const pv={};if(pre){const q=statRows(pre);[...q.core,...q.extra].forEach(r=>pv[r.id]=r.v)}
+  const row=r=>{const d=pre?Math.round(((pv[r.id]||0)-r.v)*10)/10:0;
+    return <div key={r.id} className="stl-r"><span className="stl-k">{r.label}</span><span className="stl-v">{`${r.v}${r.u}`}{d!==0&&<span className="stl-d" style={{color:d>0?"var(--hp)":"var(--danger)"}}>{`${d>0?"+":""}${d}${r.u}`}</span>}</span></div>};
+  return <div className="stl">{core.map(row)}{extra.length>0&&<div className="stl-h fs-xs c-2">Combat</div>}{extra.map(row)}</div>}
 function StatsPanel({run,hoverEquip,showLv=true}){
   const{equips,stage,martial,cl,buffs,mastery,elemId,masteryLv}=run;
   const calc=(eq)=>({hp:calcMaxHp(eq,stage,cl,buffs,mastery),atk:calcAtk(eq,stage,cl,buffs,mastery),def:calcDef(eq,cl,buffs,mastery),
     spd:calcSpd(eq,buffs,mastery),critR:Math.min(calcCritR(eq,buffs,mastery),100),critD:calcCritD(eq,buffs,mastery),
     eff:calcEff(eq,buffs,mastery),effRes:calcEffRes(eq,buffs,mastery),cp:powerOf({...run,equips:eq})});
   const cur=calc(equips);
-  let pre=null;
+  let pre=null,hoverPre=null;
   if(hoverEquip&&hoverEquip.type==="equip"){const si=EQUIP_SLOTS.findIndex(sl=>sl.id===hoverEquip.slot);
-    if(si>=0){const te=[...equips];te[si]=hoverEquip;pre=calc(te)}}
+    if(si>=0){const te=[...equips];te[si]=hoverEquip;pre=calc(te);hoverPre=te}}
   const{activeNames}=getSetBonuses(equips);
   // v6.4.4.2: Dynamic max references for bar scaling
   // v6.6.5: Extended stats display
@@ -4353,16 +4403,8 @@ function StatsPanel({run,hoverEquip,showLv=true}){
     </div>
     {activeNames.length>0&&<div className="row gap-1 wrap mb-1">
       {activeNames.map((n,i)=><span key={i} style={{fontSize:"var(--fs-xs)",color:"var(--text)",background:"var(--inset)",border:"1px solid var(--line)",borderRadius:4,padding:"1px 5px",fontWeight:600}}>{n}</span>)}</div>}
-    {/* v1.0.3: numbers only */}
-    <div className="stat-grid">
-      {rows.map(r=>{const rv=typeof r.v==="number"?r.v:(r.n||0);
-        const pv=pre?pre[r.k]:null;const delta=pv!==null&&pv!==undefined?(typeof r.v==="number"?pv-r.v:(pv-(r.n||0))):0;
-        return(<div key={r.l} className="stat-cell" title={STAT_FULL[r.l]||r.l}>
-          <span className="stat-k">{r.l}</span>
-          <span className="stat-v">{r.v}</span>
-          {delta!==0&&<span className="stat-d" style={{color:delta>0?"var(--hp)":"var(--danger)"}}>{delta>0?"+":""}{delta}{typeof r.v==="number"?"":"%"}</span>}
-        </div>)})}
-    </div>
+    {/* v1.1.2f: all fight numbers as rows */}
+    <StatRows P={{equips,stage,cl,buffs,mastery,martial}} pre={hoverPre?{equips:hoverPre,stage,cl,buffs,mastery,martial}:null}/>
     {/* Base stats breakdown */}
     <div style={{display:"flex",gap:4,marginTop:5,paddingTop:4,borderTop:"1px solid var(--line)",flexWrap:"wrap"}}>
       <span className="fs-xs c-3">Base: HP {Math.floor(250+(run.stage||1)*18)} ATK {Math.floor(12+(run.stage||1)*3.5)} SPD 100</span>
@@ -4724,8 +4766,11 @@ function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}})
 // v1.1.1b: painted gear. Sets listed here have assets/gear/<set>_<slot>.webp (made from one 3×2 sheet per set by tools/gear_slice.py).
 // Gear with art shows the picture on a rarity-coloured fill (the small set badge stays); the rest keeps the glyph.
 // v1.1.2d: the first five sets are painted (one picture per piece, tools/gear_import.py)
-const GEAR_ART=new Set(["aegis","berserker","dragon","gambler","guardian"]);
+const GEAR_ART=new Set(["aegis","berserker","dragon","gambler","guardian","immortal","jade","mirage","phantom"]);
 function gearArtOf(set,slot){const k=set||"plain";return GEAR_ART.has(k)&&slot?`assets/gear/${k}_${slot}.webp`:null}
+// v1.1.2f: gear is named by its slot and set ("Helmet · Dragon"); rarity has its own tag, so it is not repeated in the name
+function gearLabel(it){if(!it)return"";if(it.type!=="equip")return it.displayName||it.name||"";
+  const sd=EQUIP_SLOTS.find(x=>x.id===it.slot);const st=it.setId&&SET_MAP[it.setId];return st?`${sd?.name||it.slotName||""} · ${st.name}`:(sd?.name||it.slotName||it.displayName||"")}
 function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.setId,it.slot)}
 // a small painted icon where a glyph used to stand (tooltips, loot, the upgrade window, the Hero Board)
 function GearPic({it,set,slot,size,glyph}){const src=it?gearArt(it):gearArtOf(set,slot);
@@ -4789,9 +4834,9 @@ function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked
       </div>})()}
     {forgeItem&&<div style={{marginTop:8,padding:"10px 12px",background:"var(--inset)",borderRadius:8,border:`1px solid ${R_COLOR[forgeItem.rarity]}`}}>
       <div className="row ai-c gap-2 mb-2">
-        <div className="fs-xl">{forgeItem.icon}</div>
+        <div className="fs-xl"><span className="up-pic" style={{"--cat":R_COLOR[forgeItem.rarity]}}><GearPic it={forgeItem} size={52} glyph={forgeItem.icon}/></span></div>
         <div className="f1">
-          <div className="fs-sm c-1 b">{forgeItem.displayName} <span className="gear-score">GS:{calcGearScore(forgeItem)}</span>{forgeItem.enhanced&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",marginLeft:4,background:"var(--inset)",border:"1px solid var(--line)",borderRadius:4,padding:"0 4px"}}>✦ Enhanced</span>}</div>
+          <div className="fs-sm c-1 b">{gearLabel(forgeItem)} <span className="gear-score">GS:{calcGearScore(forgeItem)}</span>{forgeItem.enhanced&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",marginLeft:4,background:"var(--inset)",border:"1px solid var(--line)",borderRadius:4,padding:"0 4px"}}>✦ Enhanced</span>}</div>
           <div className="row gap-1 ai-c">
             <span style={{fontSize:"var(--fs-xs)",color:"var(--text)",border:`1px solid ${R_COLOR[forgeItem.rarity]}`,borderRadius:4,padding:"0 4px"}}>{R_NAME[forgeItem.rarity]}</span>
             {forgeSet&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",background:"var(--inset)",borderRadius:4,padding:"1px 5px"}}>{forgeSet.icon} {forgeSet.name}</span>}
@@ -4978,9 +5023,9 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
       const setInfo=isEq&&it.setId?SET_MAP[it.setId]:null;
       return(<div style={{padding:"8px 10px",background:"var(--inset)",borderRadius:8,marginBottom:4,border:`1px solid ${isEq?R_COLOR[it.rarity]:"var(--line)"}`}}>
         <div className="row ai-c gap-2 mb-2">
-          <div className="fs-xl">{it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(it.icon||"?")}</div>
+          <div className="fs-xl">{it.type==="martial"?(it.moves?.[0]?.icon||"📜"):<span className="up-pic" style={{"--cat":R_COLOR[it.rarity]}}><GearPic it={it} size={52} glyph={it.icon||"?"}/></span>}</div>
           <div className="f1">
-            <div className="fs-sm c-1 b">{it.displayName||it.name} {isEq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}{it.enhanced&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",marginLeft:4}}>✦</span>}</div>
+            <div className="fs-sm c-1 b">{gearLabel(it)} {isEq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}{it.enhanced&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",marginLeft:4}}>✦</span>}</div>
             <div className="row gap-1 ai-c">
               {isEq&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",border:`1px solid ${R_COLOR[it.rarity]}`,borderRadius:4,padding:"0 4px"}}>{R_NAME[it.rarity]}</span>}
               {it.type==="martial"&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",border:`1px solid ${R_COLOR[it.rarity]}`,borderRadius:4,padding:"0 4px"}}>{R_NAME[it.rarity]} ×{RARITY_MULT[it.rarity]||1.0}</span>}
@@ -5460,12 +5505,12 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           <div className="side side-l">
             <div className={`unit player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color}}>
               <div className="u-sprite" style={{animation:anim==="attacking"?"emojiAttack .4s ease-out":anim==="casting"?"emojiSkill .4s ease-out":"idleFloat 2.4s ease-in-out infinite"}}>🧙</div>
-              <span className="u-hp" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,run.hp/Math.max(1,run.maxHp)*100))}%`}}/></span>
+              {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
             </div>
             {run.clone&&run.clone.hp>0&&<div className="unit clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color}}>
               <div className="u-sprite">👻</div>
               <span className="u-tag" aria-hidden="true">Clone</span>
-              <span className="u-hp" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,run.clone.hp/Math.max(1,run.clone.maxHp)*100))}%`}}/></span>
+              {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
             </div>}
           </div>
           <div className="side side-r">
@@ -5474,7 +5519,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
                 title={e.name} style={{cursor:alive?"pointer":"default","--ucol":ELEM_MAP[e.elemId]?.color}}>
                 {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
                 <div className="u-sprite" style={{animation:!alive?"emojiDeath .5s ease-out forwards":"idleFloat 2.6s ease-in-out infinite"}}>{ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN}</div>
-                <span className="u-hp" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,e.hp/Math.max(1,e.maxHp)*100))}%`}}/></span>
+                {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
               </div>})}
           </div>
           {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
@@ -5680,8 +5725,8 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
       <button onClick={()=>pickedArt&&setStep(3)} disabled={!pickedArt} className="btn btn--primary btn-lg" style={{fontSize:"var(--fs-lg)"}}>Next →</button>
     </div>
   </div></div>)}
-  return(<div style={OVL}><div className="panel panel--main modal ev fade-in" style={{maxWidth:620}}>
-    <div className="fs-xl c-g mb-1">Path of Heroes</div>
+  return(<div style={OVL}><div className="panel panel--main modal ev fade-in cs-open" style={{maxWidth:620}}>
+    <div className="fs-xl c-g mb-1 cs-title">Path of Heroes</div>
     <CsSteps step={1}/>
     <div className="fs-xs c-2 mb-2 mt-1">Five currents meet in the Five Reaches. Choose the one you are born to — each element strengthens the next around the ring, and the dashed star shows which one beats which.</div>
     {savedPlayer&&<button onClick={onLoadSave} className="btn" style={{width:"100%",padding:"7px",fontSize:"var(--fs-md)",marginBottom:10}}>
@@ -5689,7 +5734,8 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
     {/* v6.4.4.2: Wuxing Pentagon — aesthetic element selector */}
     {(()=>{
       // Pentagon layout: 5 nodes in a circle, counter arrows between them
-      const S=Math.max(280,Math.min(360,(typeof window!=="undefined"?window.innerWidth:400)-56));const R=Math.round(S*0.4);const cx=S/2;const cy=S/2;   // v1.1.1: fits a phone
+      const short=typeof window!=="undefined"&&window.innerHeight<=500&&window.innerWidth>window.innerHeight;   // v1.1.2f: landscape phone
+      const S=short?Math.max(180,Math.min(300,window.innerHeight-150)):Math.max(280,Math.min(360,(typeof window!=="undefined"?window.innerWidth:400)-56));const R=Math.round(S*0.4);const cx=S/2;const cy=S/2;   // v1.1.1: fits a phone
       // Positions: Wood(top), Fire(top-right), Metal(bottom-right), Earth(bottom-left), Water(top-left)
       const nodes=[
         {e:ELEMENTS[2],angle:-90},  // Wood — top
@@ -5709,7 +5755,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
       // Check which edges to highlight
       const selIdx=elem?nodes.findIndex(n=>n.e.id===elem):-1;
       const selElem=selIdx>=0?nodes[selIdx].e:null;
-      return(<div style={{position:"relative",width:S,height:S,margin:"0 auto 64px"}}>
+      return(<div className="cs-ring" style={{position:"relative",width:S,height:S,margin:short?"0 auto 44px":"0 auto 64px"}}>
         {/* v1.1.1b: solid arcs = the generating ring (story only); dashed star = who beats whom (counts in battle) */}
         <svg viewBox={`0 0 ${S} ${S}`} style={{position:"absolute",inset:0,pointerEvents:"none",overflow:"visible"}}>
           <defs>{["g","on","bad","off"].map(k=><marker key={k} id={`pa-${k}`} markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
@@ -5756,18 +5802,23 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
           {selElem&&<span style={{color:"var(--danger)"}}>{`${ELEM_MAP[selElem.weakTo]?.icon} ${ELEM_MAP[selElem.weakTo]?.name} −20%`}</span>}
         </div>
       </div>)})()}
+    <div className="cs-side">
     {elem&&<div className="cs-fac" style={{borderColor:`${ELEM_MAP[elem]?.color}55`}}>
       <div className="cs-fac-h"><span className="fs-lg">{ELEM_MAP[elem]?.icon}</span><div className="ta-l f1"><b>{FACTION_INFO[elem]?.name}</b><div className="fs-xs c-2">{FACTION_INFO[elem]?.role}</div></div></div>
       <FacBars bars={FACTION_INFO[elem]?.bars||[3,3,3]}/>
       <div className="fs-xs c-2 mt-1">Strong vs element: +28% damage · Weak vs element: −20% crit rate, −20% damage</div>
     </div>}
+    {!elem&&<div className="fs-sm c-2 cs-pick">Pick an element on the ring.</div>}
     <button onClick={()=>elem&&setStep(2)} disabled={!elem} className="btn btn--primary btn-lg" style={{width:"100%",fontSize:"var(--fs-lg)"}}>Next →</button>
+    </div>
   </div></div>)}
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
   {ver:"v1.1.2f",date:"22/12/2026",changes:[
-    {cat:"Fixes",items:["The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings","Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen"]}]},
+    {cat:"Fixes",items:["The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings","Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen"]},
+    {cat:"Art",items:["Painted gear for four more sets: Indomitable, Jade, Mirage and Phantom"]},
+    {cat:"Interface",items:["Gear is named by its slot and set, such as Helmet \u00b7 Dragon; rarity shows only on its tag","The item window stays inside the browser window, also for pieces in the lowest bag cells","Stats on the main menu and in Character are rows (name left, value right) and include every number a fight uses: Damage Reduction, Dodge, Counter Chance, Lifesteal and the rest appear when your hero has them","Battle: the small HP bars under the fighters are gone; the status cards keep the detailed ones","Phones held sideways: smaller type and tighter boxes, the opening fits one screen, Character and Martial Arts use three columns, skill buttons show their effects again, and the round i button keeps its shape","Gear Advisor, gear details and the forge show the piece's own picture"]}]},
   {ver:"v1.1.2e",date:"22/12/2026",changes:[
     {cat:"Fixes",items:["Hero Board: a stage now counts as cleared the moment its last wave falls, so going to the main menu right after clearing Endless stage 20 still enters your hero (the clear was only logged when the next stage began)","Hero Board: every new best updates your entry at once, so its Power, level and gear are those of the clear that set the stage (updates were limited to one every 10 minutes, so the stage moved on while Power stayed behind)","Effect descriptions open on top of the page and stay inside the browser window, so they are never cut off","Hero Board: sets look the same in the list and in the hero's details (set badge and count, the name on hover)","Hero Board list: Level, Stage and Total Power are no longer repeated under each number, and the number columns and their headings are centred"]}]},
   {ver:"v1.1.2d",date:"22/12/2026",changes:[
@@ -5961,7 +6012,7 @@ function LootModal({loots,expGain,gold,masteryGain,essence,onCollect,battleStats
         const tip=item.type==="equip"&&item.mainStat?`${STAT_LABEL[item.mainStat]} ${mainStatValue(item)}`:"";
         return(<div key={item.id} className="pop-in" title={tip} style={{background:"var(--inset)",borderRadius:8,padding:"6px 10px",textAlign:"center",border:`1px solid ${R_COLOR[item.rarity]}`,minWidth:50}}>
         <div style={{fontSize:"var(--fs-lg)",marginBottom:1}}>{item.type==="martial"?(item.moves?.[0]?.icon||"📜"):<GearPic it={item} size={40} glyph={item.icon||SLOT_ICON[item.slot]||"?"}/>}</div>
-        <div className="fs-xs c-1">{item.type==="equip"?item.displayName:item.name}</div>
+        <div className="fs-xs c-1">{gearLabel(item)}</div>
       </div>)})}</div>
     {/* v1.0.3: battle summary as a numbers table */}
     {showSummary&&battleStats&&(()=>{
@@ -6297,7 +6348,7 @@ function DismantleModal({item,onConfirm,onCancel}){
     <button className="btn btn--icon modal-x" data-close onClick={onCancel} aria-label="Close">✕</button>
     <div className="modal-t mb-1">Dismantle?</div>
     <div className="fs-lg mb-1">{item.icon||"?"}</div>
-    <div className="fs-lg c-1 mb-1">{item.displayName||item.name}</div>
+    <div className="fs-lg c-1 mb-1">{gearLabel(item)}</div>
     <div className="fs-md c-g mb-3">{isMartial?"→ Random Manual":`→ ${dust} Dust`}</div>
     <div className="row gap-2 jc-c">
       <button onClick={onCancel} className="btn" style={{padding:"6px 14px",fontSize:"var(--fs-md)"}}>Cancel</button>
@@ -6383,9 +6434,9 @@ function EquipRecModalDesk({onClose,run,onApply,onUndo,locked}){
         {plan&&<div className="adv-res">
           {plan.changes.length===0?<div className="inset fs-sm" style={{padding:8}}>Your current gear is already the best for these priorities.</div>
           :<div className="adv-ch">{plan.changes.map(ch=><div key={ch.slot.id} className="inset adv-row">
-            <span className="item-ic big">{ch.slot.icon}</span>
-            <span className="adv-sw"><span className="c-2">{ch.from?ch.from.displayName:"—"}</span><span aria-hidden="true">→</span><b>{ch.to?ch.to.displayName:"—"}</b>
-              {ch.to&&<span className="fs-xs" style={{color:R_COLOR[ch.to.rarity]}}>{`${R_NAME[ch.to.rarity]}${ch.to.level?` +${ch.to.level}`:""}${ch.to.setId?` · ${SET_MAP[ch.to.setId]?.name}`:""}`}</span>}</span>
+            <span className="item-ic big adv-pic" style={ch.to?{"--cat":R_COLOR[ch.to.rarity]}:undefined}><GearPic it={ch.to} set={ch.to?.setId} slot={ch.slot.id} size={40} glyph={ch.slot.icon}/></span>
+            <span className="adv-sw"><span className="c-2">{(ch.from?gearLabel(ch.from):"—")}</span><span aria-hidden="true">→</span><b>{(ch.to?gearLabel(ch.to):"—")}</b>
+              {ch.to&&<span className="fs-xs" style={{color:R_COLOR[ch.to.rarity]}}>{`${R_NAME[ch.to.rarity]}${ch.to.level?` +${ch.to.level}`:""}`}</span>}</span>
             <span className="adv-why">{ch.why.join(" · ")}</span></div>)}</div>}
           {(plan.setsGained.length>0||plan.setsLost.length>0)&&<div className="fs-xs mt-1">
             {plan.setsGained.length>0&&<span className="up">{`Sets gained: ${plan.setsGained.join(", ")}`}</span>}{plan.setsGained.length>0&&plan.setsLost.length>0&&" · "}
@@ -6436,9 +6487,9 @@ function EquipRecModalPhone({onClose,run,onApply,onUndo,locked}){
     :plan&&<div className="adv-res">
       {plan.changes.length===0?<div className="inset fs-sm adv-done">Your current gear is already the best for this build.</div>
       :<div className="adv-ch">{plan.changes.map(ch=><div key={ch.slot.id} className="inset adv-row">
-        <span className="item-ic">{ch.slot.icon}</span>
-        <span className="adv-sw"><b>{ch.to?ch.to.displayName:"—"}</b>
-          {ch.to&&<span className="fs-xs" style={{color:R_COLOR[ch.to.rarity]}}>{`${ch.to.level?`+${ch.to.level}`:"+0"}${ch.to.setId?` · ${SET_MAP[ch.to.setId]?.name}`:""}`}</span>}
+        <span className="item-ic adv-pic" style={ch.to?{"--cat":R_COLOR[ch.to.rarity]}:undefined}><GearPic it={ch.to} set={ch.to?.setId} slot={ch.slot.id} size={32} glyph={ch.slot.icon}/></span>
+        <span className="adv-sw"><b>{(ch.to?gearLabel(ch.to):"—")}</b>
+          {ch.to&&<span className="fs-xs" style={{color:R_COLOR[ch.to.rarity]}}>{`${R_NAME[ch.to.rarity]} ${ch.to.level?`+${ch.to.level}`:"+0"}`}</span>}
           <span className="fs-xs c-2">{ch.why.join(" · ")}</span></span></div>)}</div>}
       {plan.changes.length>0&&<React.Fragment><div className="adv-sum">
         <span>{`Power ${plan.cpBefore} → ${plan.cpAfter}`}{dcp!==0&&<b className={dcp>0?"up":"dn"}>{` (${dcp>0?"+":""}${dcp})`}</b>}</span>
@@ -6495,7 +6546,7 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
     <div className="row gap-2 ai-c mb-2">
       <div className="fs-xl up-pic" style={{"--cat":R_COLOR[item.rarity]}}><GearPic it={item} size={56} glyph={item.icon}/></div>
       <div className="f1 mw0">
-        <div style={{fontSize:"var(--fs-xs)",color:"var(--text)",fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.displayName}{item.level>0&&<span className="c-1"> +{item.level}</span>}{item.enhanced&&<span className="c-1"> ✦</span>}</div>
+        <div style={{fontSize:"var(--fs-xs)",color:"var(--text)",fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{gearLabel(item)}{item.level>0&&<span className="c-1"> +{item.level}</span>}{item.enhanced&&<span className="c-1"> ✦</span>}</div>
         <div className="fs-xs c-1">{source==="equip"?"Equipped":"Inventory"} · GS:{calcGearScore(item)}{setInfo&&<span style={{color:"var(--text)",marginLeft:4}}>{setInfo.icon}{setInfo.name}</span>}</div>
       </div>
     </div>
@@ -6622,7 +6673,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
           {player.martial&&<div className="fs-sm c-1 mt-1">{player.martial.moves?.[0]?.icon} {player.martial.name}</div>}
         </div>
       </div>
-      <div className="hc-stats">{stats.map(([k,v])=><div key={k} className="stat-cell"><span className="stat-k">{k}</span><span className="hc-v">{v}</span></div>)}</div>
+      <StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/>
       <div className="hc-io">
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>
         <FileButton label="📥 Import" onText={t=>{let p=null;try{p=JSON.parse(t)}catch(ex){}onImport(p)}}/>
@@ -7127,9 +7178,9 @@ function App(){
       if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
       return{...e,inventory:item.stackable?addToInv(p.inventory||[],item):[...(p.inventory||[]),item]}};
   const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
-    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`✦ ${item.type==="equip"?item.displayName:item.name}`)},[flash]);
+    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
   // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
-  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`✦ ${item.type==="equip"?item.displayName:item.name}`)},[flash]);
+  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
   // the camp run is saved like the character
   useEffect(()=>{if(run?.mode==="camp")saveToLS(runToPlayer(run))},[run]);
 
@@ -7173,7 +7224,7 @@ function App(){
     const cl=s.cl||1;const maxHp=calcMaxHp(equips,s.stage,cl,s.buffs,s.mastery);
     SFX.equip();
     return{...s,equips,martial,inventory,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),achievements:ach,
-      log:[...s.log.slice(-60),{id:uid(),msg:`✦ Equipped ${item.displayName||item.name}`,cls:"sys"}]}
+      log:[...s.log.slice(-60),{id:uid(),msg:`✦ Equipped ${gearLabel(item)}`,cls:"sys"}]}
     }),[]);  const doUneqEquip=useCallback(i=>setRun(s=>{if(s.phase==="combat")return s;const equips=[...s.equips];const e=equips[i];if(!e)return s;
     equips[i]=null;const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
     return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp,maxHp)),inventory:[...s.inventory,e]}}),[]);
@@ -7205,7 +7256,7 @@ function App(){
     const equips=[...s.equips];equips[si]=upd;const dustStore={...s.dustStore,[e.slot]:(s.dustStore[e.slot]||0)-cost};
     const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
     return{...s,equips,dustStore,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),maxHp,
-      log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${e.displayName} +${nLv}`,cls:"sys"}]}}),[]);
+      log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${gearLabel(e)} +${nLv}`,cls:"sys"}]}}),[]);
 
   // v1.0.1: one code path for gear in an equip slot or in the inventory
   // loc = {source:"equip", idx:slot} | {source:"inv", idx:inventoryIndex}
@@ -7222,7 +7273,7 @@ function App(){
     // v6.6.5: Track enhances
     const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};ach.enhances=(ach.enhances||0)+1;
     return{...s,equips:placed.equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),achievements:ach,
-      log:[...s.log.slice(-60),{id:uid(),msg:`💎 Enhanced ${upd.displayName}!`,cls:"merge"}]};
+      log:[...s.log.slice(-60),{id:uid(),msg:`💎 Enhanced ${gearLabel(upd)}!`,cls:"merge"}]};
   }),[]);
   const doReforgeAt=useCallback((loc,subIdx,newKey)=>setRun(s=>{
     if(s.phase==="combat"||!loc)return s;
@@ -7253,7 +7304,7 @@ function App(){
     SFX.fuse();
     const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
     return{...s,equips:placed.equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),
-      log:[...s.log.slice(-60),{id:uid(),msg:`🔄 Reforged ${upd.displayName} sub!`,cls:"merge"}]};
+      log:[...s.log.slice(-60),{id:uid(),msg:`🔄 Reforged ${gearLabel(upd)} sub!`,cls:"merge"}]};
   }),[]);
   const doEnhance=useCallback(si=>doEnhanceAt({source:"equip",idx:si}),[doEnhanceAt]);
   const doReforge=useCallback((si,subIdx,newKey)=>doReforgeAt({source:"equip",idx:si},subIdx,newKey),[doReforgeAt]);
@@ -7279,7 +7330,7 @@ function App(){
       upd.allSubStats[bi]={...upd.allSubStats[bi],val:upd.allSubStats[bi].val+rng(sr[0],sr[1]),rolls:(upd.allSubStats[bi].rolls||0)+1}}
     const inv=[...s.inventory];inv[invIdx]=upd;
     const dustStore={...s.dustStore,[item.slot]:(s.dustStore[item.slot]||0)-cost};
-    return{...s,inventory:inv,dustStore,log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${upd.displayName} +${nLv}`,cls:"sys"}]};
+    return{...s,inventory:inv,dustStore,log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${gearLabel(upd)} +${nLv}`,cls:"sys"}]};
   }),[]);
   const doToggleLock=useCallback(si=>setRun(s=>{
     const e=s.equips[si];if(!e)return s;const equips=[...s.equips];equips[si]={...e,locked:!e.locked};return{...s,equips}}),[]);
@@ -7449,7 +7500,7 @@ function App(){
     const n=(run.pendingLoot||[]).length;const best=[...(run.pendingLoot||[])].sort((a,b)=>RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity))[0];
     const rare=best&&RARITIES.indexOf(best.rarity)>=RARITIES.indexOf("legend");
     collectLoot();if(rare)SFX.rare();else if(n)SFX.loot();
-    flash(`+${run._lootExp||0} EXP${n?` · ${n} item${n>1?"s":""}`:""}${rare?` · ★ ${best.type==="equip"?best.displayName:best.name}`:""}`)},[run?.phase,run?.pendingLoot,lootWin,collectLoot,flash]);
+    flash(`+${run._lootExp||0} EXP${n?` · ${n} item${n>1?"s":""}`:""}${rare?` · ★ ${gearLabel(best)}`:""}`)},[run?.phase,run?.pendingLoot,lootWin,collectLoot,flash]);
 
   // Auto-combat
   useEffect(()=>{
