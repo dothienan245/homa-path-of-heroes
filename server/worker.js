@@ -1,4 +1,4 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.1
+// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.2
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero,
 //   POST /b/battle (PvP result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code).
@@ -8,7 +8,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const SEASON = "1.1.1";                 // the Hero Board resets with each balance update
+const SEASON = "1.1.2";                 // the Hero Board resets with each balance update
 const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, MIN_SEC = 15, MAX_CLEARS_HOUR = 150, BACKFILL = 7 * 24 * HOUR;
 // RULES-BEGIN (made by tools/board_rules.js from the game source; do not edit by hand)
 const RULES={"RARITY_CONFIG":{"common":{"maxLv":3,"subCount":1,"milestones":[3]},"uncommon":{"maxLv":6,"subCount":2,"milestones":[3,6]},"rare":{"maxLv":9,"subCount":3,"milestones":[3,6,9]},"epic":{"maxLv":15,"subCount":3,"hiddenAt":12,"milestones":[3,6,9,12,15]},"legend":{"maxLv":15,"subCount":4,"milestones":[3,6,9,12,15]},"mythic":{"maxLv":15,"subCount":4,"milestones":[3,6,9,12,15]}},"BASE_SUB":{"common":{"hpFlat":[80,115],"hpPct":[3,5],"atkFlat":[17,27],"atkPct":[3,5],"defFlat":[14,20],"defPct":[3,5],"critR":[2,3],"critD":[2,4],"spd":[1,3],"eff":[3,5],"effRes":[3,5]},"uncommon":{"hpFlat":[96,138],"hpPct":[3,6],"atkFlat":[20,32],"atkPct":[3,6],"defFlat":[17,24],"defPct":[3,6],"critR":[2,4],"critD":[3,5],"spd":[1,3],"eff":[3,6],"effRes":[3,6]},"rare":{"hpFlat":[112,161],"hpPct":[4,7],"atkFlat":[24,37],"atkPct":[4,7],"defFlat":[20,28],"defPct":[4,7],"critR":[2,4],"critD":[3,6],"spd":[1,4],"eff":[4,7],"effRes":[4,7]},"epic":{"hpFlat":[128,184],"hpPct":[4,8],"atkFlat":[27,42],"atkPct":[4,8],"defFlat":[22,32],"defPct":[4,8],"critR":[3,5],"critD":[3,7],"spd":[1,4],"eff":[4,8],"effRes":[4,8]},"legend":{"hpFlat":[144,207],"hpPct":[5,9],"atkFlat":[30,47],"atkPct":[5,9],"defFlat":[25,36],"defPct":[5,9],"critR":[3,6],"critD":[4,8],"spd":[1,5],"eff":[5,9],"effRes":[5,9]},"mythic":{"hpFlat":[160,229],"hpPct":[5,9],"atkFlat":[34,53],"atkPct":[5,9],"defFlat":[28,40],"defPct":[5,9],"critR":[3,6],"critD":[4,8],"spd":[1,5],"eff":[5,9],"effRes":[5,9]}},"STAT_INCREASE":{"hpFlat":[160,229],"hpPct":[5,9],"atkFlat":[34,53],"atkPct":[5,9],"defFlat":[28,40],"defPct":[5,9],"critR":[3,6],"critD":[4,8],"spd":[1,5],"eff":[5,9],"effRes":[5,9]},"SLOT_MAIN":{"weapon":["atkFlat"],"helmet":["hpFlat"],"armor":["defFlat"],"boots":["hpPct","defPct","atkPct","spd"],"necklace":["hpPct","defPct","atkPct","critR","critD","effRes","eff"],"ring":["hpPct","defPct","atkPct","critR","critD","effRes","eff"]},"SLOT_SUBS":{"weapon":["hpFlat","hpPct","atkPct","spd","critR","critD","effRes","eff"],"helmet":["hpPct","atkFlat","atkPct","defFlat","defPct","critR","critD","effRes","eff"],"armor":["hpFlat","hpPct","defPct","spd","critR","critD","effRes","eff"],"boots":["hpFlat","hpPct","defFlat","defPct","atkFlat","atkPct","spd","critR","critD","effRes","eff"],"necklace":["hpFlat","hpPct","defFlat","defPct","atkFlat","atkPct","spd","critR","critD","effRes","eff"],"ring":["hpFlat","hpPct","defFlat","defPct","atkFlat","atkPct","spd","critR","critD","effRes","eff"]},"SETS":["dragon","guardian","phoenix","immortal","shadow","jade","berserker","gambler","sage","phantom","aegis","warlord","mirage"],"SCHOOLS":["thunder","flame","void","iron","heaven","poison","mountain","star","blood","chaos","dream","phantom"],"BUFFS":["bf_atk1","bf_hp1","bf_spd1","bf_def1","bf_atk2","bf_hp2","bf_spd2","bf_def2","bf_crit","bf_pierce","bf_drain","bf_eff","bf_shield","bf_burst","bf_tank","bf_all","bf_regen","bf_counter","bf_dodge"],"ELEMS":["fire","water","wood","metal","earth"],"MAX_CL":100,"MAX_ML":100};
@@ -36,7 +36,14 @@ function cyrb53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ s
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, "0") }
 const hash28 = s => cyrb53(s, 1) + cyrb53(s, 7);
 const okHid = h => typeof h === "string" && /^[0-9a-f]{28}$/.test(h);
-const cardHash = c => { const { elem, cl, ml, buffs, art, eq } = c; const a = art ? { ...art, plan: undefined } : null; return hash28(JSON.stringify({ elem, cl, ml, buffs, art: a, eq })) };
+// v1.1.2: level and proficiency are left out, so levelling after a clear does not change the build
+const cardHash = c => { const { elem, buffs, art, eq } = c; const a = art ? { ...art, plan: undefined } : null; return hash28(JSON.stringify({ elem, buffs, art: a, eq })) };
+// v1.1.2: one fingerprint per gear piece and one for the art (the same as cardFps in the game)
+const cardFps = c => [...(c.eq || []).map(e => e ? hash28(JSON.stringify(e)).slice(0, 12) : "-"), c.art ? hash28(JSON.stringify({ ...c.art, plan: undefined })).slice(0, 12) : "-"];
+const okGi = g => Array.isArray(g) && g.length === 7 && g.every(x => typeof x === "string" && /^([0-9a-f]{12}|-)$/.test(x));
+async function seenFps(env, hid) { const r = await env.DB.prepare("SELECT gi FROM clears WHERE hid = ? AND season = ? AND brk = 0 AND gi IS NOT NULL").bind(hid, SEASON).all();
+  const set = new Set(); (r.results || []).forEach(x => String(x.gi || "").split(",").forEach(f => { if (f && f !== "-") set.add(f) })); return set }
+const unseen = (c, set) => cardFps(c).filter(f => f !== "-" && !set.has(f)).length;
 async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("") }
 async function hasL2(env, pid) { return !!(await env.DB.prepare("SELECT 1 FROM events WHERE pid = ? AND k = 'consent' AND lvl = 2 LIMIT 1").bind(pid).first()) }
 // layer 4: every number on a card must be one the game can roll. Returns the first problem, or null.
@@ -131,27 +138,36 @@ async function boardPost(path, d, env, origin, now, ver) {
     const seen = new Set();
     const rows = []; let broke = 0, top = 0;
     for (const e of d.ev.slice(0, 10)) {
-      if (!e || !Number.isInteger(e.seq) || !Number.isInteger(e.st) || e.st < 1 || e.st > 100000 || typeof e.gh !== "string" || !Number.isInteger(e.pw)) continue;
+      if (!e || !Number.isInteger(e.seq) || !Number.isInteger(e.st) || e.st < 1 || e.st > 100000 || typeof e.gh !== "string" || !Number.isInteger(e.pw) || !okGi(e.gi)) continue;
       if (typeof e.t !== "number" || e.t > now + 5 * 60e3 || e.t < now - BACKFILL) continue;
-      if (e.h !== hash28(`${e.ph || ""}|${hid}|${e.seq}|endless|${e.st}|${e.t}|${e.gh}|${e.pw}`)) continue;
+      if (e.h !== hash28(`${e.ph || ""}|${hid}|${e.seq}|endless|${e.st}|${e.t}|${e.gh}|${e.pw}|${e.gi.join(",")}`)) continue;
       if (seen.has(e.h) || await env.DB.prepare("SELECT 1 FROM clears WHERE hid = ? AND h = ?").bind(hid, e.h).first()) continue; seen.add(e.h);
       // a chain that does not continue from the server's last clear (an older save, another device) is flagged
       let brk = last && (e.ph !== last.h) ? 1 : 0;
       if (last && e.ph === last.h && e.t - last.t < MIN_SEC * 1000) brk = 2;           // faster than a real stage
       broke = Math.max(broke, brk);
-      rows.push(env.DB.prepare("INSERT OR IGNORE INTO clears (hid, seq, season, ver, st, t, gh, pw, h, ph, brk, rcv) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(hid, e.seq, SEASON, ver, e.st, e.t, e.gh, e.pw, e.h, e.ph || "", brk, now));
+      rows.push(env.DB.prepare("INSERT OR IGNORE INTO clears (hid, seq, season, ver, st, t, gh, gi, pw, h, ph, brk, rcv) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(hid, e.seq, SEASON, ver, e.st, e.t, e.gh, e.gi.join(","), e.pw, e.h, e.ph || "", brk, now));
       last = { seq: e.seq, h: e.h, t: e.t, st: e.st }; if (!brk) top = Math.max(top, e.st);
     }
     if (rows.length) await env.DB.batch(rows);
     // an entry on the board follows its logged season best; a broken chain sends it to review until the next clean clear
-    const hero = await env.DB.prepare("SELECT best, status, why, season FROM heroes WHERE hid = ?").bind(hid).first();
+    const hero = await env.DB.prepare("SELECT best, status, why, season, nxt FROM heroes WHERE hid = ?").bind(hid).first();
     if (hero && hero.season === SEASON && hero.status !== "removed") {
       if (broke) await env.DB.prepare("UPDATE heroes SET status = 'pending', why = ?, upd = ? WHERE hid = ?").bind(broke === 2 ? "pace" : "older save", now, hid).run();
       else {
         const back = hero.status === "pending" && (hero.why === "older save" || hero.why === "pace");
         await env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), status = CASE WHEN ? THEN 'ok' ELSE status END, why = CASE WHEN ? THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?")
           .bind(top, back ? 1 : 0, back ? 1 : 0, last ? last.h : null, now, hid).run();
+        // v1.1.2: a published card waiting for its new pieces goes up once every piece has been seen in a clean clear
+        if (hero.nxt && rows.length) {
+          let n = null; try { n = JSON.parse(hero.nxt) } catch { }
+          if (n && n.card && unseen(n.card, await seenFps(env, hid)) === 0) {
+            const c = n.card;
+            await env.DB.prepare("UPDATE heroes SET card = ?, gh = ?, pw = ?, name = ?, code = ?, elem = ?, art = ?, cl = ?, nxt = NULL, status = CASE WHEN status = 'wait' THEN 'ok' ELSE status END, why = CASE WHEN status = 'wait' THEN NULL ELSE why END, upd = ? WHERE hid = ?")
+              .bind(JSON.stringify(c), cardHash(c), n.pw | 0, c.name, String(c.code), c.elem, c.art.s, c.cl, now, hid).run();
+          }
+        }
       }
     }
     return json({ ok: rows.length, head: last ? last.h : null }, origin);
@@ -168,26 +184,33 @@ async function boardPost(path, d, env, origin, now, ver) {
     const best = await env.DB.prepare("SELECT MAX(st) AS b FROM clears WHERE hid = ? AND season = ? AND brk = 0").bind(hid, SEASON).first();
     const score = best && best.b ? best.b : 0;
     if (score < BOARD_FROM) return json({ ok: 0, error: "stage", best: score }, origin, 400);
-    const fought = await env.DB.prepare("SELECT 1 FROM (SELECT gh FROM clears WHERE hid = ? ORDER BY rcv DESC, rowid DESC LIMIT 20) WHERE gh = ? LIMIT 1").bind(hid, gh).first();
+    // v1.1.2: checked piece by piece — a piece seen in a clean logged clear this season is accepted; unseen pieces wait for the next clear
+    const nNew = unseen(c, await seenFps(env, hid));
     const lastC = await env.DB.prepare("SELECT h FROM clears WHERE hid = ? ORDER BY rcv DESC, rowid DESC LIMIT 1").bind(hid).first();
     const pw = Math.max(1, Math.min(10000000, d.pw | 0));
+    // review by hand is kept for real warning signs only
     let why = null;
-    if (!fought) why = "build not seen in a logged clear";
-    else if (lastC && d.head !== lastC.h) why = "older save";
+    if (lastC && d.head !== lastC.h) why = "older save";
     else if (d.imp) why = "imported save";
     else if (pw < recPower(score) * 0.35) why = "strength check";
-    const status = why ? "pending" : "ok";
+    const keepOld = nNew > 0 && old && old.season === SEASON && old.status === "ok" && !why;
+    const status = why ? "pending" : nNew > 0 && !keepOld ? "wait" : "ok";
+    const nxt = nNew > 0 ? JSON.stringify({ card: c, pw }) : null;
+    if (keepOld) {   // the board keeps the last checked card; the new one replaces it after the next clean clear
+      await env.DB.prepare("UPDATE heroes SET nxt = ?, best = ?, head = ?, pub = ?, upd = ? WHERE hid = ?").bind(nxt, score, lastC ? lastC.h : null, now, now, hid).run();
+      return json({ ok: 1, status: "ok", wait: nNew, best: score }, origin);
+    }
     // one entry per browser and season: publishing another hero replaces it
     await env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'replaced' WHERE pid = ? AND season = ? AND hid != ?").bind(d.id, SEASON, hid).run();
     let rc = null, rcHash = old ? old.rc : null;
     if (!rcHash) { rc = [...crypto.getRandomValues(new Uint8Array(10))].map(b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join(""); rcHash = await sha256(rc) }
-    await env.DB.prepare(`INSERT INTO heroes (hid, pid, season, ver, name, code, elem, art, cl, best, pw, card, gh, status, why, rc, head, imp, pub, upd, created)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    await env.DB.prepare(`INSERT INTO heroes (hid, pid, season, ver, name, code, elem, art, cl, best, pw, card, gh, status, why, rc, head, imp, pub, upd, created, nxt)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(hid) DO UPDATE SET pid = excluded.pid, season = excluded.season, ver = excluded.ver, name = excluded.name, code = excluded.code, elem = excluded.elem,
         art = excluded.art, cl = excluded.cl, best = excluded.best, pw = excluded.pw, card = excluded.card, gh = excluded.gh,
-        status = CASE WHEN heroes.status = 'removed' AND heroes.why != 'replaced' THEN 'removed' ELSE excluded.status END, why = excluded.why, head = excluded.head, imp = excluded.imp, pub = excluded.pub, upd = excluded.upd`)
-      .bind(hid, d.id, SEASON, ver, c.name, String(c.code), c.elem, c.art.s, c.cl, score, pw, JSON.stringify(c), gh, status, why, rcHash, lastC ? lastC.h : null, d.imp ? 1 : 0, now, now, now).run();
-    return json({ ok: 1, status, why, best: score, rc }, origin);
+        status = CASE WHEN heroes.status = 'removed' AND heroes.why != 'replaced' THEN 'removed' ELSE excluded.status END, why = excluded.why, head = excluded.head, imp = excluded.imp, pub = excluded.pub, upd = excluded.upd, nxt = excluded.nxt`)
+      .bind(hid, d.id, SEASON, ver, c.name, String(c.code), c.elem, c.art.s, c.cl, score, pw, JSON.stringify(c), gh, status, why, rcHash, lastC ? lastC.h : null, d.imp ? 1 : 0, now, now, now, nxt).run();
+    return json({ ok: 1, status, why, wait: nNew, best: score, rc }, origin);
   }
   if (path === "/b/battle") {
     const r = d.r; if (!r || !okHid(d.atk) || !okHid(d.def)) return json({ error: "input" }, origin, 400);
