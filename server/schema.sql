@@ -34,7 +34,7 @@ CREATE INDEX IF NOT EXISTS heroes_board ON heroes (season, status, best DESC, pw
 CREATE INDEX IF NOT EXISTS heroes_pid ON heroes (pid);
 -- hash-chained Endless clears: every clear points to the one before it; rcv is the server's own clock
 CREATE TABLE IF NOT EXISTS clears (
-  hid TEXT, seq INTEGER, season TEXT, ver TEXT, st INTEGER, t INTEGER, gh TEXT, gi TEXT, pw INTEGER, h TEXT, ph TEXT, brk INTEGER DEFAULT 0, rcv INTEGER,
+  hid TEXT, seq INTEGER, season TEXT, ver TEXT, st INTEGER, t INTEGER, gh TEXT, gi TEXT, pw INTEGER, h TEXT, ph TEXT, brk INTEGER DEFAULT 0, fast INTEGER DEFAULT 0, rcv INTEGER,
   PRIMARY KEY (hid, h)              -- an older save starts a branch: same seq, another hash
 );
 CREATE INDEX IF NOT EXISTS clears_head ON clears (hid, rcv);

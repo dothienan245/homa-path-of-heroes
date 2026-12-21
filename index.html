@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.2b</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -888,7 +888,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .ac-i::after{content:"";position:absolute;inset:-10px}
 /* item 3: both cards keep the same head and effect row height, so the HP bars line up */
 .cards{align-items:stretch}.ac-head{min-height:40px}.ac-hp{justify-content:flex-start}
-.ac-hp>.fxrow{min-height:22px}
 /* item 4: the turn order is a thin bar, not a box */
 .crbar{background:none!important;border:0!important;box-shadow:none!important;padding:0 var(--sp-1)!important;gap:var(--sp-2)}
 .cr-info{flex-direction:row;align-items:baseline;gap:.4rem;min-width:0;white-space:nowrap}.cr-round{font-size:var(--fs-sm)}
@@ -943,10 +942,26 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .hub-char{overflow:auto}.hub-char>*,.hub-adv>*{flex-shrink:0}.mode-card{min-height:0;padding:6px 8px}.mode-card .mc-d{font-size:var(--fs-xs)}
 }
 .up-modal{max-width:560px;width:94%;max-height:92dvh;overflow:auto;text-align:left}
+
+/* v1.1.2b: branch options line up; the Shadow's HP; Tab bar modes (Settings) */
+.br-opt{padding:10px 12px;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;width:100%}
+.ac-clone2{display:flex;flex-direction:column;gap:2px;padding:3px 5px;border:1px dashed color-mix(in srgb,var(--text-2) 60%,transparent);border-radius:var(--rad-s);background:color-mix(in srgb,#8a5cc2 10%,transparent)}
+.acc-l{font-size:var(--fs-xs);font-weight:600}.acc-n{font-size:var(--fs-xs);color:var(--text-2)}
+.acc-bar{height:7px}.acc-bar>div{height:100%;background:#8a5cc2!important;border-radius:inherit}
+.unit.clone .u-tag{font-size:.625rem;line-height:1;color:var(--text-2);letter-spacing:.02em}
+.unit.clone .u-hp>i{background:#8a5cc2}
+html[data-tabs="compact"] .hub-nav .ht-l,html[data-tabs="compact"] .hub-nav .ht-s,html[data-tabs="compact"] .hub-nav .nav-k{display:none!important}
+html[data-tabs="compact"] .hub-nav{padding-top:2px;padding-bottom:2px}html[data-tabs="compact"] .hub-tab{min-height:34px!important}html[data-tabs="compact"] .hub-tab .ht-i{font-size:1.05rem}
+html[data-tabs="hidden"]:not(.tabs-open) .hub-nav{display:none!important}
+.tabs-peek{display:none}
+html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-content:center;position:fixed;left:8px;bottom:8px;z-index:9000;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel-raised,var(--panel));color:var(--text);font-size:1.1rem;box-shadow:var(--shadow-sm,none);cursor:pointer}
+@media (max-height:500px) and (orientation:landscape){html[data-tabs="hidden"]:not(.tabs-open) .hub{grid-template-columns:0 minmax(0,1fr)}html[data-tabs="compact"] .hub{grid-template-columns:44px minmax(0,1fr)}
+  .ac-clone2{padding:2px 4px}.acc-l,.acc-n{font-size:.625rem}}
 </style>
 </head>
 <body>
 <div id="root"></div>
+<button type="button" id="tabs-peek" class="tabs-peek" aria-label="Show the tabs" title="Show the tabs">☰</button>
 <div class="rotate-gate" role="alert"><div class="rg-i" aria-hidden="true">📱</div><p>Turn your phone sideways to play Path of Heroes.</p></div>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
@@ -954,19 +969,20 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
+(function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2...":"Loading Path of Heroes v1.1.2...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2b...":"Loading Path of Heroes v1.1.2b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2909,7 +2925,27 @@ Object.assign(I18N_VI, {
   "Save this run and go back to the main menu": "Lưu lượt chơi và về menu chính",
   "Board": "Bảng",
   "Your hero stands on the Hero Board": "Nhân vật của bạn đã có mặt trên Bảng Anh Hùng",
-  "Flame Palm's Ignition branch now sets off Burn as its name says: the target's Burn deals twice its remaining damage at once (it only worked on Poison before)": "Nhánh Ignition của Hỏa Diễm Chưởng giờ kích nổ Thiêu đốt đúng như tên gọi: Thiêu đốt trên mục tiêu gây ngay gấp đôi sát thương còn lại (trước đây chỉ tác dụng lên Trúng độc)"
+  "Flame Palm's Ignition branch now sets off Burn as its name says: the target's Burn deals twice its remaining damage at once (it only worked on Poison before)": "Nhánh Ignition của Hỏa Diễm Chưởng giờ kích nổ Thiêu đốt đúng như tên gọi: Thiêu đốt trên mục tiêu gây ngay gấp đôi sát thương còn lại (trước đây chỉ tác dụng lên Trúng độc)",
+  "Tab bar": "Thanh tab",
+  "Full": "Đầy đủ",
+  "Compact": "Gọn",
+  "Hidden": "Ẩn",
+  "Show the tabs": "Hiện các tab",
+  "↺ Reset filters": "↺ Đặt lại bộ lọc",
+  "Show everything again, sorted by rarity": "Hiện lại tất cả, xếp theo độ hiếm",
+  "Shadow": "Bóng",
+  "Shadow Clone: takes the hits meant for you": "Bóng phân thân: đỡ các đòn nhắm vào bạn",
+  "👻 Shadow Clone": "👻 Bóng phân thân",
+  "Clone": "Phân thân",
+  "Now:": "Hiện tại:",
+  "The two choices in the skill branch window line up, and each shows the change from the skill as it is now (for example power ×1.83 → ×2.75, Stun chance 40% → 55%)": "Hai lựa chọn trong cửa sổ chọn nhánh chiêu thẳng hàng, mỗi lựa chọn ghi thay đổi tính từ chiêu hiện tại (ví dụ sức mạnh ×1.83 → ×2.75, tỉ lệ Choáng 40% → 55%)",
+  "Hero Board: fast Endless clears count again, so the board shows the stage you really reached and your hero is no longer taken off the board for clearing quickly": "Bảng Anh Hùng: ải Vô Tận vượt nhanh lại được tính, nên bảng ghi đúng ải bạn đã vượt và nhân vật không còn bị gỡ khỏi bảng vì vượt ải nhanh",
+  "Bag and art library: ↺ Reset filters puts every filter and the sort back": "Túi đồ và kho công pháp: nút ↺ Đặt lại bộ lọc đưa mọi bộ lọc và cách xếp về ban đầu",
+  "Phantom Severance: the Shadow Clone has its own violet HP bar on the hero card with its turns left, and its tile is labelled": "Ảo Ảnh Đoạn Hồn: Bóng phân thân có thanh HP màu tím riêng trên thẻ nhân vật kèm số lượt còn lại, và ô của nó có nhãn",
+  "Settings → Tab bar: Standard, Compact (icons only) or Hidden (☰ in the corner brings the tabs back), on computers and phones": "Cài đặt → Thanh tab: Đầy đủ, Gọn (chỉ biểu tượng) hoặc Ẩn (nút ☰ ở góc để hiện lại), trên máy tính và điện thoại",
+  "Fixes": "Sửa lỗi",
+  "Interface": "Giao diện",
+  "Standard": "Đầy đủ"
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -2927,7 +2963,10 @@ Object.assign(I18N_VI_NUM, {
   "Season #.#": "Mùa #.#",
   "Near your Power (#)": "Gần Lực chiến của bạn (#)",
   "Rebuilt with v#.# rules": "Dựng lại theo luật v#.#",
-  "💥 Ignition: Burn #t → #": "💥 Ignition: Thiêu đốt # lượt → #"
+  "💥 Ignition: Burn #t → #": "💥 Ignition: Thiêu đốt # lượt → #",
+  "👻 Shadow Clone · # turns": "👻 Bóng phân thân · # lượt",
+  "Now: #": "Hiện tại: #",
+  "reached +#!": "đạt +#!"
 });
 Object.assign(I18N_VI, {
   "Path of Heroes": "Con đường Anh Hùng"
@@ -3588,7 +3627,6 @@ Object.assign(I18N_VI, {
   "Materials": "Nguyên liệu",
   "Colours": "Bộ màu",
   "Animations": "Hoạt ảnh",
-  "Full": "Đầy đủ",
   "Reduced": "Giảm",
   "Off": "Tắt",
   "Next turn:": "Lượt tới:",
@@ -3876,6 +3914,45 @@ function getMotion() {
   } catch (e) {}
   return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full";
 }
+const TAB_MODES = [{
+  k: "full",
+  l: "Standard"
+}, {
+  k: "compact",
+  l: "Compact"
+}, {
+  k: "hidden",
+  l: "Hidden"
+}];
+function getTabMode() {
+  try {
+    const m = localStorage.getItem("homa_tabs");
+    if (TAB_MODES.some(x => x.k === m)) return m;
+  } catch (e) {}
+  return "full";
+}
+function applyTabMode(m) {
+  document.documentElement.dataset.tabs = m;
+  document.documentElement.classList.remove("tabs-open");
+  try {
+    localStorage.setItem("homa_tabs", m);
+  } catch (e) {}
+}
+function TabModeRow() {
+  const [m, setM] = useState(getTabMode);
+  return React.createElement("div", {
+    className: "set-row"
+  }, React.createElement("span", null, "Tab bar"), React.createElement("div", {
+    className: "seg"
+  }, TAB_MODES.map(x => React.createElement("button", {
+    key: x.k,
+    className: `btn btn--sm${m === x.k ? " is-sel" : ""}`,
+    onClick: () => {
+      applyTabMode(x.k);
+      setM(x.k);
+    }
+  }, x.l))));
+}
 function applyMotion(m) {
   document.documentElement.dataset.motion = m;
   try {
@@ -4054,7 +4131,7 @@ function SettingsMenu({
     key: x.k,
     className: `btn btn--sm${motion === x.k ? " is-sel" : ""}`,
     onClick: () => setMotion(x.k)
-  }, x.l)))), setLootPop && React.createElement("div", {
+  }, x.l)))), React.createElement(TabModeRow, null), setLootPop && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Loot window"), React.createElement("div", {
     className: "seg"
@@ -4066,7 +4143,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.2")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.2b")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -5582,6 +5659,11 @@ const BOARD = (() => {
     }
   };
 })();
+if (typeof document !== "undefined") document.addEventListener("click", ev => {
+  const t = ev.target.closest && ev.target.closest("#tabs-peek,.hub-tab");
+  if (!t) return;
+  if (t.id === "tabs-peek") document.documentElement.classList.toggle("tabs-open");else document.documentElement.classList.remove("tabs-open");
+});
 if (typeof document !== "undefined") document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("button,[role=tab],summary");
   if (!b) return;
@@ -17858,6 +17940,23 @@ function InvPanel({
   const [schoolF, setSchoolF] = useState("");
   const [tierF, setTierF] = useState("");
   const tabs = ["all", "helmet", "weapon", "armor", "ring", "necklace", "boots"];
+  const filtered0 = tab !== "all" || rarF || setF || filterStat || schoolF || tierF || sortMode !== "rarity";
+  const resetF = () => {
+    setTab("all");
+    setRarF("");
+    setSetF("");
+    setFilterStat("");
+    setSchoolF("");
+    setTierF("");
+    setSortMode("rarity");
+    setSelInvIdx(-1);
+  };
+  const resetBtn = React.createElement("button", {
+    className: "btn btn--sm",
+    disabled: !filtered0,
+    onClick: resetF,
+    title: "Show everything again, sorted by rarity"
+  }, "\u21BA Reset filters");
   const isEquipTab = ["helmet", "weapon", "armor", "ring", "necklace", "boots"].includes(tab);
   let filtered = arts ? inventory.filter(it => it.type === "martial") : inventory.filter(it => it.type === "equip" && (tab === "all" || it.slot === tab));
   if (arts && schoolF) filtered = filtered.filter(it => it.schoolId === schoolF || it.schoolIdA === schoolF || it.schoolIdB === schoolF);
@@ -17970,7 +18069,7 @@ function InvPanel({
   }, [["rarity", "Sort: rarity"], ["level", "Sort: level"], ["gs", "Sort: CP"], ["name", "Sort: name"]].map(([k, l]) => React.createElement("option", {
     key: k,
     value: k
-  }, l))), React.createElement("button", {
+  }, l))), resetBtn, React.createElement("button", {
     className: `btn btn--sm${showSell ? " is-sel" : ""}`,
     onClick: () => setShowSell(!showSell)
   }, "\uD83D\uDDD1 Bulk dismantle")), arts && showSell && React.createElement(CleanBar, {
@@ -18039,7 +18138,7 @@ function InvPanel({
   }, "Any stat"), ALL_STATS.map(st => React.createElement("option", {
     key: st,
     value: st
-  }, STAT_LABEL[st]))), React.createElement("button", {
+  }, STAT_LABEL[st]))), resetBtn, React.createElement("button", {
     className: `btn btn--sm${showSell ? " is-sel" : ""}`,
     onClick: () => setShowSell(!showSell)
   }, "\uD83D\uDDD1 Clear bag")), showSell && React.createElement(CleanBar, {
@@ -18849,7 +18948,7 @@ function skillText(m, art) {
   return en;
 }
 const _skillTextCache = new Map();
-function branchText(o, m0) {
+function branchText(o, m0, abs) {
   if (!o) return "";
   m0 = m0 || {};
   let m1;
@@ -18860,12 +18959,20 @@ function branchText(o, m0) {
   } catch (e) {
     return o.d || "";
   }
-  const key = (o.n || "") + "|" + JSON.stringify(m0, (k, v) => k === "currentCd" || k === "desc" ? undefined : v);
+  const key = (abs ? "A" : "") + (o.n || "") + "|" + JSON.stringify(m0, (k, v) => k === "currentCd" || k === "desc" ? undefined : v);
   const h = _skillTextCache.get("b:" + key);
   if (h) return h;
   const parts = [];
   const ch = k => JSON.stringify(m1[k]) !== JSON.stringify(m0[k]);
-  if (ch("aoe") && m1.aoe) {
+  const P = (a, b) => ({
+    en: `power ×${_fmtN(a)} → ×${_fmtN(b)}`,
+    vi: `sức mạnh ×${_fmtN(a)} → ×${_fmtN(b)}`
+  });
+  if (abs && ch("aoe") && m1.aoe) parts.push({
+    en: "hits all enemies",
+    vi: "đánh mọi kẻ địch"
+  });
+  if (abs && ch("power") && m0.power > 0) parts.push(P(m0.power, m1.power));else if (!abs && ch("aoe") && m1.aoe) {
     const r = m0.power > 0 ? Math.round(m1.power / m0.power * 100) : 100;
     parts.push(r < 100 ? {
       en: `hits all enemies at ${r}% power`,
@@ -18874,7 +18981,7 @@ function branchText(o, m0) {
       en: `hits all enemies${r > 100 ? `; +${r - 100}% power` : ""}`,
       vi: `đánh mọi kẻ địch${r > 100 ? `; +${r - 100}% sức mạnh` : ""}`
     });
-  } else if (ch("power") && m0.power > 0) {
+  } else if (!abs && ch("power") && m0.power > 0) {
     const r = Math.round((m1.power / m0.power - 1) * 100);
     parts.push({
       en: `${r > 0 ? "+" : ""}${r}% power`,
@@ -18883,13 +18990,19 @@ function branchText(o, m0) {
   }
   if (ch("cd")) {
     const d = (m0.cd || 0) - (m1.cd || 0);
-    if (d > 0) parts.push({
+    if (abs) parts.push({
+      en: `cooldown ${m0.cd || 0} → ${m1.cd || 0} turns`,
+      vi: `hồi chiêu ${m0.cd || 0} → ${m1.cd || 0} lượt`
+    });else if (d > 0) parts.push({
       en: `cooldown −${d}`,
       vi: `hồi chiêu −${d}`
     });
   }
   if (ch("eff") || ch("effChance")) {
-    if (m1.eff && m1.eff === m0.eff && (m0.effChance || 0) > 0) {
+    if (abs && m1.eff && m1.eff === m0.eff && (m0.effChance || 0) > 0) parts.push({
+      en: `${_fxN(m1.eff).en} chance ${m0.effChance}% → ${m1.effChance}%`,
+      vi: `tỉ lệ ${_fxN(m1.eff).vi} ${m0.effChance}% → ${m1.effChance}%`
+    });else if (m1.eff && m1.eff === m0.eff && (m0.effChance || 0) > 0) {
       const d = (m1.effChance || 0) - (m0.effChance || 0);
       parts.push({
         en: `+${d}% chance of ${_fxN(m1.eff).en}`,
@@ -19178,14 +19291,19 @@ function ActorCard({
   }, React.createElement("span", null, `HP ${hp}${(shield || 0) > 0 ? ` +${shield}` : ""} / ${maxHp}`), ghost > 0 && React.createElement("span", {
     className: "ghost-txt"
   }, `−${ghost}`)), clone && clone.hp > 0 ? React.createElement("div", {
-    className: "ac-nums ac-intent ac-clone"
-  }, React.createElement("span", null, "\uD83D\uDC7B Shadow"), React.createElement("span", {
-    className: "f1"
-  }, React.createElement(HpBar, {
-    hp: clone.hp,
-    max: clone.maxHp,
-    h: 6
-  })), React.createElement("span", null, `${clone.hp} / ${clone.maxHp}`)) : intent ? React.createElement("div", {
+    className: "ac-clone2",
+    title: "Shadow Clone: takes the hits meant for you"
+  }, React.createElement("span", {
+    className: "acc-l"
+  }, `👻 Shadow Clone${clone.turnsLeft ? ` · ${clone.turnsLeft} turns` : ""}`), React.createElement("div", {
+    className: "hpbar acc-bar"
+  }, React.createElement("div", {
+    style: {
+      width: `${Math.max(0, Math.min(100, clone.hp / Math.max(1, clone.maxHp) * 100))}%`
+    }
+  })), React.createElement("span", {
+    className: "acc-n"
+  }, `HP ${clone.hp}${(clone.shield || 0) > 0 ? ` +${clone.shield}` : ""} / ${clone.maxHp}`)) : intent ? React.createElement("div", {
     className: "ac-nums ac-intent"
   }, React.createElement("span", null, "Next turn:"), React.createElement(IntentTag, {
     it: intent,
@@ -19470,6 +19588,9 @@ function BattleView({
   }, React.createElement("div", {
     className: "u-sprite"
   }, "\uD83D\uDC7B"), React.createElement("span", {
+    className: "u-tag",
+    "aria-hidden": "true"
+  }, "Clone"), React.createElement("span", {
     className: "u-hp",
     "aria-hidden": "true"
   }, React.createElement("i", {
@@ -20568,6 +20689,16 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.2b",
+  date: "21/12/2026",
+  changes: [{
+    cat: "Fixes",
+    items: ["The two choices in the skill branch window line up, and each shows the change from the skill as it is now (for example power ×1.83 → ×2.75, Stun chance 40% → 55%)", "Hero Board: fast Endless clears count again, so the board shows the stage you really reached and your hero is no longer taken off the board for clearing quickly"]
+  }, {
+    cat: "Interface",
+    items: ["Bag and art library: ↺ Reset filters puts every filter and the sort back", "Phantom Severance: the Shadow Clone has its own violet HP bar on the hero card with its turns left, and its tile is labelled", "Settings → Tab bar: Standard, Compact (icons only) or Hidden (☰ in the corner brings the tabs back), on computers and phones"]
+  }]
+}, {
   ver: "v1.1.2",
   date: "21/12/2026",
   changes: [{
@@ -21256,6 +21387,7 @@ function SkillBranchModal({
   level,
   branches,
   base,
+  art,
   onPick
 }) {
   return React.createElement("div", {
@@ -21271,29 +21403,27 @@ function SkillBranchModal({
     className: "modal-t mb-1"
   }, `Skill Branch +${level}`), React.createElement("div", {
     className: "c-1 fs-sm mb-3"
-  }, skillName, " reached +", level, "!"), React.createElement("div", {
+  }, React.createElement("b", null, skillName), " ", React.createElement("span", null, `reached +${level}!`)), React.createElement("div", {
     style: {
       display: "grid",
       gap: 6
     }
-  }, branches.map((b, i) => React.createElement("button", {
+  }, base && React.createElement("div", {
+    className: "fs-xs c-2 ta-l"
+  }, React.createElement("b", null, "Now:"), " ", React.createElement("span", null, skillText(base, art))), branches.map((b, i) => React.createElement("button", {
     key: i,
     onClick: () => onPick(b),
-    className: "btn",
-    style: {
-      padding: "10px 12px",
-      textAlign: "left",
-      display: "flex",
-      alignItems: "center",
-      gap: 8
-    }
+    className: "btn br-opt"
   }, React.createElement("span", {
-    className: "fs-xl"
-  }, "\uD83D\uDD00"), React.createElement("div", null, React.createElement("div", {
+    className: "fs-xl",
+    "aria-hidden": "true"
+  }, "\uD83D\uDD00"), React.createElement("div", {
+    className: "f1 mw0"
+  }, React.createElement("div", {
     className: "c-g fs-lg b"
   }, b.n), React.createElement("div", {
     className: "c-1 fs-sm"
-  }, branchText(b, base))))))));
+  }, branchText(b, base, true))))))));
 }
 function openCodex(key) {
   try {
@@ -25282,7 +25412,8 @@ function App() {
           tier: ti,
           level: newLv,
           branches: brTable[ti][newLv],
-          base: mv
+          base: upd,
+          art: martial
         });
         const nm = [...martial.moves];
         nm[ti] = upd;
@@ -25909,7 +26040,7 @@ function App() {
         },
         log: [...s.log.slice(-60), {
           id: uid(),
-          msg: `⚡ ${mv.name} → ${branch.n}: ${branch.d}`,
+          msg: `⚡ ${mv.name} → ${branch.n}: ${branchText(branch, mv)}`,
           cls: "merge"
         }]
       };
@@ -26783,6 +26914,7 @@ function App() {
     level: skillBranch.level,
     branches: skillBranch.branches,
     base: skillBranch.base,
+    art: skillBranch.art,
     onPick: doPickSkillBranch
   }), run && showEquipRec && React.createElement(EquipRecModal, {
     onClose: () => setShowEquipRec(false),
@@ -26879,7 +27011,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.2"), React.createElement(CurrencyBar, {
+    }, "v1.1.2b"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

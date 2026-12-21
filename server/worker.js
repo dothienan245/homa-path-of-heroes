@@ -1,4 +1,4 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.2
+// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.2b
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero,
 //   POST /b/battle (PvP result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code).
@@ -143,18 +143,19 @@ async function boardPost(path, d, env, origin, now, ver) {
       if (e.h !== hash28(`${e.ph || ""}|${hid}|${e.seq}|endless|${e.st}|${e.t}|${e.gh}|${e.pw}|${e.gi.join(",")}`)) continue;
       if (seen.has(e.h) || await env.DB.prepare("SELECT 1 FROM clears WHERE hid = ? AND h = ?").bind(hid, e.h).first()) continue; seen.add(e.h);
       // a chain that does not continue from the server's last clear (an older save, another device) is flagged
-      let brk = last && (e.ph !== last.h) ? 1 : 0;
-      if (last && e.ph === last.h && e.t - last.t < MIN_SEC * 1000) brk = 2;           // faster than a real stage
+      const brk = last && (e.ph !== last.h) ? 1 : 0;
+      // v1.1.2b: a fast clear still counts (strong heroes clear early stages in 5–9 s); it is only marked for reading in D1
+      const fast = last && e.ph === last.h && e.t - last.t < MIN_SEC * 1000 ? 1 : 0;
       broke = Math.max(broke, brk);
-      rows.push(env.DB.prepare("INSERT OR IGNORE INTO clears (hid, seq, season, ver, st, t, gh, gi, pw, h, ph, brk, rcv) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(hid, e.seq, SEASON, ver, e.st, e.t, e.gh, e.gi.join(","), e.pw, e.h, e.ph || "", brk, now));
+      rows.push(env.DB.prepare("INSERT OR IGNORE INTO clears (hid, seq, season, ver, st, t, gh, gi, pw, h, ph, brk, fast, rcv) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(hid, e.seq, SEASON, ver, e.st, e.t, e.gh, e.gi.join(","), e.pw, e.h, e.ph || "", brk, fast, now));
       last = { seq: e.seq, h: e.h, t: e.t, st: e.st }; if (!brk) top = Math.max(top, e.st);
     }
     if (rows.length) await env.DB.batch(rows);
     // an entry on the board follows its logged season best; a broken chain sends it to review until the next clean clear
     const hero = await env.DB.prepare("SELECT best, status, why, season, nxt FROM heroes WHERE hid = ?").bind(hid).first();
     if (hero && hero.season === SEASON && hero.status !== "removed") {
-      if (broke) await env.DB.prepare("UPDATE heroes SET status = 'pending', why = ?, upd = ? WHERE hid = ?").bind(broke === 2 ? "pace" : "older save", now, hid).run();
+      if (broke) await env.DB.prepare("UPDATE heroes SET status = 'pending', why = ?, upd = ? WHERE hid = ?").bind("older save", now, hid).run();
       else {
         const back = hero.status === "pending" && (hero.why === "older save" || hero.why === "pace");
         await env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), status = CASE WHEN ? THEN 'ok' ELSE status END, why = CASE WHEN ? THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?")
