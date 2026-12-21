@@ -1277,7 +1277,7 @@ def t_v112d_enroll(g):
     p["storyCleared"] = True; p["achievements"]["endlessBest"] = 20; p["cl"] = 100; p["masteryLv"] = 40
     p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map(sl=>{const e=makeEquip(60,'endless',{slot:sl.id,rarity:'mythic'});e.level=15;return e})")
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
-    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.2c',v2:'1.1.2c'});localStorage.setItem('homa_tel',JSON.stringify(t))}")
+    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.2c',v2:'1.1.2c'});delete t.ce;localStorage.setItem('homa_tel',JSON.stringify(t))}")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(500)
     P.evaluate("()=>window._homaSetSeed&&window._homaSetSeed(11)")
     P.locator(".hub-cta").click(); P.wait_for_timeout(2000)
@@ -1293,7 +1293,8 @@ def t_v112d_enroll(g):
     logs = [b for u, b in sent if u == "/b/log"]
     r["logged20"] = any('"st":20' in b for b in logs)
     r["published"] = any(u == "/b/publish" for u, b in sent)
-    ok = r["cleared_at"][0] == 20 and r["logged20"] and r["published"]
+    r["consent_again"] = any(u == "/e" and '"k":"consent"' in b and '"again":1' in b for u, b in sent)   # a browser that agreed earlier sends its agreement again
+    ok = r["consent_again"] and r["cleared_at"][0] == 20 and r["logged20"] and r["published"]
     return {"pass": bool(ok), "detail": str(r)}
 
 
