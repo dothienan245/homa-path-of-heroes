@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2b</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.2c</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -302,7 +302,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .cl-list{margin:0;padding-left:20px;font-size:var(--fs-sm);color:var(--text);line-height:1.5}.cl-list li{margin-bottom:2px}
 .cr-unit.stk .cr-pct{display:none}.cr-unit.stk:hover,.cr-unit.stk:focus{z-index:60!important}.cr-unit.stk:hover .cr-pct,.cr-unit.stk:focus .cr-pct{display:block}
 .fs-xs{font-size:var(--fs-xs)}.fs-sm{font-size:var(--fs-sm)}.fs-md{font-size:var(--fs-md)}.fs-lg{font-size:var(--fs-lg)}.fs-xl{font-size:var(--fs-xl)}.fs-2xl{font-size:var(--fs-2xl)}
-.c-1{color:var(--text)}.c-2{color:var(--text-2)}.c-3{color:var(--text-3)}.c-g{color:var(--gold)}.c-d{color:var(--danger)}.b{font-weight:600}.ta-c{text-align:center}.ta-l{text-align:left}
+.c-1{color:var(--text)}.c-2{color:var(--text-2)}.c-3{color:var(--text-3)}.c-g{color:var(--gold)}.c-d{color:var(--danger)}.c-w{color:#d9a441}.b{font-weight:600}.ta-c{text-align:center}.ta-l{text-align:left}
 .mb-1{margin-bottom:var(--sp-1)}.mb-2{margin-bottom:var(--sp-2)}.mb-3{margin-bottom:var(--sp-3)}.mb-4{margin-bottom:var(--sp-4)}.mt-1{margin-top:var(--sp-1)}.mt-2{margin-top:var(--sp-2)}.mt-3{margin-top:var(--sp-3)}.mt-4{margin-top:var(--sp-4)}.f1{flex:1}.mw0{min-width:0}
 /* v1.0.6 effect chips */
 .ac-hp{background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s);padding:6px;display:flex;flex-direction:column;gap:4px}
@@ -867,7 +867,13 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .hb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:.4rem;border-radius:6px;text-align:center}.hb-stats>span{display:flex;flex-direction:column}
 .hb-dsk{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}.hb-sk2{display:inline-flex;align-items:center;gap:4px}
 .hb-dact{margin-top:.2rem}.hb-fight{min-height:42px;padding:0 1.2rem}
-.hb-gd{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.hb-gd{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* v1.1.2c: public gear tiles — icon, +level, rarity, set; no stats */
+.hb-gdi{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i l" "i r" "s s";align-items:center;column-gap:.4rem;row-gap:0;min-height:3.6rem}
+.hb-gdic{grid-area:i;font-family:HoMaIcons,serif;font-size:1.5rem;line-height:1}.hb-gdlv{grid-area:l;font-size:var(--fs-sm)}.hb-gdr{grid-area:r;font-weight:600}
+.hb-gds{grid-area:s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-gdx{opacity:.5;border-style:dashed}
+.hb-stats{grid-template-columns:1fr 1fr 2fr!important}.hb-unv{color:#d9a441}.hb-unvb{padding:.3rem .5rem;border-radius:6px;background:color-mix(in srgb,#d9a441 12%,transparent)}
+.hb-sets{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-setl{font-weight:500;line-height:1.5}
 .hb-gdi{background:color-mix(in srgb,var(--cat,var(--line)) 16%,var(--panel))!important}
 .hb-sheet{display:none}
 @media(max-width:700px){.hb-grid{grid-template-columns:1fr}.hb-detp{display:none}
@@ -969,20 +975,20 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2b - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2c - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2b...":"Loading Path of Heroes v1.1.2b...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2c...":"Loading Path of Heroes v1.1.2c...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2b - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2c - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2897,10 +2903,10 @@ Object.assign(I18N_VI, {
   "on the board": "đang trên bảng",
   "appears after your next logged clear": "hiện sau ải ghi nhận kế tiếp",
   "waiting for review": "chờ duyệt",
-  "an older save": "bản lưu cũ",
-  "an imported save": "bản lưu nhập từ ngoài",
+  "an older save": "bản lưu cũ hơn",
+  "an imported save": "bản lưu nhập từ tệp",
   "clears faster than a real stage": "vượt ải nhanh hơn trận thật",
-  "reports from players": "báo cáo từ người chơi",
+  "reports from players": "người chơi báo cáo",
   "numbers that look impossible": "chỉ số trông không thể có",
   "check": "kiểm tra",
   "Update": "Cập nhật",
@@ -2945,7 +2951,29 @@ Object.assign(I18N_VI, {
   "Settings → Tab bar: Standard, Compact (icons only) or Hidden (☰ in the corner brings the tabs back), on computers and phones": "Cài đặt → Thanh tab: Đầy đủ, Gọn (chỉ biểu tượng) hoặc Ẩn (nút ☰ ở góc để hiện lại), trên máy tính và điện thoại",
   "Fixes": "Sửa lỗi",
   "Interface": "Giao diện",
-  "Standard": "Đầy đủ"
+  "Standard": "Đầy đủ",
+  "Duels need detailed play data (Settings → Play data)": "Khiêu chiến cần chia sẻ dữ liệu trận chi tiết (Cài đặt → Dữ liệu chơi)",
+  "The Hero Board cannot be reached": "Không kết nối được Bảng Anh Hùng",
+  "Unverified": "Chưa xác minh",
+  "It stays on the board until it is checked.": "Vẫn giữ trên bảng cho tới khi được kiểm tra.",
+  "Power does not match its build": "Lực chiến không khớp với trang bị",
+  "the frame colour shows rarity": "màu viền thể hiện độ hiếm",
+  "stats stay hidden until you fight": "chỉ số được ẩn cho tới khi giao đấu",
+  "Your hero is entered automatically.": "Anh hùng của bạn được ghi danh tự động.",
+  "Enter now": "Ghi danh ngay",
+  "Your next Endless clear (stage 20 or higher) enters your hero": "Lần vượt ải Vô tận tiếp theo (từ ải 20) sẽ ghi danh anh hùng của bạn",
+  "Your hero now stands on the Hero Board": "Anh hùng của bạn đã có tên trên Bảng Anh Hùng",
+  "Everyone can look. Heroes who share detailed play data are entered on the board at Endless stage 20 and can fight duels — turn it on in Settings → Play data.": "Ai cũng xem được. Anh hùng chia sẻ dữ liệu trận chi tiết được ghi danh khi tới ải Vô tận 20 và có thể khiêu chiến — bật trong Cài đặt → Dữ liệu chơi.",
+  "No hero has been entered this season yet.": "Mùa này chưa có anh hùng nào được ghi danh.",
+  "Martial Art · sets": "Võ học · bộ trang bị",
+  "sets": "bộ trang bị",
+  "Agree": "Đồng ý",
+  "Gear no longer shows up in the art library, and the gear upgrade window no longer follows you into Martial Arts: every item now has its own id (two items could share one before), and the chosen item is followed by id": "Trang bị không còn lẫn vào kho công pháp, cửa sổ nâng cấp trang bị cũng không còn theo sang tab Công pháp: mỗi vật phẩm có mã riêng (trước đây hai vật phẩm có thể trùng mã), vật phẩm đang chọn được theo dõi theo mã",
+  "Replaying a Hunt keeps your battle settings (Auto and its speed)": "Chơi lại màn Săn giữ nguyên cài đặt chiến đấu (Tự động và tốc độ)",
+  "Hero Board: strong heroes are no longer held back as \"waiting for review\" (the check against recommended Power was too strict at high stages)": "Bảng Anh Hùng: anh hùng mạnh không còn bị giữ lại \"chờ duyệt\" (phép so với Lực chiến đề nghị quá chặt ở ải cao)",
+  "Nothing waits for review any more: the best stage comes only from logged clears, gear must be legal and seen in a clear, and an entry from an older or imported save stays on the board with an Unverified mark": "Không còn chờ duyệt: ải cao nhất chỉ tính từ các lần vượt ải có ghi nhận, trang bị phải hợp lệ và đã xuất hiện trong một lần vượt ải; mục từ bản lưu cũ hoặc nhập từ tệp vẫn ở trên bảng với dấu Chưa xác minh",
+  "The board shows Power, level, stage, martial art with skill levels, and gear by rarity, enhancement and set. Stats, substats and skill order stay hidden; they are loaded only when you start a duel": "Bảng hiển thị Lực chiến, cấp, ải, võ học kèm cấp chiêu, và trang bị theo độ hiếm, cường hoá, bộ. Chỉ số, chỉ số phụ và thứ tự chiêu được ẩn; chỉ tải khi bắt đầu khiêu chiến",
+  "The Hero Board lives only in its tab; everyone can look, duels need detailed play data": "Bảng Anh Hùng chỉ còn ở tab riêng; ai cũng xem được, khiêu chiến cần dữ liệu trận chi tiết"
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -2966,7 +2994,13 @@ Object.assign(I18N_VI_NUM, {
   "💥 Ignition: Burn #t → #": "💥 Ignition: Thiêu đốt # lượt → #",
   "👻 Shadow Clone · # turns": "👻 Bóng phân thân · # lượt",
   "Now: #": "Hiện tại: #",
-  "reached +#!": "đạt +#!"
+  "reached +#!": "đạt +#!",
+  "Your hero is entered automatically when you clear Endless stage # (your best: #).": "Anh hùng của bạn được ghi danh tự động khi vượt ải Vô tận # (thành tích: #).",
+  "Viewing is open to everyone; duels need detailed play data and Endless #.": "Ai cũng xem được; khiêu chiến cần dữ liệu trận chi tiết và ải Vô tận #.",
+  "Heroes are now entered on the board automatically from Endless stage # (stats stay hidden). Agree to the updated play-data text, or keep using Enter now.": "Từ nay anh hùng được ghi danh tự động từ ải Vô tận # (chỉ số được ẩn). Đồng ý với nội dung dữ liệu chơi mới, hoặc tiếp tục dùng Ghi danh ngay.",
+  "Hero Board: your Endless clears as a chained log; from Endless stage # your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results": "Bảng Anh Hùng: các lần vượt ải Vô tận dưới dạng chuỗi nhật ký; từ ải Vô tận # anh hùng được ghi danh tự động (tên và mã tạo sẵn, Lực chiến, cấp, võ học, độ hiếm, cường hoá và bộ trang bị — chỉ số được ẩn); kết quả khiêu chiến",
+  "No Publish button: heroes who share detailed play data are entered when they clear Endless stage # and updated after each new best": "Bỏ nút Đăng: anh hùng chia sẻ dữ liệu trận chi tiết được ghi danh khi vượt ải Vô tận # và cập nhật sau mỗi thành tích mới",
+  "Both levels are asked from the start instead of after the Story and Endless #; you can change them at any time in Settings → Play data": "Cả hai mức được hỏi ngay từ đầu thay vì sau Cốt truyện và ải Vô tận #; có thể đổi bất cứ lúc nào trong Cài đặt → Dữ liệu chơi"
 });
 Object.assign(I18N_VI, {
   "Path of Heroes": "Con đường Anh Hùng"
@@ -4143,7 +4177,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.2b")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.2c")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -5274,7 +5308,7 @@ const SFX = (() => {
   };
 })();
 const TEL_URL = "https://homa-telemetry.do-thienan-contact.workers.dev";
-const TEL_VER = "1.1.1";
+const TEL_VER = "1.1.2c";
 function hash8(x) {
   let h = 2166136261;
   const s = String(x || "");
@@ -5635,6 +5669,9 @@ const BOARD = (() => {
     board: () => get(`/b/board?season=${PVP_SEASON}`),
     near: (pw, cid) => get(`/b/near?season=${PVP_SEASON}&pw=${pw | 0}&hid=${cid ? hidOf(cid) : ""}`),
     hero: hid => get(`/b/hero?hid=${hid}`),
+    card: hid => post("/b/card", {
+      hid
+    }),
     battle: (atkCid, def, r) => post("/b/battle", {
       atk: hidOf(atkCid),
       def,
@@ -5743,8 +5780,9 @@ const ELEM_PALETTE = {
     hpBar: "#c9cdd3"
   }
 };
-let _uid = Date.now() % 100000;
-const uid = () => String(++_uid);
+let _uid = 0;
+const _uidP = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const uid = () => _uidP + (++_uid).toString(36);
 function mulberry32(seed) {
   let t = seed | 0;
   return function () {
@@ -11922,6 +11960,21 @@ function migrateSave(raw) {
       id: uid()
     } : null);
   }
+  {
+    const seen = new Set();
+    const fix = it => {
+      if (!it || typeof it !== "object") return it;
+      if (!it.id || seen.has(it.id)) it = {
+        ...it,
+        id: uid()
+      };
+      seen.add(it.id);
+      return it;
+    };
+    if (p.martial) p.martial = fix(p.martial);
+    if (Array.isArray(p.equips)) p.equips = p.equips.map(fix);
+    if (Array.isArray(p.inventory)) p.inventory = p.inventory.map(fix);
+  }
   refreshIcons(p);
   if (p.charId && !p.heroName) {
     const hn = heroNameFrom(p.charId);
@@ -17923,7 +17976,10 @@ function InvPanel({
     selMergeSlot
   } = run;
   const [filterStat, setFilterStat] = useState("");
-  const [selInvIdx, setSelInvIdx] = useState(-1);
+  const [selId, setSelId] = useState(null);
+  const artsPage = only === "martial";
+  const selInvIdx = selId == null ? -1 : inventory.findIndex(it => it && it.id === selId && (artsPage ? it.type === "martial" : it.type === "equip"));
+  const setSelInvIdx = i => setSelId(i >= 0 && inventory[i] ? inventory[i].id : null);
   const selFirst = useRef(true);
   useEffect(() => {
     if (selFirst.current) {
@@ -19957,7 +20013,7 @@ const TEL_TXT = {
   },
   2: {
     t: "Share detailed fight data?",
-    what: ["Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board (from Endless 20): your Endless clears as a chained log; if you publish, your hero card (generated name and code, gear, martial art, skill order); your duel results"],
+    what: ["Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results"],
     why: "It shows which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."
   }
 };
@@ -20016,8 +20072,8 @@ function DataModal({
 }) {
   const [, bump] = useState(0);
   const [sure, setSure] = useState(false);
-  const can1 = !!p?.storyCleared,
-    can2 = (p?.achievements?.endlessBest || 0) >= 20;
+  const can1 = true,
+    can2 = true;
   const row = (l, can) => React.createElement("div", {
     className: "inset tel-row",
     key: l
@@ -20689,6 +20745,19 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.2c",
+  date: "22/12/2026",
+  changes: [{
+    cat: "Fixes",
+    items: ["Gear no longer shows up in the art library, and the gear upgrade window no longer follows you into Martial Arts: every item now has its own id (two items could share one before), and the chosen item is followed by id", "Replaying a Hunt keeps your battle settings (Auto and its speed)", "Hero Board: strong heroes are no longer held back as \"waiting for review\" (the check against recommended Power was too strict at high stages)"]
+  }, {
+    cat: "Hero Board",
+    items: ["Nothing waits for review any more: the best stage comes only from logged clears, gear must be legal and seen in a clear, and an entry from an older or imported save stays on the board with an Unverified mark", "The board shows Power, level, stage, martial art with skill levels, and gear by rarity, enhancement and set. Stats, substats and skill order stay hidden; they are loaded only when you start a duel", "No Publish button: heroes who share detailed play data are entered when they clear Endless stage 20 and updated after each new best", "The Hero Board lives only in its tab; everyone can look, duels need detailed play data"]
+  }, {
+    cat: "Play data",
+    items: ["Both levels are asked from the start instead of after the Story and Endless 20; you can change them at any time in Settings \u2192 Play data"]
+  }]
+}, {
   ver: "v1.1.2b",
   date: "21/12/2026",
   changes: [{
@@ -23699,21 +23768,7 @@ function HubHome({
         rec: recPower("endless", HUNT_DIFF[nd].eqStage)
       });
     })());
-  }), React.createElement(ModeCard, {
-    m: {
-      name: "Hero Board",
-      icon: "🏆",
-      color: "#c08040",
-      desc: `Season ${PVP_SEASON}: the 10 heroes who went furthest in Endless. Challenge their ghosts.`
-    },
-    locked: !player.storyCleared,
-    onClick: () => onBoard(),
-    vt: "mode"
-  }, !player.storyCleared ? React.createElement("span", {
-    className: "mc-x"
-  }, "Clear Story first") : React.createElement("span", {
-    className: "mc-x"
-  }, (player.achievements?.endlessBest || 0) >= PVP_RULES.boardFrom ? BOARD.on() ? "Publish your hero · duels open" : "Duels need detailed play data (Settings)" : `Publish and duel from Endless ${PVP_RULES.boardFrom}`)))));
+  }))));
 }
 const FIRST_FIND = {
   equip: {
@@ -23830,37 +23885,49 @@ function CardGearDetail({
     className: "hb-gd"
   }, EQUIP_SLOTS.map(sd => {
     const e = (eq || []).find(x => x && x.sl === sd.id);
-    if (!e) return null;
-    const it = {
-      slot: e.sl,
-      rarity: e.r,
-      mainStat: e.ms,
-      level: e.lv,
-      enhanced: !!e.en
-    };
+    if (!e) return React.createElement("div", {
+      key: sd.id,
+      className: "hb-gdi hb-gdx"
+    }, React.createElement("span", {
+      "data-notr": true,
+      className: "hb-gdic"
+    }, sd.icon), React.createElement("span", {
+      className: "fs-xs c-2"
+    }, "Empty"));
     return React.createElement("div", {
       key: sd.id,
       className: "hb-gdi",
       style: {
         borderColor: R_COLOR[e.r],
         "--cat": R_COLOR[e.r]
+      },
+      title: `${R_LONG[e.r]} ${sd.name} +${e.lv}`
+    }, React.createElement("span", {
+      "data-notr": true,
+      className: "hb-gdic"
+    }, sd.icon), React.createElement("b", {
+      className: "hb-gdlv"
+    }, `+${e.lv}`), React.createElement("span", {
+      className: "fs-xs hb-gdr",
+      style: {
+        color: R_COLOR[e.r]
       }
-    }, React.createElement("div", {
-      className: "hb-gdh"
+    }, R_NAME[e.r]), e.set ? React.createElement("span", {
+      className: "fs-xs c-2 hb-gds",
+      title: SET_MAP[e.set]?.name
     }, React.createElement("span", {
       "data-notr": true
-    }, sd.icon), React.createElement("b", null, `${R_LONG[e.r]} ${sd.name} +${e.lv}`), e.set && React.createElement("span", {
-      className: "c-2",
-      title: SET_MAP[e.set]?.name
-    }, SET_MAP[e.set]?.icon, " ", SET_MAP[e.set]?.name)), React.createElement("div", {
-      className: "hb-gdm"
-    }, React.createElement("span", {
-      className: "c-g"
-    }, `${STAT_LABEL[e.ms]} ${mainStatValue(it)}`), (e.sub || []).map(([k, v]) => React.createElement("span", {
-      key: k,
-      className: "c-1"
-    }, `${STAT_LABEL[k]} ${v}`))));
+    }, SET_MAP[e.set]?.icon), " ", React.createElement("span", null, SET_MAP[e.set]?.name)) : React.createElement("span", {
+      className: "fs-xs c-2 hb-gds"
+    }, "No set"));
   }));
+}
+function cardSets(eq) {
+  const n = {};
+  (eq || []).forEach(e => {
+    if (e && e.set) n[e.set] = (n[e.set] || 0) + 1;
+  });
+  return Object.entries(n).sort((a, b) => b[1] - a[1]);
 }
 function SkillOrder({
   art
@@ -23888,8 +23955,11 @@ function BoardRow({
   onOpen,
   mine
 }) {
-  const hero = useMemo(() => heroFromCard(x.card), [x.card]);
-  const pw = hero ? powerOf(hero) : x.pw;
+  const m = useMemo(() => artFromCard(x.card?.art), [x.card]);
+  const hero = {
+    martial: m
+  };
+  const pw = x.pw;
   const el = ELEM_MAP[x.elem];
   return React.createElement("button", {
     className: `btn btn--ghost hb-row${sel ? " sel" : ""}${mine ? " mine" : ""}`,
@@ -23908,7 +23978,10 @@ function BoardRow({
     className: "c-2 hb-code"
   }, `#${x.code}`)), React.createElement("span", {
     className: "fs-xs c-2"
-  }, hero ? heroEpithet(hero) : "", mine ? " · You" : "")), React.createElement("span", {
+  }, heroEpithet(hero), mine ? " · You" : "", x.why ? React.createElement("span", {
+    className: "hb-unv",
+    title: `Unverified: ${BOARD_WHY[x.why] || x.why}`
+  }, " \xB7 \u26A0 ", React.createElement("span", null, "Unverified")) : null)), React.createElement("span", {
     className: "hb-num"
   }, React.createElement("b", null, x.cl || 1), React.createElement("span", {
     className: "fs-xs c-2"
@@ -23916,9 +23989,11 @@ function BoardRow({
     className: "hb-art"
   }, React.createElement("span", {
     className: "fs-xs c-1 hb-artn"
-  }, hero?.martial?.name), React.createElement(SkillOrder, {
-    art: x.card?.art
-  })), React.createElement("span", {
+  }, m?.name), React.createElement("span", {
+    className: "fs-xs c-2 hb-sets"
+  }, cardSets(x.card?.eq).slice(0, 2).map(([k, n], i) => React.createElement(React.Fragment, {
+    key: k
+  }, i > 0 && " · ", React.createElement("span", null, `${SET_MAP[k]?.icon || ""} ×${n}`))))), React.createElement("span", {
     className: "hb-num"
   }, React.createElement("b", null, x.best), React.createElement("span", {
     className: "fs-xs c-2"
@@ -23938,19 +24013,16 @@ function HeroDetail({
   onReport,
   onClose
 }) {
-  const hero = useMemo(() => heroFromCard(x.card), [x.card]);
-  if (!hero) return React.createElement("div", {
+  const m = useMemo(() => artFromCard(x.card?.art), [x.card]);
+  if (!x.card) return React.createElement("div", {
     className: "c-2 fs-sm"
   }, "This card cannot be read.");
-  const mHp = calcMaxHp(hero.equips, 1, hero.cl, hero.buffs, getMasteryBonuses(hero.elemId, hero.masteryLv || 0));
-  const v = heroView({
-    ...hero,
-    hp: mHp,
-    maxHp: mHp
-  });
-  const pw = powerOf(hero);
+  const hero = {
+    martial: m
+  };
+  const pw = x.pw;
   const el = ELEM_MAP[x.elem];
-  const m = hero.martial;
+  const sets = cardSets(x.card?.eq);
   return React.createElement("div", {
     className: "hb-det"
   }, React.createElement("div", {
@@ -23975,11 +24047,19 @@ function HeroDetail({
     "aria-label": "Close"
   }, "\u2715")), React.createElement("div", {
     className: "inset hb-stats"
-  }, [["HP", mHp], ["ATK", v.atk], ["DEF", v.def], ["SPD", v.spd]].map(([k, n]) => React.createElement("span", {
-    key: k
-  }, React.createElement("span", {
+  }, React.createElement("span", null, React.createElement("span", {
     className: "fs-xs c-2"
-  }, k), React.createElement("b", null, n)))), m && React.createElement("div", {
+  }, "Level"), React.createElement("b", null, x.cl || 1)), React.createElement("span", null, React.createElement("span", {
+    className: "fs-xs c-2"
+  }, "Endless best"), React.createElement("b", null, x.best)), React.createElement("span", null, React.createElement("span", {
+    className: "fs-xs c-2"
+  }, "Sets"), React.createElement("b", {
+    className: "fs-xs hb-setl"
+  }, sets.length ? sets.map(([k, n], i) => React.createElement(React.Fragment, {
+    key: k
+  }, i > 0 && " · ", React.createElement("span", null, `${SET_MAP[k]?.icon || ""} ${SET_MAP[k]?.name || k} ×${n}`))) : "—"))), x.why && React.createElement("div", {
+    className: "fs-xs c-w hb-unvb"
+  }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, "It stays on the board until it is checked.")), m && React.createElement("div", {
     className: "fs-sm hb-dart"
   }, React.createElement("b", null, m.name), React.createElement("span", {
     className: "c-2"
@@ -23987,15 +24067,14 @@ function HeroDetail({
     className: "hb-dsk"
   }, (m.moves || []).map((mv, i) => mv && React.createElement("span", {
     key: i,
-    className: "hb-sk2",
-    title: skillText(mv, m)
+    className: "hb-sk2"
   }, React.createElement("span", {
     className: "hb-sk"
   }, mv.icon), React.createElement("span", {
     className: "fs-xs"
   }, `${mv.name} +${mv.skillLv || 0}`))))), React.createElement("div", {
     className: "fs-xs c-2"
-  }, "Gear \xB7 the background colour shows rarity"), React.createElement(CardGearDetail, {
+  }, "Gear \xB7 the frame colour shows rarity \xB7 stats stay hidden until you fight"), React.createElement(CardGearDetail, {
     eq: x.card?.eq
   }), React.createElement("div", {
     className: "row gap-2 ai-c hb-dact"
@@ -24013,9 +24092,8 @@ function HeroDetail({
 const BOARD_WHY = {
   "older save": "an older save",
   "imported save": "an imported save",
-  "pace": "clears faster than a real stage",
   "reports": "reports from players",
-  "strength check": "numbers that look impossible"
+  "power mismatch": "Power does not match its build"
 };
 function HeroBoardView({
   player,
@@ -24037,6 +24115,7 @@ function HeroBoardView({
   const pw = powerOf(player);
   const myHid = BOARD.hid(player.charId);
   const canFight = l2 && best >= PVP_RULES.boardFrom;
+  const [auto, setAuto] = useState(() => TEL.agreedVer(2) >= "1.1.2c");
   const load = useCallback(() => {
     setData(null);
     BOARD.board().then(d => setData(d || {
@@ -24047,16 +24126,15 @@ function HeroBoardView({
   useEffect(() => {
     load();
   }, [load]);
-  const publish = () => {
+  const enroll = () => {
     setBusy(true);
     BOARD.publish(player).then(j => {
       setBusy(false);
       if (j?.ok) {
         setMine(BOARD.published(player.charId));
         if (j.rc) setShowRc(true);
-        flash(j.status === "ok" && !j.wait ? "🏆 Your hero stands on the Hero Board" : j.status === "ok" ? `🏆 Updated · ${j.wait} new piece(s) appear after your next logged Endless clear` : j.status === "wait" ? "⏳ Your hero appears after your next logged Endless clear with this gear" : `⏳ Published — waiting for review: ${BOARD_WHY[j.why] || j.why}`);
         load();
-      } else flash(j?.error === "stage" ? `❌ The server has your Endless best as ${j.best || 0}: clear a stage with play data on to log it` : j?.error === "rate" ? "⏳ One update every 10 minutes" : j?.error === "owner" ? "❌ Another browser owns this hero: use its recovery code" : j?.error === "card" ? `❌ This build cannot be checked (${j.why})` : j?.error === "l2" ? "❌ The server has not received your play-data agreement yet. Try again in a moment." : "❌ The Hero Board cannot be reached");
+      } else flash(j?.error === "stage" ? "⏳ Your next Endless clear (stage 20 or higher) enters your hero" : "❌ The Hero Board cannot be reached");
     });
   };
   const recover = () => {
@@ -24071,7 +24149,7 @@ function HeroBoardView({
   const cur = rows.find(x => x.hid === sel) || rows[0] || null;
   const rc = BOARD.rc(player.charId);
   const myRank = (data?.top || []).findIndex(x => x.hid === myHid);
-  const status = mine ? myRank >= 0 ? `rank ${myRank + 1}` : mine.status === "ok" ? "on the board" : mine.status === "wait" ? "appears after your next logged clear" : `waiting for review: ${BOARD_WHY[mine.why] || mine.why || "check"}` : null;
+  const status = mine ? myRank >= 0 ? `rank ${myRank + 1}` : mine.status === "wait" ? "appears after your next logged clear" : "on the board" : null;
   const rules = [`HP ×${PVP_RULES.hpMul}`, `Healing −${PVP_RULES.healCut}%`, `Faster hero starts up to ${PVP_RULES.headStartMax}% ahead`, "No double turn before the first reply", "1 turn of stun immunity", `Effect chance ${PVP_RULES.effMin}–${PVP_RULES.effMax}%`, `Damage +${Math.round(PVP_RULES.suddenStep * 100)}% a turn from turn ${PVP_RULES.suddenFrom}`, `${PVP_RULES.maxTurns} turns each, then more HP wins; a tie goes to the defender`, "Both heroes rebuilt with today's rules · no rewards this season"];
   const detail = cur && React.createElement(HeroDetail, {
     x: cur,
@@ -24092,16 +24170,28 @@ function HeroBoardView({
     className: "hb-mine"
   }, React.createElement("span", {
     className: "fs-sm"
-  }, mine ? React.createElement(React.Fragment, null, "Your entry: ", React.createElement("b", null, status), " · ", React.createElement("span", null, `Stage ${mine.best}`)) : "Your hero is not on the board yet."), React.createElement("button", {
-    className: "btn btn--primary btn--sm",
+  }, mine ? React.createElement(React.Fragment, null, "Your entry: ", React.createElement("b", null, status), " · ", React.createElement("span", null, `Stage ${mine.best}`), mine.why ? React.createElement("span", {
+    className: "c-w"
+  }, " · ⚠ ", React.createElement("span", null, "Unverified")) : null) : "Your hero is entered automatically."), !mine && React.createElement("button", {
+    className: "btn btn--sm",
     disabled: busy,
-    onClick: publish
-  }, mine ? "Update" : "Publish my hero"), rc && React.createElement("button", {
+    onClick: enroll
+  }, "Enter now"), rc && React.createElement("button", {
     className: "btn btn--sm",
     onClick: () => setShowRc(v => !v)
-  }, "Recovery code"))), (oldAgree || !l2 || best < PVP_RULES.boardFrom || showRc || l2 && !rc) && React.createElement("div", {
+  }, "Recovery code"))), (oldAgree || !l2 || best < PVP_RULES.boardFrom || showRc || l2 && !rc || l2 && !auto && !mine) && React.createElement("div", {
     className: "inset hb-me"
-  }, oldAgree ? React.createElement(React.Fragment, null, React.createElement("span", {
+  }, l2 && !oldAgree && !auto && !mine && React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "fs-sm f1"
+  }, "Heroes are now entered on the board automatically from Endless stage 20 (stats stay hidden). Agree to the updated play-data text, or keep using Enter now."), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: () => {
+      TEL.consent(2, true, {
+        best
+      });
+      setAuto(true);
+    }
+  }, "Agree")), oldAgree ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "fs-sm f1"
   }, "The play-data agreement now covers the Hero Board (your Endless clears, your hero card and duel results). Agree again to take part."), React.createElement("button", {
     className: "btn btn--primary btn--sm",
@@ -24113,9 +24203,9 @@ function HeroBoardView({
     }
   }, "I agree")) : !l2 ? React.createElement("span", {
     className: "fs-sm"
-  }, "Only heroes who share detailed play data stand on the board and fight duels. Turn it on in Settings \u2192 Play data.") : best < PVP_RULES.boardFrom ? React.createElement("span", {
+  }, "Everyone can look. Heroes who share detailed play data are entered on the board at Endless stage 20 and can fight duels \u2014 turn it on in Settings \u2192 Play data.") : best < PVP_RULES.boardFrom ? React.createElement("span", {
     className: "fs-sm"
-  }, `Reach Endless stage ${PVP_RULES.boardFrom} to publish your hero and challenge others (your best: ${best}).`) : null, showRc && rc && React.createElement("div", {
+  }, `Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null, showRc && rc && React.createElement("div", {
     className: "hb-rc fs-sm"
   }, "Keep this code to move your hero to another device: ", React.createElement("b", {
     "data-notr": true,
@@ -24177,7 +24267,7 @@ function HeroBoardView({
     "aria-hidden": "true"
   }, React.createElement("span", null, "Rank"), React.createElement("span", null), React.createElement("span", null, "Hero"), React.createElement("span", {
     className: "ta-r"
-  }, "Level"), React.createElement("span", null, "Martial Art \xB7 skill order"), React.createElement("span", {
+  }, "Level"), React.createElement("span", null, "Martial Art \xB7 sets"), React.createElement("span", {
     className: "ta-r"
   }, "Stage"), React.createElement("span", {
     className: "ta-r"
@@ -24189,7 +24279,7 @@ function HeroBoardView({
     className: "c-2 fs-sm ta-c hb-empty"
   }, "The Hero Board cannot be reached right now."), data && !data.error && !rows.length && React.createElement("div", {
     className: "c-2 fs-sm ta-c hb-empty"
-  }, tab === "top" ? "No hero has been published this season yet." : `No hero within ±15% of your Power yet.`), rows.map((x, i) => React.createElement(BoardRow, {
+  }, tab === "top" ? "No hero has been entered this season yet." : `No hero within ±15% of your Power yet.`), rows.map((x, i) => React.createElement(BoardRow, {
     key: x.hid,
     x: x,
     rank: tab === "top" ? i + 1 : "·",
@@ -24201,7 +24291,7 @@ function HeroBoardView({
     }
   }))), !canFight && React.createElement("div", {
     className: "fs-xs c-2 mt-2"
-  }, "Viewing is open to everyone; publishing and duels need play data level 2 and Endless 20.")), React.createElement("div", {
+  }, "Viewing is open to everyone; duels need detailed play data and Endless 20.")), React.createElement("div", {
     className: "panel hb-detp"
   }, detail || React.createElement("div", {
     className: "c-2 fs-sm ta-c hb-empty"
@@ -25074,6 +25164,9 @@ function App() {
     }, ev?.currentTarget);
     SFX.boss();
   }, [hubPlayer]);
+  useEffect(() => {
+    setUpgradeTarget(null);
+  }, [tab, hubTab]);
   const doHuntReplay = useCallback(() => {
     if (!run || !player) return;
     const syncP = {
@@ -25083,13 +25176,25 @@ function App() {
     };
     setPlayer(runToPlayer(run));
     const r = newRun(syncP, run.mode);
-    r.autoMode = false;
+    r.autoMode = !!run.autoMode;
+    r.autoSpeed = run.autoSpeed || 1;
     setRun(r);
   }, [run, player]);
-  const startDuel = useCallback((x, ev) => {
+  const startDuel = useCallback(async (x, ev) => {
     const base = pvpHome.current && run?.mode === "pvp" ? pvpHome.current : hubPlayer;
     if (!base) return;
-    const r = newDuel(base, x.card, {
+    let card = x.full ? x.card : null;
+    if (!card) {
+      const j = await BOARD.card(x.hid);
+      card = j && j.ok ? j.card : null;
+      if (!card) {
+        flash(j?.error === "l2" ? "❌ Duels need detailed play data (Settings → Play data)" : "❌ The Hero Board cannot be reached");
+        return;
+      }
+      const real = powerOf(heroFromCard(card)) | 0;
+      if (x.pw && real && Math.abs(real - x.pw) / real > 0.05) BOARD.report(x.hid, "power mismatch");
+    }
+    const r = newDuel(base, card, {
       hid: x.hid
     });
     if (!r) {
@@ -26449,9 +26554,12 @@ function App() {
         boardChain: ch
       } : s);
       const pub = BOARD.published(run.charId);
-      if (pub && pub.season === PVP_SEASON && tel.stage > (pub.best || 0) && Date.now() - BOARD.lastPub(run.charId) > 10 * 60e3) setTimeout(() => BOARD.publish({
+      const isNew = !pub || pub.season !== PVP_SEASON;
+      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0)) && Date.now() - BOARD.lastPub(run.charId) > 10 * 60e3) setTimeout(() => BOARD.publish({
         ...runToPlayer(run),
         boardChain: ch
+      }).then(j => {
+        if (j?.ok && isNew) flash("🏆 Your hero now stands on the Hero Board");
       }), 1500);
     }
     if (doneStage) {
@@ -26522,10 +26630,10 @@ function App() {
   useEffect(() => {
     if (screen !== "menu" || !player || telAsked.current || showMenu) return;
     const t = setTimeout(() => {
-      if (player.storyCleared && TEL.shouldAsk(1)) {
+      if (TEL.shouldAsk(1)) {
         telAsked.current = true;
         setTelAsk(1);
-      } else if ((player.achievements?.endlessBest || 0) >= 20 && TEL.shouldAsk(2)) {
+      } else if (TEL.shouldAsk(2)) {
         telAsked.current = true;
         setTelAsk(2);
       }
@@ -26543,7 +26651,7 @@ function App() {
       if (yes && l === 1) TEL.l1(p);
     }
     setTelAsk(0);
-    if (!later && l === 1 && (p?.achievements?.endlessBest || 0) >= 20 && TEL.shouldAsk(2)) setTimeout(() => setTelAsk(2), 400);
+    if (l === 1 && TEL.shouldAsk(2)) setTimeout(() => setTelAsk(2), 400);
   };
   const fbCtx = {
     info: {
@@ -27011,7 +27119,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.2b"), React.createElement(CurrencyBar, {
+    }, "v1.1.2c"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -27052,7 +27160,11 @@ function App() {
     }, "\u2694 Resume Battle"), React.createElement("button", {
       className: "btn",
       onClick: () => setPausedRun(null)
-    }, "Abandon it"))), campTab && !pausedRun && run?.mode === "camp" && (hubTab === "hero" ? heroView : artsView), hubTab === "faction" && React.createElement(FactionView, {
+    }, "Abandon it"))), campTab && !pausedRun && run?.mode === "camp" && (hubTab === "hero" ? React.createElement(React.Fragment, {
+      key: "hero"
+    }, heroView) : React.createElement(React.Fragment, {
+      key: "arts"
+    }, artsView)), hubTab === "faction" && React.createElement(FactionView, {
       player: hp,
       onChangeFaction: changeFactionHub
     }), hubTab === "shop" && React.createElement(ShopView, {
@@ -27231,7 +27343,8 @@ function App() {
       onMenu: () => leaveDuel(false),
       onAgain: () => startDuel({
         card: run.pvp.card,
-        hid: run.pvp.defHash
+        hid: run.pvp.defHash,
+        full: true
       })
     }), showEncyclopedia && React.createElement(EncyclopediaModal, {
       onClose: () => setShowEncyclopedia(false),
