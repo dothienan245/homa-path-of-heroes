@@ -709,8 +709,9 @@ def t_v108(g):
     cells = g.page.locator(".hero-right .icell")
     cells.nth(0).click(); g.page.locator(".hero-right button", has_text="Upgrade").first.click(); g.page.wait_for_timeout(200)
     box_open = g.page.get_by_text("Upgrade +", exact=False).count() + g.page.locator(".card", has_text="Upgrade").count()
-    cells.nth(1).click(); g.page.wait_for_timeout(200)
-    r["upgrade_box"] = (box_open > 0, g.page.locator(".card", has_text="Upgrade").count())
+    r["up_overlay"] = g.page.locator(".up-modal").count()   # v1.1.2: upgrading opens over the screen; Esc closes it
+    g.page.keyboard.press("Escape"); g.page.wait_for_timeout(200)
+    r["upgrade_box"] = (box_open > 0 and r["up_overlay"] == 1, g.page.locator(".up-modal").count())
     g.page.keyboard.press("1"); g.page.wait_for_timeout(400)
     r["dot_hero_after_visit"] = g.page.locator(".hub-tab", has_text="Character").locator(".dot-new").count()
     open_settings(g)
@@ -1117,8 +1118,40 @@ def t_v111_card_duel(g):
     P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;localStorage.setItem('homa_save',JSON.stringify(s))}")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
     P.locator(".mode-card", has_text="Hero Board").click(); P.wait_for_timeout(1500)
-    r["board_offline"] = P.locator(".hb-modal").count() == 1 and "cannot be reached" in P.locator(".hb-modal").inner_text()
+    r["board_offline"] = P.locator(".hb-tab").count() == 1 and "cannot be reached" in P.locator(".hb-tab").inner_text()   # v1.1.2: a tab, not a window
     ok = r["same"] and r["inferred"] and r["hash"] and r["phase"] == "pvp_end" and r["res"] and r["hpMul"] == 2 and r["untouched"] and r["board_offline"] and not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": bool(ok), "detail": str(r)}
+
+
+def t_v112(g):
+    """1.1.2 — Hero Board tab, first-find marks kept apart, generated skill texts, clean-up bar, card hash without level, duel report, sideways phone layout."""
+    P = g.page; r = {}
+    r["texts"] = P.evaluate(r"""()=>{const bad=[];let n=0;const all=[...MARTIAL_SCHOOLS.flatMap(sc=>sc.moves.map(m=>[m,sc])),...(T2_SKILL_LIB._all||[]).map(m=>[m,null])];
+      for(const[m,sc]of all){const t=skillText(m,sc);n++;const sent=t.split(/\.\s/).length;if(sent>2||/\bAoE\b|\bDoT\b|\bCD\b|\bDMG\b/.test(t)||!I18N_VI[t])bad.push(m.name+': '+t)}
+      MARTIAL_SCHOOLS.forEach(sc=>Object.entries(sc.branches||{}).forEach(([i,lv])=>Object.values(lv).forEach(o=>o.forEach(x=>{const t=branchText(x,sc.moves[i]);n++;if(/\bAoE\b|\bCD\b|−-/.test(t)||!I18N_VI[t])bad.push(x.n+': '+t)}))));
+      return {n,bad:bad.slice(0,5)}}""")
+    r["new_fx"] = P.evaluate("()=>['dmg_reduce','clone_bomb','hp_cost'].every(k=>EFFECTS[k]&&EFFECTS[k].icon)")
+    r["found_apart"] = P.evaluate("()=>{localStorage.setItem('homa_found',JSON.stringify({pill:1}));saveSeen({log:'x'});return JSON.parse(localStorage.getItem('homa_found')).pill===1}")
+    r["hash_no_level"] = P.evaluate("()=>{const p=newPlayer('fire');p.martial=null;const a=heroCard(p);const b=heroCard({...p,cl:30,masteryLv:9});return cardHash(a)===cardHash(b)&&cardFps(a).length===7}")
+    r["duel_report"] = P.evaluate(r"""()=>{window._homaSetSeed&&window._homaSetSeed(3);const mk=(e,sid)=>{const p=newPlayer(e);const sc=MARTIAL_SCHOOLS.find(x=>x.id===sid);
+        p.martial={id:uid(),type:"martial",schoolId:sc.id,name:sc.name,rarity:"epic",scaleStat:sc.scaleStat,moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0}))};p.cl=30;
+        p.equips=EQUIP_SLOTS.map(sl=>{const x=makeEquip(15,"endless",{slot:sl.id,rarity:"epic"});x.level=9;return x});return p};
+      let s=newDuel(mk("fire","thunder"),heroCard(mk("metal","iron")));let n=0;
+      while(s.phase==="combat"&&n++<400){if(s.pCR>=100){const ac=autoChoose(s);s=executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)}else s=resolveEnemyPhase(s)}
+      const d=s._duel||{};return [s.phase,Object.keys(d.p||{}).length>0,Object.keys(d.g||{}).length>0,(d.hp||[]).length>1]}""")
+    g.create_char(); P.wait_for_timeout(400)
+    r["tabs"] = P.locator(".hub-nav .hub-tab").count()
+    P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
+    r["board_tab"] = P.locator(".hb-tab").count() == 1 and "Level" in P.locator(".hb-colh").inner_text()
+    # clean-up bar asks before removing anything
+    P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(700)
+    P.get_by_role("button", name="🗑 Clear bag").click(); P.wait_for_timeout(200)
+    r["clean_bar"] = P.locator(".clean-bar").count() == 1 and P.locator(".clean-bar select").count() == 3
+    # sideways phone: tabs become a rail on the left
+    P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(400)
+    bb = P.locator(".hub-nav").bounding_box(); r["rail"] = bb and bb["width"] < 90 and bb["height"] > 300
+    ok = not r["texts"]["bad"] and r["texts"]["n"] > 800 and r["new_fx"] and r["found_apart"] and r["hash_no_level"] and r["duel_report"] == ["pvp_end", True, True, True] \
+        and r["tabs"] == 7 and r["board_tab"] and r["clean_bar"] and r["rail"] and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1129,7 +1162,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

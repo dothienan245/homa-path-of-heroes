@@ -70,7 +70,7 @@ def walk(g, theme):
     p.keyboard.press("4"); p.wait_for_timeout(300); p.locator(".fac-card").nth(1).click(); p.wait_for_timeout(200); take(p, "13b_faction_other", found)
     p.keyboard.press("2"); p.wait_for_timeout(400)
     p.locator(".hero-right .icell").first.click(); p.wait_for_timeout(200); take(p, "11b_bag_item", found)
-    p.locator(".hero-right button", has_text="Upgrade").first.click(); p.wait_for_timeout(200); take(p, "11c_upgrade_box", found)
+    p.locator(".hero-right button", has_text="Upgrade").first.click(); p.wait_for_timeout(200); take(p, "11c_upgrade_box", found); esc(p)   # v1.1.2: the box is an overlay
     p.locator("button", has_text="Gear Advisor").click(); p.wait_for_timeout(300); take(p, "11d_gear_advisor", found); esc(p)
     p.locator("button", has_text="Change").first.click(); p.wait_for_timeout(300); take(p, "11e_elem_change", found); esc(p)
     p.locator(".hero-right .icell").first.click(button="right"); p.wait_for_timeout(250); take(p, "11f_dismantle", found); esc(p)

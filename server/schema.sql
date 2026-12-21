@@ -24,16 +24,17 @@ CREATE TABLE IF NOT EXISTS heroes (
   best INTEGER DEFAULT 0,          -- best Endless stage this season, from the logged clears
   pw INTEGER DEFAULT 0,            -- Power the browser computed (used for matchmaking only; the board recomputes it from the card)
   card TEXT, gh TEXT,              -- the published hero card and its gear hash
-  status TEXT DEFAULT 'pending',   -- ok | pending | removed
+  status TEXT DEFAULT 'pending',   -- ok | wait (new pieces not yet seen) | pending (review) | removed
   why TEXT, rc TEXT,               -- why it waits for review; SHA-256 of the recovery code
   head TEXT, imp INTEGER DEFAULT 0, reports INTEGER DEFAULT 0,
-  pub INTEGER, upd INTEGER, created INTEGER
+  pub INTEGER, upd INTEGER, created INTEGER,
+  nxt TEXT                         -- v1.1.2: a newer card waiting until its new pieces are seen in a logged clear
 );
 CREATE INDEX IF NOT EXISTS heroes_board ON heroes (season, status, best DESC, pw DESC);
 CREATE INDEX IF NOT EXISTS heroes_pid ON heroes (pid);
 -- hash-chained Endless clears: every clear points to the one before it; rcv is the server's own clock
 CREATE TABLE IF NOT EXISTS clears (
-  hid TEXT, seq INTEGER, season TEXT, ver TEXT, st INTEGER, t INTEGER, gh TEXT, pw INTEGER, h TEXT, ph TEXT, brk INTEGER DEFAULT 0, rcv INTEGER,
+  hid TEXT, seq INTEGER, season TEXT, ver TEXT, st INTEGER, t INTEGER, gh TEXT, gi TEXT, pw INTEGER, h TEXT, ph TEXT, brk INTEGER DEFAULT 0, rcv INTEGER,
   PRIMARY KEY (hid, h)              -- an older save starts a branch: same seq, another hash
 );
 CREATE INDEX IF NOT EXISTS clears_head ON clears (hid, rcv);
