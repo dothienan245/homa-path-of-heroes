@@ -322,7 +322,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .fxc-t{position:absolute;right:-4px;bottom:-4px;min-width:14px;height:14px;padding:0 2px;border-radius:7px;background:var(--text);color:var(--world-0);font-size:0.6875rem;font-weight:700;line-height:14px;text-align:center;font-family:var(--font)}
 .fxc-s{position:absolute;left:-3px;top:-5px;font-size:0.6875rem;font-weight:700;color:var(--text);background:var(--world-0);border-radius:3px;padding:0 2px;line-height:12px}
 .fxc.sm{width:20px;height:20px}.fxc.sm .fxc-i{font-size:0.75rem}
-.fxc-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:900;width:max-content;max-width:240px;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:4px;padding:6px 8px;font-size:0.75rem;color:var(--text);text-align:left;white-space:normal;display:flex;flex-direction:column;gap:2px;pointer-events:auto}
+.fxc-tip{position:fixed;left:0;top:0;visibility:hidden;z-index:10050;width:max-content;max-width:min(260px,calc(100vw - 12px));max-height:calc(100vh - 12px);overflow:auto;overflow-wrap:anywhere;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:4px;padding:6px 8px;font-size:0.75rem;color:var(--text);text-align:left;white-space:normal;display:flex;flex-direction:column;gap:2px;pointer-events:auto}
 .fxc-d{color:var(--text-2)}
 .sk-fx{display:flex;gap:3px;justify-content:center;margin-top:2px}
 .fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}.fx-cell{display:flex;gap:var(--sp-2);align-items:flex-start;padding:var(--sp-2)}
@@ -682,8 +682,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .mode-card.locked .mc-go{font-size:var(--fs-md);color:var(--text-2)}
 .mode-card.locked .mc-x{color:var(--text)}
 /* item 1: an invisible bridge over the gap between an effect chip and its tooltip */
-.fxc-tip::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
-.fxc-tip.below{bottom:auto;top:calc(100% + 6px)}.fxc-tip.below::after{top:auto;bottom:100%}
+/* v1.1.2e: the effect description is a fixed layer placed by EffectChip */
 /* item 2: the red dot sits at the top-left of a tab or button, away from the shortcut key */
 .dot-new,.hub-tab .dot-new,.has-dot .dot-new{top:4px;left:4px;right:auto}
 @media(min-width:721px){.hub-tab .dot-new{top:4px;left:4px;right:auto}}
@@ -817,7 +816,10 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .hb-rank{font-size:var(--fs-lg);font-weight:600;color:var(--gold);text-align:center}
 .hb-el{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--panel);font-size:var(--fs-md)}
 .hb-who,.hb-art,.hb-num{display:flex;flex-direction:column;min-width:0}.hb-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-code{font-weight:400;font-size:.85em}
-.hb-artn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-num{align-items:flex-end;font-variant-numeric:tabular-nums}
+.hb-artn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-num{align-items:center;text-align:center;font-variant-numeric:tabular-nums}
+.hb-rank{text-align:center}.hb-sets{display:flex;flex-wrap:nowrap;gap:4px;overflow:hidden;font-size:var(--fs-xs)}
+.hb-setc{display:inline-flex;align-items:center;gap:2px;padding:0 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.hb-stats .hb-sets{flex-wrap:wrap;justify-content:center}
 .hb-skills{display:inline-flex;align-items:center;gap:2px}.hb-sk{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:4px;background:var(--panel);border:1px solid var(--line)}.hb-sk.off{opacity:.45}.hb-arr{color:var(--text-3);font-size:var(--fs-xs)}
 .hb-gear{display:inline-flex;gap:3px}.hb-gi{position:relative;display:inline-grid;place-items:center;width:1.9rem;height:1.9rem;border:2px solid var(--line);border-radius:5px;background:var(--panel)}
 .hb-gi.empty{opacity:.35}.hb-gic{font-family:HoMaIcons,serif;font-size:var(--fs-sm)}.hb-gset{position:absolute;left:-3px;top:-5px;font-size:10px;font-family:HoMaIcons,serif}
@@ -2985,7 +2987,10 @@ Object.assign(I18N_VI, {
   "Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board": "Hình vẽ trang bị cho năm bộ: Thánh Thuẫn, Long, Cuồng Chiến, Đổ Thần và Thủ Hộ. Mỗi món có hình riêng trên nền màu theo độ hiếm, ở túi đồ, ô đang mặc, khung thông tin, cửa sổ nâng cấp, chiến lợi phẩm và Bảng Anh Hùng",
   "Encyclopedia: a set's page shows its six pieces when the set is painted": "Bách khoa: trang của một bộ hiện đủ sáu món khi bộ đó đã có hình",
   "Art": "Hình ảnh",
-  "The six pieces": "Sáu món"
+  "The six pieces": "Sáu món",
+  "Effect descriptions open on top of the page and stay inside the browser window, so they are never cut off": "Mô tả hiệu ứng hiện trên cùng trang và luôn nằm trong cửa sổ trình duyệt, không bị cắt chữ",
+  "Hero Board: sets look the same in the list and in the hero's details (set badge and count, the name on hover)": "Bảng Anh Hùng: bộ trang bị hiển thị giống nhau ở danh sách và ở chi tiết anh hùng (biểu tượng bộ và số món, tên khi rê chuột)",
+  "Hero Board list: Level, Stage and Total Power are no longer repeated under each number, and the number columns and their headings are centred": "Danh sách Bảng Anh Hùng: Cấp, Ải và Lực chiến không còn lặp dưới mỗi số; các cột số và tiêu đề được căn giữa"
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -3014,7 +3019,8 @@ Object.assign(I18N_VI_NUM, {
   "No Publish button: heroes who share detailed play data are entered when they clear Endless stage # and updated after each new best": "Bỏ nút Đăng: anh hùng chia sẻ dữ liệu trận chi tiết được ghi danh khi vượt ải Vô tận # và cập nhật sau mỗi thành tích mới",
   "Both levels are asked from the start instead of after the Story and Endless #; you can change them at any time in Settings → Play data": "Cả hai mức được hỏi ngay từ đầu thay vì sau Cốt truyện và ải Vô tận #; có thể đổi bất cứ lúc nào trong Cài đặt → Dữ liệu chơi",
   "The Hero Board starts again for v#c: the old entries and duels were cleared, and your hero is entered again at your next Endless clear from stage #": "Bảng Anh Hùng bắt đầu lại cho v#c: các mục và trận song đấu cũ đã được xoá, anh hùng của bạn được ghi danh lại ở lần vượt ải Vô tận tiếp theo từ ải #",
-  "Hero Board: a stage now counts as cleared the moment its last wave falls, so going to the main menu right after clearing Endless stage # still enters your hero (the clear was only logged when the next stage began)": "Bảng Anh Hùng: một ải được tính là đã vượt ngay khi đợt quái cuối gục ngã, nên về menu chính ngay sau khi vượt ải Vô tận # vẫn ghi danh anh hùng (trước đây lần vượt ải chỉ được ghi khi ải tiếp theo bắt đầu)"
+  "Hero Board: a stage now counts as cleared the moment its last wave falls, so going to the main menu right after clearing Endless stage # still enters your hero (the clear was only logged when the next stage began)": "Bảng Anh Hùng: một ải được tính là đã vượt ngay khi đợt quái cuối gục ngã, nên về menu chính ngay sau khi vượt ải Vô tận # vẫn ghi danh anh hùng (trước đây lần vượt ải chỉ được ghi khi ải tiếp theo bắt đầu)",
+  "Hero Board: every new best updates your entry at once, so its Power, level and gear are those of the clear that set the stage (updates were limited to one every # minutes, so the stage moved on while Power stayed behind)": "Bảng Anh Hùng: mỗi thành tích mới cập nhật mục của bạn ngay, nên Lực chiến, cấp và trang bị là của lần vượt ải đạt thành tích đó (trước đây chỉ được cập nhật mỗi # phút một lần, nên ải tăng mà Lực chiến vẫn cũ)"
 });
 Object.assign(I18N_VI, {
   "Path of Heroes": "Con đường Anh Hùng"
@@ -18654,21 +18660,39 @@ function EffectChip({
   const [open, setOpen] = useState(false);
   const t = useRef(null);
   const tipRef = useRef(null);
+  const chipRef = useRef(null);
+  const place = useCallback(() => {
+    const el = tipRef.current,
+      c = chipRef.current;
+    if (!el || !c) return;
+    const r = c.getBoundingClientRect(),
+      W = window.innerWidth,
+      H = window.innerHeight,
+      w = el.offsetWidth,
+      h = el.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2;
+    x = Math.max(6, Math.min(x, W - w - 6));
+    let y = r.top - h - 6;
+    if (y < 6) y = r.bottom + 6;
+    if (y + h > H - 6) y = Math.max(6, H - h - 6);
+    el.style.left = `${Math.round(x)}px`;
+    el.style.top = `${Math.round(y)}px`;
+    el.style.visibility = "visible";
+  }, []);
   useLayoutEffect(() => {
-    const el = tipRef.current;
-    if (!open || !el) return;
-    el.style.marginLeft = "0px";
-    el.classList.remove("below");
-    const fr = (el.closest(".battle,.panel--main,main") || document.body).getBoundingClientRect();
-    const L = Math.max(fr.left, 0) + 6,
-      R = Math.min(fr.right, window.innerWidth) - 6;
-    let r = el.getBoundingClientRect();
-    if (r.top < Math.max(fr.top, 0) + 4) {
-      el.classList.add("below");
-      r = el.getBoundingClientRect();
-    }
-    if (r.left < L) el.style.marginLeft = `${L - r.left}px`;else if (r.right > R) el.style.marginLeft = `${R - r.right}px`;
-  }, [open]);
+    if (!open) return;
+    place();
+    const f = () => place();
+    window.addEventListener("resize", f);
+    window.addEventListener("scroll", f, true);
+    const ro = typeof ResizeObserver !== "undefined" && tipRef.current ? new ResizeObserver(f) : null;
+    if (ro) ro.observe(tipRef.current);
+    return () => {
+      window.removeEventListener("resize", f);
+      window.removeEventListener("scroll", f, true);
+      if (ro) ro.disconnect();
+    };
+  }, [open, place]);
   const enter = () => {
     clearTimeout(t.current);
     setOpen(true);
@@ -18679,6 +18703,7 @@ function EffectChip({
   };
   useEffect(() => () => clearTimeout(t.current), []);
   return React.createElement("span", {
+    ref: chipRef,
     className: `fxc ${ef.kind === "debuff" ? "bad" : "good"}${size === "sm" ? " sm" : ""}`,
     tabIndex: 0,
     "data-codex": EFFECTS[fx.id] ? "fx:" + fx.id : undefined,
@@ -18698,13 +18723,17 @@ function EffectChip({
     className: "fxc-t"
   }, fx.turns), fx.stacks > 1 && React.createElement("span", {
     className: "fxc-s"
-  }, `×${fx.stacks}`), open && React.createElement("span", {
+  }, `×${fx.stacks}`), open && ReactDOM.createPortal(React.createElement("span", {
     className: "fxc-tip",
     role: "tooltip",
-    ref: tipRef
-  }, React.createElement("b", null, ef.name), fx.turns > 0 && React.createElement("span", {
+    ref: tipRef,
+    onMouseEnter: enter,
+    onMouseLeave: leave,
+    onClick: e => e.stopPropagation(),
+    onMouseDown: e => e.preventDefault()
+  }, React.createElement("span", null, React.createElement("b", null, ef.name), fx.turns > 0 && React.createElement("span", {
     className: "c-2"
-  }, ` · ${fx.turns}t`), fx.chance > 0 && React.createElement("span", {
+  }, ` · ${fx.turns}t`)), fx.chance > 0 && React.createElement("span", {
     className: "fxc-d"
   }, `Chance ${fx.chance}%`), React.createElement("span", {
     className: "fxc-d"
@@ -18716,7 +18745,7 @@ function EffectChip({
       setOpen(false);
       openCodex("fx:" + fx.id);
     }
-  }, "\uD83D\uDCD6 Encyclopedia")));
+  }, "\uD83D\uDCD6 Encyclopedia")), document.body));
 }
 function EffectRow({
   list
@@ -20801,7 +20830,7 @@ const CHANGE_LOGS = [{
   date: "22/12/2026",
   changes: [{
     cat: "Fixes",
-    items: ["Hero Board: a stage now counts as cleared the moment its last wave falls, so going to the main menu right after clearing Endless stage 20 still enters your hero (the clear was only logged when the next stage began)"]
+    items: ["Hero Board: a stage now counts as cleared the moment its last wave falls, so going to the main menu right after clearing Endless stage 20 still enters your hero (the clear was only logged when the next stage began)", "Hero Board: every new best updates your entry at once, so its Power, level and gear are those of the clear that set the stage (updates were limited to one every 10 minutes, so the stage moved on while Power stayed behind)", "Effect descriptions open on top of the page and stay inside the browser window, so they are never cut off", "Hero Board: sets look the same in the list and in the hero's details (set badge and count, the name on hover)", "Hero Board list: Level, Stage and Total Power are no longer repeated under each number, and the number columns and their headings are centred"]
   }]
 }, {
   ver: "v1.1.2d",
@@ -24024,6 +24053,29 @@ function cardSets(eq) {
   });
   return Object.entries(n).sort((a, b) => b[1] - a[1]);
 }
+function SetChips({
+  eq,
+  limit
+}) {
+  const sets = cardSets(eq);
+  if (!sets.length) return React.createElement("span", {
+    className: "fs-xs c-2 hb-sets"
+  }, "No set");
+  const shown = limit && sets.length > limit ? sets.slice(0, limit - 1) : sets,
+    more = sets.length - shown.length;
+  return React.createElement("span", {
+    className: "hb-sets"
+  }, shown.map(([k, n]) => React.createElement("span", {
+    key: k,
+    className: "hb-setc",
+    title: SET_MAP[k]?.name
+  }, React.createElement("span", {
+    "data-notr": true
+  }, SET_MAP[k]?.icon || ""), React.createElement("span", null, `×${n}`))), more > 0 && React.createElement("span", {
+    className: "hb-setc c-2",
+    title: sets.slice(shown.length).map(([k, n]) => `${SET_MAP[k]?.name} ×${n}`).join(", ")
+  }, `+${more}`));
+}
 function SkillOrder({
   art
 }) {
@@ -24078,27 +24130,20 @@ function BoardRow({
     title: `Unverified: ${BOARD_WHY[x.why] || x.why}`
   }, " \xB7 \u26A0 ", React.createElement("span", null, "Unverified")) : null)), React.createElement("span", {
     className: "hb-num"
-  }, React.createElement("b", null, x.cl || 1), React.createElement("span", {
-    className: "fs-xs c-2"
-  }, "Level")), React.createElement("span", {
+  }, React.createElement("b", null, x.cl || 1)), React.createElement("span", {
     className: "hb-art"
   }, React.createElement("span", {
     className: "fs-xs c-1 hb-artn"
-  }, m?.name), React.createElement("span", {
-    className: "fs-xs c-2 hb-sets"
-  }, cardSets(x.card?.eq).slice(0, 2).map(([k, n], i) => React.createElement(React.Fragment, {
-    key: k
-  }, i > 0 && " · ", React.createElement("span", null, `${SET_MAP[k]?.icon || ""} ×${n}`))))), React.createElement("span", {
+  }, m?.name), React.createElement(SetChips, {
+    eq: x.card?.eq,
+    limit: 4
+  })), React.createElement("span", {
     className: "hb-num"
-  }, React.createElement("b", null, x.best), React.createElement("span", {
-    className: "fs-xs c-2"
-  }, "Stage")), React.createElement("span", {
+  }, React.createElement("b", null, x.best)), React.createElement("span", {
     className: "hb-num"
   }, React.createElement("b", {
     className: "c-g"
-  }, pw), React.createElement("span", {
-    className: "fs-xs c-2"
-  }, "Total Power")));
+  }, pw)));
 }
 function HeroDetail({
   x,
@@ -24117,7 +24162,6 @@ function HeroDetail({
   };
   const pw = x.pw;
   const el = ELEM_MAP[x.elem];
-  const sets = cardSets(x.card?.eq);
   return React.createElement("div", {
     className: "hb-det"
   }, React.createElement("div", {
@@ -24148,11 +24192,9 @@ function HeroDetail({
     className: "fs-xs c-2"
   }, "Endless best"), React.createElement("b", null, x.best)), React.createElement("span", null, React.createElement("span", {
     className: "fs-xs c-2"
-  }, "Sets"), React.createElement("b", {
-    className: "fs-xs hb-setl"
-  }, sets.length ? sets.map(([k, n], i) => React.createElement(React.Fragment, {
-    key: k
-  }, i > 0 && " · ", React.createElement("span", null, `${SET_MAP[k]?.icon || ""} ${SET_MAP[k]?.name || k} ×${n}`))) : "—"))), x.why && React.createElement("div", {
+  }, "Sets"), React.createElement(SetChips, {
+    eq: x.card?.eq
+  }))), x.why && React.createElement("div", {
     className: "fs-xs c-w hb-unvb"
   }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, "It stays on the board until it is checked.")), m && React.createElement("div", {
     className: "fs-sm hb-dart"
@@ -24360,12 +24402,14 @@ function HeroBoardView({
   }, `Near your Power (${pw})`)), React.createElement("div", {
     className: "hb-colh fs-xs c-2",
     "aria-hidden": "true"
-  }, React.createElement("span", null, "Rank"), React.createElement("span", null), React.createElement("span", null, "Hero"), React.createElement("span", {
-    className: "ta-r"
+  }, React.createElement("span", {
+    className: "ta-c"
+  }, "Rank"), React.createElement("span", null), React.createElement("span", null, "Hero"), React.createElement("span", {
+    className: "ta-c"
   }, "Level"), React.createElement("span", null, "Martial Art \xB7 sets"), React.createElement("span", {
-    className: "ta-r"
+    className: "ta-c"
   }, "Stage"), React.createElement("span", {
-    className: "ta-r"
+    className: "ta-c"
   }, "Total Power")), React.createElement("div", {
     className: "hb-list"
   }, tab === "top" && !data && React.createElement("div", {
@@ -26651,12 +26695,15 @@ function App() {
       } : s);
       const pub = BOARD.published(run.charId);
       const isNew = !pub || pub.season !== PVP_SEASON;
-      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0)) && Date.now() - BOARD.lastPub(run.charId) > 10 * 60e3) setTimeout(() => BOARD.publish({
-        ...runToPlayer(run),
-        boardChain: ch
-      }).then(j => {
-        if (j?.ok && isNew) flash("🏆 Your hero now stands on the Hero Board");
-      }), 1500);
+      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0)) && Date.now() - BOARD.lastPub(run.charId) > 3e3) {
+        const pp = {
+          ...runToPlayer(run),
+          boardChain: ch
+        };
+        setTimeout(() => BOARD.publish(pp).then(j => {
+          if (j?.ok && isNew) flash("🏆 Your hero now stands on the Hero Board");else if (j?.error === "rate" && j.wait < 15e3) setTimeout(() => BOARD.publish(pp), j.wait + 300);
+        }), 1500);
+      }
     }
     if (doneStage) {
       TEL.l2("stage", run.charId, {
