@@ -934,6 +934,7 @@ def t_v110(g):
         return route.fulfill(status=200, content_type="application/json", body='{"ok":1}', headers={"access-control-allow-origin": "*"})
     g.ctx.route("**/homa-telemetry.do-thienan-contact.workers.dev/**", tel)
     g.create_char()
+    P.evaluate("()=>{TEL.later(1);TEL.later(2)}")   # v1.1.2c: play data is asked from the start; this test asks it further down
     cid1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId")
     # Auto: on in one run, off again in the next
     P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
@@ -982,6 +983,7 @@ def t_v110(g):
     r["feedback"] = bool(fb) and '"kind":"bug"' in fb[0] and "stage 9" in fb[0]
     # play data: nothing is sent before the player agrees; the summary is asked after the Story, the detailed level from Endless 20
     r["silent_before"] = not any(u.startswith("/e") for u, b in sent)
+    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));delete t.later1;delete t.later2;localStorage.setItem('homa_tel',JSON.stringify(t))}")
     s1 = P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;s.achievements.endlessBest=22;return JSON.stringify(s)}")
     P.evaluate("v=>localStorage.setItem('homa_save',v)", s1); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(2000)
     ask1 = P.locator(".tel-ask", has_text="summary").count()
@@ -1117,7 +1119,7 @@ def t_v111_card_duel(g):
     g.create_char()
     P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;localStorage.setItem('homa_save',JSON.stringify(s))}")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
-    P.locator(".mode-card", has_text="Hero Board").click(); P.wait_for_timeout(1500)
+    P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1500)
     r["board_offline"] = P.locator(".hb-tab").count() == 1 and "cannot be reached" in P.locator(".hb-tab").inner_text()   # v1.1.2: a tab, not a window
     ok = r["same"] and r["inferred"] and r["hash"] and r["phase"] == "pvp_end" and r["res"] and r["hpMul"] == 2 and r["untouched"] and r["board_offline"] and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
@@ -1194,6 +1196,59 @@ def t_v112b(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v112c(g):
+    """1.1.2c — unique item ids, art library keeps to arts, upgrade window closes with the tab, Hero Board without stats or Publish, play data asked from the start."""
+    P = g.page; r = {}
+    r["uid"] = P.evaluate("()=>{const a=new Set();for(let i=0;i<500;i++)a.add(uid());return a.size===500&&uid().length>8}")
+    r["dedupe"] = P.evaluate("""()=>{const p=newPlayer('fire');const e=makeEquip(5,'endless',{slot:'weapon',rarity:'rare'});
+        p.inventory=[{...e,id:'dup'},{...e,id:'dup'},{id:'dup',type:'martial',schoolId:'flame',name:'x',rarity:'rare',moves:[]}];const q=migrateSave(JSON.parse(JSON.stringify(p)));
+        return new Set(q.inventory.map(x=>x.id)).size===3}""")
+    g.create_char(); P.wait_for_timeout(300)
+    k, p = save_key(g)
+    gear = P.evaluate("()=>{const out=[];for(let i=0;i<4;i++){const e=makeEquip(10,'endless',{slot:'necklace',rarity:'rare'});e.id='g'+i;out.push(e)}return out}")
+    art = dict(p["martial"]); art["id"] = "a0"
+    p["inventory"] = gear + [art]
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
+    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));delete t.later1;delete t.later2;localStorage.setItem('homa_tel',JSON.stringify(t))}")
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
+    P.route("**/b/near*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"season": "1.1.2", "near": []})))
+    P.route("**/e", lambda rt: rt.fulfill(status=200, content_type="application/json", body="{}"))
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(1700)
+    # play data is asked at once, without the Story or Endless 20
+    r["ask_start"] = P.locator(".tel-ask", has_text="summary").count() == 1
+    P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(700)
+    r["ask_l2"] = P.locator(".tel-ask", has_text="detailed").count() == 1 and "entered automatically" in P.locator(".tel-ask").inner_text()
+    P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(300)
+    r["no_board_card"] = "Hero Board" not in P.locator(".hub-home").inner_text()
+    # the art library shows only arts; choosing gear in Character then opening Martial Arts leaves no gear window behind
+    P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(500)
+    P.locator(".hero-right .icell.r--rare").first.click(); P.wait_for_timeout(200)
+    up = P.get_by_role("button", name="Upgrade")
+    if up.count(): up.first.click(); P.wait_for_timeout(300)
+    r["upgrade_open"] = P.locator(".up-ovl").count()
+    P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    P.locator(".hero-right .icell.r--rare").first.click(); P.wait_for_timeout(200)
+    P.locator(".hub-tab", has_text="Martial Arts").click(); P.wait_for_timeout(500)
+    r["arts_only"] = (P.locator(".up-ovl").count(), P.evaluate("()=>[...document.querySelectorAll('.bag .icell .ic-icon')].length"),
+                      P.get_by_role("button", name="Upgrade", exact=True).count())
+    # Hero Board: everyone can look; Power, sets and gear tiles — no stats, no skill order, no Publish button
+    P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
+    det = P.locator(".hb-detp").inner_text()
+    r["board"] = (P.locator(".hb-row").count(), "Endless best" in det, not any(x in det for x in ("ATK", "DEF", "SPD")), P.locator(".hb-detp .hb-gdi").count(),
+                  "Unverified" in det, P.locator(".hb-skills").count() == 0, P.get_by_role("button", name="Publish my hero").count() == 0,
+                  P.locator(".hb-fight").is_disabled())
+    ok = r["uid"] and r["dedupe"] and r["ask_start"] and r["ask_l2"] and r["no_board_card"] and r["upgrade_open"] == 1 and r["arts_only"] == (0, 1, 0) \
+        and r["board"] == (1, True, True, 6, True, True, True, True) and not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": bool(ok), "detail": str(r)}
+
+
+BOARD_MOCK = {"season": "1.1.2", "total": 1, "top": [{"hid": "a" * 28, "name": "Lê Thử", "code": "1234", "elem": "fire", "art": "flame", "cl": 60, "best": 45, "pw": 52000,
+    "status": "ok", "why": "older save", "upd": 0,
+    "card": {"v": 1, "season": "1.1.2", "name": "Lê Thử", "code": "1234", "elem": "fire", "cl": 60,
+             "art": {"s": "flame", "t": 1, "r": "epic", "lv": 3, "mv": [{"k": "t1:0", "lv": 5}, {"k": "t1:1", "lv": 2}, {"k": "t1:2", "lv": 10}]},
+             "eq": [{"sl": "weapon", "r": "legend", "lv": 12, "set": None}, {"sl": "armor", "r": "epic", "lv": 9, "set": None}, None, None, None, None]}}]}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -1201,7 +1256,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

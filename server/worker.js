@@ -1,6 +1,6 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.2b
+// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.2c
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
-// Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero,
+// Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/battle (PvP result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code).
 // No IP address or user agent is stored.
 const ORIGINS = ["https://dothienan245.github.io", "http://localhost:8765"];
@@ -89,25 +89,33 @@ function cardProblem(c) {
 // layer 5 (a stand-in for a fight on the server): Power far below what the bot needed for that stage is looked at by hand
 function recPower(stage) { return stage <= 20 ? 3200 + 260 * stage : 8400 * Math.pow(1.055, stage - 20) }
 
+// v1.1.2c: lists show a public card — name, level, art and skill levels, gear set / rarity / enhancement — never stats or skill order.
+// The full card goes only to a player who shares play data and asks for it to fight a duel (POST /b/card).
+function publicCard(c) {
+  if (!c) return null;
+  const a = c.art ? { ...c.art, plan: undefined, mv: (c.art.mv || []).map(x => x ? { k: x.k, lv: x.lv } : null) } : null;
+  return { v: c.v, season: c.season, name: c.name, code: c.code, elem: c.elem, cl: c.cl, art: a, eq: (c.eq || []).map(e => e ? { sl: e.sl, r: e.r, lv: e.lv, set: e.set || null } : null) };
+}
+const pubRow = x => ({ ...x, card: publicCard(JSON.parse(x.card || "null")) });
 async function boardGet(url, env, origin) {
   const season = url.searchParams.get("season") || SEASON;
-  const cols = "hid, name, code, elem, art, cl, best, pw, card, status, upd";
+  const cols = "hid, name, code, elem, art, cl, best, pw, card, status, why, upd";
   if (url.pathname === "/b/board") {
     const r = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE season = ? AND status = 'ok' ORDER BY best DESC, pw DESC LIMIT 10`).bind(season).all();
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM heroes WHERE season = ? AND status = 'ok'").bind(season).first();
-    return json({ season, total: n ? n.n : 0, top: (r.results || []).map(x => ({ ...x, card: JSON.parse(x.card || "null") })) }, origin);
+    return json({ season, total: n ? n.n : 0, top: (r.results || []).map(pubRow) }, origin);
   }
   if (url.pathname === "/b/near") {
     const pw = Math.max(1, +url.searchParams.get("pw") || 0), hid = url.searchParams.get("hid") || "";
     const r = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE season = ? AND status = 'ok' AND hid != ? AND pw BETWEEN ? AND ? ORDER BY RANDOM() LIMIT 3`)
       .bind(season, hid, Math.floor(pw * 0.85), Math.ceil(pw * 1.15)).all();
-    return json({ season, near: (r.results || []).map(x => ({ ...x, card: JSON.parse(x.card || "null") })) }, origin);
+    return json({ season, near: (r.results || []).map(pubRow) }, origin);
   }
   if (url.pathname === "/b/hero") {
     const hid = url.searchParams.get("hid"); if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
-    const x = await env.DB.prepare(`SELECT ${cols}, why FROM heroes WHERE hid = ?`).bind(hid).first();
+    const x = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE hid = ?`).bind(hid).first();
     if (!x) return json({ error: "none" }, origin, 404);
-    return json({ ...x, card: JSON.parse(x.card || "null") }, origin);
+    return json(pubRow(x), origin);
   }
   return json({ error: "route" }, origin, 404);
 }
@@ -117,8 +125,9 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     await env.DB.prepare("INSERT OR IGNORE INTO reports (hid, pid, why, rcv) VALUES (?, ?, ?, ?)").bind(hid, d.id, String(d.why || "").slice(0, 200), now).run();
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE hid = ?").bind(hid).first();
-    await env.DB.prepare("UPDATE heroes SET reports = ?, status = CASE WHEN ? >= 3 AND status = 'ok' THEN 'pending' ELSE status END, why = CASE WHEN ? >= 3 AND status = 'ok' THEN 'reports' ELSE why END WHERE hid = ?")
-      .bind(n.n, n.n, n.n, hid).run();
+    // v1.1.2c: three reports mark the entry "unverified"; nothing is hidden until the owner of the board removes it by hand
+    await env.DB.prepare("UPDATE heroes SET reports = ?, why = CASE WHEN ? >= 3 AND why IS NULL THEN 'reports' ELSE why END WHERE hid = ?")
+      .bind(n.n, n.n, hid).run();
     return json({ ok: 1 }, origin);
   }
   if (path === "/b/recover") {
@@ -130,6 +139,12 @@ async function boardPost(path, d, env, origin, now, ver) {
   }
   // logging clears, publishing and PvP need the detailed play data agreement (level 2)
   if (!(await hasL2(env, d.id))) return json({ ok: 0, error: "l2" }, origin, 403);
+  if (path === "/b/card") {   // v1.1.2c: the full card, only to fight a duel
+    if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
+    const x = await env.DB.prepare("SELECT card FROM heroes WHERE hid = ? AND status != 'removed'").bind(hid).first();
+    if (!x) return json({ error: "none" }, origin, 404);
+    return json({ ok: 1, card: JSON.parse(x.card || "null") }, origin);
+  }
   if (path === "/b/log") {
     if (!okHid(hid) || !Array.isArray(d.ev)) return json({ error: "input" }, origin, 400);
     const hour = await env.DB.prepare("SELECT COUNT(*) AS n FROM clears WHERE hid = ? AND rcv > ?").bind(hid, now - HOUR).first();
@@ -154,12 +169,11 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (rows.length) await env.DB.batch(rows);
     // an entry on the board follows its logged season best; a broken chain sends it to review until the next clean clear
     const hero = await env.DB.prepare("SELECT best, status, why, season, nxt FROM heroes WHERE hid = ?").bind(hid).first();
+    // v1.1.2c: clears off the chain are simply not counted; the entry stays on the board with its counted best
     if (hero && hero.season === SEASON && hero.status !== "removed") {
-      if (broke) await env.DB.prepare("UPDATE heroes SET status = 'pending', why = ?, upd = ? WHERE hid = ?").bind("older save", now, hid).run();
-      else {
-        const back = hero.status === "pending" && (hero.why === "older save" || hero.why === "pace");
-        await env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), status = CASE WHEN ? THEN 'ok' ELSE status END, why = CASE WHEN ? THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?")
-          .bind(top, back ? 1 : 0, back ? 1 : 0, last ? last.h : null, now, hid).run();
+      {
+        await env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN ? AND why = 'older save' THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?")
+          .bind(top, broke ? 0 : 1, last ? last.h : null, now, hid).run();
         // v1.1.2: a published card waiting for its new pieces goes up once every piece has been seen in a clean clear
         if (hero.nxt && rows.length) {
           let n = null; try { n = JSON.parse(hero.nxt) } catch { }
@@ -189,17 +203,17 @@ async function boardPost(path, d, env, origin, now, ver) {
     const nNew = unseen(c, await seenFps(env, hid));
     const lastC = await env.DB.prepare("SELECT h FROM clears WHERE hid = ? ORDER BY rcv DESC, rowid DESC LIMIT 1").bind(hid).first();
     const pw = Math.max(1, Math.min(10000000, d.pw | 0));
-    // review by hand is kept for real warning signs only
+    // v1.1.2c: nothing waits for review. The best stage comes from counted clears only; gear must be legal (cardProblem) and seen in a
+    // clear. An older or imported save is only marked "unverified" on the board. (The recommended-Power check flagged strong real heroes.)
     let why = null;
     if (lastC && d.head !== lastC.h) why = "older save";
     else if (d.imp) why = "imported save";
-    else if (pw < recPower(score) * 0.35) why = "strength check";
-    const keepOld = nNew > 0 && old && old.season === SEASON && old.status === "ok" && !why;
-    const status = why ? "pending" : nNew > 0 && !keepOld ? "wait" : "ok";
+    const keepOld = nNew > 0 && old && old.season === SEASON && old.status === "ok";
+    const status = nNew > 0 && !keepOld ? "wait" : "ok";
     const nxt = nNew > 0 ? JSON.stringify({ card: c, pw }) : null;
     if (keepOld) {   // the board keeps the last checked card; the new one replaces it after the next clean clear
-      await env.DB.prepare("UPDATE heroes SET nxt = ?, best = ?, head = ?, pub = ?, upd = ? WHERE hid = ?").bind(nxt, score, lastC ? lastC.h : null, now, now, hid).run();
-      return json({ ok: 1, status: "ok", wait: nNew, best: score }, origin);
+      await env.DB.prepare("UPDATE heroes SET nxt = ?, best = ?, head = ?, why = ?, pub = ?, upd = ? WHERE hid = ?").bind(nxt, score, lastC ? lastC.h : null, why, now, now, hid).run();
+      return json({ ok: 1, status: "ok", why, wait: nNew, best: score }, origin);
     }
     // one entry per browser and season: publishing another hero replaces it
     await env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'replaced' WHERE pid = ? AND season = ? AND hid != ?").bind(d.id, SEASON, hid).run();
@@ -250,10 +264,10 @@ export default {
       const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM events WHERE pid = ? AND rcv > ?").bind(d.id, now - HOUR).first();
       if (recent && recent.n > 1500) return json({ error: "rate" }, origin, 429);
       const ev = d.ev.filter(validEvent).slice(0, MAX_EV);
-      // a detailed (level 2) stream must start with the "reached Endless 20" consent event
+      // a detailed (level 2) stream must start with its consent event (v1.1.2c: asked from the start, not at Endless 20)
       if (ev.some(e => e.lvl === 2)) {
         const has = await env.DB.prepare("SELECT 1 FROM events WHERE pid = ? AND k = 'consent' AND lvl = 2 LIMIT 1").bind(d.id).first();
-        const inBatch = ev.some(e => e.k === "consent" && e.lvl === 2 && num(e.best, 20, 100000));
+        const inBatch = ev.some(e => e.k === "consent" && e.lvl === 2 && num(e.best, 0, 100000));
         if (!has && !inBatch) return json({ ok: 0, error: "l2" }, origin, 400);
       }
       if (ev.length) await env.DB.batch(ev.map(e => env.DB.prepare(

@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS heroes (
   best INTEGER DEFAULT 0,          -- best Endless stage this season, from the logged clears
   pw INTEGER DEFAULT 0,            -- Power the browser computed (used for matchmaking only; the board recomputes it from the card)
   card TEXT, gh TEXT,              -- the published hero card and its gear hash
-  status TEXT DEFAULT 'pending',   -- ok | wait (new pieces not yet seen) | pending (review) | removed
+  status TEXT DEFAULT 'ok',        -- ok | wait (new pieces not yet seen) | removed (by hand); why = the "unverified" mark
   why TEXT, rc TEXT,               -- why it waits for review; SHA-256 of the recovery code
   head TEXT, imp INTEGER DEFAULT 0, reports INTEGER DEFAULT 0,
   pub INTEGER, upd INTEGER, created INTEGER,
