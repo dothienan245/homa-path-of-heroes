@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2c</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.2d</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -975,20 +975,20 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2c - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2c...":"Loading Path of Heroes v1.1.2c...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2d...":"Loading Path of Heroes v1.1.2d...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2c - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -3000,7 +3000,8 @@ Object.assign(I18N_VI_NUM, {
   "Heroes are now entered on the board automatically from Endless stage # (stats stay hidden). Agree to the updated play-data text, or keep using Enter now.": "Từ nay anh hùng được ghi danh tự động từ ải Vô tận # (chỉ số được ẩn). Đồng ý với nội dung dữ liệu chơi mới, hoặc tiếp tục dùng Ghi danh ngay.",
   "Hero Board: your Endless clears as a chained log; from Endless stage # your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results": "Bảng Anh Hùng: các lần vượt ải Vô tận dưới dạng chuỗi nhật ký; từ ải Vô tận # anh hùng được ghi danh tự động (tên và mã tạo sẵn, Lực chiến, cấp, võ học, độ hiếm, cường hoá và bộ trang bị — chỉ số được ẩn); kết quả khiêu chiến",
   "No Publish button: heroes who share detailed play data are entered when they clear Endless stage # and updated after each new best": "Bỏ nút Đăng: anh hùng chia sẻ dữ liệu trận chi tiết được ghi danh khi vượt ải Vô tận # và cập nhật sau mỗi thành tích mới",
-  "Both levels are asked from the start instead of after the Story and Endless #; you can change them at any time in Settings → Play data": "Cả hai mức được hỏi ngay từ đầu thay vì sau Cốt truyện và ải Vô tận #; có thể đổi bất cứ lúc nào trong Cài đặt → Dữ liệu chơi"
+  "Both levels are asked from the start instead of after the Story and Endless #; you can change them at any time in Settings → Play data": "Cả hai mức được hỏi ngay từ đầu thay vì sau Cốt truyện và ải Vô tận #; có thể đổi bất cứ lúc nào trong Cài đặt → Dữ liệu chơi",
+  "The Hero Board starts again for v#c: the old entries and duels were cleared, and your hero is entered again at your next Endless clear from stage #": "Bảng Anh Hùng bắt đầu lại cho v#c: các mục và trận song đấu cũ đã được xoá, anh hùng của bạn được ghi danh lại ở lần vượt ải Vô tận tiếp theo từ ải #"
 });
 Object.assign(I18N_VI, {
   "Path of Heroes": "Con đường Anh Hùng"
@@ -4177,7 +4178,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.2c")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.2d")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -5547,6 +5548,14 @@ const BOARD = (() => {
       localStorage.setItem("homa_board", JSON.stringify(st));
     } catch (e) {}
   };
+  const BOARD_RESET = Date.UTC(2026, 11, 21, 17, 40);
+  Object.keys(st.pub).forEach(h => {
+    if ((st.pub[h].t || 0) < BOARD_RESET) {
+      delete st.pub[h];
+      delete st.rc[h];
+    }
+  });
+  save();
   const hidOf = cid => hash28("poh-hero:" + cid);
   const post = (path, o) => fetch(TEL_URL + path, {
     method: "POST",
@@ -20745,6 +20754,13 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.2d",
+  date: "22/12/2026",
+  changes: [{
+    cat: "Hero Board",
+    items: ["The Hero Board starts again for v1.1.2c: the old entries and duels were cleared, and your hero is entered again at your next Endless clear from stage 20"]
+  }]
+}, {
   ver: "v1.1.2c",
   date: "22/12/2026",
   changes: [{
@@ -27119,7 +27135,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.2c"), React.createElement(CurrencyBar, {
+    }, "v1.1.2d"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

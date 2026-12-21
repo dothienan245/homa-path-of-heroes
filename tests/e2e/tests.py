@@ -1210,16 +1210,19 @@ def t_v112c(g):
     p["inventory"] = gear + [art]
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
     P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));delete t.later1;delete t.later2;localStorage.setItem('homa_tel',JSON.stringify(t))}")
+    # v1.1.2d: an entry published before the board reset is forgotten
+    P.evaluate("cid=>{const h=hash28('poh-hero:'+cid);localStorage.setItem('homa_board',JSON.stringify({out:[],rc:{[h]:'OLDCODE123'},pub:{[h]:{t:Date.UTC(2026,11,20),best:79,season:'1.1.2'}}}))}", p["charId"])
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
     P.route("**/b/near*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"season": "1.1.2", "near": []})))
     P.route("**/e", lambda rt: rt.fulfill(status=200, content_type="application/json", body="{}"))
     P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(1700)
     # play data is asked at once, without the Story or Endless 20
+    r["reset"] = P.evaluate("cid=>BOARD.published(cid)===null&&BOARD.rc(cid)===null", p["charId"])
     r["ask_start"] = P.locator(".tel-ask", has_text="summary").count() == 1
     P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(700)
     r["ask_l2"] = P.locator(".tel-ask", has_text="detailed").count() == 1 and "entered automatically" in P.locator(".tel-ask").inner_text()
     P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(300)
-    r["no_board_card"] = "Hero Board" not in P.locator(".hub-home").inner_text()
+    r["no_board_card"] = P.locator(".hub-home .mode-card", has_text="Hero Board").count() == 0
     # the art library shows only arts; choosing gear in Character then opening Martial Arts leaves no gear window behind
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(500)
     P.locator(".hero-right .icell.r--rare").first.click(); P.wait_for_timeout(200)
@@ -1237,7 +1240,7 @@ def t_v112c(g):
     r["board"] = (P.locator(".hb-row").count(), "Endless best" in det, not any(x in det for x in ("ATK", "DEF", "SPD")), P.locator(".hb-detp .hb-gdi").count(),
                   "Unverified" in det, P.locator(".hb-skills").count() == 0, P.get_by_role("button", name="Publish my hero").count() == 0,
                   P.locator(".hb-fight").is_disabled())
-    ok = r["uid"] and r["dedupe"] and r["ask_start"] and r["ask_l2"] and r["no_board_card"] and r["upgrade_open"] == 1 and r["arts_only"] == (0, 1, 0) \
+    ok = r["uid"] and r["dedupe"] and r["reset"] and r["ask_start"] and r["ask_l2"] and r["no_board_card"] and r["upgrade_open"] == 1 and r["arts_only"] == (0, 1, 0) \
         and r["board"] == (1, True, True, 6, True, True, True, True) and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
 
