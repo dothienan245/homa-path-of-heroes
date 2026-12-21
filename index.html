@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2d</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.2e</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -244,6 +244,14 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .ic-lv,.ic-n,.ic-lock,.ic-set{position:absolute;font-size:0.6875rem;line-height:1;color:var(--text);background:var(--world-0);border-radius:3px;padding:1px 3px}
 .icell.has-art{background:color-mix(in srgb,var(--cat) 30%,var(--inset))!important;border:2px solid var(--cat)!important;overflow:hidden}
 .ic-art{width:88%;height:88%;object-fit:contain;pointer-events:none}
+/* v1.1.2e: painted gear outside the cells */
+.gear-pic{display:inline-block;object-fit:contain;vertical-align:middle;pointer-events:none}
+.gp-nm{display:flex;align-items:center;gap:6px}
+.up-pic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;border:2px solid var(--cat);background:color-mix(in srgb,var(--cat) 30%,var(--inset))}
+.cx-gear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.cx-gear figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:6px 4px}
+.cx-gear img{width:100%;max-width:96px;aspect-ratio:1;object-fit:contain}
+@media (max-width:700px){.cx-gear{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ic-lv{top:2px;left:2px}.ic-n{top:2px;right:2px;font-weight:600}.ic-lock{bottom:2px;right:2px}.ic-set{bottom:2px;left:2px}
 /* Character screen: stats | equipped | bag */
 .grid-hero{display:grid;grid-template-columns:minmax(280px,340px) minmax(300px,1fr) minmax(320px,1.2fr);gap:var(--sp-3);align-items:start}
@@ -975,20 +983,20 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2d...":"Loading Path of Heroes v1.1.2d...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2e...":"Loading Path of Heroes v1.1.2e...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2973,7 +2981,11 @@ Object.assign(I18N_VI, {
   "Hero Board: strong heroes are no longer held back as \"waiting for review\" (the check against recommended Power was too strict at high stages)": "Bảng Anh Hùng: anh hùng mạnh không còn bị giữ lại \"chờ duyệt\" (phép so với Lực chiến đề nghị quá chặt ở ải cao)",
   "Nothing waits for review any more: the best stage comes only from logged clears, gear must be legal and seen in a clear, and an entry from an older or imported save stays on the board with an Unverified mark": "Không còn chờ duyệt: ải cao nhất chỉ tính từ các lần vượt ải có ghi nhận, trang bị phải hợp lệ và đã xuất hiện trong một lần vượt ải; mục từ bản lưu cũ hoặc nhập từ tệp vẫn ở trên bảng với dấu Chưa xác minh",
   "The board shows Power, level, stage, martial art with skill levels, and gear by rarity, enhancement and set. Stats, substats and skill order stay hidden; they are loaded only when you start a duel": "Bảng hiển thị Lực chiến, cấp, ải, võ học kèm cấp chiêu, và trang bị theo độ hiếm, cường hoá, bộ. Chỉ số, chỉ số phụ và thứ tự chiêu được ẩn; chỉ tải khi bắt đầu khiêu chiến",
-  "The Hero Board lives only in its tab; everyone can look, duels need detailed play data": "Bảng Anh Hùng chỉ còn ở tab riêng; ai cũng xem được, khiêu chiến cần dữ liệu trận chi tiết"
+  "The Hero Board lives only in its tab; everyone can look, duels need detailed play data": "Bảng Anh Hùng chỉ còn ở tab riêng; ai cũng xem được, khiêu chiến cần dữ liệu trận chi tiết",
+  "Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board": "Hình vẽ trang bị cho năm bộ: Thánh Thuẫn, Long, Cuồng Chiến, Đổ Thần và Thủ Hộ. Mỗi món có hình riêng trên nền màu theo độ hiếm, ở túi đồ, ô đang mặc, khung thông tin, cửa sổ nâng cấp, chiến lợi phẩm và Bảng Anh Hùng",
+  "Encyclopedia: a set's page shows its six pieces when the set is painted": "Bách khoa: trang của một bộ hiện đủ sáu món khi bộ đó đã có hình",
+  "Art": "Hình ảnh",
+  "The six pieces": "Sáu món"
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -4178,7 +4190,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.2d")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.2e")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -16232,13 +16244,18 @@ function Tooltip({
       }
     }, label) : null, React.createElement("div", {
       key: "nm",
+      className: "gp-nm",
       style: {
         fontWeight: 600,
         fontSize: "var(--fs-sm)",
         color: "var(--text)",
         marginBottom: 2
       }
-    }, (it.icon || "") + " " + it.displayName), React.createElement("div", {
+    }, React.createElement(GearPic, {
+      it,
+      size: 32,
+      glyph: it.icon || ""
+    }), " " + it.displayName), React.createElement("div", {
       key: "badges",
       style: {
         display: "flex",
@@ -17389,11 +17406,36 @@ function SkillPlanModal({
     title: "Order S1 \u2192 S2 \u2192 S3, every rule back to AI decides"
   }, "Reset to default order"))));
 }
-const GEAR_ART = new Set([]);
+const GEAR_ART = new Set(["aegis", "berserker", "dragon", "gambler", "guardian"]);
+function gearArtOf(set, slot) {
+  const k = set || "plain";
+  return GEAR_ART.has(k) && slot ? `assets/gear/${k}_${slot}.webp` : null;
+}
 function gearArt(it) {
   if (!it || it.type !== "equip") return null;
-  const k = it.setId || "plain";
-  return GEAR_ART.has(k) ? `assets/gear/${k}_${it.slot}.webp` : null;
+  return gearArtOf(it.setId, it.slot);
+}
+function GearPic({
+  it,
+  set,
+  slot,
+  size,
+  glyph
+}) {
+  const src = it ? gearArt(it) : gearArtOf(set, slot);
+  return src ? React.createElement("img", {
+    className: "gear-pic",
+    src: src,
+    alt: "",
+    draggable: false,
+    loading: "lazy",
+    style: size ? {
+      width: size,
+      height: size
+    } : undefined
+  }) : React.createElement("span", {
+    "data-notr": true
+  }, glyph);
 }
 function itemIcon(it) {
   return it.type === "martial" ? it.moves?.[0]?.icon || "📜" : it.icon || SLOT_ICON[it.slot] || "?";
@@ -20754,6 +20796,13 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.2e",
+  date: "22/12/2026",
+  changes: [{
+    cat: "Art",
+    items: ["Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board", "Encyclopedia: a set's page shows its six pieces when the set is painted"]
+  }]
+}, {
   ver: "v1.1.2d",
   date: "22/12/2026",
   changes: [{
@@ -21305,7 +21354,11 @@ function LootModal({
         fontSize: "var(--fs-lg)",
         marginBottom: 1
       }
-    }, item.type === "martial" ? item.moves?.[0]?.icon || "📜" : item.icon || SLOT_ICON[item.slot] || "?"), React.createElement("div", {
+    }, item.type === "martial" ? item.moves?.[0]?.icon || "📜" : React.createElement(GearPic, {
+      it: item,
+      size: 40,
+      glyph: item.icon || SLOT_ICON[item.slot] || "?"
+    })), React.createElement("div", {
       className: "fs-xs c-1"
     }, item.type === "equip" ? item.displayName : item.name));
   })), showSummary && battleStats && (() => {
@@ -22167,7 +22220,18 @@ function CodexPage({
       className: "cx-art"
     }, head(s.icon, s.name, "Gear set"), React.createElement(CxInfo, {
       items: [["Pieces", ["b2", "b4", "b6"].filter(b => s[b]).map(b => b.slice(1)).join(" / ")], ["Hunts", groups.map(g => g.name).join(", ") || "Endless and Story only"], ["Shop", "Epic · Legendary after Hard · Mythic after Insane"]]
-    }), React.createElement(CxSec, {
+    }), GEAR_ART.has(id) && React.createElement("div", {
+      className: "cx-gear",
+      "aria-label": "The six pieces"
+    }, EQUIP_SLOTS.map(sl => React.createElement("figure", {
+      key: sl.id
+    }, React.createElement("img", {
+      src: gearArtOf(id, sl.id),
+      alt: "",
+      loading: "lazy"
+    }), React.createElement("figcaption", {
+      className: "fs-xs c-2"
+    }, sl.name)))), React.createElement(CxSec, {
       t: "Set bonuses"
     }, ["b2", "b4", "b6"].map(b => s[b] ? React.createElement("div", {
       key: b,
@@ -23299,8 +23363,15 @@ function UniversalUpgradeBox({
   }, "\u2715")), React.createElement("div", {
     className: "row gap-2 ai-c mb-2"
   }, React.createElement("div", {
-    className: "fs-xl"
-  }, item.icon), React.createElement("div", {
+    className: "fs-xl up-pic",
+    style: {
+      "--cat": R_COLOR[item.rarity]
+    }
+  }, React.createElement(GearPic, {
+    it: item,
+    size: 56,
+    glyph: item.icon
+  })), React.createElement("div", {
     className: "f1 mw0"
   }, React.createElement("div", {
     style: {
@@ -23919,9 +23990,13 @@ function CardGearDetail({
       },
       title: `${R_LONG[e.r]} ${sd.name} +${e.lv}`
     }, React.createElement("span", {
-      "data-notr": true,
       className: "hb-gdic"
-    }, sd.icon), React.createElement("b", {
+    }, React.createElement(GearPic, {
+      set: e.set,
+      slot: e.sl,
+      size: 40,
+      glyph: sd.icon
+    })), React.createElement("b", {
       className: "hb-gdlv"
     }, `+${e.lv}`), React.createElement("span", {
       className: "fs-xs hb-gdr",
@@ -27135,7 +27210,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.2d"), React.createElement(CurrencyBar, {
+    }, "v1.1.2e"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
