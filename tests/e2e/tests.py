@@ -1155,6 +1155,45 @@ def t_v112(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v112b(g):
+    """1.1.2b — branch window from the current skill and lined up, filter reset, Shadow HP row, tab bar modes."""
+    P = g.page; r = {}
+    r["abs"] = P.evaluate("()=>{const sc=MARTIAL_SCHOOLS[0];const m={...sc.moves[2],power:1.6,skillLv:10};const o=sc.branches[2][15][1];return branchText(o,m,true)}")
+    g.create_char(); P.wait_for_timeout(300)
+    k, p = save_key(g)
+    p["martial"]["moves"][0]["skillLv"] = 4
+    p["inventory"] = [{"id": "t_book", "type": "special", "subtype": "skillbook", "tier": 1, "count": 1, "name": "Manual 1", "icon": "\ue08e", "rarity": "epic"}]
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(300)
+    P.locator(".hub-tab", has_text="Martial Arts").click(); P.wait_for_timeout(500)
+    P.locator(".mv-book").first.click(); P.wait_for_timeout(400)
+    opts = P.locator(".br-opt")
+    r["branch_opts"] = opts.count()
+    if opts.count() == 2:
+        xs = P.evaluate("()=>[...document.querySelectorAll('.br-opt .f1')].map(e=>Math.round(e.getBoundingClientRect().left))")
+        r["aligned"] = len(set(xs)) == 1
+        r["from_to"] = "→" in opts.nth(0).inner_text() or "→" in opts.nth(1).inner_text()
+        opts.nth(0).click(); P.wait_for_timeout(300)
+    # filter reset in the bag
+    P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(500)
+    sel = P.locator(".hero-right .bag-f select").first; sel.select_option("ring"); P.wait_for_timeout(150)
+    P.get_by_role("button", name="↺ Reset filters").first.click(); P.wait_for_timeout(150)
+    r["reset"] = sel.input_value() == "all"
+    # tab bar modes
+    P.evaluate("()=>applyTabMode('compact')"); P.wait_for_timeout(150)
+    r["compact"] = P.locator(".hub-nav .ht-l").first.is_visible() is False
+    P.evaluate("()=>applyTabMode('hidden')"); P.wait_for_timeout(150)
+    r["hidden"] = (P.locator(".hub-nav").is_visible() is False, P.locator("#tabs-peek").is_visible())
+    r["dbg"] = P.evaluate("()=>{const b=document.getElementById('tabs-peek');return [document.documentElement.dataset.tabs,getComputedStyle(b).display,getComputedStyle(b).visibility,getComputedStyle(b).opacity,b.getBoundingClientRect().y]}")
+    r["top"] = P.evaluate("()=>{const e=document.elementFromPoint(28,872);return e?(e.id||e.className||e.tagName):null}")
+    if r["top"] != "tabs-peek": return {"pass": False, "detail": str(r)}
+    P.locator("#tabs-peek").click(); P.wait_for_timeout(150); r["peek"] = P.locator(".hub-nav").is_visible()
+    P.locator(".hub-tab", has_text="Adventure").click(); P.wait_for_timeout(300); r["peek_closes"] = P.locator(".hub-nav").is_visible() is False
+    P.evaluate("()=>applyTabMode('full')")
+    ok = "→" in r["abs"] and r["branch_opts"] == 2 and r.get("aligned") and r.get("from_to") and r["reset"] and r["compact"] and r["hidden"] == (True, True) and r["peek"] and r["peek_closes"] \
+        and not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": bool(ok), "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -1162,7 +1201,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
