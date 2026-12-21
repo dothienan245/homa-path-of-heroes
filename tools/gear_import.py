@@ -1,4 +1,4 @@
-"""v1.1.2e: turn single gear pictures (one item per image, white background) into transparent webp icons.
+"""v1.1.2d: turn single gear pictures (one item per image, white background) into transparent webp icons.
 Usage: python3 tools/gear_import.py folder_or_files...   (file names: <set>_<slot>.png, e.g. dragon_boots.png)
 Writes assets/gear/<set>_<slot>.webp (256x256). Add the set id to GEAR_ART in src/index.src.html afterwards.
 The background is the white that touches the picture's edge, plus large pure-white holes (inside a ring or a necklace loop);

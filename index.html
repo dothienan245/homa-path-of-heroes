@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2e</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.2d</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -244,7 +244,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .ic-lv,.ic-n,.ic-lock,.ic-set{position:absolute;font-size:0.6875rem;line-height:1;color:var(--text);background:var(--world-0);border-radius:3px;padding:1px 3px}
 .icell.has-art{background:color-mix(in srgb,var(--cat) 30%,var(--inset))!important;border:2px solid var(--cat)!important;overflow:hidden}
 .ic-art{width:88%;height:88%;object-fit:contain;pointer-events:none}
-/* v1.1.2e: painted gear outside the cells */
+/* v1.1.2d: painted gear outside the cells */
 .gear-pic{display:inline-block;object-fit:contain;vertical-align:middle;pointer-events:none}
 .gp-nm{display:flex;align-items:center;gap:6px}
 .up-pic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;border:2px solid var(--cat);background:color-mix(in srgb,var(--cat) 30%,var(--inset))}
@@ -983,20 +983,20 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2e...":"Loading Path of Heroes v1.1.2e...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2d...":"Loading Path of Heroes v1.1.2d...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -4190,7 +4190,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.2e")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.2d")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -17509,7 +17509,7 @@ function ItemCell({
     className: "ic-n"
   }, "\xD7", item.count), item.locked && React.createElement("span", {
     className: "ic-lock"
-  }, "\uD83D\uDD12"), setInfo && !art && React.createElement("span", {
+  }, "\uD83D\uDD12"), setInfo && React.createElement("span", {
     className: "ic-set"
   }, setInfo.icon), up && React.createElement("span", {
     className: "bag-up",
@@ -20796,18 +20796,14 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
-  ver: "v1.1.2e",
-  date: "22/12/2026",
-  changes: [{
-    cat: "Art",
-    items: ["Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board", "Encyclopedia: a set's page shows its six pieces when the set is painted"]
-  }]
-}, {
   ver: "v1.1.2d",
   date: "22/12/2026",
   changes: [{
     cat: "Hero Board",
     items: ["The Hero Board starts again for v1.1.2c: the old entries and duels were cleared, and your hero is entered again at your next Endless clear from stage 20"]
+  }, {
+    cat: "Art",
+    items: ["Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board", "Encyclopedia: a set's page shows its six pieces when the set is painted"]
   }]
 }, {
   ver: "v1.1.2c",
@@ -27210,7 +27206,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.2e"), React.createElement(CurrencyBar, {
+    }, "v1.1.2d"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

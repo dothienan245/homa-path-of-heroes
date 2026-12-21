@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2e</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.2d</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -243,7 +243,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .ic-lv,.ic-n,.ic-lock,.ic-set{position:absolute;font-size:0.6875rem;line-height:1;color:var(--text);background:var(--world-0);border-radius:3px;padding:1px 3px}
 .icell.has-art{background:color-mix(in srgb,var(--cat) 30%,var(--inset))!important;border:2px solid var(--cat)!important;overflow:hidden}
 .ic-art{width:88%;height:88%;object-fit:contain;pointer-events:none}
-/* v1.1.2e: painted gear outside the cells */
+/* v1.1.2d: painted gear outside the cells */
 .gear-pic{display:inline-block;object-fit:contain;vertical-align:middle;pointer-events:none}
 .gp-nm{display:flex;align-items:center;gap:6px}
 .up-pic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;border:2px solid var(--cat);background:color-mix(in srgb,var(--cat) 30%,var(--inset))}
@@ -983,20 +983,20 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2e...":"Loading Path of Heroes v1.1.2e...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2d...":"Loading Path of Heroes v1.1.2d...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2d - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -1491,7 +1491,7 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
     <TabModeRow/>
     {setLootPop&&<div className="set-row"><span>Loot window</span>
       <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.1.2e</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.1.2d</span></div>
     {TEL.ready()&&<div className="set-row"><span>Play data</span><button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>{"Manage…"}</button></div>}
     {TEL.ready()&&<div className="set-row"><span>Feedback</span><button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>{"💬 Send feedback"}</button></div>}
     <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>📋 Change Logs{logNew&&<span className="dot-new" aria-label="New"/>}</button>
@@ -4699,8 +4699,8 @@ function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}})
 
 // v1.0.5: one cell for every item square (equipped slots, bag, art library) — same size, same badges
 // v1.1.1b: painted gear. Sets listed here have assets/gear/<set>_<slot>.webp (made from one 3×2 sheet per set by tools/gear_slice.py).
-// Gear with art shows the picture on a rarity-coloured fill and needs no small set badge; the rest keeps the glyph.
-// v1.1.2e: the first five sets are painted (one picture per piece, tools/gear_import.py)
+// Gear with art shows the picture on a rarity-coloured fill (the small set badge stays); the rest keeps the glyph.
+// v1.1.2d: the first five sets are painted (one picture per piece, tools/gear_import.py)
 const GEAR_ART=new Set(["aegis","berserker","dragon","gambler","guardian"]);
 function gearArtOf(set,slot){const k=set||"plain";return GEAR_ART.has(k)&&slot?`assets/gear/${k}_${slot}.webp`:null}
 function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.setId,it.slot)}
@@ -4725,7 +4725,7 @@ function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onConte
       {(item.level||0)>0&&<span className="ic-lv">+{item.level}</span>}
       {(item.count||0)>1&&<span className="ic-n">×{item.count}</span>}
       {item.locked&&<span className="ic-lock">🔒</span>}
-      {setInfo&&!art&&<span className="ic-set">{setInfo.icon}</span>}
+      {setInfo&&<span className="ic-set">{setInfo.icon}</span>}{/* v1.1.2d: the set badge stays on painted gear too, like on every other piece */}
       {up&&<span className="bag-up" title="Better than what you wear in this slot" aria-label="Better than equipped">▲</span>}
     </React.Fragment>:<span className="ic-icon ph">{placeholder}</span>}
   </div>;
@@ -5737,10 +5737,9 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
 
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
-  {ver:"v1.1.2e",date:"22/12/2026",changes:[
-    {cat:"Art",items:["Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board","Encyclopedia: a set's page shows its six pieces when the set is painted"]}]},
   {ver:"v1.1.2d",date:"22/12/2026",changes:[
-    {cat:"Hero Board",items:["The Hero Board starts again for v1.1.2c: the old entries and duels were cleared, and your hero is entered again at your next Endless clear from stage 20"]}]},
+    {cat:"Hero Board",items:["The Hero Board starts again for v1.1.2c: the old entries and duels were cleared, and your hero is entered again at your next Endless clear from stage 20"]},
+    {cat:"Art",items:["Painted gear for five sets: Aegis, Dragon, Berserker, Gambler and Guardian. Each piece has its own picture on a rarity-coloured fill, in the bag, on worn slots, in tooltips, in the upgrade window, in loot and on the Hero Board","Encyclopedia: a set's page shows its six pieces when the set is painted"]}]},
   {ver:"v1.1.2c",date:"22/12/2026",changes:[
     {cat:"Fixes",items:["Gear no longer shows up in the art library, and the gear upgrade window no longer follows you into Martial Arts: every item now has its own id (two items could share one before), and the chosen item is followed by id","Replaying a Hunt keeps your battle settings (Auto and its speed)","Hero Board: strong heroes are no longer held back as \"waiting for review\" (the check against recommended Power was too strict at high stages)"]},
     {cat:"Hero Board",items:["Nothing waits for review any more: the best stage comes only from logged clears, gear must be legal and seen in a clear, and an entry from an older or imported save stays on the board with an Unverified mark","The board shows Power, level, stage, martial art with skill levels, and gear by rarity, enhancement and set. Stats, substats and skill order stay hidden; they are loaded only when you start a duel","No Publish button: heroes who share detailed play data are entered when they clear Endless stage 20 and updated after each new best","The Hero Board lives only in its tab; everyone can look, duels need detailed play data"]},
@@ -7593,7 +7592,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.2e</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.2d</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
