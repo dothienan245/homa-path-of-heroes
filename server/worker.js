@@ -1,4 +1,4 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.2c
+// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.2e
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/battle (PvP result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code).
@@ -9,7 +9,7 @@ const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
 const SEASON = "1.1.2";                 // the Hero Board resets with each balance update
-const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, MIN_SEC = 15, MAX_CLEARS_HOUR = 150, BACKFILL = 7 * 24 * HOUR;
+const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, NEW_BEST_GAP = 3e3, MIN_SEC = 15, MAX_CLEARS_HOUR = 150, BACKFILL = 7 * 24 * HOUR;
 // RULES-BEGIN (made by tools/board_rules.js from the game source; do not edit by hand)
 const RULES={"RARITY_CONFIG":{"common":{"maxLv":3,"subCount":1,"milestones":[3]},"uncommon":{"maxLv":6,"subCount":2,"milestones":[3,6]},"rare":{"maxLv":9,"subCount":3,"milestones":[3,6,9]},"epic":{"maxLv":15,"subCount":3,"hiddenAt":12,"milestones":[3,6,9,12,15]},"legend":{"maxLv":15,"subCount":4,"milestones":[3,6,9,12,15]},"mythic":{"maxLv":15,"subCount":4,"milestones":[3,6,9,12,15]}},"BASE_SUB":{"common":{"hpFlat":[80,115],"hpPct":[3,5],"atkFlat":[17,27],"atkPct":[3,5],"defFlat":[14,20],"defPct":[3,5],"critR":[2,3],"critD":[2,4],"spd":[1,3],"eff":[3,5],"effRes":[3,5]},"uncommon":{"hpFlat":[96,138],"hpPct":[3,6],"atkFlat":[20,32],"atkPct":[3,6],"defFlat":[17,24],"defPct":[3,6],"critR":[2,4],"critD":[3,5],"spd":[1,3],"eff":[3,6],"effRes":[3,6]},"rare":{"hpFlat":[112,161],"hpPct":[4,7],"atkFlat":[24,37],"atkPct":[4,7],"defFlat":[20,28],"defPct":[4,7],"critR":[2,4],"critD":[3,6],"spd":[1,4],"eff":[4,7],"effRes":[4,7]},"epic":{"hpFlat":[128,184],"hpPct":[4,8],"atkFlat":[27,42],"atkPct":[4,8],"defFlat":[22,32],"defPct":[4,8],"critR":[3,5],"critD":[3,7],"spd":[1,4],"eff":[4,8],"effRes":[4,8]},"legend":{"hpFlat":[144,207],"hpPct":[5,9],"atkFlat":[30,47],"atkPct":[5,9],"defFlat":[25,36],"defPct":[5,9],"critR":[3,6],"critD":[4,8],"spd":[1,5],"eff":[5,9],"effRes":[5,9]},"mythic":{"hpFlat":[160,229],"hpPct":[5,9],"atkFlat":[34,53],"atkPct":[5,9],"defFlat":[28,40],"defPct":[5,9],"critR":[3,6],"critD":[4,8],"spd":[1,5],"eff":[5,9],"effRes":[5,9]}},"STAT_INCREASE":{"hpFlat":[160,229],"hpPct":[5,9],"atkFlat":[34,53],"atkPct":[5,9],"defFlat":[28,40],"defPct":[5,9],"critR":[3,6],"critD":[4,8],"spd":[1,5],"eff":[5,9],"effRes":[5,9]},"SLOT_MAIN":{"weapon":["atkFlat"],"helmet":["hpFlat"],"armor":["defFlat"],"boots":["hpPct","defPct","atkPct","spd"],"necklace":["hpPct","defPct","atkPct","critR","critD","effRes","eff"],"ring":["hpPct","defPct","atkPct","critR","critD","effRes","eff"]},"SLOT_SUBS":{"weapon":["hpFlat","hpPct","atkPct","spd","critR","critD","effRes","eff"],"helmet":["hpPct","atkFlat","atkPct","defFlat","defPct","critR","critD","effRes","eff"],"armor":["hpFlat","hpPct","defPct","spd","critR","critD","effRes","eff"],"boots":["hpFlat","hpPct","defFlat","defPct","atkFlat","atkPct","spd","critR","critD","effRes","eff"],"necklace":["hpFlat","hpPct","defFlat","defPct","atkFlat","atkPct","spd","critR","critD","effRes","eff"],"ring":["hpFlat","hpPct","defFlat","defPct","atkFlat","atkPct","spd","critR","critD","effRes","eff"]},"SETS":["dragon","guardian","phoenix","immortal","shadow","jade","berserker","gambler","sage","phantom","aegis","warlord","mirage"],"SCHOOLS":["thunder","flame","void","iron","heaven","poison","mountain","star","blood","chaos","dream","phantom"],"BUFFS":["bf_atk1","bf_hp1","bf_spd1","bf_def1","bf_atk2","bf_hp2","bf_spd2","bf_def2","bf_crit","bf_pierce","bf_drain","bf_eff","bf_shield","bf_burst","bf_tank","bf_all","bf_regen","bf_counter","bf_dodge"],"ELEMS":["fire","water","wood","metal","earth"],"MAX_CL":100,"MAX_ML":100};
 // RULES-END
@@ -192,12 +192,17 @@ async function boardPost(path, d, env, origin, now, ver) {
     const c = d.card; const bad = cardProblem(c);
     if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
     const gh = cardHash(c);
-    const old = await env.DB.prepare("SELECT pid, pub, rc, status, season FROM heroes WHERE hid = ?").bind(hid).first();
+    const old = await env.DB.prepare("SELECT pid, pub, rc, status, season, best FROM heroes WHERE hid = ?").bind(hid).first();
     if (old && old.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);               // another browser owns it: use the recovery code
-    if (old && old.pub && now - old.pub < PUB_GAP) return json({ ok: 0, error: "rate", wait: PUB_GAP - (now - old.pub) }, origin, 429);
     // logged clears this season: the score and the "this build has fought" check
-    const best = await env.DB.prepare("SELECT MAX(st) AS b FROM clears WHERE hid = ? AND season = ? AND brk = 0").bind(hid, SEASON).first();
+    const best = await env.DB.prepare("SELECT st AS b, rcv FROM clears WHERE hid = ? AND season = ? AND brk = 0 ORDER BY st DESC, rcv ASC LIMIT 1").bind(hid, SEASON).first();
     const score = best && best.b ? best.b : 0;
+    // v1.1.2e: a new best always updates the entry (its Power, level and gear are those of the clear that set it);
+    // other updates stay at one every 10 minutes, and two new bests at least 3 seconds apart.
+    // (heroes.best already follows the logged clears, so "new" means: the best clear arrived after the last update)
+    const newBest = !old || old.season !== SEASON || !old.pub || (best && best.rcv > old.pub);
+    const gap = newBest ? NEW_BEST_GAP : PUB_GAP;
+    if (old && old.pub && now - old.pub < gap) return json({ ok: 0, error: "rate", wait: gap - (now - old.pub) }, origin, 429);
     if (score < BOARD_FROM) return json({ ok: 0, error: "stage", best: score }, origin, 400);
     // v1.1.2: checked piece by piece — a piece seen in a clean logged clear this season is accepted; unseen pieces wait for the next clear
     const nNew = unseen(c, await seenFps(env, hid));

@@ -1274,11 +1274,12 @@ def t_v112d_enroll(g):
     g.ctx.route("**/homa-telemetry.do-thienan-contact.workers.dev/**", worker)
     g.create_char(); P.wait_for_timeout(300)
     k, p = save_key(g)
-    p["storyCleared"] = True; p["achievements"]["endlessBest"] = 20; p["cl"] = 80
+    p["storyCleared"] = True; p["achievements"]["endlessBest"] = 20; p["cl"] = 100; p["masteryLv"] = 40
     p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map(sl=>{const e=makeEquip(60,'endless',{slot:sl.id,rarity:'mythic'});e.level=15;return e})")
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
     P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.2c',v2:'1.1.2c'});localStorage.setItem('homa_tel',JSON.stringify(t))}")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(500)
+    P.evaluate("()=>window._homaSetSeed&&window._homaSetSeed(11)")
     P.locator(".hub-cta").click(); P.wait_for_timeout(2000)
     P.locator(".ctl.auto").first.click(); P.wait_for_timeout(200)
     st0 = g.state()["run"]["achievements"]["stages"]
@@ -1296,6 +1297,34 @@ def t_v112d_enroll(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v112e_ui(g):
+    """1.1.2e — effect descriptions stay inside the window; the board list has no repeated column words and centred numbers."""
+    P = g.page; r = {}
+    g.create_char(); P.wait_for_timeout(300)
+    mock = json.loads(json.dumps(BOARD_MOCK)); mock["top"][0]["card"]["eq"][0]["set"] = "dragon"; mock["top"][0]["card"]["eq"][1]["set"] = "dragon"
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(mock)))
+    P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
+    row = P.locator(".hb-row").first
+    r["row_words"] = not any(w in row.inner_text() for w in ("Total Power", "Stage", "Level"))
+    r["centred"] = P.evaluate("()=>[...document.querySelectorAll('.hb-row .hb-num')].every(e=>getComputedStyle(e).alignItems==='center')")
+    r["same_sets"] = P.locator(".hb-row .hb-setc").inner_text() == P.locator(".hb-detp .hb-stats .hb-setc").inner_text()
+    P.locator(".hub-tab", has_text="Adventure").click(); P.wait_for_timeout(300)
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2500)
+    inside = []
+    chips = P.locator(".fxc")
+    for i in range(chips.count()):
+        try: chips.nth(i).hover(timeout=1500)
+        except Exception: continue
+        P.wait_for_timeout(250)
+        if P.locator(".fxc-tip").count():
+            b = P.locator(".fxc-tip").first.bounding_box()
+            inside.append(b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 1440 and b["y"] + b["height"] <= 900)
+        P.mouse.move(1, 1); P.wait_for_timeout(300)
+    r["tips"] = inside
+    ok = r["row_words"] and r["centred"] and r["same_sets"] and inside and all(inside) and not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": bool(ok), "detail": str(r)}
+
+
 BOARD_MOCK = {"season": "1.1.2", "total": 1, "top": [{"hid": "a" * 28, "name": "Lê Thử", "code": "1234", "elem": "fire", "art": "flame", "cl": 60, "best": 45, "pw": 52000,
     "status": "ok", "why": "older save", "upd": 0,
     "card": {"v": 1, "season": "1.1.2", "name": "Lê Thử", "code": "1234", "elem": "fire", "cl": 60,
@@ -1310,7 +1339,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
