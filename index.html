@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <!-- Built by tools/build.js from src/index.src.html — edit the source, not this file. -->
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8"/>
+<!-- v1.1.2f: the game has its own Vietnamese; a browser translation rewrites the page under React and crashes it (removeChild) -->
+<meta name="google" content="notranslate"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2e</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.2f</title>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -985,20 +987,20 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2f - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2e...":"Loading Path of Heroes v1.1.2e...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2f...":"Loading Path of Heroes v1.1.2f...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2e - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2f - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -2990,7 +2992,11 @@ Object.assign(I18N_VI, {
   "The six pieces": "Sáu món",
   "Effect descriptions open on top of the page and stay inside the browser window, so they are never cut off": "Mô tả hiệu ứng hiện trên cùng trang và luôn nằm trong cửa sổ trình duyệt, không bị cắt chữ",
   "Hero Board: sets look the same in the list and in the hero's details (set badge and count, the name on hover)": "Bảng Anh Hùng: bộ trang bị hiển thị giống nhau ở danh sách và ở chi tiết anh hùng (biểu tượng bộ và số món, tên khi rê chuột)",
-  "Hero Board list: Level, Stage and Total Power are no longer repeated under each number, and the number columns and their headings are centred": "Danh sách Bảng Anh Hùng: Cấp, Ải và Lực chiến không còn lặp dưới mỗi số; các cột số và tiêu đề được căn giữa"
+  "Hero Board list: Level, Stage and Total Power are no longer repeated under each number, and the number columns and their headings are centred": "Danh sách Bảng Anh Hùng: Cấp, Ải và Lực chiến không còn lặp dưới mỗi số; các cột số và tiêu đề được căn giữa",
+  "The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings": "Tắt tính năng tự dịch trang của trình duyệt cho game: nó sửa trang ngầm dưới game và làm game dừng với lỗi \"removeChild\". Tiếng Việt của game nằm trong Cài đặt",
+  "Game Error": "Lỗi trò chơi",
+  "Reload": "Tải lại",
+  "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload.": "Lỗi này thường do tính năng tự dịch của trình duyệt. Hãy tắt dịch cho trang này (game đã có tiếng Việt trong Cài đặt), rồi tải lại."
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -4197,7 +4203,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.2e")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.2f")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -20842,6 +20848,13 @@ function CharSelectModal({
   }, "Next \u2192")));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.2f",
+  date: "22/12/2026",
+  changes: [{
+    cat: "Fixes",
+    items: ["The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings"]
+  }]
+}, {
   ver: "v1.1.2e",
   date: "22/12/2026",
   changes: [{
@@ -27279,7 +27292,7 @@ function App() {
       style: {
         letterSpacing: 2
       }
-    }, "v1.1.2e"), React.createElement(CurrencyBar, {
+    }, "v1.1.2f"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -27560,17 +27573,22 @@ class ErrorBoundary extends React.Component {
         style: {
           whiteSpace: 'pre-wrap',
           marginTop: 10
+        },
+        "data-notr": ""
+      }, String(this.state.error)), /removeChild|insertBefore/.test(String(this.state.error)) && React.createElement('p', {
+        style: {
+          fontFamily: 'inherit',
+          fontSize: 'var(--fs-md)',
+          color: 'var(--text)'
         }
-      }, String(this.state.error)), React.createElement('button', {
-        onClick: () => this.setState({
-          hasError: false
-        }),
+      }, "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload."), React.createElement('button', {
+        onClick: () => location.reload(),
         style: {
           marginTop: 10,
           padding: '8px 16px',
           cursor: 'pointer'
         }
-      }, 'Retry'));
+      }, 'Reload'));
     }
     return this.props.children;
   }
