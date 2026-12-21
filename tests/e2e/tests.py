@@ -1263,6 +1263,39 @@ def t_v112e(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v112d_enroll(g):
+    """1.1.2e — clearing Endless 20 logs the clear and enters the hero at once, even if the player goes to the main menu before the next stage."""
+    P = g.page; r = {}; sent = []
+    def worker(route):
+        req = route.request; path = req.url.split("workers.dev")[-1].split("?")[0]
+        sent.append((path, req.post_data or ""))
+        body = '{"ok":1,"status":"ok","best":20}' if path == "/b/publish" else ('{"season":"1.1.2","total":0,"top":[]}' if path.startswith("/b/board") else '{"ok":1}')
+        return route.fulfill(status=200, content_type="application/json", body=body, headers={"access-control-allow-origin": "*"})
+    g.ctx.route("**/homa-telemetry.do-thienan-contact.workers.dev/**", worker)
+    g.create_char(); P.wait_for_timeout(300)
+    k, p = save_key(g)
+    p["storyCleared"] = True; p["achievements"]["endlessBest"] = 20; p["cl"] = 80
+    p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map(sl=>{const e=makeEquip(60,'endless',{slot:sl.id,rarity:'mythic'});e.level=15;return e})")
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
+    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.2c',v2:'1.1.2c'});localStorage.setItem('homa_tel',JSON.stringify(t))}")
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(500)
+    P.locator(".hub-cta").click(); P.wait_for_timeout(2000)
+    P.locator(".ctl.auto").first.click(); P.wait_for_timeout(200)
+    st0 = g.state()["run"]["achievements"]["stages"]
+    for _ in range(300):
+        s = g.state()["run"]
+        if s and s["achievements"]["stages"] > st0: break
+        if s and s["phase"] == "loot_ready": P.keyboard.press("Space")
+        P.wait_for_timeout(400)
+    r["cleared_at"] = (s["stage"], s["phase"])
+    P.wait_for_timeout(2500)   # the clear is flushed at once; the entry 1.5 s later
+    logs = [b for u, b in sent if u == "/b/log"]
+    r["logged20"] = any('"st":20' in b for b in logs)
+    r["published"] = any(u == "/b/publish" for u, b in sent)
+    ok = r["cleared_at"][0] == 20 and r["logged20"] and r["published"]
+    return {"pass": bool(ok), "detail": str(r)}
+
+
 BOARD_MOCK = {"season": "1.1.2", "total": 1, "top": [{"hid": "a" * 28, "name": "Lê Thử", "code": "1234", "elem": "fire", "art": "flame", "cl": 60, "best": 45, "pw": 52000,
     "status": "ok", "why": "older save", "upd": 0,
     "card": {"v": 1, "season": "1.1.2", "name": "Lê Thử", "code": "1234", "elem": "fire", "cl": 60,
@@ -1277,7 +1310,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
