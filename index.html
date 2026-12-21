@@ -5567,7 +5567,7 @@ const BOARD = (() => {
       localStorage.setItem("homa_board", JSON.stringify(st));
     } catch (e) {}
   };
-  const BOARD_RESET = Date.UTC(2026, 11, 21, 17, 40);
+  const BOARD_RESET = Date.UTC(2026, 11, 21, 20, 20);
   Object.keys(st.pub).forEach(h => {
     if ((st.pub[h].t || 0) < BOARD_RESET) {
       delete st.pub[h];
