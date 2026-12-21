@@ -2908,7 +2908,8 @@ Object.assign(I18N_VI, {
   "Main menu": "Menu chính",
   "Save this run and go back to the main menu": "Lưu lượt chơi và về menu chính",
   "Board": "Bảng",
-  "Your hero stands on the Hero Board": "Nhân vật của bạn đã có mặt trên Bảng Anh Hùng"
+  "Your hero stands on the Hero Board": "Nhân vật của bạn đã có mặt trên Bảng Anh Hùng",
+  "Flame Palm's Ignition branch now sets off Burn as its name says: the target's Burn deals twice its remaining damage at once (it only worked on Poison before)": "Nhánh Ignition của Hỏa Diễm Chưởng giờ kích nổ Thiêu đốt đúng như tên gọi: Thiêu đốt trên mục tiêu gây ngay gấp đôi sát thương còn lại (trước đây chỉ tác dụng lên Trúng độc)"
 });
 Object.assign(I18N_VI_NUM, {
   "Passive: every hit you take is lowered by a set percentage. Above #% the gain shrinks, and it never goes past #%.": "Bị động: mọi đòn bạn nhận bị giảm theo một tỉ lệ cố định. Trên #% hiệu quả giảm dần và không vượt quá #%.",
@@ -2925,7 +2926,8 @@ Object.assign(I18N_VI_NUM, {
   "# new piece(s) appear after your next logged Endless clear": "# món mới sẽ hiện sau ải Vô Tận ghi nhận kế tiếp",
   "Season #.#": "Mùa #.#",
   "Near your Power (#)": "Gần Lực chiến của bạn (#)",
-  "Rebuilt with v#.# rules": "Dựng lại theo luật v#.#"
+  "Rebuilt with v#.# rules": "Dựng lại theo luật v#.#",
+  "💥 Ignition: Burn #t → #": "💥 Ignition: Thiêu đốt # lượt → #"
 });
 Object.assign(I18N_VI, {
   "Path of Heroes": "Con đường Anh Hùng"
@@ -14236,6 +14238,21 @@ function _executeSkill(s, mi) {
         poisonDur: 0
       };
     }
+    if (move.detonates && (ne.dotTurns || 0) > 0 && ne.hp > 0) {
+      const dd = Math.floor((ne.dotDmg || 5) * ne.dotTurns * 2);
+      statDmg += dd;
+      eRecv[ne.id] = (eRecv[ne.id] || 0) + dd;
+      log = [...log.slice(-60), {
+        id: uid(),
+        msg: `💥 Ignition: Burn ${ne.dotTurns}t → ${dd}`,
+        cls: "aoe"
+      }];
+      ne = {
+        ...ne,
+        hp: Math.max(0, ne.hp - dd),
+        dotTurns: 0
+      };
+    }
     if (ne.hp <= 0 && move.healOnKill) kills++;
     return ne;
   };
@@ -18701,7 +18718,7 @@ function _skillClauses(m, opt) {
   if (m.atkDebuff) c(`${F("atk_down").en} ${m.atkDebuff}% for 2 turns`, `${F("atk_down").vi} ${m.atkDebuff}% trong 2 lượt`);
   if (m.provoke) c(`${m.provoke}% chance of ${F("provoke").en}`, `${m.provoke}% tỉ lệ ${F("provoke").vi}`);
   if (m.taunt) c(`${F("provoke").en} on every enemy`, `${F("provoke").vi} mọi kẻ địch`);
-  if (m.detonates) c(`${F("detonate").en} the target's ${F("poison").en} stacks for double their damage`, `${F("detonate").vi} các tầng ${F("poison").vi} của mục tiêu, gây gấp đôi sát thương của chúng`);
+  if (m.detonates) c(`${F("detonate").en} on each hit: the target's ${F("burn").en} deals twice its remaining damage at once, and its ${F("poison").en} deals two turns of damage at once`, `${F("detonate").vi} mỗi đòn: ${F("burn").vi} trên mục tiêu gây ngay gấp đôi sát thương còn lại, ${F("poison").vi} gây ngay sát thương của hai lượt`);
   if (m.spreadPoison) c(`spreads ${F("poison").en} to one more enemy`, `lan ${F("poison").vi} sang thêm một kẻ địch`);
   if (m.execute) c(`${F("execute").en}: +${m.execute}% damage to targets under 30% HP`, `${F("execute").vi}: +${m.execute}% sát thương lên mục tiêu dưới 30% HP`);
   if (m.bonusCrit) c(`+${m.bonusCrit}% CRT on this skill`, `+${m.bonusCrit}% CRT ở chiêu này`);
@@ -20564,7 +20581,7 @@ const CHANGE_LOGS = [{
     items: ["The turn order is a thin bar instead of a box", "The info button on the cards is smaller", "The hero and target cards keep the same height, so their HP bars line up", "The forecast tag sits above each enemy, so its frame no longer changes size", "After a whole stage, Main menu sits next to Next", "Auto: effect skills look for a target that does not have the effect yet and weigh the target's RES; DEF Up and Regen skills such as Iron Skin are now cast (about 8 times as often in 200 test duels)"]
   }, {
     cat: "Martial arts",
-    items: ["Every skill and branch text is written from the numbers the game uses: the main effect first, effect names as in the Encyclopedia, at most two sentences", "Three new entries in the effect list: Damage Reduction, Clone Bomb and HP Cost", "Bulk dismantle for spare arts by school, tier and rarity, with a confirm; you get skill books back as with one art"]
+    items: ["Flame Palm's Ignition branch now sets off Burn as its name says: the target's Burn deals twice its remaining damage at once (it only worked on Poison before)", "Every skill and branch text is written from the numbers the game uses: the main effect first, effect names as in the Encyclopedia, at most two sentences", "Three new entries in the effect list: Damage Reduction, Clone Bomb and HP Cost", "Bulk dismantle for spare arts by school, tier and rarity, with a confirm; you get skill books back as with one art"]
   }, {
     cat: "Bag and character",
     items: ["Clear bag by gear type, by set (or gear with no set) and by rarity; every clean-up asks first and says how many items it removes", "Upgrading opens over the screen, so nothing has to be scrolled to reach it", "The first-find cards no longer come back: each kind of item is explained once"]
