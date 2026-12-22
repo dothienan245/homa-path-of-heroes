@@ -12,6 +12,7 @@ function foeIcon(e){return isRival(e)?<HeroFace elem={e.elemId} flip/>:(ENEMY_EM
 const FOE_SPOTS={1:[[22,.4]],2:[[29,.08],[14,.72]],3:[[37,0],[12,.42],[24,1]],4:[[43,0],[20,.3],[31,.72],[8,1]]};
 function foeSpot(i,n,run){
   if(n===2&&run.enemies[0]?.isBoss)return[[28,.5],[9,.05]][i];
+  if(n===1&&isRival(run.enemies[0]))return[22,0];   // v1.1.3d: a rival hero stands in front, clear of its bar at the top
   const t=FOE_SPOTS[Math.min(4,Math.max(1,n))];return t[i]||[8+(i*11)%34,(i*.37)%1]}
 const spotStyle=([x,d],z)=>({"--x":x,"--d":d,zIndex:z!=null?z:20-Math.round(d*10)});
 // the ground: lines that run to one point far away, and rows that get closer together with distance

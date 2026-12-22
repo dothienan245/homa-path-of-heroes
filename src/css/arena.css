@@ -10,9 +10,9 @@
 .ar-hills::after{content:"";position:absolute;inset:0;background:var(--hill-2);clip-path:polygon(0 92%,12% 76%,22% 84%,34% 70%,48% 90%,60% 80%,74% 88%,86% 72%,100% 86%,100% 100%,0 100%)}
 .ar-floor{position:absolute;left:0;right:0;bottom:0;height:66%;overflow:hidden;background:linear-gradient(var(--gr-1),var(--gr-2));border-top:1px solid var(--gr-line)}
 .ar-floor svg{display:block;width:100%;height:100%}.ar-floor path{stroke:var(--gr-line);stroke-width:1}
-.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(min(var(--h)*1cqh,var(--h)*4.6px)*var(--k));position:absolute;bottom:calc(8cqh + var(--d,0)*var(--rise,47)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
-.unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*1%);transform:translateX(50%)}
-.unit.enemy{--h:24}.unit.enemy.boss{--h:40}.unit.player,.unit.rival,.unit.rival.boss{--h:54}.unit.clone{--h:46}
+.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(min(var(--h)*1cqh,var(--h)*7.4px,var(--h)*.8cqw)*var(--k));position:absolute;bottom:calc(var(--base,60px) + var(--d,0)*var(--rise,36)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
+.unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*var(--xs,1)*1%);transform:translateX(50%)}
+.unit.enemy{--h:25}.unit.enemy.boss{--h:46}.unit.player,.unit.rival,.unit.rival.boss{--h:60}.unit.clone{--h:50}
 .unit.can{cursor:pointer}
 /* the ring on the ground replaces the old square frame: element colour, gold for the target and for the hero whose turn it is */
 .unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.09);width:calc(var(--u)*1.12);height:calc(var(--u)*.32);transform:translateX(-50%);border-radius:50%;box-sizing:border-box;
@@ -20,11 +20,8 @@
 .unit.player::before,.unit.rival::before,.unit.clone::before{width:calc(var(--u)*.58);height:calc(var(--u)*.17);bottom:calc(var(--u)*-.05)}
 .unit.target::before,.unit.player.ready::before{border-color:var(--gold);border-width:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
 .unit .u-sprite{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;font-size:calc(var(--u)*.86);line-height:1;transform-origin:50% 100%}
-.unit.enemy:not(.rival) .u-sprite{color:color-mix(in srgb,var(--text) 80%,var(--ucol,var(--text)));align-items:center}
+.unit.enemy:not(.rival) .u-sprite{color:color-mix(in srgb,var(--text) 80%,var(--ucol,var(--text)))}
 .unit.clone{opacity:.8}.unit.clone .hero-pic{filter:grayscale(1) brightness(.42)}[data-theme="kim-da"] .unit.clone .hero-pic{filter:grayscale(1) brightness(1.15) opacity(.6)}
-.unit .u-tag{position:absolute;top:100%;font-size:.6875rem;line-height:1.1;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap;transform:translateY(-35%)}
-.unit>.intent{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);max-width:none;white-space:nowrap;z-index:3}
-.unit.rival>.intent{bottom:auto;top:6%;left:20%}
 .unit.acted .u-sprite{color:var(--gold-hi)}
 .unit.dead{opacity:0;transition:opacity .6s .3s;pointer-events:none}
 .hero-pic{display:block;height:100%;width:auto;max-width:none;flex:0 0 auto;object-fit:contain;object-position:50% 100%;pointer-events:none}.hero-pic.flip,.hero-face.flip{transform:scaleX(-1)}
@@ -35,80 +32,104 @@
 @keyframes heroBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
 .unit.player .an-idle,.unit.clone .u-sprite,.unit.rival .an-idle{animation:heroBreath 3.2s ease-in-out infinite}
 /* the hero on the home page and between the gear slots */
-.hc-sprite:has(.hero-pic),.pd-sprite:has(.hero-pic){font-size:0;display:flex;justify-content:center;min-height:0}
-.hc-io>.hc-rc{grid-column:1/-1}.pd-sprite .hero-pic{height:230px}
-/* ===== v1.1.3c battle layout: the field takes the whole width; under it, in this order: your card, the target, the skills, the log */
-.battle-left,.cards{display:contents}
-.battle-main{flex:1;min-height:0;display:grid;gap:var(--sp-2) var(--sp-3);
-  grid-template:"arena arena arena arena" minmax(220px,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)}
-.actor-card.left{grid-area:me}.actor-card.right{grid-area:foe}.skills2{grid-area:skills}.logpanel{grid-area:log}
-/* info cards: chips on one line (swipe for more) and a last line of fixed height, so nothing moves when a Shadow Clone, a tag or an effect appears */
-.actor-card.panel{gap:4px;padding:8px 10px;min-height:0}.actor-card>.ac-head,.actor-card>.ac-hp{flex:0 0 auto}.actor-card .ac-head{min-height:36px}
-.actor-card>.ac-hp{padding:4px 6px;gap:3px}.actor-card .ac-nums{line-height:1.2}.actor-card .ac-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}
-.ac-hp>.fxrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:28px;min-height:28px!important;flex:0 0 28px}.ac-hp>.fxrow::-webkit-scrollbar{display:none}.ac-hp>.fxrow>*{flex:0 0 auto}
-.ac-hp>.ac-intent,.ac-hp>.ac-clone2{height:24px;min-height:0!important;overflow:hidden;flex:0 0 24px}
-.ac-hp>.ac-intent{flex-direction:row;align-items:center;gap:6px;white-space:nowrap}.ac-intent .intent.full{flex-wrap:nowrap;white-space:nowrap;min-width:0;overflow:hidden}
-.ac-hp>.ac-clone2{padding:0 6px;row-gap:1px}.ac-clone2 .acc-l,.ac-clone2 .acc-n{line-height:1.25}.ac-clone2 .acc-bar{height:4px;border-width:0}
-/* skills: compact tiles, lower than the cards — icon, effect icons, damage. Name and text: point at the tile, or hold it on a phone */
-.skills2{display:grid;grid-template-columns:repeat(3,88px) 40px;gap:var(--sp-2);align-self:center;align-items:stretch}
-.skill2{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:0;height:104px;padding:8px 4px 5px}
-.skill2 .sk-icon{font-size:2.1rem;line-height:1}
-.skill2 .sk-fx{display:flex;justify-content:center;gap:2px;margin:0;height:20px}.skill2 .sk-fx .fxc.sm{width:19px;height:19px}
-.skill2 .sk-meta{font-size:var(--fs-xs);line-height:1.2;color:var(--text-2);white-space:nowrap}
-.skill2>.sk-key{top:3px;left:5px;border:0;padding:0;line-height:1.2}
-.sk-set{min-width:0!important;min-height:0;padding:0;font-size:1.15rem}.sk-set.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+.hc-sprite:has(.hero-pic){font-size:0;display:flex;justify-content:center;min-height:0}
+.hc-io>.hc-rc{grid-column:1/-1}
+/* ===== v1.1.3d battle layout: the field fills the screen; your card, the skills and the log lie on its lower edge (--base is their height) ===== */
+.battle-left{display:contents}
+.battle-main{--base:128px;position:relative;flex:1;min-height:0;display:grid;grid-template:"arena" minmax(0,1fr) / minmax(0,1fr)}
+.cards,.skills2,.logpanel{grid-area:arena;align-self:end;z-index:25}
+.cards{justify-self:start;width:min(390px,34%);margin:0 0 10px 10px}
+.actor-card.panel{gap:6px;padding:8px 10px;background:color-mix(in srgb,var(--panel) 90%,transparent);border-color:var(--line-strong)}
+.actor-card .ac-head{min-height:36px}.actor-card .ac-hp{border:0;background:none;padding:0;gap:3px;justify-content:flex-start}
+.actor-card .ac-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.actor-card .ac-nums{line-height:1.2}
+/* HP and effects share one line of fixed height, so nothing moves when an effect comes or goes; more effects: swipe */
+.ac-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px}.ac-foot>.ac-nums{flex:0 0 auto;gap:8px}
+.ac-foot>.fxrow{flex:0 1 auto;min-width:0;min-height:0;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 5px 5px 0}.ac-foot>.fxrow::-webkit-scrollbar{display:none}.ac-foot>.fxrow>*{flex:0 0 auto}
+.u-head.clone-h{width:max(112px,calc(var(--u)*.55))}.clone-h .hpbar>div{background:#8a5cc2}
+/* skills: round buttons where the right thumb rests. Ready = a ring in the hero's colour; cooling down = dark, with the turns left as a big number and the ring filling up */
+.skills2{justify-self:end;display:flex;align-items:center;gap:12px;height:104px;margin:0 318px 12px 0}
+.skill2{position:relative;order:1;flex:0 0 92px;width:92px;height:92px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;overflow:visible;background:var(--panel-raised);border:3px solid var(--line-strong)}
+.skill2 .sk-icon{font-size:2.9rem;line-height:1}
+.skill2.is-rdy{border-color:var(--ecol,var(--gold));box-shadow:0 0 0 3px color-mix(in srgb,var(--ecol,var(--gold)) 32%,transparent),0 0 18px color-mix(in srgb,var(--ecol,var(--gold)) 50%,transparent)}
+.skill2.is-dis .sk-icon{opacity:.42}
+.skill2.is-cd,.skill2.is-cd:hover{--cdb:color-mix(in srgb,var(--text) 62%,var(--panel));--cdt:var(--panel);border-color:transparent;background:radial-gradient(closest-side,var(--cdb) 0 calc(100% - 5px),transparent calc(100% - 4px)),conic-gradient(var(--ecol,var(--gold)) calc(var(--cdp)*1%),var(--line-strong) 0) border-box}
+[data-theme="kim-da"] .skill2.is-cd{--cdb:#0b0d18;--cdt:var(--text)}
+.skill2.is-cd .sk-icon{opacity:.22;color:var(--cdt)}.sk-cdn{position:absolute;inset:0;display:grid;place-items:center;font-size:2.3rem;font-weight:700;color:var(--cdt)}
+.skill2>.sk-key,.go2>.sk-key{top:-3px;left:-1px;width:20px;height:20px;padding:0;line-height:1;border-radius:50%;display:grid;place-items:center;background:var(--panel-raised);color:var(--text);border:1px solid var(--line-strong)}
+.sk-dmg{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);font-size:var(--fs-xs);font-weight:600;line-height:1.35;padding:0 7px;border-radius:9px;background:var(--panel-raised);border:1px solid var(--line-strong);color:var(--text);white-space:nowrap}
+.skill2 .sk-fx{position:absolute;right:-7px;top:2px;margin:0;flex-direction:column;gap:2px}.skill2 .sk-fx .fxc.sm{width:22px;height:22px;border-radius:50%}.skill2.is-cd .sk-fx{display:none}
+.sk-set{order:0;flex:0 0 44px;width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:1.15rem}.sk-set.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+/* when the wave is over the way on takes the place of the skills, in the same shape */
+.battle-left.is-rest .skill2{display:none}
+.go2{position:relative;order:1;flex:0 0 104px;width:104px;height:104px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;border:3px solid var(--gold-lo,var(--gold))}
+.go2>.sk-dmg{bottom:-9px;font-size:var(--fs-sm);padding:1px 10px}.go2 .sk-icon{font-size:1.7rem;line-height:1}.go2>.sk-key.in{position:absolute;top:0;left:0;margin:0}
+.ctl.go.go2.boss,.ctl.go.go2.boss:hover:not(:disabled){background:#a32a20;color:#fff;border-color:#6d1810}
+.go2--s{flex-basis:66px;width:66px;height:66px;background:var(--panel-raised);border:2px solid var(--line-strong)}.go2--s>.sk-dmg{font-size:var(--fs-xs);padding:0 7px}
+/* over an enemy's head: HP, and what lies on it. The target shows everything, the others the three effects that matter most */
+.u-head{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;width:max(82px,calc(var(--u)*.9))}
+.u-head.is-t{width:max(148px,calc(var(--u)*1.25));z-index:5}.unit.enemy.target{z-index:24!important}
+.u-head .hpbar{background:color-mix(in srgb,var(--text) 28%,var(--panel));border-color:color-mix(in srgb,var(--text) 45%,transparent)}
+.u-head .hp-ok,.u-head .hp-low,.boss-bar .hp-ok,.boss-bar .hp-low{background:#a8321f}
+.uh-n{display:flex;justify-content:space-between;gap:8px;width:100%;font-size:var(--fs-xs);line-height:1.2;color:var(--text);white-space:nowrap;text-shadow:0 0 4px var(--sky-1),0 0 4px var(--sky-1)}.uh-n>span{overflow:hidden;text-overflow:ellipsis}
+.uh-fx{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;padding-bottom:4px}.u-head:not(.is-t) .uh-fx{flex-wrap:nowrap}
+.uh-fx .fxc{background:var(--panel-raised)}.uh-fx .fxc.sm{width:22px;height:22px}.uh-m{font-size:var(--fs-xs);font-weight:600;white-space:nowrap}
+.uh-fx .fxc-t{right:-7px;bottom:-7px}.uh-fx .fxc:has(.fxc-s) .fxc-t{display:none}.uh-fx .fxc-s{left:auto;top:auto;right:-8px;bottom:-6px;background:var(--text);color:var(--world-0);border-radius:7px;line-height:14px;padding:0 3px}
+.u-warn{position:absolute;right:calc(100% + 5px);bottom:-3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#b3261a;color:#fff;font-weight:700;font-size:var(--fs-md);line-height:1;border:2px solid var(--panel-raised)}
+.boss-bar{position:absolute;z-index:26;top:10px;left:50%;transform:translateX(-50%);width:min(560px,52%);padding:6px 10px;border-radius:var(--rad-m);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line-strong);cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.boss-bar.is-t{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.bb-h{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm)}.bb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-h .medal{width:28px;height:28px;flex:0 0 28px;font-size:1rem}.bb-f{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}.bb-f .uh-fx{justify-content:flex-start;flex-wrap:nowrap;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:3px 9px 6px 0}.bb-f .uh-fx>*{flex:0 0 auto}.bb-i .intent.full{flex-wrap:nowrap;white-space:nowrap}
+.bb-i{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);white-space:nowrap}
+.foe-tip{position:absolute;z-index:30;top:10px;left:10px;width:236px;padding:8px 10px;font-size:var(--fs-xs);pointer-events:none}.ft-i{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}.ft-s{display:grid;grid-template-columns:1fr 1fr;gap:1px 12px}.ft-s>div{display:flex;justify-content:space-between}
 /* buttons on the field */
 .controls{position:absolute;top:8px;right:8px;z-index:26;display:flex;flex-wrap:nowrap;gap:5px}.controls .ctl{min-width:40px;min-height:36px;padding:0 8px;justify-content:center;font-weight:600}
 .controls .ctl.auto{min-width:40px;flex:none}.controls .ctl:not(.on):not(.hot){background:color-mix(in srgb,var(--btn-bg) 90%,transparent)}
-.arena-go{position:absolute;right:10px;bottom:10px;z-index:26;display:flex;gap:8px}
 @keyframes autoTurn{to{transform:rotate(360deg)}}.ctl.auto.on .auto-i{animation:autoTurn 2.4s linear infinite}.battle[data-speed="2"] .ctl.auto.on .auto-i{animation-duration:1.2s}
 html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-motion:reduce){.auto-i{animation:none!important}}
-/* log: a small panel at the end of the row that can be enlarged over the field; on narrow or short screens only its button shows */
+/* log: a small panel in the corner that can be enlarged over the field; on narrow or short screens only its round button shows */
+.logpanel.panel{justify-self:end;width:300px;height:112px;margin:0 10px 10px 0;padding:0;background:color-mix(in srgb,var(--panel) 90%,transparent)}
 .logpanel .log-tabs{align-items:center;padding:4px 8px 0;flex-direction:row-reverse;justify-content:space-between}.log-tl{display:flex;gap:2px}.log-tab{min-height:28px}.log-big{min-height:28px;min-width:28px;padding:0;border:1px solid var(--btn-line)}
-.logpanel>.log-body{flex:1 1 0;min-height:0}
-.log-toggle{display:none}.battle-main{position:relative}
-.logpanel.open{grid-area:arena;position:absolute;z-index:40;right:0;bottom:0;top:52px;width:min(460px,60%);box-shadow:var(--shadow-lg)}
+.logpanel>.log-body{flex:1 1 0;min-height:0}.log-toggle{display:none}
+.logpanel.panel.open{position:absolute;align-self:stretch;z-index:40;right:0;bottom:0;top:52px;height:auto;margin:0;width:min(460px,60%);background:var(--panel);box-shadow:var(--shadow-lg)}
 @media (max-width:1100px),(max-height:500px){
-  .battle-main{grid-template:"arena arena arena arena" minmax(180px,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto 46px;gap:6px}
-  .logpanel:not(.open){align-self:center;width:auto;height:104px;border:0;background:none;box-shadow:none}.logpanel:not(.open)>.log-toggle{flex:1;border:1px solid var(--btn-line);border-radius:var(--rad-s);background:var(--btn-bg);flex-direction:column;justify-content:center;gap:4px;padding:0}.logpanel:not(.open) .lt-t,.logpanel:not(.open) .lt-a{display:none}
-  .logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body,.log-big{display:none}
-  .log-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:0;min-height:28px!important;padding:0 8px;font-size:var(--fs-xs);background:transparent}
-  .log-toggle>.c-2,.logpanel.open .lt-i{display:none}.logpanel.open{top:0;right:0;left:auto;z-index:41}.logpanel.open>.log-toggle{border-bottom:1px solid var(--line);flex:0 0 auto}.logpanel.panel{padding:0}
   .battle{height:100%}.actor-card .ac-sub>span:nth-of-type(-n+2){display:none}
-  .skills2{gap:6px}
+  .skills2{margin-right:62px}
+  .logpanel.panel:not(.open){width:44px;height:44px;margin:0 10px 42px 0;border:0;background:none;box-shadow:none}.logpanel:not(.open)>.log-toggle{width:100%;height:100%;min-height:0;padding:0;justify-content:center;border:1px solid var(--btn-line);border-radius:50%;background:var(--btn-bg)}
+  .logpanel:not(.open) .lt-t,.logpanel:not(.open) .lt-a,.logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body,.log-big,.logpanel.open .lt-i{display:none}
+  .log-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:0 8px;font-size:var(--fs-xs);background:transparent}
+  .logpanel.panel.open{top:0;z-index:41}.logpanel.open>.log-toggle{flex:0 0 auto;border:0;border-bottom:1px solid var(--line)}
 }
 @media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(100dvh - 150px)}}
-/* a tall phone (only when "turn your phone" was passed) */
-@media (max-width:720px) and (min-height:501px){.battle-main{grid-template:"arena arena" minmax(220px,38vh) "me foe" auto "skills log" auto / minmax(0,1fr) minmax(0,1fr)}.skills2{justify-self:start}.logpanel:not(.open){width:46px;justify-self:end}
-  .skill2>.sk-key{display:none}.logpanel.open>.log-body{max-height:none}}
+/* a tall phone (only when "turn your phone" was passed): the skills over the card */
+@media (max-width:720px) and (min-height:501px){.battle-main{--base:236px}.cards{justify-self:stretch;width:auto;margin:0 8px 8px}.skills2{height:auto;margin:0 10px 126px 0;gap:10px}.logpanel.panel:not(.open){justify-self:start;margin:0 0 212px 10px}.unit{--rise:30}
+  .skill2{flex-basis:76px;width:76px;height:76px}.boss-bar{top:58px;width:94%}}
 @media (max-height:500px) and (orientation:landscape){
-  .battle-main{grid-template:"arena arena arena arena" minmax(0,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto 42px;gap:4px 5px}
-  .unit>.intent{font-size:.625rem;padding:0 4px}
-  .actor-card.panel{padding:3px 6px;gap:1px}.actor-card .ac-head{min-height:26px}.actor-card>.ac-hp{padding:1px 4px;gap:1px}
-  .ac-hp>.hpbar{height:8px!important}.ac-hp>.fxrow,.ac-hp>.fxrow.empty{display:flex;height:20px;min-height:20px!important;flex:0 0 20px}.ac-hp>.fxrow .fxc{width:18px;height:18px;min-width:18px}.ac-hp>.fxrow .fxc-i{font-size:.7rem}.ac-hp>.fxrow .fxc-t{min-width:9px;height:9px;padding:0 1px;right:-3px;bottom:-1px;font-size:.5rem;line-height:9px}
-  .ac-hp>.ac-intent{display:none!important}.actor-card .ac-nums{font-size:.625rem}.actor-card .ac-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}.actor-card .ac-sub>span:nth-of-type(-n+2){display:none}.actor-card .ac-name{line-height:1.25}
-  .ac-hp>.ac-clone2{height:16px;flex:0 0 16px;padding:0 3px;border:0;row-gap:0}.ac-clone2 .acc-l,.ac-clone2 .acc-n{font-size:.5625rem;line-height:1.1}.ac-clone2 .acc-bar{height:3px}
-  .actor-card.left .ac-hp:not(:has(.ac-clone2))::after,.actor-card.right .ac-hp::after{content:"";height:16px;flex:0 0 16px}
-  .unit{--rise:38}
-  .logpanel:not(.open){height:74px}.skills2{gap:5px;grid-template-columns:repeat(3,64px) 40px}.skill2{height:74px;padding:4px 2px 2px;gap:3px}.skill2 .sk-icon{font-size:1.55rem}.skill2>.sk-key{display:none}
-  .skill2 .sk-fx{height:15px;gap:1px}.skill2 .sk-fx .fxc.sm{width:14px;height:14px;min-height:0;border-width:1px;border-radius:3px}.skill2 .sk-fx .fxc-i{font-size:.625rem}
-  .skill2 .sk-meta{font-size:.6875rem;min-height:0}
-  .controls{top:4px;right:4px;gap:4px}.controls .ctl{min-width:34px;min-height:32px;padding:0 6px}.controls .ctl.auto{min-width:34px}.arena-go{right:6px;bottom:6px}
-.pd-sprite .hero-pic{height:150px}
+  .battle-main{--base:74px}.unit{--rise:26;--xs:1.14}.unit.enemy{--h:24}.unit.enemy.boss{--h:40}.unit.player,.unit.rival,.unit.rival.boss{--h:56}.unit.clone{--h:46}
+  .cards{width:244px;margin:0 0 5px 5px}.actor-card.panel{padding:3px 7px;gap:2px}.actor-card .ac-head{min-height:28px}.actor-card .ac-name,.actor-card .ac-sub{line-height:1.2}
+  .ac-hp>.hpbar{height:8px!important}.ac-foot{height:26px}.ac-foot>.fxrow .fxc{width:20px;height:20px}.ac-foot>.fxrow .fxc-i{font-size:.75rem}
+  .skills2{gap:11px;height:78px;margin:0 6px 8px 0}.skill2{flex-basis:66px;width:66px;height:66px}.skill2 .sk-icon{font-size:2.1rem}.sk-cdn{font-size:1.7rem}.skill2 .sk-fx .fxc.sm{width:18px;height:18px}.sk-dmg{bottom:-10px}
+  .sk-set{flex-basis:40px;width:40px;height:40px}.logpanel.panel:not(.open){width:40px;height:40px;margin:0 283px 27px 0}
+  .go2{flex-basis:78px;width:78px;height:78px}.go2>svg{width:34px;height:34px}.go2>.sk-key{display:none}.go2--s{flex-basis:54px;width:54px;height:54px}.go2--s>.sk-dmg{padding:0 4px}
+  .battle-left.is-rest~.logpanel.panel:not(.open){margin-right:143px}.battle-left.is-rest:has(.go2--s)~.logpanel.panel:not(.open){margin-right:211px}
+  .u-head{width:62px;gap:2px}.u-head.clone-h{width:92px}.u-head.is-t{width:128px}.u-head .hpbar{height:6px!important}
+  .uh-fx{gap:7px;padding-bottom:4px}.uh-fx .fxc.sm{width:18px;height:18px}.u-head.is-t .uh-fx .fxc{width:20px;height:20px}.uh-fx .fxc-i{font-size:.75rem}
+  .u-warn{right:calc(100% + 4px);bottom:0;width:18px;height:18px;font-size:var(--fs-xs)}
+  .boss-bar{top:4px;left:auto;right:142px;transform:none;width:min(410px,54%);padding:3px 7px;gap:3px}.bb-h .medal{width:20px;height:20px;flex-basis:20px;font-size:.75rem}.boss-bar>.hpbar{height:8px!important}.bb-f{min-height:20px}.bb-f .fxc{width:20px;height:20px}.bb-i>span:first-child{display:none}
+  .foe-tip{display:none}.controls{top:4px;right:4px;gap:4px}.controls .ctl{min-width:34px;min-height:32px;padding:0 6px}.controls .ctl.auto{min-width:34px}
 }
+@media (max-height:375px) and (orientation:landscape){.unit{--rise:20}.unit.enemy{--h:21}.u-head{width:56px}.u-head.is-t{width:116px}}
 /* v1.1.3c: a chosen bag item opens docked at the bottom of the view, however long the bag is */
 .bag-det{position:sticky;bottom:4px;flex:0 0 auto;z-index:6;margin:0;max-height:min(62vh,420px);overflow:auto;background:var(--panel-raised);box-shadow:0 -6px 18px var(--shadow,rgba(0,0,0,.35))}
 .bag-dx{position:absolute;top:6px;right:6px}.bag-det>.row:nth-child(2){padding-right:36px}
 @media(min-width:1101px){.bag-det{bottom:calc(2px - var(--sp-3))}}
-@media (max-height:500px) and (orientation:landscape){.hero-right .bag-det{bottom:-6px}.bag-det{max-height:58dvh;padding:6px 8px;font-size:.75rem}.bag-det .up-pic{flex-basis:44px;width:44px;height:44px}.bag-det .mb-2{margin-bottom:2px}.bag-det .mt-2{margin-top:4px}.bag-det .sub-l{display:inline-block;width:49%;box-sizing:border-box}
+@media (max-height:500px) and (orientation:landscape){.hero-right .bag-det{bottom:-6px}.bag-det{max-height:58dvh;padding:6px 8px;font-size:var(--fs-xs)}.bag-det .up-pic{flex-basis:44px;width:44px;height:44px}.bag-det .mb-2{margin-bottom:2px}.bag-det .mt-2{margin-top:4px}.bag-det .sub-l{display:inline-block;width:49%;box-sizing:border-box}
   .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 60px)!important}}
 /* v1.1.3c: gear advisor — worn → suggested, as pictures */
 .adv .adv-ch,.adv2 .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
 .adv .adv-row,.adv2 .adv-row{display:flex;align-items:center;gap:7px;padding:6px;min-width:0}
 .adv-swap{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}.adv-swap .icell{--cell:42px;width:42px;height:42px}.adv-arr{font-size:1.1rem;color:var(--gold);line-height:1}
-.adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:.6875rem;line-height:1.3;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
+.adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:var(--fs-xs);line-height:1.3;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
 /* rarity tags */
-.rar-tag{display:inline-block;font-weight:600;color:var(--cat,var(--text));white-space:nowrap;line-height:1.45;vertical-align:middle;font-size:.6875rem}
+.rar-tag{display:inline-block;font-weight:600;color:var(--cat,var(--text));white-space:nowrap;line-height:1.45;vertical-align:middle;font-size:var(--fs-xs)}
 .hb-arts{display:flex;align-items:center;gap:5px;min-width:0}.hb-arts .hb-sets{min-width:0}
 [data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .hb-unvb.c-w{color:#7a4a00}
 /* v1.1.3c: recovery code window */
@@ -142,4 +163,4 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .cx-search input{padding-right:34px}.cx-search input::-webkit-search-cancel-button{display:none}.cx-clr{all:unset;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;box-sizing:border-box;display:grid;place-items:center;cursor:pointer;color:var(--text);background:var(--btn-bg);border:1px solid var(--btn-line);border-radius:50%}.cx-clr:hover,.cx-clr:focus-visible{background:var(--inset);color:var(--text)}
 /* fingers: the buttons on the field are at least 40 px */
 @media(pointer:coarse){.controls .ctl,.controls .ctl.auto{min-width:40px!important;min-height:40px!important}}
-@media(max-width:720px) and (min-height:501px){.controls .ctl,.controls .ctl.auto{min-width:44px!important;min-height:44px!important}.skills2{grid-template-columns:repeat(3,72px) 44px}.plist,.log-tab{min-height:44px!important}}
+@media(max-width:720px) and (min-height:501px){.controls .ctl,.controls .ctl.auto{min-width:44px!important;min-height:44px!important}.plist,.log-tab{min-height:44px!important}}

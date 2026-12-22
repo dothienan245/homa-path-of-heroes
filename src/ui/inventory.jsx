@@ -7,81 +7,54 @@ function Section({title,open:open0=true,children}){
   </div>;
 }
 
-function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked,setHoverEquip,onToggleLock,onSelectForUpgrade,onSelChange}){
-  const[forgeSlot,setForgeSlot]=useState(-1);
-  // v1.0.8: picking another item closes an open upgrade box
-  const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}onSelChange&&onSelChange()},[forgeSlot]);
-  const[reforgeSubIdx,setReforgeSubIdx]=useState(-1);
-  const forgeItem=forgeSlot>=0?run.equips[forgeSlot]:null;
-  const forgeCfg=forgeItem?RARITY_CONFIG[forgeItem.rarity]:null;
-  const forgeCanUp=forgeItem&&!locked&&!forgeItem.locked&&forgeItem.level<(forgeCfg?.maxLv||15)&&(run.dustStore[forgeItem.slot]||0)>=DUST_COST[forgeItem.level+1];
-  const forgeVis=forgeItem?getVisibleSubCount(forgeItem):0;
-  const forgeMainDisp=forgeItem?mainStatValue(forgeItem):0;
-  const forgeSet=forgeItem?.setId?SET_MAP[forgeItem.setId]:null;
-  return(<div>
-    {locked&&<div className="fs-xs c-2 mb-1">🔒 In combat — gear changes wait until the wave ends</div>}
-    {(()=>{const cell=i=>{const slot=EQUIP_SLOTS[i];const e=run.equips[i];const isSel=forgeSlot===i;
-        return <div key={slot.id} className="pd-slot"><ItemCell item={e} placeholder={slot.icon} sel={isSel}
-          drag={e&&!locked?{from:"equip",idx:i}:null} canDrop={d=>d&&d.from==="inv"&&d.slot===slot.id&&!locked}
-          onDrop={d=>{if(d.from==="inv"&&d.slot===slot.id&&!locked)onEquip&&onEquip(d.idx)}} onDouble={()=>{if(e&&!locked)onUneq(i)}}
-          onClick={()=>{if(!locked&&e){setForgeSlot(isSel?-1:i)}else setForgeSlot(-1)}}
-          onEnter={ev=>e&&tip.show(ev,e)} onLeave={tip.hide}/><span className="pd-l">{slot.name}</span></div>};
-      return <div className={`paperdoll ${locked?"dim45":""}`}>
-        <div className="pd-col">{cell(0)}{cell(2)}{cell(5)}</div>
-        <div className="pd-fig"><span className="pd-sprite"><HeroPic elem={run.elemId}/></span>
-          <span className={`medal el--${run.elemId||"none"} medal--32`}>{ELEM_MAP[run.elemId]?.icon||""}</span></div>
-        <div className="pd-col">{cell(1)}{cell(4)}{cell(3)}</div>
-      </div>})()}
-    {forgeItem&&<div className={`well mt-2 cat-b r--${forgeItem.rarity}`}>
-      <div className="row ai-c gap-2 mb-2">
-        <div className="fs-xl"><span className={`up-pic r--${forgeItem.rarity}`}><GearPic it={forgeItem} size={52} glyph={forgeItem.icon}/></span></div>
-        <div className="f1">
-          <div className="fs-sm c-1 b">{gearLabel(forgeItem)} <span className="gear-score">GS:{calcGearScore(forgeItem)}</span>{forgeItem.enhanced&&<span className="chip ml-1">✦ Enhanced</span>}</div>
-          <div className="row gap-1 ai-c">
-            <span className={`chip cat-b r--${forgeItem.rarity}`}>{R_NAME[forgeItem.rarity]}</span>
-            {forgeSet&&<span className="chip">{forgeSet.icon} {forgeSet.name}</span>}
-          </div>
-        </div>
-      </div>
-      <div className="main-l">✦ {STAT_LABEL[forgeItem.mainStat]} {forgeMainDisp}</div>
-      {(forgeItem.allSubStats||[]).map((sub,i)=>{const vis=i<forgeVis;const is15=forgeItem.level>=15;
-        const hasRf=(run.inventory||[]).some(x=>x.subtype==="reforge_stone");const isRf=reforgeSubIdx===i;
-        const canRf=hasRf&&(forgeItem.reforgedSub===undefined||forgeItem.reforgedSub===null||forgeItem.reforgedSub===i);
-        return(<div key={i}>
-          <div className={`sub-l${vis?"":" off"}${vis&&is15&&canRf?" can":""}${isRf?" on":""}`} onClick={()=>{if(vis&&is15&&canRf&&!locked)setReforgeSubIdx(isRf?-1:i)}}
-            >
-            {vis?`· ${STAT_LABEL[sub.key]} ${sub.val}`:"· ??? (+12)"}
-            {vis&&sub.rolls>0&&<span className="c-g fs-xs"> ({sub.rolls})</span>}
-            {vis&&is15&&canRf&&<span className="fr fs-xs c-1">🔄</span>}
-          </div>
-          {isRf&&<div className="line-in">
-            <div className="fs-xs c-1 mb-1">Reforge to:</div>
-            <div className="g-4">
-              {ALL_STATS.filter(st=>st!==forgeItem.mainStat&&st!==sub.key&&!(forgeItem.allSubStats||[]).some((s,j)=>j!==i&&s.key===st)).map(st=>
-                <button key={st} onClick={()=>{onReforge(forgeSlot,i,st);setReforgeSubIdx(-1)}} className="btn btn--s"
-                  >{STAT_LABEL[st]}</button>)}
-              <button onClick={()=>{onReforge(forgeSlot,i,sub.key);setReforgeSubIdx(-1)}} className="btn btn--s"
-                >Reroll</button>
-            </div>
-          </div>}
-        </div>)})}
-      <div className="row ai-c gap-2 mt-2">
-        <div className="f1">
-          <div className="fs-xs c-1">Level +{forgeItem.level} / {forgeCfg?.maxLv||15}</div>
-        </div>
-        {/* v6.6.5: Click Upgrade opens Universal Upgrade Box (shared with inventory) */}
-        <button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(forgeItem,forgeSlot)}} className="btn btn--s"
-          >
-          ⚒ Upgrade +{forgeItem.level}/{forgeCfg?.maxLv||15}</button>
-      </div>
-      <div className="row gap-1 mt-2">
-        <button onClick={()=>{onToggleLock(forgeSlot)}} className={`btn btn--s f1 ${forgeItem.locked?"c-hp":"c-2"}`}>
-          {forgeItem.locked?"🔓 Unlock":"🔒 Lock"}</button>
-        <button onClick={()=>{onUneq(forgeSlot);setForgeSlot(-1)}} className="btn btn--danger btn--s f1">
-          ✕ Unequip</button>
-      </div>
-    </div>}
-  </div>)}
+// v1.1.3d: the figure with its six slots shows pictures only (rarity colour, set badge, level). Fixed main stats on the left, chosen ones on the right.
+// One slot is in focus at a time and the bag follows it; the worn piece opens in full (substats included) beside the bag's detail box.
+const PD_L=["weapon","helmet","armor"],PD_R=["necklace","ring","boots"];
+function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose}){
+  const it=run.equips[fi],slot=EQUIP_SLOTS[fi];
+  if(!it)return <div className="well worn-box empty" role="region" aria-label="Worn"><div className="wb-t">Worn now</div><div className="c-2">{slot.name} · <span>Empty — pick a piece in the bag</span></div></div>;
+  const cfg=RARITY_CONFIG[it.rarity],vis=getVisibleSubCount(it),st=it.setId?SET_MAP[it.setId]:null;
+  return <div className={`well worn-box cat-b r--${it.rarity}`} role="region" aria-label="Worn">
+    <button className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close" onClick={onClose}>✕</button>
+    <div className="wb-h"><span className={`up-pic r--${it.rarity}`}><GearPic it={it} size={52} glyph={it.icon}/></span>
+      <div className="mw0"><div className="wb-t">Worn now</div><div className="fs-sm b">{gearLabel(it)} <span className="gear-score">GS:{calcGearScore(it)}</span></div>
+        <div className="row gap-1 ai-c wrap"><span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]}</span>{st&&<span className="fs-xs c-1">{st.icon} {st.name}</span>}<span className="fs-xs c-2">Level +{it.level} / {cfg?.maxLv||15}</span></div></div></div>
+    <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{String(mainStatValue(it))}</b></div>
+    <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{x.val}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
+    <div className="wb-a"><button className="btn btn--s" disabled={locked} onClick={()=>onSelectForUpgrade(it,fi)}>⚒ Upgrade</button>
+      <button className={`btn btn--s ${it.locked?"c-hp":""}`} disabled={locked} onClick={()=>onToggleLock(fi)}>{it.locked?"🔓 Unlock":"🔒 Lock"}</button>
+      <button className="btn btn--s btn--danger" disabled={locked} onClick={()=>onUneq(fi)}>✕ Unequip</button></div>
+  </div>}
+function SetList({run}){
+  const n={};run.equips.forEach(e=>{if(e&&e.setId)n[e.setId]=(n[e.setId]||0)+1});
+  const L=Object.entries(n).map(([id,c])=>{const st=SET_MAP[id];const steps=[2,3,4,6].filter(k=>st&&st["b"+k]);return{id,st,c,got:steps.filter(k=>k<=c).pop(),nx:steps.find(k=>k>c)}}).filter(x=>x.st).sort((a,b)=>(b.got||0)-(a.got||0)||b.c-a.c);
+  return <div className="set-list"><div className="wb-t">Gear sets</div>{L.length?L.map(x=>{const b=x.st["b"+(x.got||x.nx)];return <div key={x.id} className={`sl${x.got?" on":""}`}><span className="ico">{x.st.icon}</span><b>{x.st.name}</b><span className="sl-n" data-notr>{`${x.c}/${x.got&&!x.nx?x.got:x.nx}`}</span><span className="sl-d">{b?.desc||""}</span></div>}):<div className="c-2">No set pieces worn</div>}</div>}
+function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,focus,onFocus,cmpSlot,onAdvisor}){
+  const shown=focus||cmpSlot,fi=shown?EQUIP_SLOTS.findIndex(x=>x.id===shown):-1;
+  const cell=id=>{const i=EQUIP_SLOTS.findIndex(x=>x.id===id),slot=EQUIP_SLOTS[i],e=run.equips[i];
+    return <div key={id} className={`gslot${shown===id?" on":""}`} data-slot={id}><ItemCell item={e} placeholder={slot.icon} sel={shown===id}
+      drag={e&&!locked?{from:"equip",idx:i}:null} canDrop={d=>d&&d.from==="inv"&&d.slot===id&&!locked} onDrop={d=>{if(d.from==="inv"&&d.slot===id&&!locked)onEquip&&onEquip(d.idx)}}
+      onDouble={()=>{if(e&&!locked)onUneq(i)}} onClick={()=>onFocus(focus===id?null:id)}/><span className="gs-l">{slot.name}</span></div>};
+  return <div className={`gear-doll${fi>=0?" has-sel":""}`}>
+    {locked&&<div className="fs-xs c-2">🔒 In combat — gear changes wait until the wave ends</div>}
+    <div className="gd-main">
+      <div className="gd-col">{PD_L.map(cell)}</div>
+      <div className="gd-fig"><HeroPic elem={run.elemId}/><span className={`medal el--${run.elemId||"none"} medal--32`}>{ELEM_MAP[run.elemId]?.icon||""}</span></div>
+      <div className="gd-col">{PD_R.map(cell)}</div>
+    </div>
+    <div className="gd-low">{fi>=0?<WornBox run={run} fi={fi} locked={locked} onUneq={onUneq} onToggleLock={onToggleLock} onSelectForUpgrade={onSelectForUpgrade} onClose={()=>onFocus(null)}/>
+      :<React.Fragment><SetList run={run}/><button className="btn w-full" onClick={onAdvisor}>Gear Advisor</button></React.Fragment>}</div>
+  </div>}
+// what the whole hero gains or loses when the chosen bag piece is worn
+// (a fixed table: every stat keeps its place, so two pieces can be compared at a glance; the total power stands alone on top)
+function SwapDiff({run,item}){
+  const si=EQUIP_SLOTS.findIndex(x=>x.id===item.slot);if(si<0)return null;const te=[...run.equips];te[si]=item;
+  const f=eq=>[["HP",calcMaxHp(eq,run.stage,run.cl,run.buffs,run.mastery)],["ATK",calcAtk(eq,run.stage,run.cl,run.buffs,run.mastery)],["DEF",calcDef(eq,run.cl,run.buffs,run.mastery)],["SPD",calcSpd(eq,run.buffs,run.mastery)],
+    ["CRT",Math.min(100,calcCritR(eq,run.buffs,run.mastery)),"%"],["CDM",calcCritD(eq,run.buffs,run.mastery),"%"],["EFF",calcEff(eq,run.buffs,run.mastery),"%"],["RES",calcEffRes(eq,run.buffs,run.mastery),"%"]];
+  const a=f(run.equips),b=f(te);const pw=powerOf({...run,equips:te})-powerOf(run);
+  const cls=d=>d>0?"up":d<0?"dn":"eq",sg=(d,u="")=>d?`${d>0?"+":"−"}${Math.abs(d)}${u}`:"–";
+  return <div className="swap-d"><div className="sw-p"><span>If worn</span><span><span>Power rating</span>{pw?<b className={cls(pw)} data-notr>{`${pw>0?"▲ ":"▼ "}${sg(pw)}`}</b>:<b className="eq">No change</b>}</span></div>
+    <div className="sw-g">{a.map((x,i)=>{const d=Math.round((b[i][1]-x[1])*10)/10;return <div key={x[0]} className={cls(d)}><span>{x[0]}</span><b data-notr>{sg(d,x[2])}</b></div>})}</div></div>}
 
 // v1.0.9: the Items page of the bag — every consumable with its count and where it is used
 function ItemsList({run,onUse,locked}){
@@ -141,7 +114,7 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
-function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
+function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange,focus,onFocus,onCmp,closeKey}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
   const[filterStat,setFilterStat]=useState("");
@@ -150,6 +123,10 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
   const selInvIdx=selId==null?-1:inventory.findIndex(it=>it&&it.id===selId&&(artsPage?it.type==="martial":it.type==="equip"));
   const setSelInvIdx=i=>setSelId(i>=0&&inventory[i]?inventory[i].id:null);
   const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}if(selInvIdx>=0&&onSelChange)onSelChange()},[selInvIdx]);
+  // v1.1.3d: the bag follows the slot in focus on the figure, and tells it which slot the chosen piece belongs to; rarity and set filters stay
+  useEffect(()=>{if(artsPage||!onFocus)return;const t=focus||"all";setView("gear");setTab(t);setFilterStat("");setSelId(id=>{const it=inventory.find(x=>x&&x.id===id);return it&&(!focus||it.slot!==focus)?null:id})},[focus]);
+  useEffect(()=>{if(!artsPage&&closeKey)setSelId(null)},[closeKey]);
+  useEffect(()=>{onCmp&&onCmp(selInvIdx>=0?inventory[selInvIdx]?.slot:null)},[selId,selInvIdx]);
   const bagRef=useRef(null);   // v1.1.3c: the details stay docked at the bottom of the view; the chosen piece is kept in sight above them
   useEffect(()=>{if(selInvIdx<0)return;const f=requestAnimationFrame(()=>{if(!bagRef.current)return;const c=bagRef.current.querySelector(".icell.is-sel"),d=bagRef.current.querySelector(".bag-det");if(!c||!d)return;
     let p=c.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+2&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;if(!p)return;
@@ -199,7 +176,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
         <FilterChips label="Tier" value={tierF} onPick={setTierF} options={[["","T1 + T2"],["1","T1"],["2","T2"]]}/>
         <div className="ff"><div className="ff-l">School</div><PickList value={schoolF} onPick={setSchoolF} label="Filter by school" options={OPT.school()}/></div>
       </React.Fragment>:<React.Fragment>
-        <FilterChips label="Type" value={tab} onPick={k=>{setTab(k);setSelInvIdx(-1);setFilterStat("")}} options={OPT.slot()}/>
+        <FilterChips label="Type" value={tab} onPick={k=>{setTab(k);setSelInvIdx(-1);setFilterStat("");onFocus&&onFocus(k==="all"?null:k)}} options={OPT.slot()}/>
         <div className="ff"><div className="ff-l">Gear set</div><PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/></div>
         {isEquipTab&&<label className="ff"><div className="ff-l">Stat</div><select className="sel" value={filterStat} onChange={e=>setFilterStat(e.target.value)}><option value="">Any stat</option>{ALL_STATS.map(st=><option key={st} value={st}>{STAT_LABEL[st]}</option>)}</select></label>}
       </React.Fragment>}
@@ -220,7 +197,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
     {!arts&&view==="gear"&&<React.Fragment>
       <div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>
       {!phone&&<div className="bag-f">
-        <PickList value={tab} onPick={v=>{setTab(v);setSelInvIdx(-1);setFilterStat("")}} label="Filter by type" options={OPT.slot()}/>
+        <PickList value={tab} onPick={v=>{setTab(v);setSelInvIdx(-1);setFilterStat("");onFocus&&onFocus(v==="all"?null:v)}} label="Filter by type" options={OPT.slot()}/>
         <PickList value={rarF} onPick={setRarF} label="Filter by rarity" options={OPT.rarity("All rarities")}/>
         <PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/>
         <select className="sel" value={sortMode} onChange={e=>setSortMode(e.target.value)}>
@@ -241,9 +218,9 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
           onDouble={()=>{if(!locked&&(item.type==="equip"||item.type==="martial"))onEquip(idx)}}
           onContext={e=>{e.preventDefault();if(!locked)onDismantle(idx)}}
           hold={()=>{const eq=item.type==="equip"?run.equips[EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot)]:null;return itemSheet(item,eq&&eq.id!==item.id?eq:null)}}
-          onEnter={e=>{const si=item.type==="equip"?EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot):-1;const eq=si>=0?run.equips[si]:null;tip.show(e,item,eq&&eq.id!==item.id?eq:null);if(item.type==="equip"){setHoverEquip?.(item)}}}
+          onEnter={e=>{const si=item.type==="equip"?EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot):-1;const eq=si>=0?run.equips[si]:null;if(arts||selInvIdx!==idx)tip.show(e,item,eq&&eq.id!==item.id?eq:null);if(item.type==="equip"){setHoverEquip?.(item)}}}
           onLeave={()=>{tip.hide();setHoverEquip?.(null)}}
-          onClick={()=>{if(locked)return;if(pick)return onPickMerge(idx);const it=run.inventory[idx];if(it&&(it.type==="equip"||it.type==="martial")){setSelInvIdx(selInvIdx===idx?-1:idx)}else{setSelInvIdx(-1)}}}/>})}</div>)}
+          onClick={()=>{if(locked)return;if(pick)return onPickMerge(idx);if(!arts)tip.hide();const it=run.inventory[idx];if(it&&(it.type==="equip"||it.type==="martial")){setSelInvIdx(selInvIdx===idx?-1:idx)}else{setSelInvIdx(-1)}}}/>})}</div>)}
 
         {selInvIdx>=0&&run.inventory[selInvIdx]&&(()=>{const si=selInvIdx;const it=run.inventory[si];
       const isEq=it.type==="equip";const cfg=isEq?RARITY_CONFIG[it.rarity]:null;
@@ -261,6 +238,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
               {isEq&&<span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]}</span>}
               {it.type==="martial"&&<span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]} ×{RARITY_MULT[it.rarity]||1.0}</span>}
               {setInfo&&<span className="fs-xs c-1">{setInfo.icon} {setInfo.name}</span>}
+              {isEq&&<span className="fs-xs c-2">Level +{it.level} / {cfg?.maxLv||15}</span>}
             </div>
           </div>
         </div>
@@ -274,14 +252,10 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
           </div>)}
         </div>}
         {isEq&&<React.Fragment>
-          <div className="main-l">✦ {STAT_LABEL[it.mainStat]} {mainDisp}</div>
-          {(it.allSubStats||[]).slice(0,vis).map((sub,i)=>
-            <div className="sub-l" key={i}>· {STAT_LABEL[sub.key]} {sub.val}{sub.rolls>0&&<span className="c-g fs-xs"> ({sub.rolls})</span>}</div>)}
-          {vis<(it.allSubStats||[]).length&&<div className="sub-l off">· ??? (+12)</div>}
-          <div className="row ai-c gap-2 mt-2">
-            <div className="f1">
-              <div className="fs-xs c-1">Level +{it.level} / {cfg?.maxLv||15}</div>
-            </div>
+          <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{String(mainDisp)}</b></div>
+          <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{x.val}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
+          <SwapDiff run={run} item={it}/>
+          <div className="row ai-c gap-2 mt-2 det-up">
             {canUp&&<button onClick={()=>onUpgradeInv(si)} className="btn btn--s">
               ▲ +{it.level+1} ({DUST_COST[it.level+1]})</button>}
             {canUp&&(()=>{const ms=[3,6,9,12,15].find(m=>m>it.level);if(!ms)return null;
