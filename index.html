@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.3b</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.3c</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -163,22 +163,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .cr-unit.now{box-shadow:0 0 0 3px rgba(220,180,80,.35)}
 .cr-unit.low{opacity:.6}
 .cr-unit .cr-pct{position:absolute;top:100%;margin-top:1px;font-size:0.6875rem;line-height:1;color:var(--text-2)}
-.arena2{position:relative;height:min(40vh,360px);min-height:220px;border-radius:var(--rad-m);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 120%,#24284a 0%,#1a1d33 45%,var(--world-0) 100%);
-  display:flex;align-items:flex-end;justify-content:space-between;padding:0 5% 7%;overflow:hidden}
-.side{position:relative;display:flex;gap:var(--sp-5);align-items:flex-end;z-index:2}
-.side-r{flex-wrap:wrap;justify-content:flex-end;max-width:64%}
-/* v1.1.1b: every unit is the same kind of tile — size by role (hero > boss > enemy > shadow), colour from its element, gold ring for the target */
-.unit{--unit:104px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:var(--unit);padding:6px 6px 8px;border-radius:var(--rad-m);
-  border:2px solid color-mix(in srgb,var(--ucol,var(--line-strong)) 45%,transparent);background:color-mix(in srgb,var(--ucol,var(--line)) 10%,transparent);transition:border-color var(--t-fast),background var(--t-fast),box-shadow var(--t-fast);color:var(--text)}
-.unit .u-sprite{font-size:calc(var(--unit)*.58);height:calc(var(--unit)*.66);display:flex;align-items:center;justify-content:center;line-height:1;transform-origin:center bottom}
-.unit.enemy{--unit:88px}.unit.enemy.boss{--unit:112px}
-.unit.clone{--unit:72px;border-style:dashed;opacity:.9}.unit.clone .u-sprite{color:var(--text-2)}
-.unit.target{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 16px color-mix(in srgb,var(--gold) 30%,transparent);background:color-mix(in srgb,var(--gold) 14%,transparent)}
-.unit.player.ready{border-color:var(--gold)}
-.u-hp{display:block;width:80%;height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 18%,transparent);overflow:hidden}.u-hp i{display:block;height:100%;background:var(--hp);transition:width .3s}
-.ac-clone{display:flex;align-items:center;gap:6px}
-.unit.acted .u-sprite{color:var(--gold-hi)}
-.unit.dead{opacity:0;transition:opacity .6s .3s;pointer-events:none}
 .flash{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-size:var(--fs-xl);font-weight:600;color:var(--gold);text-shadow:0 2px 10px #000;white-space:nowrap;animation:flashIn .9s ease-out forwards}
 .flash.small{font-size:var(--fs-md);top:20%;color:var(--text)}
 .hpbar{position:relative;width:100%;background:var(--inset);border:1px solid var(--line);border-radius:3px;overflow:hidden}
@@ -218,8 +202,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
   .view{padding:var(--sp-2)}
   .crbar{gap:var(--sp-2);padding:var(--sp-1) var(--sp-2)}.cr-info{min-width:64px}
   .cr-unit{width:30px;height:30px;margin-left:-15px;font-size:1rem}
-  .arena2{height:30vh;min-height:180px;padding:0 3% 6%}
-  .unit{--unit:80px}.unit.enemy{--unit:68px}.unit.enemy.boss{--unit:86px}.unit.clone{--unit:56px}.side{gap:var(--sp-2)}.side-r{max-width:68%}
   .cards{gap:var(--sp-2)}.actor-card{padding:var(--sp-2)}.ac-head{gap:6px}.ac-name{font-size:var(--fs-sm)}.ac-head .medal{width:28px!important;height:28px!important;font-size:1rem!important}
   .skills2{gap:var(--sp-2)}.skill2{min-height:68px}.skill2 .sk-name{font-size:var(--fs-xs)}
   .grid-gear,.grid-2{grid-template-columns:1fr}
@@ -252,7 +234,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 /* v1.1.2d: painted gear outside the cells */
 .gear-pic{display:inline-block;object-fit:contain;vertical-align:middle;pointer-events:none}
 .gp-nm{display:flex;align-items:center;gap:6px}
-.adv-pic{display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--cat,var(--line));background:color-mix(in srgb,var(--cat,transparent) 22%,var(--inset))}
 .up-pic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;border:2px solid var(--cat);background:color-mix(in srgb,var(--cat) 30%,var(--inset))}
 .cx-gear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .cx-gear figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:6px 4px}
@@ -347,7 +328,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .menu-modes-list .mode-btn{min-height:84px}
 @media(max-width:720px){.menu-body{grid-template-columns:1fr;overflow:auto;padding:var(--sp-2)}.menu-side,.menu-modes{overflow:visible}.menu-title{font-size:var(--fs-lg)}.menu-modes-list{grid-template-columns:1fr}}
 .row{display:flex}.col{display:flex;flex-direction:column}.ai-c{align-items:center}.jc-sb{justify-content:space-between}.jc-c{justify-content:center}.wrap{flex-wrap:wrap}.gap-1{gap:var(--sp-1)}.gap-2{gap:var(--sp-2)}.gap-3{gap:var(--sp-3)}.lh-12{line-height:1.2}.lh-13{line-height:1.3}.lh-14{line-height:1.4}.lh-15{line-height:1.5}
-@media(max-width:1100px){.grid-hero{grid-template-columns:1fr 1fr}.grid-hero>.hero-right{grid-column:1/-1}.hero-left,.hero-right{max-height:none}}
+@media(max-width:1100px){.grid-hero{grid-template-columns:1fr 1fr}.grid-hero>.hero-right{grid-column:1/-1}.hero-left,.hero-right{max-height:none;overflow:visible}}
 @media(max-width:720px){:root{--cell:52px}.grid-hero{grid-template-columns:1fr}.pd-sprite{font-size:4.5rem}.pd-fig{min-height:180px}
   .sp-row{flex-wrap:wrap}.sp-row .sel{flex:1 1 100%;order:5}}
 
@@ -378,7 +359,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 }
 @media(max-width:720px){
   .nav-k{display:none}
-  .arena2{height:22vh;min-height:140px}            /* v1.0.6: phone battle fits one screen */
   .hero-mid{order:-1}                               /* equipped first on phones */
 }
 .hero-mid>.panel:first-child{flex:1 0 auto;display:flex;flex-direction:column}.hero-mid .paperdoll{flex:1}
@@ -468,7 +448,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 [data-theme="giay-do"] .world{background:radial-gradient(ellipse at 50% 30%,#e3d7bb 0%,var(--world) 55%,#c9ba99 100%)}
 [data-theme="giay-do"] .world::after{opacity:.12}
 [data-theme="giay-do"] .topnav,[data-theme="giay-do"] .menu-top{background:rgba(230,220,196,.94)}
-[data-theme="giay-do"] .arena2{background:radial-gradient(ellipse at 50% 120%,#cdbd98 0%,#ddd0b2 45%,#e6dcc4 100%)}
 [data-theme="giay-do"] .log-l.boss{color:var(--danger)}
 [data-theme="giay-do"] .btn--danger{color:var(--danger);border-color:var(--danger)}
 [data-theme="giay-do"] .menu-pop,[data-theme="giay-do"] .ac-pop{box-shadow:var(--shadow-lg)}
@@ -727,10 +706,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .ac-intent{flex-direction:column;align-items:flex-start;gap:2px}
 .intent.full{flex-wrap:wrap;max-width:100%;row-gap:0}
 @media(max-width:720px){
-  .side-r{flex-wrap:nowrap;max-width:74%;gap:4px}
-  .unit{--unit:64px}.unit.enemy{--unit:54px;flex:0 1 auto;padding:4px 2px 6px}.unit.enemy.boss{--unit:66px}.unit.clone{--unit:46px}
-  .unit.enemy .intent{max-width:100%;padding:1px 5px;gap:3px}
-  .arena2{padding-top:6px}
+  .unit.enemy .intent{padding:1px 5px;gap:3px}
 }
 /* must-fix 4: every control is at least 44 px tall on phones and touch screens */
 .ac-i{width:28px;min-height:28px;border-radius:50%;font-style:italic;font-weight:600;position:relative}
@@ -774,7 +750,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 }
 /* the Auto switch is the most used control in an idle game: wider, bolder, gold when on */
 .ctl.auto{min-width:8.5rem;font-size:var(--fs-md);font-weight:600;justify-content:center}
-.ctl.auto.on{background:var(--gold-wash);border-color:var(--gold-lo)}
 @media(max-width:720px){.controls .ctl.auto{flex:1 1 40%}}
 /* v1.0.9: bag pages and the Items list */
 .bag-views{margin-bottom:var(--sp-2)}.bag-views .btn{flex:1}
@@ -998,9 +973,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .cr-track{height:34px}.cr-line{top:15px;height:3px}.cr-unit{top:2px;width:28px;height:28px;margin-left:-14px;font-size:.9rem}
 .cr-unit .cr-pct{display:none}.cr-unit:hover .cr-pct,.cr-unit:focus .cr-pct{display:block}
 /* item 7: the forecast tag sits above the unit, outside its frame, so the frame never changes size */
-.arena2{padding-top:34px}
-.unit>.intent{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);max-width:none;white-space:nowrap;z-index:3}
-.unit.enemy{flex:0 0 auto}
 /* rotate gate: phones play sideways */
 .rotate-gate{display:none}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:600px){
@@ -1022,8 +994,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .battle{height:100%;gap:4px}
   .battle-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr) auto auto;gap:4px 6px;align-items:stretch}
   .battle-left{display:contents}
-  .arena2{grid-column:1;grid-row:1;height:auto!important;min-height:0!important;padding:24px 3% 4%}
-  .unit{--unit:60px}.unit.enemy{--unit:52px;padding:3px 2px 5px}.unit.enemy.boss{--unit:64px}.unit.clone{--unit:44px}
+  .arena2{grid-column:1;grid-row:1;height:auto!important;min-height:0!important}
   .unit>.intent{font-size:.625rem;padding:0 4px}
   .cards{grid-column:2;grid-row:1/3;grid-template-columns:1fr;gap:4px;align-content:start;overflow:auto}
   .actor-card{padding:4px 6px;gap:2px}.ac-head{min-height:28px;gap:4px}.ac-head .medal{width:24px!important;height:24px!important;font-size:.85rem!important}
@@ -1055,7 +1026,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   /* opening: ring on the left, the faction card and Next on the right */
   .cs-open{max-width:min(760px,96vw)!important;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"t t" "s s" "d d" "c c" "r side";column-gap:14px;align-items:start}
   .cs-open>.cs-title{grid-area:t;margin:0!important}.cs-open>.cs-steps{grid-area:s;margin:0}.cs-open>.fs-xs{grid-area:d;margin:2px 0 6px!important}
-  .cs-open>.btn{grid-area:c}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
+  .cs-open>.cs-load{grid-area:c;margin-bottom:4px}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
   .cs-open .penta-legend{font-size:.625rem}
   /* skills show their effects again, on a second line */
   .skill2{flex-direction:column!important;min-height:50px!important;gap:1px}.skill2 .sk-fx{display:flex!important;margin-top:0}
@@ -1073,11 +1044,9 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 
 /* v1.1.2b: branch options line up; the Shadow's HP; Tab bar modes (Settings) */
 .br-opt{padding:10px 12px;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;width:100%}
-.ac-clone2{display:flex;flex-direction:column;gap:2px;padding:3px 5px;border:1px dashed color-mix(in srgb,var(--text-2) 60%,transparent);border-radius:var(--rad-s);background:color-mix(in srgb,#8a5cc2 10%,transparent)}
+.ac-clone2{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-content:center;box-sizing:border-box;padding:3px 6px;border:1px dashed color-mix(in srgb,var(--text-2) 60%,transparent);border-radius:var(--rad-s);background:color-mix(in srgb,#8a5cc2 10%,transparent)}
 .acc-l{font-size:var(--fs-xs);font-weight:600}.acc-n{font-size:var(--fs-xs);color:var(--text-2)}
-.acc-bar{height:7px}.acc-bar>div{height:100%;background:#8a5cc2!important;border-radius:inherit}
-.unit.clone .u-tag{font-size:.625rem;line-height:1;color:var(--text-2);letter-spacing:.02em}
-.unit.clone .u-hp>i{background:#8a5cc2}
+.acc-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc-bar{grid-column:1/3;height:7px}.acc-bar>div{height:100%;background:#8a5cc2!important;border-radius:inherit}
 html[data-tabs="compact"] .hub-nav .ht-l,html[data-tabs="compact"] .hub-nav .ht-s,html[data-tabs="compact"] .hub-nav .nav-k{display:none!important}
 html[data-tabs="compact"] .hub-nav{padding-top:2px;padding-bottom:2px}html[data-tabs="compact"] .hub-tab{min-height:34px!important}html[data-tabs="compact"] .hub-tab .ht-i{font-size:1.05rem}
 html[data-tabs="hidden"]:not(.tabs-open) .hub-nav{display:none!important}
@@ -1091,9 +1060,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable],pre,.can-copy,.can-copy *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img{-webkit-user-drag:none}
 button,.icell,.unit,.skill2,.fxc,[role=tab],summary{touch-action:manipulation}
-/* advisor pictures: a square frame, the picture fits inside it (it was a 40 px picture in a 32 × 42 frame) */
-.adv-pic,.item-ic.big.adv-pic{width:44px;height:44px;flex:0 0 44px;padding:2px;box-sizing:border-box}
-.adv-pic .gear-pic,.up-pic .gear-pic{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
+.up-pic .gear-pic{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
 .up-pic{flex:0 0 64px;padding:4px;box-sizing:border-box}
 /* press and hold */
 .holding{outline:2px solid var(--gold);outline-offset:1px;transition:outline-color .3s}
@@ -1131,12 +1098,87 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 /* v1.1.3b: 2x speeds the pictures up too, with Auto or by hand */
 .battle[data-speed="2"] .flash{animation-duration:.45s}.battle[data-speed="2"] .fly-dmg{animation-duration:.5s}.battle[data-speed="2"] .wave-banner>span{animation-duration:.6s}
 .battle[data-speed="2"] .an-atk,.battle[data-speed="2"] .an-cast{animation-duration:.2s}.battle[data-speed="2"] .an-dead{animation-duration:.25s}
-/* v1.1.3b: a chosen button keeps its chosen look under the pointer. The hover colour used to win, and on a touch screen the last button tapped stays "hovered", so 2x looked switched off */
+/* v1.1.3b: a chosen button keeps its chosen look under the pointer (a tapped button stays "hovered" on touch screens). v1.1.3c: one chosen look for every button — gold wash and a gold frame, no shadow line */
 .btn.on:hover:not(:disabled),.btn.is-sel:hover:not(:disabled){background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
-.controls .ctl.on:not(.auto){font-weight:700;box-shadow:inset 0 -3px 0 var(--gold)}
+.controls .ctl.on,.controls .ctl.auto.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi);box-shadow:none}
 @media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
 /* v1.1.3b: the play-data form keeps its three answers in view on short screens */
 .tel-ask{display:flex;flex-direction:column;overflow:hidden!important}.tel-ask>.tel-scroll{overflow:auto;min-height:0;flex:0 1 auto}
+/* ===== v1.1.3c: the battle field has depth =====
+   Every unit stands on the ground at --x (percent from its own edge) and --d (0 front … 1 back); farther means higher and smaller.
+   Sizes follow the height of the field (cqh), so a phone and a monitor show the same picture. */
+.arena2{position:relative;height:min(40vh,360px);min-height:200px;border-radius:var(--rad-m);border:1px solid var(--line);overflow:hidden;container-type:size;
+  --sky-1:#1a1d33;--sky-2:#2a2f52;--hill-1:#20243f;--hill-2:#181b30;--gr-1:#2c3050;--gr-2:#15172a;--gr-line:rgba(220,180,80,.13);--sh:rgba(0,0,0,.5)}
+[data-theme="giay-do"] .arena2{--sky-1:#e9dfc7;--sky-2:#ded1b2;--hill-1:#c9ba98;--hill-2:#b9a884;--gr-1:#cbbb97;--gr-2:#e0d4b8;--gr-line:rgba(94,72,30,.2);--sh:rgba(50,34,8,.32)}
+.ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 44%)}
+.ar-hills{position:absolute;left:0;right:0;bottom:56%;height:30%;background:var(--hill-1);opacity:.75;
+  clip-path:polygon(0 70%,6% 52%,11% 60%,19% 22%,25% 48%,31% 38%,38% 66%,46% 58%,55% 74%,63% 50%,69% 56%,78% 14%,84% 44%,90% 34%,96% 56%,100% 48%,100% 100%,0 100%)}
+.ar-hills::after{content:"";position:absolute;inset:0;background:var(--hill-2);clip-path:polygon(0 92%,12% 76%,22% 84%,34% 70%,48% 90%,60% 80%,74% 88%,86% 72%,100% 86%,100% 100%,0 100%)}
+.ar-floor{position:absolute;left:0;right:0;bottom:0;height:56.5%;overflow:hidden;background:linear-gradient(var(--gr-1),var(--gr-2));border-top:1px solid var(--gr-line)}
+.ar-floor svg{display:block;width:100%;height:100%}.ar-floor path{stroke:var(--gr-line);stroke-width:1}
+.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(var(--h)*var(--k)*1cqh);position:absolute;bottom:calc(7cqh + var(--d,0)*38cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
+.unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*1%);transform:translateX(50%)}
+.unit.enemy{--h:33}.unit.enemy.boss{--h:54}.unit.player,.unit.rival,.unit.rival.boss{--h:76}.unit.clone{--h:62}
+.unit.can{cursor:pointer}
+/* the ring on the ground replaces the old square frame: element colour, gold for the target and for the hero whose turn it is */
+.unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.09);width:calc(var(--u)*1.12);height:calc(var(--u)*.32);transform:translateX(-50%);border-radius:50%;box-sizing:border-box;
+  border:2px solid color-mix(in srgb,var(--ucol,var(--line-strong)) 70%,transparent);background:radial-gradient(closest-side,var(--sh),color-mix(in srgb,var(--ucol,var(--line)) 22%,transparent) 75%);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.unit.player::before,.unit.rival::before,.unit.clone::before{width:calc(var(--u)*.58);height:calc(var(--u)*.17);bottom:calc(var(--u)*-.05)}
+.unit.target::before,.unit.player.ready::before{border-color:var(--gold);border-width:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
+.unit .u-sprite{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;font-size:calc(var(--u)*.86);line-height:1;transform-origin:50% 100%}
+.unit.enemy:not(.rival) .u-sprite{color:color-mix(in srgb,var(--text) 80%,var(--ucol,var(--text)));align-items:center}
+.unit.clone{opacity:.8}.unit.clone .hero-pic{filter:grayscale(1) brightness(.42)}[data-theme="kim-da"] .unit.clone .hero-pic{filter:grayscale(1) brightness(1.15) opacity(.6)}
+.unit .u-tag{position:absolute;top:100%;font-size:.6875rem;line-height:1.1;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap;transform:translateY(-35%)}
+.unit>.intent{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);max-width:none;white-space:nowrap;z-index:3}
+.unit.rival>.intent{bottom:auto;top:6%;left:20%}
+.unit.acted .u-sprite{color:var(--gold-hi)}
+.unit.dead{opacity:0;transition:opacity .6s .3s;pointer-events:none}
+.hero-pic{display:block;height:100%;width:auto;max-width:none;flex:0 0 auto;object-fit:contain;object-position:50% 100%;pointer-events:none}.hero-pic.flip,.hero-face.flip{transform:scaleX(-1)}
+.hero-face{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.rep-ic .hero-face,.sheet-i .hero-face{display:inline-block;width:1.6em;height:1.6em;vertical-align:middle}
+.cr-unit .hero-face{background:var(--inset)}
+/* a drawn person breathes instead of floating */
+@keyframes heroBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
+.unit.player .an-idle,.unit.clone .u-sprite,.unit.rival .an-idle{animation:heroBreath 3.2s ease-in-out infinite}
+/* the hero on the home page and between the gear slots */
+.hc-sprite:has(.hero-pic),.pd-sprite:has(.hero-pic){font-size:0;display:flex;justify-content:center;min-height:0}
+.hc-sprite:has(.hero-pic){flex:1 1 0;width:100%}.hc-sprite .hero-pic{height:100%}.hc-io>.hc-rc{grid-column:1/-1}.pd-sprite .hero-pic{height:230px}
+/* info cards: the effect chips stay on one line (swipe for more) and the last line has a fixed height, so nothing moves when a Shadow Clone, a tag or an effect appears */
+.ac-hp>.fxrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:28px;min-height:28px!important;flex:0 0 28px}.ac-hp>.fxrow::-webkit-scrollbar{display:none}.ac-hp>.fxrow>*{flex:0 0 auto}
+.actor-card>.ac-head,.actor-card>.ac-hp{flex:0 0 auto}
+.ac-hp>.ac-intent,.ac-hp>.ac-clone2{height:46px;min-height:0;overflow:hidden;flex:0 0 46px}
+@media(max-width:720px){.arena2{height:26vh;min-height:170px}}
+@media(min-width:1101px){.arena2{flex:1 1 auto;height:auto;min-height:220px}}
+@media (max-height:500px) and (orientation:landscape){
+  .arena2{height:auto!important;min-height:0!important}
+  .unit>.intent{font-size:.625rem;padding:0 4px}
+  .cards{grid-template-rows:minmax(0,1fr) minmax(0,1fr);align-content:stretch!important;overflow:hidden!important}
+  .actor-card.panel{min-height:0;justify-content:flex-start;padding:4px 6px}.actor-card>.ac-hp{gap:2px;padding:2px 4px}.actor-card .ac-nums{line-height:1.15}.ac-hp>.fxrow .fxc{min-height:20px;height:20px;min-width:20px;font-size:.75rem}
+  .ac-hp>.fxrow,.ac-hp>.fxrow.empty{display:flex;height:22px;min-height:22px!important;flex-basis:22px}
+  .ac-hp>.ac-clone2{height:22px;flex-basis:22px;padding:0 4px}.acc-bar{height:5px}
+  .hc-fig{height:122px!important}.pd-sprite .hero-pic{height:150px}
+}
+/* v1.1.3c: a chosen bag item opens docked at the bottom of the view, however long the bag is */
+.bag-det{position:sticky;bottom:4px;flex:0 0 auto;z-index:6;margin:0;max-height:min(62vh,420px);overflow:auto;background:var(--panel-raised);box-shadow:0 -6px 18px var(--shadow,rgba(0,0,0,.35))}
+.bag-dx{position:absolute;top:6px;right:6px}.bag-det>.row:nth-child(2){padding-right:36px}
+@media(min-width:1101px){.bag-det{bottom:calc(2px - var(--sp-3))}}
+@media (max-height:500px) and (orientation:landscape){.hero-right .bag-det{bottom:-6px}.bag-det{max-height:58dvh;padding:6px 8px;font-size:.75rem}.bag-det .up-pic{flex-basis:44px;width:44px;height:44px}.bag-det .mb-2{margin-bottom:2px}.bag-det .mt-2{margin-top:4px}.bag-det .sub-l{display:inline-block;width:49%;box-sizing:border-box}
+  .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 60px)!important}}
+/* v1.1.3c: gear advisor — worn → suggested, as pictures */
+.adv .adv-ch,.adv2 .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
+.adv .adv-row,.adv2 .adv-row{display:flex;align-items:center;gap:8px;padding:6px 8px;min-width:0}
+.adv-swap{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}.adv-swap .icell{--cell:46px;width:46px;height:46px}.adv-arr{font-size:1.1rem;color:var(--gold);line-height:1}
+.adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:var(--fs-xs);line-height:1.25;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
+/* rarity tags */
+.rar-tag{display:inline-block;font-weight:600;color:var(--cat,var(--text));white-space:nowrap;line-height:1.45;vertical-align:middle;font-size:.6875rem}
+.hb-arts{display:flex;align-items:center;gap:5px;min-width:0}.hb-arts .hb-sets{min-width:0}
+[data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .hb-unvb.c-w{color:#7a4a00}
+/* v1.1.3c: recovery code window */
+.rcv-m{display:flex;flex-direction:column;gap:var(--sp-3)}.rcv-s{padding:10px 12px}.rcv-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rcv-v{font-size:1.5rem;letter-spacing:.12em;font-variant-numeric:tabular-nums}.rcv-in{letter-spacing:.1em;font-size:var(--fs-md)!important;min-height:var(--h-ctl);min-width:0}
+.rcv-hit{display:flex;align-items:center;gap:10px}.rcv-face{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);display:grid;place-items:center;overflow:hidden}
+.cs-load{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-3)}.cs-load .btn{flex:1 1 200px}
+@media (max-height:500px) and (orientation:landscape){.rcv-m{gap:6px;max-width:min(720px,94vw)!important}}
 </style>
 </head>
 <body>
@@ -11469,14 +11511,27 @@ function trPhrases(core) {
   out = out.replace(/(\d+)t\b/g, "$1 lượt");
   return out;
 }
+let _iconNorm = false;
+const _VS = /\uFE0F/g;
+function _normIcons() {
+  _iconNorm = true;
+  for (const o of [I18N_VI, I18N_VI_NUM]) for (const k of Object.keys(o)) if (k.includes("\uFE0F")) {
+    const n = k.replace(_VS, "");
+    if (o[n] === undefined) o[n] = o[k].replace(_VS, "");
+  }
+  I18N_VI_PAT.forEach((r, i) => {
+    if (r[0].source.includes("\uFE0F")) I18N_VI_PAT[i] = [new RegExp(r[0].source.replace(_VS, ""), r[0].flags), r[1]];
+  });
+}
 function trText(str) {
   if (_lang !== "vi" || !str || !_hasLetters.test(str)) return str;
+  if (!_iconNorm) _normIcons();
   const c = _trCache.get(str);
   if (c !== undefined) return c;
   const lead = str.match(/^\s*/)[0],
     trail = str.match(/\s*$/)[0];
-  const core = str.slice(lead.length, str.length - trail.length);
-  const out = lead + T(core) + trail;
+  const core = str.slice(lead.length, str.length - trail.length).replace(_VS, "");
+  const out = lead + T(core).replace(_VS, "") + trail;
   if (_trCache.size > 20000) _trCache.clear();
   _trCache.set(str, out);
   return out;
@@ -14314,6 +14369,114 @@ Object.entries({
 Object.assign(I18N_VI_NUM, {
   "Show # of #": "Xem #/# món"
 });
+Object.assign(I18N_VI, {
+  "Equip": "Trang bị",
+  "Reforge to:": "Rèn lại thành:",
+  "Reroll": "Quay lại chỉ số",
+  "Also:": "Thêm:",
+  "Immortality Achieved": "Chứng thành Bất tử",
+  "☰ Menu": "☰ Menu chính",
+  "This skill is at +15": "Chiêu này đã đạt +15",
+  "No martial art": "Chưa có công pháp",
+  "Need 2+ martial arts to fuse": "Cần ít nhất 2 công pháp để dung hợp",
+  "Select an art from inventory →": "Chọn một công pháp trong túi →",
+  "Choose a language. You can change it later from the ⚙ icon at the top right.": "Chọn ngôn ngữ. Có thể đổi lại ở biểu tượng ⚙ góc trên bên phải.",
+  "Neutral faction": "Phe trung lập",
+  "Favor — no milestones reached yet": "Thiện cảm — chưa đạt mốc nào",
+  "Rivalry — no penalties yet": "Kình địch — chưa có bất lợi nào",
+  "School to dismantle": "Lưu phái cần phân rã",
+  "Tier to dismantle": "Bậc cần phân rã",
+  "Gear type to sell": "Loại trang bị cần dọn",
+  "Set to sell": "Bộ cần dọn",
+  "Highest rarity to remove": "Độ hiếm cao nhất sẽ dọn",
+  "Replay Hunt": "Săn lại",
+  "→ Random Manual": "→ Sách võ ngẫu nhiên",
+  "🔮 Change Element Path": "🔮 Đổi phe phái",
+  "Proficiency progress will reset. Choose wisely.": "Tiến độ thành thạo sẽ về 0. Hãy chọn kỹ.",
+  "Confirm": "Xác nhận",
+  "Hero Board (U)": "Bảng Anh Hùng (U)",
+  "your art": "công pháp của bạn",
+  "Buffs": "Hiệu ứng có lợi",
+  "T1 skills": "Chiêu bậc 1",
+  "T2 skills (fusion)": "Chiêu bậc 2 (dung hợp)",
+  "Clear Hard": "Vượt mức Khó",
+  "Clear Insane": "Vượt mức Địa ngục",
+  "🔓 Art unlocked": "🔓 Đã mở khóa công pháp",
+  "🔒 Art locked": "🔒 Đã khóa công pháp",
+  "Need 2 arts": "Cần 2 công pháp",
+  "⚗ Fusion failed! Both arts consumed.": "⚗ Dung hợp thất bại! Cả hai công pháp đã mất.",
+  "Arts": "Công pháp",
+  "Codex": "Bách khoa",
+  "Various artists": "Nhiều tác giả",
+  "· Dust:": "· Bụi:",
+  "✦ Enhanced": "✦ Đã cường hóa",
+  "and": "và",
+  "Now wearing": "Đang mặc",
+  "Suggested": "Đề xuất",
+  "Nothing worn": "Chưa mặc gì",
+  "Item details": "Chi tiết vật phẩm",
+  "Hold a picture to read the item.": "Giữ vào hình để xem chỉ số món đồ.",
+  "Recovery code": "Mã khôi phục",
+  "This hero": "Nhân vật này",
+  "Bring a hero back": "Khôi phục nhân vật",
+  "Restore a hero with a code": "Khôi phục nhân vật bằng mã",
+  "This hero was brought back in another browser. The copy here can still be played, but it is no longer saved to the server.": "Nhân vật này đã được khôi phục ở trình duyệt khác. Bản ở đây vẫn chơi được nhưng không còn lưu lên máy chủ.",
+  "Share your play data to keep a copy of your save on the server. You then get a code that brings this hero back on any device.": "Chia sẻ dữ liệu chơi để máy chủ giữ một bản lưu của bạn. Bạn sẽ nhận một mã để lấy lại nhân vật này trên mọi thiết bị.",
+  "New: the server can keep a copy of your save, so the code brings the whole hero back. The copy is deleted with your shared data.": "Mới: máy chủ có thể giữ một bản lưu để mã lấy lại được trọn vẹn nhân vật. Bản này bị xóa cùng lúc khi bạn xóa dữ liệu đã chia sẻ.",
+  "Turn on the copy": "Bật bản lưu máy chủ",
+  "Copy": "Sao chép",
+  "Write this code down. Anyone who has it can take this hero.": "Hãy ghi lại mã này. Ai có mã đều lấy được nhân vật này.",
+  "No copy yet": "Chưa có bản lưu",
+  "Save a copy now": "Lưu ngay",
+  "Find": "Tìm",
+  "Searching…": "Đang tìm…",
+  "Bring this hero back": "Lấy lại nhân vật này",
+  "The hero in this browser goes back to that copy.": "Nhân vật trong trình duyệt này sẽ quay về bản lưu đó.",
+  "This replaces the hero in this browser. Export it first if you want to keep it.": "Nhân vật đang có trong trình duyệt này sẽ bị thay. Hãy xuất bản lưu trước nếu muốn giữ.",
+  "No hero matches this code. Check each letter.": "Không có nhân vật nào khớp mã này. Hãy kiểm tra từng ký tự.",
+  "The code is right, but the server has no copy of this hero yet. Open the game once on the old device, then try again.": "Mã đúng, nhưng máy chủ chưa có bản lưu của nhân vật này. Hãy mở game một lần trên thiết bị cũ rồi thử lại.",
+  "The server cannot be reached. Try again later.": "Không kết nối được máy chủ. Hãy thử lại sau.",
+  "The server is not ready for this yet. Try again later.": "Máy chủ chưa hỗ trợ chức năng này. Hãy thử lại sau.",
+  "💾 A copy of your save is on the server": "💾 Đã lưu một bản lên máy chủ",
+  "💾 The copy is up to date": "💾 Bản lưu máy chủ đã mới nhất",
+  "✅ Your hero is back": "✅ Đã lấy lại nhân vật",
+  "📋 Code copied": "📋 Đã sao chép mã",
+  "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device": "Một bản lưu của bạn, cập nhật khi bạn chơi, để mã khôi phục lấy lại được nhân vật trên thiết bị khác"
+});
+Object.assign(I18N_VI_NUM, {
+  "Manual #: raises this skill by #": "Sách võ #: tăng chiêu này #",
+  "→ # Dust": "→ # Bụi",
+  "Step # of #": "Bước # trên #",
+  "reached #!": "đạt #!",
+  "# locked item stayed in the bag.": "# món đã khóa vẫn ở trong túi.",
+  "# locked items stayed in the bag.": "# món đã khóa vẫn ở trong túi.",
+  "# locked item in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).": "# món đã khóa trong túi không được tính (đồ khóa không di chuyển; mở khóa để trợ lý dùng tới).",
+  "# locked items in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).": "# món đã khóa trong túi không được tính (đồ khóa không di chuyển; mở khóa để trợ lý dùng tới)."
+});
+_R(/^(.+) volume$/, m => `Âm lượng ${T(m[1]).toLowerCase()}`);
+_R(/^Suits (.+)$/, m => `Hợp với ${T(m[1])}`);
+_R(/^☠ (.+) poison (\d+) \((\d+)x\)$/, m => `☠ ${T(m[1])} trúng độc ${m[2]} (${m[3]} tầng)`);
+_R(/^☠ Poison (\d+) \((\d+)x\)$/, m => `☠ Trúng độc ${m[1]} (${m[2]} tầng)`);
+_R(/^⬇ (.+) ATK Down from Clone$/, m => `⬇ ${T(m[1])} bị Phân thân làm Giảm ATK`);
+_R(/^· (\d+) turns?$/, m => `· ${m[1]} lượt`);
+_R(/^Power ×([\d.]+) · Cooldown (\d+) · (.+)$/, m => `Sức mạnh ×${m[1]} · Hồi chiêu ${m[2]} · ${T(m[3])}`);
+_R(/^Last copy: (.+)$/, m => `Lưu lần cuối: ${m[1]}`);
+_R(/^Saved: (.+)$/, m => `Đã lưu: ${m[1]}`);
+Object.assign(I18N_VI, {
+  "Recovery": "Khôi phục",
+  "Vietnamese": "Tiếng Việt",
+  "Heroes are drawn by faction: Metal, Wood, Water, Fire and Earth each have their own figure in battle, on the main menu and between the gear slots": "Nhân vật được vẽ riêng theo phe: Kim, Mộc, Thủy, Hỏa, Thổ có dáng riêng trong trận, ở menu chính và giữa các ô trang bị",
+  "The battlefield has depth: fighters stand on the same ground, staggered from front to back, so a full wave takes less width on phones": "Sân đấu có chiều sâu: các bên đứng trên cùng một mặt đất, so le từ trước ra sau, nên cả đợt quái chiếm ít bề ngang hơn trên điện thoại",
+  "The info boxes and HP bars stay in line when a Shadow Clone is summoned or effects are added": "Hộp thông tin và thanh máu không còn lệch khi triệu hồi Bóng phân thân hoặc khi có thêm hiệu ứng",
+  "Gear Advisor shows pictures: the piece you wear → the piece suggested, with its gains; hover or tap a picture to compare": "Cố vấn trang bị dùng hình: món đang mặc → món đề xuất, kèm mức tăng; rê chuột hoặc chạm vào hình để so sánh",
+  "The details of a bag item stay docked at the bottom of the view, however full the bag is": "Cửa sổ chi tiết món đồ luôn nằm ở đáy khung nhìn, dù túi có nhiều đồ đến đâu",
+  "Every chosen button looks the same again: no shadow line under 1×, 2× and Skills": "Mọi nút đang bật lại có cùng một kiểu: bỏ vạch bóng dưới 1×, 2× và Kỹ năng",
+  "Martial arts carry a rarity tag like gear, in Martial Arts, Fusion, the main menu, tips and the Hero Board": "Công pháp có tag độ hiếm như trang bị ở tab Công pháp, khung Dung hợp, menu chính, ô thông tin và Bảng Anh Hùng",
+  "Hero Board details no longer repeat the level: under the name are the rank and the title": "Chi tiết ở Bảng Anh Hùng không còn lặp lại cấp: dưới tên chỉ còn mốc đột phá và danh hiệu",
+  "A recovery code now brings the whole hero back on a new device: enter it on the first screen or under Recovery code on the main menu": "Mã khôi phục nay lấy lại được trọn vẹn nhân vật trên thiết bị mới: nhập ở màn hình đầu hoặc ở nút Mã khôi phục trên menu chính",
+  "For this the server keeps a copy of your save if you share play data. If you agreed before this version, turn the copy on yourself; deleting your shared data deletes it": "Để làm được vậy, máy chủ giữ một bản lưu nếu bạn chia sẻ dữ liệu chơi. Nếu bạn đã đồng ý từ trước phiên bản này, hãy tự bật bản lưu; khi xóa dữ liệu đã chia sẻ, bản này cũng bị xóa",
+  "Texts that were still in English are translated: the Equip button, the end of the Story, dust and fusion notes and many battle-log lines": "Đã dịch các chỗ còn tiếng Anh: nút Trang bị, màn kết Cốt truyện, ghi chú bụi và dung hợp, cùng nhiều dòng nhật ký trận đấu"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -14694,7 +14857,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.3b")), React.createElement("div", {
+  }, "v1.1.3c")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -15838,7 +16001,7 @@ setEngineSfx((n, a) => {
   if (SFX[n]) SFX[n](a);
 });
 const TEL_URL = "https://homa-telemetry.do-thienan-contact.workers.dev";
-const TEL_VER = "1.1.2c";
+const TEL_VER = "1.1.3c";
 function hash8(x) {
   let h = 2166136261;
   const s = String(x || "");
@@ -16092,6 +16255,8 @@ const BOARD = (() => {
   st.out = st.out || [];
   st.rc = st.rc || {};
   st.pub = st.pub || {};
+  st.cl = st.cl || {};
+  st.moved = st.moved || {};
   const save = () => {
     try {
       localStorage.setItem("homa_board", JSON.stringify(st));
@@ -16124,6 +16289,8 @@ const BOARD = (() => {
     error: "net"
   }));
   const get = path => fetch(TEL_URL + path).then(r => r.json()).catch(() => null);
+  const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  let cloudBusy = false;
   let busy = false;
   let inflightB = null;
   const flush = () => {
@@ -16247,6 +16414,75 @@ const BOARD = (() => {
       hid,
       why
     }),
+    cloudOn: () => TEL.state(2) === "yes" && !!TEL_URL && (TEL.agreedVer(2) >= "1.1.3c" || !!st.cloudYes),
+    cloudYes: () => {
+      st.cloudYes = 1;
+      save();
+    },
+    cloudInfo: cid => ({
+      t: (st.cl[hidOf(cid)] || {}).t || 0,
+      moved: !!st.moved[hidOf(cid)]
+    }),
+    cloud(p, force) {
+      if (!p || !p.charId || !this.cloudOn()) return Promise.resolve(null);
+      const hid = hidOf(p.charId);
+      const c = st.cl[hid] || {};
+      if (st.moved[hid] || cloudBusy) return Promise.resolve(null);
+      const body = JSON.stringify({
+        ...p,
+        saveVersion: SAVE_VERSION
+      });
+      const h = hash28(body);
+      if (!force && (c.h === h && st.rc[hid] || Date.now() - (c.tryT || 0) < 120e3)) return Promise.resolve(null);
+      cloudBusy = true;
+      st.cl[hid] = {
+        ...c,
+        tryT: Date.now()
+      };
+      save();
+      return TEL.flushAll().then(() => post("/b/save", {
+        hid,
+        save: body,
+        need: st.rc[hid] ? 0 : 1
+      })).then(j => {
+        if (j && j.ok) {
+          if (j.rc) st.rc[hid] = j.rc;
+          st.cl[hid] = {
+            t: j.t || Date.now(),
+            h,
+            tryT: Date.now()
+          };
+        } else if (j && j.error === "owner") st.moved[hid] = 1;
+        save();
+        return j;
+      }).finally(() => {
+        cloudBusy = false;
+      });
+    },
+    find: code => post("/b/restore", {
+      rc: normCode(code)
+    }),
+    take: code => post("/b/restore", {
+      rc: normCode(code),
+      take: 1
+    }).then(j => {
+      if (j && j.ok) {
+        st.rc[j.hid] = normCode(code);
+        delete st.moved[j.hid];
+        st.cl[j.hid] = {
+          t: j.t
+        };
+        save();
+      }
+      return j;
+    }),
+    forgetLocal: () => {
+      st.rc = {};
+      st.pub = {};
+      st.cl = {};
+      st.out = [];
+      save();
+    },
     recover: (cid, code) => {
       const hid = hidOf(cid);
       return post("/b/recover", {
@@ -17413,8 +17649,10 @@ function TooltipBody({
   }, tip.icon || SLOT_ICON[tip.slot] || "", " ", gearLabel(tip)), tip.type === "martial" && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "fs-xs c-1 it"
   }, tip.desc), React.createElement("div", {
-    className: "row gap-1 mb-1"
-  }, (tip.tags || []).map(t => React.createElement(Tag, {
+    className: "row gap-1 mb-1 wrap"
+  }, React.createElement(RarTag, {
+    r: tip.rarity
+  }), (tip.tags || []).map(t => React.createElement(Tag, {
     key: t,
     cls: t
   }, t.replace("tag-", "").toUpperCase()))), (tip.moves || []).map(m => React.createElement("div", {
@@ -17833,8 +18071,10 @@ function FusionBox({
   }, art.moves?.[0]?.icon), React.createElement("div", {
     className: "fs-xs c-1"
   }, art.name), React.createElement("div", {
-    className: "fs-xs c-1"
-  }, R_NAME[art.rarity])) : React.createElement("div", {
+    className: "mt-1"
+  }, React.createElement(RarTag, {
+    r: art.rarity
+  }))) : React.createElement("div", {
     className: "c-1 fs-xs"
   }, label, " (click)")))), mergeA && mergeB && React.createElement("div", {
     className: "mb-1"
@@ -17845,8 +18085,7 @@ function FusionBox({
     const slotRate = [55, 35, 10][slot] || 33;
     const sameSlot = preview.filter(s => (s.parentA?.slot || 0) === slot).length;
     const rate = Math.round(slotRate / Math.max(1, sameSlot));
-    const tags = genSkillTags(sk);
-    const tip = `${sk.name}\nPower: x${(sk.power || 0).toFixed(2)} | CD: ${sk.cd || 0}\n${sk.aoe ? "AoE" : sk.semiAoe ? "Semi-AoE(" + sk.semiAoe + ")" : "Single"}\n${sk.eff ? "Effect: " + sk.eff : ""}\nTags: ${tags.join(", ")}\n${skillText(sk)}`;
+    const tip = [sk.name, `Power ×${(sk.power || 0).toFixed(2)} · Cooldown ${sk.cd || 0} · ${sk.aoe ? "All enemies" : sk.semiAoe ? `Semi-AoE (${sk.semiAoe})` : "One enemy"}`, skillText(sk)].map(trText).join("\n");
     return React.createElement("div", {
       className: "fuse-pre",
       key: sk.id,
@@ -18081,6 +18320,13 @@ function GearPic({
     "data-notr": true
   }, glyph);
 }
+function RarTag({
+  r
+}) {
+  return r && R_NAME[r] ? React.createElement("span", {
+    className: `chip cat-b rar-tag r--${r}`
+  }, R_NAME[r]) : null;
+}
 function itemIcon(it) {
   return it.type === "martial" ? it.moves?.[0]?.icon || "📜" : it.icon || SLOT_ICON[it.slot] || "?";
 }
@@ -18257,7 +18503,9 @@ function EquipPanel({
       className: "pd-fig"
     }, React.createElement("span", {
       className: "pd-sprite"
-    }, "\uD83E\uDDD9"), React.createElement("span", {
+    }, React.createElement(HeroPic, {
+      elem: run.elemId
+    })), React.createElement("span", {
       className: `medal el--${run.elemId || "none"} medal--32`
     }, ELEM_MAP[run.elemId]?.icon || "")), React.createElement("div", {
       className: "pd-col"
@@ -18675,6 +18923,27 @@ function InvPanel({
     }
     if (selInvIdx >= 0 && onSelChange) onSelChange();
   }, [selInvIdx]);
+  const bagRef = useRef(null);
+  useEffect(() => {
+    if (selInvIdx < 0) return;
+    const f = requestAnimationFrame(() => {
+      if (!bagRef.current) return;
+      const c = bagRef.current.querySelector(".icell.is-sel"),
+        d = bagRef.current.querySelector(".bag-det");
+      if (!c || !d) return;
+      let p = c.parentElement;
+      while (p && !(p.scrollHeight > p.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+      if (!p) return;
+      for (let i = 0; i < 4; i++) {
+        const o = c.getBoundingClientRect().bottom - d.getBoundingClientRect().top + 8;
+        if (o <= 4) break;
+        const y = p.scrollTop;
+        p.scrollTop += o;
+        if (p.scrollTop === y) break;
+      }
+    });
+    return () => cancelAnimationFrame(f);
+  }, [selInvIdx]);
   const [rarF, setRarF] = useState("");
   const [showSell, setShowSell] = useState(false);
   const [setF, setSetF] = useState("");
@@ -18756,6 +19025,7 @@ function InvPanel({
   }, nFilt));
   return React.createElement("div", {
     className: "bag",
+    ref: bagRef,
     onDragOver: ev => {
       if (window.__homaDrag?.from === "equip" && onUnequipSlot) ev.preventDefault();
     },
@@ -19066,8 +19336,15 @@ function InvPanel({
     const mainDisp = isEq ? mainStatValue(it) : it.mainVal;
     const setInfo = isEq && it.setId ? SET_MAP[it.setId] : null;
     return React.createElement("div", {
-      className: `well mb-1 ${isEq ? `cat-b r--${it.rarity}` : ""}`
-    }, React.createElement("div", {
+      className: `well bag-det cat-b r--${it.rarity}`,
+      role: "region",
+      "aria-label": "Item details"
+    }, React.createElement("button", {
+      className: "btn btn--icon btn--sm bag-dx",
+      "data-close": true,
+      "aria-label": "Close",
+      onClick: () => setSelInvIdx(-1)
+    }, "\u2715"), React.createElement("div", {
       className: "row ai-c gap-2 mb-2"
     }, React.createElement("div", {
       className: "fs-xl"
@@ -19206,8 +19483,10 @@ function MartialPanel({
   }, martial.moves[0]?.icon || "📜")), React.createElement("div", {
     className: "f1 mw0"
   }, React.createElement("div", {
-    className: "fs-sm c-1 b"
-  }, martial.name), React.createElement("div", {
+    className: "fs-sm c-1 b row gap-1 ai-c wrap"
+  }, React.createElement("span", null, martial.name), React.createElement(RarTag, {
+    r: martial.rarity
+  })), React.createElement("div", {
     className: "row gap-1 wrap mb-1"
   }, (martial.tags || []).map(t => React.createElement(Tag, {
     key: t,
@@ -19821,6 +20100,82 @@ function branchText(o, m0, abs) {
   _skillTextCache.set("b:" + key, en);
   return en;
 }
+const HERO_ART = new Set(["metal", "wood", "water", "fire", "earth"]);
+const HERO_GLYPH = "🧙";
+function HeroPic({
+  elem,
+  flip,
+  cls
+}) {
+  return HERO_ART.has(elem) ? React.createElement("img", {
+    className: `hero-pic${flip ? " flip" : ""}${cls ? " " + cls : ""}`,
+    src: `assets/hero/${elem}_idle.webp`,
+    alt: "",
+    draggable: false
+  }) : React.createElement("span", {
+    "data-notr": true
+  }, HERO_GLYPH);
+}
+function HeroFace({
+  elem,
+  flip
+}) {
+  return HERO_ART.has(elem) ? React.createElement("img", {
+    className: `hero-face${flip ? " flip" : ""}`,
+    src: `assets/hero/${elem}_face.webp`,
+    alt: "",
+    draggable: false
+  }) : React.createElement("span", {
+    "data-notr": true
+  }, HERO_GLYPH);
+}
+const isRival = e => !!(e && (e.hero || e.defId === "hero"));
+function foeIcon(e) {
+  return isRival(e) ? React.createElement(HeroFace, {
+    elem: e.elemId,
+    flip: true
+  }) : ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN;
+}
+const FOE_SPOTS = {
+  1: [[22, .4]],
+  2: [[29, .08], [14, .72]],
+  3: [[37, 0], [12, .42], [24, 1]],
+  4: [[43, 0], [20, .3], [31, .72], [8, 1]]
+};
+function foeSpot(i, n, run) {
+  if (n === 2 && run.enemies[0]?.isBoss) return [[28, .5], [9, .05]][i];
+  const t = FOE_SPOTS[Math.min(4, Math.max(1, n))];
+  return t[i] || [8 + i * 11 % 34, i * .37 % 1];
+}
+const spotStyle = ([x, d], z) => ({
+  "--x": x,
+  "--d": d,
+  zIndex: z != null ? z : 20 - Math.round(d * 10)
+});
+const FLOOR_LINES = (() => {
+  const v = [];
+  for (let i = -14; i <= 14; i++) v.push(`M${(500 + i * 13).toFixed(1)} 0L${500 + i * 105} 100`);
+  const h = [];
+  for (let k = 1; k <= 6; k++) h.push(`M0 ${(100 * Math.pow(k / 6.6, 1.9)).toFixed(1)}H1000`);
+  return v.join("") + h.join("");
+})();
+const ArenaGround = React.memo(function ArenaGround() {
+  return React.createElement("div", {
+    className: "ar-bg",
+    "aria-hidden": "true"
+  }, React.createElement("div", {
+    className: "ar-hills"
+  }), React.createElement("div", {
+    className: "ar-floor"
+  }, React.createElement("svg", {
+    viewBox: "0 0 1000 100",
+    preserveAspectRatio: "none"
+  }, React.createElement("path", {
+    d: FLOOR_LINES,
+    fill: "none",
+    vectorEffect: "non-scaling-stroke"
+  }))));
+});
 const NAV_ICON = {
   battle: React.createElement("svg", {
     viewBox: "0 0 24 24",
@@ -20072,15 +20427,15 @@ function ActorCard({
     title: "Shadow Clone: takes the hits meant for you"
   }, React.createElement("span", {
     className: "acc-l"
-  }, `👻 Shadow Clone${clone.turnsLeft ? ` · ${clone.turnsLeft} turns` : ""}`), React.createElement("div", {
+  }, `👻 Shadow Clone${clone.turnsLeft ? ` · ${clone.turnsLeft} turns` : ""}`), React.createElement("span", {
+    className: "acc-n"
+  }, `${clone.hp}${(clone.shield || 0) > 0 ? ` +${clone.shield}` : ""} / ${clone.maxHp}`), React.createElement("div", {
     className: "hpbar acc-bar"
   }, React.createElement("div", {
     style: {
       width: `${Math.max(0, Math.min(100, clone.hp / Math.max(1, clone.maxHp) * 100))}%`
     }
-  })), React.createElement("span", {
-    className: "acc-n"
-  }, `HP ${clone.hp}${(clone.shield || 0) > 0 ? ` +${clone.shield}` : ""} / ${clone.maxHp}`)) : intent ? React.createElement("div", {
+  }))) : intent ? React.createElement("div", {
     className: "ac-nums ac-intent"
   }, React.createElement("span", null, "Next turn:"), React.createElement(IntentTag, {
     it: intent,
@@ -20102,7 +20457,9 @@ function CrBar({
 }) {
   const units = [{
     key: "player",
-    icon: "🧙",
+    icon: React.createElement(HeroFace, {
+      elem: run.elemId || run.elem?.id
+    }),
     cr: run.pCR || 0,
     pl: true,
     name: "Player"
@@ -20110,7 +20467,7 @@ function CrBar({
   run.enemies.forEach(e => {
     if (e.hp > 0) units.push({
       key: e.id,
-      icon: ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN,
+      icon: foeIcon(e),
       cr: e.cr || 0,
       pl: false,
       name: e.name
@@ -20292,6 +20649,10 @@ function BattleView({
     tw
   } = run;
   const pReady = pCR >= 100;
+  const hasClone = !!(run.clone && run.clone.hp > 0);
+  const heroIc = React.createElement(HeroFace, {
+    elem: elem?.id
+  });
   const rr = REALM_RANK(cl);
   const atBreak = cl % 10 === 0 && cl < MAX_CHAR_LV;
   const pillForRank = pills?.find(p => p.rank === rr);
@@ -20337,50 +20698,52 @@ function BattleView({
     className: "battle-left"
   }, React.createElement("div", {
     className: "arena2"
-  }, React.createElement("div", {
-    className: "side side-l"
-  }, React.createElement("div", {
+  }, React.createElement(ArenaGround, null), React.createElement("div", {
     ref: holdRef(() => unitSheet({
       name: run.heroName || "Player",
-      icon: "🧙",
+      icon: heroIc,
       hp,
       maxHp,
       shield: run.shield,
       info: pInfo,
       fx: playerEffects(run)
     })),
-    className: `unit player${pReady && phase === "combat" ? " ready" : ""}`,
+    className: `unit left player${pReady && phase === "combat" ? " ready" : ""}`,
     title: run.heroName || "Player",
     style: {
-      "--ucol": elem?.color
+      "--ucol": elem?.color,
+      ...spotStyle([hasClone ? 17 : 21, hasClone ? .55 : .35])
     }
   }, React.createElement("div", {
     className: `u-sprite an-${anim === "attacking" ? "atk" : anim === "casting" ? "cast" : "idle"}`
-  }, "\uD83E\uDDD9")), run.clone && run.clone.hp > 0 && React.createElement("div", {
-    className: "unit clone",
+  }, React.createElement(HeroPic, {
+    elem: elem?.id
+  }))), hasClone && React.createElement("div", {
+    className: "unit left clone",
     title: `Shadow · ${run.clone.hp}/${run.clone.maxHp}`,
     style: {
-      "--ucol": elem?.color
+      "--ucol": elem?.color,
+      ...spotStyle([31, .05])
     }
   }, React.createElement("div", {
     className: "u-sprite"
-  }, "\uD83D\uDC7B"), React.createElement("span", {
+  }, React.createElement(HeroPic, {
+    elem: elem?.id
+  })), React.createElement("span", {
     className: "u-tag",
     "aria-hidden": "true"
-  }, "Clone"))), React.createElement("div", {
-    className: "side side-r"
-  }, run.enemies.map((e, i) => {
+  }, "Clone")), run.enemies.map((e, i) => {
     const alive = e.hp > 0;
     const isT = tgt && e.id === tgt.id;
     const acted = eFlash && eFlash.id === e.id;
     return React.createElement("div", {
       key: e.id,
-      className: `unit enemy${e.isBoss ? " boss" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
+      className: `unit right enemy${e.isBoss ? " boss" : ""}${isRival(e) ? " rival" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
       onClick: () => alive && onTarget(i),
       "data-codex": "en:" + e.defId,
       ref: holdRef(() => unitSheet({
         name: e.name,
-        icon: ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN,
+        icon: foeIcon(e),
         hp: e.hp,
         maxHp: e.maxHp,
         shield: e.shield,
@@ -20391,15 +20754,19 @@ function BattleView({
       })),
       title: e.name,
       style: {
-        "--ucol": ELEM_MAP[e.elemId]?.color
+        "--ucol": ELEM_MAP[e.elemId]?.color,
+        ...spotStyle(foeSpot(i, run.enemies.length, run))
       }
     }, alive && phase === "combat" && React.createElement(IntentTag, {
       it: enemyIntent(e, run),
       soon: nextKey === e.id
     }), React.createElement("div", {
       className: `u-sprite an-${alive ? "idle" : "dead"}`
-    }, ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN));
-  })), stageBanner && React.createElement(StageTransition, {
+    }, isRival(e) ? React.createElement(HeroPic, {
+      elem: e.elemId,
+      flip: true
+    }) : ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN));
+  }), stageBanner && React.createElement(StageTransition, {
     key: `sb${stageBanner.stage}`,
     stage: stageBanner.stage,
     mode: stageBanner.mode
@@ -20419,7 +20786,7 @@ function BattleView({
     side: "left",
     clone: run.clone,
     name: run.heroName || "Player",
-    icon: "\uD83E\uDDD9",
+    icon: heroIc,
     elemId: elem?.id,
     hp: hp,
     maxHp: maxHp,
@@ -20433,7 +20800,7 @@ function BattleView({
   }), tgt ? React.createElement(ActorCard, {
     side: "right",
     name: tgt.name,
-    icon: ENEMY_EMOJI[tgt.defId] || ENEMY_ICON_UNKNOWN,
+    icon: foeIcon(tgt),
     elemId: tgt.elemId,
     hp: tgt.hp,
     maxHp: tgt.maxHp,
@@ -20570,7 +20937,8 @@ function BattleView({
   }, l.msg))) : React.createElement("div", {
     className: "log-body"
   }, React.createElement(BattleReports, {
-    reports: run.reports || []
+    reports: run.reports || [],
+    elem: elem?.id
   })))));
 }
 function FileButton({
@@ -20708,7 +21076,7 @@ function SaveErrorScreen({
 }
 const TEL_TXT = {
   t: "Share your play data?",
-  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results"],
+  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results", "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device"],
   why: "It shows where players stop and which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."
 };
 function TelInfo() {
@@ -20822,6 +21190,7 @@ function DataModal({
   }, "Delete everything this browser has sent and stop sharing?"), React.createElement("button", {
     className: "btn btn--sm btn--danger",
     onClick: () => {
+      BOARD.forgetLocal();
       TEL.forget().then(ok => flash(ok ? "Your shared data was deleted" : "Could not reach the server; sharing is off, try deleting again later"));
       setSure(false);
       bump(v => v + 1);
@@ -20920,6 +21289,192 @@ function FeedbackModal({
     onClick: send
   }, busy ? "Sending…" : "Send"))));
 }
+const showCode = c => c ? `${c.slice(0, 5)}-${c.slice(5)}` : "";
+const saveTime = t => {
+  const d = new Date(t),
+    z = n => String(n).padStart(2, "0");
+  return `${z(d.getHours())}:${z(d.getMinutes())} ${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}`;
+};
+const RESTORE_ERR = {
+  code: "No hero matches this code. Check each letter.",
+  nosave: "The code is right, but the server has no copy of this hero yet. Open the game once on the old device, then try again.",
+  net: "The server cannot be reached. Try again later.",
+  route: "The server is not ready for this yet. Try again later."
+};
+function RecoverModal({
+  player,
+  replaces,
+  onRestored,
+  onClose,
+  onAskData,
+  flash
+}) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [hit, setHit] = useState(null);
+  const [err, setErr] = useState(null);
+  const [, bump] = useState(0);
+  const cid = player?.charId;
+  const l2 = TEL.state(2) === "yes";
+  const on = BOARD.cloudOn();
+  const info = cid ? BOARD.cloudInfo(cid) : {
+    t: 0
+  };
+  const rc = cid ? BOARD.rc(cid) : null;
+  const saveNow = () => {
+    if (busy) return;
+    setBusy(true);
+    BOARD.cloud(player, true).then(j => {
+      setBusy(false);
+      bump(v => v + 1);
+      if (j && j.ok) flash("💾 A copy of your save is on the server");else if (j && j.error === "rate") flash("💾 The copy is up to date");else if (j && j.error !== "owner") flash(j.error === "route" ? RESTORE_ERR.route : RESTORE_ERR.net);
+    });
+  };
+  useEffect(() => {
+    if (cid && on && !rc && !info.moved) saveNow();
+  }, [on]);
+  const find = () => {
+    setBusy(true);
+    setErr(null);
+    setHit(null);
+    BOARD.find(code).then(j => {
+      setBusy(false);
+      let p = null;
+      if (j && j.ok) try {
+        p = migrateSave(JSON.parse(j.save));
+      } catch (e) {}
+      if (isPlayerSave(p)) setHit({
+        p,
+        t: j.t
+      });else setErr(j && !j.ok && RESTORE_ERR[j.error] ? j.error : "net");
+    });
+  };
+  const take = () => {
+    setBusy(true);
+    BOARD.take(code).then(j => {
+      setBusy(false);
+      let p = null;
+      if (j && j.ok) try {
+        p = migrateSave(JSON.parse(j.save));
+      } catch (e) {}
+      if (isPlayerSave(p)) onRestored(p);else setErr("net");
+    });
+  };
+  const copy = () => {
+    const ok = () => flash("📋 Code copied");
+    try {
+      navigator.clipboard.writeText(showCode(rc)).then(ok, () => {});
+    } catch (e) {}
+  };
+  return React.createElement("div", {
+    className: "ovl",
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in rcv-m mw-520 ta-l",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Recovery code",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, "Recovery code"), React.createElement("button", {
+    onClick: onClose,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), player && React.createElement("section", {
+    className: "inset rcv-s"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "This hero"), info.moved ? React.createElement("div", {
+    className: "fs-sm"
+  }, "This hero was brought back in another browser. The copy here can still be played, but it is no longer saved to the server.") : !l2 ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "fs-sm mb-2"
+  }, "Share your play data to keep a copy of your save on the server. You then get a code that brings this hero back on any device."), React.createElement("button", {
+    className: "btn btn--primary btn--sm",
+    onClick: onAskData
+  }, "Share play data")) : !on ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "fs-sm mb-2"
+  }, "New: the server can keep a copy of your save, so the code brings the whole hero back. The copy is deleted with your shared data."), React.createElement("button", {
+    className: "btn btn--primary btn--sm",
+    onClick: () => {
+      BOARD.cloudYes();
+      bump(v => v + 1);
+    }
+  }, "Turn on the copy")) : React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "rcv-c"
+  }, React.createElement("b", {
+    "data-notr": true,
+    className: "rcv-v can-copy"
+  }, rc ? showCode(rc) : busy ? "…" : "—"), rc && React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: copy
+  }, "Copy")), React.createElement("div", {
+    className: "fs-xs c-2"
+  }, "Write this code down. Anyone who has it can take this hero."), React.createElement("div", {
+    className: "row gap-2 ai-c wrap mt-2"
+  }, React.createElement("span", {
+    className: "fs-xs c-2 f1"
+  }, info.t ? `Last copy: ${saveTime(info.t)}` : "No copy yet"), React.createElement("button", {
+    className: "btn btn--sm",
+    disabled: busy,
+    onClick: saveNow
+  }, "Save a copy now")))), React.createElement("section", {
+    className: "inset rcv-s"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "Bring a hero back"), React.createElement("form", {
+    className: "row gap-2",
+    onSubmit: e => {
+      e.preventDefault();
+      if (!busy && code.replace(/[^A-Za-z0-9]/g, "").length >= 10) find();
+    }
+  }, React.createElement("input", {
+    className: "inp f1 rcv-in",
+    value: code,
+    onChange: e => {
+      setCode(e.target.value.toUpperCase());
+      setHit(null);
+      setErr(null);
+    },
+    placeholder: "ABCDE-FGHJK",
+    "aria-label": "Recovery code",
+    maxLength: 14,
+    autoComplete: "off",
+    spellCheck: false
+  }), React.createElement("button", {
+    type: "submit",
+    className: "btn btn--primary",
+    disabled: busy || code.replace(/[^A-Za-z0-9]/g, "").length < 10
+  }, busy ? "Searching…" : "Find")), err && React.createElement("div", {
+    className: "fs-sm c-d mt-2",
+    role: "alert"
+  }, RESTORE_ERR[err]), hit && React.createElement("div", {
+    className: "rcv-hit mt-2"
+  }, React.createElement("span", {
+    className: "rcv-face"
+  }, React.createElement(HeroFace, {
+    elem: hit.p.elemId
+  })), React.createElement("div", {
+    className: "f1 mw0"
+  }, React.createElement("b", {
+    "data-notr": true
+  }, hit.p.heroName, " ", React.createElement("span", {
+    className: "c-2"
+  }, `#${hit.p.heroCode}`)), React.createElement("div", {
+    className: "fs-sm c-2"
+  }, `${REALMS[REALM_RANK(hit.p.cl || 1)]} · Lv.${hit.p.cl || 1} · Power ${powerOf(hit.p)}`), React.createElement("div", {
+    className: "fs-xs c-2"
+  }, `Saved: ${saveTime(hit.t)}`))), hit && (player || replaces) && React.createElement("div", {
+    className: "fs-sm c-w mt-2"
+  }, hit.p.charId === (player || replaces).charId ? "The hero in this browser goes back to that copy." : "This replaces the hero in this browser. Export it first if you want to keep it."), hit && React.createElement("button", {
+    className: "btn btn--primary w-full mt-2",
+    disabled: busy,
+    onClick: take
+  }, "Bring this hero back"))));
+}
 function CsSteps({
   step
 }) {
@@ -20958,7 +21513,8 @@ function FacBars({
 function CharSelectModal({
   onStart,
   savedPlayer,
-  onLoadSave
+  onLoadSave,
+  onRecover
 }) {
   const [step, setStep] = useState(1);
   const [elem, setElem] = useState(null);
@@ -21064,7 +21620,9 @@ function CharSelectModal({
       className: "well mt-2 ta-l cat-b r--common"
     }, React.createElement("div", {
       className: "fs-sm c-1 b mb-1"
-    }, pickedArt.moves?.[0]?.icon, " ", pickedArt.name), React.createElement("div", {
+    }, pickedArt.moves?.[0]?.icon, " ", pickedArt.name, " ", React.createElement(RarTag, {
+      r: pickedArt.rarity
+    })), React.createElement("div", {
       className: "row gap-1 mb-1"
     }, (pickedArt.tags || []).map(t => React.createElement(Tag, {
       key: t,
@@ -21105,10 +21663,15 @@ function CharSelectModal({
     step: 1
   }), React.createElement("div", {
     className: "fs-xs c-2 mb-2 mt-1"
-  }, "Five currents meet in the Five Reaches. Choose the one you are born to \u2014 each element strengthens the next around the ring, and the dashed star shows which one beats which."), savedPlayer && React.createElement("button", {
+  }, "Five currents meet in the Five Reaches. Choose the one you are born to \u2014 each element strengthens the next around the ring, and the dashed star shows which one beats which."), React.createElement("div", {
+    className: "cs-load"
+  }, savedPlayer && React.createElement("button", {
     onClick: onLoadSave,
-    className: "btn btn--m w-full mb-3"
-  }, "\uD83D\uDCC2 Continue \u2014 Lv.", savedPlayer.cl, " ", REALMS[REALM_RANK(savedPlayer.cl)]), (() => {
+    className: "btn btn--m"
+  }, "\uD83D\uDCC2 Continue \u2014 Lv.", savedPlayer.cl, " ", REALMS[REALM_RANK(savedPlayer.cl)]), React.createElement("button", {
+    onClick: onRecover,
+    className: "btn btn--m"
+  }, "Restore a hero with a code")), (() => {
     const short = typeof window !== "undefined" && window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
     const S = short ? Math.max(180, Math.min(300, window.innerHeight - 150)) : Math.max(280, Math.min(360, (typeof window !== "undefined" ? window.innerWidth : 400) - 56));
     const R = Math.round(S * 0.4);
@@ -21304,6 +21867,22 @@ function CharSelectModal({
   }, "Next \u2192"))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.3c",
+  date: "22/12/2026",
+  changes: [{
+    cat: "Battle",
+    items: ["Heroes are drawn by faction: Metal, Wood, Water, Fire and Earth each have their own figure in battle, on the main menu and between the gear slots", "The battlefield has depth: fighters stand on the same ground, staggered from front to back, so a full wave takes less width on phones", "The info boxes and HP bars stay in line when a Shadow Clone is summoned or effects are added"]
+  }, {
+    cat: "Interface",
+    items: ["Gear Advisor shows pictures: the piece you wear → the piece suggested, with its gains; hover or tap a picture to compare", "The details of a bag item stay docked at the bottom of the view, however full the bag is", "Every chosen button looks the same again: no shadow line under 1×, 2× and Skills", "Martial arts carry a rarity tag like gear, in Martial Arts, Fusion, the main menu, tips and the Hero Board", "Hero Board details no longer repeat the level: under the name are the rank and the title"]
+  }, {
+    cat: "Recovery",
+    items: ["A recovery code now brings the whole hero back on a new device: enter it on the first screen or under Recovery code on the main menu", "For this the server keeps a copy of your save if you share play data. If you agreed before this version, turn the copy on yourself; deleting your shared data deletes it"]
+  }, {
+    cat: "Vietnamese",
+    items: ["Texts that were still in English are translated: the Equip button, the end of the Story, dust and fusion notes and many battle-log lines"]
+  }]
+}, {
   ver: "v1.1.3b",
   date: "22/12/2026",
   changes: [{
@@ -21866,11 +22445,14 @@ function RepTabs({
   }, l)));
 }
 function WaveReport({
-  r
+  r,
+  elem
 }) {
   const [tab, setTab] = useState("sum");
   const rows = [{
-    icon: "🧙",
+    icon: React.createElement(HeroFace, {
+      elem: elem
+    }),
     name: "Player",
     dmg: r.dmg,
     recv: r.recv,
@@ -21899,7 +22481,8 @@ function WaveReport({
   }));
 }
 function BattleReports({
-  reports
+  reports,
+  elem
 }) {
   const [open, setOpen] = useState(null);
   if (!reports.length) return React.createElement("div", {
@@ -21928,12 +22511,14 @@ function BattleReports({
   })), open === r.k && React.createElement("div", {
     className: "rep-b"
   }, React.createElement(WaveReport, {
-    r: r
+    r: r,
+    elem: elem
   }), !r.lost && React.createElement("div", {
     className: "fs-xs c-2 mt-1"
   }, [`+${r.exp} EXP`, `+${r.mastery || 0} Proficiency`, r.ess ? `+${r.ess} Trophies` : null, ...(r.loot || []).map(l => l.n)].filter(Boolean).join(" · "))))));
 }
 function LootModal({
+  elem,
   loots,
   expGain,
   masteryGain,
@@ -21970,7 +22555,8 @@ function LootModal({
       className: "fs-xs c-1"
     }, gearLabel(item)));
   })), showSummary && report && React.createElement(WaveReport, {
-    r: report
+    r: report,
+    elem: elem
   }), React.createElement("div", {
     className: "row gap-2 jc-c"
   }, report && React.createElement("button", {
@@ -21987,6 +22573,7 @@ function LootModal({
   }, "Collect \u2192"))));
 }
 function DeathModal({
+  elem,
   stage,
   onMenu,
   onRetry,
@@ -22024,7 +22611,8 @@ function DeathModal({
   }, React.createElement("div", {
     className: "panel-t"
   }, `Report · Wave ${report.wave}/${report.tw}`), React.createElement(WaveReport, {
-    r: report
+    r: report,
+    elem: elem
   }))));
 }
 function VictoryModal({
@@ -23216,7 +23804,9 @@ function DismantleModal({
     className: "fs-lg mb-1"
   }, item.icon || "?"), React.createElement("div", {
     className: "fs-lg c-1 mb-1"
-  }, gearLabel(item)), React.createElement("div", {
+  }, gearLabel(item), isMartial && React.createElement(React.Fragment, null, " ", React.createElement(RarTag, {
+    r: item.rarity
+  }))), React.createElement("div", {
     className: "fs-md c-g mb-3"
   }, isMartial ? "→ Random Manual" : `→ ${dust} Dust`), React.createElement("div", {
     className: "row gap-2 jc-c"
@@ -23307,11 +23897,42 @@ function useNarrow(px = 720) {
   }, [q]);
   return n;
 }
+function AdvSwap({
+  ch,
+  tip
+}) {
+  const f = ch.from,
+    t = ch.to;
+  const cell = (it, other) => React.createElement(ItemCell, {
+    item: it,
+    placeholder: ch.slot.icon,
+    hold: () => itemSheet(it, other),
+    onClick: () => it && openSheet(itemSheet(it, other)),
+    onEnter: e => it && tip && tip.show(e, it, other),
+    onLeave: () => tip && tip.hide()
+  });
+  return React.createElement("div", {
+    className: "inset adv-row",
+    role: "group",
+    "aria-label": `${f ? gearLabel(f) : "Nothing worn"} → ${t ? gearLabel(t) : "—"}`
+  }, React.createElement("span", {
+    className: "adv-swap"
+  }, cell(f, null), React.createElement("span", {
+    className: "adv-arr",
+    "aria-hidden": "true"
+  }, "\u2192"), cell(t, f)), React.createElement("span", {
+    className: "adv-why"
+  }, ch.why.map(w => React.createElement("span", {
+    key: w,
+    className: w.startsWith("-") ? "dn" : "up"
+  }, w))));
+}
 function EquipRecModal(props) {
   return useNarrow() ? React.createElement(EquipRecModalPhone, props) : React.createElement(EquipRecModalDesk, props);
 }
 function EquipRecModalDesk({
   onClose,
+  tip,
   run,
   onApply,
   onUndo,
@@ -23518,28 +24139,11 @@ function EquipRecModalDesk({
     className: "inset fs-sm p-2"
   }, "Your current gear is already the best for these priorities.") : React.createElement("div", {
     className: "adv-ch"
-  }, plan.changes.map(ch => React.createElement("div", {
+  }, plan.changes.map(ch => React.createElement(AdvSwap, {
     key: ch.slot.id,
-    className: "inset adv-row"
-  }, React.createElement("span", {
-    className: `item-ic big adv-pic ${ch.to ? `r--${ch.to.rarity}` : ""}`
-  }, React.createElement(GearPic, {
-    it: ch.to,
-    set: ch.to?.setId,
-    slot: ch.slot.id,
-    size: 40,
-    glyph: ch.slot.icon
-  })), React.createElement("span", {
-    className: "adv-sw"
-  }, React.createElement("span", {
-    className: "c-2"
-  }, ch.from ? gearLabel(ch.from) : "—"), React.createElement("span", {
-    "aria-hidden": "true"
-  }, "\u2192"), React.createElement("b", null, ch.to ? gearLabel(ch.to) : "—"), ch.to && React.createElement("span", {
-    className: `fs-xs cat-t r--${ch.to.rarity}`
-  }, `${R_NAME[ch.to.rarity]}${ch.to.level ? ` +${ch.to.level}` : ""}`)), React.createElement("span", {
-    className: "adv-why"
-  }, ch.why.join(" · "))))), (plan.setsGained.length > 0 || plan.setsLost.length > 0) && React.createElement("div", {
+    ch: ch,
+    tip: tip
+  }))), (plan.setsGained.length > 0 || plan.setsLost.length > 0) && React.createElement("div", {
     className: "fs-xs mt-1"
   }, plan.setsGained.length > 0 && React.createElement("span", {
     className: "up"
@@ -23580,6 +24184,7 @@ function EquipRecModalDesk({
 }
 function EquipRecModalPhone({
   onClose,
+  tip,
   run,
   onApply,
   onUndo,
@@ -23720,24 +24325,11 @@ function EquipRecModalPhone({
     className: "inset fs-sm adv-done"
   }, "Your current gear is already the best for this build.") : React.createElement("div", {
     className: "adv-ch"
-  }, plan.changes.map(ch => React.createElement("div", {
+  }, plan.changes.map(ch => React.createElement(AdvSwap, {
     key: ch.slot.id,
-    className: "inset adv-row"
-  }, React.createElement("span", {
-    className: `item-ic adv-pic ${ch.to ? `r--${ch.to.rarity}` : ""}`
-  }, React.createElement(GearPic, {
-    it: ch.to,
-    set: ch.to?.setId,
-    slot: ch.slot.id,
-    size: 32,
-    glyph: ch.slot.icon
-  })), React.createElement("span", {
-    className: "adv-sw"
-  }, React.createElement("b", null, ch.to ? gearLabel(ch.to) : "—"), ch.to && React.createElement("span", {
-    className: `fs-xs cat-t r--${ch.to.rarity}`
-  }, `${R_NAME[ch.to.rarity]} ${ch.to.level ? `+${ch.to.level}` : "+0"}`), React.createElement("span", {
-    className: "fs-xs c-2"
-  }, ch.why.join(" · ")))))), plan.changes.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
+    ch: ch,
+    tip: tip
+  }))), plan.changes.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "adv-sum"
   }, React.createElement("span", null, `Power ${plan.cpBefore} → ${plan.cpAfter}`, dcp !== 0 && React.createElement("b", {
     className: dcp > 0 ? "up" : "dn"
@@ -24153,7 +24745,8 @@ function HubHome({
   onImport,
   onExport,
   onChangelog,
-  onBoard
+  onBoard,
+  onRecover
 }) {
   const best = player.achievements?.endlessBest || 0;
   const ms = nextMilestone(player);
@@ -24183,7 +24776,9 @@ function HubHome({
     className: "hc-fig"
   }, React.createElement("span", {
     className: "hc-sprite"
-  }, "\uD83E\uDDD9"), React.createElement(ElemBadge, {
+  }, React.createElement(HeroPic, {
+    elem: player.elemId
+  })), React.createElement(ElemBadge, {
     elemId: player.elemId
   })), React.createElement("div", {
     className: "hc-info"
@@ -24202,7 +24797,9 @@ function HubHome({
     className: "c-g"
   }, `Power ${powerOf(player)}`), ` · Proficiency Lv.${player.masteryLv || 0}`), player.martial && React.createElement("div", {
     className: "fs-sm c-1 mt-1"
-  }, player.martial.moves?.[0]?.icon, " ", player.martial.name))), React.createElement(StatRows, {
+  }, player.martial.moves?.[0]?.icon, " ", player.martial.name, " ", React.createElement(RarTag, {
+    r: player.martial.rarity
+  })))), React.createElement(StatRows, {
     P: {
       equips: player.equips,
       stage: 1,
@@ -24228,7 +24825,10 @@ function HubHome({
   }), React.createElement("button", {
     onClick: onExport,
     className: "btn btn--sm"
-  }, "\uD83D\uDCE4 Export")), React.createElement("div", {
+  }, "\uD83D\uDCE4 Export"), React.createElement("button", {
+    onClick: onRecover,
+    className: "btn btn--sm hc-rc"
+  }, "Recovery code")), React.createElement("div", {
     className: "hc-news inset"
   }, React.createElement("span", {
     className: "fs-xs c-g b"
@@ -24541,10 +25141,14 @@ function BoardRow({
     className: "hb-art"
   }, React.createElement("span", {
     className: "fs-xs c-1 hb-artn"
-  }, m?.name), React.createElement(SetChips, {
+  }, m?.name), React.createElement("span", {
+    className: "hb-arts"
+  }, React.createElement(RarTag, {
+    r: m?.rarity
+  }), React.createElement(SetChips, {
     eq: x.card?.eq,
     limit: 4
-  })), React.createElement("span", {
+  }))), React.createElement("span", {
     className: "hb-num"
   }, React.createElement("b", null, x.best)), React.createElement("span", {
     className: "hb-num"
@@ -24585,7 +25189,7 @@ function HeroDetail({
     className: "c-2 hb-code"
   }, `#${x.code}`)), React.createElement("div", {
     className: "fs-xs c-2"
-  }, `${heroEpithet(hero)} · Lv.${x.cl || 1} · ${REALMS[REALM_RANK(x.cl || 1)]}`)), React.createElement("b", {
+  }, `${REALMS[REALM_RANK(x.cl || 1)]} · ${heroEpithet(hero)}`)), React.createElement("b", {
     className: "c-g fs-lg"
   }, pw), onClose && React.createElement("button", {
     className: "btn btn--icon",
@@ -24606,9 +25210,13 @@ function HeroDetail({
     className: "fs-xs c-w hb-unvb"
   }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, "It stays on the board until it is checked.")), m && React.createElement("div", {
     className: "fs-sm hb-dart"
-  }, React.createElement("b", null, m.name), React.createElement("span", {
-    className: "c-2"
-  }, ` · ${(m.tier || 1) === 2 ? "T2" : "T1"} · ${R_NAME[m.rarity] || ""}`), React.createElement("div", {
+  }, React.createElement("div", {
+    className: "row gap-1 ai-c wrap"
+  }, React.createElement("b", null, m.name), React.createElement(RarTag, {
+    r: m.rarity
+  }), React.createElement("span", {
+    className: "chip"
+  }, (m.tier || 1) === 2 ? "T2" : "T1")), React.createElement("div", {
     className: "hb-dsk"
   }, (m.moves || []).map((mv, i) => mv && React.createElement("span", {
     key: i,
@@ -24648,7 +25256,8 @@ function HeroBoardView({
   onChallenge,
   flash,
   onAskData,
-  locked
+  locked,
+  onRecover
 }) {
   const [tab, setTab] = useState("top");
   const [data, setData] = useState(null);
@@ -24657,8 +25266,6 @@ function HeroBoardView({
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState(() => BOARD.published(player.charId));
-  const [code, setCode] = useState("");
-  const [showRc, setShowRc] = useState(false);
   const best = player.achievements?.endlessBest || 0;
   const l2 = BOARD.on();
   const oldAgree = TEL.state(2) === "yes" && !l2;
@@ -24682,22 +25289,12 @@ function HeroBoardView({
       setBusy(false);
       if (j?.ok) {
         setMine(BOARD.published(player.charId));
-        if (j.rc) setShowRc(true);
         load();
       } else flash(j?.error === "stage" ? "⏳ Your next Endless clear (stage 20 or higher) enters your hero" : "❌ The Hero Board cannot be reached");
     });
   };
-  const recover = () => {
-    setBusy(true);
-    BOARD.recover(player.charId, code).then(j => {
-      setBusy(false);
-      flash(j?.ok ? "✅ This browser now owns your hero" : "❌ The code does not match");
-      if (j?.ok) setCode("");
-    });
-  };
   const rows = tab === "top" ? data?.top || [] : near || [];
   const cur = rows.find(x => x.hid === sel) || rows[0] || null;
-  const rc = BOARD.rc(player.charId);
   const myRank = (data?.top || []).findIndex(x => x.hid === myHid);
   const status = mine ? myRank >= 0 ? `rank ${myRank + 1}` : mine.status === "wait" ? "appears after your next logged clear" : "on the board" : null;
   const rules = ["Rank blessings do not count, in duels or in the Power shown here", `HP ×${PVP_RULES.hpMul}`, `Healing −${PVP_RULES.healCut}%`, `Faster hero starts up to ${PVP_RULES.headStartMax}% ahead`, "No double turn before the first reply", "1 turn of stun immunity", `Effect chance ${PVP_RULES.effMin}–${PVP_RULES.effMax}%`, `Damage +${Math.round(PVP_RULES.suddenStep * 100)}% a turn from turn ${PVP_RULES.suddenFrom}`, `${PVP_RULES.maxTurns} turns each, then more HP wins; a tie goes to the defender`, "Both heroes rebuilt with today's rules · no rewards this season"];
@@ -24727,10 +25324,10 @@ function HeroBoardView({
     className: "btn btn--sm",
     disabled: busy,
     onClick: enroll
-  }, "Enter now"), rc && React.createElement("button", {
+  }, "Enter now")), !locked && onRecover && React.createElement("button", {
     className: "btn btn--sm",
-    onClick: () => setShowRc(v => !v)
-  }, "Recovery code"))), (oldAgree || !l2 || best < PVP_RULES.boardFrom || showRc || l2 && !rc || l2 && !auto && !mine) && React.createElement("div", {
+    onClick: onRecover
+  }, "Recovery code")), (oldAgree || !l2 || best < PVP_RULES.boardFrom || l2 && !auto && !mine) && React.createElement("div", {
     className: "inset hb-me"
   }, l2 && !oldAgree && !auto && !mine && React.createElement(React.Fragment, null, React.createElement("span", {
     className: "fs-sm f1"
@@ -24749,27 +25346,7 @@ function HeroBoardView({
     onClick: onAskData
   }, "Share play data")) : best < PVP_RULES.boardFrom ? React.createElement("span", {
     className: "fs-sm"
-  }, `Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null, showRc && rc && React.createElement("div", {
-    className: "hb-rc fs-sm"
-  }, "Keep this code to move your hero to another device: ", React.createElement("b", {
-    "data-notr": true,
-    className: "hb-rcv can-copy"
-  }, rc)), l2 && !rc && React.createElement("details", {
-    className: "hb-mv fs-xs"
-  }, React.createElement("summary", null, "Moving from another device?"), React.createElement("div", {
-    className: "row gap-1 mt-1"
-  }, React.createElement("input", {
-    className: "inp",
-    value: code,
-    onChange: e => setCode(e.target.value),
-    placeholder: "Recovery code",
-    "aria-label": "Recovery code",
-    maxLength: 12
-  }), React.createElement("button", {
-    className: "btn btn--sm",
-    disabled: busy || code.trim().length < 10,
-    onClick: recover
-  }, "Use code")))), React.createElement("details", {
+  }, `Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null), React.createElement("details", {
     className: "hb-rules",
     open: typeof window !== "undefined" && window.innerWidth > 900
   }, React.createElement("summary", null, React.createElement("b", {
@@ -25944,6 +26521,18 @@ function App() {
     setScreen("menu");
     flash("📂 Loaded!");
     return true;
+  }, [flash]);
+  const [showRcv, setShowRcv] = useState(false);
+  const applyRestored = useCallback(p => {
+    setShowRcv(false);
+    setPausedRun(null);
+    setRun(null);
+    setPlayer(p);
+    setSavedPlayer(p);
+    saveToLS(p);
+    setHubTab("home");
+    setScreen("menu");
+    flash("✅ Your hero is back");
   }, [flash]);
   const doExport = useCallback(() => {
     if (hubPlayer) exportJSON(hubPlayer);
@@ -27121,12 +27710,21 @@ function App() {
     if (run.phase === "combat" && tel.t0) tel.minHp = Math.min(tel.minHp ?? run.hp, run.hp);
     const stc = run.achievements?.stages || 0;
     const doneStage = tel.t0 && tel.stage != null && (run.stage > tel.stage || run.phase === "victory" || run.phase === "hunt_complete" || o.stc != null && stc > o.stc && run.stage === tel.stage);
+    const sendCopy = ch => {
+      const cp = ch ? {
+        ...runToPlayer(run),
+        boardChain: ch
+      } : runToPlayer(run);
+      setTimeout(() => BOARD.cloud(cp), 4000);
+    };
+    if (doneStage && run.mode !== "pvp" && !(tel.mode === "endless" && BOARD.on())) sendCopy();
     if (doneStage && tel.mode === "endless" && BOARD.on() && run.mode === "endless") {
       const ch = BOARD.clear(runToPlayer(run), tel.stage);
       setRun(s => s && s.charId === run.charId ? {
         ...s,
         boardChain: ch
       } : s);
+      sendCopy(ch);
       const pub = BOARD.published(run.charId);
       const isNew = !pub || pub.season !== PVP_SEASON;
       if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0)) && Date.now() - BOARD.lastPub(run.charId) > 3e3) {
@@ -27256,6 +27854,7 @@ function App() {
       setSavedPlayer({
         ...player
       });
+      BOARD.cloud(player);
     }
   }, [screen, player]);
   const inCombat = run?.phase === "combat";
@@ -27376,11 +27975,25 @@ function App() {
   }), toast && React.createElement("div", {
     className: "toast"
   }, toast));
-  if (screen === "char_select") return React.createElement(CharSelectModal, {
+  const rcvModal = showRcv && React.createElement(RecoverModal, {
+    player: screen === "menu" ? hubPlayer : null,
+    replaces: savedPlayer,
+    flash: flash,
+    onClose: () => setShowRcv(false),
+    onRestored: applyRestored,
+    onAskData: () => {
+      setShowRcv(false);
+      askData();
+    }
+  });
+  if (screen === "char_select") return React.createElement(React.Fragment, null, React.createElement(CharSelectModal, {
     onStart: onCreateChar,
     savedPlayer: savedPlayer,
-    onLoadSave: onLoadSave
-  });
+    onLoadSave: onLoadSave,
+    onRecover: () => setShowRcv(true)
+  }), rcvModal, toast && React.createElement("div", {
+    className: "toast"
+  }, toast));
   const heroView = run && React.createElement("div", {
     className: "grid-hero"
   }, React.createElement("div", {
@@ -27585,6 +28198,7 @@ function App() {
     art: skillBranch.art,
     onPick: doPickSkillBranch
   }), run && showEquipRec && React.createElement(EquipRecModal, {
+    tip: tip,
     onClose: () => setShowEquipRec(false),
     run: run,
     onApply: doApplyLoadout,
@@ -27615,7 +28229,7 @@ function App() {
     p: hubPlayer || player,
     onClose: () => setShowData(false),
     flash: flash
-  }), showFb && React.createElement(FeedbackModal, {
+  }), rcvModal, showFb && React.createElement(FeedbackModal, {
     onClose: () => setShowFb(false),
     flash: flash,
     ctx: fbCtx
@@ -27675,7 +28289,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.3b"), React.createElement(CurrencyBar, {
+    }, "v1.1.3c"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -27701,7 +28315,8 @@ function App() {
       onImport: applyLoadedSave,
       onExport: doExport,
       onChangelog: () => setShowChangelog(true),
-      onBoard: () => goHub("board")
+      onBoard: () => goHub("board"),
+      onRecover: () => setShowRcv(true)
     }), campTab && pausedRun && React.createElement("div", {
       className: "panel hub-note"
     }, React.createElement("div", {
@@ -27736,7 +28351,8 @@ function App() {
       onChallenge: x => startDuel(x),
       flash: flash,
       onAskData: askData,
-      asking: telAsk
+      asking: telAsk,
+      onRecover: () => setShowRcv(true)
     })), React.createElement("nav", {
       className: "hub-nav",
       "aria-label": "Main menu"
@@ -27862,6 +28478,7 @@ function App() {
       run: run,
       openKey: codexReq
     }))), run.phase === "loot" && lootWin && React.createElement(LootModal, {
+      elem: run.elem?.id,
       loots: run.pendingLoot,
       expGain: run._lootExp || 0,
       masteryGain: run._lootMastery || 0,
@@ -27869,6 +28486,7 @@ function App() {
       onCollect: collectLoot,
       report: (run.reports || []).slice(-1)[0]
     }), run.phase === "dead" && !askRestart && React.createElement(DeathModal, {
+      elem: run.elem?.id,
       stage: run.stage,
       onMenu: () => {
         TEL.l2("choice", run.charId, {

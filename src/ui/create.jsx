@@ -4,7 +4,7 @@ function CsSteps({step}){const L=["Reach & faction","Martial art","Set out"];
     <span className={`cs-step${step===i+1?" on":step>i+1?" done":""}`}><b>{i+1}</b> {t}</span></React.Fragment>)}</div>}
 function FacBars({bars}){const K=["Attack","Endurance","Effects"];return <div className="fac-bars">{K.map((k,i)=><div key={k} className="fb-row">
   <span className="fs-xs c-2">{k}</span><span className="fb-pips" aria-label={`${bars[i]}/5`}>{[0,1,2,3,4].map(j=><i key={j} className={j<bars[i]?"on":""}/>)}</span></div>)}</div>}
-function CharSelectModal({onStart,savedPlayer,onLoadSave}){
+function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
   const[step,setStep]=useState(1);const[elem,setElem]=useState(null);const[pickedArt,setPickedArt]=useState(null);
   const[hero]=useState(()=>heroNameFrom(newCharId()));
   if(step===3&&elem&&pickedArt){const fi=FACTION_INFO[elem];const e=ELEM_MAP[elem];return(<div className="ovl"><div className={`panel panel--main modal ev fade-in el--${elem} mw-520`}>
@@ -35,7 +35,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
         <div className="fs-xs c-1 b ta-c cut">{sc.name}</div>
       </div>)})}</div>
     {pickedArt&&<div className="well mt-2 ta-l cat-b r--common">
-      <div className="fs-sm c-1 b mb-1">{pickedArt.moves?.[0]?.icon} {pickedArt.name}</div>
+      <div className="fs-sm c-1 b mb-1">{pickedArt.moves?.[0]?.icon} {pickedArt.name} <RarTag r={pickedArt.rarity}/></div>
       <div className="row gap-1 mb-1">{(pickedArt.tags||[]).map(t=><Tag key={t} cls={t}>{t.replace("tag-","").toUpperCase()}</Tag>)}</div>
       <div className="fs-xs c-1 mb-1">{pickedArt.desc}</div>
       {(pickedArt.moves||[]).map((m,mi)=><div className="line-in" key={m.id}>
@@ -55,8 +55,9 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave}){
     <div className="fs-xl c-g mb-1 cs-title">Path of Heroes</div>
     <CsSteps step={1}/>
     <div className="fs-xs c-2 mb-2 mt-1">Five currents meet in the Five Reaches. Choose the one you are born to — each element strengthens the next around the ring, and the dashed star shows which one beats which.</div>
-    {savedPlayer&&<button onClick={onLoadSave} className="btn btn--m w-full mb-3">
+    <div className="cs-load">{savedPlayer&&<button onClick={onLoadSave} className="btn btn--m">
       📂 Continue — Lv.{savedPlayer.cl} {REALMS[REALM_RANK(savedPlayer.cl)]}</button>}
+      <button onClick={onRecover} className="btn btn--m">Restore a hero with a code</button></div>
     {/* v6.4.4.2: Wuxing Pentagon — aesthetic element selector */}
     {(()=>{
       // Pentagon layout: 5 nodes in a circle, counter arrows between them

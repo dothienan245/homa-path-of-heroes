@@ -47,7 +47,7 @@ try:
         gs = []
         for i in range(2):
             g = Game(pw, os.path.join(ROOT, "index.html"), f"g{i}"); wire(g); g.open(); gs.append(g)
-            g.page.evaluate(f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testbrowser{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.2c',later2:'1.1.2c'}}))"); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true")
+            g.page.evaluate(f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testbrowser{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}}))"); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true")
         a, b = gs[0].page, gs[1].page
         A = a.evaluate(MAKE, ["flame", "fire", 24]); B = b.evaluate(MAKE, ["iron", "metal", 22])
         check("both heroes entered", A[1] and B[1], (A, B))

@@ -20,7 +20,7 @@ function ModeCard({m,locked,onClick,children,vt}){
     <span className="mc-go" aria-hidden="true">{locked?"🔒":"›"}</span>
   </button>;
 }
-function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard}){
+function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const ms=nextMilestone(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${Math.max(1,best)}`,f:e=>onMode("endless",e)};
@@ -32,13 +32,13 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
     <aside className="panel panel--main hub-char">
       <div className="panel-t">Character</div>
       <div className="hc-top">
-        <div className="hc-fig"><span className="hc-sprite">🧙</span><ElemBadge elemId={player.elemId}/></div>
+        <div className="hc-fig"><span className="hc-sprite"><HeroPic elem={player.elemId}/></span><ElemBadge elemId={player.elemId}/></div>
         <div className="hc-info">
           <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
           <div className="fs-sm c-1">{heroEpithet(player)}</div>
           <div className="fs-sm c-2">{`${REALMS[REALM_RANK(player.cl)]} · Lv.${player.cl}`}</div>
           <div className="fs-sm c-2"><b className="c-g">{`Power ${powerOf(player)}`}</b>{` · Proficiency Lv.${player.masteryLv||0}`}</div>
-          {player.martial&&<div className="fs-sm c-1 mt-1">{player.martial.moves?.[0]?.icon} {player.martial.name}</div>}
+          {player.martial&&<div className="fs-sm c-1 mt-1">{player.martial.moves?.[0]?.icon} {player.martial.name} <RarTag r={player.martial.rarity}/></div>}
         </div>
       </div>
       <StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/>
@@ -46,6 +46,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>
         <FileButton label="📥 Import" onText={t=>{let p=null;try{p=JSON.parse(t)}catch(ex){}onImport(p)}}/>
         <button onClick={onExport} className="btn btn--sm">📤 Export</button>
+        <button onClick={onRecover} className="btn btn--sm hc-rc">Recovery code</button>
       </div>
       <div className="hc-news inset">
         <span className="fs-xs c-g b">{`What's new · ${latest.ver}`}</span>

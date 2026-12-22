@@ -3,7 +3,7 @@
 //   2 = detailed fights (stages, deaths, choices) and the Hero Board, to tune the balance.
 // Nothing is recorded before the player agrees. No name, IP address or device details are sent.
 const TEL_URL="https://homa-telemetry.do-thienan-contact.workers.dev";
-const TEL_VER="1.1.2c";   // v1.1.2c: the level 2 text now says heroes are entered on the board automatically
+const TEL_VER="1.1.3c";   // the text the player agrees to. v1.1.2c: heroes are entered on the board automatically; v1.1.3c: a copy of the save is kept for the recovery code
 function hash8(x){let h=2166136261;const s=String(x||"");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
 const TEL=(()=>{
   const load=()=>{try{return JSON.parse(localStorage.getItem("homa_tel")||"null")||{}}catch(e){return{}}};

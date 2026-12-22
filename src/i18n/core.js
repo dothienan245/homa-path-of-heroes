@@ -44,12 +44,18 @@ function trPhrases(core){
   out=out.replace(/(\d+)t\b/g,"$1 lượt");
   return out;
 }
+// v1.1.3c: some tables write icons as emoji (⚔ + U+FE0F) while the game text has the bare icon, so many battle-log lines never matched.
+// The first call gives every such entry a twin without that invisible mark, and the text is compared without it too.
+let _iconNorm=false;const _VS=/\uFE0F/g;
+function _normIcons(){_iconNorm=true;for(const o of[I18N_VI,I18N_VI_NUM])for(const k of Object.keys(o))if(k.includes("\uFE0F")){const n=k.replace(_VS,"");if(o[n]===undefined)o[n]=o[k].replace(_VS,"")}
+  I18N_VI_PAT.forEach((r,i)=>{if(r[0].source.includes("\uFE0F"))I18N_VI_PAT[i]=[new RegExp(r[0].source.replace(_VS,""),r[0].flags),r[1]]})}
 function trText(str){
   if(_lang!=="vi"||!str||!_hasLetters.test(str))return str;
+  if(!_iconNorm)_normIcons();
   const c=_trCache.get(str);if(c!==undefined)return c;
   const lead=str.match(/^\s*/)[0],trail=str.match(/\s*$/)[0];
-  const core=str.slice(lead.length,str.length-trail.length);
-  const out=lead+T(core)+trail;
+  const core=str.slice(lead.length,str.length-trail.length).replace(_VS,"");
+  const out=lead+T(core).replace(_VS,"")+trail;
   if(_trCache.size>20000)_trCache.clear();
   _trCache.set(str,out);return out;
 }

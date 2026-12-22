@@ -22,7 +22,6 @@
 /* v1.1.2d: painted gear outside the cells */
 .gear-pic{display:inline-block;object-fit:contain;vertical-align:middle;pointer-events:none}
 .gp-nm{display:flex;align-items:center;gap:6px}
-.adv-pic{display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--cat,var(--line));background:color-mix(in srgb,var(--cat,transparent) 22%,var(--inset))}
 .up-pic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;border:2px solid var(--cat);background:color-mix(in srgb,var(--cat) 30%,var(--inset))}
 .cx-gear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .cx-gear figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:6px 4px}

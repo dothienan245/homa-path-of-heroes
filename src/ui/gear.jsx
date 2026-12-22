@@ -8,6 +8,8 @@ function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.s
 // a small painted icon where a glyph used to stand (tooltips, loot, the upgrade window, the Hero Board)
 function GearPic({it,set,slot,size,glyph}){const src=it?gearArt(it):gearArtOf(set,slot);
   return src?<img className="gear-pic" src={src} alt="" draggable={false} loading="lazy" style={size?{width:size,height:size}:undefined}/>:<span data-notr>{glyph}</span>}
+// v1.1.3c: the rarity tag gear always had, now on martial arts too
+function RarTag({r}){return r&&R_NAME[r]?<span className={`chip cat-b rar-tag r--${r}`}>{R_NAME[r]}</span>:null}
 function itemIcon(it){return it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(it.icon||SLOT_ICON[it.slot]||"?")}
 function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up,hold}){
   const[over,setOver]=useState(false);

@@ -10,9 +10,6 @@
 .cr-track{height:34px}.cr-line{top:15px;height:3px}.cr-unit{top:2px;width:28px;height:28px;margin-left:-14px;font-size:.9rem}
 .cr-unit .cr-pct{display:none}.cr-unit:hover .cr-pct,.cr-unit:focus .cr-pct{display:block}
 /* item 7: the forecast tag sits above the unit, outside its frame, so the frame never changes size */
-.arena2{padding-top:34px}
-.unit>.intent{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);max-width:none;white-space:nowrap;z-index:3}
-.unit.enemy{flex:0 0 auto}
 /* rotate gate: phones play sideways */
 .rotate-gate{display:none}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:600px){
@@ -34,8 +31,7 @@
   .battle{height:100%;gap:4px}
   .battle-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr) auto auto;gap:4px 6px;align-items:stretch}
   .battle-left{display:contents}
-  .arena2{grid-column:1;grid-row:1;height:auto!important;min-height:0!important;padding:24px 3% 4%}
-  .unit{--unit:60px}.unit.enemy{--unit:52px;padding:3px 2px 5px}.unit.enemy.boss{--unit:64px}.unit.clone{--unit:44px}
+  .arena2{grid-column:1;grid-row:1;height:auto!important;min-height:0!important}
   .unit>.intent{font-size:.625rem;padding:0 4px}
   .cards{grid-column:2;grid-row:1/3;grid-template-columns:1fr;gap:4px;align-content:start;overflow:auto}
   .actor-card{padding:4px 6px;gap:2px}.ac-head{min-height:28px;gap:4px}.ac-head .medal{width:24px!important;height:24px!important;font-size:.85rem!important}
@@ -67,7 +63,7 @@
   /* opening: ring on the left, the faction card and Next on the right */
   .cs-open{max-width:min(760px,96vw)!important;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"t t" "s s" "d d" "c c" "r side";column-gap:14px;align-items:start}
   .cs-open>.cs-title{grid-area:t;margin:0!important}.cs-open>.cs-steps{grid-area:s;margin:0}.cs-open>.fs-xs{grid-area:d;margin:2px 0 6px!important}
-  .cs-open>.btn{grid-area:c}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
+  .cs-open>.cs-load{grid-area:c;margin-bottom:4px}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
   .cs-open .penta-legend{font-size:.625rem}
   /* skills show their effects again, on a second line */
   .skill2{flex-direction:column!important;min-height:50px!important;gap:1px}.skill2 .sk-fx{display:flex!important;margin-top:0}
@@ -85,11 +81,9 @@
 
 /* v1.1.2b: branch options line up; the Shadow's HP; Tab bar modes (Settings) */
 .br-opt{padding:10px 12px;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;width:100%}
-.ac-clone2{display:flex;flex-direction:column;gap:2px;padding:3px 5px;border:1px dashed color-mix(in srgb,var(--text-2) 60%,transparent);border-radius:var(--rad-s);background:color-mix(in srgb,#8a5cc2 10%,transparent)}
+.ac-clone2{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-content:center;box-sizing:border-box;padding:3px 6px;border:1px dashed color-mix(in srgb,var(--text-2) 60%,transparent);border-radius:var(--rad-s);background:color-mix(in srgb,#8a5cc2 10%,transparent)}
 .acc-l{font-size:var(--fs-xs);font-weight:600}.acc-n{font-size:var(--fs-xs);color:var(--text-2)}
-.acc-bar{height:7px}.acc-bar>div{height:100%;background:#8a5cc2!important;border-radius:inherit}
-.unit.clone .u-tag{font-size:.625rem;line-height:1;color:var(--text-2);letter-spacing:.02em}
-.unit.clone .u-hp>i{background:#8a5cc2}
+.acc-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc-bar{grid-column:1/3;height:7px}.acc-bar>div{height:100%;background:#8a5cc2!important;border-radius:inherit}
 html[data-tabs="compact"] .hub-nav .ht-l,html[data-tabs="compact"] .hub-nav .ht-s,html[data-tabs="compact"] .hub-nav .nav-k{display:none!important}
 html[data-tabs="compact"] .hub-nav{padding-top:2px;padding-bottom:2px}html[data-tabs="compact"] .hub-tab{min-height:34px!important}html[data-tabs="compact"] .hub-tab .ht-i{font-size:1.05rem}
 html[data-tabs="hidden"]:not(.tabs-open) .hub-nav{display:none!important}

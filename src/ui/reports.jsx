@@ -21,12 +21,12 @@ function FxTable({fx,them}){const p=fx?.p||{},e=fx?.e||{};
     <tbody>{ids.map(id=><tr key={id}><td><span className="rep-ic" data-notr>{EFFECTS[id].icon}</span> <span>{EFFECTS[id].name}</span></td><td>{cell(p,id)}</td><td>{cell(e,id)}</td></tr>)}
       {more.map(([l,a,b],i)=><tr key={l} className={i===0&&ids.length?"rep-cut":undefined}><td>{l}</td><td>{a||"—"}</td><td>{b||"—"}</td></tr>)}</tbody></table>}
 function RepTabs({tab,setTab,tabs}){return <div className="seg rep-tabs" role="tablist">{tabs.map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn btn--sm${tab===k?" is-sel":""}`} onClick={()=>setTab(k)}>{l}</button>)}</div>}
-function WaveReport({r}){const[tab,setTab]=useState("sum");
-  const rows=[{icon:"🧙",name:"Player",dmg:r.dmg,recv:r.recv,heal:r.heal,turns:r.turns},...(r.enemies||[]).map(e=>({icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,name:e.name,dmg:e.dmg,recv:e.recv,heal:0,turns:e.turns}))];
+function WaveReport({r,elem}){const[tab,setTab]=useState("sum");
+  const rows=[{icon:<HeroFace elem={elem}/>,name:"Player",dmg:r.dmg,recv:r.recv,heal:r.heal,turns:r.turns},...(r.enemies||[]).map(e=>({icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,name:e.name,dmg:e.dmg,recv:e.recv,heal:0,turns:e.turns}))];
   return <div className="rep-w"><RepTabs tab={tab} setTab={setTab} tabs={[["sum","Summary"],["skills","Skills"],["fx","Effects"]]}/>
     {tab==="sum"?<RepTable rows={rows}/>:tab==="skills"?<SkillTable sk={r.fx?.sk?.p}/>:<FxTable fx={r.fx}/>}</div>}
 // the Report tab next to the battle log: newest first, the current stage summed at the top
-function BattleReports({reports}){
+function BattleReports({reports,elem}){
   const[open,setOpen]=useState(null);
   if(!reports.length)return <div className="fs-sm c-2 rep-none">Each wave adds a report here.</div>;
   const last=reports[reports.length-1];const same=reports.filter(r=>r.stage===last.stage&&r.mode===last.mode);
@@ -37,7 +37,7 @@ function BattleReports({reports}){
     {[...reports].reverse().map(r=><div key={r.k} className="rep">
       <button className={`sect-h rep-h${open===r.k?" open":""}`} aria-expanded={open===r.k} onClick={()=>setOpen(open===r.k?null:r.k)}>
         <span>{`Stage ${r.stage} · Wave ${r.wave}/${r.tw}`}</span>{r.lost&&<span className="c-d">Fallen</span>}<span className="rep-q">{`${r.dmg} / ${r.recv}`}</span><span className="chev"/></button>
-      {open===r.k&&<div className="rep-b"><WaveReport r={r}/>
+      {open===r.k&&<div className="rep-b"><WaveReport r={r} elem={elem}/>
         {!r.lost&&<div className="fs-xs c-2 mt-1">{[`+${r.exp} EXP`,`+${r.mastery||0} Proficiency`,r.ess?`+${r.ess} Trophies`:null,...(r.loot||[]).map(l=>l.n)].filter(Boolean).join(" · ")}</div>}</div>}
     </div>)}
   </div>;

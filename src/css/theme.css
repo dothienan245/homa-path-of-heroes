@@ -18,7 +18,6 @@
 [data-theme="giay-do"] .world{background:radial-gradient(ellipse at 50% 30%,#e3d7bb 0%,var(--world) 55%,#c9ba99 100%)}
 [data-theme="giay-do"] .world::after{opacity:.12}
 [data-theme="giay-do"] .topnav,[data-theme="giay-do"] .menu-top{background:rgba(230,220,196,.94)}
-[data-theme="giay-do"] .arena2{background:radial-gradient(ellipse at 50% 120%,#cdbd98 0%,#ddd0b2 45%,#e6dcc4 100%)}
 [data-theme="giay-do"] .log-l.boss{color:var(--danger)}
 [data-theme="giay-do"] .btn--danger{color:var(--danger);border-color:var(--danger)}
 [data-theme="giay-do"] .menu-pop,[data-theme="giay-do"] .ac-pop{box-shadow:var(--shadow-lg)}

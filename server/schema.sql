@@ -52,3 +52,7 @@ CREATE TABLE IF NOT EXISTS duels (
   did TEXT PRIMARY KEY, pid TEXT, atk TEXT, def TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, note TEXT
 );
 CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t);
+-- v1.1.3c: the newest copy of each hero's save, brought back with the recovery code (rc = SHA-256 of the code). Rows go after 12 months without an update.
+CREATE TABLE IF NOT EXISTS saves (hid TEXT PRIMARY KEY, pid TEXT, rc TEXT, data TEXT, ver TEXT, t INTEGER);
+CREATE INDEX IF NOT EXISTS saves_rc ON saves (rc);
+CREATE INDEX IF NOT EXISTS saves_pid ON saves (pid, t);

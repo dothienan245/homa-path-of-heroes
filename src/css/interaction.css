@@ -4,9 +4,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable],pre,.can-copy,.can-copy *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img{-webkit-user-drag:none}
 button,.icell,.unit,.skill2,.fxc,[role=tab],summary{touch-action:manipulation}
-/* advisor pictures: a square frame, the picture fits inside it (it was a 40 px picture in a 32 × 42 frame) */
-.adv-pic,.item-ic.big.adv-pic{width:44px;height:44px;flex:0 0 44px;padding:2px;box-sizing:border-box}
-.adv-pic .gear-pic,.up-pic .gear-pic{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
+.up-pic .gear-pic{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
 .up-pic{flex:0 0 64px;padding:4px;box-sizing:border-box}
 /* press and hold */
 .holding{outline:2px solid var(--gold);outline-offset:1px;transition:outline-color .3s}
@@ -44,9 +42,9 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 /* v1.1.3b: 2x speeds the pictures up too, with Auto or by hand */
 .battle[data-speed="2"] .flash{animation-duration:.45s}.battle[data-speed="2"] .fly-dmg{animation-duration:.5s}.battle[data-speed="2"] .wave-banner>span{animation-duration:.6s}
 .battle[data-speed="2"] .an-atk,.battle[data-speed="2"] .an-cast{animation-duration:.2s}.battle[data-speed="2"] .an-dead{animation-duration:.25s}
-/* v1.1.3b: a chosen button keeps its chosen look under the pointer. The hover colour used to win, and on a touch screen the last button tapped stays "hovered", so 2x looked switched off */
+/* v1.1.3b: a chosen button keeps its chosen look under the pointer (a tapped button stays "hovered" on touch screens). v1.1.3c: one chosen look for every button — gold wash and a gold frame, no shadow line */
 .btn.on:hover:not(:disabled),.btn.is-sel:hover:not(:disabled){background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
-.controls .ctl.on:not(.auto){font-weight:700;box-shadow:inset 0 -3px 0 var(--gold)}
+.controls .ctl.on,.controls .ctl.auto.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi);box-shadow:none}
 @media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
 /* v1.1.3b: the play-data form keeps its three answers in view on short screens */
 .tel-ask{display:flex;flex-direction:column;overflow:hidden!important}.tel-ask>.tel-scroll{overflow:auto;min-height:0;flex:0 1 auto}

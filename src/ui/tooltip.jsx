@@ -36,7 +36,7 @@ function TooltipBody({tip,equipped}){
     <div className="b fs-sm c-1 mb-1">{tip.icon||SLOT_ICON[tip.slot]||""} {gearLabel(tip)}</div>
     {tip.type==="martial"&&<React.Fragment>
       <div className="fs-xs c-1 it">{tip.desc}</div>
-      <div className="row gap-1 mb-1">{(tip.tags||[]).map(t=><Tag key={t} cls={t}>{t.replace("tag-","").toUpperCase()}</Tag>)}</div>
+      <div className="row gap-1 mb-1 wrap"><RarTag r={tip.rarity}/>{(tip.tags||[]).map(t=><Tag key={t} cls={t}>{t.replace("tag-","").toUpperCase()}</Tag>)}</div>
       {(tip.moves||[]).map(m=><div className="fs-xs c-1" key={m.id}>
         {m.icon} <span className="c-1">{m.name}</span> x{m.power?.toFixed(2)} cd:{m.cd}{m.aoe?" AoE":""}
         {(m.skillLv||0)>0&&<span className="c-g"> +{m.skillLv}</span>}

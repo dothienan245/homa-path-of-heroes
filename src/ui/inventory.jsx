@@ -28,7 +28,7 @@ function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked
           onEnter={ev=>e&&tip.show(ev,e)} onLeave={tip.hide}/><span className="pd-l">{slot.name}</span></div>};
       return <div className={`paperdoll ${locked?"dim45":""}`}>
         <div className="pd-col">{cell(0)}{cell(2)}{cell(5)}</div>
-        <div className="pd-fig"><span className="pd-sprite">🧙</span>
+        <div className="pd-fig"><span className="pd-sprite"><HeroPic elem={run.elemId}/></span>
           <span className={`medal el--${run.elemId||"none"} medal--32`}>{ELEM_MAP[run.elemId]?.icon||""}</span></div>
         <div className="pd-col">{cell(1)}{cell(4)}{cell(3)}</div>
       </div>})()}
@@ -150,6 +150,11 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
   const selInvIdx=selId==null?-1:inventory.findIndex(it=>it&&it.id===selId&&(artsPage?it.type==="martial":it.type==="equip"));
   const setSelInvIdx=i=>setSelId(i>=0&&inventory[i]?inventory[i].id:null);
   const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}if(selInvIdx>=0&&onSelChange)onSelChange()},[selInvIdx]);
+  const bagRef=useRef(null);   // v1.1.3c: the details stay docked at the bottom of the view; the chosen piece is kept in sight above them
+  useEffect(()=>{if(selInvIdx<0)return;const f=requestAnimationFrame(()=>{if(!bagRef.current)return;const c=bagRef.current.querySelector(".icell.is-sel"),d=bagRef.current.querySelector(".bag-det");if(!c||!d)return;
+    let p=c.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+2&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;if(!p)return;
+    for(let i=0;i<4;i++){const o=c.getBoundingClientRect().bottom-d.getBoundingClientRect().top+8;if(o<=4)break;const y=p.scrollTop;p.scrollTop+=o;if(p.scrollTop===y)break}});   // a docked box lets the page scroll farther only step by step
+    return()=>cancelAnimationFrame(f)},[selInvIdx]);
   const[rarF,setRarF]=useState("");const[showSell,setShowSell]=useState(false);const[setF,setSetF]=useState("");   // v1.0.7 (A4): filter by set
   const arts=only==="martial";   // v1.0.5: martial arts live in the Martial Arts tab, not in the gear bag
   const[view,setView]=useState("gear");   // v1.0.9: the bag has two pages — Gear and Items (books, stones, pills)
@@ -182,7 +187,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
   const nGear=inventory.filter(it=>it.type==="equip").length;const nArts=inventory.filter(it=>it.type==="martial").length;
   const filterBtn=phone&&<button className={`btn btn--sm bag-fb${filtered0?" is-sel":""}`} aria-haspopup="dialog" aria-expanded={fOpen} aria-label="Filter and sort" onClick={()=>setFOpen(true)}>
     <span>☰</span><span>Filter</span>{nFilt>0&&<b className="bag-fn">{nFilt}</b>}</button>;
-  return(<div className="bag" onDragOver={ev=>{if(window.__homaDrag?.from==="equip"&&onUnequipSlot)ev.preventDefault()}}
+  return(<div className="bag" ref={bagRef} onDragOver={ev=>{if(window.__homaDrag?.from==="equip"&&onUnequipSlot)ev.preventDefault()}}
     onDrop={ev=>{const d=window.__homaDrag;if(d?.from==="equip"&&onUnequipSlot){ev.preventDefault();onUnequipSlot(d.idx)}}}>
     {!arts&&<div className="bag-head"><div className="seg bag-views" role="tablist">
       <button role="tab" aria-selected={view==="gear"} className={`btn btn--sm${view==="gear"?" is-sel":""}`} onClick={()=>setView("gear")}>{`Gear · ${nGear}`}</button>
@@ -249,7 +254,8 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
       const vis=isEq?getVisibleSubCount(it):0;
       const mainDisp=isEq?mainStatValue(it):it.mainVal;
       const setInfo=isEq&&it.setId?SET_MAP[it.setId]:null;
-      return(<div className={`well mb-1 ${isEq?`cat-b r--${it.rarity}`:""}`}>
+      return(<div className={`well bag-det cat-b r--${it.rarity}`} role="region" aria-label="Item details">
+        <button className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close" onClick={()=>setSelInvIdx(-1)}>✕</button>
         <div className="row ai-c gap-2 mb-2">
           <div className="fs-xl">{it.type==="martial"?(it.moves?.[0]?.icon||"📜"):<span className={`up-pic r--${it.rarity}`}><GearPic it={it} size={52} glyph={it.icon||"?"}/></span>}</div>
           <div className="f1">

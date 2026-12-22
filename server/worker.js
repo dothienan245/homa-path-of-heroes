@@ -3,11 +3,12 @@
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/duel (v1.1.3: starts a duel — the server picks the seed), POST /b/battle (v1.1.3: the skills pressed; the server fights the duel again
-//   and records its own result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code).
+//   and records its own result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code),
+//   POST /b/save (v1.1.3c: a copy of the save, for players who agreed), POST /b/restore (v1.1.3c: the code alone brings the whole hero back).
 // No IP address or user agent is stored.
 const ORIGINS = ["https://dothienan245.github.io", "http://localhost:8765"];
 const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "advisor", "break", "art", "session"]);
-const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, HOUR = 3600e3;
+const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
 const SEASON = "1.1.3";                 // the Hero Board resets with each balance update
@@ -10209,6 +10210,14 @@ let duelsMade = null;
 const duelsReady = env => duelsMade || (duelsMade = env.DB.batch([
   env.DB.prepare("CREATE TABLE IF NOT EXISTS duels (did TEXT PRIMARY KEY, pid TEXT, atk TEXT, def TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, note TEXT)"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t)")]).catch(e => { duelsMade = null; throw e }));
+// v1.1.3c: the saves that recovery codes bring back; made on first use as well
+let savesMade = null;
+const savesReady = env => savesMade || (savesMade = env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS saves (hid TEXT PRIMARY KEY, pid TEXT, rc TEXT, data TEXT, ver TEXT, t INTEGER)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS saves_rc ON saves (rc)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS saves_pid ON saves (pid, t)")]).catch(e => { savesMade = null; throw e }));
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
+const codeHash = c => sha256(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""));
 const json = (o, origin, status = 200) => new Response(JSON.stringify(o), { status,
   headers: { "content-type": "application/json", "access-control-allow-origin": origin || "*", "vary": "origin" } });
 const okId = id => typeof id === "string" && /^[a-z0-9]{12,24}$/.test(id);
@@ -10330,11 +10339,42 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (!okHid(hid) || typeof d.rc !== "string") return json({ error: "input" }, origin, 400);
     const x = await env.DB.prepare("SELECT rc FROM heroes WHERE hid = ?").bind(hid).first();
     if (!x || x.rc !== await sha256(d.rc.trim().toUpperCase())) return json({ ok: 0, error: "code" }, origin, 403);
-    await env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, hid).run();
+    await savesReady(env);
+    await env.DB.batch([env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, hid), env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, hid)]);
     return json({ ok: 1 }, origin);
+  }
+  // v1.1.3c: the code alone finds the hero. The first call only shows what was found; with take = 1 the hero moves to this browser
+  if (path === "/b/restore") {
+    if (typeof d.rc !== "string" || d.rc.length > 40) return json({ error: "input" }, origin, 400);
+    await savesReady(env);
+    const h = await codeHash(d.rc);
+    const s = await env.DB.prepare("SELECT hid, data, t FROM saves WHERE rc = ?").bind(h).first();
+    if (!s) return json({ ok: 0, error: await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() ? "nosave" : "code" }, origin, 404);
+    if (d.take) await env.DB.batch([env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, s.hid),
+      env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, s.hid)]);
+    return json({ ok: 1, hid: s.hid, t: s.t, save: s.data }, origin);
   }
   // logging clears, publishing and PvP need the detailed play data agreement (level 2)
   if (!(await hasL2(env, d.id))) return json({ ok: 0, error: "l2" }, origin, 403);
+  if (path === "/b/save") {   // v1.1.3c: a copy of the whole save; the newest one per hero is kept
+    if (!okHid(hid) || typeof d.save !== "string") return json({ error: "input" }, origin, 400);
+    if (d.save.length > MAX_CLOUD) return json({ ok: 0, error: "size" }, origin, 413);
+    let p = null; try { p = JSON.parse(d.save) } catch { }
+    if (!p || typeof p !== "object" || typeof p.charId !== "string" || !RULES.ELEMS.includes(p.elemId) || hash28("poh-hero:" + p.charId) !== hid) return json({ ok: 0, error: "save" }, origin, 400);
+    await savesReady(env);
+    const old = await env.DB.prepare("SELECT pid, rc, t FROM saves WHERE hid = ?").bind(hid).first();
+    const hero = await env.DB.prepare("SELECT pid, rc FROM heroes WHERE hid = ?").bind(hid).first();
+    const owner = old ? old.pid : hero ? hero.pid : null;
+    if (owner && owner !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);      // the hero was brought back in another browser
+    if (old && now - old.t < SAVE_GAP) return json({ ok: 0, error: "rate", wait: SAVE_GAP - (now - old.t) }, origin, 429);
+    let rc = null, h = (old && old.rc) || (hero && hero.rc) || null;
+    if (!h || d.need) { rc = newCode(); h = await codeHash(rc) }                            // need = this browser no longer knows its code
+    await env.DB.batch([env.DB.prepare(`INSERT INTO saves (hid, pid, rc, data, ver, t) VALUES (?,?,?,?,?,?)
+      ON CONFLICT(hid) DO UPDATE SET pid = excluded.pid, rc = excluded.rc, data = excluded.data, ver = excluded.ver, t = excluded.t`).bind(hid, d.id, h, d.save, ver, now),
+      env.DB.prepare("UPDATE heroes SET rc = ? WHERE hid = ? AND pid = ?").bind(h, hid, d.id),
+      env.DB.prepare("DELETE FROM saves WHERE pid = ? AND hid NOT IN (SELECT hid FROM saves WHERE pid = ? ORDER BY t DESC LIMIT ?)").bind(d.id, d.id, SAVES_KEPT)]);
+    return json({ ok: 1, rc, t: now }, origin);
+  }
   if (path === "/b/card") {   // v1.1.2c: the full card, only to fight a duel
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     const x = await env.DB.prepare("SELECT card FROM heroes WHERE hid = ? AND status != 'removed'").bind(hid).first();
@@ -10419,7 +10459,8 @@ async function boardPost(path, d, env, origin, now, ver) {
     // one entry per browser and season: publishing another hero replaces it
     await env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'replaced' WHERE pid = ? AND season = ? AND hid != ?").bind(d.id, SEASON, hid).run();
     let rc = null, rcHash = old ? old.rc : null;
-    if (!rcHash) { rc = [...crypto.getRandomValues(new Uint8Array(10))].map(b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join(""); rcHash = await sha256(rc) }
+    if (!rcHash) { await savesReady(env); const s = await env.DB.prepare("SELECT rc FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id).first(); if (s) rcHash = s.rc }   // v1.1.3c: one code per hero
+    if (!rcHash) { rc = newCode(); rcHash = await codeHash(rc) }
     await env.DB.prepare(`INSERT INTO heroes (hid, pid, season, ver, name, code, elem, art, cl, best, pw, card, gh, status, why, rc, head, imp, pub, upd, created, nxt)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(hid) DO UPDATE SET pid = excluded.pid, season = excluded.season, ver = excluded.ver, name = excluded.name, code = excluded.code, elem = excluded.elem,
@@ -10477,7 +10518,7 @@ export default {
     if (!allowed) return json({ error: "origin" }, null, 403);
     if (PAUSED) return json({ pause: true }, origin);
     const txt = await req.text();
-    if (txt.length > (url.pathname === "/f" ? MAX_BODY + MAX_SAVE : MAX_BODY)) return json({ error: "size" }, origin, 413);
+    if (txt.length > (url.pathname === "/f" ? MAX_BODY + MAX_SAVE : url.pathname === "/b/save" ? MAX_BODY + MAX_CLOUD * 1.3 : MAX_BODY)) return json({ error: "size" }, origin, 413);
     let d; try { d = JSON.parse(txt) } catch { return json({ error: "json" }, origin, 400) }
     if (!okId(d.id)) return json({ error: "id" }, origin, 400);
     const now = Date.now(), ver = String(d.v || "").slice(0, 16);
@@ -10512,11 +10553,12 @@ export default {
     }
     if (url.pathname === "/forget") {
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
-      await duelsReady(env);
+      await duelsReady(env); await savesReady(env);
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
       await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM feedback WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM duels WHERE pid = ?").bind(d.id),
+        env.DB.prepare("DELETE FROM saves WHERE pid = ?").bind(d.id),
         ...(hs.results || []).map(r => env.DB.prepare("DELETE FROM clears WHERE hid = ?").bind(r.hid)),
         env.DB.prepare("DELETE FROM heroes WHERE pid = ?").bind(d.id)]);
       return json({ ok: 1 }, origin);
@@ -10526,11 +10568,12 @@ export default {
   },
   // daily clean-up (add a Cron Trigger such as "17 3 * * *"): data older than 12 months is removed
   async scheduled(evt, env) {
-    await duelsReady(env);
+    await duelsReady(env); await savesReady(env);
     const cut = Date.now() - 365 * 24 * HOUR;
     await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM feedback WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM clears WHERE rcv < ?").bind(cut),
+      env.DB.prepare("DELETE FROM saves WHERE t < ?").bind(cut),
       env.DB.prepare("DELETE FROM duels WHERE t < ?").bind(Date.now() - DUEL_KEEP)]);
     // PvP battles are kept by season and version for balance work (they hold no browser id)
   },
