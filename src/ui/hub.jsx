@@ -1,6 +1,6 @@
 const HUB_TABS=[{k:"home",l:"Adventure",s:"Play",i:"\uE052"},{k:"hero",l:"Character",s:"Hero",i:"\uE026"},{k:"arts",l:"Martial Arts",s:"Arts",i:"\uE025"},
   {k:"faction",l:"Factions",s:"Factions",i:"\uE04C"},{k:"shop",l:"Shop",s:"Shop",i:"\uE05F"},{k:"book",l:"Encyclopedia",s:"Codex",i:"\uE05B"},
-  {k:"board",l:"Hero Board",s:"Board",i:"🏆"}];   // v1.1.2: the Hero Board is a tab of the main menu (battles keep their six tabs)
+  {k:"board",l:"Hero Board",s:"Board",i:"🏆"}];   // v1.1.2: the Hero Board is a tab of the main menu (v1.1.3b: battles show it too, view only)
 function invCount(inv,sub){return(inv||[]).filter(x=>x.subtype===sub).reduce((a,x)=>a+(x.count||1),0)}
 // v1.0.9: books, stones and pills are counted the same way wherever they show (Items bag, where they are used, Shop)
 function bookCount(inv,tier){return(inv||[]).filter(x=>x.subtype==="skillbook"&&x.tier===tier).reduce((a,x)=>a+(x.count||1),0)}

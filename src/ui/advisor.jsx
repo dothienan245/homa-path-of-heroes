@@ -36,6 +36,11 @@ function ElemChangeModal({onSelect,onCancel,currentElem}){
     </div>
   </div></div>)}
 
+// v1.1.3b: phones held sideways are wide but short, so "narrow" alone does not find them
+function useMedia(q){const[n,setN]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia(q).matches);
+  useEffect(()=>{if(typeof matchMedia==="undefined")return;const m=matchMedia(q);const f=()=>setN(m.matches);f();m.addEventListener?m.addEventListener("change",f):m.addListener(f);
+    return()=>{m.removeEventListener?m.removeEventListener("change",f):m.removeListener(f)}},[q]);return n}
+const PHONE_Q="(max-height:500px) and (orientation:landscape),(max-width:720px)";
 function useNarrow(px=720){const q=`(max-width:${px}px)`;const[n,setN]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia(q).matches);
   useEffect(()=>{if(typeof matchMedia==="undefined")return;const m=matchMedia(q);const f=()=>setN(m.matches);m.addEventListener?m.addEventListener("change",f):m.addListener(f);f();
     return()=>{m.removeEventListener?m.removeEventListener("change",f):m.removeListener(f)}},[q]);return n}

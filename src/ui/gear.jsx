@@ -2,7 +2,7 @@
 // v1.1.1b: painted gear. Sets listed here have assets/gear/<set>_<slot>.webp (made from one 3×2 sheet per set by tools/gear_slice.py).
 // Gear with art shows the picture on a rarity-coloured fill (the small set badge stays); the rest keeps the glyph.
 // v1.1.2d: the first five sets are painted (one picture per piece, tools/gear_import.py)
-const GEAR_ART=new Set(["aegis","berserker","dragon","gambler","guardian","immortal","jade","mirage","phantom"]);
+const GEAR_ART=new Set(["aegis","berserker","dragon","gambler","guardian","immortal","jade","mirage","phantom","phoenix","plain","sage","shadow","warlord"]);
 function gearArtOf(set,slot){const k=set||"plain";return GEAR_ART.has(k)&&slot?`assets/gear/${k}_${slot}.webp`:null}
 function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.setId,it.slot)}
 // a small painted icon where a glyph used to stand (tooltips, loot, the upgrade window, the Hero Board)

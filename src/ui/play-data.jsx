@@ -1,36 +1,33 @@
 // v1.1.0: play data — asking, the settings panel and feedback
-const TEL_TXT={1:{t:"Share a short summary of your play?",
-    what:["Your highest stage in Story and Endless","How long you have played and how many times you fell","Your level, and how many characters you have made in this browser"],
-    why:"It shows where players stop, so the early game can be made smoother."},
-  2:{t:"Share detailed fight data?",
-    what:["Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off","Each fall: stage, wave, whether it was a boss, and what you chose next","Rank-ups and Gear Advisor use","Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results"],
-    why:"It shows which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."}};
-function TelInfo({l}){const x=TEL_TXT[l];return <React.Fragment>
-  <div className="fs-sm mb-1"><b>What is sent</b></div><ul className="tel-ul">{x.what.map(w=><li key={w}>{w}</li>)}</ul>
-  <div className="fs-sm mb-1"><b>Why</b></div><p className="fs-sm mb-2">{x.why}</p>
+// v1.1.3b: one form and one answer for everything (it used to be two questions: a summary, then detailed fights)
+const TEL_TXT={t:"Share your play data?",
+  what:["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser",
+    "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off","Each fall: stage, wave, whether it was a boss, and what you chose next","Rank-ups and Gear Advisor use",
+    "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results"],
+  why:"It shows where players stop and which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."};
+function TelInfo(){return <React.Fragment>
+  <div className="fs-sm mb-1"><b>What is sent</b></div><ul className="tel-ul">{TEL_TXT.what.map(w=><li key={w}>{w}</li>)}</ul>
+  <div className="fs-sm mb-1"><b>Why</b></div><p className="fs-sm mb-2">{TEL_TXT.why}</p>
   <p className="fs-xs c-2">No name, e-mail, IP address or device details are kept. A random code stands for this browser. You can stop or delete everything at any time in Settings → Play data.</p>
 </React.Fragment>}
-function TelAsk({l,onYes,onNo,onLater}){
-  return <div className="ovl"><div className="panel panel--main modal fade-in tel-ask" role="alertdialog" aria-modal="true" aria-label={TEL_TXT[l].t}>
-    <div className="modal-t mb-2">{TEL_TXT[l].t}</div>
-    <TelInfo l={l}/>
-    <div className="row gap-2 jc-e wrap mt-2"><button className="btn" onClick={onLater}>Ask me later</button><button className="btn" onClick={onNo}>No, thanks</button>
+function TelAsk({onYes,onNo,onLater}){
+  return <div className="ovl"><div className="panel panel--main modal fade-in tel-ask" role="alertdialog" aria-modal="true" aria-label={TEL_TXT.t}>
+    <div className="modal-t mb-2">{TEL_TXT.t}</div>
+    <div className="tel-scroll"><TelInfo/></div>
+    <div className="row gap-2 jc-e mt-2"><button className="btn" onClick={onLater}>Ask me later</button><button className="btn" onClick={onNo}>No, thanks</button>
       <button className="btn btn--primary" onClick={onYes}>Yes, share</button></div>
   </div></div>}
 function DataModal({p,onClose,flash}){
-  const[,bump]=useState(0);const[sure,setSure]=useState(false);
-  const can1=true,can2=true;
-  const row=(l,can)=><div className="inset tel-row" key={l}>
-    <div className="f1 mw0"><div className="fs-md"><b>{l===1?"Summary":"Detailed fights"}</b></div>
-      <div className="fs-xs c-2">{can?(TEL.state(l)==="yes"?"Sharing":"Not sharing"):(l===1?"Opens after the Story is cleared":"Opens at Endless stage 20")}</div></div>
-    {can&&<button className={`btn btn--sm${TEL.state(l)==="yes"?" is-sel":""}`} aria-pressed={TEL.state(l)==="yes"}
-      onClick={()=>{TEL.consent(l,TEL.state(l)!=="yes",{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});bump(v=>v+1)}}>{TEL.state(l)==="yes"?"On":"Off"}</button>}
-  </div>;
+  const[,bump]=useState(0);const[sure,setSure]=useState(false);const st=TEL.stateAll();
+  const set=yes=>{TEL.consentAll(yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes)TEL.l1(p);bump(v=>v+1)};
   return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in tel-m" role="dialog" aria-modal="true" aria-label="Play data" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">Play data</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
-    <p className="fs-sm mb-2">Path of Heroes has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Both levels are off unless you turn them on.</p>
-    {row(1,can1)}{row(2,can2)}
-    <details className="mt-2"><summary className="fs-sm">What each level sends</summary><div className="mt-1"><div className="fs-sm mb-1"><b>Summary</b></div><TelInfo l={1}/><div className="fs-sm mb-1 mt-2"><b>Detailed fights</b></div><TelInfo l={2}/></div></details>
+    <p className="fs-sm mb-2">Path of Heroes has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Nothing is sent unless you turn it on.</p>
+    <div className="inset tel-row"><div className="f1 mw0"><div className="fs-md"><b>Share my play data</b></div>
+      <div className="fs-xs c-2">{st==="yes"?"Sharing":st==="part"?"Sharing the summary only (your earlier answer)":"Not sharing"}</div></div>
+      {st==="part"&&<button className="btn btn--sm" onClick={()=>set(true)}>Share everything</button>}
+      <button className={`btn btn--sm${st==="yes"?" is-sel":""}`} aria-pressed={st==="yes"} onClick={()=>set(!st)}>{st==="part"?"Turn off":st?"On":"Off"}</button></div>
+    <details className="mt-2"><summary className="fs-sm">What is sent, and why</summary><div className="mt-1"><TelInfo/></div></details>
     <div className="row gap-2 ai-c wrap mt-2">
       {!sure?<button className="btn btn--sm btn--danger" onClick={()=>setSure(true)}>Delete my shared data</button>
         :<React.Fragment><span className="fs-sm">Delete everything this browser has sent and stop sharing?</span>

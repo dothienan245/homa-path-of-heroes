@@ -131,6 +131,16 @@ function CleanBar({run,arts,locked,init,onRun,onClose}){
         <span className="row gap-1"><button className="btn btn--sm btn--danger" disabled={locked||!ids.length} onClick={()=>setAsk(true)}>{arts?`Dismantle ${ids.length}…`:`Sell ${ids.length}…`}</button>
         <button className="btn btn--sm" onClick={onClose}>Close</button></span></div>}
   </div>)}
+// v1.1.3b: on phones every bag filter lives behind one button and opens in a sheet from the right, so the bag itself keeps the room
+function FilterChips({label,value,options,onPick}){return <div className="ff" role="group" aria-label={label}><div className="ff-l">{label}</div>
+  <div className="ff-c">{options.map(([k,l])=><button key={k} className={`btn btn--sm${value===k?" is-sel":""}`} aria-pressed={value===k} onClick={()=>onPick(k)}>{l}</button>)}</div></div>}
+function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const ref=useRef(null);useEffect(()=>{ref.current&&ref.current.focus()},[]);
+  return ReactDOM.createPortal(<div className="sheet-bg" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+    <aside className="sheet panel fsheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+      <div className="sheet-h"><b className="f1 mw0">{title}</b><button className="btn btn--icon" data-close aria-label="Close" onClick={onClose}>✕</button></div>
+      <div className="sheet-b">{children}</div>
+      <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
+    </aside></div>,document.body)}
 function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
@@ -149,6 +159,8 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
   const filtered0=tab!=="all"||rarF||setF||filterStat||schoolF||tierF||sortMode!=="rarity";
   const resetF=()=>{setTab("all");setRarF("");setSetF("");setFilterStat("");setSchoolF("");setTierF("");setSortMode("rarity");setSelInvIdx(-1)};
   const resetBtn=<button className="btn btn--sm" disabled={!filtered0} onClick={resetF} title="Show everything again, sorted by rarity">↺ Reset filters</button>;
+  const phone=useMedia(PHONE_Q);const[fOpen,setFOpen]=useState(false);
+  const nFilt=(arts?[schoolF,tierF,rarF]:[tab!=="all",rarF,setF,filterStat]).filter(Boolean).length;
   const isEquipTab=["helmet","weapon","armor","ring","necklace","boots"].includes(tab);
   let filtered=arts?inventory.filter(it=>it.type==="martial"):inventory.filter(it=>it.type==="equip"&&(tab==="all"||it.slot===tab));
   if(arts&&schoolF)filtered=filtered.filter(it=>it.schoolId===schoolF||(it.schoolIdA===schoolF||it.schoolIdB===schoolF));
@@ -167,14 +179,32 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
     return RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity)});
   const TYPE_L={all:"All types",helmet:"Helmet",weapon:"Sword",armor:"Armor",ring:"Ring",necklace:"Amulet",boots:"Boots"};
   const nItems=inventory.filter(it=>it.type==="special").reduce((a,x)=>a+(x.count||1),0)+(run.pills||[]).length+(run.resetPills||0);
-  const nGear=inventory.filter(it=>it.type==="equip").length;
+  const nGear=inventory.filter(it=>it.type==="equip").length;const nArts=inventory.filter(it=>it.type==="martial").length;
+  const filterBtn=phone&&<button className={`btn btn--sm bag-fb${filtered0?" is-sel":""}`} aria-haspopup="dialog" aria-expanded={fOpen} aria-label="Filter and sort" onClick={()=>setFOpen(true)}>
+    <span>☰</span><span>Filter</span>{nFilt>0&&<b className="bag-fn">{nFilt}</b>}</button>;
   return(<div className="bag" onDragOver={ev=>{if(window.__homaDrag?.from==="equip"&&onUnequipSlot)ev.preventDefault()}}
     onDrop={ev=>{const d=window.__homaDrag;if(d?.from==="equip"&&onUnequipSlot){ev.preventDefault();onUnequipSlot(d.idx)}}}>
-    {!arts&&<div className="seg bag-views" role="tablist">
+    {!arts&&<div className="bag-head"><div className="seg bag-views" role="tablist">
       <button role="tab" aria-selected={view==="gear"} className={`btn btn--sm${view==="gear"?" is-sel":""}`} onClick={()=>setView("gear")}>{`Gear · ${nGear}`}</button>
-      <button role="tab" aria-selected={view==="items"} className={`btn btn--sm${view==="items"?" is-sel":""}`} onClick={()=>{setView("items");setSelInvIdx(-1)}}>{`Items · ${nItems}`}</button></div>}
+      <button role="tab" aria-selected={view==="items"} className={`btn btn--sm${view==="items"?" is-sel":""}`} onClick={()=>{setView("items");setSelInvIdx(-1)}}>{`Items · ${nItems}`}</button></div>{view==="gear"&&filterBtn}</div>}
     {!arts&&view==="items"&&<ItemsList run={run} onUse={onEquip} locked={locked}/>}
-    {arts&&<div className="bag-f">
+    {arts&&filterBtn}
+    {phone&&fOpen&&<FilterSheet title={arts?"Art library":"Bag"} shown={filtered.length} total={arts?nArts:nGear} dirty={filtered0} onReset={resetF} onClose={()=>{setFOpen(false);setShowSell(false)}}>
+      {arts?<React.Fragment>
+        <FilterChips label="Tier" value={tierF} onPick={setTierF} options={[["","T1 + T2"],["1","T1"],["2","T2"]]}/>
+        <label className="ff"><div className="ff-l">School</div><select className="sel" value={schoolF} onChange={e=>setSchoolF(e.target.value)}><option value="">All schools</option>{MARTIAL_SCHOOLS.map(sc=><option key={sc.id} value={sc.id}>{sc.name}</option>)}</select></label>
+      </React.Fragment>:<React.Fragment>
+        <FilterChips label="Type" value={tab} onPick={k=>{setTab(k);setSelInvIdx(-1);setFilterStat("")}} options={tabs.map(t=>[t,TYPE_L[t]])}/>
+        <label className="ff"><div className="ff-l">Gear set</div><select className="sel" value={setF} onChange={e=>setSetF(e.target.value)}><option value="">All sets</option>
+          {EQUIP_SETS.filter(st=>setCount[st.id]||st.id===setF).map(st=><option key={st.id} value={st.id}>{`${st.name} (${setCount[st.id]||0})`}</option>)}</select></label>
+        {isEquipTab&&<label className="ff"><div className="ff-l">Stat</div><select className="sel" value={filterStat} onChange={e=>setFilterStat(e.target.value)}><option value="">Any stat</option>{ALL_STATS.map(st=><option key={st} value={st}>{STAT_LABEL[st]}</option>)}</select></label>}
+      </React.Fragment>}
+      <FilterChips label="Rarity" value={rarF} onPick={setRarF} options={[["","All rarities"],...RARITIES.map(r=>[r,R_NAME[r]])]}/>
+      <FilterChips label="Sort by" value={sortMode} onPick={setSortMode} options={arts?[["rarity","Rarity"],["level","Level"],["gs","CP"],["name","Name"]]:[["rarity","Rarity"],["set","Gear set"],["level","Level"],["gs","Gear score"]]}/>
+      <div className="ff ff-clean">{showSell?<CleanBar run={run} arts={arts} locked={locked} init={arts?{school:schoolF,tier:tierF,max:"rare"}:{type:tab,set:setF,max:sellR}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>
+        :<button className="btn btn--sm" onClick={()=>setShowSell(true)}>{arts?"🗑 Bulk dismantle":"🗑 Clear bag"}</button>}</div>
+    </FilterSheet>}
+    {arts&&!phone&&<div className="bag-f">
         <select className="sel" value={schoolF} onChange={e=>setSchoolF(e.target.value)} aria-label="Filter by school"><option value="">All schools</option>
           {MARTIAL_SCHOOLS.map(sc=><option key={sc.id} value={sc.id}>{sc.name}</option>)}</select>
         <select className="sel" value={tierF} onChange={e=>setTierF(e.target.value)} aria-label="Filter by tier"><option value="">T1 + T2</option><option value="1">T1</option><option value="2">T2</option></select>
@@ -183,10 +213,10 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
           {[["rarity","Sort: rarity"],["level","Sort: level"],["gs","Sort: CP"],["name","Sort: name"]].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>
         {resetBtn}<button className={`btn btn--sm${showSell?" is-sel":""}`} onClick={()=>setShowSell(!showSell)}>🗑 Bulk dismantle</button>
       </div>}
-    {arts&&showSell&&<CleanBar run={run} arts={true} locked={locked} init={{school:schoolF,tier:tierF,max:"rare"}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>}
+    {arts&&!phone&&showSell&&<CleanBar run={run} arts={true} locked={locked} init={{school:schoolF,tier:tierF,max:"rare"}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>}
     {!arts&&view==="gear"&&<React.Fragment>
       <div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>
-      <div className="bag-f">
+      {!phone&&<div className="bag-f">
         <select className="sel" value={tab} onChange={e=>{setTab(e.target.value);setSelInvIdx(-1);setFilterStat("")}}>{tabs.map(t=><option key={t} value={t}>{TYPE_L[t]}</option>)}</select>
         <select className="sel" value={rarF} onChange={e=>setRarF(e.target.value)}><option value="">All rarities</option>{RARITIES.map(r=><option key={r} value={r}>{R_NAME[r]}</option>)}</select>
         <select className="sel" value={setF} onChange={e=>setSetF(e.target.value)} aria-label="Filter by set"><option value="">All sets</option>
@@ -196,8 +226,8 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
         {isEquipTab&&<select className="sel" value={filterStat} onChange={e=>setFilterStat(e.target.value)}>
           <option value="">Any stat</option>{ALL_STATS.map(st=><option key={st} value={st}>{STAT_LABEL[st]}</option>)}</select>}
         {resetBtn}<button className={`btn btn--sm${showSell?" is-sel":""}`} onClick={()=>setShowSell(!showSell)}>🗑 Clear bag</button>
-      </div>
-      {showSell&&<CleanBar run={run} arts={false} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>}
+      </div>}
+      {!phone&&showSell&&<CleanBar run={run} arts={false} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>}
     </React.Fragment>}
     {(arts||view==="gear")&&(filtered.length===0?<div className="bag-empty">{arts?(inventory.some(it=>it.type==="martial")?"No art matches these filters.":"No spare martial arts. Arts you take off or find appear here.")
       :(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>

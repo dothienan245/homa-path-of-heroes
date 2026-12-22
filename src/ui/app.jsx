@@ -38,7 +38,7 @@ function App(){
         if(!prev||prev.phase!=="transition")return prev;
         const mart=prev.martial?{...prev.martial,moves:prev.martial.moves.map(m=>({...m,currentCd:0}))}:prev.martial;
         const ns={...prev,phase:"combat",martial:mart,_roundNum:0,_lastActor:null,combatSeq:0};
-        return resolveEnemyPhase(ns)})},1500);return()=>clearTimeout(t)},[showTransition]);
+        return resolveEnemyPhase(ns)})},run?.autoSpeed===2?750:1500);return()=>clearTimeout(t)},[showTransition]);
   const[savedPlayer,setSavedPlayer]=useState(()=>boot.player||null);
   const[toast,setToast]=useState(null);const[buffChoices,setBuffChoices]=useState(null);
   const[pausedRun,setPausedRun]=useState(null);const[skillBranch,setSkillBranch]=useState(null);
@@ -66,7 +66,7 @@ function App(){
   useEffect(()=>{const f=e=>{if(e.pointerType!=="touch"||!e.target.closest(".icell,.skill2,.unit,.actor-card"))return;document.removeEventListener("pointerdown",f);
     try{if(localStorage.getItem("homa_hold"))return;localStorage.setItem("homa_hold","1")}catch(e){return}flash("👆 Press and hold gear, a skill, an effect or an enemy to read about it",4200)};
     document.addEventListener("pointerdown",f);return()=>document.removeEventListener("pointerdown",f)},[flash]);
-  const playAnim=useCallback(type=>{setAnim(type);setTimeout(()=>setAnim(null),400)},[]);
+  const playAnim=useCallback(type=>{setAnim(type);setTimeout(()=>setAnim(null),400/getSpeedPref())},[]);
 
   const onCreateChar=useCallback((elemId,art,hero)=>{
     const p=newPlayer(elemId,hero);p.martial=art;// v6.4.2: No pre-existing equipment
@@ -98,13 +98,14 @@ function App(){
     setSeen(n);saveSeen(n)},[sig,seen]);
   const news=useMemo(()=>newsOf(sig,seenView(seen,sig?.cid)),[sig,seen]);
   const activeTab=screen==="run"&&run?.mode!=="camp"?tab:hubTab;
+  const boardHero=useMemo(()=>tab!=="board"||!run||run.mode==="camp"?null:run.mode==="pvp"&&pvpHome.current?pvpHome.current:runToPlayer(run),[tab,run?.charId,run?.mode]);
   useEffect(()=>{if(news[activeTab])markSeen([activeTab])},[activeTab,news,markSeen]);
   useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
   const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
     const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
     // v6.6.5: Endless continue from endlessBest
     const startStage=mode==="endless"?Math.max(1,(p.achievements?.endlessBest||1)):1;
-    const r=newRun(p,mode,startStage);
+    const r=startRun(p,mode,startStage);
     withTransition("zoom",()=>{setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer]);
   // v6.6.5: Hunt replay — restart same hunt with same difficulty
   useEffect(()=>{setUpgradeTarget(null)},[tab,hubTab]);   // v1.1.2c: the upgrade window belongs to the page it was opened on
@@ -113,15 +114,16 @@ function App(){
     // v1.0.7: the replay keeps everything won so far (Essence, clears, arts in the fusion slots) and the same Hunt setup
     const syncP={...runToPlayer(run),_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
     setPlayer(runToPlayer(run));
-    const r=newRun(syncP,run.mode);r.autoMode=!!run.autoMode;r.autoSpeed=run.autoSpeed||1;setRun(r)},[run,player]);   // v1.1.2c: the replay keeps your battle settings
+    const r=startRun(syncP,run.mode);r.autoMode=!!run.autoMode;setRun(r)},[run,player]);   // v1.1.2c: the replay keeps your battle settings
   // v1.0.7: runToPlayer returns the arts waiting in the fusion slots (they used to be lost here)
   // v1.1.1: a duel works on a copy of the hero; leaving it gives the hero back exactly as it was
   // v1.1.3: the server gives the seed and the opponent's card, then fights the duel again from the skills pressed and records its own result
   const[duelCheck,setDuelCheck]=useState(null);   // null | "wait" | "ok" | "no" | "off"
   const startDuel=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="pvp"?pvpHome.current:hubPlayer;if(!base)return;
     const j=await BOARD.duel(base.charId,x.hid);
-    if(!j?.ok||!j.card){flash(j?.error==="l2"?"❌ Duels need detailed play data (Settings → Play data)":j?.error==="rate"?"⏳ Too many duels this hour — try again later":j?.error==="version"?"🔄 Reload the page to get the newest version":"❌ The Hero Board cannot be reached");return}
+    if(!j?.ok||!j.card){flash(j?.error==="l2"?"❌ Duels need shared play data (Settings → Play data)":j?.error==="rate"?"⏳ Too many duels this hour — try again later":j?.error==="version"?"🔄 Reload the page to get the newest version":"❌ The Hero Board cannot be reached");return}
     const r=newDuel(base,j.card,{hid:x.hid,did:j.did||null,seed:j.seed||(Date.now()>>>0),now:Date.now()});if(!r){flash("❌ This hero card cannot be rebuilt");return}
+    r.autoSpeed=getSpeedPref();
     setDuelCheck(null);
     pvpHome.current=base;pvpSent.current=null;
     withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowBoard(false);setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
@@ -140,7 +142,7 @@ function App(){
   const onRetry=useCallback(()=>{if(run){
     const cur=runToPlayer(run);setPlayer(cur);
     const p={...cur,_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
-    const r=newRun(p,run.mode);setRun(r)}},[run]);
+    const r=startRun(p,run.mode);setRun(r)}},[run]);
   const onRetryStage=useCallback(()=>{if(!run)return;TEL.l2("choice",run.charId,{c:"retry",mode:run.mode,stage:run.stage});
     const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode,run.huntDiff||0,run.hunt||null); // v1.0.1: keep Hunt difficulty on retry
     const pSpd=playerSpdOf(run.equips,run.buffs,run.mastery,run.martial);
@@ -157,7 +159,7 @@ function App(){
   // v6.6.5: Reset skill CDs when transitioning to endless
   const onVictoryEndless=useCallback(()=>{if(!run)return;const p={...run,storyCleared:true};
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
-    setPlayer(p);const r=newRun(p,"endless");setRun(r)},[run]);
+    setPlayer(p);const r=startRun(p,"endless");setRun(r)},[run]);
   const doSave=useCallback(()=>{if(player){saveToLS(player);flash("💾 Saved!");SFX.save()}},[player,flash]);
   // v1.0.1: one entry point for save files (Load button and Import button)
   const applyLoadedSave=useCallback(raw=>{const p=migrateSave(raw);
@@ -415,7 +417,7 @@ function App(){
     setSkillBranch(null);SFX.levelUp()},[skillBranch]);
 
   const doAutoToggle=useCallback(()=>setRun(s=>({...s,autoMode:!s.autoMode})),[]);
-  const doAutoSpeed=useCallback(sp=>setRun(s=>({...s,autoSpeed:sp})),[]);
+  const doAutoSpeed=useCallback(sp=>{setSpeedPref(sp);setRun(s=>({...s,autoSpeed:sp}))},[]);
   // v1.0.5: one Skill Settings panel replaces the GOAP / Manual switch (the plan is stored on the equipped art)
   const[showSkillPlan,setShowSkillPlan]=useState(false);
   const setSkillPlan=useCallback(plan=>setRun(s=>s&&s.martial?{...s,martial:{...s.martial,plan}}:s),[]);
@@ -445,7 +447,7 @@ function App(){
 
   const doSkill=useCallback(mi=>{
     playAnim(mi===0?"attacking":"casting");
-    if(run?.martial?.moves[mi])setCastFx({move:run.martial.moves[mi]});setTimeout(()=>setCastFx(null),900);
+    if(run?.martial?.moves[mi])setCastFx({move:run.martial.moves[mi]});setTimeout(()=>setCastFx(null),900/getSpeedPref());
     setRun(s=>{if(s.phase!=="combat"||s.phase==="transition"||s.pCR<100)return s;return executeSkill(s,mi)})},[run]);
 
   const doNext=useCallback(()=>setRun(s=>{
@@ -512,7 +514,7 @@ function App(){
     var t=setTimeout(()=>{setRun(s=>{
       if(!s||s.phase!=="combat"||s.pCR>=100)return s;
       var r=resolveEnemyPhase(s);return r.phase==="combat"?checkCleared(r):r;
-    })},300);return()=>clearTimeout(t);
+    })},run.autoSpeed===2?150:300);return()=>clearTimeout(t);   // v1.1.3b: 2× also counts when you fight by hand
   },[run?.phase,run?.pCR,run?.autoMode]);
 
   useEffect(()=>{if(!run?.autoMode)return;const delay=run?.autoSpeed===2?180:400;
@@ -575,13 +577,12 @@ function App(){
   useEffect(()=>{let n=0;const id=setInterval(()=>{const p=telP.current;if(!p||document.hidden)return;TEL.tick(p.charId,30);if(++n%20===0)TEL.l1(p)},30000);
     const vis=()=>{if(document.hidden&&telP.current){TEL.l1(telP.current);TEL.flush()}};document.addEventListener("visibilitychange",vis);
     return()=>{clearInterval(id);document.removeEventListener("visibilitychange",vis)}},[]);
-  // v1.1.2c: asked from the start (main menu, once a session): the summary first, then detailed fights
-  const[telAsk,setTelAsk]=useState(0);const[showData,setShowData]=useState(false);const[showFb,setShowFb]=useState(false);const telAsked=useRef(false);
+  // v1.1.2c: asked from the start (main menu, once a session). v1.1.3b: one form
+  const[telAsk,setTelAsk]=useState(false);const askData=useCallback(()=>setTelAsk(true),[]);const[showData,setShowData]=useState(false);const[showFb,setShowFb]=useState(false);const telAsked=useRef(false);
   useEffect(()=>{if(screen!=="menu"||!player||telAsked.current||showMenu)return;
-    const t=setTimeout(()=>{if(TEL.shouldAsk(1)){telAsked.current=true;setTelAsk(1)}
-      else if(TEL.shouldAsk(2)){telAsked.current=true;setTelAsk(2)}},1200);return()=>clearTimeout(t)},[screen,player,showMenu]);
-  const telAnswer=(yes,later)=>{const l=telAsk;const p=hubPlayer||player;if(later)TEL.later(l);else{TEL.consent(l,yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes&&l===1)TEL.l1(p)}
-    setTelAsk(0);if(l===1&&TEL.shouldAsk(2))setTimeout(()=>setTelAsk(2),400)};
+    const t=setTimeout(()=>{if(TEL.shouldAsk()){telAsked.current=true;setTelAsk(true)}},1200);return()=>clearTimeout(t)},[screen,player,showMenu]);
+  const telAnswer=(yes,later)=>{const p=hubPlayer||player;if(later)TEL.later();else{TEL.consentAll(yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes)TEL.l1(p)}
+    setTelAsk(false)};
   const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
     save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
   useEffect(()=>{if(screen==="menu"&&player){saveToLS(player);setSavedPlayer({...player})}},[screen,player]);
@@ -670,7 +671,7 @@ function App(){
       {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
         ctx={{alive:Math.max(1,run.enemies.filter(e=>e.hp>0).length),boss:run.enemies.some(e=>e.hp>0&&(e.isBoss||e.isElite)),hpPct:run.hp/Math.max(1,run.maxHp)}}/>}
       {run&&showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
-      {telAsk>0&&<TelAsk l={telAsk} onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)} onLater={()=>telAnswer(false,true)}/>}
+      {telAsk&&<TelAsk onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)} onLater={()=>telAnswer(false,true)}/>}
       {showData&&<DataModal p={hubPlayer||player} onClose={()=>setShowData(false)} flash={flash}/>}
       {showFb&&<FeedbackModal onClose={()=>setShowFb(false)} flash={flash} ctx={fbCtx}/>}
       {toast&&<div className="toast">{toast}</div>}
@@ -691,7 +692,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.3</span>
+        <span className="c-2 fs-sm ls-2">v1.1.3b</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -709,7 +710,7 @@ function App(){
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
-        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} flash={flash}/>}
+        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} flash={flash} onAskData={askData} asking={telAsk}/>}
       </div>
       <nav className="hub-nav" aria-label="Main menu">
         {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={String(i+1)} aria-current={hubTab===t.k?"page":undefined}>
@@ -736,7 +737,7 @@ function App(){
         </div>
       </header>
       <nav className="hub-nav" aria-label="Battle menu">
-        {NAV_TABS.filter(tb=>run.mode!=="pvp"||tb.k==="battle"||tb.k==="book").map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+        {NAV_TABS.filter(tb=>run.mode!=="pvp"||tb.k==="battle"||tb.k==="board"||tb.k==="book").map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
           <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
           {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
@@ -751,6 +752,7 @@ function App(){
           {tab==="arts"&&artsView}
           {tab==="faction"&&<FactionView player={run}/>}
           {tab==="shop"&&<ShopView player={run} onBuy={buyRun}/>}
+          {tab==="board"&&boardHero&&<HeroBoardInRun player={boardHero} flash={flash} onAskData={askData} asking={telAsk} locked/>}
           {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={run} openKey={codexReq}/>}
         </div>
       </div>

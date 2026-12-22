@@ -1,6 +1,6 @@
-// v1.1.0 — PLAY DATA. Two levels, each asked separately and off until the player agrees:
-//   1 = a small summary (highest stage, play time, deaths) — offered once the Story is cleared, to see where players stop;
-//   2 = detailed fights (stages, deaths, choices) — offered from Endless stage 20, to tune the balance.
+// v1.1.0 — PLAY DATA. Two kinds of data, off until the player agrees. v1.1.3b: one form asks for both at once (consentAll); the server still keeps them apart:
+//   1 = a small summary (highest stage, play time, deaths), to see where players stop;
+//   2 = detailed fights (stages, deaths, choices) and the Hero Board, to tune the balance.
 // Nothing is recorded before the player agrees. No name, IP address or device details are sent.
 const TEL_URL="https://homa-telemetry.do-thienan-contact.workers.dev";
 const TEL_VER="1.1.2c";   // v1.1.2c: the level 2 text now says heroes are entered on the board automatically
@@ -31,8 +31,11 @@ const TEL=(()=>{
     [1,2].forEach(l=>{if(st["l"+l]==="yes"){push(l,"consent",{best:0,again:1});n++}});st.ce=CONSENT_EPOCH;save();if(n)setTimeout(()=>send(),1500)}
   return{
     ready:()=>!!TEL_URL,id:()=>st.id,state:l=>st["l"+l]||null,agreedVer:l=>st["v"+l]||(st["l"+l]==="yes"?"1.1.0":null),
-    shouldAsk:l=>!!TEL_URL&&!st["l"+l]&&st["later"+l]!==TEL_VER,
-    later:l=>{st["later"+l]=TEL_VER;save()},
+    // asked once: a "no" to either of the two older questions is respected
+    shouldAsk:()=>!!TEL_URL&&!st.l2&&st.l1!=="no"&&st.later2!==TEL_VER,
+    later:()=>{st.later2=TEL_VER;save()},
+    stateAll:()=>st.l1==="yes"&&st.l2==="yes"?"yes":st.l1==="yes"||st.l2==="yes"?"part":null,
+    consentAll(yes,extra){[1,2].forEach(l=>this.consent(l,yes,extra))},
     consent:(l,yes,extra)=>{const was=st["l"+l];st["l"+l]=yes?"yes":"no";if(yes)st["v"+l]=TEL_VER;save();
       if(yes){push(l,"consent",{...(extra||{})});flushAll()}else if(was==="yes"){push(l,"off",{},true);send()}},
     forget:()=>{const id=st.id;st={id:newId(),seq:0,out:[],chars:{},nChar:0,l1:"no",l2:"no"};save();

@@ -89,8 +89,11 @@ function loadFromLS(){
 function exportJSON(p){const b=new Blob([JSON.stringify({...p,saveVersion:SAVE_VERSION},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
 // v1.0.9: Auto and its speed carry over to the next run
 // v1.0.9b: Auto belongs to one character (cid); a new or imported character starts with Auto off at 1×
-function getAutoPref(cid){try{const a=JSON.parse(localStorage.getItem("homa_auto")||"null");if(a&&a.cid&&a.cid===cid)return{autoMode:!!a.on,autoSpeed:a.speed===2?2:1}}catch(e){}return{autoMode:false,autoSpeed:1}}
-function setAutoPref(on,speed,cid){try{localStorage.setItem("homa_auto",JSON.stringify({on,speed,cid}))}catch(e){}}
+// v1.1.3b: the battle speed you chose stays for the next fights (Auto itself still starts off)
+let _speed=null;
+function getSpeedPref(){if(_speed===null)try{_speed=localStorage.getItem("homa_speed")==="2"?2:1}catch(e){_speed=1}return _speed}
+function setSpeedPref(sp){_speed=sp===2?2:1;try{localStorage.setItem("homa_speed",String(_speed))}catch(e){}}
+function startRun(p,mode,stage){const r=newRun(p,mode,stage);r.autoSpeed=getSpeedPref();return r}
 function newCharId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function newPlayer(elemId,hero){const cid=newCharId();const hn=hero||heroNameFrom(cid);
   return{charId:cid,heroName:hn.name,heroCode:hn.code,elemId,elem:ELEM_MAP[elemId]||ELEMENTS[0],cl:1,exp:0,pills:[],buffs:[],storyCleared:false,

@@ -31,7 +31,7 @@ function BoardRow({x,rank,sel,onOpen,mine}){
       <span className="hb-num"><b>{x.best}</b></span>
       <span className="hb-num"><b className="c-g">{pw}</b></span>
   </button>}
-function HeroDetail({x,mine,canFight,onChallenge,onReport,onClose}){
+function HeroDetail({x,mine,canFight,locked,onChallenge,onReport,onClose}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
   const hero={martial:m};const pw=x.pw;const el=ELEM_MAP[x.elem];
   return <div className="hb-det">
@@ -47,14 +47,15 @@ function HeroDetail({x,mine,canFight,onChallenge,onReport,onClose}){
     <CardGearDetail eq={x.card?.eq}/>
     <div className="row gap-2 ai-c hb-dact">
       {!mine&&<button className="btn btn--sm" onClick={onReport}>Report</button>}<span className="f1 fs-xs c-2">{`Rebuilt with v${PVP_SEASON} rules`}</span>
-      {!mine&&<button className="btn btn--primary hb-fight" disabled={!canFight} onClick={onChallenge}>⚔ Challenge</button>}</div>
+      {!mine&&<button className="btn btn--primary hb-fight" disabled={!canFight||locked} onClick={onChallenge} title={locked?"Duels are locked during a battle":undefined}>{locked?"🔒 Challenge":"⚔ Challenge"}</button>}</div>
+    {locked&&!mine&&<div className="fs-xs c-2 ta-r">Finish this battle or go back to the main menu to challenge.</div>}
   </div>}
 const BOARD_WHY={"older save":"an older save","imported save":"an imported save","reports":"reports from players","power mismatch":"Power does not match its build"};
-function HeroBoardView({player,onChallenge,flash}){
+function HeroBoardView({player,onChallenge,flash,onAskData,locked}){
   const[tab,setTab]=useState("top");const[data,setData]=useState(null);const[near,setNear]=useState(null);const[sel,setSel]=useState(null);const[sheet,setSheet]=useState(false);
   const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));const[code,setCode]=useState("");const[showRc,setShowRc]=useState(false);
-  const best=player.achievements?.endlessBest||0;const[l2,setL2]=useState(()=>BOARD.on());const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
-  const canFight=l2&&best>=PVP_RULES.boardFrom;const[auto,setAuto]=useState(()=>TEL.agreedVer(2)>="1.1.2c");
+  const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
+  const canFight=l2&&best>=PVP_RULES.boardFrom;const auto=TEL.agreedVer(2)>="1.1.2c";
   const load=useCallback(()=>{setData(null);BOARD.board().then(d=>setData(d||{error:true}));BOARD.near(pw,player.charId).then(d=>setNear(d?.near||[]))},[pw,player.charId]);
   useEffect(()=>{load()},[load]);
   // v1.1.2c: no Publish button — a hero who shares detailed play data is entered on its first Endless 20 clear and updated after new bests
@@ -67,7 +68,7 @@ function HeroBoardView({player,onChallenge,flash}){
   const status=mine?(myRank>=0?`rank ${myRank+1}`:mine.status==="wait"?"appears after your next logged clear":"on the board"):null;
   const rules=["Rank blessings do not count, in duels or in the Power shown here",`HP ×${PVP_RULES.hpMul}`,`Healing −${PVP_RULES.healCut}%`,`Faster hero starts up to ${PVP_RULES.headStartMax}% ahead`,"No double turn before the first reply","1 turn of stun immunity",
     `Effect chance ${PVP_RULES.effMin}–${PVP_RULES.effMax}%`,`Damage +${Math.round(PVP_RULES.suddenStep*100)}% a turn from turn ${PVP_RULES.suddenFrom}`,`${PVP_RULES.maxTurns} turns each, then more HP wins; a tie goes to the defender`,"Both heroes rebuilt with today's rules · no rewards this season"];
-  const detail=cur&&<HeroDetail x={cur} mine={cur.hid===myHid} canFight={canFight} onChallenge={()=>onChallenge(cur)}
+  const detail=cur&&<HeroDetail x={cur} mine={cur.hid===myHid} canFight={canFight} locked={locked} onChallenge={()=>onChallenge(cur)}
     onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))}/>;
   return <div className="hb-tab">
     <div className="hb-top"><b className="fs-xl">🏆 Hero Board</b><span className="fs-xs c-2 f1">{data&&!data.error?`Season ${PVP_SEASON} · best Endless stage, logged clears only · ${data.total||0} heroes`:`Season ${PVP_SEASON}`}</span>
@@ -77,10 +78,11 @@ function HeroBoardView({player,onChallenge,flash}){
         {rc&&<button className="btn btn--sm" onClick={()=>setShowRc(v=>!v)}>Recovery code</button>}</span>}</div>
     {(oldAgree||!l2||best<PVP_RULES.boardFrom||showRc||(l2&&!rc)||(l2&&!auto&&!mine))&&<div className="inset hb-me">
       {l2&&!oldAgree&&!auto&&!mine&&<React.Fragment><span className="fs-sm f1">Heroes are now entered on the board automatically from Endless stage 20 (stats stay hidden). Agree to the updated play-data text, or keep using Enter now.</span>
-        <button className="btn btn--sm" onClick={()=>{TEL.consent(2,true,{best});setAuto(true)}}>Agree</button></React.Fragment>}
+        <button className="btn btn--sm" onClick={onAskData}>Open the form</button></React.Fragment>}
       {oldAgree?<React.Fragment><span className="fs-sm f1">The play-data agreement now covers the Hero Board (your Endless clears, your hero card and duel results). Agree again to take part.</span>
-        <button className="btn btn--primary btn--sm" onClick={()=>{TEL.consent(2,true,{best});setL2(true)}}>I agree</button></React.Fragment>
-      :!l2?<span className="fs-sm">Everyone can look. Heroes who share detailed play data are entered on the board at Endless stage 20 and can fight duels — turn it on in Settings → Play data.</span>
+        <button className="btn btn--primary btn--sm" onClick={onAskData}>Open the form</button></React.Fragment>
+      :!l2?<React.Fragment><span className="fs-sm f1">Everyone can look. Heroes who share their play data are entered on the board at Endless stage 20 and can fight duels.</span>
+        <button className="btn btn--primary btn--sm" onClick={onAskData}>Share play data</button></React.Fragment>
       :best<PVP_RULES.boardFrom?<span className="fs-sm">{`Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`}</span>:null}
       {showRc&&rc&&<div className="hb-rc fs-sm">Keep this code to move your hero to another device: <b data-notr className="hb-rcv can-copy">{rc}</b></div>}
       {l2&&!rc&&<details className="hb-mv fs-xs"><summary>Moving from another device?</summary><div className="row gap-1 mt-1">
@@ -100,15 +102,18 @@ function HeroBoardView({player,onChallenge,flash}){
           {data&&!data.error&&!rows.length&&<div className="c-2 fs-sm ta-c hb-empty">{tab==="top"?"No hero has been entered this season yet.":`No hero within ±15% of your Power yet.`}</div>}
           {rows.map((x,i)=><BoardRow key={x.hid} x={x} rank={tab==="top"?i+1:"·"} sel={cur&&cur.hid===x.hid} mine={x.hid===myHid} onOpen={()=>{setSel(x.hid);setSheet(true)}}/>)}
         </div>
-        {!canFight&&<div className="fs-xs c-2 mt-2">Viewing is open to everyone; duels need detailed play data and Endless 20.</div>}
+        {locked?<div className="fs-xs c-2 mt-2">🔒 A battle is in progress: you can look, but duels are locked.</div>
+          :!canFight&&<div className="fs-xs c-2 mt-2">Viewing is open to everyone; duels need shared play data and Endless 20.</div>}
       </div>
       <div className="panel hb-detp">{detail||<div className="c-2 fs-sm ta-c hb-empty">Choose a hero to see the build.</div>}</div>
     </div>
     {sheet&&cur&&<div className="hb-sheet" role="dialog" aria-modal="true" aria-label={cur.name} onClick={e=>{if(e.target===e.currentTarget)setSheet(false)}}>
       <div className="panel hb-sheetp"><div className="hb-grip" aria-hidden="true"/>
-        <HeroDetail x={cur} mine={cur.hid===myHid} canFight={canFight} onChallenge={()=>{setSheet(false);onChallenge(cur)}} onClose={()=>setSheet(false)}
+        <HeroDetail x={cur} mine={cur.hid===myHid} canFight={canFight} locked={locked} onChallenge={()=>{setSheet(false);onChallenge(cur)}} onClose={()=>setSheet(false)}
           onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))}/></div></div>}
   </div>}
+// v1.1.3b: during a battle the board is drawn from the hero as it was when the tab opened, so a running Auto fight does not reload it
+const HeroBoardInRun=React.memo(HeroBoardView);
 const DUEL_CHECK={wait:"The server is checking this duel…",ok:"✓ Checked by the server and recorded",no:"This duel could not be checked, so it was not recorded",off:"Practice duel: not recorded"};
 function PvpResultModal({run,onBoard,onAgain,onMenu,check}){const r=run.pvpResult||{};const g=run.enemies?.[0];const f=run._fx||newFx();const[tab,setTab]=useState("sum");
   const tot=k=>{const o=f[k],s=Object.values(f.sk[k]).reduce((a,x)=>({dmg:a.dmg+x.dmg,heal:a.heal+x.heal}),{dmg:0,heal:0});

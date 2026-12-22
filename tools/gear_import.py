@@ -1,7 +1,7 @@
 """v1.1.2d: turn single gear pictures (one item per image, white background) into transparent webp icons.
 Usage: python3 tools/gear_import.py folder_or_files...   (file names: <set>_<slot>.png, e.g. dragon_boots.png)
 Writes assets/gear/<set>_<slot>.webp (256x256). Add the set id to GEAR_ART in src/ui/gear.jsx afterwards.
-The background is the white that touches the picture's edge, plus large pure-white holes (inside a ring or a necklace loop);
+The background is the white that touches the picture's edge, plus pure-white holes (inside a ring, a necklace loop, a chain link);
 white parts of the item itself (porcelain, silver) are kept because they are shaded and enclosed."""
 import sys, os, glob
 import numpy as np
@@ -18,13 +18,12 @@ def cut(im):
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     bg = np.isin(lab, list(edge))
     # enclosed holes: big, almost pure white, flat
-    pure = d <= 10
+    pure = (d <= 4) & ~bg                        # v1.1.3b: small gaps too (chain links, under a plume, between two boots)
     lab2, n2 = ndimage.label(pure)
     if n2:
         sizes = ndimage.sum(pure, lab2, range(1, n2 + 1))
-        big = [i + 1 for i, s in enumerate(sizes) if s > pure.size * 0.004]
-        bg |= np.isin(lab2, big) & ndimage.binary_dilation(np.isin(lab2, big), iterations=0) if big else False
-        if big: bg |= ndimage.binary_dilation(np.isin(lab2, big), iterations=2) & near
+        big = [i + 1 for i, s in enumerate(sizes) if s >= pure.size * 0.000115]
+        if big: bg |= ndimage.binary_dilation(np.isin(lab2, big), iterations=3) & near
     alpha = np.where(bg, np.clip((d - 6) * 255 / 34, 0, 255), 255).astype(np.float32)
     alpha = ndimage.gaussian_filter(alpha, 0.6)
     k = np.maximum(alpha / 255, 1e-3)[..., None]

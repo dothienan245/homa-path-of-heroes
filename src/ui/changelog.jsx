@@ -1,5 +1,11 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.3b",date:"22/12/2026",changes:[
+    {cat:"Art",items:["Painted gear for the last four sets — Phoenix, Sage, Shadow, Warlord — and for gear without a set, so every piece has its own picture","White specks left inside chains, between boots and under plumes are gone, also on earlier pictures"]},
+    {cat:"Hero Board",items:["The Hero Board stays in the tab bar during battles (key U). You can look at every hero there; challenges open again once the battle is finished or left"]},
+    {cat:"Battle",items:["A chosen button keeps its chosen look under the pointer; on phones 2× looked switched off right after you tapped it","2× also counts when you fight by hand: enemy turns, skill effects and the stage banner run twice as fast","The speed you choose stays for the next fights instead of going back to 1×; Auto still starts off"]},
+    {cat:"Phones",items:["Bag and art library: every filter, the sort and the clean-up moved behind one button and open in a sheet from the right, so the bag shows more rows"]},
+    {cat:"Play data",items:["One form and one switch instead of two questions. If you answered before, your answer is kept"]}]},
   {ver:"v1.1.3",date:"22/12/2026",changes:[
     {cat:"PvP",items:["Duels are checked by the server: it gives each duel its random seed, fights it again from the skills you pressed and records only its own result", "Rank blessings no longer count in duels or in the Power on the Hero Board: they are drawn by luck and kept for good, so the draw decided fights between equal heroes", "Season 1.1.3 starts with an empty board. Your next Endless clear at stage 20 or higher enters your hero"]},
     {cat:"Reports",items:["Story, Endless and Hunt: every wave report has three pages — Summary, Skills (uses, damage, share, healing) and Effects", "Effects are counted for both sides: landed or resisted, critical hits, Burn and Poison damage, shields, dodges, counter-attacks, Dual Attacks, extra turns. Duels show them too", "A wave you lose has a report too, on the Fallen screen and in the Report tab"]},
