@@ -46,5 +46,5 @@
   .hc-io{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fac-cards{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
   .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:1.5rem}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}
-  .fd-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}.fd-rk{padding:4px 2px}.fd-rk b{font-size:0.75rem}
+  .fd-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}.fd-rk{padding:4px 2px}.fd-rk b{font-size:var(--fs-xs)}
 }

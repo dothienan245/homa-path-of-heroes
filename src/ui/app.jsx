@@ -20,6 +20,7 @@ function App(){
   const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
   const[showMenu,setShowMenu]=useState(false);   // v1.0.4: settings + menu popover
   const[dismTarget,setDismTarget]=useState(null);const[hoverEquip,setHoverEquip]=useState(null);
+  const[gearSlot,setGearSlot]=useState(null);const[cmpSlot,setCmpSlot]=useState(null);const[gearClose,setGearClose]=useState(0);const[heroPane,setHeroPane]=useState("gear");
   // v6.6.5: Universal Upgrade Dropbox state
   const[upgradeTarget,setUpgradeTarget]=useState(null); // {item, source:'equip'|'inv', idx}
   // Keep upgradeTarget synced with live run state
@@ -624,7 +625,7 @@ function App(){
   const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}}/>;
   if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
-  const heroView=run&&(<div className="grid-hero">
+  const heroView=run&&(<div className={`grid-hero gh2${heroPane==="stat"?" pane-stat":""}`}>
             <div className="panel hero-left">
               <Section title="Rank & Factions"><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
               <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
@@ -636,10 +637,9 @@ function App(){
               </Section>
             </div>
             <div className="hero-mid">
-              <div className="panel"><div className="panel-t">Equipment</div>
+              <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span></div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
-                <button onClick={()=>setShowEquipRec(true)} className="btn w-full mt-2">Gear Advisor</button>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} focus={gearSlot} onFocus={k=>{if(k===null){setGearClose(x=>x+1)}setGearSlot(k)}} cmpSlot={cmpSlot} onAdvisor={()=>setShowEquipRec(true)}/>
               </div>
               {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
               {liveUpgradeTarget&&<div className="up-ovl ovl" onClick={e=>{if(e.target===e.currentTarget)setUpgradeTarget(null)}}><div className="panel panel--main modal fade-in up-modal" role="dialog" aria-modal="true" aria-label="Upgrade">
@@ -653,7 +653,7 @@ function App(){
               <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)} focus={gearSlot} onFocus={setGearSlot} onCmp={setCmpSlot} closeKey={gearClose}/>
             </div>
           </div>);
   const artsView=run&&(<div className="grid-2">
@@ -703,7 +703,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.3c</span>
+        <span className="c-2 fs-sm ls-2">v1.1.3d</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

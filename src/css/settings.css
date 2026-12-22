@@ -4,7 +4,7 @@
 /* 2: phone log folds away until asked for */
 /* 4: your faction: a badge in the corner instead of a gold frame */
 .fc-own{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:0.75rem;font-weight:700;background:var(--text);color:var(--panel);line-height:1}
+  font-size:var(--fs-xs);font-weight:700;background:var(--text);color:var(--panel);line-height:1}
 /* 7: Gear Advisor — one column on every device */
 .adv2{max-width:560px;width:100%;text-align:left;display:flex;flex-direction:column;gap:var(--sp-2)}
 .adv2 .adv-presets{display:flex;flex-wrap:wrap;gap:6px}
@@ -41,7 +41,7 @@
 .hb-main{display:grid;grid-template-columns:2rem 2rem minmax(9rem,1.4fr) minmax(8rem,1.2fr) 3.6rem 4.6rem auto;align-items:center;gap:.5rem;width:100%;text-align:left;padding:.45rem .6rem;min-height:56px}
 .hb-rank{font-size:var(--fs-lg);font-weight:600;color:var(--gold);text-align:center}
 .hb-el{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--panel);font-size:var(--fs-md)}
-.hb-who,.hb-art,.hb-num{display:flex;flex-direction:column;min-width:0}.hb-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-code{font-weight:400;font-size:.85em}
+.hb-who,.hb-art,.hb-num{display:flex;flex-direction:column;min-width:0}.hb-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-code{font-weight:400;font-size:var(--fs-xs)}
 .hb-artn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-num{align-items:center;text-align:center;font-variant-numeric:tabular-nums}
 .hb-rank{text-align:center}.hb-sets{display:flex;flex-wrap:nowrap;gap:4px;overflow:hidden;font-size:var(--fs-xs)}
 .hb-setc{display:inline-flex;align-items:center;gap:2px;padding:0 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
@@ -49,7 +49,7 @@
 .hb-skills{display:inline-flex;align-items:center;gap:2px}.hb-sk{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:4px;background:var(--panel);border:1px solid var(--line)}.hb-sk.off{opacity:.45}.hb-arr{color:var(--text-3);font-size:var(--fs-xs)}
 .hb-gear{display:inline-flex;gap:3px}.hb-gi{position:relative;display:inline-grid;place-items:center;width:1.9rem;height:1.9rem;border:2px solid var(--line);border-radius:5px;background:var(--panel)}
 .hb-gi.empty{opacity:.35}.hb-gic{font-family:HoMaIcons,serif;font-size:var(--fs-sm)}.hb-gset{position:absolute;left:-3px;top:-5px;font-size:10px;font-family:HoMaIcons,serif}
-.hb-glv{position:absolute;right:-3px;bottom:-5px;font-size:9px;background:var(--panel);border-radius:3px;padding:0 1px;line-height:1.1}
+.hb-glv{position:absolute;right:-3px;bottom:-5px;font-size:var(--fs-2xs);background:var(--panel);border-radius:3px;padding:0 1px;line-height:1.1}
 .hb-more{padding:.2rem .7rem .7rem}.hb-gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 .hb-gdi{border:1px solid var(--line);border-left-width:3px;border-radius:6px;padding:.35rem .5rem;background:var(--panel);font-size:var(--fs-xs)}
 .hb-gdh{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin-bottom:2px}.hb-gdh>span:first-child{font-family:HoMaIcons,serif}
@@ -71,7 +71,7 @@
 .fb-pips{display:flex;gap:3px}.fb-pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.fb-pips i.on{background:var(--gold)}
 .cs-hero-name{font-size:var(--fs-xl);color:var(--gold);font-weight:600;margin:.1rem 0}
 .cs-sum{padding:.6rem .8rem;border-radius:8px;text-align:left}
-.hc-code{font-weight:400;font-size:.8em}
+.hc-code{font-weight:400;font-size:var(--fs-xs)}
 .fd-line{margin:.2rem 0 .4rem;line-height:1.45}
 .vol-num{display:inline-flex;align-items:center;gap:2px;justify-self:end}.vol-num input{width:3.4rem;min-height:36px;text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .vol-num input::-webkit-outer-spin-button,.vol-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}

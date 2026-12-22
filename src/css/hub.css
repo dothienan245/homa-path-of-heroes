@@ -42,7 +42,7 @@
 @media(max-width:900px){.fc-tag{display:none}}
 @media(max-width:720px){.hub-view>.menu-body{flex:none;overflow:visible}.hub .menu-modes{order:-1}.hub .menu-top{gap:var(--sp-2)}.hub .menu-top .nav-end{margin-left:auto;order:2}.hub .cur-bar{order:3}
   .hub .menu-title{font-size:var(--fs-md)}}
-@media(max-width:720px){.hub-nav{padding:var(--sp-1)}.ht-l{font-size:0.6875rem}.hub-tab{min-height:48px;padding:0 2px}.hub-tab .nav-k{display:none}
+@media(max-width:720px){.hub-nav{padding:var(--sp-1)}.ht-l{font-size:var(--fs-2xs)}.hub-tab{min-height:48px;padding:0 2px}.hub-tab .nav-k{display:none}
   .cur-l{display:none}.cur-bar{margin-left:0;width:100%}.hub-view>*{margin:var(--sp-2)!important}.hub-modes{grid-template-columns:1fr}.hub-cta{font-size:var(--fs-lg)}}
 /* ---- hunt preparation */
 .hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);text-align:left}
@@ -67,7 +67,7 @@
 .fc-emb{font-size:2.875rem;line-height:1;color:var(--text)}
 .fc-n{font-size:var(--fs-lg);font-weight:600;color:var(--text)}.fc-r{font-size:var(--fs-xs);color:var(--text-2);text-align:center}
 .fc-v{font-size:var(--fs-md);font-weight:700;color:var(--text)}
-.fc-tag{position:absolute;top:6px;left:6px;font-size:0.625rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:8px;background:var(--gold-fill);color:var(--on-gold-fill)}
+.fc-tag{position:absolute;top:6px;left:6px;font-size:var(--fs-2xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:8px;background:var(--gold-fill);color:var(--on-gold-fill)}
 .fac-detail{border-top:4px solid var(--cat);background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 12%,var(--panel)) 0%,var(--panel) 160px)}
 .fd-head{display:flex;gap:var(--sp-4);align-items:center}
 .fd-emb{flex:none;width:104px;height:104px;display:flex;align-items:center;justify-content:center;font-size:4rem;line-height:1;color:var(--text);border-radius:50%;
@@ -117,4 +117,3 @@
 .wave-banner.boss>span{border-color:var(--danger);color:var(--danger)}
 @keyframes waveWipe{0%{clip-path:inset(0 100% 0 0);opacity:1}30%{clip-path:inset(0 0 0 0);opacity:1}80%{opacity:1}100%{opacity:0}}
 .ms-tag{font-size:var(--fs-xs);font-weight:700;padding:0 6px;border-radius:8px;background:var(--danger);color:#fff}
-.bag-up{position:absolute;top:1px;right:2px;font-size:0.75rem;line-height:1;color:var(--hp);font-weight:700;font-family:sans-serif;text-shadow:0 0 2px var(--panel)}

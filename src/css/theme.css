@@ -22,7 +22,7 @@
 [data-theme="giay-do"] .btn--danger{color:var(--danger);border-color:var(--danger)}
 [data-theme="giay-do"] .menu-pop,[data-theme="giay-do"] .ac-pop{box-shadow:var(--shadow-lg)}
 [data-theme="giay-do"] .cr-unit.now{box-shadow:0 0 0 3px var(--glow)}
-[data-theme="giay-do"] .ic-lv,[data-theme="giay-do"] .ic-n,[data-theme="giay-do"] .ic-lock,[data-theme="giay-do"] .ic-set{background:#f3ead6;border:1px solid var(--line-strong)}
+[data-theme="giay-do"] .ic-n,[data-theme="giay-do"] .ic-lock{background:#f3ead6;border:1px solid var(--line-strong)}
 [data-theme="giay-do"] .fxc{background:#f3ead6}
 .btn--primary{background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important}
 .btn--primary:hover:not(:disabled){background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important;filter:brightness(1.07)}

@@ -24,7 +24,7 @@ function HpBar({hp,max,shield,h=8,ghost=0}){
 }
 
 // v1.0.4: actor card — the only place a unit's HP is shown (left = your side, right = the target)
-function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,ghost,intent,codex,clone}){
+function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,ghost,codex}){
   const[open,setOpen]=useState(false);
   return <div ref={holdRef(()=>unitSheet({name,icon,hp,maxHp,shield,info,fx,codex}))} className={`panel actor-card ${side}${acting?" acting":""}`} data-codex={codex}>
     <div className="ac-head">
@@ -37,16 +37,8 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,gho
     </div>
     {/* v1.0.6: the HP block holds the unit's effects — chips sit right on top of the bar */}
     <div className="ac-hp">
-      <EffectRow list={fx}/>
       <HpBar hp={hp} max={maxHp} shield={shield} h={10} ghost={ghost}/>
-      <div className="ac-nums"><span>{`HP ${hp}${(shield||0)>0?` +${shield}`:""} / ${maxHp}`}</span>{ghost>0&&<span className="ghost-txt">{`−${ghost}`}</span>}</div>
-      {/* v1.0.9b: both cards keep room for "Next turn" (also between waves, when no enemy is shown), so the battle screen does not jump */}
-      {clone&&clone.hp>0?<div className="ac-clone2" title="Shadow Clone: takes the hits meant for you">
-          <span className="acc-l">{`👻 Shadow Clone${clone.turnsLeft?` · ${clone.turnsLeft} turns`:""}`}</span>
-          <span className="acc-n">{`${clone.hp}${(clone.shield||0)>0?` +${clone.shield}`:""} / ${clone.maxHp}`}</span>
-          <div className="hpbar acc-bar"><div style={{width:`${Math.max(0,Math.min(100,clone.hp/Math.max(1,clone.maxHp)*100))}%`}}/></div></div>
-      :intent?<div className="ac-nums ac-intent"><span>Next turn:</span><IntentTag it={intent} full/></div>
-        :<div className="ac-nums ac-intent is-empty" aria-hidden="true"/>}
+      <div className="ac-foot"><div className="ac-nums"><span>{`HP ${hp}${(shield||0)>0?` +${shield}`:""} / ${maxHp}`}</span>{ghost>0&&<span className="ghost-txt">{`−${ghost}`}</span>}</div><EffectRow list={fx}/></div>
     </div>
     {open&&<div className="panel ac-pop">{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}
       {codex&&<button className="btn btn--sm cx-open" onClick={()=>openCodex(codex)}>📖 Encyclopedia</button>}</div>}
@@ -113,6 +105,24 @@ function IntentTag({it,soon,full}){if(!it)return null;
   <span>{it.icon}</span>{full&&<span>{it.name}</span>}{it.dmg!=null&&<b>{`≈${it.dmg}`}</b>}{full&&it.dmg!=null&&<span className="fs-xs">DMG</span>}
   {it.eff&&<span className="int-eff">{it.eff.icon}{full&&<span>{it.eff.name}</span>}{it.eff.chance!=null&&<span>{`${it.eff.chance}%`}</span>}</span>}
   {full&&it.fx&&<span>{it.fx}</span>}{it.dmg==null&&!full&&it.kind!=="atk"&&<span>{it.name}</span>}</span>}
+// v1.1.3d (A): what stands over an enemy's head — HP and effects. The target shows all of them, the others the 3 that matter most.
+const FX_ORDER=["stun","provoke","def_break","def_down","shred","def_up","enraged","atk_up","burn","poison","bleed","afterimage","heal_block","spd_down","atk_down","revive","reflect","dual_atk","aoe_resist"];
+const fxRank=f=>{const i=FX_ORDER.indexOf(f.id);return i<0?99:i};
+function FoeHead({e,target,ghost,lethal}){
+  const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));const show=target?fx:fx.slice(0,3),more=fx.length-show.length;
+  return <div className={`u-head${target?" is-t":""}`}>
+    {lethal&&<span className="u-warn" title="Its next hit can defeat you" aria-label="Its next hit can defeat you">!</span>}
+    {target&&<div className="uh-n"><span>{e.name}</span><b data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>}
+    <HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={target?9:7} ghost={ghost}/>
+    {fx.length>0&&<div className="uh-fx">{show.map(f=><EffectChip key={f.id} fx={f} size={target?undefined:"sm"}/>)}{more>0&&<span className="uh-m" data-notr>+{more}</span>}</div>}
+  </div>}
+function BossBar({e,run,target,ghost,onPick,lethal}){
+  const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));
+  return <div className={`boss-bar${target?" is-t":""}`} onClick={onPick}>
+    <div className="bb-h"><span className={`medal el--${e.elemId||"none"} medal--28`}>{foeIcon(e)}</span><b className="bb-n">{e.name}</b><span className="bb-s" data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</span></div>
+    <HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={12} ghost={ghost}/>
+    <div className="bb-f"><div className="uh-fx">{fx.map(f=><EffectChip key={f.id} fx={f}/>)}</div>{run.phase==="combat"&&<span className={`bb-i${lethal?" lethal":""}`}><span>Next turn:</span><IntentTag it={enemyIntent(e,run)} full/></span>}</div>
+  </div>}
 const AUTO_ICON=<svg className="auto-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.2-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.2 4L20 15"/><path d="M20 20v-5h-5"/></svg>;
 function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
@@ -138,25 +148,27 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
   let ghost=0;if(pm&&pm.power>0&&tgt){let d=previewDmg(equips,stage,pm,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
     if(tgt.hasAoeResist&&(pm.aoe||pm.semiAoe))d=Math.floor(d*0.5);if((tgt.defBreakTurns||0)>0)d=Math.floor(d*1.5);ghost=Math.min(tgt.hp,Math.max(0,d-(tgt.shield||0)))}
   const ms=isMilestoneStage(run.mode,stage);
+  const bossU=run.enemies.find(e=>e.hp>0&&(e.isBoss||isRival(e)));const inFight=phase==="combat";
+  const[tipFoe,setTipFoe]=useState(null);const tf=tipFoe!=null&&run.enemies.find(e=>e.id===tipFoe&&e.hp>0);
   const pw=useMemo(()=>powerOf(run),[run.equips,run.cl,run.buffs,run.martial,run.masteryLv,run.elemId]);
   return(<div className="battle" data-speed={autoSpeed===2?2:1}>
     <CrBar run={run}/>
     <div className="battle-main">
-      <div className="battle-left">
+      <div className={`battle-left${inFight?"":" is-rest"}`}>
         {/* v1.1.3c: the field has depth — everyone stands on the same ground, staggered from front to back (positions: foeSpot) */}
         <div className="arena2">
           <ArenaGround/>
           <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle([hasClone?17:21,hasClone?.55:.35])}}>
             <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}><HeroPic elem={elem?.id}/></div>
           </div>
-          {hasClone&&<div className="unit left clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color,...spotStyle([31,.05])}}>
+          {hasClone&&<div className="unit left clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color,...spotStyle([35,.12])}}>
+            <div className="u-head clone-h"><div className="uh-n"><b data-notr>{`${run.clone.hp}${(run.clone.shield||0)>0?` +${run.clone.shield}`:""}/${run.clone.maxHp}`}</b>{run.clone.turnsLeft?<span>{`${run.clone.turnsLeft} turns`}</span>:null}</div><HpBar hp={run.clone.hp} max={run.clone.maxHp} shield={run.clone.shield} h={7}/></div>
             <div className="u-sprite"><HeroPic elem={elem?.id}/></div>
-            <span className="u-tag" aria-hidden="true">Clone</span>
           </div>}
           {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
-              title={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...spotStyle(foeSpot(i,run.enemies.length,run))}}>
-              {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
+            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={()=>alive&&setTipFoe(e.id)} onMouseLeave={()=>setTipFoe(null)} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+              aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...spotStyle(foeSpot(i,run.enemies.length,run))}}>
+              {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
               <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
             </div>})}
           {/* v1.1.3c: Auto (a turning ring) and the speed sit in the top right corner of the field; Next and the like in the bottom right */}
@@ -165,39 +177,40 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode} aria-label="Auto" title={autoMode?"Auto is on":"Auto is off"}>{AUTO_ICON}</button>
             {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl spd${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
           </div>
-          <div className="arena-go">
-            {phase==="loot_ready"&&wave>=tw&&onMenu&&!run.mode?.startsWith?.("hunt_")&&<button onClick={onMenu} className="btn ctl" title="Save this run and go back to the main menu">☰<span> Main menu</span></button>}   {/* v1.1.2: after a whole stage */}
-            {phase==="loot_ready"&&<button onClick={onNext} className="btn ctl go">{hunt&&wave===tw-1?"Boss Wave →":"Next →"}<span className="sk-key in">Space</span></button>}
-            {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go">Replay Hunt</button>}
-          </div>
+          {bossU&&<BossBar e={bossU} run={run} target={tgt===bossU} ghost={tgt===bossU?ghost:0} lethal={inFight&&!!enemyIntent(bossU,run)?.lethal} onPick={()=>onTarget(run.enemies.indexOf(bossU))}/>}
+          {tf&&<div className="panel foe-tip" aria-hidden="true"><b>{tf.name}</b>{inFight&&<div className="ft-i"><span>Next turn:</span><IntentTag it={enemyIntent(tf,run)} full/></div>}
+            <div className="ft-s">{eInfo(tf).map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div></div>}
           {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
           {phase==="combat"&&wave>0&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
           {castFx&&<div className="flash" key={"p"+run.combatSeq}>{castFx.move.icon} {castFx.move.name}</div>}
           {!castFx&&eFlash&&phase==="combat"&&<div className="flash small" key={"e"+eFlash.k}>{eFlash.by}: {eFlash.name}</div>}
         </div>
         <div className="cards">
-          <ActorCard side="left" clone={run.clone} name={run.heroName||"Player"} icon={heroIc} elemId={elem?.id} hp={hp} maxHp={maxHp} shield={run.shield}
+          <ActorCard side="left" name={run.heroName||"Player"} icon={heroIc} elemId={elem?.id} hp={hp} maxHp={maxHp} shield={run.shield}
             fx={playerEffects(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span> · </span><span>{REALMS[rr]}</span><span> · </span><b className="c-g">{`Power ${pw}`}</b></>}/>
-          {tgt?<ActorCard side="right" name={tgt.name} icon={foeIcon(tgt)} elemId={tgt.elemId} hp={tgt.hp} maxHp={tgt.maxHp} shield={tgt.shield}
-            fx={enemyEffects(tgt)} info={eInfo(tgt)} acting={nextKey===tgt.id} sub={tgt.isMilestone?"Milestone Boss":tgt.isBoss?"Boss":tgt.isElite?"Elite":null}
-            ghost={ghost} intent={phase==="combat"?enemyIntent(tgt,run):null} codex={codexIndex().map["en:"+tgt.defId]?"en:"+tgt.defId:undefined}/>
-            :<div className="panel actor-card right empty">—</div>}
         </div>
-        <div className="skills2">
+        <div className="skills2" style={{"--ecol":elem?.color}}>
           {moves.filter(Boolean).map((m,mi)=>{const onCd=(m.currentCd||0)>0;
             const cloneLock=m.type==="phantom_s2"&&(!run.clone||run.clone.hp<=0);
             const dis=phase!=="combat"||!pReady||onCd||cloneLock;
             let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
               est=`~${d}`}
             /* v1.0.9: aria-disabled instead of disabled, so the effect chips inside (and their Encyclopedia button) still answer the pointer */
-            return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} className={`btn skill2${dis?" is-dis":""}`} aria-label={m.name} title={`${trText(m.name)}\n${trText(skillText(m,martial))}`}
+            return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} className={`btn skill2${dis?" is-dis":" is-rdy"}${onCd?" is-cd":""}`} style={{"--cdp":onCd?Math.round(100*(1-m.currentCd/Math.max(m.cd||1,m.currentCd))):100}} aria-label={m.name} title={`${trText(m.name)}\n${trText(skillText(m,martial))}`}
               onMouseEnter={()=>onPreviewSkill&&onPreviewSkill(mi)} onMouseLeave={()=>onPreviewSkill&&onPreviewSkill(null)} onFocus={()=>onPreviewSkill&&onPreviewSkill(mi)} onBlur={()=>onPreviewSkill&&onPreviewSkill(null)}>
               <span className="sk-key">{mi+1}</span>
               <span className="sk-icon">{m.icon}</span>
               {moveEffects(m).length>0&&<span className="sk-fx">{moveEffects(m).map(f=><EffectChip key={f.id} fx={f} size="sm"/>)}</span>}
-              <span className="sk-meta">{onCd?`CD ${m.currentCd}`:est?<span className="sk-est">{est}</span>:"\u00a0"}</span>
+              {onCd&&<b className="sk-cdn" data-notr>{m.currentCd}</b>}
+              {est&&<span className="sk-dmg" data-notr>{est}</span>}
             </button>})}
           <button onClick={onShowSkillPlan} className={`btn sk-set${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙</button>
+          {/* v1.1.3d: when the wave is over the way on takes the place of the skills, in the same round shape */}
+          {phase==="loot_ready"&&wave>=tw&&onMenu&&!hunt&&<button onClick={onMenu} className="btn go2 go2--s" title="Save this run and go back to the main menu"><span className="sk-icon">☰</span><span className="sk-dmg">Main menu</span></button>}
+          {phase==="loot_ready"&&(()=>{const boss=wave===tw-1;return <button onClick={onNext} className={`btn ctl go go2${boss?" boss":""}`}><span className="sk-key in" title="Space" aria-hidden="true">␣</span>
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M12.500 5l7 7-7 7"/></svg>
+            <span className="sk-dmg">{boss?"Boss Wave":wave>=tw?"Next stage":"Next wave"}</span></button>})()}
+          {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go go2"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v5h-5"/></svg><span className="sk-dmg">Replay Hunt</span></button>}
         </div>
       </div>
       <div className={`panel logpanel${logOpen?" open":""}`}>

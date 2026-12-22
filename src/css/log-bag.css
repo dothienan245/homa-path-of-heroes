@@ -2,11 +2,7 @@
 .jc-e{justify-content:flex-end}
 .set-danger{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line);flex-wrap:wrap}
 /* must-fix 2: the next-turn tag wraps under its label instead of being cut; enemies stay on one row on phones so no intent tag is pushed above the frame */
-.ac-intent{flex-direction:column;align-items:flex-start;gap:2px}
 .intent.full{flex-wrap:wrap;max-width:100%;row-gap:0}
-@media(max-width:720px){
-  .unit.enemy .intent{padding:1px 5px;gap:3px}
-}
 /* must-fix 4: every control is at least 44 px tall on phones and touch screens */
 .ac-i{width:28px;min-height:28px;border-radius:50%;font-style:italic;font-weight:600;position:relative}
 @media(max-width:720px),(pointer:coarse){
@@ -35,12 +31,10 @@
 .dot-new,.hub-tab .dot-new,.has-dot .dot-new{top:4px;left:4px;right:auto}
 @media(min-width:721px){.hub-tab .dot-new{top:4px;left:4px;right:auto}}
 /* phone tab labels stay on one line */
-@media(max-width:720px){.ht-l{font-size:0.6875rem;white-space:nowrap;letter-spacing:-.01em;line-height:1.2}.hub-tab{padding:0 1px}}
-@media(min-width:390px) and (max-width:720px){.ht-l{font-size:0.75rem}}
+@media(max-width:720px){.ht-l{font-size:var(--fs-2xs);white-space:nowrap;letter-spacing:-.01em;line-height:1.2}.hub-tab{padding:0 1px}}
+@media(min-width:390px) and (max-width:720px){.ht-l{font-size:var(--fs-xs)}}
 /* Hunt Essence keeps its name on phones too */
 @media(max-width:720px){.cur-l{display:inline}}
-/* phones: small text is 13 px (it was 12) */
-@media(max-width:720px){:root{--fs-xs:.8125rem}}
 /* short windows (or a page zoomed to 200%): a slimmer header and tab bar leave room for the game */
 @media(max-height:520px){
   .menu-top{padding:2px var(--sp-3);gap:var(--sp-2)}
@@ -82,7 +76,7 @@
   .mv-book,.ctl,.cx-chip{min-width:44px;min-height:44px}
 }
 /* skill buttons that cannot be used look exactly like disabled buttons */
-.skill2.is-dis,.skill2.is-dis:hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none;transform:none}
+.skill2.is-dis:not(.is-cd),.skill2.is-dis:not(.is-cd):hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none;transform:none}
 .skill2.is-dis .sk-icon{color:var(--text-2)}
 .skill2.is-dis:active{transform:none}
 @media(max-width:720px),(pointer:coarse){.nav-btn{min-height:44px}}
@@ -91,8 +85,7 @@
 .ctl.go:hover:not(:disabled){background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold);filter:brightness(1.07)}
 .ctl.go:active:not(:disabled){transform:scale(.97)}
 /* 4: fixed room for the damage line on skills and for "Next turn" on the enemy card, so nothing jumps between turns */
-.ac-intent{min-height:2.75rem}.ac-intent.is-empty{visibility:hidden}
-@media(max-width:720px){.ac-intent{min-height:4.1rem}
+@media(max-width:720px){
   .controls{flex-wrap:nowrap;gap:6px}.controls .ctl.auto{flex:1 1 auto;min-width:0}.controls .ctl{padding:0 10px}
   .ctl-l,.controls .ctl.go .sk-key{display:none}}
 /* 5: every tab is its own block, so a red dot clearly belongs to the tab it sits in */
@@ -102,7 +95,7 @@
 @media(max-width:720px){.hub-nav{gap:4px}.hub-tab{padding:0 2px}.ht-l,.ht-s{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:560px){
   html[lang="en"] .hub-tab .ht-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  html[lang="en"] .hub-tab .ht-s{display:block;font-size:0.75rem;font-weight:600;letter-spacing:.02em;line-height:1.2;white-space:nowrap}}
+  html[lang="en"] .hub-tab .ht-s{display:block;font-size:var(--fs-xs);font-weight:600;letter-spacing:.02em;line-height:1.2;white-space:nowrap}}
 /* 6: the Fallen dialog says what each choice does */
 .death-ch{display:flex;flex-direction:column;gap:var(--sp-2);text-align:left}
 .dc-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;min-height:52px;width:100%}
@@ -110,7 +103,6 @@
 .btn--primary.dc-b span{color:inherit;opacity:.85}
 /* 1: Settings in battle: way back to the main menu */
 .set-home{width:100%;margin-top:var(--sp-1)}
-.ac-intent{justify-content:flex-start}
 /* phones: the card's next-turn tag drops the words that the icons already say (DMG, effect name); the full text stays in its label */
-@media(max-width:720px){.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}}
-@media(max-width:400px){.hub-nav{gap:3px;padding-left:4px;padding-right:4px}.hub-tab{padding:0 1px}.ht-l{font-size:0.6875rem;letter-spacing:-.01em}}
+
+@media(max-width:400px){.hub-nav{gap:3px;padding-left:4px;padding-right:4px}.hub-tab{padding:0 1px}.ht-l{font-size:var(--fs-2xs);letter-spacing:-.01em}}
