@@ -1,0 +1,62 @@
+/* ===== v1.1.3 shared parts — what used to be written into single elements. Colours of rarity and element come from r--x / el--x (--cat). */
+.ovl{position:fixed;inset:0;z-index:500;background:var(--overlay);display:flex;align-items:center;justify-content:center}
+.mod{background:var(--corners),var(--panel);border:1px solid var(--line-strong);border-radius:8px;padding:24px 20px;width:92%;text-align:center;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto;color:var(--text)}
+.mw-400{max-width:400px}.mw-420{max-width:420px}.mw-460{max-width:460px}.mw-480{max-width:480px}.mw-520{max-width:520px}.mw-560{max-width:560px}.mw-620{max-width:620px}.mw-660{max-width:660px}.mw-720{max-width:720px}.mw-760{max-width:760px}.mw-860{max-width:860px}
+.enc-win{max-width:1100px;width:calc(100% - 32px);height:calc(100vh - 32px)}
+/* buttons: s in tight rows, m in dialogs, l for the main choice */
+.btn.btn--s{font-size:var(--fs-xs);padding:2px var(--sp-2)}.btn.btn--m{font-size:var(--fs-md);padding:6px 14px}.btn.btn--l{font-size:var(--fs-lg);padding:8px 20px;font-weight:600}
+/* boxes */
+.well{background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cat-b{border:1px solid var(--cat,var(--line))}.cat-t{color:var(--cat)}.cat-b55{border-color:color-mix(in srgb,var(--cat) 33%,transparent)}
+.chip{font-size:var(--fs-xs);color:var(--text);background:var(--inset);border-radius:4px;padding:0 5px;border:1px solid var(--line)}.chip.cat-b{border-color:var(--cat)}
+.chip--el{border-color:color-mix(in srgb,var(--cat) 27%,transparent);display:inline-flex;align-items:center;gap:2px}
+.line-in{font-size:var(--fs-xs);color:var(--text);background:var(--inset);border-radius:4px;padding:3px 6px;margin-bottom:2px}.line-in.bd{border:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:6px;background:var(--inset);border-radius:6px;padding:4px 8px}
+.pick-row{display:flex;align-items:center;gap:9px;padding:9px 12px;text-align:left}
+.none-t{font-size:var(--fs-xs);color:var(--text-2);text-align:center;padding:8px}
+.main-l{font-size:var(--fs-xs);color:var(--gold-hi);font-weight:600;margin-bottom:4px}
+.sub-l{font-size:var(--fs-xs);color:var(--text-2);padding:2px 4px;border-radius:4px;border:1px solid transparent}.sub-l.off{color:var(--text-3)}.sub-l.can{cursor:pointer}.sub-l.on{background:var(--inset);border-color:var(--line)}
+.dot-g{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 5px var(--gold)}
+.medal.medal--36{width:36px;height:36px;font-size:var(--fs-lg)}.medal.medal--32{width:32px;height:32px;font-size:1.125rem}.medal.medal--28{width:28px;height:28px;font-size:var(--fs-md)}
+.sect-n{font-size:var(--fs-md);letter-spacing:0;text-transform:none}.sect-s{font-size:var(--fs-xs);color:var(--text-2);font-weight:400;letter-spacing:0}
+.rule-t{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}
+/* grids */
+.g-1{display:grid;gap:6px}.g-3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.g-4{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.g-5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.g-art{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:3px}
+.scroll-120{max-height:120px;overflow-y:auto}
+/* one-word helpers */
+.w-full{width:100%}.p-1{padding:8px 4px}.p-2{padding:8px 10px}.ml-1{margin-left:4px}.ml-2{margin-left:8px}.my-2{margin:8px 0}.fr{float:right}.it{font-style:italic}.lh-1{line-height:1}
+.ls-1{letter-spacing:1px}.ls-2{letter-spacing:2px}.ls-3{letter-spacing:3px}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.hide{display:none}.help{cursor:help}.can{cursor:pointer}.is-off{cursor:default!important}
+.dim45{opacity:.5}.no-pe{pointer-events:none}.tr-3{transition:all .3s}.ai-s{align-items:flex-start}.pulse{animation:goldPulse 1.5s infinite}
+.hp-ok{background:var(--hp)}.hp-low{background:var(--danger)}
+/* martial art tile, fusion */
+.art-tile{width:56px;height:56px;flex-shrink:0;border-radius:4px;background:var(--inset);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fuse-slot{flex:1;min-height:40px;padding:6px 4px;border:1px solid var(--line);border-radius:4px;background:var(--inset);text-align:center;cursor:pointer}.fuse-slot.cat-b{border-color:var(--cat)}
+.fuse-pre{min-height:44px;padding:5px 3px;border:1px solid var(--line);border-radius:4px;background:var(--inset);text-align:center;cursor:help}
+.el-pick{background:var(--inset);border:1px solid color-mix(in srgb,var(--cat) 14%,transparent);border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center}.el-pick.on{border-color:color-mix(in srgb,var(--cat) 47%,transparent)}
+/* unit pictures in battle */
+.an-idle{animation:idleFloat 2.5s ease-in-out infinite}.an-atk{animation:emojiAttack .4s ease-out}.an-cast{animation:emojiSkill .4s ease-out}.an-dead{animation:emojiDeath .5s ease-out forwards}
+/* new character: element ring and starter arts */
+.cs-h{font-size:var(--fs-xl);color:var(--gold);margin:6px 0 3px;text-transform:uppercase}
+.cs-ring{position:relative;margin:0 auto}
+.cs-art{background:var(--inset);border:1px solid var(--r-common);border-radius:4px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;min-height:0}.cs-art.on{background:var(--gold-wash);border:2px solid var(--gold)}
+.cs-el{position:absolute;width:64px;height:64px;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .25s ease-out;z-index:1;
+  --a1:7%;--a2:20%;background:radial-gradient(circle,color-mix(in srgb,var(--c) var(--a1),transparent),transparent 70%);border:2.5px solid color-mix(in srgb,var(--c) var(--a2),transparent)}
+.cs-el.strong{--a2:40%;transform:scale(1.06)}.cs-el.weak{--a1:20%;--a2:53%;transform:scale(1.06);z-index:3;box-shadow:0 0 12px color-mix(in srgb,var(--c) 20%,transparent)}
+.cs-el.sel{--a1:33%;--a2:80%;transform:scale(1.18);z-index:5;box-shadow:0 0 24px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 13%,transparent)}
+.fill-svg{position:absolute;inset:0;pointer-events:none;overflow:visible}.mid-abs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}.penta-pos{position:absolute;left:50%;transform:translateX(-50%)}
+/* windows beside the pointer: item details, path bonuses */
+.tip-layer{position:fixed;z-index:9999;left:0;top:0;visibility:hidden;pointer-events:none;max-height:calc(100vh - 12px);overflow:hidden}
+.path-tip{position:fixed;z-index:9999;pointer-events:none;max-width:250px;background:var(--inset);border:1px solid color-mix(in srgb,var(--c,var(--line)) 27%,transparent);border-radius:8px;padding:8px 10px}
+.tipb{background:var(--inset);border:1px solid var(--cat,var(--line));border-radius:8px;padding:8px 10px;max-width:240px;font-size:var(--fs-xs);line-height:1.4;box-sizing:border-box}
+.tipb-two{display:flex;gap:6px;max-width:calc(100vw - 12px)}.tipb-two .tipb{max-width:220px}
+.tipb .gp-l{color:var(--gold);font-weight:600;margin-bottom:3px}.tipb .gp-nm{font-weight:600;font-size:var(--fs-sm);margin-bottom:2px}.tipb .gp-b{display:flex;gap:4px;margin-bottom:3px;flex-wrap:wrap;align-items:center}
+.tipb .gp-m{color:var(--gold-hi);font-size:var(--fs-sm);font-weight:600}.tipb .gp-s{color:var(--text-2)}.tipb .gp-s.off{color:var(--text-3)}
+.tipb .gp-set{margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.tipb .gp-d{margin-top:4px;font-weight:600;text-align:center}
+/* the page that shows when the game stops */
+.err-pg{padding:20px;color:var(--danger);background:var(--panel);font-family:monospace;font-size:var(--fs-lg)}.err-pg pre{white-space:pre-wrap;margin-top:10px}.err-pg p{font-family:inherit;font-size:var(--fs-md);color:var(--text)}.err-pg button{margin-top:10px;padding:8px 16px;cursor:pointer}
+.c-hp{color:var(--hp)}.ta-r{text-align:right}.sheet-sk{padding:2px 0}
+.btn.c-d{color:var(--danger)}.btn.c-hp{color:var(--hp)}.btn.c-2{color:var(--text-2)}
+@media (max-height:500px) and (orientation:landscape){
+  .penta-pos{left:0;transform:none;white-space:nowrap}          /* the legend starts at the ring's left edge; its first words were cut off */
+  .cs-art{aspect-ratio:auto;min-height:56px}.cs-h{font-size:var(--fs-lg);margin:2px 0}
+}

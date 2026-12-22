@@ -237,7 +237,7 @@ function EncyclopediaModal({onClose,run,inline,openKey}){
           onFocus={()=>setSOpen(true)} onBlur={()=>setTimeout(()=>setSOpen(false),150)} onKeyDown={onKey}/>
         {sOpen&&sugg.length>0&&<div className="cx-sugg" role="listbox">{sugg.map((e,i)=><button key={e.key} role="option" aria-selected={i===sIdx} className={`cx-so${i===sIdx?" on":""}`} onMouseDown={ev=>{ev.preventDefault();pick(e)}}>
           <span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><span className="f1 mw0"><b>{e.name}</b>{e.sub&&<span className="fs-xs c-2">{e.sub}</span>}</span><span className="fs-xs c-2">{CODEX_CATS.find(c=>c.k===e.cat)?.l}</span></button>)}</div>}
-        {sOpen&&q.trim()&&!sugg.length&&<div className="cx-sugg"><div className="fs-sm c-2" style={{padding:8}}>No page matches.</div></div>}
+        {sOpen&&q.trim()&&!sugg.length&&<div className="cx-sugg"><div className="fs-sm c-2 p-2">No page matches.</div></div>}
       </div>
       {!inline&&<button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button>}
     </div>
@@ -247,18 +247,18 @@ function EncyclopediaModal({onClose,run,inline,openKey}){
         {(catK==="arts"||catK==="skills")&&<div className="cx-filter">
           <label><span>Tier</span><select className="sel" value={fTier} onChange={e=>setFTier(e.target.value)}><option value="all">T1 + T2</option><option value="t1">T1</option><option value="t2">T2</option></select></label>
           <label><span>Effect</span><select className="sel" value={fFx} onChange={e=>setFFx(e.target.value)}><option value="">Any effect</option>{fxOpts.map(f=><option key={f.id} value={f.id}>{`${f.icon} ${f.name}`}</option>)}</select></label>
-          {filtering&&<div className="fs-xs c-2">{`${list.length} results`}<button className="btn btn--sm" style={{marginLeft:8}} onClick={()=>{setFTier("all");setFFx("")}}>Clear</button></div>}
+          {filtering&&<div className="fs-xs c-2">{`${list.length} results`}<button className="btn btn--sm ml-2" onClick={()=>{setFTier("all");setFFx("")}}>Clear</button></div>}
         </div>}
-        <div className="cx-items">{!catK?<div className="fs-sm c-2" style={{padding:8}}>Pick a section above, or search.</div>
+        <div className="cx-items">{!catK?<div className="fs-sm c-2 p-2">Pick a section above, or search.</div>
           :groups.map(gr=>{const fold=gr.raw==="T2"&&!filtering;const open=!fold||openGrp.T2;
             return <div key={gr.g} className="cx-grp">{gr.g&&<button className="sect-h cx-gh" onClick={()=>fold&&setOpenGrp(o=>({...o,T2:!o.T2}))} aria-expanded={open}><span>{`${gr.g} (${gr.items.length})`}</span>{fold&&<span className={`chev${open?" open":""}`}/>}</button>}
               {open&&gr.items.map(e=><button key={e.key} className={`btn btn--ghost cx-it${e.key===cur?" on":""}`} onClick={()=>go(e.key)} aria-current={e.key===cur?"page":undefined}>
                 <span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><span className="f1 mw0"><span className="cx-in">{e.name}</span>{e.sub&&<span className="cx-is">{e.sub}</span>}</span></button>)}</div>})}
-          {catK&&!groups.length&&<div className="fs-sm c-2" style={{padding:8}}>Nothing matches these filters.</div>}</div>
+          {catK&&!groups.length&&<div className="fs-sm c-2 p-2">Nothing matches these filters.</div>}</div>
       </aside>
       <div className="cx-page" ref={pageRef}><CodexPage k={cur} run={run}/></div>
     </div>
   </CodexCtx.Provider>;
   return inline?<div className="panel enc enc--inline">{body}</div>
-    :<div style={OVL}><div className="panel panel--main modal enc fade-in" style={{maxWidth:1100,width:"calc(100% - 32px)",height:"calc(100vh - 32px)"}}>{body}</div></div>}
+    :<div className="ovl"><div className="panel panel--main modal enc fade-in enc-win">{body}</div></div>}
 

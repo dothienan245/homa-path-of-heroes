@@ -6,7 +6,7 @@ function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
   const togSeal=id=>setSeals(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
   const b=g.bosses[boss];const w=HUNT_RARITY[diff];const tot=w.reduce((a,x)=>a+x,0);
   const ess=HUNT_ESSENCE[diff]+seals.length;const cnt=diff>=2?"2–3":"1–2";
-  return <div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in hunt-prep" style={{maxWidth:860}} onClick={e=>e.stopPropagation()}>
+  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in hunt-prep mw-860" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">{`${m.name} · Preparation`}</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     <div className="hp-grid">
       <section>

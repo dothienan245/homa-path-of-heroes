@@ -9,12 +9,12 @@ function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.s
 function GearPic({it,set,slot,size,glyph}){const src=it?gearArt(it):gearArtOf(set,slot);
   return src?<img className="gear-pic" src={src} alt="" draggable={false} loading="lazy" style={size?{width:size,height:size}:undefined}/>:<span data-notr>{glyph}</span>}
 function itemIcon(it){return it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(it.icon||SLOT_ICON[it.slot]||"?")}
-function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up}){
+function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up,hold}){
   const[over,setOver]=useState(false);
   const setInfo=item?.setId?SET_MAP[item.setId]:null;
   // v1.0.6: drag a bag item onto its slot (or a worn item back to the bag); double-click equips
   const art=gearArt(item);
-  return <div className={`icell${item?` r--${item.rarity||"common"}`:" empty"}${art?" has-art":""}${sel?" is-sel":""}${pick?" pick":""}${dim?" dim":""}${over?" drop":""}`}
+  return <div ref={holdRef(()=>item?(hold?hold():itemSheet(item)):null)} className={`icell${item?` r--${item.rarity||"common"}`:" empty"}${art?" has-art":""}${sel?" is-sel":""}${pick?" pick":""}${dim?" dim":""}${over?" drop":""}`}
     onClick={e=>{onClick&&onClick(e);if(onDouble&&e.detail>=2&&e.detail%2===0)onDouble(e)}} onMouseEnter={onEnter} onMouseLeave={onLeave} onContextMenu={onContext}   /* v1.1.1b: every 2nd click counts, so a quick second double-click on the next item works (the browser only fires dblclick on click 2) */
     draggable={!!drag} onDragStart={drag?ev=>{ev.dataTransfer.setData("text/plain",JSON.stringify(drag));ev.dataTransfer.effectAllowed="move";window.__homaDrag=drag}:undefined}
     onDragEnd={()=>{window.__homaDrag=null}}

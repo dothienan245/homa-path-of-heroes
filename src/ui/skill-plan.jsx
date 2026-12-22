@@ -32,7 +32,7 @@ function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}})
     const up=ev=>{window.removeEventListener("pointermove",mvH);window.removeEventListener("pointerup",up);
       const to=Math.max(0,Math.min(plan.order.length-1,rank+Math.round((ev.clientY-y0)/h)));setDrag(null);move(rank,to)};
     window.addEventListener("pointermove",mvH);window.addEventListener("pointerup",up)};
-  return <div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in" style={{maxWidth:520}} onClick={e=>e.stopPropagation()}>
+  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in mw-520" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">Skill Settings</span><button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button></div>
     <div className="fs-xs c-2 mb-3">Auto uses the first ready skill, top to bottom, whose rule is met. Skills set to "AI decides" are chosen by the AI when no rule fires. Drag ☰ to reorder.</div>
     <div ref={listRef} className="sp-list">
@@ -40,7 +40,7 @@ function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}})
         return <div key={i} className={`sp-row inset${dragging?" dragging":""}`} style={dragging?{transform:`translateY(${drag.dy}px)`}:null}>
           <span className="sp-grip" onPointerDown={e=>onDown(e,rank)} title="Drag">☰</span>
           <span className="sp-n">{rank+1}</span>
-          <span className="medal" style={{width:32,height:32,fontSize:"1.125rem"}}>{m.icon}</span>
+          <span className="medal medal--32">{m.icon}</span>
           <div className="sp-name"><b>{m.name}</b>{m.cd>0&&<span>{`CD ${m.cd}`}</span>}</div>
           <select className="sel" value={plan.freq[i]} onChange={e=>setF(i,e.target.value)} aria-label="Frequency">
             {SKILL_FREQ.filter(f=>!(i===0&&f.k==="never")).map(f=><option key={f.k} value={f.k}>{f.l}</option>)}</select>
@@ -51,7 +51,7 @@ function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}})
     <div className="sp-prev inset">
       <span className="fs-xs c-2">Next 5 turns</span>
       {previewPlan(art,ctx).map((x,k)=><span key={k} className="sp-prev-i" title={x.how==="ai"?"AI decides":""}>
-        <span className="medal" style={{width:28,height:28,fontSize:"var(--fs-md)"}}>{mv[x.i]?.icon}</span><span className="fs-xs c-1">{`S${x.i+1}`}</span></span>)}
+        <span className="medal medal--28">{mv[x.i]?.icon}</span><span className="fs-xs c-1">{`S${x.i+1}`}</span></span>)}
     </div>
     <div className="row gap-2 mt-4">
       <button className="btn btn--primary f1" onClick={()=>onChange(aiSkillPlan(art))} title="Support skills wait for low HP; attacks fire whenever ready, longest cooldown first">Let the AI arrange</button>

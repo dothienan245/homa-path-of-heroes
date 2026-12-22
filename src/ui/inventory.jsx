@@ -26,45 +26,42 @@ function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked
           onDrop={d=>{if(d.from==="inv"&&d.slot===slot.id&&!locked)onEquip&&onEquip(d.idx)}} onDouble={()=>{if(e&&!locked)onUneq(i)}}
           onClick={()=>{if(!locked&&e){setForgeSlot(isSel?-1:i)}else setForgeSlot(-1)}}
           onEnter={ev=>e&&tip.show(ev,e)} onLeave={tip.hide}/><span className="pd-l">{slot.name}</span></div>};
-      return <div className="paperdoll" style={{opacity:locked?.6:1}}>
+      return <div className={`paperdoll ${locked?"dim45":""}`}>
         <div className="pd-col">{cell(0)}{cell(2)}{cell(5)}</div>
         <div className="pd-fig"><span className="pd-sprite">🧙</span>
-          <span className={`medal el--${run.elemId||"none"}`} style={{width:32,height:32,fontSize:"1.125rem"}}>{ELEM_MAP[run.elemId]?.icon||""}</span></div>
+          <span className={`medal el--${run.elemId||"none"} medal--32`}>{ELEM_MAP[run.elemId]?.icon||""}</span></div>
         <div className="pd-col">{cell(1)}{cell(4)}{cell(3)}</div>
       </div>})()}
-    {forgeItem&&<div style={{marginTop:8,padding:"10px 12px",background:"var(--inset)",borderRadius:8,border:`1px solid ${R_COLOR[forgeItem.rarity]}`}}>
+    {forgeItem&&<div className={`well mt-2 cat-b r--${forgeItem.rarity}`}>
       <div className="row ai-c gap-2 mb-2">
-        <div className="fs-xl"><span className="up-pic" style={{"--cat":R_COLOR[forgeItem.rarity]}}><GearPic it={forgeItem} size={52} glyph={forgeItem.icon}/></span></div>
+        <div className="fs-xl"><span className={`up-pic r--${forgeItem.rarity}`}><GearPic it={forgeItem} size={52} glyph={forgeItem.icon}/></span></div>
         <div className="f1">
-          <div className="fs-sm c-1 b">{gearLabel(forgeItem)} <span className="gear-score">GS:{calcGearScore(forgeItem)}</span>{forgeItem.enhanced&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",marginLeft:4,background:"var(--inset)",border:"1px solid var(--line)",borderRadius:4,padding:"0 4px"}}>✦ Enhanced</span>}</div>
+          <div className="fs-sm c-1 b">{gearLabel(forgeItem)} <span className="gear-score">GS:{calcGearScore(forgeItem)}</span>{forgeItem.enhanced&&<span className="chip ml-1">✦ Enhanced</span>}</div>
           <div className="row gap-1 ai-c">
-            <span style={{fontSize:"var(--fs-xs)",color:"var(--text)",border:`1px solid ${R_COLOR[forgeItem.rarity]}`,borderRadius:4,padding:"0 4px"}}>{R_NAME[forgeItem.rarity]}</span>
-            {forgeSet&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",background:"var(--inset)",borderRadius:4,padding:"1px 5px"}}>{forgeSet.icon} {forgeSet.name}</span>}
+            <span className={`chip cat-b r--${forgeItem.rarity}`}>{R_NAME[forgeItem.rarity]}</span>
+            {forgeSet&&<span className="chip">{forgeSet.icon} {forgeSet.name}</span>}
           </div>
         </div>
       </div>
-      <div style={{fontSize:"var(--fs-xs)",color:"var(--gold-hi)",fontWeight:600,marginBottom:4}}>✦ {STAT_LABEL[forgeItem.mainStat]} {forgeMainDisp}</div>
+      <div className="main-l">✦ {STAT_LABEL[forgeItem.mainStat]} {forgeMainDisp}</div>
       {(forgeItem.allSubStats||[]).map((sub,i)=>{const vis=i<forgeVis;const is15=forgeItem.level>=15;
         const hasRf=(run.inventory||[]).some(x=>x.subtype==="reforge_stone");const isRf=reforgeSubIdx===i;
         const canRf=hasRf&&(forgeItem.reforgedSub===undefined||forgeItem.reforgedSub===null||forgeItem.reforgedSub===i);
         return(<div key={i}>
-          <div onClick={()=>{if(vis&&is15&&canRf&&!locked)setReforgeSubIdx(isRf?-1:i)}}
-            style={{fontSize:"var(--fs-xs)",color:vis?"var(--text-2)":"var(--text-3)",padding:"2px 4px",borderRadius:4,marginBottom:1,
-              cursor:vis&&is15&&canRf?"pointer":"default",
-              background:isRf?"var(--inset)":"transparent",
-              border:isRf?"1px solid var(--line)":"1px solid transparent"}}>
+          <div className={`sub-l${vis?"":" off"}${vis&&is15&&canRf?" can":""}${isRf?" on":""}`} onClick={()=>{if(vis&&is15&&canRf&&!locked)setReforgeSubIdx(isRf?-1:i)}}
+            >
             {vis?`· ${STAT_LABEL[sub.key]} ${sub.val}`:"· ??? (+12)"}
             {vis&&sub.rolls>0&&<span className="c-g fs-xs"> ({sub.rolls})</span>}
-            {vis&&is15&&canRf&&<span style={{float:"right",fontSize:"var(--fs-xs)",color:"var(--text)"}}>🔄</span>}
+            {vis&&is15&&canRf&&<span className="fr fs-xs c-1">🔄</span>}
           </div>
-          {isRf&&<div style={{padding:"4px 6px",marginBottom:3,background:"var(--inset)",borderRadius:4}}>
+          {isRf&&<div className="line-in">
             <div className="fs-xs c-1 mb-1">Reforge to:</div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:2}}>
+            <div className="g-4">
               {ALL_STATS.filter(st=>st!==forgeItem.mainStat&&st!==sub.key&&!(forgeItem.allSubStats||[]).some((s,j)=>j!==i&&s.key===st)).map(st=>
-                <button key={st} onClick={()=>{onReforge(forgeSlot,i,st);setReforgeSubIdx(-1)}} className="btn"
-                  style={{padding:"2px",fontSize:"var(--fs-xs)"}}>{STAT_LABEL[st]}</button>)}
-              <button onClick={()=>{onReforge(forgeSlot,i,sub.key);setReforgeSubIdx(-1)}} className="btn"
-                style={{padding:"2px",fontSize:"var(--fs-xs)"}}>Reroll</button>
+                <button key={st} onClick={()=>{onReforge(forgeSlot,i,st);setReforgeSubIdx(-1)}} className="btn btn--s"
+                  >{STAT_LABEL[st]}</button>)}
+              <button onClick={()=>{onReforge(forgeSlot,i,sub.key);setReforgeSubIdx(-1)}} className="btn btn--s"
+                >Reroll</button>
             </div>
           </div>}
         </div>)})}
@@ -73,14 +70,14 @@ function EquipPanel({run,onUneq,onEquip,onUpgrade,onEnhance,onReforge,tip,locked
           <div className="fs-xs c-1">Level +{forgeItem.level} / {forgeCfg?.maxLv||15}</div>
         </div>
         {/* v6.6.5: Click Upgrade opens Universal Upgrade Box (shared with inventory) */}
-        <button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(forgeItem,forgeSlot)}} className="btn"
-          style={{fontSize:"var(--fs-xs)",padding:"4px 10px"}}>
+        <button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(forgeItem,forgeSlot)}} className="btn btn--s"
+          >
           ⚒ Upgrade +{forgeItem.level}/{forgeCfg?.maxLv||15}</button>
       </div>
       <div className="row gap-1 mt-2">
-        <button onClick={()=>{onToggleLock(forgeSlot)}} className="btn" style={{flex:1,fontSize:"var(--fs-xs)",color:forgeItem.locked?"var(--hp)":"var(--text-2)",padding:"3px"}}>
+        <button onClick={()=>{onToggleLock(forgeSlot)}} className={`btn btn--s f1 ${forgeItem.locked?"c-hp":"c-2"}`}>
           {forgeItem.locked?"🔓 Unlock":"🔒 Lock"}</button>
-        <button onClick={()=>{onUneq(forgeSlot);setForgeSlot(-1)}} className="btn btn--danger" style={{flex:1,fontSize:"var(--fs-xs)",padding:"3px"}}>
+        <button onClick={()=>{onUneq(forgeSlot);setForgeSlot(-1)}} className="btn btn--danger btn--s f1">
           ✕ Unequip</button>
       </div>
     </div>}
@@ -204,13 +201,14 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
     </React.Fragment>}
     {(arts||view==="gear")&&(filtered.length===0?<div className="bag-empty">{arts?(inventory.some(it=>it.type==="martial")?"No art matches these filters.":"No spare martial arts. Arts you take off or find appear here.")
       :(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>
-    :<div className="bag-grid" style={{opacity:locked?.45:1,pointerEvents:locked?"none":"auto"}}>
+    :<div className={`bag-grid ${locked?"dim45 no-pe":""}`}>
       {filtered.map(item=>{const idx=inventory.indexOf(item);const pick=selMergeSlot!==null&&item.type==="martial";
         const up=!arts&&item.type==="equip"&&advBetter(run,item,advCfg,advCache);   // v1.0.9: ▲ = better for your Gear Advisor build
         return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} pick={pick} up={up}
           drag={!locked&&item.type==="equip"?{from:"inv",idx,slot:item.slot}:null}
           onDouble={()=>{if(!locked&&(item.type==="equip"||item.type==="martial"))onEquip(idx)}}
           onContext={e=>{e.preventDefault();if(!locked)onDismantle(idx)}}
+          hold={()=>{const eq=item.type==="equip"?run.equips[EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot)]:null;return itemSheet(item,eq&&eq.id!==item.id?eq:null)}}
           onEnter={e=>{const si=item.type==="equip"?EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot):-1;const eq=si>=0?run.equips[si]:null;tip.show(e,item,eq&&eq.id!==item.id?eq:null);if(item.type==="equip"){setHoverEquip?.(item)}}}
           onLeave={()=>{tip.hide();setHoverEquip?.(null)}}
           onClick={()=>{if(locked)return;if(pick)return onPickMerge(idx);const it=run.inventory[idx];if(it&&(it.type==="equip"||it.type==="martial")){setSelInvIdx(selInvIdx===idx?-1:idx)}else{setSelInvIdx(-1)}}}/>})}</div>)}
@@ -221,14 +219,14 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
       const vis=isEq?getVisibleSubCount(it):0;
       const mainDisp=isEq?mainStatValue(it):it.mainVal;
       const setInfo=isEq&&it.setId?SET_MAP[it.setId]:null;
-      return(<div style={{padding:"8px 10px",background:"var(--inset)",borderRadius:8,marginBottom:4,border:`1px solid ${isEq?R_COLOR[it.rarity]:"var(--line)"}`}}>
+      return(<div className={`well mb-1 ${isEq?`cat-b r--${it.rarity}`:""}`}>
         <div className="row ai-c gap-2 mb-2">
-          <div className="fs-xl">{it.type==="martial"?(it.moves?.[0]?.icon||"📜"):<span className="up-pic" style={{"--cat":R_COLOR[it.rarity]}}><GearPic it={it} size={52} glyph={it.icon||"?"}/></span>}</div>
+          <div className="fs-xl">{it.type==="martial"?(it.moves?.[0]?.icon||"📜"):<span className={`up-pic r--${it.rarity}`}><GearPic it={it} size={52} glyph={it.icon||"?"}/></span>}</div>
           <div className="f1">
-            <div className="fs-sm c-1 b">{gearLabel(it)} {isEq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}{it.enhanced&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",marginLeft:4}}>✦</span>}</div>
+            <div className="fs-sm c-1 b">{gearLabel(it)} {isEq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}{it.enhanced&&<span className="fs-xs c-1 ml-1">✦</span>}</div>
             <div className="row gap-1 ai-c">
-              {isEq&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",border:`1px solid ${R_COLOR[it.rarity]}`,borderRadius:4,padding:"0 4px"}}>{R_NAME[it.rarity]}</span>}
-              {it.type==="martial"&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text)",border:`1px solid ${R_COLOR[it.rarity]}`,borderRadius:4,padding:"0 4px"}}>{R_NAME[it.rarity]} ×{RARITY_MULT[it.rarity]||1.0}</span>}
+              {isEq&&<span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]}</span>}
+              {it.type==="martial"&&<span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]} ×{RARITY_MULT[it.rarity]||1.0}</span>}
               {setInfo&&<span className="fs-xs c-1">{setInfo.icon} {setInfo.name}</span>}
             </div>
           </div>
@@ -236,42 +234,42 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
         {/* Martial art skills */}
         {it.type==="martial"&&<div className="mb-1">
           <div className="fs-xs c-1 mb-1">{SCALE_DESC[it.scaleStat]} · {(it.tier||1)===2?"T2":"T1"}{it.locked?" · 🔒 Locked":""}</div>
-          {(it.moves||[]).map((m,mi)=><div key={m.id||mi} style={{fontSize:"var(--fs-xs)",color:"var(--text)",padding:"2px 4px",marginBottom:1,background:"var(--inset)",borderRadius:4}}>
+          {(it.moves||[]).map((m,mi)=><div className="line-in" key={m.id||mi}>
             <span className="c-1">S{mi+1}: {m.name}</span>
             {m.power>0&&<span className="c-1"> ×{m.power}</span>}
             {m.cd>0&&<span className="c-g"> CD:{m.cd}</span>}
           </div>)}
         </div>}
         {isEq&&<React.Fragment>
-          <div style={{fontSize:"var(--fs-xs)",color:"var(--gold-hi)",fontWeight:600,marginBottom:3}}>✦ {STAT_LABEL[it.mainStat]} {mainDisp}</div>
+          <div className="main-l">✦ {STAT_LABEL[it.mainStat]} {mainDisp}</div>
           {(it.allSubStats||[]).slice(0,vis).map((sub,i)=>
-            <div key={i} style={{fontSize:"var(--fs-xs)",color:"var(--text-2)",padding:"1px 4px"}}>· {STAT_LABEL[sub.key]} {sub.val}{sub.rolls>0&&<span className="c-g fs-xs"> ({sub.rolls})</span>}</div>)}
-          {vis<(it.allSubStats||[]).length&&<div style={{fontSize:"var(--fs-xs)",color:"var(--text-3)",padding:"1px 4px"}}>· ??? (+12)</div>}
+            <div className="sub-l" key={i}>· {STAT_LABEL[sub.key]} {sub.val}{sub.rolls>0&&<span className="c-g fs-xs"> ({sub.rolls})</span>}</div>)}
+          {vis<(it.allSubStats||[]).length&&<div className="sub-l off">· ??? (+12)</div>}
           <div className="row ai-c gap-2 mt-2">
             <div className="f1">
               <div className="fs-xs c-1">Level +{it.level} / {cfg?.maxLv||15}</div>
             </div>
-            {canUp&&<button onClick={()=>onUpgradeInv(si)} className="btn" style={{fontSize:"var(--fs-xs)",padding:"4px 8px"}}>
+            {canUp&&<button onClick={()=>onUpgradeInv(si)} className="btn btn--s">
               ▲ +{it.level+1} ({DUST_COST[it.level+1]})</button>}
             {canUp&&(()=>{const ms=[3,6,9,12,15].find(m=>m>it.level);if(!ms)return null;
               let totalCost=0;for(let lv=it.level+1;lv<=ms;lv++)totalCost+=DUST_COST[lv];
               const canAfford=(run.dustStore[it.slot]||0)>=totalCost;
-              return canAfford?<button onClick={()=>{for(let i=0;i<ms-it.level;i++)setTimeout(()=>onUpgradeInv(si),i*50)}} className="btn"
-                style={{fontSize:"var(--fs-xs)",padding:"3px 6px"}}>
+              return canAfford?<button onClick={()=>{for(let i=0;i<ms-it.level;i++)setTimeout(()=>onUpgradeInv(si),i*50)}} className="btn btn--s"
+                >
                 ⚡ →+{ms} ({totalCost})</button>:null})()}
           </div>
         </React.Fragment>}
         <div className="row gap-1 mt-2">
-          {isEq&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn" style={{flex:1,fontSize:"var(--fs-xs)",padding:"4px"}}>Equip</button>}
-          {isEq&&<button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(it,si);setSelInvIdx(-1)}} className="btn" style={{flex:1,fontSize:"var(--fs-xs)",padding:"4px"}}>⚒ Upgrade</button>}
-          {isEq&&<button onClick={()=>onToggleLockInv(si)} className="btn" style={{flex:1,fontSize:"var(--fs-xs)",padding:"4px",color:it.locked?"var(--hp)":"var(--text-2)"}}>
+          {isEq&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn btn--s f1">Equip</button>}
+          {isEq&&<button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(it,si);setSelInvIdx(-1)}} className="btn btn--s f1">⚒ Upgrade</button>}
+          {isEq&&<button onClick={()=>onToggleLockInv(si)} className={`btn btn--s f1 ${it.locked?"c-hp":"c-2"}`}>
             {it.locked?"🔓":"🔒"}</button>}
           {/* v6.6.5: Martial art detail — Equip/Lock */}
-          {it.type==="martial"&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn" style={{flex:1,fontSize:"var(--fs-xs)",padding:"4px"}}>Equip</button>}
-          {it.type==="martial"&&<button onClick={()=>{onToggleLockInv(si);}} className="btn" style={{flex:1,fontSize:"var(--fs-xs)",padding:"4px",color:it.locked?"var(--hp)":"var(--text-2)"}}>
+          {it.type==="martial"&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn btn--s f1">Equip</button>}
+          {it.type==="martial"&&<button onClick={()=>{onToggleLockInv(si);}} className={`btn btn--s f1 ${it.locked?"c-hp":"c-2"}`}>
             {it.locked?"🔓 Unlock":"🔒 Lock"}</button>}
           {(()=>{const ck=it.setId?"set:"+it.setId:it.type==="martial"&&it.schoolId?"art:"+it.schoolId:null;
-            return ck&&codexIndex().map[ck]?<button onClick={()=>openCodex(ck)} className="btn" title="Encyclopedia" aria-label="Encyclopedia" style={{fontSize:"var(--fs-xs)",padding:"4px 8px"}}>📖</button>:null})()}
+            return ck&&codexIndex().map[ck]?<button onClick={()=>openCodex(ck)} className="btn btn--s" title="Encyclopedia" aria-label="Encyclopedia">📖</button>:null})()}
         </div>
       </div>)})()}
 </div>)}

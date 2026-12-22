@@ -17,7 +17,7 @@ function HpBar({hp,max,shield,h=8,ghost=0}){
   const pct=max>0?Math.max(0,Math.min(100,hp/max*100)):0;
   const g=max>0&&ghost>0?Math.min(pct,ghost/max*100):0;   // v1.0.7 (A2): HP the selected skill would remove
   return <div className="hpbar" style={{height:h}}>
-    <div style={{width:`${pct}%`,background:pct>25?"var(--hp)":"var(--danger)"}}/>
+    <div className={`${pct>25?"hp-ok":"hp-low"}`} style={{width:`${pct}%`}}/>
     {g>0&&<div className="ghost" style={{left:`${pct-g}%`,width:`${g}%`}}/>}
     {(shield||0)>0&&<div className="hpbar-sh" style={{width:`${Math.min(100,shield/max*100)}%`}}/>}
   </div>;
@@ -26,9 +26,9 @@ function HpBar({hp,max,shield,h=8,ghost=0}){
 // v1.0.4: actor card — the only place a unit's HP is shown (left = your side, right = the target)
 function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,ghost,intent,codex,clone}){
   const[open,setOpen]=useState(false);
-  return <div className={`panel actor-card ${side}${acting?" acting":""}`} data-codex={codex}>
+  return <div ref={holdRef(()=>unitSheet({name,icon,hp,maxHp,shield,info,fx,codex}))} className={`panel actor-card ${side}${acting?" acting":""}`} data-codex={codex}>
     <div className="ac-head">
-      <span className={`medal el--${elemId||"none"}`} style={{width:36,height:36,fontSize:"var(--fs-lg)"}}>{icon}</span>
+      <span className={`medal el--${elemId||"none"} medal--36`}>{icon}</span>
       <div className="f1 mw0">
         <div className="ac-name" data-notr={side==="left"?"":undefined}>{name}</div>
         <div className="ac-sub">{sub||"\u00a0"}</div>
@@ -74,7 +74,7 @@ function CrBar({run}){
       {units.map(u=>{const p=Math.max(0,Math.min(100,u.cr));
         return <span key={u.key} title={`${u.name} · CR ${Math.floor(u.cr)}`}
           className={`cr-unit ${u.pl?"pl":"en"}${next===u.key?" now":""}${u.cr<0?" low":""}${shift[u.key]!==0?" stk":""}`} tabIndex={0} data-key={u.key}
-          style={{left:`calc(18px + (100% - 36px) * ${p/100} + ${shift[u.key]}px)`,zIndex:z[u.key]}}>{u.icon}
+           style={{left:`calc(18px + (100% - 36px) * ${p/100} + ${shift[u.key]}px)`,zIndex:z[u.key]}}>{u.icon}
           <span className="cr-pct">{Math.floor(u.cr)}</span></span>})}
     </div>
   </div>;
@@ -144,8 +144,8 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
       <div className="battle-left">
         <div className="arena2">
           <div className="side side-l">
-            <div className={`unit player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color}}>
-              <div className="u-sprite" style={{animation:anim==="attacking"?"emojiAttack .4s ease-out":anim==="casting"?"emojiSkill .4s ease-out":"idleFloat 2.4s ease-in-out infinite"}}>🧙</div>
+            <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:"🧙",hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color}}>
+              <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}>🧙</div>
               {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
             </div>
             {run.clone&&run.clone.hp>0&&<div className="unit clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color}}>
@@ -156,10 +156,10 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           </div>
           <div className="side side-r">
             {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-              return <div key={e.id} className={`unit enemy${e.isBoss?" boss":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"}`} onClick={()=>alive&&onTarget(i)} data-codex={"en:"+e.defId}
-                title={e.name} style={{cursor:alive?"pointer":"default","--ucol":ELEM_MAP[e.elemId]?.color}}>
+              return <div key={e.id} className={`unit enemy${e.isBoss?" boss":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+                title={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color}}>
                 {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
-                <div className="u-sprite" style={{animation:!alive?"emojiDeath .5s ease-out forwards":"idleFloat 2.6s ease-in-out infinite"}}>{ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN}</div>
+                <div className={`u-sprite an-${alive?"idle":"dead"}`}>{ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN}</div>
                 {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
               </div>})}
           </div>
@@ -183,7 +183,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
               est=`~${d}`}
             /* v1.0.9: aria-disabled instead of disabled, so the effect chips inside (and their Encyclopedia button) still answer the pointer */
-            return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} aria-disabled={dis} className={`btn skill2${dis?" is-dis":""}`} title={skillText(m,martial)}
+            return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} className={`btn skill2${dis?" is-dis":""}`} title={skillText(m,martial)}
               onMouseEnter={()=>onPreviewSkill&&onPreviewSkill(mi)} onMouseLeave={()=>onPreviewSkill&&onPreviewSkill(null)} onFocus={()=>onPreviewSkill&&onPreviewSkill(mi)} onBlur={()=>onPreviewSkill&&onPreviewSkill(null)}>
               <span className="sk-key">{mi+1}</span>
               <span className="sk-icon">{m.icon}</span>

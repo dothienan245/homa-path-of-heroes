@@ -11,7 +11,7 @@ function TelInfo({l}){const x=TEL_TXT[l];return <React.Fragment>
   <p className="fs-xs c-2">No name, e-mail, IP address or device details are kept. A random code stands for this browser. You can stop or delete everything at any time in Settings → Play data.</p>
 </React.Fragment>}
 function TelAsk({l,onYes,onNo,onLater}){
-  return <div style={OVL}><div className="panel panel--main modal fade-in tel-ask" role="alertdialog" aria-modal="true" aria-label={TEL_TXT[l].t}>
+  return <div className="ovl"><div className="panel panel--main modal fade-in tel-ask" role="alertdialog" aria-modal="true" aria-label={TEL_TXT[l].t}>
     <div className="modal-t mb-2">{TEL_TXT[l].t}</div>
     <TelInfo l={l}/>
     <div className="row gap-2 jc-e wrap mt-2"><button className="btn" onClick={onLater}>Ask me later</button><button className="btn" onClick={onNo}>No, thanks</button>
@@ -26,7 +26,7 @@ function DataModal({p,onClose,flash}){
     {can&&<button className={`btn btn--sm${TEL.state(l)==="yes"?" is-sel":""}`} aria-pressed={TEL.state(l)==="yes"}
       onClick={()=>{TEL.consent(l,TEL.state(l)!=="yes",{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});bump(v=>v+1)}}>{TEL.state(l)==="yes"?"On":"Off"}</button>}
   </div>;
-  return <div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in tel-m" role="dialog" aria-modal="true" aria-label="Play data" onClick={e=>e.stopPropagation()}>
+  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in tel-m" role="dialog" aria-modal="true" aria-label="Play data" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">Play data</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     <p className="fs-sm mb-2">Path of Heroes has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Both levels are off unless you turn them on.</p>
     {row(1,can1)}{row(2,can2)}
@@ -44,7 +44,7 @@ function FeedbackModal({onClose,flash,ctx}){
   const send=()=>{if(text.trim().length<3||busy)return;setBusy(true);
     TEL.feedback({kind,text:text.trim(),info:info?ctx.info:null,save:withSave?ctx.save():null}).then(ok=>{setBusy(false);
       if(ok){flash("Thank you — your message was sent");onClose()}else flash("Could not send. Check the connection and try again")})};
-  return <div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in fb-m" role="dialog" aria-modal="true" aria-label="Feedback" onClick={e=>e.stopPropagation()}>
+  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in fb-m" role="dialog" aria-modal="true" aria-label="Feedback" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">Feedback</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     <div className="seg mb-2" role="group" aria-label="Kind">{[["bug","Bug"],["idea","Idea"],["balance","Balance"],["other","Other"]].map(([k,l])=>
       <button key={k} className={`btn${kind===k?" is-sel":""}`} aria-pressed={kind===k} onClick={()=>setKind(k)}>{l}</button>)}</div>

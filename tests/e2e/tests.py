@@ -517,7 +517,7 @@ def t_fusion_keep(g):
     g.page.keyboard.press("3"); g.page.wait_for_timeout(500)
     st = g.state(); camp = st["run"] and st["run"]["mode"] == "camp"
     # put the T1 art into slot A through the game's own handlers, then leave the tab
-    g.page.locator(".grid-2 .panel").last.locator("div[style*='cursor']").first.click(); g.page.wait_for_timeout(150)
+    g.page.locator(".grid-2 .panel").last.locator(".fuse-slot").first.click(); g.page.wait_for_timeout(150)
     g.page.locator(".grid-2 .bag-grid .icell.pick").first.click(); g.page.wait_for_timeout(200)
     in_slot = (g.state()["run"] or {}).get("mergeA") is not None
     g.page.keyboard.press("1"); g.page.wait_for_timeout(500)
@@ -633,7 +633,7 @@ def t_effect_tags(g):
       Object.values(T2_SKILL_LIB).forEach(v=>Array.isArray(v)&&moves.push(...v));
       moves.forEach(m=>genSkillTags(m).forEach(t=>{if(!TARGET_TAGS[t]&&!EFFECTS[t])bad.push(m.name+":"+t)}));
       const drain=moves.find(m=>(m.type||"").includes("drain"));const heal=moves.find(m=>m.proactiveHeal);
-      return {n:moves.length,bad,drain:drain&&moveEffects(drain).map(f=>f.id),heal:heal&&moveEffects(heal).map(f=>f.id),filters:skillFxIds().length}}""")
+      return {n:moves.length,bad,drain:drain&&moveEffects(drain).map(f=>f.id),heal:heal&&moveEffects(heal).map(f=>f.id),filters:new Set(MARTIAL_SCHOOLS.flatMap(x=>x.moves).concat(T2_SKILL_LIB._all||[]).flatMap(m=>moveEffects(m).map(f=>f.id))).size}}""")
     ok = not r["bad"] and "lifesteal" in r["drain"] and "regen" not in r["drain"] and "heal" in r["heal"] and r["filters"] > 5
     return {"pass": ok, "detail": f"{r['n']} skills checked, unknown tags={r['bad'][:5]}, drain skill → {r['drain']}, heal skill → {r['heal']}, Encyclopedia effect filters={r['filters']}"}
 
@@ -641,7 +641,7 @@ def t_effect_tags(g):
 def t_starter_frames(g):
     """1.0.7 — starter martial arts are all Common, so their frames use one rarity colour."""
     g.page.get_by_text("Fire", exact=True).first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.wait_for_timeout(200)
-    cols = g.page.evaluate("""()=>{const cells=[...document.querySelectorAll("div[style*='aspect-ratio']")];return [...new Set(cells.map(c=>getComputedStyle(c).borderTopColor))]}""")
+    cols = g.page.evaluate("""()=>{const cells=[...document.querySelectorAll(".cs-art")];return [...new Set(cells.map(c=>getComputedStyle(c).borderTopColor))]}""")
     return {"pass": len(cols) == 1, "detail": f"distinct starter frame colours={cols}"}
 
 
@@ -1140,7 +1140,7 @@ def t_v112(g):
         p.equips=EQUIP_SLOTS.map(sl=>{const x=makeEquip(15,"endless",{slot:sl.id,rarity:"epic"});x.level=9;return x});return p};
       let s=newDuel(mk("fire","thunder"),heroCard(mk("metal","iron")));let n=0;
       while(s.phase==="combat"&&n++<400){if(s.pCR>=100){const ac=autoChoose(s);s=executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)}else s=resolveEnemyPhase(s)}
-      const d=s._duel||{};return [s.phase,Object.keys(d.p||{}).length>0,Object.keys(d.g||{}).length>0,(d.hp||[]).length>1]}""")
+      const d=s._fx;return [s.phase,Object.keys(d.sk.p).length>0,Object.keys(d.sk.e).length>0,(s._duelHp||[]).length>1]}""")
     g.create_char(); P.wait_for_timeout(400)
     r["tabs"] = P.locator(".hub-nav .hub-tab").count()
     P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
@@ -1298,6 +1298,84 @@ def t_v112d_enroll(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v113_engine(g):
+    """1.1.3 — the page and node (the server) fight the same duels: same seed and skills give the same result, counts included."""
+    import subprocess
+    P = g.page; here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "..", "..")
+    js = "const b=require('./tools/engine_bundle.js')();const E=new Function(b+';return ENGINE')();const{duelSet}=require('./tests/engine/heroes.js');process.stdout.write(JSON.stringify(duelSet(E,120)))"
+    node = json.loads(subprocess.run(["node", "-e", js], cwd=root, capture_output=True, text=True, check=True).stdout)
+    done = [d for d in node if d["res"]]
+    bad = P.evaluate("""ds=>ds.filter(d=>{const r=replayDuel(d);return !r.ok||JSON.stringify(r.res)!==JSON.stringify(d.res)||JSON.stringify(r.fx)!==JSON.stringify(d.fx)}).length""", done)
+    again = P.evaluate("ds=>{const a=JSON.stringify(ds.map(replayDuel));for(let i=0;i<50;i++)rng(1,9);return a===JSON.stringify(ds.map(replayDuel))}", done[:20])
+    # the state handed in is never changed, so React may run an update twice
+    pure = P.evaluate("""d=>{let s=newDuel({},d.def,{atk:d.atk,seed:d.seed});const c=autoChoose(s);const b=JSON.stringify(s);const a1=executeSkill(s,c.mi),a2=executeSkill(s,c.mi);
+      const clean=x=>JSON.stringify({...x,log:0,_eFlash:0,ghost:0,martial:0});return b===JSON.stringify(s)&&clean(a1)===clean(a2)}""", done[1])
+    bless = P.evaluate("""d=>{const b=BUFF_POOL.map(x=>x.id).slice(0,2);return JSON.stringify(replayDuel(d).res)===JSON.stringify(replayDuel({...d,atk:{...d.atk,buffs:b}}).res)}""", done[2])
+    return {"pass": len(done) > 110 and bad == 0 and again and pure and bless, "detail": f"{len(done)} duels, different results={bad}, repeatable={again}, state untouched={pure}, blessings change nothing={bless}"}
+
+
+def t_v113_reports(g):
+    """1.1.3 — wave reports with skills and effects, each wave counted on its own, and a report for the wave you lose."""
+    P = g.page; r = {}
+    r["waves"] = P.evaluate("""()=>{window._homaSetSeed(7);let p=newPlayer('fire');p.cl=30;p.masteryLv=20;const sc=MARTIAL_SCHOOLS.find(x=>x.id==='flame');
+      p.martial={id:uid(),type:'martial',schoolId:sc.id,name:sc.name,rarity:'epic',scaleStat:sc.scaleStat,tags:[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),level:5};
+      p.equips=EQUIP_SLOTS.map(s=>{const e=makeEquip(20,'endless',{slot:s.id,rarity:'legend'});e.level=9;return e});
+      let s=newRun(p,'normal',2);let n=0;const step=()=>{for(;s.phase==='combat'&&n++<300;){const c=autoChoose(s);s=executeSkill({...s,targetIdx:c.targetIdx},c.mi)}};step();
+      const x=s.reports[0];const sk=Object.values(x.fx.sk.p).reduce((a,k)=>a+k.dmg,0);return{phase:s.phase,n:s.reports.length,same:sk+(x.fx.p.burn||0)+(x.fx.p.poison||0)+(x.fx.p.counter||0)===x.dmg,burn:(x.fx.p['land:burn']||0)>0,uses:Object.values(x.fx.sk.p).reduce((a,k)=>a+k.n,0)===x.turns}}""")
+    r["fresh"] = P.evaluate("()=>{const f=freshCounts([{id:'a',name:'x'}]);return f._statDmgDealt===0&&f._fx===null&&f._waveEnemies.length===1}")
+    g.create_char(); P.wait_for_timeout(300)
+    P.evaluate("""()=>{const p=JSON.parse(localStorage.getItem(SAVE_KEY));p.storyCleared=true;p.cl=5;p.achievements={...p.achievements,endlessBest:30};localStorage.setItem(SAVE_KEY,JSON.stringify(p))}""")
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600)
+    P.locator("button.hub-cta, .hub-cta").first.click(); P.wait_for_timeout(2500)
+    P.evaluate("()=>{if(!document.querySelector('.death-m'))document.querySelector('.ctl.auto').click()}"); P.wait_for_selector(".death-m", timeout=90000); P.wait_for_timeout(300)
+    dm = P.locator(".death-m"); r["lost"] = "report" in dm.inner_text().lower() and dm.locator(".sum-table").count() == 1
+    dm.locator("[role=tab]", has_text="Skills").click(); P.wait_for_timeout(100); r["lost_sk"] = "Uses" in dm.inner_text() or "No skill was used" in dm.inner_text()
+    if os.environ.get("SHOT"): P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(300); P.screenshot(path=os.environ["SHOT"] + "_lost.png"); P.set_viewport_size({"width": 1440, "height": 900})
+    dm.locator("[role=tab]", has_text="Effects").click(); P.wait_for_timeout(100); r["lost_fx"] = "landed" in dm.inner_text() or "Nothing to count" in dm.inner_text() or "Critical" in dm.inner_text()
+    w = r["waves"]; ok = w["phase"] == "loot" and w["n"] == 1 and w["same"] and w["burn"] and w["uses"] and all(r[k] for k in ("fresh", "lost", "lost_sk", "lost_fx"))
+    return {"pass": bool(ok), "detail": str(r)}
+
+
+def t_v113_touch(g):
+    """1.1.3 — on a landscape phone: hold opens the sheet, a tap does not; 40 px targets; no text selection; square advisor pictures; copyright."""
+    P = g.page; r = {}
+    g.create_char(); P.wait_for_timeout(200)
+    P.evaluate("""()=>{const p=JSON.parse(localStorage.getItem(SAVE_KEY));p.storyCleared=true;p.cl=30;const mk=(s,r)=>{const e=makeEquip(20,'endless',{slot:s,rarity:r,setId:'dragon'});e.level=9;return e};
+      p.equips=EQUIP_SLOTS.map(s=>mk(s.id,'rare'));p.inventory=EQUIP_SLOTS.map(s=>mk(s.id,'legend'));p.achievements={...p.achievements,endlessBest:22};localStorage.setItem(SAVE_KEY,JSON.stringify(p))}""")
+    store = P.evaluate("()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))")
+    ctx = g.browser.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True, device_scale_factor=2)
+    ctx.add_init_script("(s=>{for(const k in s)if(!localStorage.getItem(k))localStorage.setItem(k,s[k])})(" + json.dumps(store) + ")")
+    ctx.route("**/*", g._route); T = ctx.new_page(); T.on("pageerror", lambda e: g.errors.append(str(e)))
+    T.goto("http://homa.test/"); T.wait_for_function("window.homaLoaded===true"); T.wait_for_timeout(700)
+    cdp = ctx.new_cdp_session(T)
+    def hold(loc, ms=600):
+        b = loc.bounding_box(); pt = [{"x": b["x"] + b["width"] / 2, "y": b["y"] + b["height"] / 2}]
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pt}); T.wait_for_timeout(ms)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); T.wait_for_timeout(300)
+    r["no_select"] = T.evaluate("()=>getComputedStyle(document.querySelector('.menu-title')).userSelect==='none'&&getComputedStyle(document.querySelector('.hc-name')).userSelect==='text'")
+    T.locator(".hub-tab").nth(1).tap(); T.wait_for_timeout(400)
+    cell = T.locator(".bag-grid .icell").first; cell.scroll_into_view_if_needed(); cell.tap(); T.wait_for_timeout(300); r["tap_no_sheet"] = T.locator(".sheet").count() == 0 and T.locator(".tip-layer").count() == 0 and T.locator(".icell.is-sel").count() >= 1
+    hold(cell); sh = T.locator(".sheet"); r["hold_item"] = sh.count() == 1 and "Dragon" in sh.inner_text() and "Equipped" in sh.inner_text()
+    b = sh.bounding_box(); r["from_right"] = abs(b["x"] + b["width"] - 844) < 2 and b["height"] > 380; r["still_sel"] = T.locator(".bag-grid .icell.is-sel").count() == 1
+    if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_item.png")
+    T.touchscreen.tap(60, 200); T.wait_for_timeout(300); r["closed"] = T.locator(".sheet").count() == 0
+    T.locator("button", has_text="Gear Advisor").first.tap(); T.wait_for_timeout(300); T.locator("button", has_text="Find").first.tap(); T.wait_for_timeout(900)
+    r["pics"] = T.evaluate("()=>{const a=[...document.querySelectorAll('.adv-pic')].map(p=>{const q=p.getBoundingClientRect(),i=p.querySelector('img'),z=i&&i.getBoundingClientRect();return Math.abs(q.width-q.height)<1&&(!z||(Math.abs(z.width-z.height)<1&&z.width<=q.width))});return a.length>0&&a.every(Boolean)}")
+    if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_adv.png")
+    T.keyboard.press("Escape"); T.wait_for_timeout(300)
+    T.locator(".hub-tab").nth(0).tap(); T.wait_for_timeout(300); T.locator(".hub-cta").first.tap(); T.wait_for_timeout(2600)
+    seq = "()=>{const e=document.querySelector('.ac-nums');return document.querySelector('.cr-stage').innerText+[...document.querySelectorAll('.log-l')].length}"
+    n0 = T.evaluate(seq); hold(T.locator(".skill2").first); r["hold_skill"] = T.locator(".sheet").count() == 1 and "Cooldown" in T.locator(".sheet").inner_text() and T.evaluate(seq) == n0
+    if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_skill.png")
+    T.touchscreen.tap(60, 200); T.wait_for_timeout(300); hold(T.locator(".unit.enemy").first); r["hold_enemy"] = T.locator(".sheet").count() == 1 and "ATK" in T.locator(".sheet").inner_text(); T.touchscreen.tap(60, 200); T.wait_for_timeout(300)
+    b = T.locator(".skill2").first.bounding_box(); fx = T.locator(".skill2 .fxc").first
+    if fx.count(): b2 = fx.bounding_box(); T.touchscreen.tap(b2["x"] + b2["width"] / 2, b2["y"] + b2["height"] / 2); T.wait_for_timeout(500); r["tap_fx_casts"] = T.locator(".sheet").count() == 0
+    r["small"] = T.evaluate("()=>[...document.querySelectorAll('button:not(.ac-i),select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&q.height&&(q.height<39.5||q.width<39.5)}).map(e=>e.className)")
+    r["copyright"] = "All rights reserved" in T.evaluate("()=>document.querySelector('meta[name=copyright]').content")
+    ctx.close(); small = r.pop("small")
+    return {"pass": all(r.values()) and not small, "detail": str(r) + f" small={small[:5]}"}
+
+
 def t_v112e_ui(g):
     """1.1.2e — effect descriptions stay inside the window; the board list has no repeated column words and centred numbers."""
     P = g.page; r = {}
@@ -1348,7 +1426,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

@@ -15,8 +15,8 @@ function EffectChip({fx,size}){
     return()=>{window.removeEventListener("resize",f);window.removeEventListener("scroll",f,true);if(ro)ro.disconnect()}},[open,place]);
   const enter=()=>{clearTimeout(t.current);setOpen(true)};const leave=()=>{clearTimeout(t.current);t.current=setTimeout(()=>setOpen(false),220)};
   useEffect(()=>()=>clearTimeout(t.current),[]);
-  return <span ref={chipRef} className={`fxc ${ef.kind==="debuff"?"bad":"good"}${size==="sm"?" sm":""}`} tabIndex={0} data-codex={EFFECTS[fx.id]?"fx:"+fx.id:undefined}
-    onMouseEnter={enter} onMouseLeave={leave} onClick={e=>{e.stopPropagation();setOpen(o=>!o)}}
+  return <span ref={el=>{chipRef.current=el;if(el)el.__hold=()=>effectSheet(fx)}} className={`fxc ${ef.kind==="debuff"?"bad":"good"}${size==="sm"?" sm":""}`} tabIndex={0} data-codex={EFFECTS[fx.id]?"fx:"+fx.id:undefined}
+    onMouseEnter={()=>{if(!byTouch())enter()}} onMouseLeave={leave} onClick={e=>{e.stopPropagation();if(byTouch())openSheet(effectSheet(fx));else setOpen(o=>!o)}}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}
     aria-label={ef.name}>
     <span className="fxc-i">{ef.icon}</span>

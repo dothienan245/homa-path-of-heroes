@@ -7,7 +7,9 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.2f</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.3</title>
+<meta name="author" content="Đỗ Thiên Ân"/>
+<meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -384,6 +386,68 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .hero-right .bag{min-height:100%}
 .sp-prev{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;padding:var(--sp-2);margin-top:var(--sp-3)}.sp-prev-i{display:flex;flex-direction:column;align-items:center;gap:2px}
 
+/* ===== v1.1.3 shared parts — what used to be written into single elements. Colours of rarity and element come from r--x / el--x (--cat). */
+.ovl{position:fixed;inset:0;z-index:500;background:var(--overlay);display:flex;align-items:center;justify-content:center}
+.mod{background:var(--corners),var(--panel);border:1px solid var(--line-strong);border-radius:8px;padding:24px 20px;width:92%;text-align:center;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto;color:var(--text)}
+.mw-400{max-width:400px}.mw-420{max-width:420px}.mw-460{max-width:460px}.mw-480{max-width:480px}.mw-520{max-width:520px}.mw-560{max-width:560px}.mw-620{max-width:620px}.mw-660{max-width:660px}.mw-720{max-width:720px}.mw-760{max-width:760px}.mw-860{max-width:860px}
+.enc-win{max-width:1100px;width:calc(100% - 32px);height:calc(100vh - 32px)}
+/* buttons: s in tight rows, m in dialogs, l for the main choice */
+.btn.btn--s{font-size:var(--fs-xs);padding:2px var(--sp-2)}.btn.btn--m{font-size:var(--fs-md);padding:6px 14px}.btn.btn--l{font-size:var(--fs-lg);padding:8px 20px;font-weight:600}
+/* boxes */
+.well{background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cat-b{border:1px solid var(--cat,var(--line))}.cat-t{color:var(--cat)}.cat-b55{border-color:color-mix(in srgb,var(--cat) 33%,transparent)}
+.chip{font-size:var(--fs-xs);color:var(--text);background:var(--inset);border-radius:4px;padding:0 5px;border:1px solid var(--line)}.chip.cat-b{border-color:var(--cat)}
+.chip--el{border-color:color-mix(in srgb,var(--cat) 27%,transparent);display:inline-flex;align-items:center;gap:2px}
+.line-in{font-size:var(--fs-xs);color:var(--text);background:var(--inset);border-radius:4px;padding:3px 6px;margin-bottom:2px}.line-in.bd{border:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:6px;background:var(--inset);border-radius:6px;padding:4px 8px}
+.pick-row{display:flex;align-items:center;gap:9px;padding:9px 12px;text-align:left}
+.none-t{font-size:var(--fs-xs);color:var(--text-2);text-align:center;padding:8px}
+.main-l{font-size:var(--fs-xs);color:var(--gold-hi);font-weight:600;margin-bottom:4px}
+.sub-l{font-size:var(--fs-xs);color:var(--text-2);padding:2px 4px;border-radius:4px;border:1px solid transparent}.sub-l.off{color:var(--text-3)}.sub-l.can{cursor:pointer}.sub-l.on{background:var(--inset);border-color:var(--line)}
+.dot-g{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 5px var(--gold)}
+.medal.medal--36{width:36px;height:36px;font-size:var(--fs-lg)}.medal.medal--32{width:32px;height:32px;font-size:1.125rem}.medal.medal--28{width:28px;height:28px;font-size:var(--fs-md)}
+.sect-n{font-size:var(--fs-md);letter-spacing:0;text-transform:none}.sect-s{font-size:var(--fs-xs);color:var(--text-2);font-weight:400;letter-spacing:0}
+.rule-t{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}
+/* grids */
+.g-1{display:grid;gap:6px}.g-3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.g-4{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.g-5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.g-art{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:3px}
+.scroll-120{max-height:120px;overflow-y:auto}
+/* one-word helpers */
+.w-full{width:100%}.p-1{padding:8px 4px}.p-2{padding:8px 10px}.ml-1{margin-left:4px}.ml-2{margin-left:8px}.my-2{margin:8px 0}.fr{float:right}.it{font-style:italic}.lh-1{line-height:1}
+.ls-1{letter-spacing:1px}.ls-2{letter-spacing:2px}.ls-3{letter-spacing:3px}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.hide{display:none}.help{cursor:help}.can{cursor:pointer}.is-off{cursor:default!important}
+.dim45{opacity:.5}.no-pe{pointer-events:none}.tr-3{transition:all .3s}.ai-s{align-items:flex-start}.pulse{animation:goldPulse 1.5s infinite}
+.hp-ok{background:var(--hp)}.hp-low{background:var(--danger)}
+/* martial art tile, fusion */
+.art-tile{width:56px;height:56px;flex-shrink:0;border-radius:4px;background:var(--inset);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fuse-slot{flex:1;min-height:40px;padding:6px 4px;border:1px solid var(--line);border-radius:4px;background:var(--inset);text-align:center;cursor:pointer}.fuse-slot.cat-b{border-color:var(--cat)}
+.fuse-pre{min-height:44px;padding:5px 3px;border:1px solid var(--line);border-radius:4px;background:var(--inset);text-align:center;cursor:help}
+.el-pick{background:var(--inset);border:1px solid color-mix(in srgb,var(--cat) 14%,transparent);border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center}.el-pick.on{border-color:color-mix(in srgb,var(--cat) 47%,transparent)}
+/* unit pictures in battle */
+.an-idle{animation:idleFloat 2.5s ease-in-out infinite}.an-atk{animation:emojiAttack .4s ease-out}.an-cast{animation:emojiSkill .4s ease-out}.an-dead{animation:emojiDeath .5s ease-out forwards}
+/* new character: element ring and starter arts */
+.cs-h{font-size:var(--fs-xl);color:var(--gold);margin:6px 0 3px;text-transform:uppercase}
+.cs-ring{position:relative;margin:0 auto}
+.cs-art{background:var(--inset);border:1px solid var(--r-common);border-radius:4px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;min-height:0}.cs-art.on{background:var(--gold-wash);border:2px solid var(--gold)}
+.cs-el{position:absolute;width:64px;height:64px;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .25s ease-out;z-index:1;
+  --a1:7%;--a2:20%;background:radial-gradient(circle,color-mix(in srgb,var(--c) var(--a1),transparent),transparent 70%);border:2.5px solid color-mix(in srgb,var(--c) var(--a2),transparent)}
+.cs-el.strong{--a2:40%;transform:scale(1.06)}.cs-el.weak{--a1:20%;--a2:53%;transform:scale(1.06);z-index:3;box-shadow:0 0 12px color-mix(in srgb,var(--c) 20%,transparent)}
+.cs-el.sel{--a1:33%;--a2:80%;transform:scale(1.18);z-index:5;box-shadow:0 0 24px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 13%,transparent)}
+.fill-svg{position:absolute;inset:0;pointer-events:none;overflow:visible}.mid-abs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}.penta-pos{position:absolute;left:50%;transform:translateX(-50%)}
+/* windows beside the pointer: item details, path bonuses */
+.tip-layer{position:fixed;z-index:9999;left:0;top:0;visibility:hidden;pointer-events:none;max-height:calc(100vh - 12px);overflow:hidden}
+.path-tip{position:fixed;z-index:9999;pointer-events:none;max-width:250px;background:var(--inset);border:1px solid color-mix(in srgb,var(--c,var(--line)) 27%,transparent);border-radius:8px;padding:8px 10px}
+.tipb{background:var(--inset);border:1px solid var(--cat,var(--line));border-radius:8px;padding:8px 10px;max-width:240px;font-size:var(--fs-xs);line-height:1.4;box-sizing:border-box}
+.tipb-two{display:flex;gap:6px;max-width:calc(100vw - 12px)}.tipb-two .tipb{max-width:220px}
+.tipb .gp-l{color:var(--gold);font-weight:600;margin-bottom:3px}.tipb .gp-nm{font-weight:600;font-size:var(--fs-sm);margin-bottom:2px}.tipb .gp-b{display:flex;gap:4px;margin-bottom:3px;flex-wrap:wrap;align-items:center}
+.tipb .gp-m{color:var(--gold-hi);font-size:var(--fs-sm);font-weight:600}.tipb .gp-s{color:var(--text-2)}.tipb .gp-s.off{color:var(--text-3)}
+.tipb .gp-set{margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.tipb .gp-d{margin-top:4px;font-weight:600;text-align:center}
+/* the page that shows when the game stops */
+.err-pg{padding:20px;color:var(--danger);background:var(--panel);font-family:monospace;font-size:var(--fs-lg)}.err-pg pre{white-space:pre-wrap;margin-top:10px}.err-pg p{font-family:inherit;font-size:var(--fs-md);color:var(--text)}.err-pg button{margin-top:10px;padding:8px 16px;cursor:pointer}
+.c-hp{color:var(--hp)}.ta-r{text-align:right}.sheet-sk{padding:2px 0}
+.btn.c-d{color:var(--danger)}.btn.c-hp{color:var(--hp)}.btn.c-2{color:var(--text-2)}
+@media (max-height:500px) and (orientation:landscape){
+  .penta-pos{left:0;transform:none;white-space:nowrap}          /* the legend starts at the ring's left edge; its first words were cut off */
+  .cs-art{aspect-ratio:auto;min-height:56px}.cs-h{font-size:var(--fs-lg);margin:2px 0}
+}
 /* ===== v1.0.7 ===== */
 :root{--overlay:rgba(15,17,32,.72);--shadow-lg:0 16px 48px rgba(0,0,0,.6);--txt-shadow:0 1px 2px #000;--gold-fill:var(--gold);--on-gold-fill:var(--on-gold);--ctl-line:var(--btn-line);--glow:rgba(220,180,80,.35)}
 /* Giấy Dó — warm paper, ink-violet text, navy buttons, bronze-gold accents (default). Kim Dạ keeps the tokens above. */
@@ -1021,6 +1085,43 @@ html[data-tabs="hidden"]:not(.tabs-open) .hub-nav{display:none!important}
 html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-content:center;position:fixed;left:8px;bottom:8px;z-index:9000;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel-raised,var(--panel));color:var(--text);font-size:1.1rem;box-shadow:var(--shadow-sm,none);cursor:pointer}
 @media (max-height:500px) and (orientation:landscape){html[data-tabs="hidden"]:not(.tabs-open) .hub{grid-template-columns:0 minmax(0,1fr)}html[data-tabs="compact"] .hub{grid-template-columns:44px minmax(0,1fr)}
   .ac-clone2{padding:2px 4px}.acc-l,.acc-n{font-size:.625rem}}
+/* ===== v1.1.3 touch, selection, pictures ===== */
+/* the game is not a page of text: dragging or double-clicking no longer marks words. Fields, names and codes people copy stay selectable. */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],pre,.can-copy,.can-copy *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
+button,.icell,.unit,.skill2,.fxc,[role=tab],summary{touch-action:manipulation}
+/* advisor pictures: a square frame, the picture fits inside it (it was a 40 px picture in a 32 × 42 frame) */
+.adv-pic,.item-ic.big.adv-pic{width:44px;height:44px;flex:0 0 44px;padding:2px;box-sizing:border-box}
+.adv-pic .gear-pic,.up-pic .gear-pic{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
+.up-pic{flex:0 0 64px;padding:4px;box-sizing:border-box}
+/* press and hold */
+.holding{outline:2px solid var(--gold);outline-offset:1px;transition:outline-color .3s}
+.sheet-bg{position:fixed;inset:0;z-index:9500;background:color-mix(in srgb,var(--overlay) 55%,transparent);animation:sheetFade .16s ease-out}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:min(380px,56vw);min-width:260px;display:flex;flex-direction:column;border-radius:12px 0 0 12px;padding:0!important;outline:0;box-shadow:var(--shadow-lg);animation:sheetIn .18s ease-out;text-align:left}
+.sheet-bg.out{opacity:0;transition:opacity .16s}.sheet-bg.out .sheet{transform:translateX(100%);transition:transform .16s ease-in}
+.sheet-h{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);font-size:var(--fs-lg)}.sheet-i{font-size:1.4rem;color:var(--gold)}
+.sheet-b{flex:1;overflow:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom));font-size:.8125rem;line-height:1.5;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.sheet-b .cx-open{align-self:flex-start;min-height:40px}.sheet-t{margin:0}
+.sheet-fx{display:flex;gap:8px;align-items:flex-start}.sheet-fx .fxc{flex:0 0 auto}
+.sheet-b .tipb{width:100%;max-width:none;border:0;background:none;padding:0}.sheet-b .tipb-two{flex-direction:column-reverse;gap:12px}.sheet-b .tipb-two .tipb+.tipb{padding-bottom:12px;border-radius:0;border-bottom:1px solid var(--line)}
+.sheet-b .tipb *{font-size:.8125rem}
+@keyframes sheetIn{from{transform:translateX(100%)}to{transform:none}}@keyframes sheetFade{from{opacity:0}to{opacity:1}}
+html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{animation:none}}
+/* fingers: at least 40 px to press */
+@media (pointer:coarse){
+  :root{--h-ctl:40px;--h-ctl-s:40px}
+  .btn,select,input:not([type=checkbox]):not([type=radio]),summary,.sect-h{min-height:40px!important}
+  .btn--icon,.btn--sm,.btn-xs{min-width:40px}
+  .skill2 .fxc{pointer-events:none}                       /* a tap on a skill always uses the skill; hold it to read its effects */
+  .actor-card .fxc,.ac-i{position:relative}.actor-card .fxc::after,.ac-i::after{content:"";position:absolute;inset:50% auto auto 50%;width:40px;height:40px;transform:translate(-50%,-50%)}
+}
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  .sect-h{min-height:40px!important}.hub>.hub-nav .hub-tab{min-height:40px!important}
+  .controls .ctl,.log-toggle{min-height:40px!important}.ac-i{min-height:22px!important}
+  .ac-head .ac-i{min-width:22px}
+}
 </style>
 </head>
 <body>
@@ -1045,20 +1146,20 @@ html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-cont
 window.homaLoaded=false;
 window.onerror=function(msg,url,line,col,error){
   var r=document.getElementById("root");
-  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2f - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
+  if(r)r.innerHTML='<div style="padding:30px;color:#ff4444;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.3 - Error</h2><pre style="white-space:pre-wrap;margin-top:15px;color:#ff8888">'+msg+'\nLine: '+line+', Col: '+col+'\n'+(error&&error.stack?error.stack:'')+'</pre><p style="margin-top:10px;color:#888">Check browser console (F12) for details.</p></div>';
   return true;
 };
 var _homaVi=(function(){try{return localStorage.getItem("homa_lang")==="vi"}catch(e){return false}})();
 (function(){try{var m=localStorage.getItem("homa_tabs");document.documentElement.dataset.tabs=(m==="compact"||m==="hidden")?m:"full"}catch(e){}})();   // v1.1.2b
 (function(){try{var t=localStorage.getItem("homa_theme");document.documentElement.dataset.theme=(t==="kim-da"?"kim-da":"giay-do")}catch(e){document.documentElement.dataset.theme="giay-do"}})();   // v1.0.7: no flash of the wrong colours
-document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.2f...":"Loading Path of Heroes v1.1.2f...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
+document.getElementById("root").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--world);color:var(--gold);font-family:serif"><div style="text-align:center"><div style="font-size:24px;margin-bottom:10px">⚔</div><div id="homa-loading">'+(_homaVi?"Đang tải Con đường Anh Hùng v1.1.3...":"Loading Path of Heroes v1.1.3...")+'</div><div style="font-size:11px;color:#a3a1b8;margin-top:5px">'+(_homaVi?"Đang biên dịch... (có thể mất 5-10 giây)":"Compiling scripts... (may take 5-10s)")+'</div></div></div>';
 setTimeout(function(){
   if(!window.homaLoaded){
     console.error("[PoH] the game script did not finish loading - check console for errors");
     var r=document.getElementById("root");
     var current=r?r.innerHTML:"";
     if(document.getElementById("homa-loading")){
-      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.2f - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
+      r.innerHTML='<div style="padding:30px;color:#ff8844;background:#16182a;font-family:monospace;font-size:12px;min-height:100vh"><h2 style="color:#dcb450">Path of Heroes v1.1.3 - Load Timeout</h2><p style="margin-top:10px;color:#ff8888">Game failed to load within 15 seconds.</p><p style="margin-top:8px;color:#888">Possible causes:</p><ul style="margin-top:5px;color:#aaa;font-size:11px"><li>CDN scripts failed to load (need internet)</li><li>Babel compilation error (check F12 console)</li><li>Browser compatibility issue</li></ul><p style="margin-top:10px;color:#888">Press F12 and check Console tab for red errors.</p></div>';
     }
   }
 },15000);
@@ -13015,7 +13116,7 @@ Object.assign(I18N_VI_NUM, {
 });
 _R(/^❌ The server has your Endless best as (\d+): clear a stage with play data on to log it$/, m => `❌ Máy chủ ghi nhận Vô Tận cao nhất của bạn là ${m[1]}: hãy vượt một ải khi đang bật dữ liệu chơi để ghi lại`);
 _R(/^❌ This build cannot be checked \((.+)\)$/, m => `❌ Không kiểm tra được bộ đồ này (${m[1]})`);
-_R(/^⚔ Duel with (.+) — HP ×(\d+), healing −(\d+)%$/, m => `⚔ Song đấu với ${m[1]} — HP ×${m[2]}, hồi máu −${m[3]}%`);
+_R(/^⚔ Duel with (.+) — HP ×(\d+), healing −(\d+)%, no blessings$/, m => `⚔ Song đấu với ${m[1]} — HP ×${m[2]}, hồi máu −${m[3]}%, không tính phúc lành`);
 _R(/^Your entry: waiting for review \((.+)\) · stage (\d+)$/, m => `Mục của bạn: đang chờ duyệt (${T(m[1])}) · ải ${m[2]}`);
 _R(/^(.+) counters: (\d+)$/, m => `${m[1]} phản đòn: ${m[2]}`);
 _R(/^💨 (.+) (dodges|evades)$/, m => `💨 ${m[1]} né`);
@@ -14055,6 +14156,40 @@ _R(/^(.+) is already T2$/, m => `${T(m[1])} đã là T2`);
 _R(/^(.+) is a special art and cannot fuse$/, m => `${T(m[1])} là công pháp đặc biệt, không thể dung hợp`);
 _R(/^(Epic|Legendary|Mythic|Rare|Uncommon|Common) (Helmet|Sword|Armor|Ring|Amulet|Boots)$/, m => `${T(m[2])} ${T(m[1])}`);
 Object.assign(I18N_VI, {
+  "Duels are checked by the server: it gives each duel its random seed, fights it again from the skills you pressed and records only its own result": "Song đấu do máy chủ kiểm chứng: máy chủ cấp số ngẫu nhiên cho từng trận, đánh lại từ các chiêu bạn đã bấm và chỉ ghi kết quả của chính nó",
+  "Rank blessings no longer count in duels or in the Power on the Hero Board: they are drawn by luck and kept for good, so the draw decided fights between equal heroes": "Phúc lành thăng bậc không còn tính trong song đấu và Lực chiến trên Bảng Anh Hùng: phúc lành do may rủi và giữ vĩnh viễn, nên việc bốc thẻ từng quyết định trận giữa hai nhân vật ngang nhau",
+  "Season 1.1.3 starts with an empty board. Your next Endless clear at stage 20 or higher enters your hero": "Mùa 1.1.3 bắt đầu với bảng trống. Lần vượt ải Vô Tận tiếp theo, từ ải 20 trở lên, sẽ ghi danh nhân vật của bạn",
+  "Story, Endless and Hunt: every wave report has three pages — Summary, Skills (uses, damage, share, healing) and Effects": "Cốt truyện, Vô Tận và Săn: mỗi báo cáo đợt có ba trang — Tổng quan, Kỹ năng (lần dùng, sát thương, tỉ trọng, hồi máu) và Hiệu ứng",
+  "Effects are counted for both sides: landed or resisted, critical hits, Burn and Poison damage, shields, dodges, counter-attacks, Dual Attacks, extra turns. Duels show them too": "Đếm hiệu ứng của cả hai bên: trúng hay bị kháng, bạo kích, sát thương thiêu đốt và độc, khiên, né, phản kích, đánh đôi, lượt thêm. Song đấu cũng có trang này",
+  "A wave you lose has a report too, on the Fallen screen and in the Report tab": "Đợt bạn thua cũng có báo cáo, ở màn Tử trận và trong thẻ Báo cáo",
+  "Press and hold gear, a skill, an effect or an enemy to read about it in a sheet from the right; a quick tap works as before": "Nhấn giữ trang bị, chiêu, hiệu ứng hoặc kẻ địch để đọc thông tin trong tấm trượt từ cạnh phải; chạm nhanh vẫn như cũ",
+  "Every button, list and slider is at least 40 px tall for fingers; tapping a skill's effect icon now uses the skill": "Mọi nút, danh sách và thanh kéo cao ít nhất 40 px cho ngón tay; chạm vào biểu tượng hiệu ứng trên chiêu giờ sẽ dùng chiêu đó",
+  "Text and pictures are no longer marked when you drag or hold; names, codes and input fields can still be copied": "Không còn bôi đen chữ và hình khi kéo hoặc nhấn giữ; tên, mã và ô nhập liệu vẫn sao chép được",
+  "Gear Advisor: recommended gear pictures are no longer squeezed": "Cố vấn trang bị: hình trang bị đề cử không còn bị bóp méo",
+  "Wave reports count each wave on its own; the numbers used to add up over the run, under the first wave's enemies": "Báo cáo tính riêng từng đợt; trước đây các con số cộng dồn cả lượt chơi và ghi theo kẻ địch của đợt đầu",
+  "The multi-debuff branches (such as Cascade) always pick one of their three effects; one time in four they picked none": "Các nhánh đa hiệu ứng bất lợi (như Thác Đổ) luôn chọn một trong ba hiệu ứng; trước đây cứ bốn lần có một lần không chọn gì",
+  "Earthshatter's stun follows the duel rules: Effect Resistance, 15–85% chance and one turn of immunity": "Choáng của Phá Địa tuân theo luật song đấu: Kháng hiệu ứng, tỉ lệ 15–85% và một lượt miễn nhiễm",
+  "One battle engine for the game and the server, about three times faster; the source is split into modules and shared styles": "Một lõi trận đấu dùng chung cho game và máy chủ, nhanh hơn khoảng ba lần; mã nguồn được tách thành nhiều module với kiểu dáng dùng chung",
+  "Copyright: the whole game is © 2026 Đỗ Thiên Ân, all rights reserved. Playing stays free; see Settings → Credits": "Bản quyền: toàn bộ game thuộc © 2026 Đỗ Thiên Ân, bảo lưu mọi quyền. Chơi vẫn miễn phí; xem Cài đặt → Ghi công",
+  "Reports": "Báo cáo",
+  "Phones": "Điện thoại",
+  "Under the hood": "Bên trong",
+  "PvP": "PvP",
+  "Equipped": "Đang mặc",
+  "Selected": "Đang xem",
+  "= Same": "= Bằng nhau",
+  "⚒ UPGRADE": "⚒ NÂNG CẤP",
+  "UPGRADE": "NÂNG CẤP",
+  "Details": "Chi tiết",
+  "Ready in": "Dùng lại sau",
+  "Damage to the target": "Sát thương lên mục tiêu",
+  "Copyright": "Bản quyền",
+  "© 2026 Đỗ Thiên Ân · All rights reserved": "© 2026 Đỗ Thiên Ân · Bảo lưu mọi quyền",
+  "Libraries": "Thư viện",
+  "The code, pictures, music, texts and design of this game belong to its author. You are free to play it. Copying, changing, publishing or selling it, or any part of it, needs the author's written permission.": "Mã nguồn, hình ảnh, âm nhạc, nội dung chữ và thiết kế của game thuộc về tác giả. Bạn được chơi miễn phí. Việc sao chép, chỉnh sửa, phát hành hay bán game, dù toàn bộ hay một phần, phải có sự đồng ý bằng văn bản của tác giả.",
+  "The icons, sounds, fonts and libraries listed below belong to their authors, under the licences shown.": "Biểu tượng, âm thanh, phông chữ và thư viện liệt kê bên dưới thuộc về tác giả của chúng, theo giấy phép ghi kèm.",
+  "The theme “Đường Anh Hùng” was written for Path of Heroes and is played live by the game. Đàn tranh, đàn bầu and the cồng are synthesised.": "Giai điệu “Đường Anh Hùng” được viết riêng cho Con đường Anh Hùng và do game chơi trực tiếp. Đàn tranh, đàn bầu và cồng được tổng hợp bằng code.",
+  "👆 Press and hold gear, a skill, an effect or an enemy to read about it": "👆 Nhấn giữ trang bị, chiêu, hiệu ứng hoặc kẻ địch để xem thông tin",
   "Share": "Tỉ trọng",
   "Uses": "Lần dùng",
   "Summary": "Tổng quan",
@@ -14089,7 +14224,10 @@ Object.assign(I18N_VI, {
   "🔄 Reload the page to get the newest version": "🔄 Tải lại trang để dùng phiên bản mới nhất"
 });
 Object.assign(I18N_VI_NUM, {
-  "Report · Wave #/#": "Báo cáo · Đợt #/#"
+  "Report · Wave #/#": "Báo cáo · Đợt #/#",
+  " · # turns": " · # lượt",
+  "# turns": "# lượt",
+  "Semi-AoE (#)": "Bán AoE (#)"
 });
 const LANG_PICK_TXT = {
   en: {
@@ -14115,13 +14253,9 @@ function LangPickModal({
   const [ui, setUi] = useState(() => /^vi/i.test(navigator.language || "") ? "vi" : "en");
   const tx = LANG_PICK_TXT[ui];
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "fade-in",
-    style: {
-      ...MOD,
-      maxWidth: 420
-    },
+    className: "fade-in mod mw-420",
     "data-notr": true
   }, React.createElement("div", {
     className: "fs-lg c-g mb-2"
@@ -14182,27 +14316,6 @@ const ICON_CREDITS = [{
   "n": 1,
   "icons": ["round-potion"]
 }];
-function Credits() {
-  return React.createElement("div", null, React.createElement("div", {
-    className: "mb-2"
-  }, React.createElement("span", null, "Icons:"), " ", React.createElement("a", {
-    href: "https://game-icons.net",
-    target: "_blank",
-    rel: "noopener"
-  }, "game-icons.net"), " \u2014 CC BY 3.0 (", React.createElement("a", {
-    href: "https://creativecommons.org/licenses/by/3.0/",
-    target: "_blank",
-    rel: "noopener"
-  }, "license"), "). ", React.createElement("span", null, "Recoloured and packed into a font.")), ICON_CREDITS.map(c => React.createElement("div", {
-    className: "mb-1",
-    key: c.a,
-    "data-notr": true
-  }, React.createElement("b", {
-    className: "c-1"
-  }, c.a), " (", c.n, "): ", c.icons.join(", "))), React.createElement("div", {
-    className: "mt-2"
-  }, "Font: Noto Serif \u2014 SIL Open Font License 1.1. Navigation icons and arrows: Path of Heroes (MIT)."));
-}
 const THEMES = [{
   k: "giay-do",
   l: "Giấy Dó"
@@ -14411,17 +14524,13 @@ function SettingsMenu({
   onNewChar
 }) {
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in set-modal",
+    className: "panel panel--main modal fade-in set-modal mw-480 ta-l",
     role: "dialog",
     "aria-modal": "true",
     "aria-label": "Settings",
-    style: {
-      maxWidth: 480,
-      textAlign: "left"
-    },
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -14500,7 +14609,12 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.2f")), TEL.ready() && React.createElement("div", {
+  }, "v1.1.3")), React.createElement("div", {
+    className: "set-row"
+  }, React.createElement("span", null, "Copyright"), React.createElement("span", {
+    className: "c-2",
+    "data-notr": true
+  }, "\xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n")), TEL.ready() && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Play data"), React.createElement("button", {
     className: "btn",
@@ -14557,6 +14671,10 @@ function CreditsModal({
   onClose
 }) {
   const secs = [{
+    k: "copy",
+    t: "Copyright",
+    sub: "© 2026 Đỗ Thiên Ân · All rights reserved"
+  }, {
     k: "icons",
     t: "Icons",
     sub: "game-icons.net · CC BY 3.0"
@@ -14579,16 +14697,26 @@ function CreditsModal({
     sub: "SIL Open Font License 1.1"
   }, {
     k: "code",
-    t: "Code",
-    sub: "MIT"
+    t: "Libraries",
+    sub: "React · MIT"
   }];
-  const [open, setOpen] = useState(() => new Set(["icons"]));
+  const [open, setOpen] = useState(() => new Set(["copy"]));
   const tog = v => setOpen(o => {
     const n = new Set(o);
     n.has(v) ? n.delete(v) : n.add(v);
     return n;
   });
-  const body = x => x.k === "icons" ? React.createElement("div", {
+  const body = x => x.k === "copy" ? React.createElement("div", {
+    className: "mt-2 fs-sm cr-own"
+  }, React.createElement("div", {
+    className: "mb-1"
+  }, React.createElement("b", {
+    "data-notr": true
+  }, "Path of Heroes \xB7 Con \u0111\u01B0\u1EDDng Anh H\xF9ng"), " ", React.createElement("span", {
+    "data-notr": true
+  }, "\xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n.")), React.createElement("div", {
+    className: "mb-1"
+  }, "The code, pictures, music, texts and design of this game belong to its author. You are free to play it. Copying, changing, publishing or selling it, or any part of it, needs the author's written permission."), React.createElement("div", null, "The icons, sounds, fonts and libraries listed below belong to their authors, under the licences shown.")) : x.k === "icons" ? React.createElement("div", {
     className: "mt-2 fs-sm"
   }, React.createElement("span", null, "Icons:"), " ", React.createElement("a", {
     href: "https://game-icons.net",
@@ -14605,7 +14733,7 @@ function CreditsModal({
     className: "mt-2 fs-sm"
   }, React.createElement("div", {
     className: "mb-1"
-  }, "The theme \u201C\u0110\u01B0\u1EDDng Anh H\xF9ng\u201D was written for Path of Heroes and is played live by the game \u2014 MIT, like the code. \u0110\xE0n tranh, \u0111\xE0n b\u1EA7u and the c\u1ED3ng are synthesised."), React.createElement("div", null, React.createElement("span", null, "Single notes for s\xE1o tr\xFAc, t'r\u01B0ng, tr\u1ED1ng c\u01A1m, tr\u1ED1ng \u0111\u1EA1i and m\xF5:"), " ", React.createElement("span", {
+  }, "The theme \u201C\u0110\u01B0\u1EDDng Anh H\xF9ng\u201D was written for Path of Heroes and is played live by the game. \u0110\xE0n tranh, \u0111\xE0n b\u1EA7u and the c\u1ED3ng are synthesised."), React.createElement("div", null, React.createElement("span", null, "Single notes for s\xE1o tr\xFAc, t'r\u01B0ng, tr\u1ED1ng c\u01A1m, tr\u1ED1ng \u0111\u1EA1i and m\xF5:"), " ", React.createElement("span", {
     "data-notr": true
   }, "FluidR3_GM by Frank Wen, via"), " ", React.createElement("a", {
     href: "https://github.com/gleitz/midi-js-soundfonts",
@@ -14625,19 +14753,19 @@ function CreditsModal({
     className: "mt-2 fs-sm"
   }, "Noto Serif, Noto Sans \u2014 SIL Open Font License 1.1.") : React.createElement("div", {
     className: "mt-2 fs-sm"
-  }, "Path of Heroes \u2014 MIT. Navigation icons and arrows: Path of Heroes (MIT).");
+  }, React.createElement("a", {
+    href: "https://react.dev",
+    target: "_blank",
+    rel: "noopener"
+  }, "React"), " 18 \u2014 MIT, \xA9 Meta Platforms, Inc.");
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in",
+    className: "panel panel--main modal fade-in mw-720 ta-l",
     role: "dialog",
     "aria-modal": "true",
     "aria-label": "Credits",
-    style: {
-      maxWidth: 720,
-      textAlign: "left"
-    },
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -14656,19 +14784,10 @@ function CreditsModal({
     onClick: () => tog(x.k),
     "aria-expanded": open.has(x.k)
   }, React.createElement("span", null, React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-md)",
-      letterSpacing: 0,
-      textTransform: "none"
-    },
+    className: "sect-n",
     "data-notr": x.a ? "" : undefined
   }, x.t), " ", React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text-2)",
-      fontWeight: 400,
-      letterSpacing: 0
-    }
+    className: "sect-s"
   }, x.sub)), React.createElement("span", {
     className: "chev"
   })), open.has(x.k) && body(x)))));
@@ -16805,28 +16924,261 @@ function newPlayer(elemId, hero) {
     endlessMilestone: 0
   };
 }
-const OVL = {
-  position: "fixed",
-  inset: 0,
-  zIndex: 500,
-  background: "var(--overlay)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center"
-};
-const MOD = {
-  background: "var(--corners),var(--panel)",
-  border: "1px solid var(--line-strong)",
-  borderRadius: 8,
-  padding: "24px 20px",
-  maxWidth: 680,
-  width: "92%",
-  textAlign: "center",
-  boxShadow: "var(--shadow-lg)",
-  maxHeight: "90vh",
-  overflowY: "auto",
-  color: "var(--text)"
-};
+let _lastPointer = "mouse";
+const byTouch = () => _lastPointer === "touch";
+function openSheet(c) {
+  window.dispatchEvent(new CustomEvent("homa:sheet", {
+    detail: c
+  }));
+}
+function holdRef(get) {
+  return el => {
+    if (el) el.__hold = get;
+  };
+}
+const HOLD_MS = 420,
+  HOLD_MOVE = 10;
+if (typeof document !== "undefined") (() => {
+  let t = null,
+    x0 = 0,
+    y0 = 0,
+    el = null,
+    fired = 0;
+  const stop = () => {
+    clearTimeout(t);
+    t = null;
+    if (el) {
+      el.classList.remove("holding");
+      el = null;
+    }
+  };
+  const find = n => {
+    for (; n && n !== document.body; n = n.parentElement) {
+      if (n.__hold || n.dataset && n.dataset.codex || n.title && !n.closest(".sheet")) return n;
+    }
+    return null;
+  };
+  document.addEventListener("pointerdown", e => {
+    _lastPointer = e.pointerType || "mouse";
+    if (e.pointerType !== "touch") return;
+    stop();
+    if (!e.isPrimary) return;
+    const n = find(e.target);
+    if (!n || e.target.closest("input,textarea,select")) return;
+    el = n;
+    x0 = e.clientX;
+    y0 = e.clientY;
+    n.classList.add("holding");
+    t = setTimeout(() => {
+      const g = n.__hold ? n.__hold() : null;
+      const c = g || (n.title ? {
+        title: n.getAttribute("aria-label") || null,
+        text: n.title,
+        codex: n.dataset.codex
+      } : n.dataset.codex ? {
+        codexOnly: n.dataset.codex
+      } : null);
+      stop();
+      if (!c) return;
+      fired = Date.now();
+      try {
+        navigator.vibrate && navigator.vibrate(12);
+      } catch (e) {}
+      try {
+        localStorage.setItem("homa_hold", "1");
+      } catch (e) {}
+      if (c.codexOnly) openCodex(c.codexOnly);else openSheet(c);
+    }, HOLD_MS);
+  }, true);
+  document.addEventListener("pointermove", e => {
+    if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > HOLD_MOVE) stop();
+  }, true);
+  ["pointerup", "pointercancel"].forEach(k => document.addEventListener(k, () => {
+    if (fired) fired = Date.now();
+    stop();
+  }, true));
+  document.addEventListener("scroll", stop, true);
+  document.addEventListener("click", e => {
+    if (fired && Date.now() - fired < 350) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    fired = 0;
+  }, true);
+  document.addEventListener("contextmenu", e => {
+    if (byTouch() && !e.target.closest("input,textarea")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+})();
+function SheetHost() {
+  const [c, setC] = useState(null);
+  const [out, setOut] = useState(false);
+  const ref = useRef(null);
+  const from = useRef(null);
+  const close = useCallback(() => {
+    setOut(true);
+    setTimeout(() => {
+      setC(null);
+      setOut(false);
+    }, 160);
+  }, []);
+  useEffect(() => {
+    const f = e => {
+      setOut(false);
+      setC(e.detail);
+    };
+    window.addEventListener("homa:sheet", f);
+    return () => window.removeEventListener("homa:sheet", f);
+  }, []);
+  useEffect(() => {
+    if (!c) return;
+    const k = e => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        close();
+      }
+    };
+    window.addEventListener("keydown", k, true);
+    if (ref.current) ref.current.focus();
+    return () => window.removeEventListener("keydown", k, true);
+  }, [c, close]);
+  if (!c) return null;
+  const down = e => {
+    from.current = [e.touches[0].clientX, e.touches[0].clientY];
+  };
+  const move = e => {
+    if (!from.current) return;
+    const dx = e.touches[0].clientX - from.current[0],
+      dy = e.touches[0].clientY - from.current[1];
+    if (dx > 60 && dx > 2 * Math.abs(dy)) {
+      from.current = null;
+      close();
+    }
+  };
+  return React.createElement("div", {
+    className: `sheet-bg${out ? " out" : ""}`,
+    onClick: e => {
+      if (e.target === e.currentTarget) close();
+    }
+  }, React.createElement("aside", {
+    className: "sheet panel",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Details",
+    tabIndex: -1,
+    ref: ref,
+    onTouchStart: down,
+    onTouchMove: move
+  }, React.createElement("div", {
+    className: "sheet-h"
+  }, c.icon && React.createElement("span", {
+    className: "sheet-i",
+    "data-notr": true
+  }, c.icon), React.createElement("b", {
+    className: "f1 mw0"
+  }, c.title || "Details"), React.createElement("button", {
+    className: "btn btn--icon",
+    "data-close": true,
+    "aria-label": "Close",
+    onClick: close
+  }, "\u2715")), React.createElement("div", {
+    className: "sheet-b"
+  }, c.text && React.createElement("p", {
+    className: "sheet-t"
+  }, c.text), c.body, c.codex && React.createElement("button", {
+    className: "btn btn--sm cx-open",
+    onClick: () => {
+      close();
+      openCodex(c.codex);
+    }
+  }, "\uD83D\uDCD6 Encyclopedia"))));
+}
+function FxLine({
+  fx
+}) {
+  const ef = EFFECTS[fx.id];
+  if (!ef) return null;
+  const bad = ef.kind === "debuff";
+  return React.createElement("div", {
+    className: "sheet-fx"
+  }, React.createElement("span", {
+    className: `fxc sm ${bad ? "bad" : "good"}`,
+    "data-notr": true
+  }, React.createElement("span", {
+    className: "fxc-i"
+  }, ef.icon)), React.createElement("div", {
+    className: "f1 mw0"
+  }, React.createElement("div", null, React.createElement("b", null, ef.name), fx.turns > 0 && React.createElement("span", {
+    className: "c-2"
+  }, ` · ${fx.turns} turns`), fx.stacks > 1 && React.createElement("span", {
+    className: "c-2"
+  }, ` · ×${fx.stacks}`), fx.chance > 0 && React.createElement("span", {
+    className: "c-2"
+  }, ` · ${fx.chance}%`)), React.createElement("div", {
+    className: "c-1"
+  }, fx.desc || ef.desc)));
+}
+function StatList({
+  rows
+}) {
+  return React.createElement("div", {
+    className: "stl"
+  }, rows.filter(Boolean).map(([k, v]) => React.createElement("div", {
+    className: "stl-r",
+    key: k
+  }, React.createElement("span", {
+    className: "stl-k"
+  }, k), React.createElement("b", {
+    className: "stl-v"
+  }, v))));
+}
+const effectSheet = fx => ({
+  title: EFFECTS[fx.id]?.name || fx.id,
+  icon: EFFECTS[fx.id]?.icon,
+  body: React.createElement(FxLine, {
+    fx: fx
+  }),
+  codex: EFFECTS[fx.id] ? "fx:" + fx.id : null
+});
+const skillSheet = (m, art, est) => ({
+  title: `${m.name}${m.skillLv ? ` +${m.skillLv}` : ""}`,
+  icon: m.icon,
+  body: React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "sheet-t"
+  }, skillText(m, art)), React.createElement(StatList, {
+    rows: [["Cooldown", m.cd > 0 ? `${m.cd} turns` : "—"], m.currentCd > 0 ? ["Ready in", `${m.currentCd} turns`] : null, ["Target", m.aoe ? "All enemies" : m.semiAoe ? `Semi-AoE (${m.semiAoe})` : "One enemy"], est ? ["Damage to the target", est] : null]
+  }), moveEffects(m).map(f => React.createElement(FxLine, {
+    key: f.id,
+    fx: f
+  })))
+});
+const itemSheet = (it, eq) => ({
+  title: gearLabel(it),
+  body: React.createElement(TooltipBody, {
+    tip: it,
+    equipped: eq
+  })
+});
+const unitSheet = u => ({
+  title: u.name,
+  icon: u.icon,
+  codex: u.codex,
+  body: React.createElement(React.Fragment, null, React.createElement(StatList, {
+    rows: [["HP", `${u.hp}${(u.shield || 0) > 0 ? ` +${u.shield}` : ""} / ${u.maxHp}`], ...u.info]
+  }), (u.fx || []).map(f => React.createElement(FxLine, {
+    key: f.id,
+    fx: f
+  })), (u.skills || []).length > 0 && React.createElement("div", null, React.createElement("div", {
+    className: "panel-t"
+  }, "Skills"), u.skills.map((k, i) => React.createElement("div", {
+    key: i,
+    className: "sheet-sk"
+  }, React.createElement("b", null, k.name), React.createElement("span", {
+    className: "c-2"
+  }, ` · ${enemySkillLine(k)}`)))))
+});
 function ElemBadge({
   elemId,
   tiny
@@ -16834,17 +17186,7 @@ function ElemBadge({
   const e = ELEM_MAP[elemId];
   if (!e) return null;
   return React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      border: `1px solid ${e.color}44`,
-      borderRadius: 4,
-      padding: tiny ? "0 3px" : "1px 5px",
-      background: "var(--inset)",
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 2
-    }
+    className: `chip chip--el el--${elemId}`
   }, React.createElement("span", null, e.icon), !tiny && React.createElement("span", null, e.name));
 }
 function Tag({
@@ -16863,6 +17205,7 @@ function useTip() {
   });
   const [tipEq, setTipEq] = useState(null);
   const show = useCallback((e, item, eq) => {
+    if (byTouch()) return;
     setPos({
       x: e.clientX,
       y: e.clientY
@@ -16908,219 +17251,88 @@ function Tooltip({
   if (!tip) return null;
   return React.createElement("div", {
     ref: ref,
-    className: "tip-layer",
-    style: {
-      position: "fixed",
-      zIndex: 9999,
-      left: 0,
-      top: 0,
-      visibility: "hidden",
-      pointerEvents: "none",
-      maxHeight: "calc(100vh - 12px)",
-      overflow: "hidden"
-    }
+    className: "tip-layer"
   }, React.createElement(TooltipBody, {
     tip: tip,
     equipped: equipped
   }));
 }
+function GearPanel({
+  it,
+  label,
+  children
+}) {
+  const vis = getVisibleSubCount(it);
+  const st = it.setId ? SET_MAP[it.setId] : null;
+  return React.createElement("div", {
+    className: `tipb r--${it.rarity || "common"}`
+  }, label && React.createElement("div", {
+    className: "gp-l"
+  }, label), React.createElement("div", {
+    className: "gp-nm"
+  }, React.createElement(GearPic, {
+    it: it,
+    size: 32,
+    glyph: it.icon || ""
+  }), " ", gearLabel(it)), React.createElement("div", {
+    className: "gp-b"
+  }, React.createElement("span", {
+    className: "chip cat-b"
+  }, R_NAME[it.rarity]), it.level > 0 && React.createElement("span", null, `+${it.level}`), React.createElement("span", {
+    className: "c-g"
+  }, `GS:${calcGearScore(it)}`)), React.createElement("div", {
+    className: "gp-m"
+  }, "\u2726 ", React.createElement("span", null, STAT_LABEL[it.mainStat]), ` ${mainStatValue(it)}`), (it.allSubStats || []).map((x, i) => i < vis ? React.createElement("div", {
+    key: i,
+    className: "gp-s"
+  }, "\xB7 ", React.createElement("span", null, STAT_LABEL[x.key]), ` ${x.val}${x.rolls > 0 ? ` (${x.rolls})` : ""}`) : React.createElement("div", {
+    key: i,
+    className: "gp-s off"
+  }, "\xB7 ???")), st && React.createElement("div", {
+    className: "gp-set"
+  }, React.createElement("div", {
+    className: "b"
+  }, React.createElement("span", {
+    "data-notr": true
+  }, st.icon), " ", React.createElement("span", null, st.name)), [[2, st.b2], [4, st.b4], [6, st.b6]].map(([n, b]) => b && React.createElement("div", {
+    key: n
+  }, `${n}: ${b.desc}`))), children);
+}
 function TooltipBody({
   tip,
   equipped
 }) {
-  var hasEq = equipped && tip.type === "equip" && equipped.id !== tip.id;
-  function renderGearPanel(it, label) {
-    var gs = calcGearScore(it);
-    var vis = getVisibleSubCount(it);
-    var mm = mainStatValue(it);
-    var si = it.setId ? SET_MAP[it.setId] : null;
-    var children = [label ? React.createElement("div", {
-      key: "lb",
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--gold)",
-        fontWeight: 600,
-        marginBottom: 3
-      }
-    }, label) : null, React.createElement("div", {
-      key: "nm",
-      className: "gp-nm",
-      style: {
-        fontWeight: 600,
-        fontSize: "var(--fs-sm)",
-        color: "var(--text)",
-        marginBottom: 2
-      }
-    }, React.createElement(GearPic, {
-      it,
-      size: 32,
-      glyph: it.icon || ""
-    }), " " + gearLabel(it)), React.createElement("div", {
-      key: "badges",
-      style: {
-        display: "flex",
-        gap: 4,
-        marginBottom: 3,
-        flexWrap: "wrap"
-      }
-    }, React.createElement("span", {
-      key: "r",
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)",
-        border: "1px solid " + R_COLOR[it.rarity],
-        borderRadius: 4,
-        padding: "0 3px"
-      }
-    }, R_NAME[it.rarity]), it.level > 0 ? React.createElement("span", {
-      key: "lv",
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)"
-      }
-    }, "+" + it.level) : null, React.createElement("span", {
-      key: "gs",
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--gold)"
-      }
-    }, "GS:" + gs)), React.createElement("div", {
-      key: "main",
-      style: {
-        color: "var(--gold-hi)",
-        fontSize: "var(--fs-sm)",
-        fontWeight: 600
-      }
-    }, String.fromCharCode(10022) + " " + STAT_LABEL[it.mainStat] + " " + mm)];
-    for (var i = 0; i < (it.allSubStats || []).length; i++) {
-      var sub = (it.allSubStats || [])[i];
-      if (i < vis) children.push(React.createElement("div", {
-        key: "s" + i,
-        style: {
-          color: "var(--text-2)",
-          fontSize: "var(--fs-xs)"
-        }
-      }, String.fromCharCode(183) + " " + STAT_LABEL[sub.key] + " " + sub.val + (sub.rolls > 0 ? " (" + sub.rolls + ")" : "")));else children.push(React.createElement("div", {
-        key: "s" + i,
-        style: {
-          color: "var(--text-3)",
-          fontSize: "var(--fs-xs)"
-        }
-      }, String.fromCharCode(183) + " ???"));
-    }
-    if (si) {
-      var setKids = [React.createElement("div", {
-        key: "sn",
-        style: {
-          fontSize: "var(--fs-xs)",
-          color: "var(--text)",
-          fontWeight: 600
-        }
-      }, si.icon + " " + si.name)];
-      var bks = [si.b2, si.b4, si.b6];
-      for (var j = 0; j < 3; j++) if (bks[j]) setKids.push(React.createElement("div", {
-        key: "sb" + j,
-        style: {
-          fontSize: "var(--fs-xs)",
-          color: "var(--text)"
-        }
-      }, [2, 4, 6][j] + ": " + bks[j].desc));
-      children.push(React.createElement("div", {
-        key: "set",
-        style: {
-          marginTop: 3,
-          paddingTop: 3,
-          borderTop: "1px solid " + si.color + "22"
-        }
-      }, setKids));
-    }
-    return React.createElement("div", {
-      style: {
-        flex: 1,
-        minWidth: 0
-      }
-    }, children);
-  }
-  if (tip.type === "equip" && hasEq) {
-    var diff = calcGearScore(tip) - calcGearScore(equipped);
-    return React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 6,
-        maxWidth: "calc(100vw - 12px)"
-      }
-    }, React.createElement("div", {
-      style: {
-        background: "var(--inset)",
-        border: "1px solid var(--line)",
-        borderRadius: 8,
-        padding: "8px 10px",
-        maxWidth: 220,
-        boxShadow: "none"
-      }
-    }, renderGearPanel(equipped, "Equipped")), React.createElement("div", {
-      style: {
-        background: "var(--inset)",
-        border: "1px solid " + R_COLOR[tip.rarity],
-        borderRadius: 8,
-        padding: "8px 10px",
-        maxWidth: 220,
-        boxShadow: "none"
-      }
-    }, renderGearPanel(tip, "Hovered"), React.createElement("div", {
-      style: {
-        marginTop: 4,
-        fontSize: "var(--fs-xs)",
-        fontWeight: 600,
-        textAlign: "center",
-        color: diff > 0 ? "var(--hp)" : diff < 0 ? "var(--danger)" : "var(--text-2)"
-      }
-    }, diff > 0 ? String.fromCharCode(9650) + " +" + diff + " GS" : diff < 0 ? String.fromCharCode(9660) + " " + diff + " GS" : "= Same")));
-  }
   if (tip.type === "equip") {
+    if (!equipped || equipped.id === tip.id) return React.createElement(GearPanel, {
+      it: tip
+    });
+    const d = calcGearScore(tip) - calcGearScore(equipped);
     return React.createElement("div", {
-      style: {
-        background: "var(--inset)",
-        border: "1px solid " + (R_COLOR[tip.rarity] || "var(--line)"),
-        borderRadius: 8,
-        padding: "8px 10px",
-        maxWidth: 240,
-        boxShadow: "none"
-      }
-    }, renderGearPanel(tip, null));
+      className: "tipb-two"
+    }, React.createElement(GearPanel, {
+      it: equipped,
+      label: "Equipped"
+    }), React.createElement(GearPanel, {
+      it: tip,
+      label: "Selected"
+    }, React.createElement("div", {
+      className: `gp-d ${d > 0 ? "c-hp" : d < 0 ? "c-d" : "c-2"}`
+    }, d > 0 ? `▲ +${d} GS` : d < 0 ? `▼ ${d} GS` : "= Same")));
   }
   return React.createElement("div", {
-    style: {
-      background: "var(--inset)",
-      border: `1px solid ${R_COLOR[tip.rarity] || "var(--line)"}`,
-      borderRadius: 8,
-      padding: "8px 10px",
-      maxWidth: 240,
-      fontSize: "var(--fs-xs)",
-      lineHeight: 1.4,
-      boxShadow: "none"
-    }
+    className: `tipb r--${tip.rarity || "common"}`
   }, React.createElement("div", {
     className: "b fs-sm c-1 mb-1"
   }, tip.icon || SLOT_ICON[tip.slot] || "", " ", gearLabel(tip)), tip.type === "martial" && React.createElement(React.Fragment, null, React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      fontStyle: "italic",
-      marginBottom: 2
-    }
+    className: "fs-xs c-1 it"
   }, tip.desc), React.createElement("div", {
     className: "row gap-1 mb-1"
   }, (tip.tags || []).map(t => React.createElement(Tag, {
     key: t,
     cls: t
   }, t.replace("tag-", "").toUpperCase()))), (tip.moves || []).map(m => React.createElement("div", {
-    key: m.id,
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      marginBottom: 1
-    }
+    className: "fs-xs c-1",
+    key: m.id
   }, m.icon, " ", React.createElement("span", {
     className: "c-1"
   }, m.name), " x", m.power?.toFixed(2), " cd:", m.cd, m.aoe ? " AoE" : "", (m.skillLv || 0) > 0 && React.createElement("span", {
@@ -17128,11 +17340,7 @@ function TooltipBody({
   }, " +", m.skillLv), m.eff && React.createElement("span", {
     className: "c-1"
   }, " [", m.eff, "]")))), tip.type === "special" && React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      fontStyle: "italic"
-    }
+    className: "fs-xs c-1 it"
   }, tip.desc));
 }
 const STAT_FULL = {
@@ -17201,10 +17409,7 @@ function StatRows({
     }, r.label), React.createElement("span", {
       className: "stl-v"
     }, `${r.v}${r.u}`, d !== 0 && React.createElement("span", {
-      className: "stl-d",
-      style: {
-        color: d > 0 ? "var(--hp)" : "var(--danger)"
-      }
+      className: `stl-d ${d > 0 ? "c-hp" : "c-d"}`
     }, `${d > 0 ? "+" : ""}${d}${r.u}`)));
   };
   return React.createElement("div", {
@@ -17322,16 +17527,8 @@ function StatsPanel({
   }, "Lv.", run.cl || 1, " \xB7 ", REALMS[REALM_RANK(run.cl || 1)])), activeNames.length > 0 && React.createElement("div", {
     className: "row gap-1 wrap mb-1"
   }, activeNames.map((n, i) => React.createElement("span", {
-    key: i,
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      background: "var(--inset)",
-      border: "1px solid var(--line)",
-      borderRadius: 4,
-      padding: "1px 5px",
-      fontWeight: 600
-    }
+    className: "chip b",
+    key: i
   }, n))), React.createElement(StatRows, {
     P: {
       equips,
@@ -17350,14 +17547,7 @@ function StatsPanel({
       martial
     } : null
   }), React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 4,
-      marginTop: 5,
-      paddingTop: 4,
-      borderTop: "1px solid var(--line)",
-      flexWrap: "wrap"
-    }
+    className: "row gap-1 wrap rule-t"
   }, React.createElement("span", {
     className: "fs-xs c-3"
   }, "Base: HP ", Math.floor(250 + (run.stage || 1) * 18), " ATK ", Math.floor(12 + (run.stage || 1) * 3.5), " SPD 100"), React.createElement("span", {
@@ -17394,27 +17584,11 @@ function PathPanel({
   const mexp = masteryExp || 0;
   const needExp = mlv < MAX_MASTERY ? MASTERY_EXP_FOR(mlv) : 0;
   return React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-sm)"
-    }
+    className: "fs-sm"
   }, React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 6,
-      marginBottom: 6,
-      padding: "4px 8px",
-      background: "var(--inset)",
-      borderRadius: 8
-    }
+    className: "bar-in mb-2"
   }, React.createElement("div", {
-    style: {
-      width: 6,
-      height: 6,
-      borderRadius: "50%",
-      background: C.gold,
-      boxShadow: `0 0 5px ${C.gold}`
-    }
+    className: "dot-g"
   }), React.createElement("div", {
     className: "f1"
   }, React.createElement("div", {
@@ -17429,18 +17603,11 @@ function PathPanel({
     onClick: onBreakthrough,
     className: "btn btn--sm"
   }, pillForRank.icon, " Rank-up")), pathTip && React.createElement("div", {
+    className: "path-tip",
     style: {
-      position: "fixed",
-      zIndex: 9999,
       left: Math.min(pathTipPos.x + 12, window.innerWidth - 260),
       top: Math.max(8, pathTipPos.y - 8),
-      pointerEvents: "none",
-      background: "var(--inset)",
-      border: "1px solid " + (pathTip.color || "var(--line)") + "44",
-      borderRadius: 8,
-      padding: "8px 10px",
-      maxWidth: 250,
-      boxShadow: "none"
+      "--c": pathTip.color
     }
   }, React.createElement("div", {
     className: "fs-xs c-1 b mb-1"
@@ -17474,12 +17641,7 @@ function PathPanel({
       }
       const tipText = tipLines.join("\n") || (lv > 0 ? "Favor — no milestones reached yet" : lv < 0 ? "Rivalry — no penalties yet" : "Neutral faction");
       return React.createElement("div", {
-        style: {
-          display: "flex",
-          cursor: "help",
-          flex: 1,
-          minWidth: 0
-        },
+        className: "row f1 mw0 help",
         onMouseEnter: ev => {
           setPathTip({
             label: `${eData?.icon || ""} ${eData?.name || ""} ${lv >= 0 ? "+" + lv : lv}`,
@@ -17517,14 +17679,7 @@ function PathPanel({
     return React.createElement("div", {
       className: "row col gap-1 mt-1"
     }, React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 4,
-        padding: "3px 6px",
-        background: "var(--inset)",
-        borderRadius: 4
-      }
+      className: "bar-in"
     }, React.createElement("span", {
       className: "fs-md"
     }, el.icon), React.createElement("span", {
@@ -17533,18 +17688,9 @@ function PathPanel({
       className: "f1"
     }), resetPills > 0 && phase !== "combat" && React.createElement("button", {
       onClick: onChangeElem,
-      className: "btn",
-      style: {
-        fontSize: "var(--fs-xs)",
-        padding: "1px 5px"
-      }
+      className: "btn btn--s"
     }, "\uD83D\uDD2E Change")), React.createElement("div", {
-      style: {
-        display: "flex",
-        justifyContent: "space-between",
-        gap: 4,
-        padding: "8px 4px"
-      }
+      className: "row gap-1 jc-sb p-1"
     }, ELEMENTS.map(e => React.createElement(FlagSVG, {
       key: e.id,
       eData: e,
@@ -17570,12 +17716,7 @@ function FusionBox({
   } = run;
   const artInv = (inventory || []).filter(it => it.type === "martial");
   if (!martial && artInv.length < 2) return React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      textAlign: "center",
-      padding: 8
-    }
+    className: "none-t"
   }, "Need 2+ martial arts to fuse");
   const idxA = mergeA ? MARTIAL_SCHOOLS.findIndex(s => s.id === mergeA.schoolId) : -1;
   const idxB = mergeB ? MARTIAL_SCHOOLS.findIndex(s => s.id === mergeB.schoolId) : -1;
@@ -17597,18 +17738,9 @@ function FusionBox({
     art,
     slot
   }) => React.createElement("div", {
+    className: `fuse-slot${art ? ` cat-b r--${art.rarity || "common"}` : ""}${locked ? " is-off" : ""}`,
     key: label,
-    onClick: () => !locked && !art && onSelMerge(slot),
-    style: {
-      flex: 1,
-      padding: "6px 4px",
-      background: "var(--inset)",
-      border: `1px solid ${art ? `var(--r-${art.rarity || "common"})` : "var(--line)"}`,
-      borderRadius: 4,
-      textAlign: "center",
-      cursor: locked ? "default" : "pointer",
-      minHeight: 40
-    }
+    onClick: () => !locked && !art && onSelMerge(slot)
   }, art ? React.createElement("div", null, React.createElement("span", {
     className: "fs-sm"
   }, art.moves?.[0]?.icon), React.createElement("div", {
@@ -17620,13 +17752,7 @@ function FusionBox({
   }, label, " (click)")))), mergeA && mergeB && React.createElement("div", {
     className: "mb-1"
   }, React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(3,1fr)",
-      gap: 3,
-      maxHeight: 120,
-      overflowY: "auto"
-    }
+    className: "g-3 scroll-120"
   }, preview.slice(0, 9).map((sk, si) => {
     const slot = sk.parentA?.slot || 0;
     const slotRate = [55, 35, 10][slot] || 33;
@@ -17635,17 +17761,9 @@ function FusionBox({
     const tags = genSkillTags(sk);
     const tip = `${sk.name}\nPower: x${(sk.power || 0).toFixed(2)} | CD: ${sk.cd || 0}\n${sk.aoe ? "AoE" : sk.semiAoe ? "Semi-AoE(" + sk.semiAoe + ")" : "Single"}\n${sk.eff ? "Effect: " + sk.eff : ""}\nTags: ${tags.join(", ")}\n${skillText(sk)}`;
     return React.createElement("div", {
+      className: "fuse-pre",
       key: sk.id,
-      title: tip,
-      style: {
-        padding: "5px 3px",
-        background: "var(--inset)",
-        borderRadius: 4,
-        border: "1px solid var(--line)",
-        textAlign: "center",
-        cursor: "help",
-        minHeight: 44
-      }
+      title: tip
     }, React.createElement("div", {
       className: "fs-lg"
     }, sk.icon), React.createElement("div", {
@@ -17655,16 +17773,7 @@ function FusionBox({
     className: "row gap-1 ai-c"
   }, mergeA && mergeB && !locked && React.createElement("button", {
     onClick: onMerge,
-    className: "btn",
-    style: {
-      width: 36,
-      height: 36,
-      padding: 0,
-      fontSize: "var(--fs-lg)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center"
-    }
+    className: "btn btn--icon fs-lg"
   }, "\u2697"), (mergeA || mergeB) && React.createElement("button", {
     onClick: onCancelMerge,
     className: "btn btn-xs"
@@ -17770,13 +17879,10 @@ function SkillPlanModal({
     window.addEventListener("pointerup", up);
   };
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in",
-    style: {
-      maxWidth: 520
-    },
+    className: "panel panel--main modal fade-in mw-520",
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -17809,12 +17915,7 @@ function SkillPlanModal({
     }, "\u2630"), React.createElement("span", {
       className: "sp-n"
     }, rank + 1), React.createElement("span", {
-      className: "medal",
-      style: {
-        width: 32,
-        height: 32,
-        fontSize: "1.125rem"
-      }
+      className: "medal medal--32"
     }, m.icon), React.createElement("div", {
       className: "sp-name"
     }, React.createElement("b", null, m.name), m.cd > 0 && React.createElement("span", null, `CD ${m.cd}`)), React.createElement("select", {
@@ -17847,12 +17948,7 @@ function SkillPlanModal({
     className: "sp-prev-i",
     title: x.how === "ai" ? "AI decides" : ""
   }, React.createElement("span", {
-    className: "medal",
-    style: {
-      width: 28,
-      height: 28,
-      fontSize: "var(--fs-md)"
-    }
+    className: "medal medal--28"
   }, mv[x.i]?.icon), React.createElement("span", {
     className: "fs-xs c-1"
   }, `S${x.i + 1}`)))), React.createElement("div", {
@@ -17915,12 +18011,14 @@ function ItemCell({
   onDrop,
   canDrop,
   onDouble,
-  up
+  up,
+  hold
 }) {
   const [over, setOver] = useState(false);
   const setInfo = item?.setId ? SET_MAP[item.setId] : null;
   const art = gearArt(item);
   return React.createElement("div", {
+    ref: holdRef(() => item ? hold ? hold() : itemSheet(item) : null),
     className: `icell${item ? ` r--${item.rarity || "common"}` : " empty"}${art ? " has-art" : ""}${sel ? " is-sel" : ""}${pick ? " pick" : ""}${dim ? " dim" : ""}${over ? " drop" : ""}`,
     onClick: e => {
       onClick && onClick(e);
@@ -18065,10 +18163,7 @@ function EquipPanel({
       }, slot.name));
     };
     return React.createElement("div", {
-      className: "paperdoll",
-      style: {
-        opacity: locked ? .6 : 1
-      }
+      className: `paperdoll ${locked ? "dim45" : ""}`
     }, React.createElement("div", {
       className: "pd-col"
     }, cell(0), cell(2), cell(5)), React.createElement("div", {
@@ -18076,32 +18171,18 @@ function EquipPanel({
     }, React.createElement("span", {
       className: "pd-sprite"
     }, "\uD83E\uDDD9"), React.createElement("span", {
-      className: `medal el--${run.elemId || "none"}`,
-      style: {
-        width: 32,
-        height: 32,
-        fontSize: "1.125rem"
-      }
+      className: `medal el--${run.elemId || "none"} medal--32`
     }, ELEM_MAP[run.elemId]?.icon || "")), React.createElement("div", {
       className: "pd-col"
     }, cell(1), cell(4), cell(3)));
   })(), forgeItem && React.createElement("div", {
-    style: {
-      marginTop: 8,
-      padding: "10px 12px",
-      background: "var(--inset)",
-      borderRadius: 8,
-      border: `1px solid ${R_COLOR[forgeItem.rarity]}`
-    }
+    className: `well mt-2 cat-b r--${forgeItem.rarity}`
   }, React.createElement("div", {
     className: "row ai-c gap-2 mb-2"
   }, React.createElement("div", {
     className: "fs-xl"
   }, React.createElement("span", {
-    className: "up-pic",
-    style: {
-      "--cat": R_COLOR[forgeItem.rarity]
-    }
+    className: `up-pic r--${forgeItem.rarity}`
   }, React.createElement(GearPic, {
     it: forgeItem,
     size: 52,
@@ -18113,40 +18194,15 @@ function EquipPanel({
   }, gearLabel(forgeItem), " ", React.createElement("span", {
     className: "gear-score"
   }, "GS:", calcGearScore(forgeItem)), forgeItem.enhanced && React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      marginLeft: 4,
-      background: "var(--inset)",
-      border: "1px solid var(--line)",
-      borderRadius: 4,
-      padding: "0 4px"
-    }
+    className: "chip ml-1"
   }, "\u2726 Enhanced")), React.createElement("div", {
     className: "row gap-1 ai-c"
   }, React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      border: `1px solid ${R_COLOR[forgeItem.rarity]}`,
-      borderRadius: 4,
-      padding: "0 4px"
-    }
+    className: `chip cat-b r--${forgeItem.rarity}`
   }, R_NAME[forgeItem.rarity]), forgeSet && React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      background: "var(--inset)",
-      borderRadius: 4,
-      padding: "1px 5px"
-    }
+    className: "chip"
   }, forgeSet.icon, " ", forgeSet.name)))), React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--gold-hi)",
-      fontWeight: 600,
-      marginBottom: 4
-    }
+    className: "main-l"
   }, "\u2726 ", STAT_LABEL[forgeItem.mainStat], " ", forgeMainDisp), (forgeItem.allSubStats || []).map((sub, i) => {
     const vis = i < forgeVis;
     const is15 = forgeItem.level >= 15;
@@ -18156,63 +18212,33 @@ function EquipPanel({
     return React.createElement("div", {
       key: i
     }, React.createElement("div", {
+      className: `sub-l${vis ? "" : " off"}${vis && is15 && canRf ? " can" : ""}${isRf ? " on" : ""}`,
       onClick: () => {
         if (vis && is15 && canRf && !locked) setReforgeSubIdx(isRf ? -1 : i);
-      },
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: vis ? "var(--text-2)" : "var(--text-3)",
-        padding: "2px 4px",
-        borderRadius: 4,
-        marginBottom: 1,
-        cursor: vis && is15 && canRf ? "pointer" : "default",
-        background: isRf ? "var(--inset)" : "transparent",
-        border: isRf ? "1px solid var(--line)" : "1px solid transparent"
       }
     }, vis ? `· ${STAT_LABEL[sub.key]} ${sub.val}` : "· ??? (+12)", vis && sub.rolls > 0 && React.createElement("span", {
       className: "c-g fs-xs"
     }, " (", sub.rolls, ")"), vis && is15 && canRf && React.createElement("span", {
-      style: {
-        float: "right",
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)"
-      }
+      className: "fr fs-xs c-1"
     }, "\uD83D\uDD04")), isRf && React.createElement("div", {
-      style: {
-        padding: "4px 6px",
-        marginBottom: 3,
-        background: "var(--inset)",
-        borderRadius: 4
-      }
+      className: "line-in"
     }, React.createElement("div", {
       className: "fs-xs c-1 mb-1"
     }, "Reforge to:"), React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: "repeat(4,1fr)",
-        gap: 2
-      }
+      className: "g-4"
     }, ALL_STATS.filter(st => st !== forgeItem.mainStat && st !== sub.key && !(forgeItem.allSubStats || []).some((s, j) => j !== i && s.key === st)).map(st => React.createElement("button", {
       key: st,
       onClick: () => {
         onReforge(forgeSlot, i, st);
         setReforgeSubIdx(-1);
       },
-      className: "btn",
-      style: {
-        padding: "2px",
-        fontSize: "var(--fs-xs)"
-      }
+      className: "btn btn--s"
     }, STAT_LABEL[st])), React.createElement("button", {
       onClick: () => {
         onReforge(forgeSlot, i, sub.key);
         setReforgeSubIdx(-1);
       },
-      className: "btn",
-      style: {
-        padding: "2px",
-        fontSize: "var(--fs-xs)"
-      }
+      className: "btn btn--s"
     }, "Reroll"))));
   }), React.createElement("div", {
     className: "row ai-c gap-2 mt-2"
@@ -18224,35 +18250,20 @@ function EquipPanel({
     onClick: () => {
       if (onSelectForUpgrade) onSelectForUpgrade(forgeItem, forgeSlot);
     },
-    className: "btn",
-    style: {
-      fontSize: "var(--fs-xs)",
-      padding: "4px 10px"
-    }
+    className: "btn btn--s"
   }, "\u2692 Upgrade +", forgeItem.level, "/", forgeCfg?.maxLv || 15)), React.createElement("div", {
     className: "row gap-1 mt-2"
   }, React.createElement("button", {
     onClick: () => {
       onToggleLock(forgeSlot);
     },
-    className: "btn",
-    style: {
-      flex: 1,
-      fontSize: "var(--fs-xs)",
-      color: forgeItem.locked ? "var(--hp)" : "var(--text-2)",
-      padding: "3px"
-    }
+    className: `btn btn--s f1 ${forgeItem.locked ? "c-hp" : "c-2"}`
   }, forgeItem.locked ? "🔓 Unlock" : "🔒 Lock"), React.createElement("button", {
     onClick: () => {
       onUneq(forgeSlot);
       setForgeSlot(-1);
     },
-    className: "btn btn--danger",
-    style: {
-      flex: 1,
-      fontSize: "var(--fs-xs)",
-      padding: "3px"
-    }
+    className: "btn btn--danger btn--s f1"
   }, "\u2715 Unequip"))));
 }
 function ItemsList({
@@ -18732,11 +18743,7 @@ function InvPanel({
   })), (arts || view === "gear") && (filtered.length === 0 ? React.createElement("div", {
     className: "bag-empty"
   }, arts ? inventory.some(it => it.type === "martial") ? "No art matches these filters." : "No spare martial arts. Arts you take off or find appear here." : nGear ? "No gear matches these filters." : "Your bag is empty. Clear waves in Story or Endless to find gear.") : React.createElement("div", {
-    className: "bag-grid",
-    style: {
-      opacity: locked ? .45 : 1,
-      pointerEvents: locked ? "none" : "auto"
-    }
+    className: `bag-grid ${locked ? "dim45 no-pe" : ""}`
   }, filtered.map(item => {
     const idx = inventory.indexOf(item);
     const pick = selMergeSlot !== null && item.type === "martial";
@@ -18758,6 +18765,10 @@ function InvPanel({
       onContext: e => {
         e.preventDefault();
         if (!locked) onDismantle(idx);
+      },
+      hold: () => {
+        const eq = item.type === "equip" ? run.equips[EQUIP_SLOTS.findIndex(sl => sl.id === item.slot)] : null;
+        return itemSheet(item, eq && eq.id !== item.id ? eq : null);
       },
       onEnter: e => {
         const si = item.type === "equip" ? EQUIP_SLOTS.findIndex(sl => sl.id === item.slot) : -1;
@@ -18792,22 +18803,13 @@ function InvPanel({
     const mainDisp = isEq ? mainStatValue(it) : it.mainVal;
     const setInfo = isEq && it.setId ? SET_MAP[it.setId] : null;
     return React.createElement("div", {
-      style: {
-        padding: "8px 10px",
-        background: "var(--inset)",
-        borderRadius: 8,
-        marginBottom: 4,
-        border: `1px solid ${isEq ? R_COLOR[it.rarity] : "var(--line)"}`
-      }
+      className: `well mb-1 ${isEq ? `cat-b r--${it.rarity}` : ""}`
     }, React.createElement("div", {
       className: "row ai-c gap-2 mb-2"
     }, React.createElement("div", {
       className: "fs-xl"
     }, it.type === "martial" ? it.moves?.[0]?.icon || "📜" : React.createElement("span", {
-      className: "up-pic",
-      style: {
-        "--cat": R_COLOR[it.rarity]
-      }
+      className: `up-pic r--${it.rarity}`
     }, React.createElement(GearPic, {
       it: it,
       size: 52,
@@ -18819,29 +18821,13 @@ function InvPanel({
     }, gearLabel(it), " ", isEq && React.createElement("span", {
       className: "gear-score"
     }, "GS:", calcGearScore(it)), it.enhanced && React.createElement("span", {
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)",
-        marginLeft: 4
-      }
+      className: "fs-xs c-1 ml-1"
     }, "\u2726")), React.createElement("div", {
       className: "row gap-1 ai-c"
     }, isEq && React.createElement("span", {
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)",
-        border: `1px solid ${R_COLOR[it.rarity]}`,
-        borderRadius: 4,
-        padding: "0 4px"
-      }
+      className: `chip cat-b r--${it.rarity}`
     }, R_NAME[it.rarity]), it.type === "martial" && React.createElement("span", {
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)",
-        border: `1px solid ${R_COLOR[it.rarity]}`,
-        borderRadius: 4,
-        padding: "0 4px"
-      }
+      className: `chip cat-b r--${it.rarity}`
     }, R_NAME[it.rarity], " \xD7", RARITY_MULT[it.rarity] || 1.0), setInfo && React.createElement("span", {
       className: "fs-xs c-1"
     }, setInfo.icon, " ", setInfo.name)))), it.type === "martial" && React.createElement("div", {
@@ -18849,15 +18835,8 @@ function InvPanel({
     }, React.createElement("div", {
       className: "fs-xs c-1 mb-1"
     }, SCALE_DESC[it.scaleStat], " \xB7 ", (it.tier || 1) === 2 ? "T2" : "T1", it.locked ? " · 🔒 Locked" : ""), (it.moves || []).map((m, mi) => React.createElement("div", {
-      key: m.id || mi,
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)",
-        padding: "2px 4px",
-        marginBottom: 1,
-        background: "var(--inset)",
-        borderRadius: 4
-      }
+      className: "line-in",
+      key: m.id || mi
     }, React.createElement("span", {
       className: "c-1"
     }, "S", mi + 1, ": ", m.name), m.power > 0 && React.createElement("span", {
@@ -18865,27 +18844,14 @@ function InvPanel({
     }, " \xD7", m.power), m.cd > 0 && React.createElement("span", {
       className: "c-g"
     }, " CD:", m.cd)))), isEq && React.createElement(React.Fragment, null, React.createElement("div", {
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--gold-hi)",
-        fontWeight: 600,
-        marginBottom: 3
-      }
+      className: "main-l"
     }, "\u2726 ", STAT_LABEL[it.mainStat], " ", mainDisp), (it.allSubStats || []).slice(0, vis).map((sub, i) => React.createElement("div", {
-      key: i,
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text-2)",
-        padding: "1px 4px"
-      }
+      className: "sub-l",
+      key: i
     }, "\xB7 ", STAT_LABEL[sub.key], " ", sub.val, sub.rolls > 0 && React.createElement("span", {
       className: "c-g fs-xs"
     }, " (", sub.rolls, ")"))), vis < (it.allSubStats || []).length && React.createElement("div", {
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text-3)",
-        padding: "1px 4px"
-      }
+      className: "sub-l off"
     }, "\xB7 ??? (+12)"), React.createElement("div", {
       className: "row ai-c gap-2 mt-2"
     }, React.createElement("div", {
@@ -18894,11 +18860,7 @@ function InvPanel({
       className: "fs-xs c-1"
     }, "Level +", it.level, " / ", cfg?.maxLv || 15)), canUp && React.createElement("button", {
       onClick: () => onUpgradeInv(si),
-      className: "btn",
-      style: {
-        fontSize: "var(--fs-xs)",
-        padding: "4px 8px"
-      }
+      className: "btn btn--s"
     }, "\u25B2 +", it.level + 1, " (", DUST_COST[it.level + 1], ")"), canUp && (() => {
       const ms = [3, 6, 9, 12, 15].find(m => m > it.level);
       if (!ms) return null;
@@ -18909,11 +18871,7 @@ function InvPanel({
         onClick: () => {
           for (let i = 0; i < ms - it.level; i++) setTimeout(() => onUpgradeInv(si), i * 50);
         },
-        className: "btn",
-        style: {
-          fontSize: "var(--fs-xs)",
-          padding: "3px 6px"
-        }
+        className: "btn btn--s"
       }, "\u26A1 \u2192+", ms, " (", totalCost, ")") : null;
     })())), React.createElement("div", {
       className: "row gap-1 mt-2"
@@ -18922,65 +18880,34 @@ function InvPanel({
         onEquip(si);
         setSelInvIdx(-1);
       },
-      className: "btn",
-      style: {
-        flex: 1,
-        fontSize: "var(--fs-xs)",
-        padding: "4px"
-      }
+      className: "btn btn--s f1"
     }, "Equip"), isEq && React.createElement("button", {
       onClick: () => {
         if (onSelectForUpgrade) onSelectForUpgrade(it, si);
         setSelInvIdx(-1);
       },
-      className: "btn",
-      style: {
-        flex: 1,
-        fontSize: "var(--fs-xs)",
-        padding: "4px"
-      }
+      className: "btn btn--s f1"
     }, "\u2692 Upgrade"), isEq && React.createElement("button", {
       onClick: () => onToggleLockInv(si),
-      className: "btn",
-      style: {
-        flex: 1,
-        fontSize: "var(--fs-xs)",
-        padding: "4px",
-        color: it.locked ? "var(--hp)" : "var(--text-2)"
-      }
+      className: `btn btn--s f1 ${it.locked ? "c-hp" : "c-2"}`
     }, it.locked ? "🔓" : "🔒"), it.type === "martial" && React.createElement("button", {
       onClick: () => {
         onEquip(si);
         setSelInvIdx(-1);
       },
-      className: "btn",
-      style: {
-        flex: 1,
-        fontSize: "var(--fs-xs)",
-        padding: "4px"
-      }
+      className: "btn btn--s f1"
     }, "Equip"), it.type === "martial" && React.createElement("button", {
       onClick: () => {
         onToggleLockInv(si);
       },
-      className: "btn",
-      style: {
-        flex: 1,
-        fontSize: "var(--fs-xs)",
-        padding: "4px",
-        color: it.locked ? "var(--hp)" : "var(--text-2)"
-      }
+      className: `btn btn--s f1 ${it.locked ? "c-hp" : "c-2"}`
     }, it.locked ? "🔓 Unlock" : "🔒 Lock"), (() => {
       const ck = it.setId ? "set:" + it.setId : it.type === "martial" && it.schoolId ? "art:" + it.schoolId : null;
       return ck && codexIndex().map[ck] ? React.createElement("button", {
         onClick: () => openCodex(ck),
-        className: "btn",
+        className: "btn btn--s",
         title: "Encyclopedia",
-        "aria-label": "Encyclopedia",
-        style: {
-          fontSize: "var(--fs-xs)",
-          padding: "4px 8px"
-        }
+        "aria-label": "Encyclopedia"
       }, "\uD83D\uDCD6") : null;
     })()));
   })());
@@ -19005,29 +18932,12 @@ function MartialPanel({
   return React.createElement("div", {
     className: "card"
   }, martial ? React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6,
-      marginBottom: 4,
-      opacity: locked ? .65 : 1
-    }
+    className: `row gap-2 mb-1${locked ? " dim45" : ""}`
   }, React.createElement("div", {
+    className: `art-tile cat-b r--${martial.rarity}${locked ? " is-off" : ""}`,
     onClick: () => !locked && onUneq(),
     onMouseEnter: ev => tip.show(ev, martial),
-    onMouseLeave: tip.hide,
-    style: {
-      width: 56,
-      height: 56,
-      borderRadius: 4,
-      background: "var(--inset)",
-      cursor: locked ? "default" : "pointer",
-      flexShrink: 0,
-      border: `1px solid ${R_COLOR[martial.rarity]}`,
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center"
-    }
+    onMouseLeave: tip.hide
   }, React.createElement("div", {
     className: "fs-2xl"
   }, martial.moves[0]?.icon || "📜")), React.createElement("div", {
@@ -19048,52 +18958,25 @@ function MartialPanel({
       e.stopPropagation();
       onLockMartial();
     },
-    className: "btn",
-    style: {
-      fontSize: "var(--fs-xs)",
-      padding: "2px 6px",
-      color: martial.locked ? "var(--hp)" : "var(--text-2)"
-    }
+    className: `btn btn--s ${martial.locked ? "c-hp" : "c-2"}`
   }, martial.locked ? "🔓 Unlock" : "🔒 Lock"), !locked && !martial.locked && React.createElement("button", {
     onClick: onUneq,
-    className: "btn",
-    style: {
-      fontSize: "var(--fs-xs)",
-      padding: "2px 6px",
-      color: "var(--danger)"
-    }
+    className: "btn btn--s c-d"
   }, "\u2715 Unequip"), martial.locked && React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--hp)"
-    }
+    className: "fs-xs c-hp"
   }, "\uD83D\uDD12 Locked")), martial.moves.map((m, mi) => React.createElement("div", {
-    key: m.id,
-    style: {
-      fontSize: "var(--fs-xs)",
-      padding: "3px 5px",
-      marginTop: 2,
-      background: (m.currentCd || 0) > 0 ? "var(--inset)" : "var(--inset)",
-      borderRadius: 4,
-      border: "1px solid var(--line)",
-      opacity: (m.currentCd || 0) > 0 ? .45 : 1
-    }
+    className: `line-in bd${(m.currentCd || 0) > 0 ? " dim45" : ""}`,
+    key: m.id
   }, React.createElement("div", {
     className: "row jc-sb ai-c"
   }, React.createElement("span", {
     className: "c-1 b"
   }, m.icon, " ", m.name, (m.skillLv || 0) > 0 && React.createElement("span", {
-    style: {
-      color: "var(--gold)",
-      marginLeft: 3
-    }
+    className: "c-g ml-1"
   }, "+", m.skillLv)), React.createElement("span", {
     className: "row ai-c gap-1"
   }, React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: (m.currentCd || 0) > 0 ? "var(--danger)" : "var(--text-2)"
-    }
+    className: `fs-xs ${(m.currentCd || 0) > 0 ? "c-d" : "c-2"}`
   }, "CD:", (m.currentCd || 0) > 0 ? m.currentCd : m.cd), onReadBook && mi < 3 && (() => {
     const n = bookCount(run.inventory, mi + 1);
     const max = (m.skillLv || 0) >= 15;
@@ -19106,18 +18989,9 @@ function MartialPanel({
       className: "item-ic"
     }, SKILLBOOK_ICONS[mi]), ` ×${n}`, n > 0 && !max && React.createElement("span", null, " · Read"));
   })())), React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      marginTop: 1
-    }
+    className: "fs-xs c-1"
   }, skillText(m, run.martial)))))) : React.createElement("div", {
-    style: {
-      color: "var(--text-3)",
-      fontSize: "var(--fs-sm)",
-      textAlign: "center",
-      padding: 6
-    }
+    className: "none-t"
   }, "No martial art"));
 }
 function EffectChip({
@@ -19175,15 +19049,20 @@ function EffectChip({
   };
   useEffect(() => () => clearTimeout(t.current), []);
   return React.createElement("span", {
-    ref: chipRef,
+    ref: el => {
+      chipRef.current = el;
+      if (el) el.__hold = () => effectSheet(fx);
+    },
     className: `fxc ${ef.kind === "debuff" ? "bad" : "good"}${size === "sm" ? " sm" : ""}`,
     tabIndex: 0,
     "data-codex": EFFECTS[fx.id] ? "fx:" + fx.id : undefined,
-    onMouseEnter: enter,
+    onMouseEnter: () => {
+      if (!byTouch()) enter();
+    },
     onMouseLeave: leave,
     onClick: e => {
       e.stopPropagation();
-      setOpen(o => !o);
+      if (byTouch()) openSheet(effectSheet(fx));else setOpen(o => !o);
     },
     onBlur: e => {
       if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
@@ -19842,9 +19721,9 @@ function HpBar({
       height: h
     }
   }, React.createElement("div", {
+    className: `${pct > 25 ? "hp-ok" : "hp-low"}`,
     style: {
-      width: `${pct}%`,
-      background: pct > 25 ? "var(--hp)" : "var(--danger)"
+      width: `${pct}%`
     }
   }), g > 0 && React.createElement("div", {
     className: "ghost",
@@ -19878,17 +19757,22 @@ function ActorCard({
 }) {
   const [open, setOpen] = useState(false);
   return React.createElement("div", {
+    ref: holdRef(() => unitSheet({
+      name,
+      icon,
+      hp,
+      maxHp,
+      shield,
+      info,
+      fx,
+      codex
+    })),
     className: `panel actor-card ${side}${acting ? " acting" : ""}`,
     "data-codex": codex
   }, React.createElement("div", {
     className: "ac-head"
   }, React.createElement("span", {
-    className: `medal el--${elemId || "none"}`,
-    style: {
-      width: 36,
-      height: 36,
-      fontSize: "var(--fs-lg)"
-    }
+    className: `medal el--${elemId || "none"} medal--36`
   }, icon), React.createElement("div", {
     className: "f1 mw0"
   }, React.createElement("div", {
@@ -20187,16 +20071,22 @@ function BattleView({
   }, React.createElement("div", {
     className: "side side-l"
   }, React.createElement("div", {
+    ref: holdRef(() => unitSheet({
+      name: run.heroName || "Player",
+      icon: "🧙",
+      hp,
+      maxHp,
+      shield: run.shield,
+      info: pInfo,
+      fx: playerEffects(run)
+    })),
     className: `unit player${pReady && phase === "combat" ? " ready" : ""}`,
     title: run.heroName || "Player",
     style: {
       "--ucol": elem?.color
     }
   }, React.createElement("div", {
-    className: "u-sprite",
-    style: {
-      animation: anim === "attacking" ? "emojiAttack .4s ease-out" : anim === "casting" ? "emojiSkill .4s ease-out" : "idleFloat 2.4s ease-in-out infinite"
-    }
+    className: `u-sprite an-${anim === "attacking" ? "atk" : anim === "casting" ? "cast" : "idle"}`
   }, "\uD83E\uDDD9")), run.clone && run.clone.hp > 0 && React.createElement("div", {
     className: "unit clone",
     title: `Shadow · ${run.clone.hp}/${run.clone.maxHp}`,
@@ -20216,22 +20106,29 @@ function BattleView({
     const acted = eFlash && eFlash.id === e.id;
     return React.createElement("div", {
       key: e.id,
-      className: `unit enemy${e.isBoss ? " boss" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"}`,
+      className: `unit enemy${e.isBoss ? " boss" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
       onClick: () => alive && onTarget(i),
       "data-codex": "en:" + e.defId,
+      ref: holdRef(() => unitSheet({
+        name: e.name,
+        icon: ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN,
+        hp: e.hp,
+        maxHp: e.maxHp,
+        shield: e.shield,
+        info: eInfo(e),
+        fx: enemyEffects(e),
+        skills: e.skills,
+        codex: codexIndex().map["en:" + e.defId] ? "en:" + e.defId : null
+      })),
       title: e.name,
       style: {
-        cursor: alive ? "pointer" : "default",
         "--ucol": ELEM_MAP[e.elemId]?.color
       }
     }, alive && phase === "combat" && React.createElement(IntentTag, {
       it: enemyIntent(e, run),
       soon: nextKey === e.id
     }), React.createElement("div", {
-      className: "u-sprite",
-      style: {
-        animation: !alive ? "emojiDeath .5s ease-out forwards" : "idleFloat 2.6s ease-in-out infinite"
-      }
+      className: `u-sprite an-${alive ? "idle" : "dead"}`
     }, ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN));
   })), stageBanner && React.createElement(StageTransition, {
     key: `sb${stageBanner.stage}`,
@@ -20303,6 +20200,7 @@ function BattleView({
         onPreviewSkill && onPreviewSkill(null);
         !dis && onSkill(mi);
       },
+      ref: holdRef(() => skillSheet(m, martial, est)),
       "aria-disabled": dis,
       className: `btn skill2${dis ? " is-dis" : ""}`,
       title: skillText(m, martial),
@@ -20416,14 +20314,12 @@ function FileButton({
     className: className,
     onClick: () => ref.current && ref.current.click()
   }, label), React.createElement("input", {
+    className: "hide",
     ref: ref,
     type: "file",
     accept: accept,
     tabIndex: -1,
     "aria-hidden": "true",
-    style: {
-      display: "none"
-    },
     onChange: e => {
       const inp = e.target;
       const f = inp.files?.[0];
@@ -20446,17 +20342,13 @@ function ConfirmModal({
   danger = true
 }) {
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onCancel
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in",
+    className: "panel panel--main modal fade-in mw-460 ta-l",
     role: "alertdialog",
     "aria-modal": "true",
     "aria-label": title,
-    style: {
-      maxWidth: 460,
-      textAlign: "left"
-    },
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -20499,29 +20391,19 @@ function SaveErrorScreen({
 }) {
   const [ask, setAsk] = useState(false);
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
+    className: "panel panel--main modal ev fade-in mw-560 ta-l",
     role: "alertdialog",
-    "aria-label": "Your save could not be read",
-    style: {
-      maxWidth: 560,
-      textAlign: "left"
-    }
+    "aria-label": "Your save could not be read"
   }, React.createElement("div", {
     className: "modal-t mb-1"
   }, "Your save could not be read"), React.createElement("div", {
     className: "fs-md c-1 mb-2"
   }, "The saved game in this browser is damaged. Nothing has been deleted."), backup ? React.createElement("div", {
-    className: "inset fs-sm mb-3",
-    style: {
-      padding: "8px 10px"
-    }
+    className: "inset fs-sm mb-3 p-2"
   }, `Backup found: Lv.${backup.cl} · ${REALMS[REALM_RANK(backup.cl)]} · Power ${powerOf(backup)}`) : React.createElement("div", {
-    className: "inset fs-sm mb-3",
-    style: {
-      padding: "8px 10px"
-    }
+    className: "inset fs-sm mb-3 p-2"
   }, "No backup copy was found. If you exported a save file earlier, import it."), React.createElement("div", {
     className: "row col gap-2"
   }, backup && React.createElement("button", {
@@ -20590,7 +20472,7 @@ function TelAsk({
   onLater
 }) {
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
     className: "panel panel--main modal fade-in tel-ask",
     role: "alertdialog",
@@ -20643,7 +20525,7 @@ function DataModal({
     }
   }, TEL.state(l) === "yes" ? "On" : "Off"));
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
     className: "panel panel--main modal fade-in tel-m",
@@ -20724,7 +20606,7 @@ function FeedbackModal({
     });
   };
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
     className: "panel panel--main modal fade-in fb-m",
@@ -20832,12 +20714,9 @@ function CharSelectModal({
     const fi = FACTION_INFO[elem];
     const e = ELEM_MAP[elem];
     return React.createElement("div", {
-      style: OVL
+      className: "ovl"
     }, React.createElement("div", {
-      className: `panel panel--main modal ev fade-in el--${elem}`,
-      style: {
-        maxWidth: 520
-      }
+      className: `panel panel--main modal ev fade-in el--${elem} mw-520`
     }, React.createElement(CsSteps, {
       step: 3
     }), React.createElement("div", {
@@ -20873,48 +20752,29 @@ function CharSelectModal({
       className: "row gap-2 mt-3 jc-c"
     }, React.createElement("button", {
       onClick: () => setStep(2),
-      className: "btn",
-      style: {
-        padding: "7px 14px",
-        fontSize: "var(--fs-md)"
-      }
+      className: "btn btn--m"
     }, "\u2190 Back"), React.createElement("button", {
       onClick: () => onStart(elem, pickedArt, hero),
-      className: "btn btn--primary btn-lg",
-      style: {
-        fontSize: "var(--fs-lg)"
-      }
+      className: "btn btn--primary btn-lg btn--l"
     }, "Set out \u2192"))));
   }
   if (step === 2 && elem) {
     return React.createElement("div", {
-      style: OVL
+      className: "ovl"
     }, React.createElement("div", {
-      className: "panel panel--main modal ev fade-in",
-      style: {
-        maxWidth: 660
-      }
+      className: "panel panel--main modal ev fade-in mw-660"
     }, React.createElement(CsSteps, {
       step: 2
     }), React.createElement("div", {
-      style: {
-        fontSize: "var(--fs-xl)",
-        color: "var(--gold)",
-        marginBottom: 3,
-        marginTop: 6,
-        textTransform: "uppercase"
-      }
+      className: "cs-h"
     }, "Choose Martial Art"), React.createElement("div", {
       className: "c-1 fs-sm mb-3"
     }, "Your first martial art. More arts drop on the road; switch them any time in the Martial Arts tab."), React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))",
-        gap: 3
-      }
+      className: "g-art"
     }, MARTIAL_SCHOOLS.map(sc => {
       const sel = pickedArt?.schoolId === sc.id;
       return React.createElement("div", {
+        className: `cs-art${sel ? " on" : ""}`,
         key: sc.id,
         onClick: () => {
           const art = {
@@ -20940,45 +20800,14 @@ function CharSelectModal({
             cp: R_CP.common * 4
           };
           setPickedArt(art);
-        },
-        style: {
-          background: sel ? "var(--gold-wash)" : "var(--inset)",
-          border: sel ? "2px solid var(--gold)" : "1px solid var(--r-common)",
-          borderRadius: 4,
-          padding: "4px 2px",
-          cursor: "pointer",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          aspectRatio: "1",
-          minHeight: 0
         }
       }, React.createElement("span", {
         className: "fs-lg"
       }, sc.moves[0]?.icon || "📜"), React.createElement("div", {
-        style: {
-          fontSize: "var(--fs-xs)",
-          color: "var(--text)",
-          fontWeight: 600,
-          textAlign: "center",
-          marginTop: 1,
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-          maxWidth: "100%",
-          padding: "0 1px"
-        }
+        className: "fs-xs c-1 b ta-c cut"
       }, sc.name));
     })), pickedArt && React.createElement("div", {
-      style: {
-        padding: "8px 10px",
-        background: "var(--inset)",
-        borderRadius: 8,
-        border: "1px solid var(--r-common)",
-        marginTop: 6,
-        textAlign: "left"
-      }
+      className: "well mt-2 ta-l cat-b r--common"
     }, React.createElement("div", {
       className: "fs-sm c-1 b mb-1"
     }, pickedArt.moves?.[0]?.icon, " ", pickedArt.name), React.createElement("div", {
@@ -20989,15 +20818,8 @@ function CharSelectModal({
     }, t.replace("tag-", "").toUpperCase()))), React.createElement("div", {
       className: "fs-xs c-1 mb-1"
     }, pickedArt.desc), (pickedArt.moves || []).map((m, mi) => React.createElement("div", {
-      key: m.id,
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)",
-        padding: "3px 6px",
-        marginBottom: 2,
-        background: "var(--inset)",
-        borderRadius: 4
-      }
+      className: "line-in",
+      key: m.id
     }, React.createElement("span", {
       className: "c-1"
     }, "S", mi + 1, ": ", m.name), m.power > 0 && React.createElement("span", {
@@ -21012,27 +20834,17 @@ function CharSelectModal({
       className: "row gap-2 mt-3 jc-c"
     }, React.createElement("button", {
       onClick: () => setStep(1),
-      className: "btn",
-      style: {
-        padding: "7px 14px",
-        fontSize: "var(--fs-md)"
-      }
+      className: "btn btn--m"
     }, "\u2190 Back"), React.createElement("button", {
       onClick: () => pickedArt && setStep(3),
       disabled: !pickedArt,
-      className: "btn btn--primary btn-lg",
-      style: {
-        fontSize: "var(--fs-lg)"
-      }
+      className: "btn btn--primary btn-lg btn--l"
     }, "Next \u2192"))));
   }
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in cs-open",
-    style: {
-      maxWidth: 620
-    }
+    className: "panel panel--main modal ev fade-in cs-open mw-620"
   }, React.createElement("div", {
     className: "fs-xl c-g mb-1 cs-title"
   }, "Path of Heroes"), React.createElement(CsSteps, {
@@ -21041,13 +20853,7 @@ function CharSelectModal({
     className: "fs-xs c-2 mb-2 mt-1"
   }, "Five currents meet in the Five Reaches. Choose the one you are born to \u2014 each element strengthens the next around the ring, and the dashed star shows which one beats which."), savedPlayer && React.createElement("button", {
     onClick: onLoadSave,
-    className: "btn",
-    style: {
-      width: "100%",
-      padding: "7px",
-      fontSize: "var(--fs-md)",
-      marginBottom: 10
-    }
+    className: "btn btn--m w-full mb-3"
   }, "\uD83D\uDCC2 Continue \u2014 Lv.", savedPlayer.cl, " ", REALMS[REALM_RANK(savedPlayer.cl)]), (() => {
     const short = typeof window !== "undefined" && window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
     const S = short ? Math.max(180, Math.min(300, window.innerHeight - 150)) : Math.max(280, Math.min(360, (typeof window !== "undefined" ? window.innerWidth : 400) - 56));
@@ -21100,19 +20906,13 @@ function CharSelectModal({
     return React.createElement("div", {
       className: "cs-ring",
       style: {
-        position: "relative",
         width: S,
         height: S,
-        margin: short ? "0 auto 44px" : "0 auto 64px"
+        marginBottom: short ? 44 : 64
       }
     }, React.createElement("svg", {
-      viewBox: `0 0 ${S} ${S}`,
-      style: {
-        position: "absolute",
-        inset: 0,
-        pointerEvents: "none",
-        overflow: "visible"
-      }
+      className: "fill-svg",
+      viewBox: `0 0 ${S} ${S}`
     }, React.createElement("defs", null, ["g", "on", "bad", "off"].map(k => React.createElement("marker", {
       key: k,
       id: `pa-${k}`,
@@ -21135,16 +20935,14 @@ function CharSelectModal({
         y2 = cy + rr * Math.sin(a2);
       const rel = selElem && (selElem.id === f.e.id || selElem.id === t.e.id);
       return React.createElement("path", {
+        className: "tr-3",
         key: `g${i}`,
         d: `M${x1},${y1} A${rr},${rr} 0 0 1 ${x2},${y2}`,
         fill: "none",
         stroke: rel ? "var(--text-2)" : "var(--line-strong)",
         strokeWidth: rel ? 2 : 1.2,
         opacity: selElem && !rel ? .35 : .85,
-        markerEnd: "url(#pa-g)",
-        style: {
-          transition: "all .3s"
-        }
+        markerEnd: "url(#pa-g)"
       });
     }), counterEdges.map((edge, i) => {
       const f = nodes[edge.from];
@@ -21164,10 +20962,8 @@ function CharSelectModal({
       const mx = (x1 + x2) / 2,
         my = (y1 + y2) / 2;
       return React.createElement("g", {
-        key: `c${i}`,
-        style: {
-          transition: "all .3s"
-        }
+        className: "tr-3",
+        key: `c${i}`
       }, React.createElement("line", {
         x1: x1,
         y1: y1,
@@ -21198,63 +20994,27 @@ function CharSelectModal({
       const isCountered = selElem?.counters === e.id;
       const isCounter = selElem?.weakTo === e.id;
       return React.createElement("div", {
+        className: `cs-el${sel ? " sel" : isCountered ? " weak" : isCounter ? " strong" : ""}`,
         key: e.id,
         onClick: () => setElem(e.id),
         style: {
-          position: "absolute",
           left: x - 32,
           top: y - 32,
-          width: 64,
-          height: 64,
-          borderRadius: "50%",
-          cursor: "pointer",
-          background: `radial-gradient(circle,${e.color}${sel ? "55" : isCountered ? "33" : "11"},transparent 70%)`,
-          border: `2.5px solid ${e.color}${sel ? "cc" : isCountered ? "88" : isCounter ? "66" : "33"}`,
-          boxShadow: sel ? `0 0 24px ${e.color}66,inset 0 0 12px ${e.color}22` : isCountered ? `0 0 12px ${e.color}33` : "none",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          transform: sel ? "scale(1.18)" : isCountered || isCounter ? "scale(1.06)" : "scale(1)",
-          transition: "all .25s ease-out",
-          zIndex: sel ? 5 : isCountered ? 3 : 1
+          "--c": e.color
         }
       }, React.createElement("div", {
-        style: {
-          fontSize: "var(--fs-xl)",
-          lineHeight: 1
-        }
+        className: "fs-xl lh-1"
       }, e.icon), React.createElement("div", {
-        style: {
-          fontSize: "var(--fs-xs)",
-          color: "var(--text)",
-          fontWeight: 600,
-          marginTop: 1
-        }
+        className: "fs-xs c-1 b"
       }, e.name));
     }), React.createElement("div", {
-      style: {
-        position: "absolute",
-        top: "50%",
-        left: "50%",
-        transform: "translate(-50%,-50%)",
-        textAlign: "center",
-        pointerEvents: "none"
-      }
+      className: "mid-abs"
     }, React.createElement("div", {
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: "var(--gold)",
-        letterSpacing: 3,
-        fontWeight: 600
-      }
+      className: "fs-xs c-g b ls-3"
     }, "FIVE REACHES")), React.createElement("div", {
-      className: "penta-legend",
+      className: "penta-legend penta-pos",
       style: {
-        position: "absolute",
-        top: S + 8,
-        left: "50%",
-        transform: "translateX(-50%)"
+        top: S + 8
       }
     }, React.createElement("span", null, React.createElement("i", {
       className: "pl-solid"
@@ -21263,17 +21023,12 @@ function CharSelectModal({
     }), "Beats (in battle)"), selElem && React.createElement("span", {
       className: "c-1"
     }, `${ELEM_MAP[selElem.counters]?.icon} ${ELEM_MAP[selElem.counters]?.name} +28%`), selElem && React.createElement("span", {
-      style: {
-        color: "var(--danger)"
-      }
+      className: "c-d"
     }, `${ELEM_MAP[selElem.weakTo]?.icon} ${ELEM_MAP[selElem.weakTo]?.name} −20%`)));
   })(), React.createElement("div", {
     className: "cs-side"
   }, elem && React.createElement("div", {
-    className: "cs-fac",
-    style: {
-      borderColor: `${ELEM_MAP[elem]?.color}55`
-    }
+    className: `cs-fac cat-b55 el--${elem}`
   }, React.createElement("div", {
     className: "cs-fac-h"
   }, React.createElement("span", {
@@ -21291,14 +21046,29 @@ function CharSelectModal({
   }, "Pick an element on the ring."), React.createElement("button", {
     onClick: () => elem && setStep(2),
     disabled: !elem,
-    className: "btn btn--primary btn-lg",
-    style: {
-      width: "100%",
-      fontSize: "var(--fs-lg)"
-    }
+    className: "btn btn--primary btn-lg btn--l w-full"
   }, "Next \u2192"))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.3",
+  date: "22/12/2026",
+  changes: [{
+    cat: "PvP",
+    items: ["Duels are checked by the server: it gives each duel its random seed, fights it again from the skills you pressed and records only its own result", "Rank blessings no longer count in duels or in the Power on the Hero Board: they are drawn by luck and kept for good, so the draw decided fights between equal heroes", "Season 1.1.3 starts with an empty board. Your next Endless clear at stage 20 or higher enters your hero"]
+  }, {
+    cat: "Reports",
+    items: ["Story, Endless and Hunt: every wave report has three pages — Summary, Skills (uses, damage, share, healing) and Effects", "Effects are counted for both sides: landed or resisted, critical hits, Burn and Poison damage, shields, dodges, counter-attacks, Dual Attacks, extra turns. Duels show them too", "A wave you lose has a report too, on the Fallen screen and in the Report tab"]
+  }, {
+    cat: "Phones",
+    items: ["Press and hold gear, a skill, an effect or an enemy to read about it in a sheet from the right; a quick tap works as before", "Every button, list and slider is at least 40 px tall for fingers; tapping a skill's effect icon now uses the skill", "Text and pictures are no longer marked when you drag or hold; names, codes and input fields can still be copied"]
+  }, {
+    cat: "Fixes",
+    items: ["Gear Advisor: recommended gear pictures are no longer squeezed", "Wave reports count each wave on its own; the numbers used to add up over the run, under the first wave's enemies", "The multi-debuff branches (such as Cascade) always pick one of their three effects; one time in four they picked none", "Earthshatter's stun follows the duel rules: Effect Resistance, 15–85% chance and one turn of immunity"]
+  }, {
+    cat: "Under the hood",
+    items: ["One battle engine for the game and the server, about three times faster; the source is split into modules and shared styles", "Copyright: the whole game is © 2026 Đỗ Thiên Ân, all rights reserved. Playing stays free; see Settings → Credits"]
+  }]
+}, {
   ver: "v1.1.2f",
   date: "22/12/2026",
   changes: [{
@@ -21708,14 +21478,10 @@ function ChangelogModal({
     return n;
   });
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in",
-    style: {
-      maxWidth: 720,
-      textAlign: "left"
-    },
+    className: "panel panel--main modal fade-in mw-720 ta-l",
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -21729,11 +21495,7 @@ function ChangelogModal({
   }, "\u2715")), LOGS.map(log => React.createElement(React.Fragment, {
     key: log.ver
   }, log.ver === "v6.6.7" && React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text-2)",
-      margin: "8px 0"
-    }
+    className: "fs-xs c-2 my-2"
   }, "Older developer history (English only)"), React.createElement("div", {
     className: "inset cl-ver",
     "data-notr": log.ver.startsWith("v6") ? "" : undefined
@@ -21742,18 +21504,9 @@ function ChangelogModal({
     onClick: () => tog(log.ver),
     "aria-expanded": open.has(log.ver)
   }, React.createElement("span", null, React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-md)",
-      letterSpacing: 0,
-      textTransform: "none"
-    }
+    className: "sect-n"
   }, log.ver), " ", React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text-2)",
-      fontWeight: 400,
-      letterSpacing: 0
-    }
+    className: "sect-s"
   }, log.date)), React.createElement("span", {
     className: "chev"
   })), open.has(log.ver) && log.changes.map(c => React.createElement("div", {
@@ -21799,7 +21552,7 @@ function FxTable({
 }) {
   const p = fx?.p || {},
     e = fx?.e || {};
-  const ids = Object.keys(EFFECTS).filter(id => [p, e].some(o => o["land:" + id] || o["res:" + id]));
+  const ids = Object.keys(EFFECTS).filter(id => EFFECTS[id].kind !== "buff" && [p, e].some(o => o["land:" + id] || o["res:" + id]));
   const cell = (o, id) => {
     const a = o["land:" + id] || 0,
       b = o["res:" + id] || 0;
@@ -21917,12 +21670,9 @@ function LootModal({
 }) {
   const [showSummary, setShowSummary] = useState(false);
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
-    style: {
-      maxWidth: 620
-    }
+    className: "panel panel--main modal ev fade-in mw-620"
   }, React.createElement("div", {
     className: "modal-t mb-1"
   }, "\u2694 Wave Cleared"), React.createElement("div", {
@@ -21935,21 +21685,10 @@ function LootModal({
     const tip = item.type === "equip" && item.mainStat ? `${STAT_LABEL[item.mainStat]} ${mainStatValue(item)}` : "";
     return React.createElement("div", {
       key: item.id,
-      className: "pop-in",
-      title: tip,
-      style: {
-        background: "var(--inset)",
-        borderRadius: 8,
-        padding: "6px 10px",
-        textAlign: "center",
-        border: `1px solid ${R_COLOR[item.rarity]}`,
-        minWidth: 50
-      }
+      className: `pop-in well ta-c cat-b r--${item.rarity || "common"}`,
+      title: tip
     }, React.createElement("div", {
-      style: {
-        fontSize: "var(--fs-lg)",
-        marginBottom: 1
-      }
+      className: "fs-lg"
     }, item.type === "martial" ? item.moves?.[0]?.icon || "📜" : React.createElement(GearPic, {
       it: item,
       size: 40,
@@ -21965,22 +21704,13 @@ function LootModal({
     "aria-label": "Battle report",
     "aria-expanded": showSummary,
     onClick: () => setShowSummary(!showSummary),
-    className: "btn",
-    style: {
-      padding: "8px 14px",
-      fontSize: "var(--fs-sm)"
-    }
+    className: "btn btn--m"
   }, "\uD83D\uDCCA"), React.createElement("button", {
     onClick: () => {
       SFX.loot();
       onCollect();
     },
-    className: "btn btn--primary",
-    style: {
-      padding: "8px 20px",
-      fontSize: "var(--fs-lg)",
-      fontWeight: 600
-    }
+    className: "btn btn--primary btn--l"
   }, "Collect \u2192"))));
 }
 function DeathModal({
@@ -21991,7 +21721,7 @@ function DeathModal({
   report
 }) {
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
     className: "panel panel--main modal ev fade-in death-m",
     role: "alertdialog",
@@ -22029,33 +21759,21 @@ function VictoryModal({
   onEndless
 }) {
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
-    style: {
-      maxWidth: 520
-    }
+    className: "panel panel--main modal ev fade-in mw-520"
   }, React.createElement("div", {
     className: "fs-2xl mb-1"
   }, "\uD83C\uDFC6"), React.createElement("div", {
-    className: "modal-t mb-1",
-    style: {
-      animation: "goldPulse 1.5s infinite"
-    }
+    className: "modal-t mb-1 pulse"
   }, "Immortality Achieved"), React.createElement("div", {
     className: "row gap-2 jc-c"
   }, React.createElement("button", {
     onClick: onEndless,
-    className: "btn btn-lg",
-    style: {
-      fontSize: "var(--fs-lg)"
-    }
+    className: "btn btn-lg btn--l"
   }, "\u267E Endless"), React.createElement("button", {
     onClick: onMenu,
-    className: "btn btn--primary btn-lg",
-    style: {
-      fontSize: "var(--fs-lg)"
-    }
+    className: "btn btn--primary btn-lg btn--l"
   }, "\u2630 Menu"))));
 }
 function BuffPickModal({
@@ -22063,12 +21781,9 @@ function BuffPickModal({
   onPick
 }) {
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
-    style: {
-      maxWidth: 620
-    }
+    className: "panel panel--main modal ev fade-in mw-620"
   }, React.createElement("div", {
     className: "fs-2xl mb-1"
   }, "\uD83C\uDF1F"), React.createElement("div", {
@@ -22076,22 +21791,11 @@ function BuffPickModal({
   }, "Rank-up"), React.createElement("div", {
     className: "c-1 fs-sm mb-3"
   }, "Choose 1 permanent buff"), React.createElement("div", {
-    style: {
-      display: "grid",
-      gap: 6
-    }
+    className: "g-1"
   }, choices.map(b => React.createElement("button", {
     key: b.id,
     onClick: () => onPick(b),
-    className: "btn",
-    style: {
-      border: `1px solid ${R_COLOR[b.rarity]}`,
-      padding: "9px 12px",
-      textAlign: "left",
-      display: "flex",
-      alignItems: "center",
-      gap: 9
-    }
+    className: `btn pick-row cat-b r--${b.rarity}`
   }, React.createElement("span", {
     className: "fs-2xl"
   }, b.icon), React.createElement("div", {
@@ -22111,12 +21815,9 @@ function SkillBranchModal({
   onPick
 }) {
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
-    style: {
-      maxWidth: 620
-    }
+    className: "panel panel--main modal ev fade-in mw-620"
   }, React.createElement("div", {
     className: "fs-2xl mb-1"
   }, "\u26A1"), React.createElement("div", {
@@ -22124,10 +21825,7 @@ function SkillBranchModal({
   }, `Skill Branch +${level}`), React.createElement("div", {
     className: "c-1 fs-sm mb-3"
   }, React.createElement("b", null, skillName), " ", React.createElement("span", null, `reached +${level}!`)), React.createElement("div", {
-    style: {
-      display: "grid",
-      gap: 6
-    }
+    className: "g-1"
   }, base && React.createElement("div", {
     className: "fs-xs c-2 ta-l"
   }, React.createElement("b", null, "Now:"), " ", React.createElement("span", null, skillText(base, art))), branches.map((b, i) => React.createElement("button", {
@@ -23123,10 +22821,7 @@ function EncyclopediaModal({
   }, CODEX_CATS.find(c => c.k === e.cat)?.l)))), sOpen && q.trim() && !sugg.length && React.createElement("div", {
     className: "cx-sugg"
   }, React.createElement("div", {
-    className: "fs-sm c-2",
-    style: {
-      padding: 8
-    }
+    className: "fs-sm c-2 p-2"
   }, "No page matches."))), !inline && React.createElement("button", {
     onClick: onClose,
     "data-close": true,
@@ -23168,10 +22863,7 @@ function EncyclopediaModal({
   }, `${f.icon} ${f.name}`)))), filtering && React.createElement("div", {
     className: "fs-xs c-2"
   }, `${list.length} results`, React.createElement("button", {
-    className: "btn btn--sm",
-    style: {
-      marginLeft: 8
-    },
+    className: "btn btn--sm ml-2",
     onClick: () => {
       setFTier("all");
       setFFx("");
@@ -23179,10 +22871,7 @@ function EncyclopediaModal({
   }, "Clear"))), React.createElement("div", {
     className: "cx-items"
   }, !catK ? React.createElement("div", {
-    className: "fs-sm c-2",
-    style: {
-      padding: 8
-    }
+    className: "fs-sm c-2 p-2"
   }, "Pick a section above, or search.") : groups.map(gr => {
     const fold = gr.raw === "T2" && !filtering;
     const open = !fold || openGrp.T2;
@@ -23215,10 +22904,7 @@ function EncyclopediaModal({
       className: "cx-is"
     }, e.sub)))));
   }), catK && !groups.length && React.createElement("div", {
-    className: "fs-sm c-2",
-    style: {
-      padding: 8
-    }
+    className: "fs-sm c-2 p-2"
   }, "Nothing matches these filters."))), React.createElement("div", {
     className: "cx-page",
     ref: pageRef
@@ -23229,14 +22915,9 @@ function EncyclopediaModal({
   return inline ? React.createElement("div", {
     className: "panel enc enc--inline"
   }, body) : React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal enc fade-in",
-    style: {
-      maxWidth: 1100,
-      width: "calc(100% - 32px)",
-      height: "calc(100vh - 32px)"
-    }
+    className: "panel panel--main modal enc fade-in enc-win"
   }, body));
 }
 function DismantleModal({
@@ -23248,12 +22929,9 @@ function DismantleModal({
   const dust = Math.max(1, (ri + 1) * 3 + (item.level || 0) * 2);
   const isMartial = item.type === "martial";
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
-    style: {
-      maxWidth: 420
-    }
+    className: "panel panel--main modal ev fade-in mw-420"
   }, React.createElement("button", {
     className: "btn btn--icon modal-x",
     "data-close": true,
@@ -23271,18 +22949,10 @@ function DismantleModal({
     className: "row gap-2 jc-c"
   }, React.createElement("button", {
     onClick: onCancel,
-    className: "btn",
-    style: {
-      padding: "6px 14px",
-      fontSize: "var(--fs-md)"
-    }
+    className: "btn btn--m"
   }, "Cancel"), React.createElement("button", {
     onClick: onConfirm,
-    className: "btn btn--danger",
-    style: {
-      padding: "6px 14px",
-      fontSize: "var(--fs-md)"
-    }
+    className: "btn btn--danger btn--m"
   }, "Dismantle"))));
 }
 function StageTransition({
@@ -23301,12 +22971,9 @@ function ElemChangeModal({
 }) {
   const [sel, setSel] = useState(null);
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
-    className: "panel panel--main modal ev fade-in",
-    style: {
-      maxWidth: 400
-    }
+    className: "panel panel--main modal ev fade-in mw-400"
   }, React.createElement("button", {
     className: "btn btn--icon modal-x",
     "data-close": true,
@@ -23317,23 +22984,11 @@ function ElemChangeModal({
   }, "\uD83D\uDD2E Change Element Path"), React.createElement("div", {
     className: "c-1 fs-sm mb-2"
   }, "Proficiency progress will reset. Choose wisely."), React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(5,1fr)",
-      gap: 4,
-      marginBottom: 10
-    }
+    className: "g-5 mb-3"
   }, ELEMENTS.filter(e => e.id !== currentElem).map(e => React.createElement("div", {
+    className: `el-pick el--${e.id}${sel === e.id ? " on" : ""}`,
     key: e.id,
-    onClick: () => setSel(e.id),
-    style: {
-      background: "var(--inset)",
-      border: `1px solid ${sel === e.id ? e.color + "77" : e.color + "22"}`,
-      borderRadius: 8,
-      padding: "6px 4px",
-      cursor: "pointer",
-      textAlign: "center"
-    }
+    onClick: () => setSel(e.id)
   }, React.createElement("div", {
     className: "fs-2xl"
   }, e.icon), React.createElement("div", {
@@ -23342,18 +22997,11 @@ function ElemChangeModal({
     className: "row gap-2 jc-c"
   }, React.createElement("button", {
     onClick: onCancel,
-    className: "btn",
-    style: {
-      padding: "6px 14px",
-      fontSize: "var(--fs-md)"
-    }
+    className: "btn btn--m"
   }, "Cancel"), React.createElement("button", {
     onClick: () => sel && onSelect(sel),
     disabled: !sel,
-    className: "btn btn--primary btn-md",
-    style: {
-      fontSize: "var(--fs-md)"
-    }
+    className: "btn btn--primary btn-md btn--m"
   }, "Confirm"))));
 }
 function useNarrow(px = 720) {
@@ -23455,17 +23103,13 @@ function EquipRecModalDesk({
     };
   }) : [];
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in adv",
+    className: "panel panel--main modal fade-in adv mw-760 ta-l",
     role: "dialog",
     "aria-modal": "true",
     "aria-label": "Gear Advisor",
-    style: {
-      maxWidth: 760,
-      textAlign: "left"
-    },
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -23575,10 +23219,7 @@ function EquipRecModalDesk({
   }, "Preview"), !plan && React.createElement("div", {
     className: "fs-sm c-2 mb-2"
   }, "The advisor tries every mix of your worn gear and the unlocked gear in your bag, then shows what would change. Nothing moves until you press Apply."), React.createElement("button", {
-    className: "btn btn--primary",
-    style: {
-      width: "100%"
-    },
+    className: "btn btn--primary w-full",
     onClick: () => {
       setPlan(advPlan(run, cfg));
       setApplied(false);
@@ -23586,20 +23227,14 @@ function EquipRecModalDesk({
   }, "Find the best gear"), plan && React.createElement("div", {
     className: "adv-res"
   }, plan.changes.length === 0 ? React.createElement("div", {
-    className: "inset fs-sm",
-    style: {
-      padding: 8
-    }
+    className: "inset fs-sm p-2"
   }, "Your current gear is already the best for these priorities.") : React.createElement("div", {
     className: "adv-ch"
   }, plan.changes.map(ch => React.createElement("div", {
     key: ch.slot.id,
     className: "inset adv-row"
   }, React.createElement("span", {
-    className: "item-ic big adv-pic",
-    style: ch.to ? {
-      "--cat": R_COLOR[ch.to.rarity]
-    } : undefined
+    className: `item-ic big adv-pic ${ch.to ? `r--${ch.to.rarity}` : ""}`
   }, React.createElement(GearPic, {
     it: ch.to,
     set: ch.to?.setId,
@@ -23613,10 +23248,7 @@ function EquipRecModalDesk({
   }, ch.from ? gearLabel(ch.from) : "—"), React.createElement("span", {
     "aria-hidden": "true"
   }, "\u2192"), React.createElement("b", null, ch.to ? gearLabel(ch.to) : "—"), ch.to && React.createElement("span", {
-    className: "fs-xs",
-    style: {
-      color: R_COLOR[ch.to.rarity]
-    }
+    className: `fs-xs cat-t r--${ch.to.rarity}`
   }, `${R_NAME[ch.to.rarity]}${ch.to.level ? ` +${ch.to.level}` : ""}`)), React.createElement("span", {
     className: "adv-why"
   }, ch.why.join(" · "))))), (plan.setsGained.length > 0 || plan.setsLost.length > 0) && React.createElement("div", {
@@ -23744,7 +23376,7 @@ function EquipRecModalPhone({
   }).filter(r => r.d !== 0) : [];
   const dcp = plan ? plan.cpAfter - plan.cpBefore : 0;
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
     className: "panel panel--main modal fade-in adv adv2",
@@ -23804,10 +23436,7 @@ function EquipRecModalPhone({
     key: ch.slot.id,
     className: "inset adv-row"
   }, React.createElement("span", {
-    className: "item-ic adv-pic",
-    style: ch.to ? {
-      "--cat": R_COLOR[ch.to.rarity]
-    } : undefined
+    className: `item-ic adv-pic ${ch.to ? `r--${ch.to.rarity}` : ""}`
   }, React.createElement(GearPic, {
     it: ch.to,
     set: ch.to?.setId,
@@ -23817,10 +23446,7 @@ function EquipRecModalPhone({
   })), React.createElement("span", {
     className: "adv-sw"
   }, React.createElement("b", null, ch.to ? gearLabel(ch.to) : "—"), ch.to && React.createElement("span", {
-    className: "fs-xs",
-    style: {
-      color: R_COLOR[ch.to.rarity]
-    }
+    className: `fs-xs cat-t r--${ch.to.rarity}`
   }, `${R_NAME[ch.to.rarity]} ${ch.to.level ? `+${ch.to.level}` : "+0"}`), React.createElement("span", {
     className: "fs-xs c-2"
   }, ch.why.join(" · ")))))), plan.changes.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
@@ -23941,20 +23567,11 @@ function UniversalUpgradeBox({
   const canEnh = is15 && !item.enhanced && hasEnh;
   const hasRf = (run.inventory || []).some(x => x.subtype === "reforge_stone");
   return React.createElement("div", {
-    className: "card",
-    style: {
-      padding: "8px 10px",
-      borderColor: "var(--line)"
-    }
+    className: "card p-2"
   }, React.createElement("div", {
     className: "row jc-sb ai-c mb-1"
   }, React.createElement("span", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--gold)",
-      fontWeight: 600,
-      letterSpacing: 1
-    }
+    className: "fs-xs c-g b ls-1"
   }, "\u2692 UPGRADE"), React.createElement("button", {
     onClick: onClose,
     className: "btn btn--icon btn--sm",
@@ -23963,10 +23580,7 @@ function UniversalUpgradeBox({
   }, "\u2715")), React.createElement("div", {
     className: "row gap-2 ai-c mb-2"
   }, React.createElement("div", {
-    className: "fs-xl up-pic",
-    style: {
-      "--cat": R_COLOR[item.rarity]
-    }
+    className: `fs-xl up-pic r--${item.rarity}`
   }, React.createElement(GearPic, {
     it: item,
     size: 56,
@@ -23974,14 +23588,7 @@ function UniversalUpgradeBox({
   })), React.createElement("div", {
     className: "f1 mw0"
   }, React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--text)",
-      fontWeight: 600,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap"
-    }
+    className: "fs-xs c-1 b cut"
   }, gearLabel(item), item.level > 0 && React.createElement("span", {
     className: "c-1"
   }, " +", item.level), item.enhanced && React.createElement("span", {
@@ -23989,17 +23596,9 @@ function UniversalUpgradeBox({
   }, " \u2726")), React.createElement("div", {
     className: "fs-xs c-1"
   }, source === "equip" ? "Equipped" : "Inventory", " \xB7 GS:", calcGearScore(item), setInfo && React.createElement("span", {
-    style: {
-      color: "var(--text)",
-      marginLeft: 4
-    }
+    className: "c-1 ml-1"
   }, setInfo.icon, setInfo.name)))), React.createElement("div", {
-    style: {
-      fontSize: "var(--fs-xs)",
-      color: "var(--gold-hi)",
-      fontWeight: 600,
-      marginBottom: 3
-    }
+    className: "main-l"
   }, "\u2726 ", STAT_LABEL[item.mainStat], " ", mainDisp), (item.allSubStats || []).map((sub, i) => {
     const visible = i < vis;
     const canRf = hasRf && is15 && (item.reforgedSub === undefined || item.reforgedSub === null || item.reforgedSub === i);
@@ -24007,73 +23606,39 @@ function UniversalUpgradeBox({
     return React.createElement("div", {
       key: i
     }, React.createElement("div", {
+      className: `sub-l${visible ? "" : " off"}${visible && is15 && canRf ? " can" : ""}${isRf ? " on" : ""}`,
       onClick: () => {
         if (visible && is15 && canRf && !locked) setReforgeSubIdx(isRf ? -1 : i);
-      },
-      style: {
-        fontSize: "var(--fs-xs)",
-        color: visible ? "var(--text-2)" : "var(--text-3)",
-        padding: "1px 3px",
-        borderRadius: 4,
-        cursor: visible && is15 && canRf ? "pointer" : "default",
-        background: isRf ? "var(--inset)" : "transparent",
-        border: isRf ? "1px solid var(--line)" : "1px solid transparent"
       }
     }, visible ? `· ${STAT_LABEL[sub.key]} ${sub.val}` : "· ???", visible && sub.rolls > 0 && React.createElement("span", {
       className: "c-g fs-xs"
     }, " (", sub.rolls, ")"), visible && is15 && canRf && React.createElement("span", {
-      style: {
-        float: "right",
-        fontSize: "var(--fs-xs)",
-        color: "var(--text)"
-      }
+      className: "fr fs-xs c-1"
     }, "\uD83D\uDD04")), isRf && React.createElement("div", {
-      style: {
-        padding: "3px 5px",
-        marginBottom: 2,
-        background: "var(--inset)",
-        borderRadius: 4
-      }
+      className: "line-in"
     }, React.createElement("div", {
       className: "fs-xs c-1 mb-1"
     }, "Reforge to:"), React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: "repeat(4,1fr)",
-        gap: 2
-      }
+      className: "g-4"
     }, ALL_STATS.filter(st => st !== item.mainStat && st !== sub.key && !(item.allSubStats || []).some((s, j) => j !== i && s.key === st)).map(st => React.createElement("button", {
       key: st,
       onClick: () => {
         onReforge(source === "equip" ? idx : null, i, st, source === "inv" ? idx : null);
         setReforgeSubIdx(-1);
       },
-      className: "btn",
-      style: {
-        padding: "1px",
-        fontSize: "var(--fs-xs)"
-      }
+      className: "btn btn--s"
     }, STAT_LABEL[st])), React.createElement("button", {
       onClick: () => {
         onReforge(source === "equip" ? idx : null, i, sub.key, source === "inv" ? idx : null);
         setReforgeSubIdx(-1);
       },
-      className: "btn",
-      style: {
-        padding: "1px",
-        fontSize: "var(--fs-xs)"
-      }
+      className: "btn btn--s"
     }, "Reroll"))));
   }), React.createElement("div", {
     className: "row gap-1 mt-2 wrap"
   }, canUp && React.createElement("button", {
     onClick: () => onUpgrade(source === "equip" ? idx : null, source === "inv" ? idx : null),
-    className: "btn",
-    style: {
-      flex: 1,
-      fontSize: "var(--fs-xs)",
-      padding: "4px 6px"
-    }
+    className: "btn btn--s f1"
   }, "\u25B2 +", item.level + 1, " (", DUST_COST[item.level + 1], "\uD83D\uDCA0)"), canUp && (() => {
     const ms = [3, 6, 9, 12, 15].find(m => m > item.level);
     if (!ms) return null;
@@ -24084,20 +23649,11 @@ function UniversalUpgradeBox({
       onClick: () => {
         for (let i = 0; i < ms - item.level; i++) setTimeout(() => onUpgrade(source === "equip" ? idx : null, source === "inv" ? idx : null), i * 50);
       },
-      className: "btn",
-      style: {
-        fontSize: "var(--fs-xs)",
-        padding: "3px 5px"
-      }
+      className: "btn btn--s"
     }, "\u26A1\u2192+", ms, " (", totalCost, ")") : null;
   })(), canEnh && React.createElement("button", {
     onClick: () => onEnhance(source === "equip" ? idx : null, source === "inv" ? idx : null),
-    className: "btn",
-    style: {
-      flex: 1,
-      fontSize: "var(--fs-xs)",
-      padding: "4px 6px"
-    }
+    className: "btn btn--s f1"
   }, "\uD83D\uDC8E Enhance")), React.createElement("div", {
     className: "fs-xs c-1 mt-1"
   }, "+", item.level, "/", cfg.maxLv, " \xB7 Dust: ", run.dustStore[item.slot] || 0), React.createElement("div", {
@@ -24344,7 +23900,7 @@ function HubHome({
   })), React.createElement("div", {
     className: "hc-info"
   }, React.createElement("div", {
-    className: "hc-name",
+    className: "hc-name can-copy",
     "data-notr": true
   }, player.heroName || "—", " ", React.createElement("span", {
     className: "c-2 hc-code"
@@ -24512,18 +24068,15 @@ function FirstFindModal({
   const f = FIRST_FIND[k];
   if (!f) return null;
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: e => {
       if (e.target === e.currentTarget) onClose();
     }
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in",
+    className: "panel panel--main modal fade-in mw-420",
     role: "dialog",
     "aria-modal": "true",
-    "aria-label": f.t,
-    style: {
-      maxWidth: 420
-    }
+    "aria-label": f.t
   }, React.createElement("div", {
     className: "fs-xs c-2 mb-1"
   }, "New find"), React.createElement("div", {
@@ -24558,10 +24111,7 @@ function CardGear({
     const e = (eq || []).find(x => x && x.sl === sd.id);
     return React.createElement("span", {
       key: sd.id,
-      className: `hb-gi${e ? "" : " empty"}`,
-      style: e ? {
-        borderColor: R_COLOR[e.r]
-      } : null,
+      className: `hb-gi${e ? "" : " empty"} ${e ? ` cat-b r--${e.r}` : ""}`,
       title: e ? `${R_LONG[e.r]} ${sd.name} +${e.lv}` : sd.name
     }, React.createElement("span", {
       className: "hb-gic",
@@ -24592,11 +24142,7 @@ function CardGearDetail({
     }, "Empty"));
     return React.createElement("div", {
       key: sd.id,
-      className: "hb-gdi",
-      style: {
-        borderColor: R_COLOR[e.r],
-        "--cat": R_COLOR[e.r]
-      },
+      className: `hb-gdi cat-b r--${e.r}`,
       title: `${R_LONG[e.r]} ${sd.name} +${e.lv}`
     }, React.createElement("span", {
       className: "hb-gdic"
@@ -24608,10 +24154,7 @@ function CardGearDetail({
     })), React.createElement("b", {
       className: "hb-gdlv"
     }, `+${e.lv}`), React.createElement("span", {
-      className: "fs-xs hb-gdr",
-      style: {
-        color: R_COLOR[e.r]
-      }
+      className: `fs-xs hb-gdr cat-t r--${e.r}`
     }, R_NAME[e.r]), e.set ? React.createElement("span", {
       className: "fs-xs c-2 hb-gds",
       title: SET_MAP[e.set]?.name
@@ -24747,7 +24290,7 @@ function HeroDetail({
   }, el?.icon), React.createElement("div", {
     className: "f1 mw0"
   }, React.createElement("b", {
-    className: "fs-lg",
+    className: "fs-lg can-copy",
     "data-notr": true
   }, x.name, " ", React.createElement("span", {
     className: "c-2 hb-code"
@@ -24922,7 +24465,7 @@ function HeroBoardView({
     className: "hb-rc fs-sm"
   }, "Keep this code to move your hero to another device: ", React.createElement("b", {
     "data-notr": true,
-    className: "hb-rcv"
+    className: "hb-rcv can-copy"
   }, rc)), l2 && !rc && React.createElement("details", {
     className: "hb-mv fs-xs"
   }, React.createElement("summary", null, "Moving from another device?"), React.createElement("div", {
@@ -25075,7 +24618,7 @@ function PvpResultModal({
     H = 70;
   const line = i => pts.map((x, k) => `${(k / Math.max(1, pts.length - 1) * W).toFixed(1)},${(H - x[i] * H).toFixed(1)}`).join(" ");
   return React.createElement("div", {
-    style: OVL
+    className: "ovl"
   }, React.createElement("div", {
     className: "panel panel--main modal fade-in pvp-rep",
     role: "alertdialog",
@@ -25188,13 +24731,10 @@ function HuntPrepModal({
   const ess = HUNT_ESSENCE[diff] + seals.length;
   const cnt = diff >= 2 ? "2–3" : "1–2";
   return React.createElement("div", {
-    style: OVL,
+    className: "ovl",
     onClick: onClose
   }, React.createElement("div", {
-    className: "panel panel--main modal fade-in hunt-prep",
-    style: {
-      maxWidth: 860
-    },
+    className: "panel panel--main modal fade-in hunt-prep mw-860",
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "modal-h"
@@ -25761,10 +25301,25 @@ function App() {
   const [huntPrep, setHuntPrep] = useState(null);
   const [previewMove, setPreviewMove] = useState(null);
   const tip = useTip();
-  const flash = useCallback(msg => {
+  const flash = useCallback((msg, ms = 1800) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 1800);
+    setTimeout(() => setToast(t => t === msg ? null : t), ms);
   }, []);
+  useEffect(() => {
+    const f = e => {
+      if (e.pointerType !== "touch" || !e.target.closest(".icell,.skill2,.unit,.actor-card")) return;
+      document.removeEventListener("pointerdown", f);
+      try {
+        if (localStorage.getItem("homa_hold")) return;
+        localStorage.setItem("homa_hold", "1");
+      } catch (e) {
+        return;
+      }
+      flash("👆 Press and hold gear, a skill, an effect or an enemy to read about it", 4200);
+    };
+    document.addEventListener("pointerdown", f);
+    return () => document.removeEventListener("pointerdown", f);
+  }, [flash]);
   const playAnim = useCallback(type => {
     setAnim(type);
     setTimeout(() => setAnim(null), 400);
@@ -27557,13 +27112,8 @@ function App() {
   }, (run.buffs || []).length ? React.createElement("div", {
     className: "row col gap-2"
   }, run.buffs.map((b, i) => React.createElement("div", {
-    key: b.id + i,
-    style: {
-      display: "flex",
-      gap: 8,
-      alignItems: "flex-start",
-      fontSize: "var(--fs-sm)"
-    }
+    className: "row gap-2 ai-s fs-sm",
+    key: b.id + i
   }, React.createElement("span", {
     className: "fs-lg"
   }, b.icon), React.createElement("div", null, React.createElement("b", null, b.name), React.createElement("div", {
@@ -27595,14 +27145,9 @@ function App() {
     onSelChange: () => setUpgradeTarget(null)
   }), React.createElement("button", {
     onClick: () => setShowEquipRec(true),
-    className: "btn",
-    style: {
-      marginTop: 8,
-      width: "100%"
-    }
+    className: "btn w-full mt-2"
   }, "Gear Advisor")), liveUpgradeTarget && React.createElement("div", {
-    style: OVL,
-    className: "up-ovl",
+    className: "up-ovl ovl",
     onClick: e => {
       if (e.target === e.currentTarget) setUpgradeTarget(null);
     }
@@ -27689,11 +27234,7 @@ function App() {
     }
   }), React.createElement("button", {
     onClick: () => setShowSkillPlan(true),
-    className: "btn",
-    style: {
-      marginTop: 8,
-      width: "100%"
-    }
+    className: "btn w-full mt-2"
   }, "\u2699 Skill Settings"), React.createElement("div", {
     className: "panel-t mt-4"
   }, `Art Library · ${(run.inventory || []).filter(it => it.type === "martial").length}`), React.createElement(InvPanel, {
@@ -27842,11 +27383,8 @@ function App() {
     }, React.createElement("span", {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
-      className: "c-2 fs-sm",
-      style: {
-        letterSpacing: 2
-      }
-    }, "v1.1.2f"), React.createElement(CurrencyBar, {
+      className: "c-2 fs-sm ls-2"
+    }, "v1.1.3"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -28098,32 +27636,11 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return React.createElement('div', {
-        style: {
-          padding: 20,
-          color: 'var(--danger)',
-          background: 'var(--panel)',
-          fontFamily: 'monospace',
-          fontSize: "var(--fs-lg)"
-        }
+        className: 'err-pg'
       }, React.createElement('h2', null, 'Game Error'), React.createElement('pre', {
-        style: {
-          whiteSpace: 'pre-wrap',
-          marginTop: 10
-        },
         "data-notr": ""
-      }, String(this.state.error)), /removeChild|insertBefore/.test(String(this.state.error)) && React.createElement('p', {
-        style: {
-          fontFamily: 'inherit',
-          fontSize: 'var(--fs-md)',
-          color: 'var(--text)'
-        }
-      }, "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload."), React.createElement('button', {
-        onClick: () => location.reload(),
-        style: {
-          marginTop: 10,
-          padding: '8px 16px',
-          cursor: 'pointer'
-        }
+      }, String(this.state.error)), /removeChild|insertBefore/.test(String(this.state.error)) && React.createElement('p', null, "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload."), React.createElement('button', {
+        onClick: () => location.reload()
       }, 'Reload'));
     }
     return this.props.children;
@@ -28143,7 +27660,7 @@ function LangGate() {
 }
 ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(ErrorBoundary, null, React.createElement(React.Fragment, null, React.createElement("div", {
   className: "world"
-}), React.createElement(App), React.createElement(LangGate))));
+}), React.createElement(App), React.createElement(SheetHost), React.createElement(LangGate))));
 </script>
 </body>
 </html>

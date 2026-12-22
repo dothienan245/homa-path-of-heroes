@@ -1,8 +1,8 @@
 HoMa: Path of Heroes — audio credits
 
 MUSIC
-- The theme "Đường Anh Hùng" was written for HoMa and is played live in the browser (see MUS in src/index.src.html).
-  Đàn tranh, đàn bầu and the cồng are synthesised by the game. MIT licence, like the rest of the code.
+- The theme "Đường Anh Hùng" was written for HoMa and is played live in the browser (see MUS in src/audio/audio.js).
+  Đàn tranh, đàn bầu and the cồng are synthesised by the game. © 2026 Đỗ Thiên Ân, see LICENSE.
 - assets/audio/music/* — single instrument notes used by the theme:
   sao_* (flute → sáo trúc), trung_* (marimba → t'rưng), trongcom_* (melodic tom → trống cơm),
   trong_* (taiko drum → trống đại), mo_* (woodblock → mõ)
@@ -21,4 +21,4 @@ SOUND EFFECTS (assets/audio/sfx)
   near 3 kHz. kill, fuse and skill0-2 low-passed.
 - assets/audio/sfx/school/* — skill sounds per martial school (v1.1.0c).
   *_b0, *_b1, *_ba: Kenney Impact Sounds / RPG Audio (CC0), re-pitched; *_ba with added reverb.
-  *_x, *_xa, *_c: synthesised for HoMa (MIT). Made with tools/sfx_render.py.
+  *_x, *_xa, *_c: synthesised for Path of Heroes (© 2026 Đỗ Thiên Ân, see LICENSE). Made with tools/sfx_render.py.

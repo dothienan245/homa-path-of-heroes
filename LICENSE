@@ -1,21 +1,46 @@
-MIT License
+PATH OF HEROES · CON ĐƯỜNG ANH HÙNG
+Copyright (c) 2026 Đỗ Thiên Ân. All rights reserved.
 
-Copyright (c) 2026 Đỗ Thiên Ân
+1. The source code, pictures, music, texts, names and design of this game belong to Đỗ Thiên Ân,
+   except for the work listed in point 4.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. You may play the game free of charge at its official address, and read this repository on GitHub
+   (including the viewing and forking that GitHub's Terms of Service give to every user of the site).
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. Everything else needs the author's written permission. This includes copying, changing, publishing,
+   hosting, redistributing or selling the game or any part of it, and using its pictures, music or
+   texts in another work.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Work by others keeps its own licence: icons from game-icons.net (CC BY 3.0), sounds by Kenney (CC0)
+   and FluidR3_GM (CC BY 3.0), Noto fonts (SIL Open Font License 1.1), React (MIT). The full list is in
+   the game under Settings > Credits and in assets/audio/CREDITS.txt.
+
+5. Versions up to and including v1.1.2f were published under the MIT License. Copies of those versions
+   stay under that licence; this notice applies to v1.1.3 and everything after it.
+
+6. The game is provided "as is", without warranty of any kind. The author is not liable for any claim or
+   damage that comes from using it.
+
+------------------------------------------------------------------------------------------------------
+
+Bản quyền (c) 2026 Đỗ Thiên Ân. Bảo lưu mọi quyền.
+
+1. Mã nguồn, hình ảnh, âm nhạc, nội dung chữ, tên gọi và thiết kế của game thuộc về Đỗ Thiên Ân, trừ các
+   tác phẩm nêu ở mục 4.
+
+2. Bạn được chơi game miễn phí tại địa chỉ chính thức và xem kho mã này trên GitHub (gồm quyền xem và
+   fork mà Điều khoản dịch vụ của GitHub dành cho mọi người dùng).
+
+3. Mọi việc khác phải có sự đồng ý bằng văn bản của tác giả, gồm sao chép, chỉnh sửa, phát hành, lưu trữ
+   để người khác chơi, phân phối lại hoặc bán game hay bất kỳ phần nào của game, và dùng hình ảnh, âm nhạc
+   hoặc nội dung chữ của game trong tác phẩm khác.
+
+4. Tác phẩm của người khác giữ nguyên giấy phép riêng: biểu tượng game-icons.net (CC BY 3.0), âm thanh
+   Kenney (CC0) và FluidR3_GM (CC BY 3.0), phông chữ Noto (SIL Open Font License 1.1), React (MIT). Danh
+   sách đầy đủ nằm trong game, mục Cài đặt > Ghi công, và trong assets/audio/CREDITS.txt.
+
+5. Các phiên bản tới hết v1.1.2f đã phát hành theo giấy phép MIT và giữ nguyên giấy phép đó; thông báo này
+   áp dụng từ v1.1.3 trở đi.
+
+6. Game được cung cấp "nguyên trạng", không kèm bảo đảm nào. Tác giả không chịu trách nhiệm cho khiếu nại
+   hay thiệt hại phát sinh từ việc sử dụng game.

@@ -14,7 +14,7 @@ function statRows({equips,stage=1,cl=1,buffs,mastery,martial}){
   return{core,extra}}
 function StatRows({P,pre}){const{core,extra}=statRows(P);const pv={};if(pre){const q=statRows(pre);[...q.core,...q.extra].forEach(r=>pv[r.id]=r.v)}
   const row=r=>{const d=pre?Math.round(((pv[r.id]||0)-r.v)*10)/10:0;
-    return <div key={r.id} className="stl-r"><span className="stl-k">{r.label}</span><span className="stl-v">{`${r.v}${r.u}`}{d!==0&&<span className="stl-d" style={{color:d>0?"var(--hp)":"var(--danger)"}}>{`${d>0?"+":""}${d}${r.u}`}</span>}</span></div>};
+    return <div key={r.id} className="stl-r"><span className="stl-k">{r.label}</span><span className="stl-v">{`${r.v}${r.u}`}{d!==0&&<span className={`stl-d ${d>0?"c-hp":"c-d"}`}>{`${d>0?"+":""}${d}${r.u}`}</span>}</span></div>};
   return <div className="stl">{core.map(row)}{extra.length>0&&<div className="stl-h fs-xs c-2">Combat</div>}{extra.map(row)}</div>}
 function StatsPanel({run,hoverEquip,showLv=true}){
   const{equips,stage,martial,cl,buffs,mastery,elemId,masteryLv}=run;
@@ -42,11 +42,11 @@ function StatsPanel({run,hoverEquip,showLv=true}){
       {showLv&&<span className="fs-xs c-1">Lv.{run.cl||1} · {REALMS[REALM_RANK(run.cl||1)]}</span>}
     </div>
     {activeNames.length>0&&<div className="row gap-1 wrap mb-1">
-      {activeNames.map((n,i)=><span key={i} style={{fontSize:"var(--fs-xs)",color:"var(--text)",background:"var(--inset)",border:"1px solid var(--line)",borderRadius:4,padding:"1px 5px",fontWeight:600}}>{n}</span>)}</div>}
+      {activeNames.map((n,i)=><span className="chip b" key={i}>{n}</span>)}</div>}
     {/* v1.1.2f: all fight numbers as rows */}
     <StatRows P={{equips,stage,cl,buffs,mastery,martial}} pre={hoverPre?{equips:hoverPre,stage,cl,buffs,mastery,martial}:null}/>
     {/* Base stats breakdown */}
-    <div style={{display:"flex",gap:4,marginTop:5,paddingTop:4,borderTop:"1px solid var(--line)",flexWrap:"wrap"}}>
+    <div className="row gap-1 wrap rule-t">
       <span className="fs-xs c-3">Base: HP {Math.floor(250+(run.stage||1)*18)} ATK {Math.floor(12+(run.stage||1)*3.5)} SPD 100</span>
       <span className="fs-xs c-3">Gear: +{Math.round((getEquipStats(equips).atkPct||0))}%ATK +{Math.round((getEquipStats(equips).hpPct||0))}%HP</span>
     </div>
@@ -59,10 +59,10 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
   const atBreak=(cl||1)%10===0&&(cl||1)<MAX_CHAR_LV;const pillForRank=pills?.find(p=>p.rank===rr);const canBreak=atBreak&&pillForRank;
   const el=ELEM_MAP[elemId];const mlv=masteryLv||0;const mexp=masteryExp||0;
   const needExp=mlv<MAX_MASTERY?MASTERY_EXP_FOR(mlv):0;
-  return(<div style={{fontSize:"var(--fs-sm)"}}>
+  return(<div className="fs-sm">
     {/* Realm & Breakthrough */}
-    <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6,padding:"4px 8px",background:"var(--inset)",borderRadius:8}}>
-      <div style={{width:6,height:6,borderRadius:"50%",background:C.gold,boxShadow:`0 0 5px ${C.gold}`}}/>
+    <div className="bar-in mb-2">
+      <div className="dot-g"/>
       <div className="f1">
         <div className="fs-sm c-g b">{REALMS[rr]}<span> · </span>{`Lv.${cl||1}`}</div>
         <div className="fs-xs c-1 mt-1">EXP {(cl||1)<MAX_CHAR_LV?`${exp||0} / ${expNeed}`:"MAX"} · Proficiency Lv.{mlv}{mlv<MAX_MASTERY?` (${mexp} / ${needExp})`:""}</div>
@@ -71,9 +71,7 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
       {canBreak&&<button onClick={onBreakthrough} className="btn btn--sm">{pillForRank.icon} Rank-up</button>}
     </div>
     {/* Node tooltip */}
-    {pathTip&&<div style={{position:"fixed",zIndex:9999,left:Math.min(pathTipPos.x+12,window.innerWidth-260),top:Math.max(8,pathTipPos.y-8),
-      pointerEvents:"none",background:"var(--inset)",border:"1px solid "+(pathTip.color||"var(--line)")+"44",borderRadius:8,
-      padding:"8px 10px",maxWidth:250,boxShadow:"none"}}>
+    {pathTip&&<div className="path-tip" style={{left:Math.min(pathTipPos.x+12,window.innerWidth-260),top:Math.max(8,pathTipPos.y-8),"--c":pathTip.color}}>
       <div className="fs-xs c-1 b mb-1">{pathTip.label}</div>
       <div className="fs-xs c-1">{pathTip.desc}</div>
     </div>}
@@ -89,7 +87,7 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
         if(isActive&&lv>0){(eData.masteryBonus||[]).filter(mb=>lv>=mb.lv).forEach(mb=>tipLines.push("Lv."+mb.lv+": "+mb.desc))}
         if(isCountered&&lv<0){const absLv=Math.abs(lv);Object.entries(NEG_DESC).filter(([k])=>absLv>=parseInt(k)).forEach(([k,d])=>tipLines.push("Lv."+k+": "+d))}
         const tipText=tipLines.join("\n")||(lv>0?"Favor — no milestones reached yet":lv<0?"Rivalry — no penalties yet":"Neutral faction");
-        return(<div style={{display:"flex",cursor:"help",flex:1,minWidth:0}}
+        return(<div className="row f1 mw0 help"
           onMouseEnter={ev=>{setPathTip({label:`${eData?.icon||""} ${eData?.name||""} ${lv>=0?"+"+lv:lv}`,desc:tipText,color:col});setPathTipPos({x:ev.clientX,y:ev.clientY})}}
           onMouseLeave={()=>setPathTip(null)}
           onClick={ev=>{ev.stopPropagation();setPathTip(t=>t&&t.label.includes(eData?.name)?null:{label:`${eData?.icon||""} ${eData?.name||""} ${lv>=0?"+"+lv:lv}`,desc:tipText,color:col});setPathTipPos({x:ev.clientX,y:ev.clientY})}}>
@@ -102,13 +100,13 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
           </div>
         </div>)};
       return(<div className="row col gap-1 mt-1">
-        <div style={{display:"flex",alignItems:"center",gap:4,padding:"3px 6px",background:"var(--inset)",borderRadius:4}}>
+        <div className="bar-in">
           <span className="fs-md">{el.icon}</span>
           <span className="fs-xs c-1 b">{`${el.name} Faction`}</span>
           <div className="f1"/>
-          {resetPills>0&&phase!=="combat"&&<button onClick={onChangeElem} className="btn" style={{fontSize:"var(--fs-xs)",padding:"1px 5px"}}>🔮 Change</button>}
+          {resetPills>0&&phase!=="combat"&&<button onClick={onChangeElem} className="btn btn--s">🔮 Change</button>}
         </div>
-        <div style={{display:"flex",justifyContent:"space-between",gap:4,padding:"8px 4px"}}>
+        <div className="row gap-1 jc-sb p-1">
           {ELEMENTS.map(e=><FlagSVG key={e.id} eData={e} level={fl[e.id]||0} isActive={e.id===elemId} isCountered={e.id===counteredElem}/>)}
         </div>
       </div>)})()}

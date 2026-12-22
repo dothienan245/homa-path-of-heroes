@@ -1,5 +1,11 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.3",date:"22/12/2026",changes:[
+    {cat:"PvP",items:["Duels are checked by the server: it gives each duel its random seed, fights it again from the skills you pressed and records only its own result", "Rank blessings no longer count in duels or in the Power on the Hero Board: they are drawn by luck and kept for good, so the draw decided fights between equal heroes", "Season 1.1.3 starts with an empty board. Your next Endless clear at stage 20 or higher enters your hero"]},
+    {cat:"Reports",items:["Story, Endless and Hunt: every wave report has three pages — Summary, Skills (uses, damage, share, healing) and Effects", "Effects are counted for both sides: landed or resisted, critical hits, Burn and Poison damage, shields, dodges, counter-attacks, Dual Attacks, extra turns. Duels show them too", "A wave you lose has a report too, on the Fallen screen and in the Report tab"]},
+    {cat:"Phones",items:["Press and hold gear, a skill, an effect or an enemy to read about it in a sheet from the right; a quick tap works as before", "Every button, list and slider is at least 40 px tall for fingers; tapping a skill's effect icon now uses the skill", "Text and pictures are no longer marked when you drag or hold; names, codes and input fields can still be copied"]},
+    {cat:"Fixes",items:["Gear Advisor: recommended gear pictures are no longer squeezed", "Wave reports count each wave on its own; the numbers used to add up over the run, under the first wave's enemies", "The multi-debuff branches (such as Cascade) always pick one of their three effects; one time in four they picked none", "Earthshatter's stun follows the duel rules: Effect Resistance, 15–85% chance and one turn of immunity"]},
+    {cat:"Under the hood",items:["One battle engine for the game and the server, about three times faster; the source is split into modules and shared styles", "Copyright: the whole game is © 2026 Đỗ Thiên Ân, all rights reserved. Playing stays free; see Settings → Credits"]}]},
   {ver:"v1.1.2f",date:"22/12/2026",changes:[
     {cat:"Fixes",items:["The browser's own page translation is turned off for the game: it rewrote the page under the game and made it stop with a \"removeChild\" error. The game's Vietnamese is in Settings","Phones: a Play in landscape button on the turn-your-phone screen holds the game sideways in full screen (Android browsers; iPhone Safari does not allow it, so there the phone is turned by hand). Added to the home screen, the game opens sideways and full screen"]},
     {cat:"Art",items:["Painted gear for four more sets: Indomitable, Jade, Mirage and Phantom"]},
@@ -153,13 +159,13 @@ function ChangelogModal({onClose}){
   // v1.0.5: left-aligned list; the newest version is open, older ones fold
   const[open,setOpen]=useState(()=>new Set([LOGS[0].ver]));
   const tog=v=>setOpen(o=>{const n=new Set(o);n.has(v)?n.delete(v):n.add(v);return n});
-  return(<div style={OVL} onClick={onClose}><div className="panel panel--main modal fade-in" style={{maxWidth:720,textAlign:"left"}} onClick={e=>e.stopPropagation()}>
+  return(<div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in mw-720 ta-l" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">📋 Change Logs</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     {LOGS.map(log=><React.Fragment key={log.ver}>
-    {log.ver==="v6.6.7"&&<div style={{fontSize:"var(--fs-xs)",color:"var(--text-2)",margin:"8px 0"}}>Older developer history (English only)</div>}
+    {log.ver==="v6.6.7"&&<div className="fs-xs c-2 my-2">Older developer history (English only)</div>}
     <div className="inset cl-ver" data-notr={log.ver.startsWith("v6")?"":undefined}>
       <button className={`sect-h cl-h${open.has(log.ver)?" open":""}`} onClick={()=>tog(log.ver)} aria-expanded={open.has(log.ver)}>
-        <span><span style={{fontSize:"var(--fs-md)",letterSpacing:0,textTransform:"none"}}>{log.ver}</span> <span style={{fontSize:"var(--fs-xs)",color:"var(--text-2)",fontWeight:400,letterSpacing:0}}>{log.date}</span></span><span className="chev"/></button>
+        <span><span className="sect-n">{log.ver}</span> <span className="sect-s">{log.date}</span></span><span className="chev"/></button>
       {open.has(log.ver)&&log.changes.map(c=><div className="mt-2" key={c.cat}>
         <div className="fs-sm c-1 b mb-1">{c.cat}</div>
         <ul className="cl-list">{c.items.map((item,i)=><li key={i}>{item}</li>)}</ul>

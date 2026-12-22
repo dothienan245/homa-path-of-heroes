@@ -61,7 +61,11 @@ function App(){
   const[previewMove,setPreviewMove]=useState(null);   // v1.0.7: skill under the pointer → HP ghost on its targets
   const tip=useTip();
 
-  const flash=useCallback(msg=>{setToast(msg);setTimeout(()=>setToast(null),1800)},[]);
+  const flash=useCallback((msg,ms=1800)=>{setToast(msg);setTimeout(()=>setToast(t=>t===msg?null:t),ms)},[]);
+  // v1.1.3: told once, on the first touch of a screen that has something to hold
+  useEffect(()=>{const f=e=>{if(e.pointerType!=="touch"||!e.target.closest(".icell,.skill2,.unit,.actor-card"))return;document.removeEventListener("pointerdown",f);
+    try{if(localStorage.getItem("homa_hold"))return;localStorage.setItem("homa_hold","1")}catch(e){return}flash("👆 Press and hold gear, a skill, an effect or an enemy to read about it",4200)};
+    document.addEventListener("pointerdown",f);return()=>document.removeEventListener("pointerdown",f)},[flash]);
   const playAnim=useCallback(type=>{setAnim(type);setTimeout(()=>setAnim(null),400)},[]);
 
   const onCreateChar=useCallback((elemId,art,hero)=>{
@@ -615,7 +619,7 @@ function App(){
               <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
               <Section title="Blessings" open={false}>
                 {(run.buffs||[]).length?<div className="row col gap-2">
-                  {run.buffs.map((b,i)=><div key={b.id+i} style={{display:"flex",gap:8,alignItems:"flex-start",fontSize:"var(--fs-sm)"}}>
+                  {run.buffs.map((b,i)=><div className="row gap-2 ai-s fs-sm" key={b.id+i}>
                     <span className="fs-lg">{b.icon}</span><div><b>{b.name}</b><div className="c-2 fs-xs">{b.desc}</div></div></div>)}</div>
                   :<div className="fs-xs c-2">No blessings yet.</div>}
               </Section>
@@ -624,10 +628,10 @@ function App(){
               <div className="panel"><div className="panel-t">Equipment</div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
-                <button onClick={()=>setShowEquipRec(true)} className="btn" style={{marginTop:8,width:"100%"}}>Gear Advisor</button>
+                <button onClick={()=>setShowEquipRec(true)} className="btn w-full mt-2">Gear Advisor</button>
               </div>
               {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
-              {liveUpgradeTarget&&<div style={OVL} className="up-ovl" onClick={e=>{if(e.target===e.currentTarget)setUpgradeTarget(null)}}><div className="panel panel--main modal fade-in up-modal" role="dialog" aria-modal="true" aria-label="Upgrade">
+              {liveUpgradeTarget&&<div className="up-ovl ovl" onClick={e=>{if(e.target===e.currentTarget)setUpgradeTarget(null)}}><div className="panel panel--main modal fade-in up-modal" role="dialog" aria-modal="true" aria-label="Upgrade">
                 <UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
                 onClose={()=>setUpgradeTarget(null)}
                 onUpgrade={(eqIdx,invIdx)=>{if(eqIdx!==null)doUpgradeEquip(eqIdx);else if(invIdx!==null)doUpgradeInv(invIdx)}}
@@ -645,7 +649,7 @@ function App(){
             <div className="panel"><div className="panel-t">Martial Art</div>
               <MartialPanel run={run} onUneq={doUneqMartial} onLockMartial={doToggleLockMartial} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} tip={tip} locked={inCombat}
                 onReadBook={t=>{const i=(run.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}}/>
-              <button onClick={()=>setShowSkillPlan(true)} className="btn" style={{marginTop:8,width:"100%"}}>⚙ Skill Settings</button>
+              <button onClick={()=>setShowSkillPlan(true)} className="btn w-full mt-2">⚙ Skill Settings</button>
               <div className="panel-t mt-4">{`Art Library · ${(run.inventory||[]).filter(it=>it.type==="martial").length}`}</div>
               <InvPanel only="martial" run={run} onEquip={doEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked)setDismTarget({item,idx})}}
@@ -687,7 +691,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.2f</span>
+        <span className="c-2 fs-sm ls-2">v1.1.3</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

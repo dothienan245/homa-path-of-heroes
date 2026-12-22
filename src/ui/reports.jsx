@@ -13,7 +13,7 @@ const FX_ROWS=[   // [label, how to read it from one side's counters]
   ["Effects blocked by Fortify",o=>o.fortify],["Revived",o=>o.revive],["Regeneration",o=>o.regen],["Turns lost to Stun",o=>o.skip]];
 // effects each side tried to land (landed / tried), then everything else that happened; rows with nothing on either side are left out
 function FxTable({fx,them}){const p=fx?.p||{},e=fx?.e||{};
-  const ids=Object.keys(EFFECTS).filter(id=>[p,e].some(o=>o["land:"+id]||o["res:"+id]));
+  const ids=Object.keys(EFFECTS).filter(id=>EFFECTS[id].kind!=="buff"&&[p,e].some(o=>o["land:"+id]||o["res:"+id]));
   const cell=(o,id)=>{const a=o["land:"+id]||0,b=o["res:"+id]||0;return a+b?`${a} / ${a+b}`:"—"};
   const more=FX_ROWS.map(([l,f])=>[l,f(p),f(e)]).filter(r=>r[1]||r[2]);
   if(!ids.length&&!more.length)return <div className="fs-sm c-2 rep-none">Nothing to count in this battle.</div>;

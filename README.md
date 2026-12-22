@@ -35,7 +35,7 @@ Open an [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/c
 - Player-facing changes: [`CHANGELOG.md`](CHANGELOG.md)
 
 ### License
-[MIT](LICENSE) © 2026 Đỗ Thiên Ân
+© 2026 Đỗ Thiên Ân. All rights reserved — see [LICENSE](LICENSE).
 
 ---
 
@@ -70,4 +70,4 @@ Tạo một [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/n
 - Thay đổi dành cho người chơi: [`CHANGELOG.md`](CHANGELOG.md)
 
 ### Giấy phép
-[MIT](LICENSE) © 2026 Đỗ Thiên Ân
+© 2026 Đỗ Thiên Ân. Bảo lưu mọi quyền — xem [LICENSE](LICENSE).

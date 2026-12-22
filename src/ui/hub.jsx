@@ -34,7 +34,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
       <div className="hc-top">
         <div className="hc-fig"><span className="hc-sprite">🧙</span><ElemBadge elemId={player.elemId}/></div>
         <div className="hc-info">
-          <div className="hc-name" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
+          <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
           <div className="fs-sm c-1">{heroEpithet(player)}</div>
           <div className="fs-sm c-2">{`${REALMS[REALM_RANK(player.cl)]} · Lv.${player.cl}`}</div>
           <div className="fs-sm c-2"><b className="c-g">{`Power ${powerOf(player)}`}</b>{` · Proficiency Lv.${player.masteryLv||0}`}</div>
@@ -89,7 +89,7 @@ const FIRST_FIND={
 };
 function findKey(it){if(!it)return null;if(it.type==="equip")return it.setId?"set":"equip";if(it.type==="martial")return"martial";return FIRST_FIND[it.subtype]?it.subtype:null}
 function FirstFindModal({k,onClose}){const f=FIRST_FIND[k];if(!f)return null;
-  return <div style={OVL} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="panel panel--main modal fade-in" role="dialog" aria-modal="true" aria-label={f.t} style={{maxWidth:420}}>
+  return <div className="ovl" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="panel panel--main modal fade-in mw-420" role="dialog" aria-modal="true" aria-label={f.t}>
     <div className="fs-xs c-2 mb-1">New find</div><div className="fs-2xl mb-1" aria-hidden="true">{f.icon}</div><div className="modal-t mb-2">{f.t}</div>
     <div className="fs-sm c-1 mb-3 ta-l lh-15">{f.d}</div><button className="btn btn--primary" onClick={onClose} autoFocus>Got it</button></div></div>}
 function RecPw({pw,rec}){const c=pw>=rec?"ok":pw>=rec*0.85?"near":"low";

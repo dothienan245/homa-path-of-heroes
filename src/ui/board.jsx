@@ -1,13 +1,13 @@
 // ---- v1.1.1 Hero Board (Bảng Anh Hùng): top 10 of the season, Power recomputed here from each card, a duel against any entry
 function CardGear({eq,open}){return <span className="hb-gear">{EQUIP_SLOTS.map((sd,i)=>{const e=(eq||[]).find(x=>x&&x.sl===sd.id);
-  return <span key={sd.id} className={`hb-gi${e?"":" empty"}`} style={e?{borderColor:R_COLOR[e.r]}:null} title={e?`${R_LONG[e.r]} ${sd.name} +${e.lv}`:sd.name}>
+  return <span key={sd.id} className={`hb-gi${e?"":" empty"} ${e?` cat-b r--${e.r}`:""}`} title={e?`${R_LONG[e.r]} ${sd.name} +${e.lv}`:sd.name}>
     <span className="hb-gic" data-notr>{sd.icon}</span>{e?.set&&<span className="hb-gset" data-notr>{SET_MAP[e.set]?.icon}</span>}{e&&<span className="hb-glv">{`+${e.lv}`}</span>}</span>})}</span>}
 // v1.1.2c: the board shows what a hero has earned — slot, rarity, enhancement and set — never the numbers a duel is decided by
 function CardGearDetail({eq}){return <div className="hb-gd">{EQUIP_SLOTS.map(sd=>{const e=(eq||[]).find(x=>x&&x.sl===sd.id);
   if(!e)return <div key={sd.id} className="hb-gdi hb-gdx"><span data-notr className="hb-gdic">{sd.icon}</span><span className="fs-xs c-2">Empty</span></div>;
-  return <div key={sd.id} className="hb-gdi" style={{borderColor:R_COLOR[e.r],"--cat":R_COLOR[e.r]}} title={`${R_LONG[e.r]} ${sd.name} +${e.lv}`}>
+  return <div key={sd.id} className={`hb-gdi cat-b r--${e.r}`} title={`${R_LONG[e.r]} ${sd.name} +${e.lv}`}>
     <span className="hb-gdic"><GearPic set={e.set} slot={e.sl} size={40} glyph={sd.icon}/></span><b className="hb-gdlv">{`+${e.lv}`}</b>
-    <span className="fs-xs hb-gdr" style={{color:R_COLOR[e.r]}}>{R_NAME[e.r]}</span>
+    <span className={`fs-xs hb-gdr cat-t r--${e.r}`}>{R_NAME[e.r]}</span>
     {e.set?<span className="fs-xs c-2 hb-gds" title={SET_MAP[e.set]?.name}><span data-notr>{SET_MAP[e.set]?.icon}</span> <span>{SET_MAP[e.set]?.name}</span></span>:<span className="fs-xs c-2 hb-gds">No set</span>}</div>})}</div>}
 // sets a hero wears: "Flame ×4"
 function cardSets(eq){const n={};(eq||[]).forEach(e=>{if(e&&e.set)n[e.set]=(n[e.set]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1])}
@@ -35,7 +35,7 @@ function HeroDetail({x,mine,canFight,onChallenge,onReport,onClose}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
   const hero={martial:m};const pw=x.pw;const el=ELEM_MAP[x.elem];
   return <div className="hb-det">
-    <div className="hb-dh"><span className={`hb-el big el--${x.elem}`}>{el?.icon}</span><div className="f1 mw0"><b className="fs-lg" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>
+    <div className="hb-dh"><span className={`hb-el big el--${x.elem}`}>{el?.icon}</span><div className="f1 mw0"><b className="fs-lg can-copy" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>
       <div className="fs-xs c-2">{`${heroEpithet(hero)} · Lv.${x.cl||1} · ${REALMS[REALM_RANK(x.cl||1)]}`}</div></div>
       <b className="c-g fs-lg">{pw}</b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
     <div className="inset hb-stats"><span><span className="fs-xs c-2">Level</span><b>{x.cl||1}</b></span><span><span className="fs-xs c-2">Endless best</span><b>{x.best}</b></span>
@@ -82,7 +82,7 @@ function HeroBoardView({player,onChallenge,flash}){
         <button className="btn btn--primary btn--sm" onClick={()=>{TEL.consent(2,true,{best});setL2(true)}}>I agree</button></React.Fragment>
       :!l2?<span className="fs-sm">Everyone can look. Heroes who share detailed play data are entered on the board at Endless stage 20 and can fight duels — turn it on in Settings → Play data.</span>
       :best<PVP_RULES.boardFrom?<span className="fs-sm">{`Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`}</span>:null}
-      {showRc&&rc&&<div className="hb-rc fs-sm">Keep this code to move your hero to another device: <b data-notr className="hb-rcv">{rc}</b></div>}
+      {showRc&&rc&&<div className="hb-rc fs-sm">Keep this code to move your hero to another device: <b data-notr className="hb-rcv can-copy">{rc}</b></div>}
       {l2&&!rc&&<details className="hb-mv fs-xs"><summary>Moving from another device?</summary><div className="row gap-1 mt-1">
         <input className="inp" value={code} onChange={e=>setCode(e.target.value)} placeholder="Recovery code" aria-label="Recovery code" maxLength={12}/>
         <button className="btn btn--sm" disabled={busy||code.trim().length<10} onClick={recover}>Use code</button></div></details>}
@@ -115,7 +115,7 @@ function PvpResultModal({run,onBoard,onAgain,onMenu,check}){const r=run.pvpResul
     return{dmg:s.dmg+(o.burn||0)+(o.poison||0)+(o.counter||0)+(o.reflect||0),heal:s.heal+(o.regen||0)}};const P=tot("p"),G=tot("e");const them=g?.name?.split(" #")[0]||"Opponent";
   const rows=[["Damage dealt",P.dmg,G.dmg],["Healing",P.heal,G.heal],["Turns",r.turns||0,r.gTurns||0],["HP left",`${Math.round((r.hpA||0)*100)}%`,`${Math.round((r.hpD||0)*100)}%`]];
   const pts=run._duelHp||[];const W=320,H=70;const line=i=>pts.map((x,k)=>`${(k/Math.max(1,pts.length-1)*W).toFixed(1)},${(H-x[i]*H).toFixed(1)}`).join(" ");
-  return <div style={OVL}><div className="panel panel--main modal fade-in pvp-rep" role="alertdialog" aria-modal="true" aria-label={r.win?"Victory":"Defeat"}>
+  return <div className="ovl"><div className="panel panel--main modal fade-in pvp-rep" role="alertdialog" aria-modal="true" aria-label={r.win?"Victory":"Defeat"}>
     <div className="pvp-rh"><span className="fs-2xl">{r.win?"🏆":"⚔"}</span><div className="f1"><div className={`modal-t ${r.win?"c-g":"c-d"}`}>{r.win?"Victory":"Defeat"}</div>
       <div className="fs-sm c-2"><span data-notr>{g?.name}</span>{` · ${r.why}`}</div></div></div>
     <div className="seg mb-2" role="tablist">{[["sum","Summary"],["skills","Skills"],["fx","Effects"],["log","Battle log"]].map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn btn--sm${tab===k?" is-sel":""}`} onClick={()=>setTab(k)}>{l}</button>)}</div>

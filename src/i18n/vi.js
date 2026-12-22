@@ -148,7 +148,7 @@ Object.assign(I18N_VI_NUM,{"Season #.# · best Endless stage, logged clears only
 });
 _R(/^❌ The server has your Endless best as (\d+): clear a stage with play data on to log it$/,m=>`❌ Máy chủ ghi nhận Vô Tận cao nhất của bạn là ${m[1]}: hãy vượt một ải khi đang bật dữ liệu chơi để ghi lại`);
 _R(/^❌ This build cannot be checked \((.+)\)$/,m=>`❌ Không kiểm tra được bộ đồ này (${m[1]})`);
-_R(/^⚔ Duel with (.+) — HP ×(\d+), healing −(\d+)%$/,m=>`⚔ Song đấu với ${m[1]} — HP ×${m[2]}, hồi máu −${m[3]}%`);
+_R(/^⚔ Duel with (.+) — HP ×(\d+), healing −(\d+)%, no blessings$/,m=>`⚔ Song đấu với ${m[1]} — HP ×${m[2]}, hồi máu −${m[3]}%, không tính phúc lành`);
 _R(/^Your entry: waiting for review \((.+)\) · stage (\d+)$/,m=>`Mục của bạn: đang chờ duyệt (${T(m[1])}) · ải ${m[2]}`);
 _R(/^(.+) counters: (\d+)$/,m=>`${m[1]} phản đòn: ${m[2]}`);_R(/^💨 (.+) (dodges|evades)$/,m=>`💨 ${m[1]} né`);
 _R(/^🏆 Victory — (.+)$/,m=>`🏆 Chiến thắng — ${T(m[1])}`);_R(/^✖ Defeat — (.+)$/,m=>`✖ Thất bại — ${T(m[1])}`);

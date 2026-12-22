@@ -7,6 +7,7 @@
   "css/gear.css",
   "css/components.css",
   "css/layout.css",
+  "css/parts.css",
   "css/theme.css",
   "css/codex.css",
   "css/hub.css",
@@ -16,7 +17,8 @@
   "css/settings.css",
   "css/board.css",
   "css/reports.css",
-  "css/phone.css"
+  "css/phone.css",
+  "css/interaction.css"
  ],
  "js": [
   "state/boot.js",
@@ -29,6 +31,7 @@
   "net/board.js",
   "state/advisor.js",
   "state/save.js",
+  "ui/sheet.jsx",
   "ui/tooltip.jsx",
   "ui/character.jsx",
   "ui/fusion.jsx",
