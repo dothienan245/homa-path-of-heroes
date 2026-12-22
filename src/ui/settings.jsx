@@ -77,7 +77,7 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
     <TabModeRow/>
     {setLootPop&&<div className="set-row"><span>Loot window</span>
       <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.1.3f</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.1.3g</span></div>
     <div className="set-row"><span>Copyright</span><span className="c-2" data-notr>© 2026 Đỗ Thiên Ân</span></div>
     {TEL.ready()&&<div className="set-row"><span>Play data</span><button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>{"Manage…"}</button></div>}
     {TEL.ready()&&<div className="set-row"><span>Feedback</span><button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>{"💬 Send feedback"}</button></div>}

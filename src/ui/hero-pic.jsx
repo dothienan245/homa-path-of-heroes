@@ -6,12 +6,25 @@ function HeroPic({elem,flip,cls}){return HERO_ART.has(elem)?<img className={`her
 function HeroFace({elem,flip}){return HERO_ART.has(elem)?<img className={`hero-face${flip?" flip":""}`} src={`assets/hero/${elem}_face.webp`} alt="" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
 // the round picture of anyone on the other side: a rival hero has a face, the rest their glyph
 const isRival=e=>!!(e&&(e.hero||e.defId==="hero"));
-function foeIcon(e){return isRival(e)?<HeroFace elem={e.elemId} flip/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}
+// v1.1.3g: painted enemies, made by tools/foe_import.py: e = the elements there is a picture for, r = width / height, h = height on the field in
+// percent of its height. A grown person is 42, so h also says how big the enemy is in this world. An enemy without a picture keeps its glyph.
+const FOE_ART={
+  wolf:{e:["fire"],r:1.164,h:58},tiger:{e:["water"],r:1.002,h:62},wraith:{e:["wood"],r:.865,h:68},wind:{e:["metal"],r:.958,h:68},dragon:{e:["earth"],r:1.188,h:70},
+  thunder_g:{e:["fire"],r:.822,h:76},phoenix:{e:["water"],r:.983,h:74},celestial:{e:["wood"],r:.495,h:78},void_g:{e:["metal"],r:.959,h:77},ancient:{e:["earth"],r:.921,h:82}};
+const foeSrc=(id,elem)=>{const a=FOE_ART[id];return a?`assets/foe/${id}_${a.e.includes(elem)?elem:a.e[0]}`:null};
+function FoePic({e}){return <img className="foe-pic" src={`${foeSrc(e.defId,e.elemId)}.webp`} alt="" draggable={false}/>}
+function foeIcon(e){return isRival(e)?<HeroFace elem={e.elemId} flip/>:FOE_ART[e.defId]?<img className="hero-face" src={`${foeSrc(e.defId,e.elemId)}_face.webp`} alt="" draggable={false}/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}
+// the element beside a name, now that nothing on the ground shows it
+function ElemDot({elem}){const x=ELEM_MAP[elem];return x?<span className={`el-dot el--${elem}`} title={x.name} role="img" aria-label={x.name}>{x.icon}</span>:null}
+// v1.1.3g: one title for a hero on every screen: the rank by level and the faction. Both are part of the card on the Hero Board, so a profile
+// and its entry always agree, and the words match the picture. (The old title followed the martial art: a Wood hero could be a "Flame" fighter.)
+function HeroTitle({cl,elem}){return <React.Fragment><span>{REALMS[REALM_RANK(cl||1)]}</span>{FACTION_INFO[elem]&&<React.Fragment><span> · </span><span>{FACTION_INFO[elem].name}</span></React.Fragment>}</React.Fragment>}
 // where everyone stands: x = distance from the own edge of the field (%), d = depth (0 front, 1 back).
 // Units are staggered from front to back, so a full wave needs half the width it took side by side and no tag covers a neighbour.
 const FOE_SPOTS={1:[[22,.4]],2:[[29,.08],[14,.72]],3:[[37,0],[12,.42],[24,1]],4:[[43,0],[20,.3],[31,.72],[8,1]]};
 function foeSpot(i,n,run){
-  if(n===2&&run.enemies[0]?.isBoss)return[[28,.5],[9,.05]][i];
+  if(n===2&&run.enemies[0]?.isBoss)return[[30,.12],[11,0]][i];
+  if(n===1&&run.enemies[0]?.isBoss)return[23,.1];   // v1.1.3g: a boss stands close and tall
   if(n===1&&isRival(run.enemies[0]))return[22,0];   // v1.1.3d: a rival hero stands in front, clear of its bar at the top
   const t=FOE_SPOTS[Math.min(4,Math.max(1,n))];return t[i]||[8+(i*11)%34,(i*.37)%1]}
 const spotStyle=([x,d],z)=>({"--x":x,"--d":d,zIndex:z!=null?z:20-Math.round(d*10)});

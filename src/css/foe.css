@@ -1,0 +1,30 @@
+/* ===== v1.1.3g: sizes tell who is who =====
+   One scale for the field (percent of its height): a small monster 24, a person 42, an elite a little more than its kind, a boss 58-82 (FOE_ART in hero-pic.jsx).
+   The hero is an ordinary person; a boss towers over everyone. */
+.unit.enemy{--h:24}.unit.enemy.elite{--h:33}.unit.enemy.boss{--h:66}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:39}
+.unit.enemy.pic{--h:var(--fh);--u:calc(min(var(--h)*1cqh,var(--h)*9px,var(--h)*.62cqw,100cqh - var(--base,60px) - var(--d,0)*var(--rise,36)*1cqh - 12px));width:calc(var(--u)*var(--ar))}
+.unit.enemy.pic::before{width:92%;height:calc(var(--u)*.11);bottom:calc(var(--u)*-.03)}
+.foe-pic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.unit.pic .an-idle{animation:heroBreath 4.6s ease-in-out infinite}
+.unit.pic.acted .u-sprite{filter:brightness(1.12)}
+/* the element beside a name or a bar */
+.el-dot{display:inline-grid;place-items:center;flex:none;width:1.45em;height:1.45em;border-radius:50%;font-size:.8em;line-height:1;vertical-align:-.28em;margin-right:.4em;color:#fff;background:var(--cat,var(--ucol,#555));font-weight:400}
+[data-theme="kim-da"] .el-dot{color:#10121f}
+.uh-b{display:flex;align-items:center;gap:3px;width:100%}.uh-b>.el-dot{margin:0;font-size:.72rem}.uh-b>.hpbar{flex:1;min-width:0}
+.uh-w{display:inline-flex;align-items:center;min-width:0}.uh-w>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uh-w>.el-dot{margin-right:.35em;vertical-align:0}
+.unit.elite .u-head.is-t{width:max(148px,calc(var(--u)*.9))}
+.battle-main{--base:146px}   /* room for the arrow above the cards and the skills */.bb-n .el-dot{font-size:.82em}
+/* the arrow of the chosen target */
+.unit.boss.pic .tgt-m{bottom:-17px}
+.tgt-m{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-top:12px solid var(--gold);border-bottom:0;filter:drop-shadow(0 1px 0 rgba(40,28,6,.55))}
+/* the boss bar stands on the hero's side, so it never covers the head of a boss */
+.boss-bar{left:12px;transform:none;width:min(520px,46%)}
+.hb-old{border-left:2px solid var(--line-strong);padding-left:8px}
+@media (max-width:720px) and (min-height:501px){.battle-main{--base:250px}}
+@media (max-height:500px) and (orientation:landscape){
+  .battle-main{--base:88px}.unit.left{--rise:7}   /* the hero stays below the boss bar */
+  .unit.enemy{--h:23}.unit.enemy.elite{--h:31}.unit.enemy.boss{--h:60}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:38}
+  .unit.enemy.pic{--h:calc(var(--fh)*.92)}.el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
+  .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:6px;border-top-width:8px}
+  .boss-bar{left:6px;right:auto;width:min(380px,48%)}
+}

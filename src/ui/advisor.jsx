@@ -116,7 +116,6 @@ function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
           </tbody></table>
           <AdvNoMain plan={plan}/>
           {plan.unmet.length>0&&<div className="fs-xs dn mb-1">{`No mix reaches the minimums: ${plan.unmet.join(", ")}`}</div>}
-          {plan.skipped>0&&<div className="fs-xs c-2 mb-1">{`${plan.skipped} locked item${plan.skipped>1?"s":""} in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).`}</div>}
           <div className="row gap-2 mt-2">
             {!applied?<button className="btn btn--primary f1" disabled={locked||plan.changes.length===0} onClick={()=>{onApply(plan.equips);setApplied(true)}}>{locked?"🔒 In combat":"Apply"}</button>
               :<><span className="f1 fs-sm up" role="status">Applied ✓</span><button className="btn" onClick={()=>{onUndo();setApplied(false);setPlan(null)}}>Undo</button></>}
@@ -164,7 +163,6 @@ function EquipRecModalPhone({onClose,tip,run,onApply,onUndo,locked}){
         {plan.setsLost.length>0&&<span className="dn">{`− ${plan.setsLost.join(", ")}`}</span>}
       </div>
       {plan.unmet.length>0&&<div className="fs-xs dn">{`Minimums not reached: ${plan.unmet.join(", ")}`}</div>}
-      {plan.skipped>0&&<div className="fs-xs c-2">{`${plan.skipped} locked item${plan.skipped>1?"s":""} stayed in the bag.`}</div>}
       <button className="btn btn--primary adv-apply" disabled={locked} onClick={()=>{onApply(plan.equips);setApplied(true)}}>{locked?"🔒 In combat":"Apply"}</button></React.Fragment>}
     </div>}
     <details className="adv-more">

@@ -74,7 +74,7 @@ function codexIndex(){
   ["buff","debuff","instant","passive"].forEach(k=>Object.values(EFFECTS).filter(ef=>ef.kind===k).forEach(ef=>add("fx:"+ef.id,"effects",ef.name,ef.icon,{grp:k})));
   MINION_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Minions"}));
   ELITE_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Elites"}));
-  BOSS_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Bosses"}));
+  BOSS_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,foeIcon({defId:d.id}),{grp:"Bosses"}));
   HUNT_BOSSES.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Hunt bosses"}));
   add("page:achieve","achieve","Achievements","🏆");
   _codexIdx={list:L,map:Object.fromEntries(L.map(e=>[e.key,e]))};return _codexIdx;

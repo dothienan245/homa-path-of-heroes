@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.3f</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.3g</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1065,11 +1065,9 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 .unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*var(--xs,1)*1%);transform:translateX(50%)}
 .unit.enemy{--h:25}.unit.enemy.boss{--h:46}.unit.player,.unit.rival,.unit.rival.boss{--h:60}.unit.clone{--h:50}
 .unit.can{cursor:pointer}
-/* the ring on the ground replaces the old square frame: element colour, gold for the target and for the hero whose turn it is */
-.unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.09);width:calc(var(--u)*1.12);height:calc(var(--u)*.32);transform:translateX(-50%);border-radius:50%;box-sizing:border-box;
-  border:2px solid color-mix(in srgb,var(--ucol,var(--line-strong)) 70%,transparent);background:radial-gradient(closest-side,var(--sh),color-mix(in srgb,var(--ucol,var(--line)) 22%,transparent) 75%);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
-.unit.player::before,.unit.rival::before,.unit.clone::before{width:calc(var(--u)*.58);height:calc(var(--u)*.17);bottom:calc(var(--u)*-.05)}
-.unit.target::before,.unit.player.ready::before{border-color:var(--gold);border-width:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
+/* v1.1.3g: no ring on the ground. A soft shadow keeps the figure standing; the element shows in the picture and beside the name, the target by the small arrow */
+.unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.05);width:calc(var(--u)*.86);height:calc(var(--u)*.17);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,var(--sh),transparent)}
+.unit.player::before,.unit.rival::before,.unit.clone::before{width:calc(var(--u)*.55);height:calc(var(--u)*.12);bottom:calc(var(--u)*-.035)}
 .unit .u-sprite{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;font-size:calc(var(--u)*.86);line-height:1;transform-origin:50% 100%}
 .unit.enemy:not(.rival) .u-sprite{color:color-mix(in srgb,var(--text) 80%,var(--ucol,var(--text)))}
 .unit.clone{opacity:.8}.unit.clone .hero-pic{filter:grayscale(1) brightness(.42)}[data-theme="kim-da"] .unit.clone .hero-pic{filter:grayscale(1) brightness(1.15) opacity(.6)}
@@ -1251,7 +1249,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .wb-a{display:grid;grid-template-columns:repeat(3,auto);gap:8px}.wb-a .btn{white-space:nowrap}
 .set-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px}.sl{display:grid;grid-template-columns:24px auto auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:var(--fs-sm);padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);color:var(--text-2)}.sl .ico{font-size:1.05rem}.sl.on{color:var(--text);background:var(--gold-wash);border-color:var(--gold)}.sl-n{font-weight:700}
 /* the bag's box has the same build, plus a table of what changes when the piece is worn: every stat keeps its place */
-.gh2 .bag-det{display:flex;flex-direction:column;gap:7px;margin-top:auto}.gh2 .bag-det>*{margin-top:0;margin-bottom:0}.gh2 .bag-det .wb-s{flex:none}.det-up:empty{display:none}.det-up .btn{flex:1}
+.gh2 .bag-det{display:flex;flex-direction:column;gap:7px;margin-top:auto}.gh2 .bag-det>*{margin-top:0;margin-bottom:0}.gh2 .bag-det .wb-s{flex:none}.det-up .btn{flex:1}
 .swap-d{padding:6px 10px;border-radius:var(--rad-s);background:var(--inset);font-size:var(--fs-sm)}.swap-d b{font-weight:700}
 .sw-p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--text-2);padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}.sw-p>span:last-child{display:flex;gap:7px;align-items:baseline}.sw-p b{font-size:var(--fs-md)}
 .sw-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 16px}.sw-g>div{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.sw-g>div>span{color:var(--text-2)}
@@ -1276,10 +1274,40 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .gd-low{gap:4px}.set-list{flex-direction:row;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.set-list>.wb-t,.sl-d{display:none}.sl{display:flex;gap:5px;padding:1px 8px;white-space:nowrap;border-radius:12px;align-items:center}.sl .ico{font-size:.875rem}
   /* a chosen piece opens between the two columns, where the figure stands: no slot is covered and none moves (a double-click must hit the same slot twice) */
   .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((100dvh - 146px)/3),8.1vw),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
-  .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl,.gh2 .det-up{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
+  .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
   .gh2 .bag-det{gap:3px;max-height:68dvh;padding:5px 8px}.gh2 .bag-det>.row:last-child .btn{padding:0 4px;white-space:nowrap}.gh2 .bag-det .wb-s{gap:0 16px}.gh2 .bag-det>.row:nth-child(2){padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 10px}}
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}
+/* ===== v1.1.3g: sizes tell who is who =====
+   One scale for the field (percent of its height): a small monster 24, a person 42, an elite a little more than its kind, a boss 58-82 (FOE_ART in hero-pic.jsx).
+   The hero is an ordinary person; a boss towers over everyone. */
+.unit.enemy{--h:24}.unit.enemy.elite{--h:33}.unit.enemy.boss{--h:66}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:39}
+.unit.enemy.pic{--h:var(--fh);--u:calc(min(var(--h)*1cqh,var(--h)*9px,var(--h)*.62cqw,100cqh - var(--base,60px) - var(--d,0)*var(--rise,36)*1cqh - 12px));width:calc(var(--u)*var(--ar))}
+.unit.enemy.pic::before{width:92%;height:calc(var(--u)*.11);bottom:calc(var(--u)*-.03)}
+.foe-pic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.unit.pic .an-idle{animation:heroBreath 4.6s ease-in-out infinite}
+.unit.pic.acted .u-sprite{filter:brightness(1.12)}
+/* the element beside a name or a bar */
+.el-dot{display:inline-grid;place-items:center;flex:none;width:1.45em;height:1.45em;border-radius:50%;font-size:.8em;line-height:1;vertical-align:-.28em;margin-right:.4em;color:#fff;background:var(--cat,var(--ucol,#555));font-weight:400}
+[data-theme="kim-da"] .el-dot{color:#10121f}
+.uh-b{display:flex;align-items:center;gap:3px;width:100%}.uh-b>.el-dot{margin:0;font-size:.72rem}.uh-b>.hpbar{flex:1;min-width:0}
+.uh-w{display:inline-flex;align-items:center;min-width:0}.uh-w>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uh-w>.el-dot{margin-right:.35em;vertical-align:0}
+.unit.elite .u-head.is-t{width:max(148px,calc(var(--u)*.9))}
+.battle-main{--base:146px}   /* room for the arrow above the cards and the skills */.bb-n .el-dot{font-size:.82em}
+/* the arrow of the chosen target */
+.unit.boss.pic .tgt-m{bottom:-17px}
+.tgt-m{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-top:12px solid var(--gold);border-bottom:0;filter:drop-shadow(0 1px 0 rgba(40,28,6,.55))}
+/* the boss bar stands on the hero's side, so it never covers the head of a boss */
+.boss-bar{left:12px;transform:none;width:min(520px,46%)}
+.hb-old{border-left:2px solid var(--line-strong);padding-left:8px}
+@media (max-width:720px) and (min-height:501px){.battle-main{--base:250px}}
+@media (max-height:500px) and (orientation:landscape){
+  .battle-main{--base:88px}.unit.left{--rise:7}   /* the hero stays below the boss bar */
+  .unit.enemy{--h:23}.unit.enemy.elite{--h:31}.unit.enemy.boss{--h:60}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:38}
+  .unit.enemy.pic{--h:calc(var(--fh)*.92)}.el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
+  .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:6px;border-top-width:8px}
+  .boss-bar{left:6px;right:auto;width:min(380px,48%)}
+}
 </style>
 </head>
 <body>
@@ -14660,6 +14688,20 @@ Object.assign(I18N_VI, {
   "The worn piece and the piece from the bag open separately, as they did before v1.1.3d": "Món đang mặc và món trong túi mở riêng, như trước v1.1.3d",
   "Set icons in the gear lists are white without a colour of their own, so colour only means rarity": "Icon bộ trong các danh sách trang bị là màu trắng, không còn màu riêng, nên màu chỉ còn nghĩa là độ hiếm"
 });
+Object.assign(I18N_VI, {
+  "The ten bosses of Story and Endless are painted, each in the colour of its element": "Mười boss của Cốt truyện và Vô Tận đã có tranh vẽ, mỗi con mang màu của hệ mình",
+  "Sizes now tell who is who: heroes are ordinary people, elites stand above common monsters, and bosses tower over everyone": "Kích thước giờ cho biết ai là ai: nhân vật là người bình thường, tinh anh cao hơn quái thường, boss sừng sững trên tất cả",
+  "The rings on the ground are gone. A small arrow marks the chosen target, and the element shows as an icon beside the name or the health bar": "Bỏ vòng dưới chân. Một mũi tên nhỏ chỉ mục tiêu đang chọn, hệ hiện thành icon cạnh tên hoặc thanh máu",
+  "The health bar of a boss moved to the left, so it never covers the boss": "Thanh máu của boss dời sang trái để không che boss",
+  "A hero has one title everywhere: the rank by level and the faction. It used to follow the martial art, so a Wood hero could be called a fire fighter and some masters had no title at all": "Mỗi nhân vật có một danh hiệu thống nhất ở mọi nơi: bậc theo cấp và phe. Trước đây danh hiệu theo công pháp, nên nhân vật hệ Mộc có thể bị gọi là chưởng thủ lửa, còn vài cao thủ không có danh hiệu",
+  "Your own entry says so when your hero has changed since its last logged clear": "Mục của chính bạn sẽ báo khi nhân vật đã thay đổi so với lần vượt ải được ghi nhận gần nhất",
+  "Round pictures are cut close around the head": "Ảnh tròn được cắt sát phần đầu",
+  "A lock only protects from being dismantled. Locked gear can be worn, taken off, upgraded and used by the Gear Advisor; a locked martial art can be swapped": "Khóa chỉ chặn phân rã. Trang bị đã khóa vẫn mặc, tháo, nâng cấp được và Cố vấn trang bị vẫn dùng tới; công pháp đã khóa vẫn đổi được",
+  "Gear is upgraded only in the upgrade window; the quick buttons in the bag are gone": "Trang bị chỉ nâng cấp trong cửa sổ nâng cấp; các nút nâng nhanh trong túi đã bỏ",
+  "The Wood and Metal heroes no longer show faint facial features": "Nhân vật hệ Mộc và hệ Kim không còn nét mặt mờ",
+  "This is your hero as it was at the last logged clear. The entry follows after your next Endless best.": "Đây là nhân vật của bạn ở lần vượt ải được ghi nhận gần nhất. Mục này cập nhật khi bạn lập kỷ lục Vô Tận mới.",
+  "Cannot be dismantled": "Không thể phân rã"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -15040,7 +15082,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.3f")), React.createElement("div", {
+  }, "v1.1.3g")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -16976,13 +17018,12 @@ function advPlan(run, cfg) {
   const pref = cfg.sets || [];
   const cur = [...(run.equips || Array(6).fill(null))];
   const bag = (run.inventory || []).filter(it => it.type === "equip");
-  const skipped = bag.filter(it => it.locked).length;
   const want = EQUIP_SLOTS.map((sl, i) => {
     const m = (cfg.main || {})[sl.id];
-    if (!m || cur[i] && cur[i].locked) return null;
+    if (!m) return null;
     return {
       m,
-      has: cur[i] && cur[i].mainStat === m || bag.some(it => !it.locked && it.slot === sl.id && it.mainStat === m)
+      has: cur[i] && cur[i].mainStat === m || bag.some(it => it.slot === sl.id && it.mainStat === m)
     };
   });
   const noMain = EQUIP_SLOTS.filter((sl, i) => want[i] && !want[i].has).map(sl => ({
@@ -16992,8 +17033,7 @@ function advPlan(run, cfg) {
   const evalEq = eq => advScore(advStats(eq, c), u, w, mins) + advSetBonus(eq, pref) - want.reduce((a, x, i) => a + (x && x.has && (!eq[i] || eq[i].mainStat !== x.m) ? 1e6 : 0), 0);
   const cand = EQUIP_SLOTS.map((sl, i) => {
     const worn = cur[i];
-    if (worn && worn.locked) return [worn];
-    const pool = bag.filter(it => !it.locked && it.slot === sl.id);
+    const pool = bag.filter(it => it.slot === sl.id);
     const list = [worn, ...pool].filter((x, j, a) => x !== undefined && (x !== null || j === 0));
     const sc = list.map(it => {
       const t = [...cur];
@@ -17035,8 +17075,7 @@ function advPlan(run, cfg) {
   for (let pass = 0; pass < 3; pass++) {
     let moved = false;
     EQUIP_SLOTS.forEach((sl, i) => {
-      if (cur[i] && cur[i].locked) return;
-      const pool = [cur[i], ...bag.filter(it => !it.locked && it.slot === sl.id)];
+      const pool = [cur[i], ...bag.filter(it => it.slot === sl.id)];
       pool.forEach(it => {
         if (best.some((x, j) => j !== i && x && it && x.id === it.id)) return;
         const t = [...best];
@@ -17103,7 +17142,6 @@ function advPlan(run, cfg) {
       ...run,
       equips: best
     }),
-    skipped,
     unmet,
     noMain,
     score: bestSc
@@ -17122,7 +17160,6 @@ function advBetter(run, item, cfg, cache) {
     cache.base = advScore(advStats(run.equips, cache.c), cache.u, cache.w, cfg.mins) + advSetBonus(run.equips, cfg.sets);
   }
   const t = [...run.equips];
-  if (t[si] && t[si].locked) return false;
   t[si] = item;
   return advScore(advStats(t, cache.c), cache.u, cache.w, cfg.mins) + advSetBonus(t, cfg.sets) > cache.base + 0.05;
 }
@@ -19376,7 +19413,6 @@ function InvPanel({
   onPickMerge,
   onDismantle,
   onBulkSell,
-  onUpgradeInv,
   onToggleLockInv,
   tip,
   locked,
@@ -19776,7 +19812,6 @@ function InvPanel({
     const it = run.inventory[si];
     const isEq = it.type === "equip";
     const cfg = isEq ? RARITY_CONFIG[it.rarity] : null;
-    const canUp = isEq && cfg && it.level < cfg.maxLv && (run.dustStore[it.slot] || 0) >= DUST_COST[it.level + 1];
     const vis = isEq ? getVisibleSubCount(it) : 0;
     const mainDisp = isEq ? mainStatValue(it) : it.mainVal;
     const setInfo = isEq && it.setId ? SET_MAP[it.setId] : null;
@@ -19848,24 +19883,7 @@ function InvPanel({
     }, "??? (+12)")))), React.createElement(SwapDiff, {
       run: run,
       item: it
-    }), React.createElement("div", {
-      className: "row ai-c gap-2 mt-2 det-up"
-    }, canUp && React.createElement("button", {
-      onClick: () => onUpgradeInv(si),
-      className: "btn btn--s"
-    }, "\u25B2 +", it.level + 1, " (", DUST_COST[it.level + 1], ")"), canUp && (() => {
-      const ms = [3, 6, 9, 12, 15].find(m => m > it.level);
-      if (!ms) return null;
-      let totalCost = 0;
-      for (let lv = it.level + 1; lv <= ms; lv++) totalCost += DUST_COST[lv];
-      const canAfford = (run.dustStore[it.slot] || 0) >= totalCost;
-      return canAfford ? React.createElement("button", {
-        onClick: () => {
-          for (let i = 0; i < ms - it.level; i++) setTimeout(() => onUpgradeInv(si), i * 50);
-        },
-        className: "btn btn--s"
-      }, "\u26A1 \u2192+", ms, " (", totalCost, ")") : null;
-    })())), React.createElement("div", {
+    })), React.createElement("div", {
       className: "row gap-1 mt-2"
     }, isEq && React.createElement("button", {
       onClick: () => {
@@ -19953,11 +19971,12 @@ function MartialPanel({
       onLockMartial();
     },
     className: `btn btn--s ${martial.locked ? "c-hp" : "c-2"}`
-  }, martial.locked ? "🔓 Unlock" : "🔒 Lock"), !locked && !martial.locked && React.createElement("button", {
+  }, martial.locked ? "🔓 Unlock" : "🔒 Lock"), !locked && React.createElement("button", {
     onClick: onUneq,
     className: "btn btn--s c-d"
   }, "\u2715 Unequip"), martial.locked && React.createElement("span", {
-    className: "fs-xs c-hp"
+    className: "fs-xs c-hp",
+    title: "Cannot be dismantled"
   }, "\uD83D\uDD12 Locked")), martial.moves.map((m, mi) => React.createElement("div", {
     className: `line-in bd${(m.currentCd || 0) > 0 ? " dim45" : ""}`,
     key: m.id
@@ -20582,11 +20601,99 @@ function HeroFace({
   }, HERO_GLYPH);
 }
 const isRival = e => !!(e && (e.hero || e.defId === "hero"));
+const FOE_ART = {
+  wolf: {
+    e: ["fire"],
+    r: 1.164,
+    h: 58
+  },
+  tiger: {
+    e: ["water"],
+    r: 1.002,
+    h: 62
+  },
+  wraith: {
+    e: ["wood"],
+    r: .865,
+    h: 68
+  },
+  wind: {
+    e: ["metal"],
+    r: .958,
+    h: 68
+  },
+  dragon: {
+    e: ["earth"],
+    r: 1.188,
+    h: 70
+  },
+  thunder_g: {
+    e: ["fire"],
+    r: .822,
+    h: 76
+  },
+  phoenix: {
+    e: ["water"],
+    r: .983,
+    h: 74
+  },
+  celestial: {
+    e: ["wood"],
+    r: .495,
+    h: 78
+  },
+  void_g: {
+    e: ["metal"],
+    r: .959,
+    h: 77
+  },
+  ancient: {
+    e: ["earth"],
+    r: .921,
+    h: 82
+  }
+};
+const foeSrc = (id, elem) => {
+  const a = FOE_ART[id];
+  return a ? `assets/foe/${id}_${a.e.includes(elem) ? elem : a.e[0]}` : null;
+};
+function FoePic({
+  e
+}) {
+  return React.createElement("img", {
+    className: "foe-pic",
+    src: `${foeSrc(e.defId, e.elemId)}.webp`,
+    alt: "",
+    draggable: false
+  });
+}
 function foeIcon(e) {
   return isRival(e) ? React.createElement(HeroFace, {
     elem: e.elemId,
     flip: true
+  }) : FOE_ART[e.defId] ? React.createElement("img", {
+    className: "hero-face",
+    src: `${foeSrc(e.defId, e.elemId)}_face.webp`,
+    alt: "",
+    draggable: false
   }) : ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN;
+}
+function ElemDot({
+  elem
+}) {
+  const x = ELEM_MAP[elem];
+  return x ? React.createElement("span", {
+    className: `el-dot el--${elem}`,
+    title: x.name,
+    role: "img",
+    "aria-label": x.name
+  }, x.icon) : null;
+}
+function HeroTitle({
+  cl,
+  elem
+}) {
+  return React.createElement(React.Fragment, null, React.createElement("span", null, REALMS[REALM_RANK(cl || 1)]), FACTION_INFO[elem] && React.createElement(React.Fragment, null, React.createElement("span", null, " \xB7 "), React.createElement("span", null, FACTION_INFO[elem].name)));
 }
 const FOE_SPOTS = {
   1: [[22, .4]],
@@ -20595,7 +20702,8 @@ const FOE_SPOTS = {
   4: [[43, 0], [20, .3], [31, .72], [8, 1]]
 };
 function foeSpot(i, n, run) {
-  if (n === 2 && run.enemies[0]?.isBoss) return [[28, .5], [9, .05]][i];
+  if (n === 2 && run.enemies[0]?.isBoss) return [[30, .12], [11, 0]][i];
+  if (n === 1 && run.enemies[0]?.isBoss) return [23, .1];
   if (n === 1 && isRival(run.enemies[0])) return [22, 0];
   const t = FOE_SPOTS[Math.min(4, Math.max(1, n))];
   return t[i] || [8 + i * 11 % 34, i * .37 % 1];
@@ -20858,7 +20966,9 @@ function ActorCard({
   }, React.createElement("div", {
     className: "ac-name",
     "data-notr": side === "left" ? "" : undefined
-  }, name), React.createElement("div", {
+  }, React.createElement(ElemDot, {
+    elem: elemId
+  }), name), React.createElement("div", {
     className: "ac-sub"
   }, sub || "\u00a0")), React.createElement("button", {
     className: "btn btn--icon ac-i",
@@ -21070,17 +21180,31 @@ function FoeHead({
     className: "u-warn",
     title: "Its next hit can defeat you",
     "aria-label": "Its next hit can defeat you"
-  }, "!"), target && React.createElement("div", {
+  }, "!"), target ? React.createElement("div", {
     className: "uh-n"
-  }, React.createElement("span", null, e.name), React.createElement("b", {
+  }, React.createElement("span", {
+    className: "uh-w"
+  }, React.createElement(ElemDot, {
+    elem: e.elemId
+  }), React.createElement("span", null, e.name)), React.createElement("b", {
     "data-notr": true
-  }, `${e.hp}${(e.shield || 0) > 0 ? ` +${e.shield}` : ""} / ${e.maxHp}`)), React.createElement(HpBar, {
+  }, `${e.hp}${(e.shield || 0) > 0 ? ` +${e.shield}` : ""} / ${e.maxHp}`)) : null, target ? React.createElement(HpBar, {
     hp: e.hp,
     max: e.maxHp,
     shield: e.shield,
-    h: target ? 9 : 7,
+    h: 9,
     ghost: ghost
-  }), fx.length > 0 && React.createElement("div", {
+  }) : React.createElement("div", {
+    className: "uh-b"
+  }, React.createElement(ElemDot, {
+    elem: e.elemId
+  }), React.createElement(HpBar, {
+    hp: e.hp,
+    max: e.maxHp,
+    shield: e.shield,
+    h: 7,
+    ghost: ghost
+  })), fx.length > 0 && React.createElement("div", {
     className: "uh-fx"
   }, show.map(f => React.createElement(EffectChip, {
     key: f.id,
@@ -21199,7 +21323,9 @@ function BossBar({
     className: `medal el--${e.elemId || "none"} medal--28`
   }, foeIcon(e)), React.createElement("b", {
     className: "bb-n"
-  }, e.name), React.createElement("span", {
+  }, React.createElement(ElemDot, {
+    elem: e.elemId
+  }), React.createElement("span", null, e.name)), React.createElement("span", {
     className: "bb-s",
     "data-notr": true
   }, `${e.hp}${(e.shield || 0) > 0 ? ` +${e.shield}` : ""} / ${e.maxHp}`)), React.createElement(HpBar, {
@@ -21394,7 +21520,7 @@ function BattleView({
     const acted = eFlash && eFlash.id === e.id;
     return React.createElement("div", {
       key: e.id,
-      className: `unit right enemy${e.isBoss ? " boss" : ""}${isRival(e) ? " rival" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
+      className: `unit right enemy${e.isBoss ? " boss" : e.isElite ? " elite" : ""}${FOE_ART[e.defId] && !isRival(e) ? " pic" : ""}${isRival(e) ? " rival" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
       onClick: () => alive && onTarget(i),
       onMouseEnter: ev => alive && foeIn(e, ev.currentTarget),
       onMouseLeave: foeOut,
@@ -21414,6 +21540,10 @@ function BattleView({
       "aria-label": e.name,
       style: {
         "--ucol": ELEM_MAP[e.elemId]?.color,
+        ...(FOE_ART[e.defId] && !isRival(e) ? {
+          "--fh": FOE_ART[e.defId].h,
+          "--ar": FOE_ART[e.defId].r
+        } : null),
         ...spotStyle(foeSpot(i, run.enemies.length, run))
       }
     }, alive && bossU !== e && React.createElement(FoeHead, {
@@ -21426,7 +21556,12 @@ function BattleView({
     }, isRival(e) ? React.createElement(HeroPic, {
       elem: e.elemId,
       flip: true
-    }) : ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN));
+    }) : FOE_ART[e.defId] ? React.createElement(FoePic, {
+      e: e
+    }) : ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN), isT && alive && inFight && React.createElement("span", {
+      className: "tgt-m",
+      "aria-hidden": "true"
+    }));
   }), React.createElement("div", {
     className: "controls",
     role: "group",
@@ -22309,7 +22444,10 @@ function CharSelectModal({
       className: "c-2"
     }, `#${hero.code}`)), React.createElement("div", {
       className: "fs-sm c-1 mb-3"
-    }, `${STYLE_EPITHET[pickedArt.schoolId] || "Wanderer"} · ${REALMS[0]}`), React.createElement("div", {
+    }, React.createElement(HeroTitle, {
+      cl: 1,
+      elem: elem
+    })), React.createElement("div", {
       className: "inset cs-sum"
     }, React.createElement("div", {
       className: "row gap-2 ai-c"
@@ -22638,6 +22776,22 @@ function CharSelectModal({
   }, "Next \u2192"))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.3g",
+  date: "23/12/2026",
+  changes: [{
+    cat: "Battle",
+    items: ["The ten bosses of Story and Endless are painted, each in the colour of its element", "Sizes now tell who is who: heroes are ordinary people, elites stand above common monsters, and bosses tower over everyone", "The rings on the ground are gone. A small arrow marks the chosen target, and the element shows as an icon beside the name or the health bar", "The health bar of a boss moved to the left, so it never covers the boss"]
+  }, {
+    cat: "Hero Board",
+    items: ["A hero has one title everywhere: the rank by level and the faction. It used to follow the martial art, so a Wood hero could be called a fire fighter and some masters had no title at all", "Your own entry says so when your hero has changed since its last logged clear", "Round pictures are cut close around the head"]
+  }, {
+    cat: "Equipment",
+    items: ["A lock only protects from being dismantled. Locked gear can be worn, taken off, upgraded and used by the Gear Advisor; a locked martial art can be swapped", "Gear is upgraded only in the upgrade window; the quick buttons in the bag are gone"]
+  }, {
+    cat: "Interface",
+    items: ["The Wood and Metal heroes no longer show faint facial features"]
+  }]
+}, {
   ver: "v1.1.3f",
   date: "22/12/2026",
   changes: [{
@@ -23269,7 +23423,7 @@ function WaveReport({
     heal: r.heal,
     turns: r.turns
   }, ...(r.enemies || []).map(e => ({
-    icon: ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN,
+    icon: foeIcon(e),
     name: e.name,
     dmg: e.dmg,
     recv: e.recv,
@@ -23832,7 +23986,9 @@ function codexIndex() {
   ELITE_DEFS.forEach(d => add("en:" + d.id, "enemies", d.name, ENEMY_EMOJI[d.id] || ENEMY_ICON_UNKNOWN, {
     grp: "Elites"
   }));
-  BOSS_DEFS.forEach(d => add("en:" + d.id, "enemies", d.name, ENEMY_EMOJI[d.id] || ENEMY_ICON_UNKNOWN, {
+  BOSS_DEFS.forEach(d => add("en:" + d.id, "enemies", d.name, foeIcon({
+    defId: d.id
+  }), {
     grp: "Bosses"
   }));
   HUNT_BOSSES.forEach(d => add("en:" + d.id, "enemies", d.name, ENEMY_EMOJI[d.id] || ENEMY_ICON_UNKNOWN, {
@@ -25058,9 +25214,7 @@ function EquipRecModalDesk({
     plan: plan
   }), plan.unmet.length > 0 && React.createElement("div", {
     className: "fs-xs dn mb-1"
-  }, `No mix reaches the minimums: ${plan.unmet.join(", ")}`), plan.skipped > 0 && React.createElement("div", {
-    className: "fs-xs c-2 mb-1"
-  }, `${plan.skipped} locked item${plan.skipped > 1 ? "s" : ""} in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).`), React.createElement("div", {
+  }, `No mix reaches the minimums: ${plan.unmet.join(", ")}`), React.createElement("div", {
     className: "row gap-2 mt-2"
   }, !applied ? React.createElement("button", {
     className: "btn btn--primary f1",
@@ -25243,9 +25397,7 @@ function EquipRecModalPhone({
     className: "dn"
   }, `− ${plan.setsLost.join(", ")}`)), plan.unmet.length > 0 && React.createElement("div", {
     className: "fs-xs dn"
-  }, `Minimums not reached: ${plan.unmet.join(", ")}`), plan.skipped > 0 && React.createElement("div", {
-    className: "fs-xs c-2"
-  }, `${plan.skipped} locked item${plan.skipped > 1 ? "s" : ""} stayed in the bag.`), React.createElement("button", {
+  }, `Minimums not reached: ${plan.unmet.join(", ")}`), React.createElement("button", {
     className: "btn btn--primary adv-apply",
     disabled: locked,
     onClick: () => {
@@ -25332,7 +25484,7 @@ function UniversalUpgradeBox({
   if (!item || item.type !== "equip") return null;
   const cfg = RARITY_CONFIG[item.rarity];
   if (!cfg) return null;
-  const canUp = !locked && !item.locked && item.level < (cfg.maxLv || 15) && (run.dustStore[item.slot] || 0) >= DUST_COST[item.level + 1];
+  const canUp = !locked && item.level < (cfg.maxLv || 15) && (run.dustStore[item.slot] || 0) >= DUST_COST[item.level + 1];
   const vis = getVisibleSubCount(item);
   const mainDisp = mainStatValue(item);
   const setInfo = item.setId ? SET_MAP[item.setId] : null;
@@ -25681,10 +25833,13 @@ function HubHome({
   }, player.heroName || "—", " ", React.createElement("span", {
     className: "c-2 hc-code"
   }, `#${player.heroCode || "0000"}`)), React.createElement("div", {
-    className: "fs-sm c-1"
-  }, heroEpithet(player)), React.createElement("div", {
+    className: "fs-sm c-1 hc-title"
+  }, React.createElement(HeroTitle, {
+    cl: player.cl,
+    elem: player.elemId
+  })), React.createElement("div", {
     className: "fs-sm c-2"
-  }, `${REALMS[REALM_RANK(player.cl)]} · Lv.${player.cl}`), React.createElement("div", {
+  }, `Lv.${player.cl}`), React.createElement("div", {
     className: "fs-sm c-2"
   }, React.createElement("b", {
     className: "c-g"
@@ -26012,9 +26167,6 @@ function BoardRow({
   mine
 }) {
   const m = useMemo(() => artFromCard(x.card?.art), [x.card]);
-  const hero = {
-    martial: m
-  };
   const pw = x.pw;
   const el = ELEM_MAP[x.elem];
   return React.createElement("button", {
@@ -26036,7 +26188,10 @@ function BoardRow({
     className: "c-2 hb-code"
   }, `#${x.code}`)), React.createElement("span", {
     className: "fs-xs c-2"
-  }, heroEpithet(hero), mine ? " · You" : "", x.why ? React.createElement("span", {
+  }, React.createElement(HeroTitle, {
+    cl: x.cl,
+    elem: x.elem
+  }), mine && React.createElement("span", null, " · You"), x.why ? React.createElement("span", {
     className: "hb-unv",
     title: `Unverified: ${BOARD_WHY[x.why] || x.why}`
   }, " \xB7 \u26A0 ", React.createElement("span", null, "Unverified")) : null)), React.createElement("span", {
@@ -26063,6 +26218,7 @@ function BoardRow({
 function HeroDetail({
   x,
   mine,
+  me,
   canFight,
   locked,
   onChallenge,
@@ -26073,10 +26229,8 @@ function HeroDetail({
   if (!x.card) return React.createElement("div", {
     className: "c-2 fs-sm"
   }, "This card cannot be read.");
-  const hero = {
-    martial: m
-  };
   const pw = x.pw;
+  const old = mine && me && (me.elemId !== x.elem || (me.cl || 1) !== (x.cl || 1) || me.martial?.name !== m?.name);
   const el = ELEM_MAP[x.elem];
   return React.createElement("div", {
     className: "hb-det"
@@ -26096,7 +26250,10 @@ function HeroDetail({
     className: "c-2 hb-code"
   }, `#${x.code}`)), React.createElement("div", {
     className: "fs-xs c-2"
-  }, `${REALMS[REALM_RANK(x.cl || 1)]} · ${heroEpithet(hero)}`)), React.createElement("b", {
+  }, React.createElement(HeroTitle, {
+    cl: x.cl,
+    elem: x.elem
+  }))), React.createElement("b", {
     className: "c-g fs-lg"
   }, pw), onClose && React.createElement("button", {
     className: "btn btn--icon",
@@ -26113,7 +26270,9 @@ function HeroDetail({
     className: "fs-xs c-2"
   }, "Sets"), React.createElement(SetChips, {
     eq: x.card?.eq
-  }))), x.why && React.createElement("div", {
+  }))), old && React.createElement("div", {
+    className: "fs-xs c-2 hb-old"
+  }, "This is your hero as it was at the last logged clear. The entry follows after your next Endless best."), x.why && React.createElement("div", {
     className: "fs-xs c-w hb-unvb"
   }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, "It stays on the board until it is checked.")), m && React.createElement("div", {
     className: "fs-sm hb-dart"
@@ -26207,6 +26366,7 @@ function HeroBoardView({
   const rules = ["Rank blessings do not count, in duels or in the Power shown here", `HP ×${PVP_RULES.hpMul}`, `Healing −${PVP_RULES.healCut}%`, `Faster hero starts up to ${PVP_RULES.headStartMax}% ahead`, "No double turn before the first reply", "1 turn of stun immunity", `Effect chance ${PVP_RULES.effMin}–${PVP_RULES.effMax}%`, `Damage +${Math.round(PVP_RULES.suddenStep * 100)}% a turn from turn ${PVP_RULES.suddenFrom}`, `${PVP_RULES.maxTurns} turns each, then more HP wins; a tie goes to the defender`, "Both heroes rebuilt with today's rules · no rewards this season"];
   const detail = cur && React.createElement(HeroDetail, {
     x: cur,
+    me: player,
     mine: cur.hid === myHid,
     canFight: canFight,
     locked: locked,
@@ -26342,6 +26502,7 @@ function HeroBoardView({
     "aria-hidden": "true"
   }), React.createElement(HeroDetail, {
     x: cur,
+    me: player,
     mine: cur.hid === myHid,
     canFight: canFight,
     locked: locked,
@@ -27640,14 +27801,6 @@ function App() {
       inventory.splice(idx, 1);
     }
     if (item.type === "equip") {
-      if (item.locked) return {
-        ...s,
-        log: [...s.log.slice(-60), {
-          id: uid(),
-          msg: "🔒 Item is locked",
-          cls: "sys"
-        }]
-      };
       const si = EQUIP_SLOTS.findIndex(sl => sl.id === item.slot);
       if (si >= 0) {
         const old = equips[si];
@@ -27655,14 +27808,6 @@ function App() {
         if (old) inventory.push(old);
       }
     } else if (item.type === "martial") {
-      if (martial && martial.locked) return {
-        ...s,
-        log: [...s.log.slice(-60), {
-          id: uid(),
-          msg: "🔒 Current art is locked",
-          cls: "sys"
-        }]
-      };
       if (martial) inventory.push(martial);
       martial = item;
     } else return s;
@@ -27713,14 +27858,6 @@ function App() {
   }), []);
   const doUneqMartial = useCallback(() => setRun(s => {
     if (!s.martial) return s;
-    if (s.martial.locked) return {
-      ...s,
-      log: [...s.log.slice(-60), {
-        id: uid(),
-        msg: "🔒 Art is locked",
-        cls: "sys"
-      }]
-    };
     return {
       ...s,
       inventory: [...s.inventory, s.martial],
@@ -27735,7 +27872,7 @@ function App() {
   const doUpgradeEquip = useCallback(si => setRun(s => {
     if (s.phase === "combat") return s;
     const e = s.equips[si];
-    if (!e || e.locked) return s;
+    if (!e) return s;
     const cfg = RARITY_CONFIG[e.rarity];
     if (!cfg || e.level >= cfg.maxLv) return s;
     const cost = DUST_COST[e.level + 1];
@@ -29235,7 +29372,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.3f"), React.createElement(CurrencyBar, {
+    }, "v1.1.3g"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

@@ -799,7 +799,7 @@ def t_v109(g):
     b.click(); P.wait_for_timeout(300)
     r["book_read"] = P.locator(".mv-book").first.inner_text().strip()
     r["arts_filters"] = P.locator(".bag-f select, .bag-f .plist").count()
-    # Gear Advisor: preview, apply, undo (the locked ring stays out)
+    # Gear Advisor: preview, apply, undo (v1.1.3g: a locked ring takes part)
     P.keyboard.press("w"); P.wait_for_timeout(400)
     worn0 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
     P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(200)
@@ -809,7 +809,7 @@ def t_v109(g):
     worn1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
     P.get_by_role("button", name="Undo").click(); P.wait_for_timeout(300)
     worn2 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
-    r["adv_apply_undo"] = ("t_r1" in worn1, "t_r2" not in worn1, worn2 == worn0)
+    r["adv_apply_undo"] = ("t_r1" in worn1 or "t_r2" in worn1, worn1 != worn0, worn2 == worn0)
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
     # battle: loot is collected without a window; the report is kept
     P.keyboard.press("q"); P.wait_for_timeout(300)
@@ -849,7 +849,7 @@ def t_v109(g):
     P.set_viewport_size({"width": 390, "height": 844}); P.wait_for_timeout(300)
     r["phone_small"] = P.evaluate("""()=>[...document.querySelectorAll('button,select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.top<innerHeight&&q.height<43.5}).map(e=>e.className).slice(0,5)""")
     ok = (r["opens_on_menu"] and r["reset_pill_counter"] == (2, False) and r["items_rows"] >= 6 and "×1" in r["book_read"] and r["arts_filters"] == 4
-          and r["adv_changes"] >= 1 and r["adv_skipped_note"] == 1 and all(r["adv_apply_undo"]) and r["auto_loot"] == ("loot_ready", 0) and r["report"]
+          and r["adv_changes"] >= 1 and r["adv_skipped_note"] == 0 and all(r["adv_apply_undo"]) and r["auto_loot"] == ("loot_ready", 0) and r["report"]
           and r["fx_codex"] in (True, None) and r["skill_btns"] == ["Let the AI arrange", "Reset to default order"]
           and r["dot_pos"] is not None and r["dot_pos"][0] <= 8 and r["dot_pos"][1] <= 8
           and r["broken_screen"] and all(r["restored"]) and not r["phone_small"])
@@ -1734,7 +1734,61 @@ def t_v113f(g):
     r["set_icons"] = P.evaluate("()=>{const a=[...document.querySelectorAll('.pl-pop .pl-i')];return a.length>2&&a.every(e=>getComputedStyle(e).color==='rgb(255, 255, 255)')}"); P.keyboard.press("Escape"); P.wait_for_timeout(150)
     P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2500)
     r["battle"] = tabs("wertyuq") == [1, 2, 3, 4, 5, 6, 0]
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items])].filter(x=>!(x in I18N_VI))") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.3f"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS.find(c=>c.ver==='v1.1.3f').changes.flatMap(c=>[c.cat,...c.items])].filter(x=>!(x in I18N_VI))") == []
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+_SET_JS = """js=>{const el=document.getElementById('root');const key=Object.keys(el).find(k=>k.startsWith('__reactContainer$'));const st=[el[key].stateNode.current];let app=null;
+      while(st.length){const f=st.pop();if(!f)continue;if(f.type&&f.type.name==='App'){app=f;break}if(f.child)st.push(f.child);if(f.sibling)st.push(f.sibling)}
+      let h=app.memoizedState;while(h){const v=h.memoizedState;if(v&&typeof v==='object'&&'phase' in v&&'enemies' in v&&h.queue&&h.queue.dispatch){const f=new Function('r',js);h.queue.dispatch(r=>f(JSON.parse(JSON.stringify(r))));return}h=h.next}}"""
+def set_run(g, js):
+    g.page.evaluate(_SET_JS, js)
+
+
+def t_v113g(g):
+    """1.1.3g — painted bosses in a size scale, no ground rings, target arrow and element icons; one title for profile and board; a lock only stops dismantling; no quick upgrade in the bag."""
+    P = g.page; r = {}
+    M = json.loads(json.dumps(BOARD_MOCK)); M["top"][0].update(elem="wood", cl=100); M["top"][0]["card"].update(elem="wood", cl=100)
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(M)))
+    g.create_char(); k, p = save_key(g); p.update(cl=24, storyCleared=True, dustStore={x: 900 for x in ["ring", "weapon", "helmet", "armor", "boots", "necklace"]})
+    p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map((x,i)=>{const e=makeEquip(3,'normal',{slot:x.id,rarity:'rare'});e.id='w'+i;e.locked=i===1;return e})")
+    p["inventory"] = P.evaluate("()=>[0,1,2].map(i=>{const e=makeEquip(30,'endless',{slot:EQUIP_SLOTS[i].id,rarity:'mythic'});e.id='g'+i;e.level=3;e.locked=true;return e})")
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
+    # the title is the rank and the faction, on the profile, in the list and in the details
+    want = P.evaluate("([c,e])=>REALMS[REALM_RANK(c)]+' · '+FACTION_INFO[e].name", [24, p["elemId"]]); r["title_home"] = P.locator(".hc-title").inner_text() == want
+    P.keyboard.press("u"); P.wait_for_timeout(700); t = P.evaluate("()=>REALMS[9]+' · '+FACTION_INFO.wood.name")
+    r["title_board"] = t in P.locator(".hb-row").first.inner_text() and t in P.locator(".hb-det").first.inner_text() and "hero/wood_face" in P.locator(".hb-row .hero-face").first.get_attribute("src")
+    # locked gear: the bag has no quick upgrade, the upgrade window works, it can be worn and the advisor uses it, dismantling is refused
+    P.keyboard.press("w"); P.wait_for_timeout(300); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(250); d = P.locator(".bag-det")
+    r["no_quick"] = d.locator("button", has_text="+").count() == 0 and d.locator("button", has_text="▲").count() == 0
+    inv = lambda: {x["id"]: x for x in (g.state()["run"] or g.state()["player"])["inventory"]}; eq = lambda: [e and e["id"] for e in (g.state()["run"] or g.state()["player"])["equips"]]
+    lv = {i: x["level"] for i, x in inv().items()}
+    d.locator("button", has_text="Upgrade").click(); P.wait_for_timeout(250); P.locator(".up-modal button:not([disabled])", has_text="+4").first.click(); P.wait_for_timeout(250)
+    now = {i: x["level"] for i, x in inv().items()}; r["locked_upgrade"] = sum(now[i] - lv[i] for i in lv) == 1; P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    # the plan is the same whether pieces are locked or not, and it does use locked ones
+    pl = P.evaluate("p=>{const f=q=>advPlan(q,advSettings(q)).equips.map(e=>e&&e.id),u=l=>l.map(e=>e&&({...e,locked:false}));return [f(p),f({...p,equips:u(p.equips),inventory:u(p.inventory)})]}", p)
+    r["advisor_locked"] = (pl[0] == pl[1] and any(x[0] == "g" for x in pl[0])) or pl
+    n0 = len(inv()); P.locator(".bag-grid .icell").first.click(button="right"); P.wait_for_timeout(250); r["no_dismantle"] = P.locator("[role=alertdialog],.modal").count() == 0 and len(inv()) == n0
+    P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); P.locator(".bag-det button", has_text="Equip").first.click(); P.wait_for_timeout(250); r["locked_wear"] = sum(1 for x in eq() if x and x[0] == "g") == 1
+    P.locator(".gslot[data-slot='%s'] .icell" % P.evaluate("()=>EQUIP_SLOTS[1].id")).dblclick(); P.wait_for_timeout(250); r["locked_off"] = eq()[1] is None
+    # the field: sizes, pictures, arrow, element icons, no ring; every boss picture loads
+    r["pictures"] = P.evaluate("""async()=>{const l=[];BOSS_DEFS.forEach((b,i)=>{const s=foeSrc(b.id,BOSS_ELEMS[i]);l.push(s&&s.endsWith('_'+BOSS_ELEMS[i])&&s+'.webp',s&&s+'_face.webp')});
+      const ok=await Promise.all(l.map(s=>new Promise(d=>{if(!s)return d(0);const i=new Image();i.onload=()=>d(i.naturalWidth>100);i.onerror=()=>d(0);i.src=s})));return ok.every(Boolean)&&ok.length===20}""")
+    P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2300)
+    H = "s=>{const e=document.querySelector(s);return e?e.getBoundingClientRect().height:0}"
+    for w, h in ((1440, 900), (1920, 1080), (844, 390)):
+        P.set_viewport_size({"width": w, "height": h}); o = []
+        for st in range(1, 11):
+            set_run(g, f"r.phase='combat';r.stage={st};r.wave=r.tw;r.enemies=makeWave({st},r.tw,r.tw,'normal');r.targetIdx=0;r.pCR=100;r.autoMode=false;return r"); P.wait_for_timeout(260)
+            q = P.evaluate("""()=>{const B=s=>document.querySelector(s)?.getBoundingClientRect(),f=B('.foe-pic'),a=B('.arena2'),h=B('.unit.player'),b=B('.boss-bar'),t=B('.tgt-m'),k=B('.skills2');
+              return f&&{big:f.height/h.height,in:f.top>=a.top-1&&f.left>=a.left-1&&f.right<=a.right+1,bar:b.right<=f.left+f.width*.35||b.bottom<=f.top+2,arrow:!!t&&t.top>=f.bottom-14&&t.bottom<=k.top+4,dot:!!document.querySelector('.boss-bar .el-dot')}}""")
+            if not q or q["big"] < 1.25 or not (q["in"] and q["bar"] and q["arrow"] and q["dot"]): o.append((st, q))
+        r[f"boss{w}"] = o or True
+        set_run(g, "const n=()=>makeEnemy(9,1,false);r.wave=1;r.enemies=[n(),makeElite(9,1,9,'normal',0),n()];r.targetIdx=0;return r"); P.wait_for_timeout(300)
+        a, b, c = P.evaluate(H, ".unit.enemy:not(.elite)"), P.evaluate(H, ".unit.elite"), P.evaluate(H, ".unit.player"); r[f"scale{w}"] = a < b < c or (round(a), round(b), round(c))
+        r[f"mark{w}"] = P.evaluate("()=>document.querySelectorAll('.tgt-m').length===1&&document.querySelectorAll('.u-head .el-dot').length===3&&[...document.querySelectorAll('.unit')].every(u=>getComputedStyle(u,'::before').borderTopWidth==='0px')")
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Cannot be dismantled',...REALMS,...Object.values(FACTION_INFO).map(f=>f.name)].filter(x=>!(x in I18N_VI))") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.3g"
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -1746,7 +1800,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

@@ -3,7 +3,7 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
   const[reforgeSubIdx,setReforgeSubIdx]=useState(-1);
   if(!item||item.type!=="equip")return null;
   const cfg=RARITY_CONFIG[item.rarity];if(!cfg)return null;
-  const canUp=!locked&&!item.locked&&item.level<(cfg.maxLv||15)&&(run.dustStore[item.slot]||0)>=DUST_COST[item.level+1];
+  const canUp=!locked&&item.level<(cfg.maxLv||15)&&(run.dustStore[item.slot]||0)>=DUST_COST[item.level+1];
   const vis=getVisibleSubCount(item);
   const mainDisp=mainStatValue(item);
   const setInfo=item.setId?SET_MAP[item.setId]:null;

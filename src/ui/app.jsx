@@ -225,11 +225,10 @@ function App(){
       else{inventory=[...s.inventory];inventory.splice(idx,1)}}
     else{inventory=[...s.inventory];inventory.splice(idx,1)}
     if(item.type==="equip"){
-      if(item.locked)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:"🔒 Item is locked",cls:"sys"}]};
       const si=EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot);
       if(si>=0){const old=equips[si];equips[si]=item;if(old)inventory.push(old)}}
-    else if(item.type==="martial"){// v6.6.5: Check martial lock before equipping
-    if(martial&&martial.locked)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:"🔒 Current art is locked",cls:"sys"}]};if(martial)inventory.push(martial);martial=item}
+    else if(item.type==="martial"){// v1.1.3g: a lock never stops wearing or taking off
+    if(martial)inventory.push(martial);martial=item}
     else return s;
     // v6.6.5: Track achievements
     const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};
@@ -241,11 +240,11 @@ function App(){
     }),[]);  const doUneqEquip=useCallback(i=>setRun(s=>{if(s.phase==="combat")return s;const equips=[...s.equips];const e=equips[i];if(!e)return s;
     equips[i]=null;const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
     return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp,maxHp)),inventory:[...s.inventory,e]}}),[]);
-  const doUneqMartial=useCallback(()=>setRun(s=>{if(!s.martial)return s;if(s.martial.locked)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:"🔒 Art is locked",cls:"sys"}]};return{...s,inventory:[...s.inventory,s.martial],martial:null,log:[...s.log.slice(-60),{id:uid(),msg:"📜 Martial unequipped — using basic Action",cls:"sys"}]}}),[]);
+  const doUneqMartial=useCallback(()=>setRun(s=>{if(!s.martial)return s;return{...s,inventory:[...s.inventory,s.martial],martial:null,log:[...s.log.slice(-60),{id:uid(),msg:"📜 Martial unequipped — using basic Action",cls:"sys"}]}}),[]);
 
   // v6.3: Fix — upgrade milestone actually increases substat value
   const doUpgradeEquip=useCallback(si=>setRun(s=>{
-    if(s.phase==="combat")return s;const e=s.equips[si];if(!e||e.locked)return s;
+    if(s.phase==="combat")return s;const e=s.equips[si];if(!e)return s;
     const cfg=RARITY_CONFIG[e.rarity];if(!cfg||e.level>=cfg.maxLv)return s;
     const cost=DUST_COST[e.level+1];if((s.dustStore[e.slot]||0)<cost)return s;
     const nLv=e.level+1;const upd={...e,level:nLv,cp:Math.round(e.cp*1.07)};
@@ -708,7 +707,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.3f</span>
+        <span className="c-2 fs-sm ls-2">v1.1.3g</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

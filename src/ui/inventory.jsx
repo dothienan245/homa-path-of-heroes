@@ -117,7 +117,7 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
-function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
+function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
   const[filterStat,setFilterStat]=useState("");
@@ -223,7 +223,6 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
 
         {selInvIdx>=0&&run.inventory[selInvIdx]&&(()=>{const si=selInvIdx;const it=run.inventory[si];
       const isEq=it.type==="equip";const cfg=isEq?RARITY_CONFIG[it.rarity]:null;
-      const canUp=isEq&&cfg&&it.level<cfg.maxLv&&(run.dustStore[it.slot]||0)>=DUST_COST[it.level+1];
       const vis=isEq?getVisibleSubCount(it):0;
       const mainDisp=isEq?mainStatValue(it):it.mainVal;
       const setInfo=isEq&&it.setId?SET_MAP[it.setId]:null;
@@ -254,16 +253,6 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
           <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{String(mainDisp)}</b></div>
           <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{x.val}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
           <SwapDiff run={run} item={it}/>
-          <div className="row ai-c gap-2 mt-2 det-up">
-            {canUp&&<button onClick={()=>onUpgradeInv(si)} className="btn btn--s">
-              ▲ +{it.level+1} ({DUST_COST[it.level+1]})</button>}
-            {canUp&&(()=>{const ms=[3,6,9,12,15].find(m=>m>it.level);if(!ms)return null;
-              let totalCost=0;for(let lv=it.level+1;lv<=ms;lv++)totalCost+=DUST_COST[lv];
-              const canAfford=(run.dustStore[it.slot]||0)>=totalCost;
-              return canAfford?<button onClick={()=>{for(let i=0;i<ms-it.level;i++)setTimeout(()=>onUpgradeInv(si),i*50)}} className="btn btn--s"
-                >
-                ⚡ →+{ms} ({totalCost})</button>:null})()}
-          </div>
         </React.Fragment>}
         <div className="row gap-1 mt-2">
           {isEq&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn btn--s f1">Equip</button>}

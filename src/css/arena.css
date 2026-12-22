@@ -14,11 +14,9 @@
 .unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*var(--xs,1)*1%);transform:translateX(50%)}
 .unit.enemy{--h:25}.unit.enemy.boss{--h:46}.unit.player,.unit.rival,.unit.rival.boss{--h:60}.unit.clone{--h:50}
 .unit.can{cursor:pointer}
-/* the ring on the ground replaces the old square frame: element colour, gold for the target and for the hero whose turn it is */
-.unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.09);width:calc(var(--u)*1.12);height:calc(var(--u)*.32);transform:translateX(-50%);border-radius:50%;box-sizing:border-box;
-  border:2px solid color-mix(in srgb,var(--ucol,var(--line-strong)) 70%,transparent);background:radial-gradient(closest-side,var(--sh),color-mix(in srgb,var(--ucol,var(--line)) 22%,transparent) 75%);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
-.unit.player::before,.unit.rival::before,.unit.clone::before{width:calc(var(--u)*.58);height:calc(var(--u)*.17);bottom:calc(var(--u)*-.05)}
-.unit.target::before,.unit.player.ready::before{border-color:var(--gold);border-width:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
+/* v1.1.3g: no ring on the ground. A soft shadow keeps the figure standing; the element shows in the picture and beside the name, the target by the small arrow */
+.unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.05);width:calc(var(--u)*.86);height:calc(var(--u)*.17);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,var(--sh),transparent)}
+.unit.player::before,.unit.rival::before,.unit.clone::before{width:calc(var(--u)*.55);height:calc(var(--u)*.12);bottom:calc(var(--u)*-.035)}
 .unit .u-sprite{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;font-size:calc(var(--u)*.86);line-height:1;transform-origin:50% 100%}
 .unit.enemy:not(.rival) .u-sprite{color:color-mix(in srgb,var(--text) 80%,var(--ucol,var(--text)))}
 .unit.clone{opacity:.8}.unit.clone .hero-pic{filter:grayscale(1) brightness(.42)}[data-theme="kim-da"] .unit.clone .hero-pic{filter:grayscale(1) brightness(1.15) opacity(.6)}
