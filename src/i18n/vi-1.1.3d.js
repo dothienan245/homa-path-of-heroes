@@ -1,6 +1,6 @@
 // v1.1.3d: the new Character and battle screens
 Object.assign(I18N_VI,{
-  "Worn now":"Đang mặc","Worn":"Đang mặc","Empty — pick a piece in the bag":"Ô trống — chọn một món trong túi","No set pieces worn":"Chưa mặc món nào thuộc bộ","Gear sets":"Bộ trang bị",
+  "Worn now":"Đang mặc","Worn":"Đang mặc","No set pieces worn":"Chưa mặc món nào thuộc bộ","Gear sets":"Bộ trang bị",
   "If worn":"Nếu mặc món này","Power rating":"Lực chiến","No change":"Không đổi","Its next hit can defeat you":"Đòn kế tiếp của nó đủ hạ gục bạn","Next turn:":"Lượt tới:",
   "Next wave":"Đợt tiếp","Next stage":"Ải tiếp","Boss Wave":"Đợt trùm","Clone":"Phân thân",
   "Text size":"Cỡ chữ",

@@ -159,6 +159,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .bag-f .plist{flex:1 1 118px}.ff .plist{width:100%;font-size:var(--fs-sm)}
 .pl-l{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.pl-l.cat-t{font-weight:600}.pl-v{flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 .pl-i{flex:0 0 1.2em;font-family:HoMaIcons,serif;font-size:1rem;line-height:1;text-align:center;color:color-mix(in srgb,var(--c,var(--text)) 62%,var(--text))}
+.pl-i.badge{flex:0 0 22px;width:22px;height:22px;display:inline-grid;place-items:center;border-radius:4px;font-size:.875rem;color:#fff;background:rgba(24,18,8,.82)}
 .pl-dot{flex:0 0 11px;width:11px;height:11px;border-radius:3px;background:var(--cat);border:1px solid color-mix(in srgb,var(--cat) 60%,var(--text))}
 .pl-pop{position:fixed;left:0;top:0;visibility:hidden;z-index:10040;overflow:auto;padding:4px!important;display:flex;flex-direction:column;gap:1px;box-shadow:var(--shadow-lg);max-width:min(320px,calc(100vw - 12px));overscroll-behavior:contain}
 .pl-o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 10px;border-radius:var(--rad-s);font-size:var(--fs-sm);color:var(--text);cursor:pointer;white-space:nowrap;flex:0 0 auto}
