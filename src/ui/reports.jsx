@@ -22,7 +22,7 @@ function FxTable({fx,them}){const p=fx?.p||{},e=fx?.e||{};
       {more.map(([l,a,b],i)=><tr key={l} className={i===0&&ids.length?"rep-cut":undefined}><td>{l}</td><td>{a||"—"}</td><td>{b||"—"}</td></tr>)}</tbody></table>}
 function RepTabs({tab,setTab,tabs}){return <div className="seg rep-tabs" role="tablist">{tabs.map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn btn--sm${tab===k?" is-sel":""}`} onClick={()=>setTab(k)}>{l}</button>)}</div>}
 function WaveReport({r,elem}){const[tab,setTab]=useState("sum");
-  const rows=[{icon:<HeroFace elem={elem}/>,name:"Player",dmg:r.dmg,recv:r.recv,heal:r.heal,turns:r.turns},...(r.enemies||[]).map(e=>({icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,name:e.name,dmg:e.dmg,recv:e.recv,heal:0,turns:e.turns}))];
+  const rows=[{icon:<HeroFace elem={elem}/>,name:"Player",dmg:r.dmg,recv:r.recv,heal:r.heal,turns:r.turns},...(r.enemies||[]).map(e=>({icon:foeIcon(e),name:e.name,dmg:e.dmg,recv:e.recv,heal:0,turns:e.turns}))];
   return <div className="rep-w"><RepTabs tab={tab} setTab={setTab} tabs={[["sum","Summary"],["skills","Skills"],["fx","Effects"]]}/>
     {tab==="sum"?<RepTable rows={rows}/>:tab==="skills"?<SkillTable sk={r.fx?.sk?.p}/>:<FxTable fx={r.fx}/>}</div>}
 // the Report tab next to the battle log: newest first, the current stage summed at the top

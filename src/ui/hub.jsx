@@ -35,8 +35,8 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
         <div className="hc-fig"><span className="hc-sprite"><HeroPic elem={player.elemId}/></span></div>
         <div className="hc-info">
           <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
-          <div className="fs-sm c-1">{heroEpithet(player)}</div>
-          <div className="fs-sm c-2">{`${REALMS[REALM_RANK(player.cl)]} · Lv.${player.cl}`}</div>
+          <div className="fs-sm c-1 hc-title"><HeroTitle cl={player.cl} elem={player.elemId}/></div>
+          <div className="fs-sm c-2">{`Lv.${player.cl}`}</div>
           <div className="fs-sm c-2"><b className="c-g">{`Power ${powerOf(player)}`}</b></div>
           <div className="fs-sm c-2">{`Proficiency Lv.${player.masteryLv||0}`}</div>
           <div className="mt-1"><ElemBadge elemId={player.elemId}/></div>

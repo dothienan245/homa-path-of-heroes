@@ -1,5 +1,10 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.3g",date:"23/12/2026",changes:[
+    {cat:"Battle",items:["The ten bosses of Story and Endless are painted, each in the colour of its element","Sizes now tell who is who: heroes are ordinary people, elites stand above common monsters, and bosses tower over everyone","The rings on the ground are gone. A small arrow marks the chosen target, and the element shows as an icon beside the name or the health bar","The health bar of a boss moved to the left, so it never covers the boss"]},
+    {cat:"Hero Board",items:["A hero has one title everywhere: the rank by level and the faction. It used to follow the martial art, so a Wood hero could be called a fire fighter and some masters had no title at all","Your own entry says so when your hero has changed since its last logged clear","Round pictures are cut close around the head"]},
+    {cat:"Equipment",items:["A lock only protects from being dismantled. Locked gear can be worn, taken off, upgraded and used by the Gear Advisor; a locked martial art can be swapped","Gear is upgraded only in the upgrade window; the quick buttons in the bag are gone"]},
+    {cat:"Interface",items:["The Wood and Metal heroes no longer show faint facial features"]}]},
   {ver:"v1.1.3f",date:"22/12/2026",changes:[
     {cat:"Controls",items:["One set of tab keys everywhere: Q W E R T Y U opens the seven tabs on the main menu as well as in battle; 1 2 3 are for your skills only","Putting gear on or off by double-click needs two clicks on the same piece within 0.3 seconds. Before, two separate clicks could count as one double-click","The worn piece and the piece from the bag open separately, as they did before v1.1.3d"]},
     {cat:"Interface",items:["Set icons in the gear lists are white without a colour of their own, so colour only means rarity"]}]},

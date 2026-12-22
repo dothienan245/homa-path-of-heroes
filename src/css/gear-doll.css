@@ -27,7 +27,7 @@
 .wb-a{display:grid;grid-template-columns:repeat(3,auto);gap:8px}.wb-a .btn{white-space:nowrap}
 .set-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px}.sl{display:grid;grid-template-columns:24px auto auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:var(--fs-sm);padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);color:var(--text-2)}.sl .ico{font-size:1.05rem}.sl.on{color:var(--text);background:var(--gold-wash);border-color:var(--gold)}.sl-n{font-weight:700}
 /* the bag's box has the same build, plus a table of what changes when the piece is worn: every stat keeps its place */
-.gh2 .bag-det{display:flex;flex-direction:column;gap:7px;margin-top:auto}.gh2 .bag-det>*{margin-top:0;margin-bottom:0}.gh2 .bag-det .wb-s{flex:none}.det-up:empty{display:none}.det-up .btn{flex:1}
+.gh2 .bag-det{display:flex;flex-direction:column;gap:7px;margin-top:auto}.gh2 .bag-det>*{margin-top:0;margin-bottom:0}.gh2 .bag-det .wb-s{flex:none}.det-up .btn{flex:1}
 .swap-d{padding:6px 10px;border-radius:var(--rad-s);background:var(--inset);font-size:var(--fs-sm)}.swap-d b{font-weight:700}
 .sw-p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--text-2);padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}.sw-p>span:last-child{display:flex;gap:7px;align-items:baseline}.sw-p b{font-size:var(--fs-md)}
 .sw-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 16px}.sw-g>div{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.sw-g>div>span{color:var(--text-2)}
@@ -52,7 +52,7 @@
   .gd-low{gap:4px}.set-list{flex-direction:row;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.set-list>.wb-t,.sl-d{display:none}.sl{display:flex;gap:5px;padding:1px 8px;white-space:nowrap;border-radius:12px;align-items:center}.sl .ico{font-size:.875rem}
   /* a chosen piece opens between the two columns, where the figure stands: no slot is covered and none moves (a double-click must hit the same slot twice) */
   .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((100dvh - 146px)/3),8.1vw),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
-  .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl,.gh2 .det-up{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
+  .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
   .gh2 .bag-det{gap:3px;max-height:68dvh;padding:5px 8px}.gh2 .bag-det>.row:last-child .btn{padding:0 4px;white-space:nowrap}.gh2 .bag-det .wb-s{gap:0 16px}.gh2 .bag-det>.row:nth-child(2){padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 10px}}
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}

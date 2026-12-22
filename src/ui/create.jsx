@@ -11,7 +11,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
     <CsSteps step={3}/>
     <div className="fs-sm c-2 mt-2">Your hero</div>
     <div className="cs-hero-name" data-notr>{hero.name} <span className="c-2">{`#${hero.code}`}</span></div>
-    <div className="fs-sm c-1 mb-3">{`${STYLE_EPITHET[pickedArt.schoolId]||"Wanderer"} · ${REALMS[0]}`}</div>
+    <div className="fs-sm c-1 mb-3"><HeroTitle cl={1} elem={elem}/></div>
     <div className="inset cs-sum">
       <div className="row gap-2 ai-c"><span className="fs-lg">{e?.icon}</span><div className="ta-l"><b>{fi?.name}</b><div className="fs-xs c-2">{`${e?.name} · ${fi?.role}`}</div></div></div>
       <div className="row gap-2 ai-c mt-2"><span className="fs-lg">{pickedArt.moves?.[0]?.icon}</span><div className="ta-l"><b>{pickedArt.name}</b><div className="fs-xs c-2">{(pickedArt.moves||[]).map(m=>m.name).join(" · ")}</div></div></div>

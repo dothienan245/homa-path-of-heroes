@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hero pictures: python3 tools/hero_import.py <element> <picture.png> [state]
+"""Hero pictures: python3 tools/hero_import.py <element> <picture.png> [state], or just "faces" to cut the round heads again
 The picture must already have a transparent background. It is cut to the figure, set on a shared 3:4 frame
 (same height, feet on the same line, centred on the feet) and saved as assets/hero/<element>_<state>.webp."""
 import sys
@@ -7,6 +7,12 @@ from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
 W, H, TOP, FOOT = 480, 640, 20, 628
+# v1.1.3g: the square around the head (centre x, centre y, side) in the 480 x 640 frame: hair or headwear at the top, chin at the bottom,
+# without ribbons, hats on the back or shoulders, so the head sits in the middle of every round frame
+HEAD = dict(fire=(244, 73, 112), water=(249, 66, 102), wood=(238, 69, 110), metal=(247, 67, 104), earth=(241, 67, 106))
+def face(elem):
+    d = Path(__file__).resolve().parent.parent / "assets" / "hero"; im = Image.open(d / f"{elem}_idle.webp").convert("RGBA"); x, y, w = HEAD[elem]
+    im.crop((round(x - w / 2), round(y - w / 2), round(x + w / 2), round(y + w / 2))).resize((128, 128), Image.LANCZOS).save(d / f"{elem}_face.webp", "WEBP", quality=88, method=6)
 def main(elem, src, state="idle"):
     im = Image.open(src).convert("RGBA")
     px = np.array(im)                                                          # keep the figure only: loose specks around it go
@@ -24,9 +30,7 @@ def main(elem, src, state="idle"):
     dst = Path(__file__).resolve().parent.parent / "assets" / "hero" / f"{elem}_{state}.webp"
     dst.parent.mkdir(parents=True, exist_ok=True)
     out.save(dst, "WEBP", quality=86, method=6, alpha_quality=90)
-    if state == "idle":                                                        # small round pictures: the head alone
-        x0, y0, _, _ = out.getchannel("A").getbbox(); head = out.getchannel("A").crop((0, y0, W, y0 + 100)).getbbox(); c = (head[0] + head[2]) / 2
-        out.crop((round(c - 72), y0 - 12, round(c + 72), y0 + 132)).resize((128, 128), Image.LANCZOS).save(dst.with_name(f"{elem}_face.webp"), "WEBP", quality=86, method=6)
+    if state == "idle": face(elem)
     print(dst.name, out.size, dst.stat().st_size, "box", out.getchannel("A").getbbox())
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    [face(e) for e in HEAD] if sys.argv[1:] == ["faces"] else main(*sys.argv[1:])

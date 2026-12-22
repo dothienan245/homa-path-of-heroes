@@ -14,8 +14,8 @@ function MartialPanel({run,onUneq,onLockMartial,onSelMerge,onMerge,onCancelMerge
         {/* v6.6.5: Lock/Equip actions */}
         <div className="row gap-1 mt-1">
           {onLockMartial&&<button onClick={e=>{e.stopPropagation();onLockMartial()}} className={`btn btn--s ${martial.locked?"c-hp":"c-2"}`}>{martial.locked?"🔓 Unlock":"🔒 Lock"}</button>}
-          {!locked&&!martial.locked&&<button onClick={onUneq} className="btn btn--s c-d">✕ Unequip</button>}
-          {martial.locked&&<span className="fs-xs c-hp">🔒 Locked</span>}
+          {!locked&&<button onClick={onUneq} className="btn btn--s c-d">✕ Unequip</button>}
+          {martial.locked&&<span className="fs-xs c-hp" title="Cannot be dismantled">🔒 Locked</span>}
         </div>
         {martial.moves.map((m,mi)=><div className={`line-in bd${(m.currentCd||0)>0?" dim45":""}`} key={m.id}>
           <div className="row jc-sb ai-c">

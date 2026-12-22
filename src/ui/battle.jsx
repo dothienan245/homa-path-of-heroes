@@ -33,7 +33,7 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,gho
     <div className="ac-head">
       <span className={`medal el--${elemId||"none"} medal--36`}>{icon}</span>
       <div className="f1 mw0">
-        <div className="ac-name" data-notr={side==="left"?"":undefined}>{name}</div>
+        <div className="ac-name" data-notr={side==="left"?"":undefined}><ElemDot elem={elemId}/>{name}</div>
         <div className="ac-sub">{sub||"\u00a0"}</div>
       </div>
       <button className="btn btn--icon ac-i" onClick={()=>setOpen(!open)} aria-label="Info" aria-expanded={open}>i</button>
@@ -115,8 +115,8 @@ function FoeHead({e,target,ghost,lethal}){
   const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));const show=target?fx:fx.slice(0,3),more=fx.length-show.length;
   return <div className={`u-head${target?" is-t":""}`}>
     {lethal&&<span className="u-warn" title="Its next hit can defeat you" aria-label="Its next hit can defeat you">!</span>}
-    {target&&<div className="uh-n"><span>{e.name}</span><b data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>}
-    <HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={target?9:7} ghost={ghost}/>
+    {target?<div className="uh-n"><span className="uh-w"><ElemDot elem={e.elemId}/><span>{e.name}</span></span><b data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>:null}
+    {target?<HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={9} ghost={ghost}/>:<div className="uh-b"><ElemDot elem={e.elemId}/><HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={7} ghost={ghost}/></div>}
     {fx.length>0&&<div className="uh-fx">{show.map(f=><EffectChip key={f.id} fx={f} size={target?undefined:"sm"}/>)}{more>0&&<span className="uh-m" data-notr>+{more}</span>}</div>}
   </div>}
 // v1.1.3e: point at an enemy and its information opens right beside it (left of it, or right when there is no room), never over it.
@@ -141,7 +141,7 @@ function FoeTip({e,at,info,intent}){
 function BossBar({e,run,target,ghost,onPick,lethal}){
   const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));
   return <div className={`boss-bar${target?" is-t":""}`} onClick={onPick}>
-    <div className="bb-h"><span className={`medal el--${e.elemId||"none"} medal--28`}>{foeIcon(e)}</span><b className="bb-n">{e.name}</b><span className="bb-s" data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</span></div>
+    <div className="bb-h"><span className={`medal el--${e.elemId||"none"} medal--28`}>{foeIcon(e)}</span><b className="bb-n"><ElemDot elem={e.elemId}/><span>{e.name}</span></b><span className="bb-s" data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</span></div>
     <HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={12} ghost={ghost}/>
     <div className="bb-f"><div className="uh-fx">{fx.map(f=><EffectChip key={f.id} fx={f}/>)}</div>{run.phase==="combat"&&<span className={`bb-i${lethal?" lethal":""}`}><span>Next turn:</span><IntentTag it={enemyIntent(e,run)} full/></span>}</div>
   </div>}
@@ -189,10 +189,11 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             <div className="u-sprite"><HeroPic elem={elem?.id}/></div>
           </div>}
           {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
-              aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...spotStyle(foeSpot(i,run.enemies.length,run))}}>
+            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?" pic":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+              aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...(FOE_ART[e.defId]&&!isRival(e)?{"--fh":FOE_ART[e.defId].h,"--ar":FOE_ART[e.defId].r}:null),...spotStyle(foeSpot(i,run.enemies.length,run))}}>
               {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
-              <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
+              <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:FOE_ART[e.defId]?<FoePic e={e}/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
+              {isT&&alive&&inFight&&<span className="tgt-m" aria-hidden="true"/>}
             </div>})}
           {/* v1.1.3c: Auto (a turning ring) and the speed sit in the top right corner of the field; Next and the like in the bottom right */}
           <div className="controls" role="group" aria-label="Battle controls">

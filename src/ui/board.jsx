@@ -20,25 +20,26 @@ function SkillOrder({art}){const m=artFromCard(art);if(!m)return null;const plan
     <span className={`hb-sk${plan.freq[i]==="never"?" off":""}`} title={`S${i+1} ${m.moves[i]?.name||""}${m.moves[i]?.skillLv?` +${m.moves[i].skillLv}`:""}`}>{m.moves[i]?.icon}</span></React.Fragment>)}</span>}
 // v1.1.2: the Hero Board is the 7th tab of the main menu — a list on the left, the chosen hero on the right (a sheet on narrow screens)
 function BoardRow({x,rank,sel,onOpen,mine}){
-  const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);const hero={martial:m};const pw=x.pw;const el=ELEM_MAP[x.elem];
+  const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);const pw=x.pw;const el=ELEM_MAP[x.elem];
   return <button className={`btn btn--ghost hb-row${sel?" sel":""}${mine?" mine":""}`} onClick={onOpen} aria-pressed={sel}>
       <span className="hb-rank">{rank}</span>
       <span className={`hb-el el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><HeroFace elem={x.elem}/></span>
-      <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2">{heroEpithet(hero)}{mine?" · You":""}{x.why?<span className="hb-unv" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span></span>
+      <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/>{mine&&<span>{" · You"}</span>}{x.why?<span className="hb-unv" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span></span>
       <span className="hb-num"><b>{x.cl||1}</b></span>
       <span className="hb-art"><span className="fs-xs c-1 hb-artn">{m?.name}</span><span className="hb-arts"><RarTag r={m?.rarity}/><SetChips eq={x.card?.eq} limit={4}/></span></span>
       <span className="hb-num"><b>{x.best}</b></span>
       <span className="hb-num"><b className="c-g">{pw}</b></span>
   </button>}
-function HeroDetail({x,mine,canFight,locked,onChallenge,onReport,onClose}){
+function HeroDetail({x,mine,me,canFight,locked,onChallenge,onReport,onClose}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
-  const hero={martial:m};const pw=x.pw;const el=ELEM_MAP[x.elem];
+  const pw=x.pw;const old=mine&&me&&(me.elemId!==x.elem||(me.cl||1)!==(x.cl||1)||me.martial?.name!==m?.name);const el=ELEM_MAP[x.elem];
   return <div className="hb-det">
     <div className="hb-dh"><span className={`hb-el big el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><HeroFace elem={x.elem}/></span><div className="f1 mw0"><b className="fs-lg can-copy" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>
-      <div className="fs-xs c-2">{`${REALMS[REALM_RANK(x.cl||1)]} · ${heroEpithet(hero)}`}</div></div>
+      <div className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/></div></div>
       <b className="c-g fs-lg">{pw}</b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
     <div className="inset hb-stats"><span><span className="fs-xs c-2">Level</span><b>{x.cl||1}</b></span><span><span className="fs-xs c-2">Endless best</span><b>{x.best}</b></span>
       <span><span className="fs-xs c-2">Sets</span><SetChips eq={x.card?.eq}/></span></div>
+    {old&&<div className="fs-xs c-2 hb-old">This is your hero as it was at the last logged clear. The entry follows after your next Endless best.</div>}
     {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>It stays on the board until it is checked.</span></div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
       <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
@@ -66,7 +67,7 @@ function HeroBoardView({player,onChallenge,flash,onAskData,locked,onRecover}){
   const status=mine?(myRank>=0?`rank ${myRank+1}`:mine.status==="wait"?"appears after your next logged clear":"on the board"):null;
   const rules=["Rank blessings do not count, in duels or in the Power shown here",`HP ×${PVP_RULES.hpMul}`,`Healing −${PVP_RULES.healCut}%`,`Faster hero starts up to ${PVP_RULES.headStartMax}% ahead`,"No double turn before the first reply","1 turn of stun immunity",
     `Effect chance ${PVP_RULES.effMin}–${PVP_RULES.effMax}%`,`Damage +${Math.round(PVP_RULES.suddenStep*100)}% a turn from turn ${PVP_RULES.suddenFrom}`,`${PVP_RULES.maxTurns} turns each, then more HP wins; a tie goes to the defender`,"Both heroes rebuilt with today's rules · no rewards this season"];
-  const detail=cur&&<HeroDetail x={cur} mine={cur.hid===myHid} canFight={canFight} locked={locked} onChallenge={()=>onChallenge(cur)}
+  const detail=cur&&<HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={locked} onChallenge={()=>onChallenge(cur)}
     onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))}/>;
   return <div className="hb-tab">
     <div className="hb-top"><b className="fs-xl">🏆 Hero Board</b><span className="fs-xs c-2 f1">{data&&!data.error?`Season ${PVP_SEASON} · best Endless stage, logged clears only · ${data.total||0} heroes`:`Season ${PVP_SEASON}`}</span>
@@ -104,7 +105,7 @@ function HeroBoardView({player,onChallenge,flash,onAskData,locked,onRecover}){
     </div>
     {sheet&&cur&&<div className="hb-sheet" role="dialog" aria-modal="true" aria-label={cur.name} onClick={e=>{if(e.target===e.currentTarget)setSheet(false)}}>
       <div className="panel hb-sheetp"><div className="hb-grip" aria-hidden="true"/>
-        <HeroDetail x={cur} mine={cur.hid===myHid} canFight={canFight} locked={locked} onChallenge={()=>{setSheet(false);onChallenge(cur)}} onClose={()=>setSheet(false)}
+        <HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={locked} onChallenge={()=>{setSheet(false);onChallenge(cur)}} onClose={()=>setSheet(false)}
           onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))}/></div></div>}
   </div>}
 // v1.1.3b: during a battle the board is drawn from the hero as it was when the tab opened, so a running Auto fight does not reload it

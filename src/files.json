@@ -20,7 +20,8 @@
   "css/phone.css",
   "css/interaction.css",
   "css/arena.css",
-  "css/gear-doll.css"
+  "css/gear-doll.css",
+  "css/foe.css"
  ],
  "js": [
   "state/boot.js",
@@ -32,6 +33,7 @@
   "i18n/vi-1.1.3d.js",
   "i18n/vi-1.1.3e.js",
   "i18n/vi-1.1.3f.js",
+  "i18n/vi-1.1.3g.js",
   "ui/settings.jsx",
   "audio/audio.js",
   "net/telemetry.js",
