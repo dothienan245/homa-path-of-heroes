@@ -8,12 +8,12 @@ function Section({title,open:open0=true,children}){
 }
 
 // v1.1.3d: the figure with its six slots shows pictures only (rarity colour, set badge, level). Fixed main stats on the left, chosen ones on the right.
-// The chosen slot opens its piece in full (substats included) beside the bag's detail box. v1.1.3e: the bag is never filtered by this; a piece
-// chosen in the bag brings up the worn piece of its slot, for comparison.
+// The chosen slot opens its piece in full (substats included) beside the bag's detail box. v1.1.3f: the two boxes know nothing of each
+// other: a click on a slot only opens or closes that slot, a click in the bag only that piece. Wear and take off: a button, a drag or a quick double-click.
 const PD_L=["weapon","helmet","armor"],PD_R=["necklace","ring","boots"];
 function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose}){
   const it=run.equips[fi],slot=EQUIP_SLOTS[fi];
-  if(!it)return <div className="well worn-box empty" role="region" aria-label="Worn"><div className="wb-t">Worn now</div><div className="c-2">{slot.name} · <span>Empty — pick a piece in the bag</span></div></div>;
+  if(!it)return null;
   const cfg=RARITY_CONFIG[it.rarity],vis=getVisibleSubCount(it),st=it.setId?SET_MAP[it.setId]:null;
   return <div className={`well worn-box cat-b r--${it.rarity}`} role="region" aria-label="Worn">
     <button className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close" onClick={onClose}>✕</button>
@@ -30,12 +30,14 @@ function SetList({run}){
   const n={};run.equips.forEach(e=>{if(e&&e.setId)n[e.setId]=(n[e.setId]||0)+1});
   const L=Object.entries(n).map(([id,c])=>{const st=SET_MAP[id];const steps=[2,3,4,6].filter(k=>st&&st["b"+k]);return{id,st,c,got:steps.filter(k=>k<=c).pop(),nx:steps.find(k=>k>c)}}).filter(x=>x.st).sort((a,b)=>(b.got||0)-(a.got||0)||b.c-a.c);
   return <div className="set-list"><div className="wb-t">Gear sets</div>{L.length?L.map(x=>{const b=x.st["b"+(x.got||x.nx)];return <div key={x.id} className={`sl${x.got?" on":""}`}><span className="ico">{x.st.icon}</span><b>{x.st.name}</b><span className="sl-n" data-notr>{`${x.c}/${x.got&&!x.nx?x.got:x.nx}`}</span><span className="sl-d">{b?.desc||""}</span></div>}):<div className="c-2">No set pieces worn</div>}</div>}
-function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,focus,onFocus}){
-  const shown=focus,fi=shown?EQUIP_SLOTS.findIndex(x=>x.id===shown):-1;
+function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,onSelChange}){
+  const[shown,setShown]=useState(null);const first=useRef(true);useEffect(()=>{if(first.current){first.current=false;return}onSelChange&&onSelChange()},[shown]);
+  const fi0=shown?EQUIP_SLOTS.findIndex(x=>x.id===shown):-1,fi=fi0>=0&&run.equips[fi0]?fi0:-1;   // an empty slot has nothing to open
   const cell=id=>{const i=EQUIP_SLOTS.findIndex(x=>x.id===id),slot=EQUIP_SLOTS[i],e=run.equips[i];
-    return <div key={id} className={`gslot${shown===id?" on":""}`} data-slot={id}><ItemCell item={e} placeholder={slot.icon} sel={shown===id}
+    return <div key={id} className={`gslot${fi===i?" on":""}`} data-slot={id}><ItemCell item={e} placeholder={slot.icon} sel={fi===i}
       drag={e&&!locked?{from:"equip",idx:i}:null} canDrop={d=>d&&d.from==="inv"&&d.slot===id&&!locked} onDrop={d=>{if(d.from==="inv"&&d.slot===id&&!locked)onEquip&&onEquip(d.idx)}}
-      onDouble={()=>{if(e&&!locked)onUneq(i)}} onClick={()=>onFocus(focus===id?null:id)}/><span className="gs-l">{slot.name}</span></div>};
+      onDouble={()=>{if(e&&!locked)onUneq(i)}} onClick={()=>{tip.hide();setShown(e&&shown!==id?id:null)}}
+      onEnter={ev=>e&&fi!==i&&tip.show(ev,e)} onLeave={tip.hide}/><span className="gs-l">{slot.name}</span></div>};
   return <div className={`gear-doll${fi>=0?" has-sel":""}`}>
     {locked&&<div className="fs-xs c-2">🔒 In combat — gear changes wait until the wave ends</div>}
     <div className="gd-main">
@@ -43,7 +45,7 @@ function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgra
       <div className="gd-fig"><HeroPic elem={run.elemId}/></div>
       <div className="gd-col">{PD_R.map(cell)}</div>
     </div>
-    <div className="gd-low">{fi>=0?<WornBox run={run} fi={fi} locked={locked} onUneq={onUneq} onToggleLock={onToggleLock} onSelectForUpgrade={onSelectForUpgrade} onClose={()=>onFocus(null)}/>
+    <div className="gd-low">{fi>=0?<WornBox run={run} fi={fi} locked={locked} onUneq={onUneq} onToggleLock={onToggleLock} onSelectForUpgrade={onSelectForUpgrade} onClose={()=>setShown(null)}/>
       :<SetList run={run}/>}</div>
   </div>}
 // what the whole hero gains or loses when the chosen bag piece is worn
@@ -115,7 +117,7 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
-function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange,onCmp}){
+function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
   const[filterStat,setFilterStat]=useState("");
@@ -124,7 +126,6 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
   const selInvIdx=selId==null?-1:inventory.findIndex(it=>it&&it.id===selId&&(artsPage?it.type==="martial":it.type==="equip"));
   const setSelInvIdx=i=>setSelId(i>=0&&inventory[i]?inventory[i].id:null);
   const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}if(selInvIdx>=0&&onSelChange)onSelChange()},[selInvIdx]);
-  useEffect(()=>{const it=selInvIdx>=0?inventory[selInvIdx]:null;if(onCmp&&it?.type==="equip")onCmp(it.slot)},[selId]);
   const bagRef=useRef(null);   // v1.1.3c: the details stay docked at the bottom of the view; the chosen piece is kept in sight above them
   useEffect(()=>{if(selInvIdx<0)return;const f=requestAnimationFrame(()=>{if(!bagRef.current)return;const c=bagRef.current.querySelector(".icell.is-sel"),d=bagRef.current.querySelector(".bag-det");if(!c||!d)return;
     let p=c.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+2&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;if(!p)return;

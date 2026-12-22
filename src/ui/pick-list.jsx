@@ -1,5 +1,5 @@
 // v1.1.3c: a drop-down list that can show an icon and a colour on every line (a browser's own <select> shows neither).
-// options: {v, l, i: icon, r: rarity colour, c: any other colour}
+// options: {v, l, i: icon, r: rarity colour, c: any other colour, b: the icon as a white badge without a colour (gear sets, so only rarity is coloured)}
 function PickList({value,options,onPick,label,cls}){
   const[open,setOpen]=useState(false);const[at,setAt]=useState(0);const btn=useRef(null),pop=useRef(null);
   const cur=options.find(o=>o.v===value)||options[0]||{};
@@ -17,7 +17,7 @@ function PickList({value,options,onPick,label,cls}){
     else if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();setAt(n=>(n+(k==="ArrowDown"?1:-1)+options.length)%options.length)}
     else if(k==="Home"||k==="End"){e.preventDefault();setAt(k==="Home"?0:options.length-1)}
     else if(k==="Enter"||k===" "){e.preventDefault();e.stopPropagation();pick(options[at])}};
-  const line=o=><React.Fragment>{o.r?<i className={`pl-dot r--${o.r}`} aria-hidden="true"/>:o.i?<span className="pl-i" style={o.c?{"--c":o.c}:undefined} data-notr aria-hidden="true">{o.i}</span>:null}
+  const line=o=><React.Fragment>{o.r?<i className={`pl-dot r--${o.r}`} aria-hidden="true"/>:o.i?<span className={`pl-i${o.b?" badge":""}`} style={o.c?{"--c":o.c}:undefined} data-notr aria-hidden="true">{o.i}</span>:null}
     <span className={`pl-l${o.r?` cat-t r--${o.r}`:""}`}>{o.l}</span></React.Fragment>;
   return <React.Fragment><button type="button" ref={btn} className={`sel plist${cls?" "+cls:""}`} data-value={value} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={()=>open?setOpen(false):show()} onKeyDown={key}>
       {line(cur)}<span className="pl-v" aria-hidden="true"/></button>
@@ -27,7 +27,7 @@ function PickList({value,options,onPick,label,cls}){
 const OPT={
   rarity:all=>[...(all?[{v:"",l:all}]:[]),...RARITIES.map(r=>({v:r,l:R_NAME[r],r}))],
   slot:()=>[{v:"all",l:"All types"},...EQUIP_SLOTS.map(s=>({v:s.id,l:{weapon:"Sword",necklace:"Amulet",helmet:"Helmet",armor:"Armor",ring:"Ring",boots:"Boots"}[s.id]||s.name,i:s.icon}))],
-  set:(all,o={})=>[{v:"",l:all},...(o.none?[{v:"_none",l:"No set"}]:[]),...EQUIP_SETS.filter(o.keep||(()=>true)).map(s=>({v:s.id,l:o.count?`${s.name} (${o.count[s.id]||0})`:s.name,i:s.icon,c:s.color}))],
+  set:(all,o={})=>[{v:"",l:all},...(o.none?[{v:"_none",l:"No set"}]:[]),...EQUIP_SETS.filter(o.keep||(()=>true)).map(s=>({v:s.id,l:o.count?`${s.name} (${o.count[s.id]||0})`:s.name,i:s.icon,b:true}))],
   school:()=>[{v:"",l:"All schools"},...MARTIAL_SCHOOLS.map(s=>({v:s.id,l:s.name,i:s.moves[0].icon,c:s.color}))],
   tier:()=>[{v:"",l:"T1 + T2"},{v:"1",l:"T1"},{v:"2",l:"T2"}],
 };

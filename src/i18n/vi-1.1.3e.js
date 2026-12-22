@@ -10,5 +10,5 @@ Object.assign(I18N_VI,{
   "Heroes show their face, ringed in the colour of their faction, instead of the faction icon":"Mỗi nhân vật hiện khuôn mặt, viền theo màu phe, thay cho icon phe",
   "Gear in the hero details uses the same cells as everywhere else":"Trang bị trong phần chi tiết dùng cùng kiểu ô với mọi nơi khác",
   "The note about the recovery code no longer covers the hero on the main menu of laptops":"Ô thông báo mã khôi phục không còn che nhân vật ở menu chính trên laptop",
-  "The number keys switch tabs also while a gear box is open":"Các phím số đổi tab được cả khi đang mở hộp trang bị",
+  "The tab keys work also while a gear box is open":"Các phím đổi tab dùng được cả khi đang mở hộp trang bị",
 });

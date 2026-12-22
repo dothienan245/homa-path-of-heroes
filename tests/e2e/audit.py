@@ -65,17 +65,17 @@ def walk(g, theme):
                                      "pills": [{"id": "pl", "type": "special", "subtype": "pill", "name": "Foundation Pill", "icon": "💊", "rarity": "uncommon", "rank": 0, "desc": "", "cp": 0}],
                                      "inventory": [RING, {"id": "st1", "type": "special", "subtype": "enhance_stone", "stackable": True, "name": "Enhance Stone", "icon": "\ue05f", "rarity": "epic", "desc": "", "cp": 0, "count": 2}]}))
     take(p, "10_hub", found)
-    for k, nm in [("2", "11_hub_character"), ("3", "12_hub_arts"), ("4", "13_hub_factions"), ("5", "14_hub_shop"), ("6", "15_hub_book")]:
+    for k, nm in [("w", "11_hub_character"), ("e", "12_hub_arts"), ("r", "13_hub_factions"), ("t", "14_hub_shop"), ("y", "15_hub_book")]:
         p.keyboard.press(k); p.wait_for_timeout(450); take(p, nm, found)
-    p.keyboard.press("4"); p.wait_for_timeout(300); p.locator(".fac-card").nth(1).click(); p.wait_for_timeout(200); take(p, "13b_faction_other", found)
-    p.keyboard.press("2"); p.wait_for_timeout(400)
+    p.keyboard.press("r"); p.wait_for_timeout(300); p.locator(".fac-card").nth(1).click(); p.wait_for_timeout(200); take(p, "13b_faction_other", found)
+    p.keyboard.press("w"); p.wait_for_timeout(400)
     p.locator(".hero-right .icell").first.click(); p.wait_for_timeout(200); take(p, "11b_bag_item", found)
     p.locator(".hero-right button", has_text="Upgrade").first.click(); p.wait_for_timeout(200); take(p, "11c_upgrade_box", found); esc(p)   # v1.1.2: the box is an overlay
     p.locator("button", has_text="Gear Advisor").click(); p.wait_for_timeout(300); take(p, "11d_gear_advisor", found); esc(p)
     p.locator("button", has_text="Change").first.click(); p.wait_for_timeout(300); take(p, "11e_elem_change", found); esc(p)
     p.locator(".hero-right .icell").first.click(button="right"); p.wait_for_timeout(250); take(p, "11f_dismantle", found); esc(p)
-    p.keyboard.press("3"); p.wait_for_timeout(400); p.locator("button", has_text="Skill Settings").click(); p.wait_for_timeout(300); take(p, "12b_skill_settings", found); esc(p)
-    p.keyboard.press("1"); p.wait_for_timeout(400)
+    p.keyboard.press("e"); p.wait_for_timeout(400); p.locator("button", has_text="Skill Settings").click(); p.wait_for_timeout(300); take(p, "12b_skill_settings", found); esc(p)
+    p.keyboard.press("q"); p.wait_for_timeout(400)
     p.locator(".hub [data-menu-btn]").click(); p.wait_for_timeout(200); take(p, "16_settings", found)
     p.locator(".set-links button", has_text="Credits").click(); p.wait_for_timeout(250); take(p, "16b_credits", found)
     p.locator(".cl-h").nth(1).click(); p.wait_for_timeout(150); take(p, "16c_credits_open", found); esc(p)
@@ -103,8 +103,8 @@ def walk(g, theme):
     p.locator(".cx-search input").fill("dra"); p.wait_for_timeout(200); take(p, "27_book_search", found); p.locator(".cx-search input").fill("")
     p.locator("[data-menu-btn]").first.click(); p.wait_for_timeout(200); take(p, "28_run_settings", found)
     p.locator(".set-modal button", has_text="Main Menu").click(); p.wait_for_timeout(500); take(p, "29_hub_paused", found)
-    p.keyboard.press("2"); p.wait_for_timeout(400); take(p, "29b_hub_note", found)
-    p.keyboard.press("1"); p.wait_for_timeout(400)
+    p.keyboard.press("w"); p.wait_for_timeout(400); take(p, "29b_hub_note", found)
+    p.keyboard.press("q"); p.wait_for_timeout(400)
     # death and its dialog: Insane hunt with a fresh character
     p.get_by_text("Phoenix Spire", exact=True).click(); p.wait_for_timeout(250)
     p.locator(".hunt-prep .seg button", has_text="Insane").click(); p.get_by_role("button", name="Start Hunt").click(); p.wait_for_timeout(800)

@@ -20,7 +20,7 @@ function App(){
   const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
   const[showMenu,setShowMenu]=useState(false);   // v1.0.4: settings + menu popover
   const[dismTarget,setDismTarget]=useState(null);const[hoverEquip,setHoverEquip]=useState(null);
-  const[gearSlot,setGearSlot]=useState(null);const[heroPane,setHeroPane]=useState("gear");
+  const[heroPane,setHeroPane]=useState("gear");
   // v6.6.5: Universal Upgrade Dropbox state
   const[upgradeTarget,setUpgradeTarget]=useState(null); // {item, source:'equip'|'inv', idx}
   // Keep upgradeTarget synced with live run state
@@ -608,10 +608,10 @@ function App(){
     if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
       if(x){ev.preventDefault();x.click()}else if(keyRef.current.showMenu){ev.preventDefault();keyRef.current.setShowMenu(false)}return}
     const k=keyRef.current;
-    if(k.screen==="menu"){if(document.querySelector("[data-close]:not(.bag-dx)"))return;const i=+ev.key;if(i>=1&&i<=HUB_TABS.length){ev.preventDefault();k.goHub(HUB_TABS[i-1].k)}return}
+    if(k.screen==="menu"){if(document.querySelector("[data-close]:not(.bag-dx)"))return;const i=TAB_ROW.indexOf(tabKey(ev));if(i>=0&&HUB_TABS[i]){ev.preventDefault();k.goHub(HUB_TABS[i].k)}return}
     if(k.screen!=="run"||!k.run||k.run.mode==="camp")return;
     if(document.querySelector("[data-close]:not(.bag-dx)"))return;   // a dialog is open: tab keys wait
-    const t=TAB_KEYS[ev.key.toLowerCase()];if(t){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
+    const t=TAB_KEYS[tabKey(ev)];if(t){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
   useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
     if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
@@ -644,7 +644,7 @@ function App(){
                 {ELEM_MAP[run.elemId]&&<span className={`gh-fac el--${run.elemId}`} title={`${ELEM_MAP[run.elemId].name} Faction`}><span className={`medal el--${run.elemId}`}>{ELEM_MAP[run.elemId].icon}</span><span className="gh-fl">{`${ELEM_MAP[run.elemId].name} Faction`}</span></span>}
                 <button className="btn btn--sm gh-adv" onClick={()=>setShowEquipRec(true)}>Gear Advisor</button></div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} focus={gearSlot} onFocus={setGearSlot}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
               </div>
               {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
               {liveUpgradeTarget&&<div className="up-ovl ovl" onClick={e=>{if(e.target===e.currentTarget)setUpgradeTarget(null)}}><div className="panel panel--main modal fade-in up-modal" role="dialog" aria-modal="true" aria-label="Upgrade">
@@ -658,7 +658,7 @@ function App(){
               <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)} onCmp={setGearSlot}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
             </div>
           </div>);
   const artsView=run&&(<div className="grid-2">
@@ -708,7 +708,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.3e</span>
+        <span className="c-2 fs-sm ls-2">v1.1.3f</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -729,8 +729,8 @@ function App(){
         {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} flash={flash} onAskData={askData} asking={telAsk} onRecover={()=>setShowRcv(true)}/>}
       </div>
       <nav className="hub-nav" aria-label="Main menu">
-        {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={String(i+1)} aria-current={hubTab===t.k?"page":undefined}>
-          <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{i+1}</kbd>
+        {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
+          <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{TAB_ROW[i].toUpperCase()}</kbd>
           {news[t.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}

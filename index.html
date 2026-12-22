@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.3e</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.3f</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1210,6 +1210,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .bag-f .plist{flex:1 1 118px}.ff .plist{width:100%;font-size:var(--fs-sm)}
 .pl-l{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.pl-l.cat-t{font-weight:600}.pl-v{flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 .pl-i{flex:0 0 1.2em;font-family:HoMaIcons,serif;font-size:1rem;line-height:1;text-align:center;color:color-mix(in srgb,var(--c,var(--text)) 62%,var(--text))}
+.pl-i.badge{flex:0 0 22px;width:22px;height:22px;display:inline-grid;place-items:center;border-radius:4px;font-size:.875rem;color:#fff;background:rgba(24,18,8,.82)}
 .pl-dot{flex:0 0 11px;width:11px;height:11px;border-radius:3px;background:var(--cat);border:1px solid color-mix(in srgb,var(--cat) 60%,var(--text))}
 .pl-pop{position:fixed;left:0;top:0;visibility:hidden;z-index:10040;overflow:auto;padding:4px!important;display:flex;flex-direction:column;gap:1px;box-shadow:var(--shadow-lg);max-width:min(320px,calc(100vw - 12px));overscroll-behavior:contain}
 .pl-o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 10px;border-radius:var(--rad-s);font-size:var(--fs-sm);color:var(--text);cursor:pointer;white-space:nowrap;flex:0 0 auto}
@@ -1244,7 +1245,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* under the figure: the set bonuses and the advisor, or the worn piece in full */
 .gd-low{flex:0 0 272px;display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:flex-end}
 .wb-t{font-size:var(--fs-xs);color:var(--text-2);line-height:1.2}
-.worn-box{position:relative;margin:0;padding:10px 12px;background:var(--panel-raised);flex:1;display:flex;flex-direction:column;gap:7px;min-height:0;border-width:2px}.worn-box.empty{justify-content:center;align-items:center;text-align:center;border:1px dashed var(--line-strong)}
+.worn-box{position:relative;margin:0;padding:10px 12px;background:var(--panel-raised);flex:1;display:flex;flex-direction:column;gap:7px;min-height:0;border-width:2px}
 .wb-h{display:flex;align-items:center;gap:10px;padding-right:38px}.wb-m{display:flex;justify-content:space-between;font-size:var(--fs-md);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:5px}
 .wb-s{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;font-size:var(--fs-sm);flex:1;align-content:start}.wb-s>span{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}.wb-s .off{color:var(--text-2)}
 .wb-a{display:grid;grid-template-columns:repeat(3,auto);gap:8px}.wb-a .btn{white-space:nowrap}
@@ -14613,7 +14614,6 @@ Object.assign(I18N_VI, {
 Object.assign(I18N_VI, {
   "Worn now": "Đang mặc",
   "Worn": "Đang mặc",
-  "Empty — pick a piece in the bag": "Ô trống — chọn một món trong túi",
   "No set pieces worn": "Chưa mặc món nào thuộc bộ",
   "Gear sets": "Bộ trang bị",
   "If worn": "Nếu mặc món này",
@@ -14652,7 +14652,13 @@ Object.assign(I18N_VI, {
   "Heroes show their face, ringed in the colour of their faction, instead of the faction icon": "Mỗi nhân vật hiện khuôn mặt, viền theo màu phe, thay cho icon phe",
   "Gear in the hero details uses the same cells as everywhere else": "Trang bị trong phần chi tiết dùng cùng kiểu ô với mọi nơi khác",
   "The note about the recovery code no longer covers the hero on the main menu of laptops": "Ô thông báo mã khôi phục không còn che nhân vật ở menu chính trên laptop",
-  "The number keys switch tabs also while a gear box is open": "Các phím số đổi tab được cả khi đang mở hộp trang bị"
+  "The tab keys work also while a gear box is open": "Các phím đổi tab dùng được cả khi đang mở hộp trang bị"
+});
+Object.assign(I18N_VI, {
+  "One set of tab keys everywhere: Q W E R T Y U opens the seven tabs on the main menu as well as in battle; 1 2 3 are for your skills only": "Một bộ phím đổi tab ở mọi nơi: Q W E R T Y U mở bảy tab ở menu chính cũng như trong trận; 1 2 3 chỉ dành cho chiêu thức",
+  "Putting gear on or off by double-click needs two clicks on the same piece within 0.3 seconds. Before, two separate clicks could count as one double-click": "Mặc hoặc tháo đồ bằng bấm đúp cần hai lần bấm vào cùng một món trong vòng 0,3 giây. Trước đây hai lần bấm rời nhau cũng có thể bị tính là bấm đúp",
+  "The worn piece and the piece from the bag open separately, as they did before v1.1.3d": "Món đang mặc và món trong túi mở riêng, như trước v1.1.3d",
+  "Set icons in the gear lists are white without a colour of their own, so colour only means rarity": "Icon bộ trong các danh sách trang bị là màu trắng, không còn màu riêng, nên màu chỉ còn nghĩa là độ hiếm"
 });
 const LANG_PICK_TXT = {
   en: {
@@ -15034,7 +15040,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.3e")), React.createElement("div", {
+  }, "v1.1.3f")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -18600,7 +18606,7 @@ function PickList({
     className: `pl-dot r--${o.r}`,
     "aria-hidden": "true"
   }) : o.i ? React.createElement("span", {
-    className: "pl-i",
+    className: `pl-i${o.b ? " badge" : ""}`,
     style: o.c ? {
       "--c": o.c
     } : undefined,
@@ -18675,7 +18681,7 @@ const OPT = {
     v: s.id,
     l: o.count ? `${s.name} (${o.count[s.id] || 0})` : s.name,
     i: s.icon,
-    c: s.color
+    b: true
   }))],
   school: () => [{
     v: "",
@@ -18738,6 +18744,25 @@ function RarTag({
 function itemIcon(it) {
   return it.type === "martial" ? it.moves?.[0]?.icon || "📜" : it.icon || SLOT_ICON[it.slot] || "?";
 }
+const DBL_MS = 300;
+let lastTap = {
+  k: null,
+  t: 0
+};
+function isDouble(k, t) {
+  if (k != null && lastTap.k === k && t - lastTap.t <= DBL_MS) {
+    lastTap = {
+      k: null,
+      t: 0
+    };
+    return true;
+  }
+  lastTap = {
+    k,
+    t
+  };
+  return false;
+}
 function ItemCell({
   item,
   placeholder,
@@ -18763,7 +18788,7 @@ function ItemCell({
     className: `icell${item ? ` r--${item.rarity || "common"}` : " empty"}${art ? " has-art" : ""}${sel ? " is-sel" : ""}${pick ? " pick" : ""}${dim ? " dim" : ""}${over ? " drop" : ""}`,
     onClick: e => {
       onClick && onClick(e);
-      if (onDouble && e.detail >= 2 && e.detail % 2 === 0) onDouble(e);
+      if (onDouble && isDouble(item?.id, performance.now())) onDouble(e);
     },
     onMouseEnter: onEnter,
     onMouseLeave: onLeave,
@@ -18850,15 +18875,7 @@ function WornBox({
 }) {
   const it = run.equips[fi],
     slot = EQUIP_SLOTS[fi];
-  if (!it) return React.createElement("div", {
-    className: "well worn-box empty",
-    role: "region",
-    "aria-label": "Worn"
-  }, React.createElement("div", {
-    className: "wb-t"
-  }, "Worn now"), React.createElement("div", {
-    className: "c-2"
-  }, slot.name, " \xB7 ", React.createElement("span", null, "Empty \u2014 pick a piece in the bag")));
+  if (!it) return null;
   const cfg = RARITY_CONFIG[it.rarity],
     vis = getVisibleSubCount(it),
     st = it.setId ? SET_MAP[it.setId] : null;
@@ -18973,23 +18990,31 @@ function EquipPanel({
   locked,
   onToggleLock,
   onSelectForUpgrade,
-  focus,
-  onFocus
+  onSelChange
 }) {
-  const shown = focus,
-    fi = shown ? EQUIP_SLOTS.findIndex(x => x.id === shown) : -1;
+  const [shown, setShown] = useState(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    onSelChange && onSelChange();
+  }, [shown]);
+  const fi0 = shown ? EQUIP_SLOTS.findIndex(x => x.id === shown) : -1,
+    fi = fi0 >= 0 && run.equips[fi0] ? fi0 : -1;
   const cell = id => {
     const i = EQUIP_SLOTS.findIndex(x => x.id === id),
       slot = EQUIP_SLOTS[i],
       e = run.equips[i];
     return React.createElement("div", {
       key: id,
-      className: `gslot${shown === id ? " on" : ""}`,
+      className: `gslot${fi === i ? " on" : ""}`,
       "data-slot": id
     }, React.createElement(ItemCell, {
       item: e,
       placeholder: slot.icon,
-      sel: shown === id,
+      sel: fi === i,
       drag: e && !locked ? {
         from: "equip",
         idx: i
@@ -19001,7 +19026,12 @@ function EquipPanel({
       onDouble: () => {
         if (e && !locked) onUneq(i);
       },
-      onClick: () => onFocus(focus === id ? null : id)
+      onClick: () => {
+        tip.hide();
+        setShown(e && shown !== id ? id : null);
+      },
+      onEnter: ev => e && fi !== i && tip.show(ev, e),
+      onLeave: tip.hide
     }), React.createElement("span", {
       className: "gs-l"
     }, slot.name));
@@ -19029,7 +19059,7 @@ function EquipPanel({
     onUneq: onUneq,
     onToggleLock: onToggleLock,
     onSelectForUpgrade: onSelectForUpgrade,
-    onClose: () => onFocus(null)
+    onClose: () => setShown(null)
   }) : React.createElement(SetList, {
     run: run
   })));
@@ -19354,8 +19384,7 @@ function InvPanel({
   onSelectForUpgrade,
   only,
   onUnequipSlot,
-  onSelChange,
-  onCmp
+  onSelChange
 }) {
   const [tab, setTab] = useState("all");
   const [sellR] = useState("uncommon");
@@ -19377,10 +19406,6 @@ function InvPanel({
     }
     if (selInvIdx >= 0 && onSelChange) onSelChange();
   }, [selInvIdx]);
-  useEffect(() => {
-    const it = selInvIdx >= 0 ? inventory[selInvIdx] : null;
-    if (onCmp && it?.type === "equip") onCmp(it.slot);
-  }, [selId]);
   const bagRef = useRef(null);
   useEffect(() => {
     if (selInvIdx < 0) return;
@@ -20757,6 +20782,12 @@ const TAB_KEYS = {
   y: "book",
   u: "board"
 };
+const tabKey = ev => {
+  const c = /^Key([A-Z])$/.exec(ev.code || "");
+  const k = c ? c[1].toLowerCase() : ev.key.toLowerCase();
+  return k === "ư" ? "w" : k;
+};
+const TAB_ROW = Object.keys(TAB_KEYS);
 function HpBar({
   hp,
   max,
@@ -22607,6 +22638,16 @@ function CharSelectModal({
   }, "Next \u2192"))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.3f",
+  date: "22/12/2026",
+  changes: [{
+    cat: "Controls",
+    items: ["One set of tab keys everywhere: Q W E R T Y U opens the seven tabs on the main menu as well as in battle; 1 2 3 are for your skills only", "Putting gear on or off by double-click needs two clicks on the same piece within 0.3 seconds. Before, two separate clicks could count as one double-click", "The worn piece and the piece from the bag open separately, as they did before v1.1.3d"]
+  }, {
+    cat: "Interface",
+    items: ["Set icons in the gear lists are white without a colour of their own, so colour only means rarity"]
+  }]
+}, {
   ver: "v1.1.3e",
   date: "22/12/2026",
   changes: [{
@@ -22620,7 +22661,7 @@ const CHANGE_LOGS = [{
     items: ["Heroes show their face, ringed in the colour of their faction, instead of the faction icon", "Gear in the hero details uses the same cells as everywhere else"]
   }, {
     cat: "Fixes",
-    items: ["The note about the recovery code no longer covers the hero on the main menu of laptops", "The number keys switch tabs also while a gear box is open"]
+    items: ["The note about the recovery code no longer covers the hero on the main menu of laptops", "The tab keys work also while a gear box is open"]
   }]
 }, {
   ver: "v1.1.3d",
@@ -26944,7 +26985,6 @@ function App() {
   const [showMenu, setShowMenu] = useState(false);
   const [dismTarget, setDismTarget] = useState(null);
   const [hoverEquip, setHoverEquip] = useState(null);
-  const [gearSlot, setGearSlot] = useState(null);
   const [heroPane, setHeroPane] = useState("gear");
   const [upgradeTarget, setUpgradeTarget] = useState(null);
   const liveUpgradeTarget = useMemo(() => {
@@ -28783,16 +28823,16 @@ function App() {
       const k = keyRef.current;
       if (k.screen === "menu") {
         if (document.querySelector("[data-close]:not(.bag-dx)")) return;
-        const i = +ev.key;
-        if (i >= 1 && i <= HUB_TABS.length) {
+        const i = TAB_ROW.indexOf(tabKey(ev));
+        if (i >= 0 && HUB_TABS[i]) {
           ev.preventDefault();
-          k.goHub(HUB_TABS[i - 1].k);
+          k.goHub(HUB_TABS[i].k);
         }
         return;
       }
       if (k.screen !== "run" || !k.run || k.run.mode === "camp") return;
       if (document.querySelector("[data-close]:not(.bag-dx)")) return;
-      const t = TAB_KEYS[ev.key.toLowerCase()];
+      const t = TAB_KEYS[tabKey(ev)];
       if (t) {
         ev.preventDefault();
         k.setTab(t);
@@ -28955,8 +28995,7 @@ function App() {
       source: "equip",
       idx
     }),
-    focus: gearSlot,
-    onFocus: setGearSlot
+    onSelChange: () => setUpgradeTarget(null)
   })), liveUpgradeTarget && React.createElement("div", {
     className: "up-ovl ovl",
     onClick: e => {
@@ -29022,8 +29061,7 @@ function App() {
       source: "inv",
       idx
     }),
-    onSelChange: () => setUpgradeTarget(null),
-    onCmp: setGearSlot
+    onSelChange: () => setUpgradeTarget(null)
   })));
   const artsView = run && React.createElement("div", {
     className: "grid-2"
@@ -29197,7 +29235,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.3e"), React.createElement(CurrencyBar, {
+    }, "v1.1.3f"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -29271,7 +29309,7 @@ function App() {
       onClick: () => goHub(t.k),
       "aria-label": t.l,
       title: t.l,
-      "aria-keyshortcuts": String(i + 1),
+      "aria-keyshortcuts": TAB_ROW[i].toUpperCase(),
       "aria-current": hubTab === t.k ? "page" : undefined
     }, React.createElement("span", {
       className: "ht-i"
@@ -29284,7 +29322,7 @@ function App() {
     }, t.s), React.createElement("kbd", {
       className: "nav-k",
       "data-notr": true
-    }, i + 1), news[t.k] && React.createElement("span", {
+    }, TAB_ROW[i].toUpperCase()), news[t.k] && React.createElement("span", {
       className: "dot-new",
       "aria-label": "New"
     })))), huntPrep && React.createElement(HuntPrepModal, {

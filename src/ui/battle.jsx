@@ -11,6 +11,9 @@ const NAV_ICON={
 // v1.0.8: the battle screen has the same six tabs as the main menu (Factions read-only, Shop buys into this run)
 const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"},{k:"arts",l:"Martial Arts",key:"E"},{k:"faction",l:"Factions",key:"R"},{k:"shop",l:"Shop",key:"T"},{k:"book",l:"Encyclopedia",key:"Y"},{k:"board",l:"Hero Board",key:"U"}];   // v1.1.3b: the Hero Board stays in the bar during battles (view only)
 const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"faction",t:"shop",y:"book",u:"board"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
+// the key as it stands on the keyboard: a Vietnamese typing tool (Telex) turns W into ư before the page sees it
+const tabKey=ev=>{const c=/^Key([A-Z])$/.exec(ev.code||"");const k=c?c[1].toLowerCase():ev.key.toLowerCase();return k==="ư"?"w":k};
+const TAB_ROW=Object.keys(TAB_KEYS);   // v1.1.3f: the same row opens the tabs of the main menu
 
 // v1.0.4: HP is the only bar in the game
 function HpBar({hp,max,shield,h=8,ghost=0}){

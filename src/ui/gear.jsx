@@ -11,13 +11,17 @@ function GearPic({it,set,slot,size,glyph}){const src=it?gearArt(it):gearArtOf(se
 // v1.1.3c: the rarity tag gear always had, now on martial arts too
 function RarTag({r}){return r&&R_NAME[r]?<span className={`chip cat-b rar-tag r--${r}`}>{R_NAME[r]}</span>:null}
 function itemIcon(it){return it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(it.icon||SLOT_ICON[it.slot]||"?")}
+// v1.1.3f: a double-click is two clicks on the same item within 0.3 s, timed here. The browser's own count follows a system setting that can be
+// close to a second, so two separate clicks could already put a piece on or take it off.
+const DBL_MS=300;let lastTap={k:null,t:0};
+function isDouble(k,t){if(k!=null&&lastTap.k===k&&t-lastTap.t<=DBL_MS){lastTap={k:null,t:0};return true}lastTap={k,t};return false}
 function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up,hold}){
   const[over,setOver]=useState(false);
   const setInfo=item?.setId?SET_MAP[item.setId]:null;
   // v1.0.6: drag a bag item onto its slot (or a worn item back to the bag); double-click equips
   const art=gearArt(item);
   return <div ref={holdRef(()=>item?(hold?hold():itemSheet(item)):null)} className={`icell${item?` r--${item.rarity||"common"}`:" empty"}${art?" has-art":""}${sel?" is-sel":""}${pick?" pick":""}${dim?" dim":""}${over?" drop":""}`}
-    onClick={e=>{onClick&&onClick(e);if(onDouble&&e.detail>=2&&e.detail%2===0)onDouble(e)}} onMouseEnter={onEnter} onMouseLeave={onLeave} onContextMenu={onContext}   /* v1.1.1b: every 2nd click counts, so a quick second double-click on the next item works (the browser only fires dblclick on click 2) */
+    onClick={e=>{onClick&&onClick(e);if(onDouble&&isDouble(item?.id,performance.now()))onDouble(e)}} onMouseEnter={onEnter} onMouseLeave={onLeave} onContextMenu={onContext}
     draggable={!!drag} onDragStart={drag?ev=>{ev.dataTransfer.setData("text/plain",JSON.stringify(drag));ev.dataTransfer.effectAllowed="move";window.__homaDrag=drag}:undefined}
     onDragEnd={()=>{window.__homaDrag=null}}
     onDragOver={onDrop?ev=>{if(!canDrop||canDrop(window.__homaDrag)){ev.preventDefault();setOver(true)}}:undefined}
