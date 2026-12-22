@@ -1787,7 +1787,7 @@ def t_v113g(g):
         r[f"boss{w}"] = o or True
         set_run(g, "const n=()=>makeEnemy(9,1,false);r.wave=1;r.enemies=[n(),makeElite(9,1,9,'normal',0),n()];r.targetIdx=0;return r"); P.wait_for_timeout(300)
         a, b, c = P.evaluate(H, ".unit.enemy:not(.elite)"), P.evaluate(H, ".unit.elite"), P.evaluate(H, ".unit.player"); r[f"scale{w}"] = a < b < c or (round(a), round(b), round(c))
-        r[f"mark{w}"] = P.evaluate("()=>document.querySelectorAll('.tgt-m').length===1&&document.querySelectorAll('.u-head .el-dot').length===3&&[...document.querySelectorAll('.unit')].every(u=>getComputedStyle(u,'::before').borderTopWidth==='0px')")
+        r[f"mark{w}"] = P.evaluate("()=>document.querySelectorAll('.tgt-m').length===1&&getComputedStyle(document.querySelector('.tgt-m')).borderTopWidth==='0px'&&parseFloat(getComputedStyle(document.querySelector('.tgt-m')).borderBottomWidth)>=8&&document.querySelectorAll('.u-head .el-dot').length===3&&[...document.querySelectorAll('.unit')].every(u=>getComputedStyle(u,'::before').borderTopWidth==='0px')")
     r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Cannot be dismantled',...REALMS,...Object.values(FACTION_INFO).map(f=>f.name)].filter(x=>!(x in I18N_VI))") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.3g"
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}

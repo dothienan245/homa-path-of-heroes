@@ -14,9 +14,9 @@
 .uh-w{display:inline-flex;align-items:center;min-width:0}.uh-w>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uh-w>.el-dot{margin-right:.35em;vertical-align:0}
 .unit.elite .u-head.is-t{width:max(148px,calc(var(--u)*.9))}
 .battle-main{--base:146px}   /* room for the arrow above the cards and the skills */.bb-n .el-dot{font-size:.82em}
-/* the arrow of the chosen target */
+/* the arrow of the chosen target: at its feet, pointing up at it */
 .unit.boss.pic .tgt-m{bottom:-17px}
-.tgt-m{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-top:12px solid var(--gold);border-bottom:0;filter:drop-shadow(0 1px 0 rgba(40,28,6,.55))}
+.tgt-m{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-bottom:12px solid var(--gold);border-top:0;filter:drop-shadow(0 1px 0 rgba(40,28,6,.55))}
 /* the boss bar stands on the hero's side, so it never covers the head of a boss */
 .boss-bar{left:12px;transform:none;width:min(520px,46%)}
 .hb-old{border-left:2px solid var(--line-strong);padding-left:8px}
@@ -25,6 +25,6 @@
   .battle-main{--base:88px}.unit.left{--rise:7}   /* the hero stays below the boss bar */
   .unit.enemy{--h:23}.unit.enemy.elite{--h:31}.unit.enemy.boss{--h:60}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:38}
   .unit.enemy.pic{--h:calc(var(--fh)*.92)}.el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
-  .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:6px;border-top-width:8px}
+  .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:0 6px 8px}
   .boss-bar{left:6px;right:auto;width:min(380px,48%)}
 }
