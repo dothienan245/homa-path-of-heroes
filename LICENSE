@@ -15,8 +15,10 @@ Copyright (c) 2026 Đỗ Thiên Ân. All rights reserved.
    and FluidR3_GM (CC BY 3.0), Noto fonts (SIL Open Font License 1.1), React (MIT). The full list is in
    the game under Settings > Credits and in assets/audio/CREDITS.txt.
 
-5. Versions up to and including v1.1.2f were published under the MIT License. Copies of those versions
-   stay under that licence; this notice applies to v1.1.3 and everything after it.
+5. This notice covers every version of the game, from the first one (v1.0.0) on. Versions up to v1.1.2f
+   were first published with the MIT License; since 22 December 2026 that licence is no longer offered for
+   any version, whatever an older copy of this file says. Only rights that someone already received under
+   it before that date are not affected.
 
 6. The game is provided "as is", without warranty of any kind. The author is not liable for any claim or
    damage that comes from using it.
@@ -39,8 +41,10 @@ Bản quyền (c) 2026 Đỗ Thiên Ân. Bảo lưu mọi quyền.
    Kenney (CC0) và FluidR3_GM (CC BY 3.0), phông chữ Noto (SIL Open Font License 1.1), React (MIT). Danh
    sách đầy đủ nằm trong game, mục Cài đặt > Ghi công, và trong assets/audio/CREDITS.txt.
 
-5. Các phiên bản tới hết v1.1.2f đã phát hành theo giấy phép MIT và giữ nguyên giấy phép đó; thông báo này
-   áp dụng từ v1.1.3 trở đi.
+5. Thông báo này áp dụng cho mọi phiên bản của game, kể từ bản đầu tiên (v1.0.0). Các phiên bản tới v1.1.2f
+   ban đầu phát hành kèm giấy phép MIT; từ ngày 22/12/2026, giấy phép đó không còn được cấp cho bất kỳ phiên
+   bản nào, dù bản cũ của tệp này ghi gì. Chỉ những quyền mà ai đó đã nhận theo MIT trước ngày này là không
+   bị ảnh hưởng.
 
 6. Game được cung cấp "nguyên trạng", không kèm bảo đảm nào. Tác giả không chịu trách nhiệm cho khiếu nại
    hay thiệt hại phát sinh từ việc sử dụng game.
