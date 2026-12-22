@@ -113,6 +113,7 @@ function IntentTag({it,soon,full}){if(!it)return null;
   <span>{it.icon}</span>{full&&<span>{it.name}</span>}{it.dmg!=null&&<b>{`≈${it.dmg}`}</b>}{full&&it.dmg!=null&&<span className="fs-xs">DMG</span>}
   {it.eff&&<span className="int-eff">{it.eff.icon}{full&&<span>{it.eff.name}</span>}{it.eff.chance!=null&&<span>{`${it.eff.chance}%`}</span>}</span>}
   {full&&it.fx&&<span>{it.fx}</span>}{it.dmg==null&&!full&&it.kind!=="atk"&&<span>{it.name}</span>}</span>}
+const AUTO_ICON=<svg className="auto-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.2-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.2 4L20 15"/><path d="M20 20v-5h-5"/></svg>;
 function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
   const pReady=pCR>=100;const hasClone=!!(run.clone&&run.clone.hp>0);const heroIc=<HeroFace elem={elem?.id}/>;
@@ -158,6 +159,17 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
               {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
               <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
             </div>})}
+          {/* v1.1.3c: Auto (a turning ring) and the speed sit in the top right corner of the field; Next and the like in the bottom right */}
+          <div className="controls" role="group" aria-label="Battle controls">
+            {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Rank-up" title="Rank-up">{pillForRank.icon}</button>}
+            <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode} aria-label="Auto" title={autoMode?"Auto is on":"Auto is off"}>{AUTO_ICON}</button>
+            {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl spd${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
+          </div>
+          <div className="arena-go">
+            {phase==="loot_ready"&&wave>=tw&&onMenu&&!run.mode?.startsWith?.("hunt_")&&<button onClick={onMenu} className="btn ctl" title="Save this run and go back to the main menu">☰<span> Main menu</span></button>}   {/* v1.1.2: after a whole stage */}
+            {phase==="loot_ready"&&<button onClick={onNext} className="btn ctl go">{hunt&&wave===tw-1?"Boss Wave →":"Next →"}<span className="sk-key in">Space</span></button>}
+            {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go">Replay Hunt</button>}
+          </div>
           {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
           {phase==="combat"&&wave>0&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
           {castFx&&<div className="flash" key={"p"+run.combatSeq}>{castFx.move.icon} {castFx.move.name}</div>}
@@ -178,32 +190,25 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
               est=`~${d}`}
             /* v1.0.9: aria-disabled instead of disabled, so the effect chips inside (and their Encyclopedia button) still answer the pointer */
-            return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} className={`btn skill2${dis?" is-dis":""}`} title={skillText(m,martial)}
+            return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} className={`btn skill2${dis?" is-dis":""}`} aria-label={m.name} title={`${trText(m.name)}\n${trText(skillText(m,martial))}`}
               onMouseEnter={()=>onPreviewSkill&&onPreviewSkill(mi)} onMouseLeave={()=>onPreviewSkill&&onPreviewSkill(null)} onFocus={()=>onPreviewSkill&&onPreviewSkill(mi)} onBlur={()=>onPreviewSkill&&onPreviewSkill(null)}>
               <span className="sk-key">{mi+1}</span>
               <span className="sk-icon">{m.icon}</span>
-              <span className="sk-name">{m.name}</span>
               {moveEffects(m).length>0&&<span className="sk-fx">{moveEffects(m).map(f=><EffectChip key={f.id} fx={f} size="sm"/>)}</span>}
-              <span className="sk-meta">{onCd?`CD ${m.currentCd}`:""}{est&&<span className="sk-est">{onCd?" ":""}{est}</span>}{!onCd&&!est?"\u00a0":""}</span>
+              <span className="sk-meta">{onCd?`CD ${m.currentCd}`:est?<span className="sk-est">{est}</span>:"\u00a0"}</span>
             </button>})}
-        </div>
-        <div className="controls">
-          <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode}><span className="dot"/>Auto</button>
-          {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
-          <button onClick={onShowSkillPlan} className={`btn ctl${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙<span className="ctl-l"> Skills</span></button>
-          {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Rank-up" title="Rank-up">{pillForRank.icon}<span className="ctl-l"> Rank-up</span></button>}
-          <div className="f1"/>
-          {phase==="loot_ready"&&wave>=tw&&onMenu&&!run.mode?.startsWith?.("hunt_")&&<button onClick={onMenu} className="btn ctl" title="Save this run and go back to the main menu">☰<span className="ctl-l"> Main menu</span></button>}   {/* v1.1.2: after a whole stage */}
-          {phase==="loot_ready"&&<button onClick={onNext} className="btn ctl go">{hunt&&wave===tw-1?"Boss Wave →":"Next →"}<span className="sk-key in">Space</span></button>}
-          {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go">Replay Hunt</button>}
+          <button onClick={onShowSkillPlan} className={`btn sk-set${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙</button>
         </div>
       </div>
       <div className={`panel logpanel${logOpen?" open":""}`}>
-        <button className="btn log-toggle" aria-expanded={logOpen} onClick={()=>setLogOpen(o=>!o)}>
-          <span>{logOpen?"Hide the log":"Show the log"}</span><span className="c-2 fs-xs">{(run.reports||[]).length?`Log · Report · ${run.reports.length}`:"Log · Report"}</span><span aria-hidden="true">{logOpen?"▴":"▾"}</span></button>
-        <div className="log-tabs" role="tablist">
+        <button className="btn log-toggle" aria-expanded={logOpen} aria-label={logOpen?"Hide the log":"Show the log"} title={logOpen?"Hide the log":"Show the log"} onClick={()=>setLogOpen(o=>!o)}>
+          <svg className="lt-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>
+          <span className="lt-t">{logOpen?"Hide the log":"Show the log"}</span><span className="lt-a" aria-hidden="true">{logOpen?"▴":"▾"}</span></button>
+        <div className="log-tabs"><button className="btn btn--ghost log-big" aria-pressed={logOpen} aria-label={logOpen?"Make the log small":"Make the log large"} title={logOpen?"Make the log small":"Make the log large"} onClick={()=>setLogOpen(o=>!o)}>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{logOpen?<path d="M3 13l4-4M7 13V9H3M13 3L9 7M9 3v4h4"/>:<path d="M9 7l4-4M9 3h4v4M7 9l-4 4M7 13H3V9"/>}</svg></button>
+          <div role="tablist" className="log-tl">
           <button role="tab" aria-selected={logView==="log"} className={`btn btn--ghost log-tab${logView==="log"?" on":""}`} onClick={()=>setLogView("log")}>Log</button>
-          <button role="tab" aria-selected={logView==="rep"} className={`btn btn--ghost log-tab${logView==="rep"?" on":""}`} onClick={()=>setLogView("rep")}>{`Report${(run.reports||[]).length?` · ${run.reports.length}`:""}`}</button>
+          <button role="tab" aria-selected={logView==="rep"} className={`btn btn--ghost log-tab${logView==="rep"?" on":""}`} onClick={()=>setLogView("rep")}>{`Report${(run.reports||[]).length?` · ${run.reports.length}`:""}`}</button></div>
         </div>
         {logView==="log"?<div className="log-body" ref={logRef}>
           {run.log.slice(-40).map(l=><div key={l.id} className={`log-l ${l.cls||""}`}>{l.msg}</div>)}

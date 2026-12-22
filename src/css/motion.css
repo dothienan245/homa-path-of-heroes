@@ -25,7 +25,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .btn:disabled,.btn:disabled:hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none}
 .btn--primary:disabled,.btn--primary:disabled:hover{background:var(--inset)!important;border-color:var(--btn-line)!important;color:var(--text-3)!important}
 .btn:disabled *{color:inherit}
-.skill2:disabled .sk-icon,.skill2:disabled .sk-name{color:var(--text-2)}
+.skill2:disabled .sk-icon{color:var(--text-2)}
 .sel:disabled{opacity:1;background:var(--inset);color:var(--text-3)}
 
 

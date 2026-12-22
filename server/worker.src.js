@@ -174,6 +174,9 @@ async function boardPost(path, d, env, origin, now, ver) {
   // logging clears, publishing and PvP need the detailed play data agreement (level 2)
   if (!(await hasL2(env, d.id))) return json({ ok: 0, error: "l2" }, origin, 403);
   if (path === "/b/save") {   // v1.1.3c: a copy of the whole save; the newest one per hero is kept
+    if (okHid(hid) && d.drop) {   // the player switched the copy off
+      await savesReady(env); await env.DB.prepare("DELETE FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id).run(); return json({ ok: 1 }, origin);
+    }
     if (!okHid(hid) || typeof d.save !== "string") return json({ error: "input" }, origin, 400);
     if (d.save.length > MAX_CLOUD) return json({ ok: 0, error: "size" }, origin, 413);
     let p = null; try { p = JSON.parse(d.save) } catch { }
@@ -245,7 +248,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     const c = d.card; const bad = cardProblem(c);
     if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
     const gh = cardHash(c);
-    const old = await env.DB.prepare("SELECT pid, pub, rc, status, season, best FROM heroes WHERE hid = ?").bind(hid).first();
+    const old = await env.DB.prepare("SELECT pid, pub, rc, status, season, best, elem FROM heroes WHERE hid = ?").bind(hid).first();
     if (old && old.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);               // another browser owns it: use the recovery code
     // logged clears this season: the score and the "this build has fought" check
     const best = await env.DB.prepare("SELECT st AS b, rcv FROM clears WHERE hid = ? AND season = ? AND brk = 0 ORDER BY st DESC, rcv ASC LIMIT 1").bind(hid, SEASON).first();
@@ -254,7 +257,8 @@ async function boardPost(path, d, env, origin, now, ver) {
     // other updates stay at one every 10 minutes, and two new bests at least 3 seconds apart.
     // (heroes.best already follows the logged clears, so "new" means: the best clear arrived after the last update)
     const newBest = !old || old.season !== SEASON || !old.pub || (best && best.rcv > old.pub);
-    const gap = newBest ? NEW_BEST_GAP : PUB_GAP;
+    // v1.1.3c: a hero who changed faction is shown with the new one at the next clear
+    const gap = newBest || old.elem !== c.elem ? NEW_BEST_GAP : PUB_GAP;
     if (old && old.pub && now - old.pub < gap) return json({ ok: 0, error: "rate", wait: gap - (now - old.pub) }, origin, 429);
     if (score < BOARD_FROM) return json({ ok: 0, error: "stage", best: score }, origin, 400);
     // v1.1.2: checked piece by piece — a piece seen in a clean logged clear this season is accepted; unseen pieces wait for the next clear

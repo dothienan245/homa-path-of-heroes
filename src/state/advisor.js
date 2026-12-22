@@ -42,12 +42,17 @@ function advDefaultPreset(martial){const sid=martial?.schoolId,ss=martial?.scale
 function advSaved(cid){try{const v=JSON.parse(localStorage.getItem("homa_advisor")||"null");return v&&v.cid&&v.cid===cid?v:null}catch(e){return null}}
 function advSave(v,cid){try{localStorage.setItem("homa_advisor",JSON.stringify({...v,cid}))}catch(e){}}
 function advSettings(run){const sv=advSaved(run.charId);if(sv&&sv.prio)return sv;const p=STAT_PRESETS.find(x=>x.id===advDefaultPreset(run.martial))||STAT_PRESETS[0];
-  return{preset:p.id,prio:{...p.priorities},sets:[],mins:{}}}
+  return{preset:p.id,prio:{...p.priorities},sets:[],mins:{},main:{}}}
+// v1.1.3c: a main stat can be fixed for the slots that roll one (boots, necklace, ring)
+const ADV_MAIN_SLOTS=Object.keys(SLOT_MAIN).filter(k=>SLOT_MAIN[k].length>1);
 // best loadout from what is worn + the unlocked gear in the bag
 function advPlan(run,cfg){const c=advCtx(run);const u=advUnits(c);const w=advWeights(cfg.prio);const mins=cfg.mins||{};const pref=cfg.sets||[];
   const cur=[...(run.equips||Array(6).fill(null))];const bag=(run.inventory||[]).filter(it=>it.type==="equip");
   const skipped=bag.filter(it=>it.locked).length;
-  const evalEq=eq=>advScore(advStats(eq,c),u,w,mins)+advSetBonus(eq,pref);
+  // a fixed main stat outweighs everything else, as long as an unlocked piece (or the worn one) has it; otherwise the slot is free and noMain says so
+  const want=EQUIP_SLOTS.map((sl,i)=>{const m=(cfg.main||{})[sl.id];if(!m||(cur[i]&&cur[i].locked))return null;return{m,has:(cur[i]&&cur[i].mainStat===m)||bag.some(it=>!it.locked&&it.slot===sl.id&&it.mainStat===m)}});
+  const noMain=EQUIP_SLOTS.filter((sl,i)=>want[i]&&!want[i].has).map(sl=>({slot:sl,m:cfg.main[sl.id]}));
+  const evalEq=eq=>advScore(advStats(eq,c),u,w,mins)+advSetBonus(eq,pref)-want.reduce((a,x,i)=>a+(x&&x.has&&(!eq[i]||eq[i].mainStat!==x.m)?1e6:0),0);
   const cand=EQUIP_SLOTS.map((sl,i)=>{const worn=cur[i];if(worn&&worn.locked)return[worn];
     const pool=bag.filter(it=>!it.locked&&it.slot===sl.id);const list=[worn,...pool].filter((x,j,a)=>x!==undefined&&(x!==null||j===0));
     const sc=list.map(it=>{const t=[...cur];t[i]=it;return{it,sc:evalEq(t)}}).sort((a,b)=>b.sc-a.sc);
@@ -72,9 +77,10 @@ function advPlan(run,cfg){const c=advCtx(run);const u=advUnits(c);const w=advWei
     return{slot:sl,from:a,to:b,why:gains}}).filter(Boolean);
   const unmet=Object.entries(mins).filter(([k,v])=>v&&after[k]<v).map(([k,v])=>`${ADV_LABEL[k]} ${Math.round(after[k])} < ${v}`);
   return{equips:best,before,after,changes,setsGained:sa.filter(n=>!sb.includes(n)),setsLost:sb.filter(n=>!sa.includes(n)),
-    cpBefore:powerOf({...run,equips:cur}),cpAfter:powerOf({...run,equips:best}),skipped,unmet,score:bestSc}}
+    cpBefore:powerOf({...run,equips:cur}),cpAfter:powerOf({...run,equips:best}),skipped,unmet,noMain,score:bestSc}}
 // single swap: is this bag item better than what it would replace, for the current advisor settings? (bag ▲ marks)
 function advBetter(run,item,cfg,cache){if(!item||item.type!=="equip")return false;const si=EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot);if(si<0)return false;
+  const want=(cfg.main||{})[item.slot];if(want&&item.mainStat!==want)return false;
   if(!cache.c){cache.c=advCtx(run);cache.u=advUnits(cache.c);cache.w=advWeights(cfg.prio);cache.base=advScore(advStats(run.equips,cache.c),cache.u,cache.w,cfg.mins)+advSetBonus(run.equips,cfg.sets)}
   const t=[...run.equips];if(t[si]&&t[si].locked)return false;t[si]=item;return advScore(advStats(t,cache.c),cache.u,cache.w,cfg.mins)+advSetBonus(t,cfg.sets)>cache.base+0.05}
 

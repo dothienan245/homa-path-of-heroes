@@ -29,21 +29,9 @@
   .hub>.hub-view{grid-column:2;grid-row:2;overflow:auto;min-height:0}
   .run-screen .view{padding:4px 6px}
   .battle{height:100%;gap:4px}
-  .battle-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr) auto auto;gap:4px 6px;align-items:stretch}
-  .battle-left{display:contents}
-  .arena2{grid-column:1;grid-row:1;height:auto!important;min-height:0!important}
   .unit>.intent{font-size:.625rem;padding:0 4px}
-  .cards{grid-column:2;grid-row:1/3;grid-template-columns:1fr;gap:4px;align-content:start;overflow:auto}
   .actor-card{padding:4px 6px;gap:2px}.ac-head{min-height:28px;gap:4px}.ac-head .medal{width:24px!important;height:24px!important;font-size:.85rem!important}
   .ac-name{font-size:var(--fs-xs)}.ac-sub{font-size:.625rem}.ac-hp{padding:3px 4px;gap:2px}.ac-intent{min-height:0!important}.ac-intent.is-empty{display:none}
-  .skills2{grid-column:1;grid-row:2;gap:4px}
-  .skill2{min-height:42px!important;flex-direction:row;justify-content:center;gap:4px;padding:2px 4px}.skill2 .sk-key,.skill2 .sk-fx{display:none}
-  .skill2 .sk-icon{font-size:1rem}.skill2 .sk-name{font-size:var(--fs-xs)}.skill2 .sk-meta{font-size:.625rem;min-height:0}
-  .controls{grid-column:1;grid-row:3;gap:4px}.controls .ctl{min-height:34px;padding:0 8px}.ctl-l{display:none}
-  .logpanel{grid-column:2;grid-row:3;height:auto!important;min-height:0;align-self:end}
-  .log-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:4px;min-height:34px;border:0;border-radius:0;font-size:var(--fs-xs)}
-  .logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body{display:none}
-  .logpanel.open{position:fixed;right:6px;bottom:6px;width:min(360px,60vw);height:72dvh!important;z-index:40;box-shadow:var(--shadow-lg)}
   .fxrow{min-height:0}.fxrow.empty{display:none}.ac-hp>.fxrow{min-height:0}.ac-intent{display:none!important}
   .actor-card .ac-nums{font-size:.625rem}
   .wave-banner span{font-size:var(--fs-sm)}
@@ -51,7 +39,7 @@
   .hb-sheet{display:none!important}.hb-colh,.hb-row{grid-template-columns:1.4rem 1.8rem minmax(0,1fr) 2.4rem 2.6rem 3.6rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art{display:none}
   .modal{max-height:94dvh;overflow:auto}
   .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
-  .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}.hc-fig .medal,.hc-fig>span:last-child{display:none}
+  .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}
   .hub-char{overflow:auto}.hub-char>*,.hub-adv>*{flex-shrink:0}.mode-card{min-height:0;padding:6px 8px}.mode-card .mc-d{font-size:var(--fs-xs)}
   /* v1.1.2f — one reading size for phones held sideways: smaller type, tighter boxes, less scrolling */
   :root{--fs-xs:.6875rem;--fs-sm:.75rem;--fs-md:.8125rem;--fs-lg:1rem;--fs-xl:1.2rem;--fs-2xl:1.45rem}
@@ -66,8 +54,6 @@
   .cs-open>.cs-load{grid-area:c;margin-bottom:4px}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
   .cs-open .penta-legend{font-size:.625rem}
   /* skills show their effects again, on a second line */
-  .skill2{flex-direction:column!important;min-height:50px!important;gap:1px}.skill2 .sk-fx{display:flex!important;margin-top:0}
-  .skill2 .sk-fx .fxc{font-size:.5625rem;padding:0 4px;min-height:16px}
   /* Character and Martial Arts: three columns that each scroll on their own, instead of one long page */
   .grid-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.15fr)!important;gap:6px;padding:4px 0}
   .grid-hero>.hero-right{grid-column:auto!important}

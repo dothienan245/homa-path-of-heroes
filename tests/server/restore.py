@@ -79,6 +79,13 @@ try:
         j = a.evaluate("()=>BOARD.cloud(window.__p,true)"); check("the old browser can no longer overwrite it", j and j.get("error") == "owner", j)
         j = b.evaluate("async()=>{TEL.consent(2,true,{best:24});await new Promise(r=>setTimeout(r,500));const p=loadFromLS();return [await BOARD.cloud(p,true),await BOARD.publish(p)]}")
         check("the new browser owns the hero", j[0].get("ok") == 1 and j[0].get("rc") is None and j[1].get("error") in (None, "rate"), j)   # "rate" comes after the owner check
+        # switching the copy off removes it; players who agreed earlier are covered and told once
+        j = b.evaluate("async()=>{const p=loadFromLS();const ok=await BOARD.cloudSet(false,p.charId);return [ok,BOARD.cloudOn(),await BOARD.cloud(p,true)]}")
+        check("switched off: the copy is gone", j == [True, False, None] and a.evaluate("c=>BOARD.find(c)", code).get("error") == "nosave", j)
+        j = b.evaluate("async()=>{const p=loadFromLS();const t=JSON.parse(localStorage.getItem('homa_tel'));t.v2='1.1.2c';localStorage.setItem('homa_tel',JSON.stringify(t));localStorage.setItem('homa_board',JSON.stringify({...JSON.parse(localStorage.getItem('homa_board')),cloudOff:undefined,cloudTold:undefined}));return 1}")
+        b.reload(); b.wait_for_function("window.homaLoaded===true"); b.wait_for_timeout(1800)
+        check("an earlier agreement: copied by itself and told once", b.locator(".cloud-note").count() == 1 and a.evaluate("c=>BOARD.find(c)", code).get("ok") == 1, b.locator(".cloud-note").count())
+        b.locator(".cloud-note button", has_text="OK").click(); b.reload(); b.wait_for_function("window.homaLoaded===true"); b.wait_for_timeout(500); check("the note does not come back", b.locator(".cloud-note").count() == 0)
         j = b.evaluate("async()=>{BOARD.forgetLocal();return TEL.forget()}"); check("deleting shared data deletes the copy", j and a.evaluate("c=>BOARD.find(c)", code).get("error") == "code", j)
         errs = [e for x in g for e in x.errors if not any(k in e for k in ("400", "403", "404", "429", "ERR_FAILED"))]; check("no page errors", not errs, errs[:3])
 finally:

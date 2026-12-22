@@ -1,18 +1,18 @@
 /* ===== v1.1.3c: the battle field has depth =====
    Every unit stands on the ground at --x (percent from its own edge) and --d (0 front … 1 back); farther means higher and smaller.
    Sizes follow the height of the field (cqh), so a phone and a monitor show the same picture. */
-.arena2{position:relative;height:min(40vh,360px);min-height:200px;border-radius:var(--rad-m);border:1px solid var(--line);overflow:hidden;container-type:size;
+.arena2{grid-area:arena;position:relative;min-height:0;border-radius:var(--rad-m);border:1px solid var(--line);overflow:hidden;container-type:size;
   --sky-1:#1a1d33;--sky-2:#2a2f52;--hill-1:#20243f;--hill-2:#181b30;--gr-1:#2c3050;--gr-2:#15172a;--gr-line:rgba(220,180,80,.13);--sh:rgba(0,0,0,.5)}
 [data-theme="giay-do"] .arena2{--sky-1:#e9dfc7;--sky-2:#ded1b2;--hill-1:#c9ba98;--hill-2:#b9a884;--gr-1:#cbbb97;--gr-2:#e0d4b8;--gr-line:rgba(94,72,30,.2);--sh:rgba(50,34,8,.32)}
-.ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 44%)}
-.ar-hills{position:absolute;left:0;right:0;bottom:56%;height:30%;background:var(--hill-1);opacity:.75;
+.ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 34%)}
+.ar-hills{position:absolute;left:0;right:0;bottom:65.5%;height:25%;background:var(--hill-1);opacity:.75;
   clip-path:polygon(0 70%,6% 52%,11% 60%,19% 22%,25% 48%,31% 38%,38% 66%,46% 58%,55% 74%,63% 50%,69% 56%,78% 14%,84% 44%,90% 34%,96% 56%,100% 48%,100% 100%,0 100%)}
 .ar-hills::after{content:"";position:absolute;inset:0;background:var(--hill-2);clip-path:polygon(0 92%,12% 76%,22% 84%,34% 70%,48% 90%,60% 80%,74% 88%,86% 72%,100% 86%,100% 100%,0 100%)}
-.ar-floor{position:absolute;left:0;right:0;bottom:0;height:56.5%;overflow:hidden;background:linear-gradient(var(--gr-1),var(--gr-2));border-top:1px solid var(--gr-line)}
+.ar-floor{position:absolute;left:0;right:0;bottom:0;height:66%;overflow:hidden;background:linear-gradient(var(--gr-1),var(--gr-2));border-top:1px solid var(--gr-line)}
 .ar-floor svg{display:block;width:100%;height:100%}.ar-floor path{stroke:var(--gr-line);stroke-width:1}
-.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(var(--h)*var(--k)*1cqh);position:absolute;bottom:calc(7cqh + var(--d,0)*38cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
+.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(min(var(--h)*1cqh,var(--h)*4.6px)*var(--k));position:absolute;bottom:calc(8cqh + var(--d,0)*var(--rise,47)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
 .unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*1%);transform:translateX(50%)}
-.unit.enemy{--h:33}.unit.enemy.boss{--h:54}.unit.player,.unit.rival,.unit.rival.boss{--h:76}.unit.clone{--h:62}
+.unit.enemy{--h:24}.unit.enemy.boss{--h:40}.unit.player,.unit.rival,.unit.rival.boss{--h:54}.unit.clone{--h:46}
 .unit.can{cursor:pointer}
 /* the ring on the ground replaces the old square frame: element colour, gold for the target and for the hero whose turn it is */
 .unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.09);width:calc(var(--u)*1.12);height:calc(var(--u)*.32);transform:translateX(-50%);border-radius:50%;box-sizing:border-box;
@@ -36,21 +36,65 @@
 .unit.player .an-idle,.unit.clone .u-sprite,.unit.rival .an-idle{animation:heroBreath 3.2s ease-in-out infinite}
 /* the hero on the home page and between the gear slots */
 .hc-sprite:has(.hero-pic),.pd-sprite:has(.hero-pic){font-size:0;display:flex;justify-content:center;min-height:0}
-.hc-sprite:has(.hero-pic){flex:1 1 0;width:100%}.hc-sprite .hero-pic{height:100%}.hc-io>.hc-rc{grid-column:1/-1}.pd-sprite .hero-pic{height:230px}
-/* info cards: the effect chips stay on one line (swipe for more) and the last line has a fixed height, so nothing moves when a Shadow Clone, a tag or an effect appears */
+.hc-io>.hc-rc{grid-column:1/-1}.pd-sprite .hero-pic{height:230px}
+/* ===== v1.1.3c battle layout: the field takes the whole width; under it, in this order: your card, the target, the skills, the log */
+.battle-left,.cards{display:contents}
+.battle-main{flex:1;min-height:0;display:grid;gap:var(--sp-2) var(--sp-3);
+  grid-template:"arena arena arena arena" minmax(220px,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)}
+.actor-card.left{grid-area:me}.actor-card.right{grid-area:foe}.skills2{grid-area:skills}.logpanel{grid-area:log}
+/* info cards: chips on one line (swipe for more) and a last line of fixed height, so nothing moves when a Shadow Clone, a tag or an effect appears */
+.actor-card.panel{gap:4px;padding:8px 10px;min-height:0}.actor-card>.ac-head,.actor-card>.ac-hp{flex:0 0 auto}.actor-card .ac-head{min-height:36px}
+.actor-card>.ac-hp{padding:4px 6px;gap:3px}.actor-card .ac-nums{line-height:1.2}.actor-card .ac-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}
 .ac-hp>.fxrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:28px;min-height:28px!important;flex:0 0 28px}.ac-hp>.fxrow::-webkit-scrollbar{display:none}.ac-hp>.fxrow>*{flex:0 0 auto}
-.actor-card>.ac-head,.actor-card>.ac-hp{flex:0 0 auto}
-.ac-hp>.ac-intent,.ac-hp>.ac-clone2{height:46px;min-height:0;overflow:hidden;flex:0 0 46px}
-@media(max-width:720px){.arena2{height:26vh;min-height:170px}}
-@media(min-width:1101px){.arena2{flex:1 1 auto;height:auto;min-height:220px}}
+.ac-hp>.ac-intent,.ac-hp>.ac-clone2{height:24px;min-height:0!important;overflow:hidden;flex:0 0 24px}
+.ac-hp>.ac-intent{flex-direction:row;align-items:center;gap:6px;white-space:nowrap}.ac-intent .intent.full{flex-wrap:nowrap;white-space:nowrap;min-width:0;overflow:hidden}
+.ac-hp>.ac-clone2{padding:0 6px;row-gap:1px}.ac-clone2 .acc-l,.ac-clone2 .acc-n{line-height:1.25}.ac-clone2 .acc-bar{height:4px;border-width:0}
+/* skills: compact tiles, lower than the cards — icon, effect icons, damage. Name and text: point at the tile, or hold it on a phone */
+.skills2{display:grid;grid-template-columns:repeat(3,88px) 40px;gap:var(--sp-2);align-self:center;align-items:stretch}
+.skill2{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:0;height:104px;padding:8px 4px 5px}
+.skill2 .sk-icon{font-size:2.1rem;line-height:1}
+.skill2 .sk-fx{display:flex;justify-content:center;gap:2px;margin:0;height:20px}.skill2 .sk-fx .fxc.sm{width:19px;height:19px}
+.skill2 .sk-meta{font-size:var(--fs-xs);line-height:1.2;color:var(--text-2);white-space:nowrap}
+.skill2>.sk-key{top:3px;left:5px;border:0;padding:0;line-height:1.2}
+.sk-set{min-width:0!important;min-height:0;padding:0;font-size:1.15rem}.sk-set.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+/* buttons on the field */
+.controls{position:absolute;top:8px;right:8px;z-index:26;display:flex;flex-wrap:nowrap;gap:5px}.controls .ctl{min-width:40px;min-height:36px;padding:0 8px;justify-content:center;font-weight:600}
+.controls .ctl.auto{min-width:40px;flex:none}.controls .ctl:not(.on):not(.hot){background:color-mix(in srgb,var(--btn-bg) 90%,transparent)}
+.arena-go{position:absolute;right:10px;bottom:10px;z-index:26;display:flex;gap:8px}
+@keyframes autoTurn{to{transform:rotate(360deg)}}.ctl.auto.on .auto-i{animation:autoTurn 2.4s linear infinite}.battle[data-speed="2"] .ctl.auto.on .auto-i{animation-duration:1.2s}
+html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-motion:reduce){.auto-i{animation:none!important}}
+/* log: a small panel at the end of the row that can be enlarged over the field; on narrow or short screens only its button shows */
+.logpanel .log-tabs{align-items:center;padding:4px 8px 0;flex-direction:row-reverse;justify-content:space-between}.log-tl{display:flex;gap:2px}.log-tab{min-height:28px}.log-big{min-height:28px;min-width:28px;padding:0;border:1px solid var(--btn-line)}
+.logpanel>.log-body{flex:1 1 0;min-height:0}
+.log-toggle{display:none}.battle-main{position:relative}
+.logpanel.open{grid-area:arena;position:absolute;z-index:40;right:0;bottom:0;top:52px;width:min(460px,60%);box-shadow:var(--shadow-lg)}
+@media (max-width:1100px),(max-height:500px){
+  .battle-main{grid-template:"arena arena arena arena" minmax(180px,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto 46px;gap:6px}
+  .logpanel:not(.open){align-self:center;width:auto;height:104px;border:0;background:none;box-shadow:none}.logpanel:not(.open)>.log-toggle{flex:1;border:1px solid var(--btn-line);border-radius:var(--rad-s);background:var(--btn-bg);flex-direction:column;justify-content:center;gap:4px;padding:0}.logpanel:not(.open) .lt-t,.logpanel:not(.open) .lt-a{display:none}
+  .logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body,.log-big{display:none}
+  .log-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:0;min-height:28px!important;padding:0 8px;font-size:var(--fs-xs);background:transparent}
+  .log-toggle>.c-2,.logpanel.open .lt-i{display:none}.logpanel.open{top:0;right:0;left:auto;z-index:41}.logpanel.open>.log-toggle{border-bottom:1px solid var(--line);flex:0 0 auto}.logpanel.panel{padding:0}
+  .battle{height:100%}.actor-card .ac-sub>span:nth-of-type(-n+2){display:none}
+  .skills2{gap:6px}
+}
+@media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(100dvh - 150px)}}
+/* a tall phone (only when "turn your phone" was passed) */
+@media (max-width:720px) and (min-height:501px){.battle-main{grid-template:"arena arena" minmax(220px,38vh) "me foe" auto "skills log" auto / minmax(0,1fr) minmax(0,1fr)}.skills2{justify-self:start}.logpanel:not(.open){width:46px;justify-self:end}
+  .skill2>.sk-key{display:none}.logpanel.open>.log-body{max-height:none}}
 @media (max-height:500px) and (orientation:landscape){
-  .arena2{height:auto!important;min-height:0!important}
+  .battle-main{grid-template:"arena arena arena arena" minmax(0,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto 42px;gap:4px 5px}
   .unit>.intent{font-size:.625rem;padding:0 4px}
-  .cards{grid-template-rows:minmax(0,1fr) minmax(0,1fr);align-content:stretch!important;overflow:hidden!important}
-  .actor-card.panel{min-height:0;justify-content:flex-start;padding:4px 6px}.actor-card>.ac-hp{gap:2px;padding:2px 4px}.actor-card .ac-nums{line-height:1.15}.ac-hp>.fxrow .fxc{min-height:20px;height:20px;min-width:20px;font-size:.75rem}
-  .ac-hp>.fxrow,.ac-hp>.fxrow.empty{display:flex;height:22px;min-height:22px!important;flex-basis:22px}
-  .ac-hp>.ac-clone2{height:22px;flex-basis:22px;padding:0 4px}.acc-bar{height:5px}
-  .hc-fig{height:122px!important}.pd-sprite .hero-pic{height:150px}
+  .actor-card.panel{padding:3px 6px;gap:1px}.actor-card .ac-head{min-height:26px}.actor-card>.ac-hp{padding:1px 4px;gap:1px}
+  .ac-hp>.hpbar{height:8px!important}.ac-hp>.fxrow,.ac-hp>.fxrow.empty{display:flex;height:20px;min-height:20px!important;flex:0 0 20px}.ac-hp>.fxrow .fxc{width:18px;height:18px;min-width:18px}.ac-hp>.fxrow .fxc-i{font-size:.7rem}.ac-hp>.fxrow .fxc-t{min-width:9px;height:9px;padding:0 1px;right:-3px;bottom:-1px;font-size:.5rem;line-height:9px}
+  .ac-hp>.ac-intent{display:none!important}.actor-card .ac-nums{font-size:.625rem}.actor-card .ac-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}.actor-card .ac-sub>span:nth-of-type(-n+2){display:none}.actor-card .ac-name{line-height:1.25}
+  .ac-hp>.ac-clone2{height:16px;flex:0 0 16px;padding:0 3px;border:0;row-gap:0}.ac-clone2 .acc-l,.ac-clone2 .acc-n{font-size:.5625rem;line-height:1.1}.ac-clone2 .acc-bar{height:3px}
+  .actor-card.left .ac-hp:not(:has(.ac-clone2))::after,.actor-card.right .ac-hp::after{content:"";height:16px;flex:0 0 16px}
+  .unit{--rise:38}
+  .logpanel:not(.open){height:74px}.skills2{gap:5px;grid-template-columns:repeat(3,64px) 40px}.skill2{height:74px;padding:4px 2px 2px;gap:3px}.skill2 .sk-icon{font-size:1.55rem}.skill2>.sk-key{display:none}
+  .skill2 .sk-fx{height:15px;gap:1px}.skill2 .sk-fx .fxc.sm{width:14px;height:14px;min-height:0;border-width:1px;border-radius:3px}.skill2 .sk-fx .fxc-i{font-size:.625rem}
+  .skill2 .sk-meta{font-size:.6875rem;min-height:0}
+  .controls{top:4px;right:4px;gap:4px}.controls .ctl{min-width:34px;min-height:32px;padding:0 6px}.controls .ctl.auto{min-width:34px}.arena-go{right:6px;bottom:6px}
+.pd-sprite .hero-pic{height:150px}
 }
 /* v1.1.3c: a chosen bag item opens docked at the bottom of the view, however long the bag is */
 .bag-det{position:sticky;bottom:4px;flex:0 0 auto;z-index:6;margin:0;max-height:min(62vh,420px);overflow:auto;background:var(--panel-raised);box-shadow:0 -6px 18px var(--shadow,rgba(0,0,0,.35))}
@@ -60,9 +104,9 @@
   .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 60px)!important}}
 /* v1.1.3c: gear advisor — worn → suggested, as pictures */
 .adv .adv-ch,.adv2 .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
-.adv .adv-row,.adv2 .adv-row{display:flex;align-items:center;gap:8px;padding:6px 8px;min-width:0}
-.adv-swap{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}.adv-swap .icell{--cell:46px;width:46px;height:46px}.adv-arr{font-size:1.1rem;color:var(--gold);line-height:1}
-.adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:var(--fs-xs);line-height:1.25;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
+.adv .adv-row,.adv2 .adv-row{display:flex;align-items:center;gap:7px;padding:6px;min-width:0}
+.adv-swap{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}.adv-swap .icell{--cell:42px;width:42px;height:42px}.adv-arr{font-size:1.1rem;color:var(--gold);line-height:1}
+.adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:.6875rem;line-height:1.3;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
 /* rarity tags */
 .rar-tag{display:inline-block;font-weight:600;color:var(--cat,var(--text));white-space:nowrap;line-height:1.45;vertical-align:middle;font-size:.6875rem}
 .hb-arts{display:flex;align-items:center;gap:5px;min-width:0}.hb-arts .hb-sets{min-width:0}
@@ -73,3 +117,29 @@
 .rcv-hit{display:flex;align-items:center;gap:10px}.rcv-face{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);display:grid;place-items:center;overflow:hidden}
 .cs-load{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-3)}.cs-load .btn{flex:1 1 200px}
 @media (max-height:500px) and (orientation:landscape){.rcv-m{gap:6px;max-width:min(720px,94vw)!important}}
+/* v1.1.3c: the main menu shows the hero in an upright frame, name and rank beside it */
+.hub-char .hc-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--sp-3);align-items:center;text-align:left;flex:1 1 auto;min-height:0}
+.hub-char .hc-fig{width:100%;height:auto;min-height:0;max-height:none;flex:none;aspect-ratio:3/4;padding:6px;gap:0;overflow:hidden;position:relative;border:1px solid var(--line-strong);
+  background:radial-gradient(ellipse 46% 7% at 50% 95%,color-mix(in srgb,var(--text) 26%,transparent),transparent),radial-gradient(ellipse at 50% 38%,var(--gold-wash),transparent 72%),var(--inset)}
+.hub-char .hc-fig::after{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:calc(var(--rad-m) - 2px);pointer-events:none}
+.hub-char .hc-sprite{width:100%;height:100%;display:flex;justify-content:center;align-items:flex-end;min-height:0}.hub-char .hc-sprite .hero-pic{height:100%;width:100%;max-width:100%;min-width:0;flex:0 1 auto}
+.hub-char .hc-info{min-width:0;overflow-wrap:anywhere;gap:3px}
+@media (max-height:500px) and (orientation:landscape){.hub-char .hc-top{flex:0 0 auto;gap:8px;grid-template-columns:112px minmax(0,1fr)}}
+@media(max-width:720px) and (min-height:501px){.hub-char .hc-top{flex:0 0 auto;grid-template-columns:132px minmax(0,1fr)}}
+.cloud-note{display:flex;flex-direction:column;gap:6px;padding:8px 10px}
+/* v1.1.3c: list picker with icons and colours */
+.plist{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:0 8px;font:inherit;font-size:var(--fs-xs);text-align:left;min-width:0;white-space:nowrap}
+.bag-f .plist{flex:1 1 118px}.ff .plist{width:100%;font-size:var(--fs-sm)}
+.pl-l{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.pl-l.cat-t{font-weight:600}.pl-v{flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.pl-i{flex:0 0 1.2em;font-family:HoMaIcons,serif;font-size:1rem;line-height:1;text-align:center;color:color-mix(in srgb,var(--c,var(--text)) 62%,var(--text))}
+.pl-dot{flex:0 0 11px;width:11px;height:11px;border-radius:3px;background:var(--cat);border:1px solid color-mix(in srgb,var(--cat) 60%,var(--text))}
+.pl-pop{position:fixed;left:0;top:0;visibility:hidden;z-index:10040;overflow:auto;padding:4px!important;display:flex;flex-direction:column;gap:1px;box-shadow:var(--shadow-lg);max-width:min(320px,calc(100vw - 12px));overscroll-behavior:contain}
+.pl-o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 10px;border-radius:var(--rad-s);font-size:var(--fs-sm);color:var(--text);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.pl-o.at{background:color-mix(in srgb,var(--gold) 18%,transparent)}.pl-o.on{font-weight:700;box-shadow:inset 2px 0 0 var(--gold)}
+@media(pointer:coarse){.pl-o{min-height:40px}.plist{min-height:40px!important}}
+.ff-c .btn{gap:6px}.ff-c .btn.cat-b{border-color:var(--cat)}
+.adv-mains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.adv-mains>div{display:flex;flex-direction:column;gap:2px;min-width:0}.adv-mains .plist{width:100%}.adv .adv-mins:has(.plist){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cx-search input{padding-right:34px}.cx-search input::-webkit-search-cancel-button{display:none}.cx-clr{all:unset;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;box-sizing:border-box;display:grid;place-items:center;cursor:pointer;color:var(--text);background:var(--btn-bg);border:1px solid var(--btn-line);border-radius:50%}.cx-clr:hover,.cx-clr:focus-visible{background:var(--inset);color:var(--text)}
+/* fingers: the buttons on the field are at least 40 px */
+@media(pointer:coarse){.controls .ctl,.controls .ctl.auto{min-width:40px!important;min-height:40px!important}}
+@media(max-width:720px) and (min-height:501px){.controls .ctl,.controls .ctl.auto{min-width:44px!important;min-height:44px!important}.skills2{grid-template-columns:repeat(3,72px) 44px}.plist,.log-tab{min-height:44px!important}}

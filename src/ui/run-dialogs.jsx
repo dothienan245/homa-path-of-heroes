@@ -41,9 +41,11 @@ function VictoryModal({onMenu,onEndless}){
     </div>
   </div></div>)}
 
-function BuffPickModal({choices,onPick}){
+function BuffPickModal({choices,onPick,onLater}){
+  useEffect(()=>{const f=e=>{if(e.key==="Escape"){e.stopPropagation();onLater()}};window.addEventListener("keydown",f,true);return()=>window.removeEventListener("keydown",f,true)},[]);
   return(<div className="ovl"><div className="panel panel--main modal ev fade-in mw-620">
     <div className="fs-2xl mb-1">🌟</div>
+    <button className="btn btn--icon modal-x" data-close onClick={onLater} aria-label="Close">✕</button>
     <div className="modal-t mb-1">Rank-up</div>
     <div className="c-1 fs-sm mb-3">Choose 1 permanent buff</div>
     <div className="g-1">
@@ -53,6 +55,7 @@ function BuffPickModal({choices,onPick}){
         <div className="f1"><div className="c-1 fs-lg b">{b.name}</div>
           <div className="c-1 fs-sm">{b.desc}</div></div>
       </button>))}</div>
+    <div className="row gap-2 ai-c mt-3 wrap"><span className="f1 ta-l fs-xs c-2">These three blessings are kept until you rank up.</span><button className="btn" onClick={onLater}>Not now</button></div>
   </div></div>)}
 
 function SkillBranchModal({skillName,level,branches,base,art,onPick}){

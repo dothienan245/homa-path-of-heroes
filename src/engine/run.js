@@ -7,7 +7,8 @@ function runToPlayer(run0){
     buffs:run.buffs,storyCleared:run.storyCleared||run.phase==="victory",equips:run.equips,martial:run.martial,
     inventory:run.inventory,dustStore:run.dustStore,masteryLv:run.masteryLv||0,masteryExp:run.masteryExp||0,
     resetPills:run.resetPills||0,lockedGear:run.lockedGear||{},factionLevels:run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0},
-    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0};
+    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,
+    breakPick:run.breakPick||undefined};   // v1.1.3c: blessings offered for a rank-up that was put off
 }
 // v1.0.7: the hub's Character and Martial Arts tabs work on a "camp" run (no enemies) built from the character
 function campRun(p){

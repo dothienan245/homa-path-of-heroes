@@ -83,7 +83,7 @@
 }
 /* skill buttons that cannot be used look exactly like disabled buttons */
 .skill2.is-dis,.skill2.is-dis:hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none;transform:none}
-.skill2.is-dis .sk-icon,.skill2.is-dis .sk-name{color:var(--text-2)}
+.skill2.is-dis .sk-icon{color:var(--text-2)}
 .skill2.is-dis:active{transform:none}
 @media(max-width:720px),(pointer:coarse){.nav-btn{min-height:44px}}
 /* ===== v1.0.9b ===== */
@@ -91,7 +91,6 @@
 .ctl.go:hover:not(:disabled){background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold);filter:brightness(1.07)}
 .ctl.go:active:not(:disabled){transform:scale(.97)}
 /* 4: fixed room for the damage line on skills and for "Next turn" on the enemy card, so nothing jumps between turns */
-.skill2 .sk-meta{min-height:1.4em}
 .ac-intent{min-height:2.75rem}.ac-intent.is-empty{visibility:hidden}
 @media(max-width:720px){.ac-intent{min-height:4.1rem}
   .controls{flex-wrap:nowrap;gap:6px}.controls .ctl.auto{flex:1 1 auto;min-width:0}.controls .ctl{padding:0 10px}

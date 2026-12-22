@@ -63,6 +63,11 @@ def close_settings(g):
 
 # ---------------------------------------------------------------- tests
 
+def pick_list(P, box, v):
+    """v1.1.3c: choose a line of the game's own list picker (it replaced <select> where icons and colours are shown)."""
+    P.locator(box).first.click(); P.wait_for_timeout(120); P.locator(f".pl-pop [data-v='{v}']").click(); P.wait_for_timeout(120)
+
+
 def t_smoke(g):
     g.create_char()
     g.page.get_by_text("Story", exact=True).click()
@@ -341,7 +346,7 @@ def t_skill_plan(g):
     """1.0.5 — one Skill Settings panel: AI Arrange fills order+frequency; a rule set by hand drives Auto."""
     g.create_char()
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
-    g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
+    g.page.locator(".sk-set").click(); g.page.wait_for_timeout(200)
     g.page.get_by_role("button", name="Let the AI arrange").click(); g.page.wait_for_timeout(200)
     plan_ai = (g.state()["run"]["martial"] or {}).get("plan")
     g.page.get_by_role("button", name="Reset to default order").click(); g.page.wait_for_timeout(150)
@@ -398,7 +403,7 @@ def t_layout(g):
         over[n] = g.page.evaluate(OVERFLOW_JS); bad[n] = g.page.evaluate(BTN_JS)
     open_settings(g); over["settings"] = g.page.evaluate(OVERFLOW_JS); bad["settings"] = g.page.evaluate(BTN_JS); close_settings(g)
     nav.nth(0).click(); g.page.wait_for_timeout(200)
-    g.page.locator("button.ctl", has_text="Skills").click(); g.page.wait_for_timeout(200)
+    g.page.locator(".sk-set").click(); g.page.wait_for_timeout(200)
     over["skills"] = g.page.evaluate(OVERFLOW_JS); bad["skills"] = g.page.evaluate(BTN_JS)
     g.page.get_by_role("button", name="Close").click()
     g.page.set_viewport_size({"width": 1440, "height": 900})
@@ -620,8 +625,9 @@ def t_battle_ui(g):
     ghost = g.page.locator(".actor-card .ghost").count()
     g.page.keyboard.press("w"); g.page.wait_for_timeout(400)
     ups = g.page.locator(".hero-right .bag-up").count()
-    opts = g.page.locator(".hero-right select[aria-label='Filter by set'] option").all_inner_texts()
-    g.page.locator(".hero-right select[aria-label='Filter by set']").select_option("dragon"); g.page.wait_for_timeout(200)
+    SETF = ".hero-right .plist[aria-label='Filter by set']"
+    g.page.locator(SETF).click(); g.page.wait_for_timeout(150); opts = g.page.locator(".pl-pop .pl-o").all_inner_texts(); g.page.keyboard.press("Escape"); g.page.wait_for_timeout(100)
+    pick_list(g.page, SETF, "dragon"); g.page.wait_for_timeout(200)
     after = g.page.locator(".hero-right .bag-grid .icell").count()
     ok = intents >= 1 and ghost == 1 and ups == 2 and len(opts) == 3 and after == 1
     return {"pass": ok, "detail": f"intent tags={intents}, HP ghost={ghost}, ▲ marks={ups}, set filter options={opts}, cells after filter={after}"}
@@ -724,7 +730,7 @@ def t_v108(g):
     nav = g.page.locator(NAV)
     r["nav_top"] = g.page.evaluate("()=>document.querySelector('nav.hub-nav').getBoundingClientRect().top<document.querySelector('.hub-view').getBoundingClientRect().top")
     # intent with damage on the battlefield and on the enemy card
-    r["intent_dmg"] = g.page.locator(".arena2 .intent b").count() > 0 and "DMG" in g.page.inner_text(".actor-card.right")
+    r["intent_dmg"] = g.page.locator(".arena2 .intent b").count() > 0 and "≈" in g.page.inner_text(".actor-card.right")
     live = g.page.locator(".arena2 .unit.enemy:not(.dead)")
     live.first.click(button="right"); g.page.wait_for_timeout(400)
     r["rightclick"] = g.page.locator(".cx-page h2").count() == 1 and "Encyclopedia" in g.page.inner_text(".cx-path")
@@ -791,7 +797,7 @@ def t_v109(g):
     b = P.locator(".mv-book").first; lv0 = P.evaluate("()=>document.querySelector('.mv-book')?.closest('div')?.innerText||''")
     b.click(); P.wait_for_timeout(300)
     r["book_read"] = P.locator(".mv-book").first.inner_text().strip()
-    r["arts_filters"] = P.locator(".bag-f select").count()
+    r["arts_filters"] = P.locator(".bag-f select, .bag-f .plist").count()
     # Gear Advisor: preview, apply, undo (the locked ring stays out)
     P.keyboard.press("2"); P.wait_for_timeout(400)
     worn0 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
@@ -825,7 +831,7 @@ def t_v109(g):
         r["fx_codex"] = P.locator(".enc--inline").count() > 0
     else: r["fx_codex"] = None
     P.keyboard.press("q"); P.wait_for_timeout(300)
-    P.locator("button", has_text="Skills").first.click(); P.wait_for_timeout(200)
+    P.locator(".sk-set").click(); P.wait_for_timeout(200)
     r["skill_btns"] = P.evaluate("()=>[...document.querySelectorAll('.modal .row .btn')].map(b=>b.textContent)")
     P.keyboard.press("Escape")
     # red dot sits at the top-left of a tab
@@ -868,7 +874,7 @@ def t_v109b(g):
                           P.locator(".set-modal .set-home:not(.btn--danger)").count() == 1)
     close_settings(g)
     # 4: sizes stay put over a whole wave
-    js = "()=>['.skills2','.cards','.controls','.arena2'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height)).join(',')"
+    js = "()=>['.skills2','.actor-card.left','.controls','.arena2'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height)).join(',')"
     seen = set()
     for _ in range(150):
         seen.add(P.evaluate(js))
@@ -1147,7 +1153,7 @@ def t_v112(g):
     # clean-up bar asks before removing anything
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(700)
     P.get_by_role("button", name="🗑 Clear bag").click(); P.wait_for_timeout(200)
-    r["clean_bar"] = P.locator(".clean-bar").count() == 1 and P.locator(".clean-bar select").count() == 3
+    r["clean_bar"] = P.locator(".clean-bar").count() == 1 and P.locator(".clean-bar .plist").count() == 3
     # sideways phone: tabs become a rail on the left
     P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(400)
     bb = P.locator(".hub-nav").bounding_box(); r["rail"] = bb and bb["width"] < 90 and bb["height"] > 300
@@ -1176,9 +1182,9 @@ def t_v112b(g):
         opts.nth(0).click(); P.wait_for_timeout(300)
     # filter reset in the bag
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(500)
-    sel = P.locator(".hero-right .bag-f select").first; sel.select_option("ring"); P.wait_for_timeout(150)
+    pick_list(P, ".hero-right .bag-f .plist", "ring"); P.wait_for_timeout(150)
     P.get_by_role("button", name="↺ Reset filters").first.click(); P.wait_for_timeout(150)
-    r["reset"] = sel.input_value() == "all"
+    r["reset"] = P.locator(".hero-right .bag-f .plist").first.get_attribute("data-value") == "all"
     # tab bar modes
     P.evaluate("()=>applyTabMode('compact')"); P.wait_for_timeout(150)
     r["compact"] = P.locator(".hub-nav .ht-l").first.is_visible() is False
@@ -1443,7 +1449,7 @@ def t_v113b(g):
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
     P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(300)
     P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(500)
-    r["folded"] = (P.locator(".bag-f select").count(), P.locator(".bag-fb").count())
+    r["folded"] = (P.locator(".bag-f .plist").count(), P.locator(".bag-fb").count())
     P.locator(".bag-fb").click(); P.wait_for_timeout(350)
     P.locator(".fsheet .ff-c .btn", has_text="Ring").first.click(); P.wait_for_timeout(150)
     b = P.locator(".fsheet").bounding_box()
@@ -1452,7 +1458,7 @@ def t_v113b(g):
     r["applied"] = (P.locator(".fsheet").count(), P.locator(".bag-fn").inner_text(), P.locator(".bag .icell").count())
     P.locator(".bag-fb").click(); P.wait_for_timeout(250); P.keyboard.press("Escape"); P.wait_for_timeout(250); r["esc"] = P.locator(".fsheet").count()
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(400)
-    r["desktop"] = (P.locator(".bag-f select").count() >= 3, P.locator(".bag-fb").count())
+    r["desktop"] = (P.locator(".bag-f .plist").count() >= 3, P.locator(".bag-fb").count())
     r["errors"] = [e for e in g.errors if "Failed to load resource" not in e]
     ok = (not r["missing_art"] and r["tabs"] == 7 and r["two"] == ("true", True, False, 2, 1) and r["board"] == (1, True, 1) and r["still_two"] == (2, 1)
           and r["open_at_home"] and r["kept"] == (2, False) and r["folded"] == (0, 1) and all(r["sheet"]) and r["applied"] == (0, "1", 2) and r["esc"] == 0
@@ -1494,8 +1500,13 @@ def t_v113c(g):
         r["depth" + k] = len(set(b["feet"])) == 4 and max(b["feet"]) - min(b["feet"]) > (A[3] - A[1]) * .25
         ov = lambda u, v: max(0, min(u[2], v[2]) - max(u[0], v[0])) * max(0, min(u[3], v[3]) - max(u[1], v[1]))
         r["tags_apart" + k] = max(ov(u, v) for i, u in enumerate(b["tags"]) for v in b["tags"][i + 1:]) == 0
+        w = P.evaluate("()=>{const W=e=>document.querySelector(e).getBoundingClientRect();return [W('.arena2').width/W('.battle').width,W('.skill2').height,W('.unit.player .hero-pic').height/W('.arena2').height]}")
+        xs = P.evaluate("()=>['.actor-card.left','.actor-card.right','.skills2','.logpanel'].map(q=>document.querySelector(q).getBoundingClientRect()).map(b=>[b.left,b.right,b.top])")
+        r["order" + k] = all(xs[i][1] <= xs[i + 1][0] + 1 for i in range(3)) and min(x[2] for x in xs) >= A[3] - 1
+        cb = P.locator(".controls").bounding_box(); r["corner" + k] = A[2] - (cb["x"] + cb["width"]) < 14 and 0 <= cb["y"] - A[1] < 14 and P.locator(".skills2 .sk-set").count() == 1
+        r["wide" + k] = w[0] > .98 and w[1] < P.locator(".actor-card.left").bounding_box()["height"] and w[2] < .6
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(300)
-    P.locator(".controls .ctl", has_text="Auto").click(); P.locator(".controls .ctl", has_text="2×").click(); P.mouse.move(5, 5); P.wait_for_timeout(300)
+    P.locator(".controls .ctl.auto").click(); P.locator(".controls .ctl", has_text="2×").click(); P.mouse.move(5, 5); P.wait_for_timeout(300)
     r["one_look"] = P.evaluate("()=>[...new Set([...document.querySelectorAll('.controls .ctl.on')].map(e=>{const c=getComputedStyle(e);return [c.boxShadow,c.borderColor,c.backgroundColor].join('|')}))]")
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(600)
     ab = P.locator("button", has_text="Abandon")
@@ -1519,10 +1530,35 @@ def t_v113c(g):
     r["board_tag"] = (P.locator(".hb-row .rar-tag").count(), P.locator(".hb-detp .hb-dart .rar-tag").count()); r["no_level"] = "Lv." not in P.locator(".hb-detp .hb-dh").inner_text()
     P.evaluate("()=>localStorage.setItem('homa_lang','vi')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
     r["vi"] = P.evaluate("()=>['Equip','Immortality Achieved','⚔ Spirit strikes again!','Need 2+ martial arts to fuse','Recovery code'].map(trText)")
+    # rank-up put off keeps the blessings; a fixed main stat is respected; Encyclopedia reset; upright frame on the main menu
+    P.evaluate("()=>localStorage.setItem('homa_lang','en')")
+    k, p = save_key(g); p["cl"] = 10; p["pills"] = [{"rank": 0, "id": "p1", "icon": "x", "name": "x"}]
+    p["inventory"] = P.evaluate("()=>{const a=[];for(const m of ['critD','eff','atkPct'])for(let i=0;i<60;i++){const e=makeEquip(20,'endless',{slot:'ring',rarity:m==='eff'?'uncommon':'legend'});if(e.mainStat===m){e.id=m+i;a.push(e);break}}return a}")
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    for w, h in ((844, 390), (1440, 900)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(300); f = P.locator(".hc-fig").bounding_box(); i = P.locator(".hc-fig .hero-pic").bounding_box()
+        r[f"frame{w}"] = f["height"] > f["width"] * 1.25 and i is not None and i["height"] > f["height"] * .8 and i["y"] >= f["y"]
+    P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(400)
+    up = P.locator(".bar-in .btn", has_text="Rank-up"); up.click(); P.wait_for_timeout(250); one = P.locator(".pick-row").all_inner_texts(); P.locator("button", has_text="Not now").click(); P.wait_for_timeout(200)
+    P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(500); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(400)
+    up.click(); P.wait_for_timeout(250); two = P.locator(".pick-row").all_inner_texts(); P.locator(".pick-row").first.click(); P.wait_for_timeout(300)
+    r["blessings_kept"] = len(one) == 3 and one == two and P.locator(".pick-row").count() == 0 and g.state()["run"]["cl"] == 11 and "breakPick" not in g.state()["run"]
+    r["main_stat"] = P.evaluate("m=>{const run=campRun(loadFromLS());const cfg=advSettings(run);return ['','eff','spd'].map(v=>{const pl=advPlan(run,{...cfg,main:{ring:v}});const e=pl.equips[EQUIP_SLOTS.findIndex(s=>s.id==='ring')];return [e&&e.mainStat==='eff',pl.noMain.length]})}")
+    # a faction change on the main menu also reaches the paused battle
+    P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2400)
+    P.evaluate(SET, "r.resetPills=1;r.elemId='fire';return r"); P.wait_for_timeout(200); P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(700)
+    P.locator(".hub-tab").nth(3).click(); P.wait_for_timeout(400); P.locator(".fac-card.el--water").click(); P.wait_for_timeout(300)
+    P.locator(".fac-detail button", has_text="Attunement").first.click(); P.wait_for_timeout(300)
+    P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); P.locator(".hub-cta").click(); P.wait_for_timeout(1200)
+    r["faction_paused"] = g.state()["run"]["elemId"] == "water" and P.locator(".unit.player .hero-pic").get_attribute("src").endswith("water_idle.webp")
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(700)
+    P.locator(".hub-tab").nth(5).click(); P.wait_for_timeout(300); P.locator(".cx-cats button", has_text="Skills").click(); P.wait_for_timeout(200)
+    P.locator(".cx-filter select").first.select_option("t2"); P.locator(".cx-search input").fill("burn"); P.wait_for_timeout(150); P.locator(".cx-reset").click(); P.wait_for_timeout(150)
+    r["codex_reset"] = P.locator(".cx-filter select").first.input_value() == "all" and P.locator(".cx-search input").input_value() == "" and P.locator(".cx-reset").is_disabled()
     r["errors"] = [e for e in g.errors if "Failed to load resource" not in e]
-    flags = [v for k2, v in r.items() if k2.startswith(("still", "inside", "depth", "tags_apart", "dock"))]
+    flags = [v for k2, v in r.items() if k2.startswith(("still", "inside", "depth", "tags_apart", "dock", "wide", "frame", "order", "corner", "faction"))]
     ok = (not r["missing_art"] and r["first_screen"] == 1 and r["home_pic"] and all(flags) and len(r["one_look"]) == 1 and r["one_look"][0].startswith("none") and r["advisor"] == (True, 2, True)
-          and r["advisor_tip"] == 1 and r["art_tag"] == "Common" and r["board_tag"][0] >= 1 and r["board_tag"][1] == 1 and r["no_level"] and not any(x in " ".join(r["vi"]) for x in ("Equip", "Immortality", "strikes", "Need", "Recovery")) and not r["errors"])
+          and r["advisor_tip"] == 1 and r["art_tag"] == "Common" and r["board_tag"][0] >= 1 and r["board_tag"][1] == 1 and r["no_level"] and r["blessings_kept"] and r["main_stat"][1] == [True, 0] and r["main_stat"][2][1] == 1 and r["codex_reset"] and not any(x in " ".join(r["vi"]) for x in ("Equip", "Immortality", "strikes", "Need", "Recovery")) and not r["errors"])
     return {"pass": ok, "detail": str(r)}
 
 

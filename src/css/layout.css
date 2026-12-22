@@ -29,10 +29,6 @@
   .view{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:var(--sp-3)}
   .view>*{max-width:none;margin:0;flex:1;min-height:0;width:100%}
   .battle{height:100%}
-  .battle-main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 360px;align-items:stretch}
-  .battle-left{min-height:0;overflow:auto}
-  .arena2{flex:1 1 auto;height:auto;min-height:200px}
-  .logpanel{height:auto;min-height:0}
   .grid-hero{height:100%;align-items:stretch;grid-template-columns:minmax(300px,360px) minmax(320px,1fr) minmax(360px,1.25fr)}
   .hero-left,.hero-right,.hero-mid{max-height:none;min-height:0;overflow:auto}
   .grid-2{height:100%;align-items:stretch}.grid-2>*{min-height:0;overflow:auto}

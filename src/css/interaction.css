@@ -30,7 +30,7 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 }
 @media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
   .sect-h{min-height:40px!important}.hub>.hub-nav .hub-tab{min-height:40px!important}
-  .controls .ctl,.log-toggle{min-height:40px!important}.ac-i{min-height:22px!important}
+  .log-toggle{min-height:32px!important}.log-toggle::after{content:"";position:absolute;inset:-6px}.ac-i{min-height:22px!important}
   .ac-head .ac-i{min-width:22px}
 }
 /* v1.1.3b: bag filters behind one button on phones */

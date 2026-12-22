@@ -145,8 +145,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .credits a{color:var(--gold)}
 /* ===== battle ===== */
 .battle{display:flex;flex-direction:column;gap:var(--sp-3)}
-.battle-main{display:grid;grid-template-columns:1fr 300px;gap:var(--sp-3);align-items:start}
-.battle-left{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
 /* CR gauge (Epic Seven style): one track, round portraits slide towards the turn mark */
 .crbar{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3)}
 .cr-info{display:flex;flex-direction:column;min-width:92px}
@@ -168,7 +166,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .hpbar{position:relative;width:100%;background:var(--inset);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .hpbar>div{position:absolute;top:0;left:0;height:100%;transition:width var(--t-base)}
 .hpbar .hpbar-sh{background:var(--shield);opacity:.75}
-.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3)}
 .actor-card{min-width:0}.ac-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .actor-card{position:relative;display:flex;flex-direction:column;gap:var(--sp-2)}
 .actor-card.acting{border-color:var(--line-strong)}
@@ -181,20 +178,16 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .ac-pop{position:absolute;bottom:calc(100% + 6px);z-index:30;padding:var(--sp-3);display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1) var(--sp-4);font-size:var(--fs-xs);min-width:240px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 .actor-card.left .ac-pop{left:0}.actor-card.right .ac-pop{right:0}
 .ac-pop>div{display:flex;justify-content:space-between;gap:var(--sp-2)}.ac-pop span{color:var(--text-2)}
-.skills2{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3)}
-.skill2{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;padding:var(--sp-2) var(--sp-2);flex-direction:column}
-.skill2 .sk-icon{font-size:1.5rem;line-height:1}
-.skill2 .sk-name{font-size:var(--fs-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.skill2 .sk-meta{font-size:var(--fs-xs);color:var(--text-2)}.sk-est{color:var(--gold)}
+.sk-est{color:var(--gold)}
 .sk-key{position:absolute;top:var(--sp-1);left:var(--sp-2);font-size:0.6875rem;color:var(--text-2);border:1px solid var(--line);border-radius:3px;padding:0 4px;line-height:16px}
 .sk-key.in{position:static;color:inherit;border-color:currentColor;margin-left:var(--sp-1)}
 .controls{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
-.logpanel{display:flex;flex-direction:column;height:calc(min(40vh,360px) + 300px);min-height:300px;padding:0}
+.logpanel{display:flex;flex-direction:column;min-height:0;padding:0}
 .log-title{padding:var(--sp-3) var(--sp-3) var(--sp-2);margin:0;border-bottom:1px solid var(--line)}
 .log-body{flex:1;overflow-y:auto;padding:var(--sp-2) var(--sp-3)}
 .log-l{font-size:var(--fs-xs);line-height:1.6;color:var(--text-2)}
 .log-l.skill,.log-l.merge,.log-l.aoe{color:var(--text)}.log-l.boss{color:#d99a8c}.log-l.dot{color:var(--text-2)}.log-l.loot{color:var(--hp)}.log-l.sys{color:var(--text-3)}
-@media(max-width:1100px){.battle-main{grid-template-columns:1fr}.logpanel{height:220px;min-height:0}.grid-gear{grid-template-columns:1fr 1fr}.grid-gear>:last-child{grid-column:1/-1}}
+@media(max-width:1100px){.grid-gear{grid-template-columns:1fr 1fr}.grid-gear>:last-child{grid-column:1/-1}}
 @media(max-width:720px){
   :root{--h-ctl:44px;--h-ctl-s:36px}
   .topnav{padding:var(--sp-1) var(--sp-2);gap:2px}.topnav .logo{display:none}
@@ -203,7 +196,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
   .crbar{gap:var(--sp-2);padding:var(--sp-1) var(--sp-2)}.cr-info{min-width:64px}
   .cr-unit{width:30px;height:30px;margin-left:-15px;font-size:1rem}
   .cards{gap:var(--sp-2)}.actor-card{padding:var(--sp-2)}.ac-head{gap:6px}.ac-name{font-size:var(--fs-sm)}.ac-head .medal{width:28px!important;height:28px!important;font-size:1rem!important}
-  .skills2{gap:var(--sp-2)}.skill2{min-height:68px}.skill2 .sk-name{font-size:var(--fs-xs)}
   .grid-gear,.grid-2{grid-template-columns:1fr}
   .flash{font-size:var(--fs-lg)}
   .menu-pop{width:min(300px,92vw)}
@@ -348,10 +340,6 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
   .view{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:var(--sp-3)}
   .view>*{max-width:none;margin:0;flex:1;min-height:0;width:100%}
   .battle{height:100%}
-  .battle-main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 360px;align-items:stretch}
-  .battle-left{min-height:0;overflow:auto}
-  .arena2{flex:1 1 auto;height:auto;min-height:200px}
-  .logpanel{height:auto;min-height:0}
   .grid-hero{height:100%;align-items:stretch;grid-template-columns:minmax(300px,360px) minmax(320px,1fr) minmax(360px,1.25fr)}
   .hero-left,.hero-right,.hero-mid{max-height:none;min-height:0;overflow:auto}
   .grid-2{height:100%;align-items:stretch}.grid-2>*{min-height:0;overflow:auto}
@@ -645,7 +633,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .btn:disabled,.btn:disabled:hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none}
 .btn--primary:disabled,.btn--primary:disabled:hover{background:var(--inset)!important;border-color:var(--btn-line)!important;color:var(--text-3)!important}
 .btn:disabled *{color:inherit}
-.skill2:disabled .sk-icon,.skill2:disabled .sk-name{color:var(--text-2)}
+.skill2:disabled .sk-icon{color:var(--text-2)}
 .sel:disabled{opacity:1;background:var(--inset);color:var(--text-3)}
 
 
@@ -693,7 +681,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .hub-adv .hub-modes{grid-template-columns:1fr;grid-auto-rows:auto}
   .hub-adv .mode-card{min-height:72px}
   .hc-top{flex-direction:row;text-align:left;align-items:center}
-  .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:3.25rem}.hc-fig .medal,.hc-fig>span:last-child{display:none}
+  .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:3.25rem}
   .hc-io{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fac-cards{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
   .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:1.5rem}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}
@@ -784,7 +772,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 }
 /* skill buttons that cannot be used look exactly like disabled buttons */
 .skill2.is-dis,.skill2.is-dis:hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none;transform:none}
-.skill2.is-dis .sk-icon,.skill2.is-dis .sk-name{color:var(--text-2)}
+.skill2.is-dis .sk-icon{color:var(--text-2)}
 .skill2.is-dis:active{transform:none}
 @media(max-width:720px),(pointer:coarse){.nav-btn{min-height:44px}}
 /* ===== v1.0.9b ===== */
@@ -792,7 +780,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .ctl.go:hover:not(:disabled){background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold);filter:brightness(1.07)}
 .ctl.go:active:not(:disabled){transform:scale(.97)}
 /* 4: fixed room for the damage line on skills and for "Next turn" on the enemy card, so nothing jumps between turns */
-.skill2 .sk-meta{min-height:1.4em}
 .ac-intent{min-height:2.75rem}.ac-intent.is-empty{visibility:hidden}
 @media(max-width:720px){.ac-intent{min-height:4.1rem}
   .controls{flex-wrap:nowrap;gap:6px}.controls .ctl.auto{flex:1 1 auto;min-width:0}.controls .ctl{padding:0 10px}
@@ -820,10 +807,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 /* 1: phone tabs show the icon only (the name stays for screen readers and as a tooltip) */
 @media(max-width:720px){.hub-tab .ht-l,.hub-tab .ht-s{display:none!important}.hub-tab .ht-i{font-size:1.375rem}.hub-tab{min-height:48px}}
 /* 2: phone log folds away until asked for */
-.log-toggle{display:none}
-@media(max-width:720px){.log-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:var(--sp-2);min-height:44px;border:0;border-radius:0;background:color-mix(in srgb,var(--text) 7%,transparent)}
-  .logpanel:not(.open){height:auto!important;min-height:0!important}.logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body{display:none}
-  .logpanel.open>.log-body{max-height:40vh}}
 /* 4: your faction: a badge in the corner instead of a gold frame */
 .fc-own{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:0.75rem;font-weight:700;background:var(--text);color:var(--panel);line-height:1}
@@ -992,21 +975,9 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .hub>.hub-view{grid-column:2;grid-row:2;overflow:auto;min-height:0}
   .run-screen .view{padding:4px 6px}
   .battle{height:100%;gap:4px}
-  .battle-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr) auto auto;gap:4px 6px;align-items:stretch}
-  .battle-left{display:contents}
-  .arena2{grid-column:1;grid-row:1;height:auto!important;min-height:0!important}
   .unit>.intent{font-size:.625rem;padding:0 4px}
-  .cards{grid-column:2;grid-row:1/3;grid-template-columns:1fr;gap:4px;align-content:start;overflow:auto}
   .actor-card{padding:4px 6px;gap:2px}.ac-head{min-height:28px;gap:4px}.ac-head .medal{width:24px!important;height:24px!important;font-size:.85rem!important}
   .ac-name{font-size:var(--fs-xs)}.ac-sub{font-size:.625rem}.ac-hp{padding:3px 4px;gap:2px}.ac-intent{min-height:0!important}.ac-intent.is-empty{display:none}
-  .skills2{grid-column:1;grid-row:2;gap:4px}
-  .skill2{min-height:42px!important;flex-direction:row;justify-content:center;gap:4px;padding:2px 4px}.skill2 .sk-key,.skill2 .sk-fx{display:none}
-  .skill2 .sk-icon{font-size:1rem}.skill2 .sk-name{font-size:var(--fs-xs)}.skill2 .sk-meta{font-size:.625rem;min-height:0}
-  .controls{grid-column:1;grid-row:3;gap:4px}.controls .ctl{min-height:34px;padding:0 8px}.ctl-l{display:none}
-  .logpanel{grid-column:2;grid-row:3;height:auto!important;min-height:0;align-self:end}
-  .log-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:4px;min-height:34px;border:0;border-radius:0;font-size:var(--fs-xs)}
-  .logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body{display:none}
-  .logpanel.open{position:fixed;right:6px;bottom:6px;width:min(360px,60vw);height:72dvh!important;z-index:40;box-shadow:var(--shadow-lg)}
   .fxrow{min-height:0}.fxrow.empty{display:none}.ac-hp>.fxrow{min-height:0}.ac-intent{display:none!important}
   .actor-card .ac-nums{font-size:.625rem}
   .wave-banner span{font-size:var(--fs-sm)}
@@ -1014,7 +985,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .hb-sheet{display:none!important}.hb-colh,.hb-row{grid-template-columns:1.4rem 1.8rem minmax(0,1fr) 2.4rem 2.6rem 3.6rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art{display:none}
   .modal{max-height:94dvh;overflow:auto}
   .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
-  .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}.hc-fig .medal,.hc-fig>span:last-child{display:none}
+  .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}
   .hub-char{overflow:auto}.hub-char>*,.hub-adv>*{flex-shrink:0}.mode-card{min-height:0;padding:6px 8px}.mode-card .mc-d{font-size:var(--fs-xs)}
   /* v1.1.2f — one reading size for phones held sideways: smaller type, tighter boxes, less scrolling */
   :root{--fs-xs:.6875rem;--fs-sm:.75rem;--fs-md:.8125rem;--fs-lg:1rem;--fs-xl:1.2rem;--fs-2xl:1.45rem}
@@ -1029,8 +1000,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .cs-open>.cs-load{grid-area:c;margin-bottom:4px}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
   .cs-open .penta-legend{font-size:.625rem}
   /* skills show their effects again, on a second line */
-  .skill2{flex-direction:column!important;min-height:50px!important;gap:1px}.skill2 .sk-fx{display:flex!important;margin-top:0}
-  .skill2 .sk-fx .fxc{font-size:.5625rem;padding:0 4px;min-height:16px}
   /* Character and Martial Arts: three columns that each scroll on their own, instead of one long page */
   .grid-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.15fr)!important;gap:6px;padding:4px 0}
   .grid-hero>.hero-right{grid-column:auto!important}
@@ -1086,7 +1055,7 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 }
 @media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
   .sect-h{min-height:40px!important}.hub>.hub-nav .hub-tab{min-height:40px!important}
-  .controls .ctl,.log-toggle{min-height:40px!important}.ac-i{min-height:22px!important}
+  .log-toggle{min-height:32px!important}.log-toggle::after{content:"";position:absolute;inset:-6px}.ac-i{min-height:22px!important}
   .ac-head .ac-i{min-width:22px}
 }
 /* v1.1.3b: bag filters behind one button on phones */
@@ -1107,18 +1076,18 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 /* ===== v1.1.3c: the battle field has depth =====
    Every unit stands on the ground at --x (percent from its own edge) and --d (0 front … 1 back); farther means higher and smaller.
    Sizes follow the height of the field (cqh), so a phone and a monitor show the same picture. */
-.arena2{position:relative;height:min(40vh,360px);min-height:200px;border-radius:var(--rad-m);border:1px solid var(--line);overflow:hidden;container-type:size;
+.arena2{grid-area:arena;position:relative;min-height:0;border-radius:var(--rad-m);border:1px solid var(--line);overflow:hidden;container-type:size;
   --sky-1:#1a1d33;--sky-2:#2a2f52;--hill-1:#20243f;--hill-2:#181b30;--gr-1:#2c3050;--gr-2:#15172a;--gr-line:rgba(220,180,80,.13);--sh:rgba(0,0,0,.5)}
 [data-theme="giay-do"] .arena2{--sky-1:#e9dfc7;--sky-2:#ded1b2;--hill-1:#c9ba98;--hill-2:#b9a884;--gr-1:#cbbb97;--gr-2:#e0d4b8;--gr-line:rgba(94,72,30,.2);--sh:rgba(50,34,8,.32)}
-.ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 44%)}
-.ar-hills{position:absolute;left:0;right:0;bottom:56%;height:30%;background:var(--hill-1);opacity:.75;
+.ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 34%)}
+.ar-hills{position:absolute;left:0;right:0;bottom:65.5%;height:25%;background:var(--hill-1);opacity:.75;
   clip-path:polygon(0 70%,6% 52%,11% 60%,19% 22%,25% 48%,31% 38%,38% 66%,46% 58%,55% 74%,63% 50%,69% 56%,78% 14%,84% 44%,90% 34%,96% 56%,100% 48%,100% 100%,0 100%)}
 .ar-hills::after{content:"";position:absolute;inset:0;background:var(--hill-2);clip-path:polygon(0 92%,12% 76%,22% 84%,34% 70%,48% 90%,60% 80%,74% 88%,86% 72%,100% 86%,100% 100%,0 100%)}
-.ar-floor{position:absolute;left:0;right:0;bottom:0;height:56.5%;overflow:hidden;background:linear-gradient(var(--gr-1),var(--gr-2));border-top:1px solid var(--gr-line)}
+.ar-floor{position:absolute;left:0;right:0;bottom:0;height:66%;overflow:hidden;background:linear-gradient(var(--gr-1),var(--gr-2));border-top:1px solid var(--gr-line)}
 .ar-floor svg{display:block;width:100%;height:100%}.ar-floor path{stroke:var(--gr-line);stroke-width:1}
-.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(var(--h)*var(--k)*1cqh);position:absolute;bottom:calc(7cqh + var(--d,0)*38cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
+.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(min(var(--h)*1cqh,var(--h)*4.6px)*var(--k));position:absolute;bottom:calc(8cqh + var(--d,0)*var(--rise,47)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
 .unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*1%);transform:translateX(50%)}
-.unit.enemy{--h:33}.unit.enemy.boss{--h:54}.unit.player,.unit.rival,.unit.rival.boss{--h:76}.unit.clone{--h:62}
+.unit.enemy{--h:24}.unit.enemy.boss{--h:40}.unit.player,.unit.rival,.unit.rival.boss{--h:54}.unit.clone{--h:46}
 .unit.can{cursor:pointer}
 /* the ring on the ground replaces the old square frame: element colour, gold for the target and for the hero whose turn it is */
 .unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.09);width:calc(var(--u)*1.12);height:calc(var(--u)*.32);transform:translateX(-50%);border-radius:50%;box-sizing:border-box;
@@ -1142,21 +1111,65 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 .unit.player .an-idle,.unit.clone .u-sprite,.unit.rival .an-idle{animation:heroBreath 3.2s ease-in-out infinite}
 /* the hero on the home page and between the gear slots */
 .hc-sprite:has(.hero-pic),.pd-sprite:has(.hero-pic){font-size:0;display:flex;justify-content:center;min-height:0}
-.hc-sprite:has(.hero-pic){flex:1 1 0;width:100%}.hc-sprite .hero-pic{height:100%}.hc-io>.hc-rc{grid-column:1/-1}.pd-sprite .hero-pic{height:230px}
-/* info cards: the effect chips stay on one line (swipe for more) and the last line has a fixed height, so nothing moves when a Shadow Clone, a tag or an effect appears */
+.hc-io>.hc-rc{grid-column:1/-1}.pd-sprite .hero-pic{height:230px}
+/* ===== v1.1.3c battle layout: the field takes the whole width; under it, in this order: your card, the target, the skills, the log */
+.battle-left,.cards{display:contents}
+.battle-main{flex:1;min-height:0;display:grid;gap:var(--sp-2) var(--sp-3);
+  grid-template:"arena arena arena arena" minmax(220px,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)}
+.actor-card.left{grid-area:me}.actor-card.right{grid-area:foe}.skills2{grid-area:skills}.logpanel{grid-area:log}
+/* info cards: chips on one line (swipe for more) and a last line of fixed height, so nothing moves when a Shadow Clone, a tag or an effect appears */
+.actor-card.panel{gap:4px;padding:8px 10px;min-height:0}.actor-card>.ac-head,.actor-card>.ac-hp{flex:0 0 auto}.actor-card .ac-head{min-height:36px}
+.actor-card>.ac-hp{padding:4px 6px;gap:3px}.actor-card .ac-nums{line-height:1.2}.actor-card .ac-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}
 .ac-hp>.fxrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:28px;min-height:28px!important;flex:0 0 28px}.ac-hp>.fxrow::-webkit-scrollbar{display:none}.ac-hp>.fxrow>*{flex:0 0 auto}
-.actor-card>.ac-head,.actor-card>.ac-hp{flex:0 0 auto}
-.ac-hp>.ac-intent,.ac-hp>.ac-clone2{height:46px;min-height:0;overflow:hidden;flex:0 0 46px}
-@media(max-width:720px){.arena2{height:26vh;min-height:170px}}
-@media(min-width:1101px){.arena2{flex:1 1 auto;height:auto;min-height:220px}}
+.ac-hp>.ac-intent,.ac-hp>.ac-clone2{height:24px;min-height:0!important;overflow:hidden;flex:0 0 24px}
+.ac-hp>.ac-intent{flex-direction:row;align-items:center;gap:6px;white-space:nowrap}.ac-intent .intent.full{flex-wrap:nowrap;white-space:nowrap;min-width:0;overflow:hidden}
+.ac-hp>.ac-clone2{padding:0 6px;row-gap:1px}.ac-clone2 .acc-l,.ac-clone2 .acc-n{line-height:1.25}.ac-clone2 .acc-bar{height:4px;border-width:0}
+/* skills: compact tiles, lower than the cards — icon, effect icons, damage. Name and text: point at the tile, or hold it on a phone */
+.skills2{display:grid;grid-template-columns:repeat(3,88px) 40px;gap:var(--sp-2);align-self:center;align-items:stretch}
+.skill2{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:0;height:104px;padding:8px 4px 5px}
+.skill2 .sk-icon{font-size:2.1rem;line-height:1}
+.skill2 .sk-fx{display:flex;justify-content:center;gap:2px;margin:0;height:20px}.skill2 .sk-fx .fxc.sm{width:19px;height:19px}
+.skill2 .sk-meta{font-size:var(--fs-xs);line-height:1.2;color:var(--text-2);white-space:nowrap}
+.skill2>.sk-key{top:3px;left:5px;border:0;padding:0;line-height:1.2}
+.sk-set{min-width:0!important;min-height:0;padding:0;font-size:1.15rem}.sk-set.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+/* buttons on the field */
+.controls{position:absolute;top:8px;right:8px;z-index:26;display:flex;flex-wrap:nowrap;gap:5px}.controls .ctl{min-width:40px;min-height:36px;padding:0 8px;justify-content:center;font-weight:600}
+.controls .ctl.auto{min-width:40px;flex:none}.controls .ctl:not(.on):not(.hot){background:color-mix(in srgb,var(--btn-bg) 90%,transparent)}
+.arena-go{position:absolute;right:10px;bottom:10px;z-index:26;display:flex;gap:8px}
+@keyframes autoTurn{to{transform:rotate(360deg)}}.ctl.auto.on .auto-i{animation:autoTurn 2.4s linear infinite}.battle[data-speed="2"] .ctl.auto.on .auto-i{animation-duration:1.2s}
+html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-motion:reduce){.auto-i{animation:none!important}}
+/* log: a small panel at the end of the row that can be enlarged over the field; on narrow or short screens only its button shows */
+.logpanel .log-tabs{align-items:center;padding:4px 8px 0;flex-direction:row-reverse;justify-content:space-between}.log-tl{display:flex;gap:2px}.log-tab{min-height:28px}.log-big{min-height:28px;min-width:28px;padding:0;border:1px solid var(--btn-line)}
+.logpanel>.log-body{flex:1 1 0;min-height:0}
+.log-toggle{display:none}.battle-main{position:relative}
+.logpanel.open{grid-area:arena;position:absolute;z-index:40;right:0;bottom:0;top:52px;width:min(460px,60%);box-shadow:var(--shadow-lg)}
+@media (max-width:1100px),(max-height:500px){
+  .battle-main{grid-template:"arena arena arena arena" minmax(180px,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto 46px;gap:6px}
+  .logpanel:not(.open){align-self:center;width:auto;height:104px;border:0;background:none;box-shadow:none}.logpanel:not(.open)>.log-toggle{flex:1;border:1px solid var(--btn-line);border-radius:var(--rad-s);background:var(--btn-bg);flex-direction:column;justify-content:center;gap:4px;padding:0}.logpanel:not(.open) .lt-t,.logpanel:not(.open) .lt-a{display:none}
+  .logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body,.log-big{display:none}
+  .log-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:0;min-height:28px!important;padding:0 8px;font-size:var(--fs-xs);background:transparent}
+  .log-toggle>.c-2,.logpanel.open .lt-i{display:none}.logpanel.open{top:0;right:0;left:auto;z-index:41}.logpanel.open>.log-toggle{border-bottom:1px solid var(--line);flex:0 0 auto}.logpanel.panel{padding:0}
+  .battle{height:100%}.actor-card .ac-sub>span:nth-of-type(-n+2){display:none}
+  .skills2{gap:6px}
+}
+@media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(100dvh - 150px)}}
+/* a tall phone (only when "turn your phone" was passed) */
+@media (max-width:720px) and (min-height:501px){.battle-main{grid-template:"arena arena" minmax(220px,38vh) "me foe" auto "skills log" auto / minmax(0,1fr) minmax(0,1fr)}.skills2{justify-self:start}.logpanel:not(.open){width:46px;justify-self:end}
+  .skill2>.sk-key{display:none}.logpanel.open>.log-body{max-height:none}}
 @media (max-height:500px) and (orientation:landscape){
-  .arena2{height:auto!important;min-height:0!important}
+  .battle-main{grid-template:"arena arena arena arena" minmax(0,1fr) "me foe skills log" auto / minmax(0,1fr) minmax(0,1fr) auto 42px;gap:4px 5px}
   .unit>.intent{font-size:.625rem;padding:0 4px}
-  .cards{grid-template-rows:minmax(0,1fr) minmax(0,1fr);align-content:stretch!important;overflow:hidden!important}
-  .actor-card.panel{min-height:0;justify-content:flex-start;padding:4px 6px}.actor-card>.ac-hp{gap:2px;padding:2px 4px}.actor-card .ac-nums{line-height:1.15}.ac-hp>.fxrow .fxc{min-height:20px;height:20px;min-width:20px;font-size:.75rem}
-  .ac-hp>.fxrow,.ac-hp>.fxrow.empty{display:flex;height:22px;min-height:22px!important;flex-basis:22px}
-  .ac-hp>.ac-clone2{height:22px;flex-basis:22px;padding:0 4px}.acc-bar{height:5px}
-  .hc-fig{height:122px!important}.pd-sprite .hero-pic{height:150px}
+  .actor-card.panel{padding:3px 6px;gap:1px}.actor-card .ac-head{min-height:26px}.actor-card>.ac-hp{padding:1px 4px;gap:1px}
+  .ac-hp>.hpbar{height:8px!important}.ac-hp>.fxrow,.ac-hp>.fxrow.empty{display:flex;height:20px;min-height:20px!important;flex:0 0 20px}.ac-hp>.fxrow .fxc{width:18px;height:18px;min-width:18px}.ac-hp>.fxrow .fxc-i{font-size:.7rem}.ac-hp>.fxrow .fxc-t{min-width:9px;height:9px;padding:0 1px;right:-3px;bottom:-1px;font-size:.5rem;line-height:9px}
+  .ac-hp>.ac-intent{display:none!important}.actor-card .ac-nums{font-size:.625rem}.actor-card .ac-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}.actor-card .ac-sub>span:nth-of-type(-n+2){display:none}.actor-card .ac-name{line-height:1.25}
+  .ac-hp>.ac-clone2{height:16px;flex:0 0 16px;padding:0 3px;border:0;row-gap:0}.ac-clone2 .acc-l,.ac-clone2 .acc-n{font-size:.5625rem;line-height:1.1}.ac-clone2 .acc-bar{height:3px}
+  .actor-card.left .ac-hp:not(:has(.ac-clone2))::after,.actor-card.right .ac-hp::after{content:"";height:16px;flex:0 0 16px}
+  .unit{--rise:38}
+  .logpanel:not(.open){height:74px}.skills2{gap:5px;grid-template-columns:repeat(3,64px) 40px}.skill2{height:74px;padding:4px 2px 2px;gap:3px}.skill2 .sk-icon{font-size:1.55rem}.skill2>.sk-key{display:none}
+  .skill2 .sk-fx{height:15px;gap:1px}.skill2 .sk-fx .fxc.sm{width:14px;height:14px;min-height:0;border-width:1px;border-radius:3px}.skill2 .sk-fx .fxc-i{font-size:.625rem}
+  .skill2 .sk-meta{font-size:.6875rem;min-height:0}
+  .controls{top:4px;right:4px;gap:4px}.controls .ctl{min-width:34px;min-height:32px;padding:0 6px}.controls .ctl.auto{min-width:34px}.arena-go{right:6px;bottom:6px}
+.pd-sprite .hero-pic{height:150px}
 }
 /* v1.1.3c: a chosen bag item opens docked at the bottom of the view, however long the bag is */
 .bag-det{position:sticky;bottom:4px;flex:0 0 auto;z-index:6;margin:0;max-height:min(62vh,420px);overflow:auto;background:var(--panel-raised);box-shadow:0 -6px 18px var(--shadow,rgba(0,0,0,.35))}
@@ -1166,9 +1179,9 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
   .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 60px)!important}}
 /* v1.1.3c: gear advisor — worn → suggested, as pictures */
 .adv .adv-ch,.adv2 .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
-.adv .adv-row,.adv2 .adv-row{display:flex;align-items:center;gap:8px;padding:6px 8px;min-width:0}
-.adv-swap{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}.adv-swap .icell{--cell:46px;width:46px;height:46px}.adv-arr{font-size:1.1rem;color:var(--gold);line-height:1}
-.adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:var(--fs-xs);line-height:1.25;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
+.adv .adv-row,.adv2 .adv-row{display:flex;align-items:center;gap:7px;padding:6px;min-width:0}
+.adv-swap{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}.adv-swap .icell{--cell:42px;width:42px;height:42px}.adv-arr{font-size:1.1rem;color:var(--gold);line-height:1}
+.adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:.6875rem;line-height:1.3;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
 /* rarity tags */
 .rar-tag{display:inline-block;font-weight:600;color:var(--cat,var(--text));white-space:nowrap;line-height:1.45;vertical-align:middle;font-size:.6875rem}
 .hb-arts{display:flex;align-items:center;gap:5px;min-width:0}.hb-arts .hb-sets{min-width:0}
@@ -1179,6 +1192,32 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 .rcv-hit{display:flex;align-items:center;gap:10px}.rcv-face{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);display:grid;place-items:center;overflow:hidden}
 .cs-load{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-3)}.cs-load .btn{flex:1 1 200px}
 @media (max-height:500px) and (orientation:landscape){.rcv-m{gap:6px;max-width:min(720px,94vw)!important}}
+/* v1.1.3c: the main menu shows the hero in an upright frame, name and rank beside it */
+.hub-char .hc-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--sp-3);align-items:center;text-align:left;flex:1 1 auto;min-height:0}
+.hub-char .hc-fig{width:100%;height:auto;min-height:0;max-height:none;flex:none;aspect-ratio:3/4;padding:6px;gap:0;overflow:hidden;position:relative;border:1px solid var(--line-strong);
+  background:radial-gradient(ellipse 46% 7% at 50% 95%,color-mix(in srgb,var(--text) 26%,transparent),transparent),radial-gradient(ellipse at 50% 38%,var(--gold-wash),transparent 72%),var(--inset)}
+.hub-char .hc-fig::after{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:calc(var(--rad-m) - 2px);pointer-events:none}
+.hub-char .hc-sprite{width:100%;height:100%;display:flex;justify-content:center;align-items:flex-end;min-height:0}.hub-char .hc-sprite .hero-pic{height:100%;width:100%;max-width:100%;min-width:0;flex:0 1 auto}
+.hub-char .hc-info{min-width:0;overflow-wrap:anywhere;gap:3px}
+@media (max-height:500px) and (orientation:landscape){.hub-char .hc-top{flex:0 0 auto;gap:8px;grid-template-columns:112px minmax(0,1fr)}}
+@media(max-width:720px) and (min-height:501px){.hub-char .hc-top{flex:0 0 auto;grid-template-columns:132px minmax(0,1fr)}}
+.cloud-note{display:flex;flex-direction:column;gap:6px;padding:8px 10px}
+/* v1.1.3c: list picker with icons and colours */
+.plist{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:0 8px;font:inherit;font-size:var(--fs-xs);text-align:left;min-width:0;white-space:nowrap}
+.bag-f .plist{flex:1 1 118px}.ff .plist{width:100%;font-size:var(--fs-sm)}
+.pl-l{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.pl-l.cat-t{font-weight:600}.pl-v{flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.pl-i{flex:0 0 1.2em;font-family:HoMaIcons,serif;font-size:1rem;line-height:1;text-align:center;color:color-mix(in srgb,var(--c,var(--text)) 62%,var(--text))}
+.pl-dot{flex:0 0 11px;width:11px;height:11px;border-radius:3px;background:var(--cat);border:1px solid color-mix(in srgb,var(--cat) 60%,var(--text))}
+.pl-pop{position:fixed;left:0;top:0;visibility:hidden;z-index:10040;overflow:auto;padding:4px!important;display:flex;flex-direction:column;gap:1px;box-shadow:var(--shadow-lg);max-width:min(320px,calc(100vw - 12px));overscroll-behavior:contain}
+.pl-o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 10px;border-radius:var(--rad-s);font-size:var(--fs-sm);color:var(--text);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.pl-o.at{background:color-mix(in srgb,var(--gold) 18%,transparent)}.pl-o.on{font-weight:700;box-shadow:inset 2px 0 0 var(--gold)}
+@media(pointer:coarse){.pl-o{min-height:40px}.plist{min-height:40px!important}}
+.ff-c .btn{gap:6px}.ff-c .btn.cat-b{border-color:var(--cat)}
+.adv-mains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.adv-mains>div{display:flex;flex-direction:column;gap:2px;min-width:0}.adv-mains .plist{width:100%}.adv .adv-mins:has(.plist){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cx-search input{padding-right:34px}.cx-search input::-webkit-search-cancel-button{display:none}.cx-clr{all:unset;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;box-sizing:border-box;display:grid;place-items:center;cursor:pointer;color:var(--text);background:var(--btn-bg);border:1px solid var(--btn-line);border-radius:50%}.cx-clr:hover,.cx-clr:focus-visible{background:var(--inset);color:var(--text)}
+/* fingers: the buttons on the field are at least 40 px */
+@media(pointer:coarse){.controls .ctl,.controls .ctl.auto{min-width:40px!important;min-height:40px!important}}
+@media(max-width:720px) and (min-height:501px){.controls .ctl,.controls .ctl.auto{min-width:44px!important;min-height:44px!important}.skills2{grid-template-columns:repeat(3,72px) 44px}.plist,.log-tab{min-height:44px!important}}
 </style>
 </head>
 <body>
@@ -8894,7 +8933,8 @@ function runToPlayer(run0) {
     achievements: ach,
     essence: run.essence || 0,
     huntClears: run.huntClears || {},
-    endlessMilestone: run.endlessMilestone || 0
+    endlessMilestone: run.endlessMilestone || 0,
+    breakPick: run.breakPick || undefined
   };
 }
 function campRun(p) {
@@ -14370,6 +14410,26 @@ Object.assign(I18N_VI_NUM, {
   "Show # of #": "Xem #/# món"
 });
 Object.assign(I18N_VI, {
+  "Auto is on": "Tự động đang bật",
+  "Auto is off": "Tự động đang tắt",
+  "Battle controls": "Điều khiển trận đấu",
+  "Not now": "Để sau",
+  "These three blessings are kept until you rank up.": "Ba phúc lành này được giữ nguyên cho tới khi bạn thăng bậc.",
+  "Main stat": "Chỉ số chính",
+  "Any": "Bất kỳ",
+  "Clear the search": "Xoá ô tìm kiếm",
+  "Make the log large": "Phóng to nhật ký",
+  "Make the log small": "Thu nhỏ nhật ký",
+  "Filter by school": "Lọc theo lưu phái",
+  "Filter by tier": "Lọc theo bậc",
+  "Filter by rarity": "Lọc theo độ hiếm",
+  "Filter by type": "Lọc theo loại",
+  "Filter by set": "Lọc theo bộ",
+  "New: the server keeps a copy of your save, so your recovery code brings this hero back on any device. It is part of the play data you share.": "Mới: máy chủ giữ một bản lưu của bạn, nhờ đó mã khôi phục lấy lại được nhân vật này trên mọi thiết bị. Bản lưu nằm trong dữ liệu chơi bạn đã chia sẻ.",
+  "See my code": "Xem mã của tôi",
+  "The copy is off": "Đã tắt bản lưu máy chủ",
+  "The copy was removed from the server": "Đã xoá bản lưu khỏi máy chủ",
+  "The copy on the server is off, so the code cannot bring this hero back.": "Bản lưu máy chủ đang tắt nên mã không lấy lại được nhân vật này.",
   "Equip": "Trang bị",
   "Reforge to:": "Rèn lại thành:",
   "Reroll": "Quay lại chỉ số",
@@ -14422,7 +14482,6 @@ Object.assign(I18N_VI, {
   "Restore a hero with a code": "Khôi phục nhân vật bằng mã",
   "This hero was brought back in another browser. The copy here can still be played, but it is no longer saved to the server.": "Nhân vật này đã được khôi phục ở trình duyệt khác. Bản ở đây vẫn chơi được nhưng không còn lưu lên máy chủ.",
   "Share your play data to keep a copy of your save on the server. You then get a code that brings this hero back on any device.": "Chia sẻ dữ liệu chơi để máy chủ giữ một bản lưu của bạn. Bạn sẽ nhận một mã để lấy lại nhân vật này trên mọi thiết bị.",
-  "New: the server can keep a copy of your save, so the code brings the whole hero back. The copy is deleted with your shared data.": "Mới: máy chủ có thể giữ một bản lưu để mã lấy lại được trọn vẹn nhân vật. Bản này bị xóa cùng lúc khi bạn xóa dữ liệu đã chia sẻ.",
   "Turn on the copy": "Bật bản lưu máy chủ",
   "Copy": "Sao chép",
   "Write this code down. Anyone who has it can take this hero.": "Hãy ghi lại mã này. Ai có mã đều lấy được nhân vật này.",
@@ -14474,8 +14533,21 @@ Object.assign(I18N_VI, {
   "Martial arts carry a rarity tag like gear, in Martial Arts, Fusion, the main menu, tips and the Hero Board": "Công pháp có tag độ hiếm như trang bị ở tab Công pháp, khung Dung hợp, menu chính, ô thông tin và Bảng Anh Hùng",
   "Hero Board details no longer repeat the level: under the name are the rank and the title": "Chi tiết ở Bảng Anh Hùng không còn lặp lại cấp: dưới tên chỉ còn mốc đột phá và danh hiệu",
   "A recovery code now brings the whole hero back on a new device: enter it on the first screen or under Recovery code on the main menu": "Mã khôi phục nay lấy lại được trọn vẹn nhân vật trên thiết bị mới: nhập ở màn hình đầu hoặc ở nút Mã khôi phục trên menu chính",
-  "For this the server keeps a copy of your save if you share play data. If you agreed before this version, turn the copy on yourself; deleting your shared data deletes it": "Để làm được vậy, máy chủ giữ một bản lưu nếu bạn chia sẻ dữ liệu chơi. Nếu bạn đã đồng ý từ trước phiên bản này, hãy tự bật bản lưu; khi xóa dữ liệu đã chia sẻ, bản này cũng bị xóa",
+  "For this the server keeps a copy of your save if you share play data. You can turn the copy off under Recovery code; deleting your shared data deletes it too": "Để làm được vậy, máy chủ giữ một bản lưu nếu bạn chia sẻ dữ liệu chơi. Bạn có thể tắt bản lưu ở mục Mã khôi phục; khi xóa dữ liệu đã chia sẻ, bản này cũng bị xóa",
   "Texts that were still in English are translated: the Equip button, the end of the Story, dust and fusion notes and many battle-log lines": "Đã dịch các chỗ còn tiếng Anh: nút Trang bị, màn kết Cốt truyện, ghi chú bụi và dung hợp, cùng nhiều dòng nhật ký trận đấu"
+});
+_R(/^Main stat of (.+)$/, m => `Chỉ số chính của ${T(m[1])}`);
+_R(/^No (.+) with (\S+) in the bag$/, m => `Không có ${T(m[1])} nào có ${T(m[2])} trong túi`);
+Object.assign(I18N_VI, {
+  "The battlefield takes the whole width and is taller, with smaller fighters. Under it, in one row: your card, the target, the skills, the log (a button on phones)": "Khung chiến đấu trải hết chiều ngang và cao hơn, các nhân vật nhỏ lại. Bên dưới là một hàng theo thứ tự: thẻ của bạn, mục tiêu, chiêu thức, nhật ký (trên điện thoại là một nút)",
+  "Skills are compact tiles: icon, effect icons and damage. Point at a tile (or hold it on a phone) for its name and text; Skill Settings stands beside them": "Chiêu thức là ô nhỏ gọn: icon, icon hiệu ứng và sát thương. Trỏ vào ô (hoặc giữ trên điện thoại) để đọc tên và mô tả; nút Cài đặt kỹ năng nằm ngay cạnh",
+  "Auto is a ring that turns while it is on; it sits with 1× and 2× in the top right corner of the battlefield": "Tự động là một vòng xoay, quay khi đang bật; nằm cùng 1× và 2× ở góc trên bên phải khung chiến đấu",
+  "The Hero Board shows your current faction at your next Endless clear, even without a new best; a paused battle no longer brings the old faction back": "Bảng Anh Hùng hiện đúng hệ hiện tại sau lần vượt ải Vô Tận kế tiếp, kể cả khi không lập kỷ lục mới; trận đang tạm dừng cũng không còn đưa hệ cũ trở lại",
+  "Rank-up can wait: Not now closes the window and keeps the same three blessings": "Có thể hoãn thăng bậc: bấm Để sau để rời cửa sổ, ba phúc lành được giữ nguyên",
+  "Gear Advisor: fix the main stat of boots, necklace and ring": "Cố vấn trang bị: cố định được chỉ số chính của giày, bùa hộ mệnh và nhẫn",
+  "Filters and clean-up of the bag and the art library show set and school icons and rarity colours": "Phần lọc và dọn túi đồ, kho công pháp có icon bộ, icon lưu phái và màu độ hiếm",
+  "Encyclopedia: ↺ Reset filters, and ✕ clears the search": "Bách khoa: thêm ↺ Đặt lại bộ lọc, và ✕ để xoá ô tìm kiếm",
+  "The hero on the main menu stands in an upright frame": "Nhân vật ở menu chính đứng trong khung dọc"
 });
 const LANG_PICK_TXT = {
   en: {
@@ -16378,6 +16450,7 @@ const BOARD = (() => {
           st.pub[hid] = {
             t: Date.now(),
             best: j.best || 0,
+            elem: p.elemId,
             status: j.status,
             why: j.why || null,
             season: PVP_SEASON
@@ -16414,10 +16487,27 @@ const BOARD = (() => {
       hid,
       why
     }),
-    cloudOn: () => TEL.state(2) === "yes" && !!TEL_URL && (TEL.agreedVer(2) >= "1.1.3c" || !!st.cloudYes),
-    cloudYes: () => {
-      st.cloudYes = 1;
+    cloudOn: () => TEL.state(2) === "yes" && !!TEL_URL && !st.cloudOff,
+    cloudTell: () => TEL.state(2) === "yes" && !!TEL_URL && !st.cloudOff && !st.cloudTold && TEL.agreedVer(2) < "1.1.3c",
+    cloudTold: () => {
+      st.cloudTold = 1;
       save();
+    },
+    cloudSet(on, cid) {
+      st.cloudTold = 1;
+      if (on) {
+        delete st.cloudOff;
+        save();
+        return Promise.resolve(true);
+      }
+      st.cloudOff = 1;
+      const hid = hidOf(cid);
+      delete st.cl[hid];
+      save();
+      return post("/b/save", {
+        hid,
+        drop: 1
+      }).then(j => !!(j && j.ok));
     },
     cloudInfo: cid => ({
       t: (st.cl[hidOf(cid)] || {}).t || 0,
@@ -16762,9 +16852,11 @@ function advSettings(run) {
       ...p.priorities
     },
     sets: [],
-    mins: {}
+    mins: {},
+    main: {}
   };
 }
+const ADV_MAIN_SLOTS = Object.keys(SLOT_MAIN).filter(k => SLOT_MAIN[k].length > 1);
 function advPlan(run, cfg) {
   const c = advCtx(run);
   const u = advUnits(c);
@@ -16774,7 +16866,19 @@ function advPlan(run, cfg) {
   const cur = [...(run.equips || Array(6).fill(null))];
   const bag = (run.inventory || []).filter(it => it.type === "equip");
   const skipped = bag.filter(it => it.locked).length;
-  const evalEq = eq => advScore(advStats(eq, c), u, w, mins) + advSetBonus(eq, pref);
+  const want = EQUIP_SLOTS.map((sl, i) => {
+    const m = (cfg.main || {})[sl.id];
+    if (!m || cur[i] && cur[i].locked) return null;
+    return {
+      m,
+      has: cur[i] && cur[i].mainStat === m || bag.some(it => !it.locked && it.slot === sl.id && it.mainStat === m)
+    };
+  });
+  const noMain = EQUIP_SLOTS.filter((sl, i) => want[i] && !want[i].has).map(sl => ({
+    slot: sl,
+    m: cfg.main[sl.id]
+  }));
+  const evalEq = eq => advScore(advStats(eq, c), u, w, mins) + advSetBonus(eq, pref) - want.reduce((a, x, i) => a + (x && x.has && (!eq[i] || eq[i].mainStat !== x.m) ? 1e6 : 0), 0);
   const cand = EQUIP_SLOTS.map((sl, i) => {
     const worn = cur[i];
     if (worn && worn.locked) return [worn];
@@ -16890,6 +16994,7 @@ function advPlan(run, cfg) {
     }),
     skipped,
     unmet,
+    noMain,
     score: bestSc
   };
 }
@@ -16897,6 +17002,8 @@ function advBetter(run, item, cfg, cache) {
   if (!item || item.type !== "equip") return false;
   const si = EQUIP_SLOTS.findIndex(sl => sl.id === item.slot);
   if (si < 0) return false;
+  const want = (cfg.main || {})[item.slot];
+  if (want && item.mainStat !== want) return false;
   if (!cache.c) {
     cache.c = advCtx(run);
     cache.u = advUnits(cache.c);
@@ -18289,6 +18396,195 @@ function SkillPlanModal({
     title: "Order S1 \u2192 S2 \u2192 S3, every rule back to AI decides"
   }, "Reset to default order"))));
 }
+function PickList({
+  value,
+  options,
+  onPick,
+  label,
+  cls
+}) {
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(0);
+  const btn = useRef(null),
+    pop = useRef(null);
+  const cur = options.find(o => o.v === value) || options[0] || {};
+  const show = () => {
+    setAt(Math.max(0, options.findIndex(o => o.v === value)));
+    setOpen(true);
+  };
+  const pick = o => {
+    setOpen(false);
+    onPick(o.v);
+    btn.current && btn.current.focus();
+  };
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const b = btn.current,
+        p = pop.current;
+      if (!b || !p) return;
+      const r = b.getBoundingClientRect(),
+        H = window.innerHeight,
+        W = window.innerWidth;
+      const below = H - r.bottom - 8,
+        above = r.top - 8,
+        down = below >= Math.min(p.scrollHeight, 260) || below >= above;
+      p.style.maxHeight = `${Math.max(120, Math.min(380, down ? below : above))}px`;
+      p.style.minWidth = `${r.width}px`;
+      p.style.left = `${Math.max(6, Math.min(r.left, W - p.offsetWidth - 6))}px`;
+      p.style.top = down ? `${r.bottom + 4}px` : `${r.top - 4 - p.offsetHeight}px`;
+      p.style.visibility = "visible";
+    };
+    place();
+    const out = e => {
+      if (!pop.current?.contains(e.target) && !btn.current?.contains(e.target)) setOpen(false);
+    };
+    const sc = e => {
+      if (!pop.current?.contains(e.target)) setOpen(false);
+    };
+    window.addEventListener("pointerdown", out, true);
+    window.addEventListener("scroll", sc, true);
+    window.addEventListener("resize", sc);
+    return () => {
+      window.removeEventListener("pointerdown", out, true);
+      window.removeEventListener("scroll", sc, true);
+      window.removeEventListener("resize", sc);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (open) pop.current?.querySelector(`[data-n="${at}"]`)?.scrollIntoView({
+      block: "nearest"
+    });
+  }, [open, at]);
+  const key = e => {
+    const k = e.key;
+    if (!open) {
+      if (k === "ArrowDown" || k === "ArrowUp" || k === "Enter" || k === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        show();
+      }
+      return;
+    }
+    if (k === "Escape" || k === "Tab") {
+      if (k === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      setOpen(false);
+    } else if (k === "ArrowDown" || k === "ArrowUp") {
+      e.preventDefault();
+      setAt(n => (n + (k === "ArrowDown" ? 1 : -1) + options.length) % options.length);
+    } else if (k === "Home" || k === "End") {
+      e.preventDefault();
+      setAt(k === "Home" ? 0 : options.length - 1);
+    } else if (k === "Enter" || k === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      pick(options[at]);
+    }
+  };
+  const line = o => React.createElement(React.Fragment, null, o.r ? React.createElement("i", {
+    className: `pl-dot r--${o.r}`,
+    "aria-hidden": "true"
+  }) : o.i ? React.createElement("span", {
+    className: "pl-i",
+    style: o.c ? {
+      "--c": o.c
+    } : undefined,
+    "data-notr": true,
+    "aria-hidden": "true"
+  }, o.i) : null, React.createElement("span", {
+    className: `pl-l${o.r ? ` cat-t r--${o.r}` : ""}`
+  }, o.l));
+  return React.createElement(React.Fragment, null, React.createElement("button", {
+    type: "button",
+    ref: btn,
+    className: `sel plist${cls ? " " + cls : ""}`,
+    "data-value": value,
+    role: "combobox",
+    "aria-haspopup": "listbox",
+    "aria-expanded": open,
+    "aria-label": label,
+    onClick: () => open ? setOpen(false) : show(),
+    onKeyDown: key
+  }, line(cur), React.createElement("span", {
+    className: "pl-v",
+    "aria-hidden": "true"
+  })), open && ReactDOM.createPortal(React.createElement("div", {
+    className: "pl-pop panel",
+    ref: pop,
+    role: "listbox",
+    "aria-label": label
+  }, options.map((o, n) => React.createElement("button", {
+    type: "button",
+    key: o.v,
+    "data-n": n,
+    "data-v": o.v,
+    role: "option",
+    tabIndex: -1,
+    "aria-selected": o.v === value,
+    className: `pl-o${n === at ? " at" : ""}${o.v === value ? " on" : ""}`,
+    onPointerEnter: () => setAt(n),
+    onClick: () => pick(o)
+  }, line(o)))), document.body));
+}
+const OPT = {
+  rarity: all => [...(all ? [{
+    v: "",
+    l: all
+  }] : []), ...RARITIES.map(r => ({
+    v: r,
+    l: R_NAME[r],
+    r
+  }))],
+  slot: () => [{
+    v: "all",
+    l: "All types"
+  }, ...EQUIP_SLOTS.map(s => ({
+    v: s.id,
+    l: {
+      weapon: "Sword",
+      necklace: "Amulet",
+      helmet: "Helmet",
+      armor: "Armor",
+      ring: "Ring",
+      boots: "Boots"
+    }[s.id] || s.name,
+    i: s.icon
+  }))],
+  set: (all, o = {}) => [{
+    v: "",
+    l: all
+  }, ...(o.none ? [{
+    v: "_none",
+    l: "No set"
+  }] : []), ...EQUIP_SETS.filter(o.keep || (() => true)).map(s => ({
+    v: s.id,
+    l: o.count ? `${s.name} (${o.count[s.id] || 0})` : s.name,
+    i: s.icon,
+    c: s.color
+  }))],
+  school: () => [{
+    v: "",
+    l: "All schools"
+  }, ...MARTIAL_SCHOOLS.map(s => ({
+    v: s.id,
+    l: s.name,
+    i: s.moves[0].icon,
+    c: s.color
+  }))],
+  tier: () => [{
+    v: "",
+    l: "T1 + T2"
+  }, {
+    v: "1",
+    l: "T1"
+  }, {
+    v: "2",
+    l: "T2"
+  }]
+};
 const GEAR_ART = new Set(["aegis", "berserker", "dragon", "gambler", "guardian", "immortal", "jade", "mirage", "phantom", "phoenix", "plain", "sage", "shadow", "warlord"]);
 function gearArtOf(set, slot) {
   const k = set || "plain";
@@ -18724,71 +19020,40 @@ function CleanBar({
     if (arts) return it.type === "martial" && (!f.school || it.schoolId === f.school || it.schoolIdA === f.school || it.schoolIdB === f.school) && (!f.tier || String(it.tier || 1) === f.tier);
     return it.type === "equip" && (f.type === "all" || it.slot === f.type) && (!f.set || (f.set === "_none" ? !it.setId : it.setId === f.set));
   }).map(it => it.id);
-  const TYPE_L = {
-    all: "All types",
-    helmet: "Helmet",
-    weapon: "Sword",
-    armor: "Armor",
-    ring: "Ring",
-    necklace: "Amulet",
-    boots: "Boots"
-  };
   return React.createElement("div", {
     className: "clean-bar inset"
   }, React.createElement("div", {
     className: "bag-f"
-  }, arts ? React.createElement(React.Fragment, null, React.createElement("select", {
-    className: "sel",
+  }, arts ? React.createElement(React.Fragment, null, React.createElement(PickList, {
     value: f.school,
-    onChange: e => up("school", e.target.value),
-    "aria-label": "School to dismantle"
-  }, React.createElement("option", {
-    value: ""
-  }, "All schools"), MARTIAL_SCHOOLS.map(sc => React.createElement("option", {
-    key: sc.id,
-    value: sc.id
-  }, sc.name))), React.createElement("select", {
-    className: "sel",
+    onPick: v => up("school", v),
+    label: "School to dismantle",
+    options: OPT.school()
+  }), React.createElement(PickList, {
     value: f.tier,
-    onChange: e => up("tier", e.target.value),
-    "aria-label": "Tier to dismantle"
-  }, React.createElement("option", {
-    value: ""
-  }, "T1 + T2"), React.createElement("option", {
-    value: "1"
-  }, "T1"), React.createElement("option", {
-    value: "2"
-  }, "T2"))) : React.createElement(React.Fragment, null, React.createElement("select", {
-    className: "sel",
+    onPick: v => up("tier", v),
+    label: "Tier to dismantle",
+    options: OPT.tier()
+  })) : React.createElement(React.Fragment, null, React.createElement(PickList, {
     value: f.type,
-    onChange: e => up("type", e.target.value),
-    "aria-label": "Gear type to sell"
-  }, Object.keys(TYPE_L).map(t => React.createElement("option", {
-    key: t,
-    value: t
-  }, TYPE_L[t]))), React.createElement("select", {
-    className: "sel",
+    onPick: v => up("type", v),
+    label: "Gear type to sell",
+    options: OPT.slot()
+  }), React.createElement(PickList, {
     value: f.set,
-    onChange: e => up("set", e.target.value),
-    "aria-label": "Set to sell"
-  }, React.createElement("option", {
-    value: ""
-  }, "All sets"), React.createElement("option", {
-    value: "_none"
-  }, "No set"), EQUIP_SETS.map(st => React.createElement("option", {
-    key: st.id,
-    value: st.id
-  }, st.name)))), React.createElement("span", {
+    onPick: v => up("set", v),
+    label: "Set to sell",
+    options: OPT.set("All sets", {
+      none: true
+    })
+  })), React.createElement("span", {
     className: "fs-xs c-2"
-  }, "Up to"), React.createElement("select", {
-    className: "sel",
+  }, "Up to"), React.createElement(PickList, {
     value: f.max,
-    onChange: e => up("max", e.target.value),
-    "aria-label": "Highest rarity to remove"
-  }, RARITIES.map(r => React.createElement("option", {
-    key: r,
-    value: r
-  }, R_NAME[r])))), ask ? React.createElement("div", {
+    onPick: v => up("max", v),
+    label: "Highest rarity to remove",
+    options: OPT.rarity()
+  })), ask ? React.createElement("div", {
     className: "clean-ask"
   }, React.createElement("span", {
     className: "fs-sm"
@@ -18833,12 +19098,25 @@ function FilterChips({
     className: "ff-l"
   }, label), React.createElement("div", {
     className: "ff-c"
-  }, options.map(([k, l]) => React.createElement("button", {
-    key: k,
-    className: `btn btn--sm${value === k ? " is-sel" : ""}`,
-    "aria-pressed": value === k,
-    onClick: () => onPick(k)
-  }, l))));
+  }, options.map(o => Array.isArray(o) ? {
+    v: o[0],
+    l: o[1]
+  } : o).map(o => React.createElement("button", {
+    key: o.v,
+    className: `btn btn--sm${o.r ? ` cat-b r--${o.r}` : ""}${value === o.v ? " is-sel" : ""}`,
+    "aria-pressed": value === o.v,
+    onClick: () => onPick(o.v)
+  }, o.r ? React.createElement("i", {
+    className: `pl-dot r--${o.r}`,
+    "aria-hidden": "true"
+  }) : o.i ? React.createElement("span", {
+    className: "pl-i",
+    style: o.c ? {
+      "--c": o.c
+    } : undefined,
+    "data-notr": true,
+    "aria-hidden": "true"
+  }, o.i) : null, React.createElement("span", null, o.l)))));
 }
 function FilterSheet({
   title,
@@ -19002,15 +19280,10 @@ function InvPanel({
     if (sortMode === "name") return String(a.name || "").localeCompare(String(b.name || ""));
     return RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity);
   });
-  const TYPE_L = {
-    all: "All types",
-    helmet: "Helmet",
-    weapon: "Sword",
-    armor: "Armor",
-    ring: "Ring",
-    necklace: "Amulet",
-    boots: "Boots"
-  };
+  const setOpts = arts ? null : OPT.set("All sets", {
+    keep: st => setCount[st.id] || st.id === setF,
+    count: setCount
+  });
   const nItems = inventory.filter(it => it.type === "special").reduce((a, x) => a + (x.count || 1), 0) + (run.pills || []).length + (run.resetPills || 0);
   const nGear = inventory.filter(it => it.type === "equip").length;
   const nArts = inventory.filter(it => it.type === "martial").length;
@@ -19073,20 +19346,16 @@ function InvPanel({
     value: tierF,
     onPick: setTierF,
     options: [["", "T1 + T2"], ["1", "T1"], ["2", "T2"]]
-  }), React.createElement("label", {
+  }), React.createElement("div", {
     className: "ff"
   }, React.createElement("div", {
     className: "ff-l"
-  }, "School"), React.createElement("select", {
-    className: "sel",
+  }, "School"), React.createElement(PickList, {
     value: schoolF,
-    onChange: e => setSchoolF(e.target.value)
-  }, React.createElement("option", {
-    value: ""
-  }, "All schools"), MARTIAL_SCHOOLS.map(sc => React.createElement("option", {
-    key: sc.id,
-    value: sc.id
-  }, sc.name))))) : React.createElement(React.Fragment, null, React.createElement(FilterChips, {
+    onPick: setSchoolF,
+    label: "Filter by school",
+    options: OPT.school()
+  }))) : React.createElement(React.Fragment, null, React.createElement(FilterChips, {
     label: "Type",
     value: tab,
     onPick: k => {
@@ -19094,21 +19363,17 @@ function InvPanel({
       setSelInvIdx(-1);
       setFilterStat("");
     },
-    options: tabs.map(t => [t, TYPE_L[t]])
-  }), React.createElement("label", {
+    options: OPT.slot()
+  }), React.createElement("div", {
     className: "ff"
   }, React.createElement("div", {
     className: "ff-l"
-  }, "Gear set"), React.createElement("select", {
-    className: "sel",
+  }, "Gear set"), React.createElement(PickList, {
     value: setF,
-    onChange: e => setSetF(e.target.value)
-  }, React.createElement("option", {
-    value: ""
-  }, "All sets"), EQUIP_SETS.filter(st => setCount[st.id] || st.id === setF).map(st => React.createElement("option", {
-    key: st.id,
-    value: st.id
-  }, `${st.name} (${setCount[st.id] || 0})`)))), isEquipTab && React.createElement("label", {
+    onPick: setSetF,
+    label: "Filter by set",
+    options: setOpts
+  })), isEquipTab && React.createElement("label", {
     className: "ff"
   }, React.createElement("div", {
     className: "ff-l"
@@ -19125,7 +19390,7 @@ function InvPanel({
     label: "Rarity",
     value: rarF,
     onPick: setRarF,
-    options: [["", "All rarities"], ...RARITIES.map(r => [r, R_NAME[r]])]
+    options: OPT.rarity("All rarities")
   }), React.createElement(FilterChips, {
     label: "Sort by",
     value: sortMode,
@@ -19153,37 +19418,22 @@ function InvPanel({
     onClick: () => setShowSell(true)
   }, arts ? "🗑 Bulk dismantle" : "🗑 Clear bag"))), arts && !phone && React.createElement("div", {
     className: "bag-f"
-  }, React.createElement("select", {
-    className: "sel",
+  }, React.createElement(PickList, {
     value: schoolF,
-    onChange: e => setSchoolF(e.target.value),
-    "aria-label": "Filter by school"
-  }, React.createElement("option", {
-    value: ""
-  }, "All schools"), MARTIAL_SCHOOLS.map(sc => React.createElement("option", {
-    key: sc.id,
-    value: sc.id
-  }, sc.name))), React.createElement("select", {
-    className: "sel",
+    onPick: setSchoolF,
+    label: "Filter by school",
+    options: OPT.school()
+  }), React.createElement(PickList, {
     value: tierF,
-    onChange: e => setTierF(e.target.value),
-    "aria-label": "Filter by tier"
-  }, React.createElement("option", {
-    value: ""
-  }, "T1 + T2"), React.createElement("option", {
-    value: "1"
-  }, "T1"), React.createElement("option", {
-    value: "2"
-  }, "T2")), React.createElement("select", {
-    className: "sel",
+    onPick: setTierF,
+    label: "Filter by tier",
+    options: OPT.tier()
+  }), React.createElement(PickList, {
     value: rarF,
-    onChange: e => setRarF(e.target.value)
-  }, React.createElement("option", {
-    value: ""
-  }, "All rarities"), RARITIES.map(r => React.createElement("option", {
-    key: r,
-    value: r
-  }, R_NAME[r]))), React.createElement("select", {
+    onPick: setRarF,
+    label: "Filter by rarity",
+    options: OPT.rarity("All rarities")
+  }), React.createElement("select", {
     className: "sel",
     value: sortMode,
     onChange: e => setSortMode(e.target.value)
@@ -19213,37 +19463,26 @@ function InvPanel({
     className: "ico"
   }, sl.icon), " ", run.dustStore[sl.id] || 0))), !phone && React.createElement("div", {
     className: "bag-f"
-  }, React.createElement("select", {
-    className: "sel",
+  }, React.createElement(PickList, {
     value: tab,
-    onChange: e => {
-      setTab(e.target.value);
+    onPick: v => {
+      setTab(v);
       setSelInvIdx(-1);
       setFilterStat("");
-    }
-  }, tabs.map(t => React.createElement("option", {
-    key: t,
-    value: t
-  }, TYPE_L[t]))), React.createElement("select", {
-    className: "sel",
+    },
+    label: "Filter by type",
+    options: OPT.slot()
+  }), React.createElement(PickList, {
     value: rarF,
-    onChange: e => setRarF(e.target.value)
-  }, React.createElement("option", {
-    value: ""
-  }, "All rarities"), RARITIES.map(r => React.createElement("option", {
-    key: r,
-    value: r
-  }, R_NAME[r]))), React.createElement("select", {
-    className: "sel",
+    onPick: setRarF,
+    label: "Filter by rarity",
+    options: OPT.rarity("All rarities")
+  }), React.createElement(PickList, {
     value: setF,
-    onChange: e => setSetF(e.target.value),
-    "aria-label": "Filter by set"
-  }, React.createElement("option", {
-    value: ""
-  }, "All sets"), EQUIP_SETS.filter(st => setCount[st.id] || st.id === setF).map(st => React.createElement("option", {
-    key: st.id,
-    value: st.id
-  }, `${st.name} (${setCount[st.id] || 0})`))), React.createElement("select", {
+    onPick: setSetF,
+    label: "Filter by set",
+    options: setOpts
+  }), React.createElement("select", {
     className: "sel",
     value: sortMode,
     onChange: e => setSortMode(e.target.value)
@@ -20612,6 +20851,26 @@ function IntentTag({
     className: "int-eff"
   }, it.eff.icon, full && React.createElement("span", null, it.eff.name), it.eff.chance != null && React.createElement("span", null, `${it.eff.chance}%`)), full && it.fx && React.createElement("span", null, it.fx), it.dmg == null && !full && it.kind !== "atk" && React.createElement("span", null, it.name));
 }
+const AUTO_ICON = React.createElement("svg", {
+  className: "auto-i",
+  viewBox: "0 0 24 24",
+  width: "20",
+  height: "20",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: "2.2",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M20 11a8 8 0 0 0-14.2-4L4 9"
+}), React.createElement("path", {
+  d: "M4 4v5h5"
+}), React.createElement("path", {
+  d: "M4 13a8 8 0 0 0 14.2 4L20 15"
+}), React.createElement("path", {
+  d: "M20 20v-5h-5"
+}));
 function BattleView({
   run,
   anim,
@@ -20766,7 +21025,42 @@ function BattleView({
       elem: e.elemId,
       flip: true
     }) : ENEMY_EMOJI[e.defId] || ENEMY_ICON_UNKNOWN));
-  }), stageBanner && React.createElement(StageTransition, {
+  }), React.createElement("div", {
+    className: "controls",
+    role: "group",
+    "aria-label": "Battle controls"
+  }, canBreak && React.createElement("button", {
+    onClick: onBreakthrough,
+    className: "btn ctl hot",
+    "aria-label": "Rank-up",
+    title: "Rank-up"
+  }, pillForRank.icon), React.createElement("button", {
+    onClick: onAutoToggle,
+    className: `btn ctl auto${autoMode ? " on" : ""}`,
+    "aria-pressed": !!autoMode,
+    "aria-label": "Auto",
+    title: autoMode ? "Auto is on" : "Auto is off"
+  }, AUTO_ICON), [1, 2].map(sp => React.createElement("button", {
+    key: sp,
+    onClick: () => onAutoSpeed(sp),
+    className: `btn ctl spd${autoSpeed === sp ? " on" : ""}`,
+    "aria-pressed": autoSpeed === sp,
+    title: "Battle speed, with Auto or by hand"
+  }, sp, "\xD7"))), React.createElement("div", {
+    className: "arena-go"
+  }, phase === "loot_ready" && wave >= tw && onMenu && !run.mode?.startsWith?.("hunt_") && React.createElement("button", {
+    onClick: onMenu,
+    className: "btn ctl",
+    title: "Save this run and go back to the main menu"
+  }, "\u2630", React.createElement("span", null, " Main menu")), "   ", phase === "loot_ready" && React.createElement("button", {
+    onClick: onNext,
+    className: "btn ctl go"
+  }, hunt && wave === tw - 1 ? "Boss Wave →" : "Next →", React.createElement("span", {
+    className: "sk-key in"
+  }, "Space")), phase === "hunt_complete" && React.createElement("button", {
+    onClick: onHuntReplay,
+    className: "btn ctl go"
+  }, "Replay Hunt")), stageBanner && React.createElement(StageTransition, {
     key: `sb${stageBanner.stage}`,
     stage: stageBanner.stage,
     mode: stageBanner.mode
@@ -20839,7 +21133,8 @@ function BattleView({
       ref: holdRef(() => skillSheet(m, martial, est)),
       "aria-disabled": dis,
       className: `btn skill2${dis ? " is-dis" : ""}`,
-      title: skillText(m, martial),
+      "aria-label": m.name,
+      title: `${trText(m.name)}\n${trText(skillText(m, martial))}`,
       onMouseEnter: () => onPreviewSkill && onPreviewSkill(mi),
       onMouseLeave: () => onPreviewSkill && onPreviewSkill(null),
       onFocus: () => onPreviewSkill && onPreviewSkill(mi),
@@ -20848,9 +21143,7 @@ function BattleView({
       className: "sk-key"
     }, mi + 1), React.createElement("span", {
       className: "sk-icon"
-    }, m.icon), React.createElement("span", {
-      className: "sk-name"
-    }, m.name), moveEffects(m).length > 0 && React.createElement("span", {
+    }, m.icon), moveEffects(m).length > 0 && React.createElement("span", {
       className: "sk-fx"
     }, moveEffects(m).map(f => React.createElement(EffectChip, {
       key: f.id,
@@ -20858,66 +21151,62 @@ function BattleView({
       size: "sm"
     }))), React.createElement("span", {
       className: "sk-meta"
-    }, onCd ? `CD ${m.currentCd}` : "", est && React.createElement("span", {
+    }, onCd ? `CD ${m.currentCd}` : est ? React.createElement("span", {
       className: "sk-est"
-    }, onCd ? " " : "", est), !onCd && !est ? "\u00a0" : ""));
-  })), React.createElement("div", {
-    className: "controls"
-  }, React.createElement("button", {
-    onClick: onAutoToggle,
-    className: `btn ctl auto${autoMode ? " on" : ""}`,
-    "aria-pressed": !!autoMode
-  }, React.createElement("span", {
-    className: "dot"
-  }), "Auto"), [1, 2].map(sp => React.createElement("button", {
-    key: sp,
-    onClick: () => onAutoSpeed(sp),
-    className: `btn ctl${autoSpeed === sp ? " on" : ""}`,
-    "aria-pressed": autoSpeed === sp,
-    title: "Battle speed, with Auto or by hand"
-  }, sp, "\xD7")), React.createElement("button", {
+    }, est) : "\u00a0"));
+  }), React.createElement("button", {
     onClick: onShowSkillPlan,
-    className: `btn ctl${skillPlanOf(run.martial, moves.length).freq.some(f => f !== "ai") ? " on" : ""}`,
+    className: `btn sk-set${skillPlanOf(run.martial, moves.length).freq.some(f => f !== "ai") ? " on" : ""}`,
     title: "Skill Settings",
     "aria-label": "Skill Settings"
-  }, "\u2699", React.createElement("span", {
-    className: "ctl-l"
-  }, " Skills")), canBreak && React.createElement("button", {
-    onClick: onBreakthrough,
-    className: "btn ctl hot",
-    "aria-label": "Rank-up",
-    title: "Rank-up"
-  }, pillForRank.icon, React.createElement("span", {
-    className: "ctl-l"
-  }, " Rank-up")), React.createElement("div", {
-    className: "f1"
-  }), phase === "loot_ready" && wave >= tw && onMenu && !run.mode?.startsWith?.("hunt_") && React.createElement("button", {
-    onClick: onMenu,
-    className: "btn ctl",
-    title: "Save this run and go back to the main menu"
-  }, "\u2630", React.createElement("span", {
-    className: "ctl-l"
-  }, " Main menu")), "   ", phase === "loot_ready" && React.createElement("button", {
-    onClick: onNext,
-    className: "btn ctl go"
-  }, hunt && wave === tw - 1 ? "Boss Wave →" : "Next →", React.createElement("span", {
-    className: "sk-key in"
-  }, "Space")), phase === "hunt_complete" && React.createElement("button", {
-    onClick: onHuntReplay,
-    className: "btn ctl go"
-  }, "Replay Hunt"))), React.createElement("div", {
+  }, "\u2699"))), React.createElement("div", {
     className: `panel logpanel${logOpen ? " open" : ""}`
   }, React.createElement("button", {
     className: "btn log-toggle",
     "aria-expanded": logOpen,
+    "aria-label": logOpen ? "Hide the log" : "Show the log",
+    title: logOpen ? "Hide the log" : "Show the log",
     onClick: () => setLogOpen(o => !o)
-  }, React.createElement("span", null, logOpen ? "Hide the log" : "Show the log"), React.createElement("span", {
-    className: "c-2 fs-xs"
-  }, (run.reports || []).length ? `Log · Report · ${run.reports.length}` : "Log · Report"), React.createElement("span", {
+  }, React.createElement("svg", {
+    className: "lt-i",
+    viewBox: "0 0 24 24",
+    width: "20",
+    height: "20",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.9",
+    strokeLinecap: "round",
+    "aria-hidden": "true"
+  }, React.createElement("path", {
+    d: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"
+  })), React.createElement("span", {
+    className: "lt-t"
+  }, logOpen ? "Hide the log" : "Show the log"), React.createElement("span", {
+    className: "lt-a",
     "aria-hidden": "true"
   }, logOpen ? "▴" : "▾")), React.createElement("div", {
-    className: "log-tabs",
-    role: "tablist"
+    className: "log-tabs"
+  }, React.createElement("button", {
+    className: "btn btn--ghost log-big",
+    "aria-pressed": logOpen,
+    "aria-label": logOpen ? "Make the log small" : "Make the log large",
+    title: logOpen ? "Make the log small" : "Make the log large",
+    onClick: () => setLogOpen(o => !o)
+  }, React.createElement("svg", {
+    viewBox: "0 0 16 16",
+    width: "14",
+    height: "14",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    "aria-hidden": "true"
+  }, logOpen ? React.createElement("path", {
+    d: "M3 13l4-4M7 13V9H3M13 3L9 7M9 3v4h4"
+  }) : React.createElement("path", {
+    d: "M9 7l4-4M9 3h4v4M7 9l-4 4M7 13H3V9"
+  }))), React.createElement("div", {
+    role: "tablist",
+    className: "log-tl"
   }, React.createElement("button", {
     role: "tab",
     "aria-selected": logView === "log",
@@ -20928,7 +21217,7 @@ function BattleView({
     "aria-selected": logView === "rep",
     className: `btn btn--ghost log-tab${logView === "rep" ? " on" : ""}`,
     onClick: () => setLogView("rep")
-  }, `Report${(run.reports || []).length ? ` · ${run.reports.length}` : ""}`)), logView === "log" ? React.createElement("div", {
+  }, `Report${(run.reports || []).length ? ` · ${run.reports.length}` : ""}`))), logView === "log" ? React.createElement("div", {
     className: "log-body",
     ref: logRef
   }, run.log.slice(-40).map(l => React.createElement("div", {
@@ -21397,12 +21686,9 @@ function RecoverModal({
     onClick: onAskData
   }, "Share play data")) : !on ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "fs-sm mb-2"
-  }, "New: the server can keep a copy of your save, so the code brings the whole hero back. The copy is deleted with your shared data."), React.createElement("button", {
+  }, "The copy on the server is off, so the code cannot bring this hero back."), React.createElement("button", {
     className: "btn btn--primary btn--sm",
-    onClick: () => {
-      BOARD.cloudYes();
-      bump(v => v + 1);
-    }
+    onClick: () => BOARD.cloudSet(true, cid).then(() => bump(v => v + 1))
   }, "Turn on the copy")) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "rcv-c"
   }, React.createElement("b", {
@@ -21421,7 +21707,18 @@ function RecoverModal({
     className: "btn btn--sm",
     disabled: busy,
     onClick: saveNow
-  }, "Save a copy now")))), React.createElement("section", {
+  }, "Save a copy now"), React.createElement("button", {
+    className: "btn btn--sm",
+    disabled: busy,
+    onClick: () => {
+      setBusy(true);
+      BOARD.cloudSet(false, cid).then(ok => {
+        setBusy(false);
+        flash(ok ? "The copy was removed from the server" : RESTORE_ERR.net);
+        bump(v => v + 1);
+      });
+    }
+  }, "Turn off")))), React.createElement("section", {
     className: "inset rcv-s"
   }, React.createElement("div", {
     className: "panel-t"
@@ -21474,6 +21771,41 @@ function RecoverModal({
     disabled: busy,
     onClick: take
   }, "Bring this hero back"))));
+}
+function CloudNote({
+  cid,
+  onOpen,
+  flash
+}) {
+  const [show, setShow] = useState(() => BOARD.cloudTell());
+  if (!show) return null;
+  const done = () => {
+    BOARD.cloudTold();
+    setShow(false);
+  };
+  return React.createElement("div", {
+    className: "inset cloud-note",
+    role: "status"
+  }, React.createElement("div", {
+    className: "fs-sm f1"
+  }, "New: the server keeps a copy of your save, so your recovery code brings this hero back on any device. It is part of the play data you share."), React.createElement("div", {
+    className: "row gap-1 wrap"
+  }, React.createElement("button", {
+    className: "btn btn--sm btn--primary",
+    onClick: () => {
+      done();
+      onOpen();
+    }
+  }, "See my code"), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: done
+  }, "OK"), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: () => {
+      setShow(false);
+      BOARD.cloudSet(false, cid).then(() => flash("The copy is off"));
+    }
+  }, "Turn off")));
 }
 function CsSteps({
   step
@@ -21871,13 +22203,13 @@ const CHANGE_LOGS = [{
   date: "22/12/2026",
   changes: [{
     cat: "Battle",
-    items: ["Heroes are drawn by faction: Metal, Wood, Water, Fire and Earth each have their own figure in battle, on the main menu and between the gear slots", "The battlefield has depth: fighters stand on the same ground, staggered from front to back, so a full wave takes less width on phones", "The info boxes and HP bars stay in line when a Shadow Clone is summoned or effects are added"]
+    items: ["The battlefield takes the whole width and is taller, with smaller fighters. Under it, in one row: your card, the target, the skills, the log (a button on phones)", "Skills are compact tiles: icon, effect icons and damage. Point at a tile (or hold it on a phone) for its name and text; Skill Settings stands beside them", "Auto is a ring that turns while it is on; it sits with 1× and 2× in the top right corner of the battlefield", "Heroes are drawn by faction: Metal, Wood, Water, Fire and Earth each have their own figure in battle, on the main menu and between the gear slots", "The battlefield has depth: fighters stand on the same ground, staggered from front to back, so a full wave takes less width on phones", "The info boxes and HP bars stay in line when a Shadow Clone is summoned or effects are added"]
   }, {
     cat: "Interface",
-    items: ["Gear Advisor shows pictures: the piece you wear → the piece suggested, with its gains; hover or tap a picture to compare", "The details of a bag item stay docked at the bottom of the view, however full the bag is", "Every chosen button looks the same again: no shadow line under 1×, 2× and Skills", "Martial arts carry a rarity tag like gear, in Martial Arts, Fusion, the main menu, tips and the Hero Board", "Hero Board details no longer repeat the level: under the name are the rank and the title"]
+    items: ["Rank-up can wait: Not now closes the window and keeps the same three blessings", "Gear Advisor: fix the main stat of boots, necklace and ring", "Filters and clean-up of the bag and the art library show set and school icons and rarity colours", "Encyclopedia: ↺ Reset filters, and ✕ clears the search", "The hero on the main menu stands in an upright frame", "Gear Advisor shows pictures: the piece you wear → the piece suggested, with its gains; hover or tap a picture to compare", "The details of a bag item stay docked at the bottom of the view, however full the bag is", "Every chosen button looks the same again: no shadow line under 1×, 2× and Skills", "Martial arts carry a rarity tag like gear, in Martial Arts, Fusion, the main menu, tips and the Hero Board", "Hero Board details no longer repeat the level: under the name are the rank and the title", "The Hero Board shows your current faction at your next Endless clear, even without a new best; a paused battle no longer brings the old faction back"]
   }, {
     cat: "Recovery",
-    items: ["A recovery code now brings the whole hero back on a new device: enter it on the first screen or under Recovery code on the main menu", "For this the server keeps a copy of your save if you share play data. If you agreed before this version, turn the copy on yourself; deleting your shared data deletes it"]
+    items: ["A recovery code now brings the whole hero back on a new device: enter it on the first screen or under Recovery code on the main menu", "For this the server keeps a copy of your save if you share play data. You can turn the copy off under Recovery code; deleting your shared data deletes it too"]
   }, {
     cat: "Vietnamese",
     items: ["Texts that were still in English are translated: the Equip button, the end of the Story, dust and fusion notes and many battle-log lines"]
@@ -22639,15 +22971,31 @@ function VictoryModal({
 }
 function BuffPickModal({
   choices,
-  onPick
+  onPick,
+  onLater
 }) {
+  useEffect(() => {
+    const f = e => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onLater();
+      }
+    };
+    window.addEventListener("keydown", f, true);
+    return () => window.removeEventListener("keydown", f, true);
+  }, []);
   return React.createElement("div", {
     className: "ovl"
   }, React.createElement("div", {
     className: "panel panel--main modal ev fade-in mw-620"
   }, React.createElement("div", {
     className: "fs-2xl mb-1"
-  }, "\uD83C\uDF1F"), React.createElement("div", {
+  }, "\uD83C\uDF1F"), React.createElement("button", {
+    className: "btn btn--icon modal-x",
+    "data-close": true,
+    onClick: onLater,
+    "aria-label": "Close"
+  }, "\u2715"), React.createElement("div", {
     className: "modal-t mb-1"
   }, "Rank-up"), React.createElement("div", {
     className: "c-1 fs-sm mb-3"
@@ -22665,7 +23013,14 @@ function BuffPickModal({
     className: "c-1 fs-lg b"
   }, b.name), React.createElement("div", {
     className: "c-1 fs-sm"
-  }, b.desc)))))));
+  }, b.desc))))), React.createElement("div", {
+    className: "row gap-2 ai-c mt-3 wrap"
+  }, React.createElement("span", {
+    className: "f1 ta-l fs-xs c-2"
+  }, "These three blessings are kept until you rank up."), React.createElement("button", {
+    className: "btn",
+    onClick: onLater
+  }, "Not now"))));
 }
 function SkillBranchModal({
   skillName,
@@ -23578,6 +23933,13 @@ function EncyclopediaModal({
     setQ("");
     setSOpen(false);
   };
+  const resetAll = () => {
+    setQ("");
+    setSOpen(false);
+    setSIdx(0);
+    setFTier("all");
+    setFFx("");
+  };
   const onKey = ev => {
     if (!sugg.length) return;
     if (ev.key === "ArrowDown") {
@@ -23657,7 +24019,16 @@ function EncyclopediaModal({
     onFocus: () => setSOpen(true),
     onBlur: () => setTimeout(() => setSOpen(false), 150),
     onKeyDown: onKey
-  }), sOpen && sugg.length > 0 && React.createElement("div", {
+  }), q && React.createElement("button", {
+    type: "button",
+    className: "cx-clr",
+    "aria-label": "Clear the search",
+    onMouseDown: e => e.preventDefault(),
+    onClick: () => {
+      setQ("");
+      setSOpen(false);
+    }
+  }, "\u2715"), sOpen && sugg.length > 0 && React.createElement("div", {
     className: "cx-sugg",
     role: "listbox"
   }, sugg.map((e, i) => React.createElement("button", {
@@ -23721,15 +24092,15 @@ function EncyclopediaModal({
   }, "Any effect"), fxOpts.map(f => React.createElement("option", {
     key: f.id,
     value: f.id
-  }, `${f.icon} ${f.name}`)))), filtering && React.createElement("div", {
-    className: "fs-xs c-2"
-  }, `${list.length} results`, React.createElement("button", {
-    className: "btn btn--sm ml-2",
-    onClick: () => {
-      setFTier("all");
-      setFFx("");
-    }
-  }, "Clear"))), React.createElement("div", {
+  }, `${f.icon} ${f.name}`)))), React.createElement("div", {
+    className: "row ai-c gap-2"
+  }, React.createElement("span", {
+    className: "fs-xs c-2 f1"
+  }, `${list.length} results`), React.createElement("button", {
+    className: "btn btn--sm cx-reset",
+    disabled: !filtering && !q,
+    onClick: resetAll
+  }, "\u21BA Reset filters"))), React.createElement("div", {
     className: "cx-items"
   }, !catK ? React.createElement("div", {
     className: "fs-sm c-2 p-2"
@@ -23927,6 +24298,61 @@ function AdvSwap({
     className: w.startsWith("-") ? "dn" : "up"
   }, w))));
 }
+const AdvMain = ({
+  cfg,
+  upd
+}) => React.createElement(React.Fragment, null, React.createElement("div", {
+  className: "panel-t mt-2"
+}, "Main stat"), React.createElement("div", {
+  className: "adv-mains"
+}, ADV_MAIN_SLOTS.map(k => {
+  const sl = EQUIP_SLOTS.find(x => x.id === k);
+  return React.createElement("div", {
+    key: k
+  }, React.createElement("span", {
+    className: "fs-xs c-2"
+  }, React.createElement("span", {
+    "data-notr": true
+  }, sl.icon), " ", React.createElement("span", null, sl.name)), React.createElement(PickList, {
+    value: (cfg.main || {})[k] || "",
+    onPick: v => upd({
+      ...cfg,
+      main: {
+        ...(cfg.main || {}),
+        [k]: v
+      }
+    }),
+    label: `Main stat of ${sl.name}`,
+    options: [{
+      v: "",
+      l: "Any"
+    }, ...SLOT_MAIN[k].map(m => ({
+      v: m,
+      l: STAT_LABEL[m]
+    }))]
+  }));
+})));
+const AdvSets = ({
+  cfg,
+  setSet
+}) => React.createElement("div", {
+  className: "adv-mins"
+}, [0, 1, 2].map(i => React.createElement(PickList, {
+  key: i,
+  value: (cfg.sets || [])[i] || "",
+  onPick: v => setSet(i, v),
+  label: `Set ${i + 1}`,
+  options: OPT.set("Any", {
+    keep: st => st.b2
+  })
+})));
+const AdvNoMain = ({
+  plan
+}) => plan.noMain.length ? React.createElement("div", {
+  className: "fs-xs dn mb-1"
+}, plan.noMain.map(x => React.createElement("div", {
+  key: x.slot.id
+}, `No ${x.slot.name} with ${STAT_LABEL[x.m]} in the bag`))) : null;
 function EquipRecModal(props) {
   return useNarrow() ? React.createElement(EquipRecModalPhone, props) : React.createElement(EquipRecModalDesk, props);
 }
@@ -24094,22 +24520,15 @@ function EquipRecModalDesk({
   }, [0, 50, 70, 100].map(v => React.createElement("option", {
     key: v,
     value: v
-  }, v ? `${v}%` : "—"))))), React.createElement("div", {
+  }, v ? `${v}%` : "—"))))), React.createElement(AdvMain, {
+    cfg: cfg,
+    upd: upd
+  }), React.createElement("div", {
     className: "panel-t mt-2"
-  }, "Sets to favour"), React.createElement("div", {
-    className: "adv-mins"
-  }, [0, 1, 2].map(i => React.createElement("select", {
-    key: i,
-    className: "sel",
-    value: (cfg.sets || [])[i] || "",
-    onChange: e => setSet(i, e.target.value),
-    "aria-label": `Set ${i + 1}`
-  }, React.createElement("option", {
-    value: ""
-  }, "Any"), EQUIP_SETS.filter(st => st.b2).map(st => React.createElement("option", {
-    key: st.id,
-    value: st.id
-  }, st.icon, " ", st.name))))), React.createElement("div", {
+  }, "Sets to favour"), React.createElement(AdvSets, {
+    cfg: cfg,
+    setSet: setSet
+  }), React.createElement("div", {
     className: "row gap-1 ai-c mt-2"
   }, React.createElement("input", {
     value: presetName,
@@ -24157,7 +24576,9 @@ function EquipRecModalDesk({
     className: r.d > 0 ? "up" : r.d < 0 ? "dn" : "c-2"
   }, r.d ? `${r.d > 0 ? "+" : ""}${r.d}` : "="))), React.createElement("tr", null, React.createElement("td", null, "CP"), React.createElement("td", null, plan.cpBefore), React.createElement("td", null, plan.cpAfter), React.createElement("td", {
     className: plan.cpAfter > plan.cpBefore ? "up" : plan.cpAfter < plan.cpBefore ? "dn" : "c-2"
-  }, plan.cpAfter - plan.cpBefore || "=")))), plan.unmet.length > 0 && React.createElement("div", {
+  }, plan.cpAfter - plan.cpBefore || "=")))), React.createElement(AdvNoMain, {
+    plan: plan
+  }), plan.unmet.length > 0 && React.createElement("div", {
     className: "fs-xs dn mb-1"
   }, `No mix reaches the minimums: ${plan.unmet.join(", ")}`), plan.skipped > 0 && React.createElement("div", {
     className: "fs-xs c-2 mb-1"
@@ -24329,7 +24750,9 @@ function EquipRecModalPhone({
     key: ch.slot.id,
     ch: ch,
     tip: tip
-  }))), plan.changes.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
+  }))), React.createElement(AdvNoMain, {
+    plan: plan
+  }), plan.changes.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "adv-sum"
   }, React.createElement("span", null, `Power ${plan.cpBefore} → ${plan.cpAfter}`, dcp !== 0 && React.createElement("b", {
     className: dcp > 0 ? "up" : "dn"
@@ -24387,22 +24810,15 @@ function EquipRecModalPhone({
   }, [0, 50, 70, 100].map(v => React.createElement("option", {
     key: v,
     value: v
-  }, v ? `${v}%` : "—"))))), React.createElement("div", {
+  }, v ? `${v}%` : "—"))))), React.createElement(AdvMain, {
+    cfg: cfg,
+    upd: upd
+  }), React.createElement("div", {
     className: "panel-t mt-2"
-  }, "Sets to favour"), React.createElement("div", {
-    className: "adv-mins"
-  }, [0, 1, 2].map(i => React.createElement("select", {
-    key: i,
-    className: "sel",
-    value: (cfg.sets || [])[i] || "",
-    onChange: e => setSet(i, e.target.value),
-    "aria-label": `Set ${i + 1}`
-  }, React.createElement("option", {
-    value: ""
-  }, "Any"), EQUIP_SETS.filter(st => st.b2).map(st => React.createElement("option", {
-    key: st.id,
-    value: st.id
-  }, st.icon, " ", st.name))))), React.createElement("div", {
+  }, "Sets to favour"), React.createElement(AdvSets, {
+    cfg: cfg,
+    setSet: setSet
+  }), React.createElement("div", {
     className: "panel-t mt-2"
   }, "My presets"), React.createElement("div", {
     className: "row gap-1 ai-c wrap"
@@ -24746,7 +25162,8 @@ function HubHome({
   onExport,
   onChangelog,
   onBoard,
-  onRecover
+  onRecover,
+  flash
 }) {
   const best = player.achievements?.endlessBest || 0;
   const ms = nextMilestone(player);
@@ -24778,9 +25195,7 @@ function HubHome({
     className: "hc-sprite"
   }, React.createElement(HeroPic, {
     elem: player.elemId
-  })), React.createElement(ElemBadge, {
-    elemId: player.elemId
-  })), React.createElement("div", {
+  }))), React.createElement("div", {
     className: "hc-info"
   }, React.createElement("div", {
     className: "hc-name can-copy",
@@ -24795,11 +25210,21 @@ function HubHome({
     className: "fs-sm c-2"
   }, React.createElement("b", {
     className: "c-g"
-  }, `Power ${powerOf(player)}`), ` · Proficiency Lv.${player.masteryLv || 0}`), player.martial && React.createElement("div", {
-    className: "fs-sm c-1 mt-1"
+  }, `Power ${powerOf(player)}`)), React.createElement("div", {
+    className: "fs-sm c-2"
+  }, `Proficiency Lv.${player.masteryLv || 0}`), React.createElement("div", {
+    className: "mt-1"
+  }, React.createElement(ElemBadge, {
+    elemId: player.elemId
+  })), player.martial && React.createElement("div", {
+    className: "fs-sm c-1 mt-1 hc-artl"
   }, player.martial.moves?.[0]?.icon, " ", player.martial.name, " ", React.createElement(RarTag, {
     r: player.martial.rarity
-  })))), React.createElement(StatRows, {
+  })))), React.createElement(CloudNote, {
+    cid: player.charId,
+    onOpen: onRecover,
+    flash: flash
+  }), React.createElement(StatRows, {
     P: {
       equips: player.equips,
       stage: 1,
@@ -26560,7 +26985,7 @@ function App() {
     });
   }, [tab]);
   const changeFactionHub = useCallback(newElemId => {
-    setPlayer(p => {
+    const turn = p => {
       if (!p || (p.resetPills || 0) <= 0 || newElemId === p.elemId) return p;
       const fl = {
         ...(p.factionLevels || {
@@ -26580,6 +27005,15 @@ function App() {
         masteryExp: 0,
         factionLevels: fl,
         resetPills: (p.resetPills || 0) - 1
+      };
+    };
+    setPlayer(turn);
+    setPausedRun(pr => {
+      if (!pr) return pr;
+      const n = turn(pr);
+      return n === pr ? pr : {
+        ...n,
+        mastery: getMasteryBonuses(n.elemId, n.masteryLv)
       };
     });
     flash("🔮 Faction changed");
@@ -27238,12 +27672,20 @@ function App() {
       const rank = REALM_RANK(cl);
       const pillIdx = (s.pills || []).findIndex(p => p.rank === rank);
       if (pillIdx < 0) return s;
+      const kept = s.breakPick && s.breakPick.cl === cl ? (s.breakPick.ids || []).map(id => BUFF_POOL.find(b => b.id === id)).filter(Boolean) : [];
+      const choices = kept.length === 3 ? kept : rollBuffChoices();
       setBuffChoices({
-        choices: rollBuffChoices(),
+        choices,
         rank,
         pillIdx
       });
-      return s;
+      return kept.length === 3 ? s : {
+        ...s,
+        breakPick: {
+          cl,
+          ids: choices.map(b => b.id)
+        }
+      };
     });
   }, []);
   const doPickBuff = useCallback(buff => {
@@ -27263,6 +27705,7 @@ function App() {
         cl: nCl,
         exp: 0,
         pills,
+        breakPick: undefined,
         hp: Math.min(maxHp, ns.hp + (maxHp - ns.maxHp)),
         maxHp,
         log: [...ns.log.slice(-60), {
@@ -27727,7 +28170,7 @@ function App() {
       sendCopy(ch);
       const pub = BOARD.published(run.charId);
       const isNew = !pub || pub.season !== PVP_SEASON;
-      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0)) && Date.now() - BOARD.lastPub(run.charId) > 3e3) {
+      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0) || pub.elem !== run.elemId) && Date.now() - BOARD.lastPub(run.charId) > 3e3) {
         const pp = {
           ...runToPlayer(run),
           boardChain: ch
@@ -28189,7 +28632,8 @@ function App() {
     onCancel: () => setDismTarget(null)
   }), run && buffChoices && React.createElement(BuffPickModal, {
     choices: buffChoices.choices,
-    onPick: doPickBuff
+    onPick: doPickBuff,
+    onLater: () => setBuffChoices(null)
   }), run && skillBranch && React.createElement(SkillBranchModal, {
     skillName: skillBranch.skillName,
     level: skillBranch.level,
@@ -28316,7 +28760,8 @@ function App() {
       onExport: doExport,
       onChangelog: () => setShowChangelog(true),
       onBoard: () => goHub("board"),
-      onRecover: () => setShowRcv(true)
+      onRecover: () => setShowRcv(true),
+      flash: flash
     }), campTab && pausedRun && React.createElement("div", {
       className: "panel hub-note"
     }, React.createElement("div", {
