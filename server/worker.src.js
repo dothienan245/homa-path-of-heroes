@@ -21,6 +21,11 @@ const RULES = { RARITY_CONFIG: ENGINE.RARITY_CONFIG, BASE_SUB: ENGINE.BASE_SUB, 
 // One duel fought while the Worker starts (start-up has its own time budget): the first real check is then as fast as the next ones.
 const WARM = /*{{warm}}*/null;
 if (WARM) for (let i = 0; i < 6; i++) ENGINE.replayDuel(WARM);
+// v1.1.3: the table for running duels is made here on first use, so a new version only needs its code pasted
+let duelsMade = null;
+const duelsReady = env => duelsMade || (duelsMade = env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS duels (did TEXT PRIMARY KEY, pid TEXT, atk TEXT, def TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, note TEXT)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t)")]).catch(e => { duelsMade = null; throw e }));
 const json = (o, origin, status = 200) => new Response(JSON.stringify(o), { status,
   headers: { "content-type": "application/json", "access-control-allow-origin": origin || "*", "vary": "origin" } });
 const okId = id => typeof id === "string" && /^[a-z0-9]{12,24}$/.test(id);
@@ -244,6 +249,7 @@ async function boardPost(path, d, env, origin, now, ver) {
   if (path === "/b/duel") {
     if (!okHid(d.atk) || !okHid(d.def)) return json({ error: "input" }, origin, 400);
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
+    await duelsReady(env);
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM duels WHERE pid = ? AND t > ?").bind(d.id, now - HOUR).first();
     if (n && n.n >= DUELS_HOUR) return json({ ok: 0, error: "rate" }, origin, 429);
     const x = await env.DB.prepare("SELECT card FROM heroes WHERE hid = ? AND status != 'removed'").bind(d.def).first();
@@ -255,6 +261,7 @@ async function boardPost(path, d, env, origin, now, ver) {
   }
   if (path === "/b/battle") {
     if (typeof d.did !== "string" || !/^[0-9a-f]{24}$/.test(d.did)) return json({ ok: 0, error: "version" }, origin, 409);   // a game older than 1.1.3
+    await duelsReady(env);
     const q = await env.DB.prepare("SELECT atk, def, card, seed, t, st FROM duels WHERE did = ? AND pid = ?").bind(d.did, d.id).first();
     if (!q) return json({ ok: 0, error: "none" }, origin, 404);
     if (q.st) return json({ ok: q.st === 1 ? 1 : 0, error: q.st === 1 ? undefined : "mismatch", dup: 1 }, origin);
@@ -322,6 +329,7 @@ export default {
     }
     if (url.pathname === "/forget") {
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
+      await duelsReady(env);
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
       await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM feedback WHERE pid = ?").bind(d.id),
@@ -335,6 +343,7 @@ export default {
   },
   // daily clean-up (add a Cron Trigger such as "17 3 * * *"): data older than 12 months is removed
   async scheduled(evt, env) {
+    await duelsReady(env);
     const cut = Date.now() - 365 * 24 * HOUR;
     await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM feedback WHERE rcv < ?").bind(cut),

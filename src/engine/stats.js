@@ -1,4 +1,9 @@
-function getSetBonuses(equips){
+// Inside a battle step the gear and buffs do not change, so their sums are worked out once per list (outside a battle they are always fresh).
+const _memo=[new WeakMap(),new WeakMap(),new WeakMap()];
+function inBattle(i,list,fn){if(!_fx||!list)return fn(list);let r=_memo[i].get(list);if(!r){r=Object.freeze(fn(list));_memo[i].set(list,r)}return r}
+function getSetBonuses(equips){return inBattle(0,equips,_setBonuses)}
+function getEquipStats(equips){return inBattle(1,equips,_equipStats)}
+function _setBonuses(equips){
   const counts={};equips.forEach(e=>{if(e&&e.setId)counts[e.setId]=(counts[e.setId]||0)+1});
   const bonuses={atkPct:0,hpPct:0,defFlat:0,defPct:0,spd:0,pierce:0,critR:0,critD:0,dmgReduce:0,extraTurn:0,lifesteal:0,reflect:0,eff:0,effRes:0,shieldPct:0,defBreak:0,dualAtk:0,fortify:0,counterChance:0,dodgeChance:0,hpRegen:0,nullifyOnDodge:0};
   const activeNames=[];
@@ -14,7 +19,7 @@ function getSetBonuses(equips){
   return{bonuses,activeNames,counts};
 }
 
-function getEquipStats(equips){
+function _equipStats(equips){
   let s={hpFlat:0,hpPct:0,atkFlat:0,atkPct:0,defFlat:0,defPct:0,critR:0,critD:0,spd:0,eff:0,effRes:0,hpRegen:0};
   equips.forEach(e=>{if(!e)return;
     // v6.6.5: Main stat uses rarity-scaled multiplier

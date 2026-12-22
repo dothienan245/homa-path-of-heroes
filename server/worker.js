@@ -5681,6 +5681,9 @@ function applyBuff(s, buff) {
   };
 }
 function getBuffBonuses(buffs) {
+  return inBattle(2, buffs, _buffBonuses);
+}
+function _buffBonuses(buffs) {
   const b = {
     atkPct: 0,
     hpPct: 0,
@@ -5891,7 +5894,23 @@ function gearLabel(it) {
   const st = it.setId && SET_MAP[it.setId];
   return st ? `${sd?.name || it.slotName || ""} · ${st.name}` : sd?.name || it.slotName || it.displayName || "";
 }
+const _memo = [new WeakMap(), new WeakMap(), new WeakMap()];
+function inBattle(i, list, fn) {
+  if (!_fx || !list) return fn(list);
+  let r = _memo[i].get(list);
+  if (!r) {
+    r = Object.freeze(fn(list));
+    _memo[i].set(list, r);
+  }
+  return r;
+}
 function getSetBonuses(equips) {
+  return inBattle(0, equips, _setBonuses);
+}
+function getEquipStats(equips) {
+  return inBattle(1, equips, _equipStats);
+}
+function _setBonuses(equips) {
   const counts = {};
   equips.forEach(e => {
     if (e && e.setId) counts[e.setId] = (counts[e.setId] || 0) + 1;
@@ -5950,7 +5969,7 @@ function getSetBonuses(equips) {
     counts
   };
 }
-function getEquipStats(equips) {
+function _equipStats(equips) {
   let s = {
     hpFlat: 0,
     hpPct: 0,
@@ -10185,6 +10204,11 @@ const RULES = { RARITY_CONFIG: ENGINE.RARITY_CONFIG, BASE_SUB: ENGINE.BASE_SUB, 
 // One duel fought while the Worker starts (start-up has its own time budget): the first real check is then as fast as the next ones.
 const WARM = {"atk":{"v":1,"season":"1.1.3","name":"Test 15","code":"1015","elem":"water","cl":30,"ml":30,"buffs":[],"art":{"s":"phantom","a":null,"b":null,"t":1,"f":0,"r":"legend","lv":8,"plan":null,"mv":[{"k":"t1:0","lv":6,"br":{"5":"Phantom Mark"}},{"k":"t1:1","lv":1,"br":{}},{"k":"t1:2","lv":9,"br":{"5":"Violent Detonation"}}]},"eq":[{"sl":"helmet","r":"epic","ms":"hpFlat","lv":10,"en":0,"set":"jade","sub":[["critR",4,0],["atkPct",5,0],["hpPct",5,0],["defPct",4,0]]},{"sl":"weapon","r":"epic","ms":"atkFlat","lv":6,"en":0,"set":"jade","sub":[["effRes",4,0],["critD",5,0],["atkPct",4,0],["spd",2,0]]},{"sl":"armor","r":"mythic","ms":"defFlat","lv":10,"en":0,"set":"jade","sub":[["critD",7,0],["eff",8,0],["critR",3,0],["defPct",5,0]]},{"sl":"ring","r":"epic","ms":"hpPct","lv":15,"en":0,"set":"jade","sub":[["defFlat",29,0],["defPct",7,0],["eff",5,0],["atkFlat",39,0]]},{"sl":"necklace","r":"epic","ms":"critR","lv":10,"en":0,"set":"phantom","sub":[["effRes",5,0],["critD",7,0],["atkPct",8,0],["eff",6,0]]},{"sl":"boots","r":"legend","ms":"spd","lv":11,"en":0,"set":"phantom","sub":[["defPct",7,0],["hpFlat",193,0],["eff",8,0],["hpPct",7,0]]}]},"def":{"v":1,"season":"1.1.3","name":"Test 16","code":"1016","elem":"metal","cl":85,"ml":85,"buffs":[],"art":{"s":"blood","a":null,"b":null,"t":1,"f":0,"r":"legend","lv":6,"plan":null,"mv":[{"k":"t1:0","lv":15,"br":{"5":"Bleed","10":"Hunger","15":"Vampiric"}},{"k":"t1:1","lv":1,"br":{}},{"k":"t1:2","lv":6,"br":{"5":"Blood Price"}}]},"eq":[{"sl":"helmet","r":"epic","ms":"hpFlat","lv":7,"en":0,"set":"aegis","sub":[["critR",5,0],["defPct",6,0],["eff",4,0],["defFlat",25,0]]},{"sl":"weapon","r":"legend","ms":"atkFlat","lv":12,"en":0,"set":"aegis","sub":[["eff",6,0],["hpPct",8,0],["hpFlat",192,0],["spd",3,0]]},{"sl":"armor","r":"legend","ms":"defFlat","lv":13,"en":0,"set":"aegis","sub":[["defPct",8,0],["hpPct",8,0],["critR",4,0],["spd",3,0]]},{"sl":"ring","r":"mythic","ms":"eff","lv":11,"en":0,"set":"aegis","sub":[["spd",5,0],["hpPct",5,0],["critD",5,0],["hpFlat",178,0]]},{"sl":"necklace","r":"mythic","ms":"critR","lv":14,"en":0,"set":"mirage","sub":[["eff",6,0],["critD",4,0],["defPct",6,0],["atkPct",5,0]]},{"sl":"boots","r":"mythic","ms":"defPct","lv":15,"en":0,"set":"mirage","sub":[["critR",6,0],["spd",2,0],["hpFlat",187,0],["atkFlat",42,0]]}]},"seed":95938111,"acts":"2000200020002000200020002000000000"};
 if (WARM) for (let i = 0; i < 6; i++) ENGINE.replayDuel(WARM);
+// v1.1.3: the table for running duels is made here on first use, so a new version only needs its code pasted
+let duelsMade = null;
+const duelsReady = env => duelsMade || (duelsMade = env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS duels (did TEXT PRIMARY KEY, pid TEXT, atk TEXT, def TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, note TEXT)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t)")]).catch(e => { duelsMade = null; throw e }));
 const json = (o, origin, status = 200) => new Response(JSON.stringify(o), { status,
   headers: { "content-type": "application/json", "access-control-allow-origin": origin || "*", "vary": "origin" } });
 const okId = id => typeof id === "string" && /^[a-z0-9]{12,24}$/.test(id);
@@ -10408,6 +10432,7 @@ async function boardPost(path, d, env, origin, now, ver) {
   if (path === "/b/duel") {
     if (!okHid(d.atk) || !okHid(d.def)) return json({ error: "input" }, origin, 400);
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
+    await duelsReady(env);
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM duels WHERE pid = ? AND t > ?").bind(d.id, now - HOUR).first();
     if (n && n.n >= DUELS_HOUR) return json({ ok: 0, error: "rate" }, origin, 429);
     const x = await env.DB.prepare("SELECT card FROM heroes WHERE hid = ? AND status != 'removed'").bind(d.def).first();
@@ -10419,6 +10444,7 @@ async function boardPost(path, d, env, origin, now, ver) {
   }
   if (path === "/b/battle") {
     if (typeof d.did !== "string" || !/^[0-9a-f]{24}$/.test(d.did)) return json({ ok: 0, error: "version" }, origin, 409);   // a game older than 1.1.3
+    await duelsReady(env);
     const q = await env.DB.prepare("SELECT atk, def, card, seed, t, st FROM duels WHERE did = ? AND pid = ?").bind(d.did, d.id).first();
     if (!q) return json({ ok: 0, error: "none" }, origin, 404);
     if (q.st) return json({ ok: q.st === 1 ? 1 : 0, error: q.st === 1 ? undefined : "mismatch", dup: 1 }, origin);
@@ -10486,6 +10512,7 @@ export default {
     }
     if (url.pathname === "/forget") {
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
+      await duelsReady(env);
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
       await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM feedback WHERE pid = ?").bind(d.id),
@@ -10499,6 +10526,7 @@ export default {
   },
   // daily clean-up (add a Cron Trigger such as "17 3 * * *"): data older than 12 months is removed
   async scheduled(evt, env) {
+    await duelsReady(env);
     const cut = Date.now() - 365 * 24 * HOUR;
     await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM feedback WHERE rcv < ?").bind(cut),

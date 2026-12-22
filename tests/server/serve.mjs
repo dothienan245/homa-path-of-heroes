@@ -1,7 +1,7 @@
 // local test server: the Worker on Node with node:sqlite as D1
 import http from "node:http";import fs from "node:fs";import { DatabaseSync } from "node:sqlite";
 const W=(await import(process.argv[3])).default;
-const db=new DatabaseSync(":memory:");db.exec(fs.readFileSync(process.argv[2],"utf8"));
+const db=new DatabaseSync(":memory:");db.exec(fs.readFileSync(process.argv[2],"utf8"));db.exec("DROP TABLE IF EXISTS duels");   // the Worker makes this table itself
 class Stmt{constructor(sql){this.sql=sql;this.args=[]}bind(...a){const s=new Stmt(this.sql);s.args=a.map(x=>x===undefined?null:typeof x==="boolean"?(x?1:0):x);return s}
   first(){return Promise.resolve(db.prepare(this.sql).get(...this.args)??null)}all(){return Promise.resolve({results:db.prepare(this.sql).all(...this.args)})}
   run(){return Promise.resolve(db.prepare(this.sql).run(...this.args))}}

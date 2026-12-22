@@ -6832,6 +6832,9 @@ function applyBuff(s, buff) {
   };
 }
 function getBuffBonuses(buffs) {
+  return inBattle(2, buffs, _buffBonuses);
+}
+function _buffBonuses(buffs) {
   const b = {
     atkPct: 0,
     hpPct: 0,
@@ -7042,7 +7045,23 @@ function gearLabel(it) {
   const st = it.setId && SET_MAP[it.setId];
   return st ? `${sd?.name || it.slotName || ""} · ${st.name}` : sd?.name || it.slotName || it.displayName || "";
 }
+const _memo = [new WeakMap(), new WeakMap(), new WeakMap()];
+function inBattle(i, list, fn) {
+  if (!_fx || !list) return fn(list);
+  let r = _memo[i].get(list);
+  if (!r) {
+    r = Object.freeze(fn(list));
+    _memo[i].set(list, r);
+  }
+  return r;
+}
 function getSetBonuses(equips) {
+  return inBattle(0, equips, _setBonuses);
+}
+function getEquipStats(equips) {
+  return inBattle(1, equips, _equipStats);
+}
+function _setBonuses(equips) {
   const counts = {};
   equips.forEach(e => {
     if (e && e.setId) counts[e.setId] = (counts[e.setId] || 0) + 1;
@@ -7101,7 +7120,7 @@ function getSetBonuses(equips) {
     counts
   };
 }
-function getEquipStats(equips) {
+function _equipStats(equips) {
   let s = {
     hpFlat: 0,
     hpPct: 0,

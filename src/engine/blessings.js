@@ -36,7 +36,8 @@ function rollBuffChoices(){
   return picks;
 }
 function applyBuff(s,buff){return{...s,buffs:[...(s.buffs||[]),{...buff}]}}
-function getBuffBonuses(buffs){
+function getBuffBonuses(buffs){return inBattle(2,buffs,_buffBonuses)}
+function _buffBonuses(buffs){
   // v1.0.2: added dmgReduce, shieldPct, hpRegen, counterChance, dodgeChance (buffs that grant them were ignored)
   const b={atkPct:0,hpPct:0,spd:0,defFlat:0,defPct:0,critR:0,critD:0,eff:0,effRes:0,lifesteal:0,pierce:0,dmgReduce:0,shieldPct:0,hpRegen:0,counterChance:0,dodgeChance:0,healPow:0};   // v1.1.1: healPow (PvP rules)
   (buffs||[]).forEach(bf=>{if(bf.stat==="all"){b.atkPct+=bf.val;b.hpPct+=bf.val;b.spd+=5}else if(b[bf.stat]!==undefined)b[bf.stat]+=bf.val;
