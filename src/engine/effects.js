@@ -1,0 +1,46 @@
+const EFFECTS={
+  // v1.0.6: the ONE effect table — battle chips, skill cards and the Encyclopedia all read from here.
+  // kind: buff (helps its owner) · debuff (harms it) · instant (happens once) · passive (always on)
+  burn:{id:"burn",kind:"debuff",name:"Burn",icon:"🔥",tag:"tag-dot",desc:"Fire DoT: deals flat %ATK DMG each turn for 3 turns. Does not stack — reapplying refreshes duration.",dur:3},
+  poison:{id:"poison",kind:"debuff",name:"Poison",icon:"☠",tag:"tag-dot",desc:"Toxic DoT: DMG per turn scales with stack count (max 5). Each stack lasts 3t; on expiry, loses 1 stack. Detonate consumes all stacks for TRUE DMG.",dur:3},
+  stun:{id:"stun",kind:"debuff",name:"Stun",icon:"💫",tag:"tag-cc",desc:"Hard CC: target loses next turn entirely. Cannot act or use skills.",dur:1},
+  def_up:{id:"def_up",kind:"buff",name:"DEF Up",icon:"\uE058",tag:"tag-def",desc:"Buff: increases DEF stat for 3 turns. Reduces incoming damage.",dur:3},
+  atk_up:{id:"atk_up",kind:"buff",name:"ATK Up",icon:"\uE057",tag:"tag-atk",desc:"Buff: increases ATK by 10% for 2 turns.",dur:2},
+  spd_down:{id:"spd_down",kind:"debuff",name:"SPD Down",icon:"🐌",tag:"tag-spd",desc:"Debuff: reduces SPD by 20% for 2 turns. The CR gauge fills slower, so the target gets fewer turns.",dur:2},
+  cr_push:{id:"cr_push",kind:"instant",name:"CR Push",icon:"⏩",tag:"tag-spd",desc:"Instant: raises the CR gauge, so the unit acts sooner (CR 100 = its turn).",dur:0},
+  cr_delay:{id:"cr_delay",kind:"instant",name:"CR Delay",icon:"⏪",tag:"tag-cc",desc:"Instant: lowers the target's CR gauge by 25 (down to −50), so it acts later.",dur:0},
+  reflect:{id:"reflect",kind:"buff",name:"Reflect",icon:"🔄",tag:"tag-def",desc:"Buff: returns 28% of received DMG back to the attacker for 2 turns.",dur:2},
+  bleed:{id:"bleed",kind:"debuff",name:"Bleed",icon:"\uE05E",tag:"tag-dot",desc:"HP-based DoT: deals 5% of target's max HP per turn for 3 turns. Ignores DEF.",dur:3},
+  atk_down:{id:"atk_down",kind:"debuff",name:"ATK Down",icon:"⬇",tag:"tag-cc",desc:"Debuff: reduces ATK by 12% for 2 turns. Lowers damage output.",dur:2},
+  heal_block:{id:"heal_block",kind:"debuff",name:"Heal Block",icon:"🚫",tag:"tag-eff",desc:"Debuff: prevents all healing (lifesteal, regen, skills) for 2 turns.",dur:2},
+  shield:{id:"shield",kind:"buff",name:"Shield",icon:"🔷",tag:"tag-def",desc:"Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after 3 turns.",dur:3},
+  def_break:{id:"def_break",kind:"debuff",name:"DEF Break",icon:"💔",tag:"tag-eff",desc:"Debuff: halves target's DEF for 2 turns. All incoming DMG +50%.",dur:2},
+  eff_resist:{id:"eff_resist",kind:"buff",name:"Fortify",icon:"🏛",tag:"tag-def",desc:"Buff: immunity to enemy debuffs while active (Sage 6pc: your first turn of each wave).",dur:2},
+  dual_atk:{id:"dual_atk",kind:"passive",name:"Dual Attack",icon:"\uE05C",tag:"tag-atk",desc:"Passive: 30% chance to attack again after basic attack (S1) at 70% DMG.",dur:0},
+  counter_atk:{id:"counter_atk",kind:"passive",name:"Counter",icon:"↩",tag:"tag-def",desc:"Passive: counter-attacks when hit. DMG scales inversely with counter rate.",dur:3},
+  afterimage:{id:"afterimage",kind:"debuff",name:"Afterimage",icon:"🔮",tag:"tag-cc",desc:"Mark (max 3 stacks, 3t): does not deal DMG directly. Each stack increases Clone Bomb damage by +8%. Refreshes duration on new stack.",dur:3,maxStacks:3,hasSvgIcon:true},
+  clone:{id:"clone",kind:"buff",name:"Shadow Clone",icon:"👻",tag:"tag-def",desc:"Buff: a shadow with its own HP takes the enemy hits meant for you until it is destroyed. Phantom Severance arts use it for extra strikes.",dur:0},
+  dodge_eff:{id:"dodge_eff",kind:"buff",name:"Dodge",icon:"💨",tag:"tag-spd",desc:"Buff: chance to completely evade an incoming attack, taking 0 DMG.",dur:3},
+  nullify:{id:"nullify",kind:"buff",name:"Nullify",icon:"🚫",tag:"tag-def",desc:"Mirage set: after a dodge, the next incoming hit is also evaded.",dur:2},
+  detonate:{id:"detonate",kind:"instant",name:"Detonate",icon:"\uE05B",tag:"tag-dot",desc:"Instant: consumes ALL debuffs on target. Deals TRUE DMG (ignores DEF), +35% per debuff consumed.",dur:0},
+  def_shield:{id:"def_shield",kind:"instant",name:"DEF Shield",icon:"\uE05D",tag:"tag-def",desc:"Grants shield based on %DEF and applies DEF Up buff simultaneously.",dur:0},
+  enraged:{id:"enraged",kind:"buff",name:"Enraged",icon:"🔥",tag:"tag-atk",desc:"Boss passive: triggers when HP drops below 30%. Permanently +50% ATK.",dur:0},
+  provoke:{id:"provoke",kind:"debuff",name:"Provoke",icon:"❗",tag:"tag-def",desc:"Provoked: the enemy may only use its basic attack on its next turn.",dur:0},
+  immortality:{id:"immortality",kind:"buff",name:"Immortality",icon:"\uE05A",tag:"tag-def",desc:"One-time: survives the first lethal hit with 1HP. Consumed after triggering.",dur:0},
+  regen:{id:"regen",kind:"buff",name:"Regen",icon:"💚",tag:"tag-hp",desc:"Buff: heals a share of max HP at the start of each turn.",dur:3},
+  def_down:{id:"def_down",kind:"debuff",name:"DEF Down",icon:"📉",tag:"tag-def",desc:"Debuff: lowers DEF by a set percentage for a few turns.",dur:2},
+  shred:{id:"shred",kind:"debuff",name:"Armor Shred",icon:"⚒",tag:"tag-def",desc:"Debuff: each stack strips DEF; stacks stay for the wave.",dur:0},
+  // v1.0.7: entries that skills and bosses use but the table lacked (skill tags now come only from this table)
+  heal:{id:"heal",kind:"instant",name:"Heal",icon:"✚",tag:"tag-hp",desc:"Instant: restores HP right away.",dur:0},
+  lifesteal:{id:"lifesteal",kind:"instant",name:"Lifesteal",icon:"🩸",tag:"tag-hp",desc:"Instant: heals you for part of the damage this skill deals.",dur:0},
+  pierce:{id:"pierce",kind:"passive",name:"Pierce",icon:"🗡",tag:"tag-atk",desc:"Ignores the target's DEF, fully or in part.",dur:0},
+  cleanse:{id:"cleanse",kind:"instant",name:"Cleanse",icon:"✨",tag:"tag-eff",desc:"Instant: removes all your debuffs.",dur:0},
+  execute:{id:"execute",kind:"passive",name:"Execute",icon:"💀",tag:"tag-atk",desc:"Deals more damage to targets with low HP.",dur:0},
+  revive:{id:"revive",kind:"passive",name:"Revive",icon:"🔁",tag:"tag-hp",desc:"Passive: comes back to life once with 30% HP.",dur:0},
+  aoe_resist:{id:"aoe_resist",kind:"passive",name:"AoE Resist",icon:"🔰",tag:"tag-def",desc:"Passive: takes 50% damage from AoE and semi-AoE skills.",dur:0},
+  // v1.1.2: three mechanics that skill texts named loosely now have their own entry (approved)
+  dmg_reduce:{id:"dmg_reduce",kind:"passive",name:"Damage Reduction",icon:"🛡",tag:"tag-def",desc:"Passive: every hit you take is lowered by a set percentage. Above 40% the gain shrinks, and it never goes past 50%.",dur:0},
+  clone_bomb:{id:"clone_bomb",kind:"instant",name:"Clone Bomb",icon:"💥",tag:"tag-dot",desc:"Instant: destroys your Shadow Clone and hits every enemy for 1.6× the HP the Clone has lost, at least 20% of its max HP. Each Afterimage stack on a target adds 8%.",dur:0},
+  hp_cost:{id:"hp_cost",kind:"instant",name:"HP Cost",icon:"❤",tag:"tag-hp",desc:"Instant: the skill costs 20% of your max HP; a Shield pays up to half of it. It never takes you below 1 HP.",dur:0}
+};
+

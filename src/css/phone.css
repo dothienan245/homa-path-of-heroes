@@ -1,0 +1,99 @@
+/* ===== v1.1.2: battle screen fixes and the landscape phone layout ===== */
+/* item 1: a small info button (its touch area stays larger) */
+.ac-i{width:22px!important;min-width:22px!important;max-width:22px;min-height:22px!important;height:22px;padding:0;font-size:.75rem;flex:0 0 auto;aspect-ratio:1;line-height:1}
+.ac-i::after{content:"";position:absolute;inset:-10px}
+/* item 3: both cards keep the same head and effect row height, so the HP bars line up */
+.cards{align-items:stretch}.ac-head{min-height:40px}.ac-hp{justify-content:flex-start}
+/* item 4: the turn order is a thin bar, not a box */
+.crbar{background:none!important;border:0!important;box-shadow:none!important;padding:0 var(--sp-1)!important;gap:var(--sp-2)}
+.cr-info{flex-direction:row;align-items:baseline;gap:.4rem;min-width:0;white-space:nowrap}.cr-round{font-size:var(--fs-sm)}
+.cr-track{height:34px}.cr-line{top:15px;height:3px}.cr-unit{top:2px;width:28px;height:28px;margin-left:-14px;font-size:.9rem}
+.cr-unit .cr-pct{display:none}.cr-unit:hover .cr-pct,.cr-unit:focus .cr-pct{display:block}
+/* item 7: the forecast tag sits above the unit, outside its frame, so the frame never changes size */
+.arena2{padding-top:34px}
+.unit>.intent{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);max-width:none;white-space:nowrap;z-index:3}
+.unit.enemy{flex:0 0 auto}
+/* rotate gate: phones play sideways */
+.rotate-gate{display:none}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:600px){
+  .rotate-gate{display:flex;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;background:var(--world,#e6dcc4);color:var(--text)}
+  .rotate-gate .rg-i{font-size:3.5rem;animation:rgTurn 2.4s ease-in-out infinite}
+  .rotate-gate [hidden]{display:none!important}.rotate-gate .btn{min-height:48px;padding:0 1.4rem;font-size:1.05rem}.rotate-gate .rg-note{font-size:.85rem;opacity:.75;max-width:22rem}
+}
+@keyframes rgTurn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* landscape phones (short screens): tabs become a rail on the left, the battle fits one screen */
+@media (max-height:500px) and (orientation:landscape){
+  :root{--h-ctl:36px;--h-ctl-s:32px}
+  .hub{display:grid!important;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;overflow:hidden}
+  .hub>.menu-top{grid-column:2;grid-row:1;min-height:0;padding:2px var(--sp-2);gap:var(--sp-2)}
+  .hub>.menu-top .menu-title{font-size:var(--fs-md);letter-spacing:1px}
+  .hub>.hub-nav{grid-column:1;grid-row:1/3;grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);grid-auto-columns:auto;padding:4px;gap:3px;border-top:0;border-right:1px solid var(--line);overflow:auto}
+  .hub>.hub-nav .hub-tab{min-height:38px;flex-direction:column;padding:0}.hub-tab .ht-l,.hub-tab .ht-s,.hub-tab .nav-k{display:none!important}.hub-tab .ht-i{font-size:1.15rem}
+  .hub>.hub-view{grid-column:2;grid-row:2;overflow:auto;min-height:0}
+  .run-screen .view{padding:4px 6px}
+  .battle{height:100%;gap:4px}
+  .battle-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr) auto auto;gap:4px 6px;align-items:stretch}
+  .battle-left{display:contents}
+  .arena2{grid-column:1;grid-row:1;height:auto!important;min-height:0!important;padding:24px 3% 4%}
+  .unit{--unit:60px}.unit.enemy{--unit:52px;padding:3px 2px 5px}.unit.enemy.boss{--unit:64px}.unit.clone{--unit:44px}
+  .unit>.intent{font-size:.625rem;padding:0 4px}
+  .cards{grid-column:2;grid-row:1/3;grid-template-columns:1fr;gap:4px;align-content:start;overflow:auto}
+  .actor-card{padding:4px 6px;gap:2px}.ac-head{min-height:28px;gap:4px}.ac-head .medal{width:24px!important;height:24px!important;font-size:.85rem!important}
+  .ac-name{font-size:var(--fs-xs)}.ac-sub{font-size:.625rem}.ac-hp{padding:3px 4px;gap:2px}.ac-intent{min-height:0!important}.ac-intent.is-empty{display:none}
+  .skills2{grid-column:1;grid-row:2;gap:4px}
+  .skill2{min-height:42px!important;flex-direction:row;justify-content:center;gap:4px;padding:2px 4px}.skill2 .sk-key,.skill2 .sk-fx{display:none}
+  .skill2 .sk-icon{font-size:1rem}.skill2 .sk-name{font-size:var(--fs-xs)}.skill2 .sk-meta{font-size:.625rem;min-height:0}
+  .controls{grid-column:1;grid-row:3;gap:4px}.controls .ctl{min-height:34px;padding:0 8px}.ctl-l{display:none}
+  .logpanel{grid-column:2;grid-row:3;height:auto!important;min-height:0;align-self:end}
+  .log-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:4px;min-height:34px;border:0;border-radius:0;font-size:var(--fs-xs)}
+  .logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body{display:none}
+  .logpanel.open{position:fixed;right:6px;bottom:6px;width:min(360px,60vw);height:72dvh!important;z-index:40;box-shadow:var(--shadow-lg)}
+  .fxrow{min-height:0}.fxrow.empty{display:none}.ac-hp>.fxrow{min-height:0}.ac-intent{display:none!important}
+  .actor-card .ac-nums{font-size:.625rem}
+  .wave-banner span{font-size:var(--fs-sm)}
+  .hb-grid{grid-template-columns:minmax(0,1fr) minmax(260px,320px)}.hb-detp{display:block!important;max-height:calc(100dvh - 120px);overflow:auto}
+  .hb-sheet{display:none!important}.hb-colh,.hb-row{grid-template-columns:1.4rem 1.8rem minmax(0,1fr) 2.4rem 2.6rem 3.6rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art{display:none}
+  .modal{max-height:94dvh;overflow:auto}
+  .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
+  .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}.hc-fig .medal,.hc-fig>span:last-child{display:none}
+  .hub-char{overflow:auto}.hub-char>*,.hub-adv>*{flex-shrink:0}.mode-card{min-height:0;padding:6px 8px}.mode-card .mc-d{font-size:var(--fs-xs)}
+  /* v1.1.2f — one reading size for phones held sideways: smaller type, tighter boxes, less scrolling */
+  :root{--fs-xs:.6875rem;--fs-sm:.75rem;--fs-md:.8125rem;--fs-lg:1rem;--fs-xl:1.2rem;--fs-2xl:1.45rem}
+  .panel{padding:8px 10px}.inset{padding:6px 8px}.panel-t{margin-bottom:4px}.section-h,.sec-h{padding:4px 0}
+  .stl{font-size:var(--fs-xs)}.stl-r{padding:2px 0}
+  .mode-card .mc-n{font-size:var(--fs-md)}.mode-card .mc-i{font-size:1.4rem}.hub-cta,.cta-big{min-height:38px!important;font-size:var(--fs-md)!important}
+  .hc-top{gap:6px}.hc-name{font-size:var(--fs-md)}
+  .modal{padding:10px 12px}
+  /* opening: ring on the left, the faction card and Next on the right */
+  .cs-open{max-width:min(760px,96vw)!important;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"t t" "s s" "d d" "c c" "r side";column-gap:14px;align-items:start}
+  .cs-open>.cs-title{grid-area:t;margin:0!important}.cs-open>.cs-steps{grid-area:s;margin:0}.cs-open>.fs-xs{grid-area:d;margin:2px 0 6px!important}
+  .cs-open>.btn{grid-area:c}.cs-open>.cs-ring{grid-area:r}.cs-open>.cs-side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:center}
+  .cs-open .penta-legend{font-size:.625rem}
+  /* skills show their effects again, on a second line */
+  .skill2{flex-direction:column!important;min-height:50px!important;gap:1px}.skill2 .sk-fx{display:flex!important;margin-top:0}
+  .skill2 .sk-fx .fxc{font-size:.5625rem;padding:0 4px;min-height:16px}
+  /* Character and Martial Arts: three columns that each scroll on their own, instead of one long page */
+  .grid-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.15fr)!important;gap:6px;padding:4px 0}
+  .grid-hero>.hero-right{grid-column:auto!important}
+  .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 44px)!important;overflow:auto;min-height:0}
+  .fac-cards{gap:4px}.fac-card{min-height:0!important;padding:4px 2px!important;gap:0}.fac-card .fc-i,.fac-card .fs-lg{font-size:1rem}
+  .paperdoll{gap:4px;padding:0}.pd-col{gap:4px}.pd-fig{min-height:0;gap:4px}.pd-sprite{font-size:3.2rem}.pd-slot .icell{--cell:44px;width:44px;height:44px}.pd-l{font-size:.625rem}
+  .menu-body{padding:4px 6px;gap:6px}.sect-h{min-height:26px;font-size:var(--fs-xs)}.sect{padding:2px 0}
+}
+.cs-pick{text-align:center;padding:6px 0}
+.up-modal{max-width:560px;width:94%;max-height:92dvh;overflow:auto;text-align:left}
+
+/* v1.1.2b: branch options line up; the Shadow's HP; Tab bar modes (Settings) */
+.br-opt{padding:10px 12px;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;width:100%}
+.ac-clone2{display:flex;flex-direction:column;gap:2px;padding:3px 5px;border:1px dashed color-mix(in srgb,var(--text-2) 60%,transparent);border-radius:var(--rad-s);background:color-mix(in srgb,#8a5cc2 10%,transparent)}
+.acc-l{font-size:var(--fs-xs);font-weight:600}.acc-n{font-size:var(--fs-xs);color:var(--text-2)}
+.acc-bar{height:7px}.acc-bar>div{height:100%;background:#8a5cc2!important;border-radius:inherit}
+.unit.clone .u-tag{font-size:.625rem;line-height:1;color:var(--text-2);letter-spacing:.02em}
+.unit.clone .u-hp>i{background:#8a5cc2}
+html[data-tabs="compact"] .hub-nav .ht-l,html[data-tabs="compact"] .hub-nav .ht-s,html[data-tabs="compact"] .hub-nav .nav-k{display:none!important}
+html[data-tabs="compact"] .hub-nav{padding-top:2px;padding-bottom:2px}html[data-tabs="compact"] .hub-tab{min-height:34px!important}html[data-tabs="compact"] .hub-tab .ht-i{font-size:1.05rem}
+html[data-tabs="hidden"]:not(.tabs-open) .hub-nav{display:none!important}
+.tabs-peek{display:none}
+html[data-tabs="hidden"] .tabs-peek{display:flex;align-items:center;justify-content:center;position:fixed;left:8px;bottom:8px;z-index:9000;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel-raised,var(--panel));color:var(--text);font-size:1.1rem;box-shadow:var(--shadow-sm,none);cursor:pointer}
+@media (max-height:500px) and (orientation:landscape){html[data-tabs="hidden"]:not(.tabs-open) .hub{grid-template-columns:0 minmax(0,1fr)}html[data-tabs="compact"] .hub{grid-template-columns:44px minmax(0,1fr)}
+  .ac-clone2{padding:2px 4px}.acc-l,.acc-n{font-size:.625rem}}

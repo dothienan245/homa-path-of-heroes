@@ -1,6 +1,6 @@
 """v1.1.1b: turn one 3x2 gear sheet per set (white background) into six transparent webp icons.
 Usage: python3 tools/gear_slice.py path/to/dragon.png [more sheets...]
-Writes assets/gear/<set>_<slot>.webp (256x256). Add the set id to GEAR_ART in src/index.src.html afterwards."""
+Writes assets/gear/<set>_<slot>.webp (256x256). Add the set id to GEAR_ART in src/ui/gear.jsx afterwards."""
 import sys, os
 from PIL import Image
 import numpy as np

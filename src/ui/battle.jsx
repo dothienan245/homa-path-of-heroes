@@ -1,0 +1,219 @@
+// v1.0.3: top navigation icons — one stroke style, coloured by CSS (currentColor) so the whole row matches
+const NAV_ICON={
+  battle:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 6.5 13 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/></svg>,
+  gear:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>,
+  hero:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/><path d="M12 11v3"/></svg>,
+  arts:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6"/><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>,
+  book:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>,
+  settings:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>,
+  menu:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>,
+};
+// v1.0.8: the battle screen has the same six tabs as the main menu (Factions read-only, Shop buys into this run)
+const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"},{k:"arts",l:"Martial Arts",key:"E"},{k:"faction",l:"Factions",key:"R"},{k:"shop",l:"Shop",key:"T"},{k:"book",l:"Encyclopedia",key:"Y"}];
+const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"faction",t:"shop",y:"book"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
+
+// v1.0.4: HP is the only bar in the game
+function HpBar({hp,max,shield,h=8,ghost=0}){
+  const pct=max>0?Math.max(0,Math.min(100,hp/max*100)):0;
+  const g=max>0&&ghost>0?Math.min(pct,ghost/max*100):0;   // v1.0.7 (A2): HP the selected skill would remove
+  return <div className="hpbar" style={{height:h}}>
+    <div className={`${pct>25?"hp-ok":"hp-low"}`} style={{width:`${pct}%`}}/>
+    {g>0&&<div className="ghost" style={{left:`${pct-g}%`,width:`${g}%`}}/>}
+    {(shield||0)>0&&<div className="hpbar-sh" style={{width:`${Math.min(100,shield/max*100)}%`}}/>}
+  </div>;
+}
+
+// v1.0.4: actor card — the only place a unit's HP is shown (left = your side, right = the target)
+function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,ghost,intent,codex,clone}){
+  const[open,setOpen]=useState(false);
+  return <div ref={holdRef(()=>unitSheet({name,icon,hp,maxHp,shield,info,fx,codex}))} className={`panel actor-card ${side}${acting?" acting":""}`} data-codex={codex}>
+    <div className="ac-head">
+      <span className={`medal el--${elemId||"none"} medal--36`}>{icon}</span>
+      <div className="f1 mw0">
+        <div className="ac-name" data-notr={side==="left"?"":undefined}>{name}</div>
+        <div className="ac-sub">{sub||"\u00a0"}</div>
+      </div>
+      <button className="btn btn--icon ac-i" onClick={()=>setOpen(!open)} aria-label="Info" aria-expanded={open}>i</button>
+    </div>
+    {/* v1.0.6: the HP block holds the unit's effects — chips sit right on top of the bar */}
+    <div className="ac-hp">
+      <EffectRow list={fx}/>
+      <HpBar hp={hp} max={maxHp} shield={shield} h={10} ghost={ghost}/>
+      <div className="ac-nums"><span>{`HP ${hp}${(shield||0)>0?` +${shield}`:""} / ${maxHp}`}</span>{ghost>0&&<span className="ghost-txt">{`−${ghost}`}</span>}</div>
+      {/* v1.0.9b: both cards keep room for "Next turn" (also between waves, when no enemy is shown), so the battle screen does not jump */}
+      {clone&&clone.hp>0?<div className="ac-clone2" title="Shadow Clone: takes the hits meant for you">
+          <span className="acc-l">{`👻 Shadow Clone${clone.turnsLeft?` · ${clone.turnsLeft} turns`:""}`}</span>
+          <div className="hpbar acc-bar"><div style={{width:`${Math.max(0,Math.min(100,clone.hp/Math.max(1,clone.maxHp)*100))}%`}}/></div>
+          <span className="acc-n">{`HP ${clone.hp}${(clone.shield||0)>0?` +${clone.shield}`:""} / ${clone.maxHp}`}</span></div>
+      :intent?<div className="ac-nums ac-intent"><span>Next turn:</span><IntentTag it={intent} full/></div>
+        :<div className="ac-nums ac-intent is-empty" aria-hidden="true"/>}
+    </div>
+    {open&&<div className="panel ac-pop">{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}
+      {codex&&<button className="btn btn--sm cx-open" onClick={()=>openCodex(codex)}>📖 Encyclopedia</button>}</div>}
+  </div>;
+}
+
+// v1.0.4: CR gauge in the Epic Seven style — round portraits slide along one track towards the turn mark
+function CrBar({run}){
+  const units=[{key:"player",icon:"🧙",cr:run.pCR||0,pl:true,name:"Player"}];
+  run.enemies.forEach(e=>{if(e.hp>0)units.push({key:e.id,icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,cr:e.cr||0,pl:false,name:e.name})});
+  const next=run.phase==="combat"?predictTurns(run,1)[0]:null;
+  // portraits that sit on top of each other are lifted up and down a little
+  // portraits that land on the same spot stack sideways, the one acting first in front (like a deck of cards)
+  const sorted=[...units].sort((a,b)=>b.cr-a.cr||(a.key===next?-1:b.key===next?1:0));const shift={},z={};let prevP=999,stack=0;
+  const gap=typeof window!=="undefined"&&window.innerWidth<720?14:6;   // v1.0.5: a phone track is short, so portraits touch sooner
+  sorted.forEach((u,i)=>{const p=Math.max(0,Math.min(100,u.cr));if(prevP-p<gap){stack++}else stack=0;shift[u.key]=stack*-22;z[u.key]=50-i;prevP=p});
+  return <div className="panel crbar">
+    <div className="cr-info">
+      <span className="cr-round">Round {Math.max(1,run._roundNum||1)}</span>
+      <span className="cr-stage">{run.mode==="pvp"?`Duel · turn ${Math.min(PVP_RULES.maxTurns,(run._playerTurns||0)+1)}/${PVP_RULES.maxTurns}`:`Stage ${run.stage} · Wave ${run.wave}/${run.tw}`}</span>
+      {isMilestoneStage(run.mode,run.stage)&&<span className="ms-tag">Milestone</span>}
+    </div>
+    <div className="cr-track">
+      <div className="cr-line">{[25,50,75].map(t=><span key={t} className="cr-tick" style={{left:`${t}%`}}/>)}</div>
+      {units.map(u=>{const p=Math.max(0,Math.min(100,u.cr));
+        return <span key={u.key} title={`${u.name} · CR ${Math.floor(u.cr)}`}
+          className={`cr-unit ${u.pl?"pl":"en"}${next===u.key?" now":""}${u.cr<0?" low":""}${shift[u.key]!==0?" stk":""}`} tabIndex={0} data-key={u.key}
+           style={{left:`calc(18px + (100% - 36px) * ${p/100} + ${shift[u.key]}px)`,zIndex:z[u.key]}}>{u.icon}
+          <span className="cr-pct">{Math.floor(u.cr)}</span></span>})}
+    </div>
+  </div>;
+}
+
+// v1.0.7 (A1): what an enemy will do on its next turn. The enemy AI picks without randomness, so this is what it will use
+// unless the fight changes first (e.g. its HP drops under 40% and a heal becomes its choice).
+function enemyIntent(e,run){
+  if(!e||e.hp<=0)return null;if(e.stunned)return{icon:"💫",name:"Stunned",kind:"skip"};
+  if(e.hero)return{icon:"⚔",name:"Follows its owner's skill plan",kind:"atk"};
+  const skills=e.skills||[{name:"Action",cd:0,mult:1.0,aoe:false}];const cds=e.skillCds||skills.map(()=>0);
+  const sk=skills[(e.provoked||0)>0?0:chooseEnemySkill(e,skills,cds)]||skills[0];
+  const kind=sk.heal?"heal":sk.buff?"buff":sk.aoe?"aoe":"atk";
+  const icon={heal:"✚",buff:"▲",aoe:"✸",atk:"⚔"}[kind];
+  const fx=sk.buff&&EFFECTS[sk.buff]?`(${EFFECTS[sk.buff].name})`:sk.heal?`(+${sk.heal}% HP)`:"";
+  // v1.0.8: estimated damage to the player and the chance of the effect it carries
+  let dmg=null,eff=null;
+  if(run&&(sk.mult||0)>0&&!sk.heal&&!sk.buff){
+    const cs0=combatStats(run.equips,run.buffs,run.mastery);const mp=martialPassives(run.martial);
+    const dr=Math.min(50,cs0.dmgReduce+mp.dmgReduce)/100;
+    const def=calcDef(run.equips,run.cl||1,run.buffs,run.mastery)+((run.defBuff||0)>0?(run.defBuffAmt||0):0);
+    let a=Math.floor(e.atk*sk.mult);if(e.enraged)a=Math.floor(a*1.1);if((e.atkUp||0)>0)a=Math.floor(a*1.1);
+    if((e.atkDown||0)>0)a=Math.floor(a*(1-(e.atkDownPct||12)/100));
+    dmg=Math.max(1,Math.floor((a-Math.floor(def*0.45))*(1-dr)));
+    if(sk.eff&&EFFECTS[sk.eff]){const res=calcEffRes(run.equips,run.buffs,run.mastery);const base=sk.effC||0;
+      eff={id:sk.eff,icon:EFFECTS[sk.eff].icon,name:EFFECTS[sk.eff].name,chance:Math.round(Math.max(Math.min(base,15),base-res))}}}
+  else if(sk.eff&&EFFECTS[sk.eff])eff={id:sk.eff,icon:EFFECTS[sk.eff].icon,name:EFFECTS[sk.eff].name,chance:null};
+  const lethal=dmg!=null&&run&&dmg>=(run.hp+(run.shield||0));
+  return{icon,name:sk.name||"Action",mult:(sk.mult||0)>0?`×${sk.mult}`:"",fx,kind,dmg,eff,lethal,dual:!!e.hasDualAtk};
+}
+// v1.0.8: compact on the battlefield (icon, damage, effect icon); full on the enemy card
+function IntentTag({it,soon,full}){if(!it)return null;
+  const tip=[`${it.name}${it.mult?" "+it.mult:""}`,it.dmg!=null?`≈${it.dmg} DMG${it.kind==="aoe"?" (all)":""}${it.dual?" · 30% to strike again":""}`:"",
+    it.eff?`${it.eff.name}${it.eff.chance!=null?` ${it.eff.chance}%`:""}`:"",it.fx].filter(Boolean).join(" · ");
+  return <span className={`intent${soon?" soon":""}${it.lethal?" lethal":""}${full?" full":""}`} title={tip} aria-label={tip}>
+  <span>{it.icon}</span>{full&&<span>{it.name}</span>}{it.dmg!=null&&<b>{`≈${it.dmg}`}</b>}{full&&it.dmg!=null&&<span className="fs-xs">DMG</span>}
+  {it.eff&&<span className="int-eff">{it.eff.icon}{full&&<span>{it.eff.name}</span>}{it.eff.chance!=null&&<span>{`${it.eff.chance}%`}</span>}</span>}
+  {full&&it.fx&&<span>{it.fx}</span>}{it.dmg==null&&!full&&it.kind!=="atk"&&<span>{it.name}</span>}</span>}
+function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
+  const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
+  const pReady=pCR>=100;
+  const rr=REALM_RANK(cl);
+  const atBreak=cl%10===0&&cl<MAX_CHAR_LV;const pillForRank=pills?.find(p=>p.rank===rr);const canBreak=atBreak&&pillForRank;
+  const moves=martial?.moves||[DEFAULT_S1];
+  const logRef=useRef(null);const[logView,setLogView]=useState("log");
+  const[logOpen,setLogOpen]=useState(false); // v1.1.0: on phones the log stays folded until asked for
+  useEffect(()=>{if(logRef.current)logRef.current.scrollTop=logRef.current.scrollHeight},[run.log.length,logView,logOpen]);
+  const tgt=run.enemies[targetIdx]?.hp>0?run.enemies[targetIdx]:run.enemies.find(e=>e.hp>0);
+  const cs=combatStats(equips,buffs,mastery);
+  const pSpd=run._adjustedPSpd||playerSpdOf(equips,buffs,mastery,martial);
+  const pInfo=[["ATK",calcAtk(equips,stage,cl,buffs,mastery)],["DEF",calcDef(equips,cl,buffs,mastery)],["SPD",pSpd],["CR",Math.floor(pCR)],
+    ["CRT",`${Math.min(100,calcCritR(equips,buffs,mastery))}%`],["CDM",`${calcCritD(equips,buffs,mastery)}%`],
+    ["EFF",`${calcEff(equips,buffs,mastery)}%`],["RES",`${calcEffRes(equips,buffs,mastery)}%`],["Dodge",`${cs.dodge}%`],["Counter",`${cs.counter}%`]];
+  const eInfo=e=>[["ATK",e.atk],["DEF",e.def||0],["SPD",e.spd],["CR",Math.floor(e.cr||0)],["RES",`${e.res||0}%`],["Element",ELEM_MAP[e.elemId]?.name||"—"]];
+  const eFlash=run._eFlash;
+  const hunt=run.mode?.startsWith?.("hunt_");
+  const nextKey=phase==="combat"?predictTurns(run,1)[0]:null;
+  // v1.0.7 (A2): HP the skill under the pointer would remove from the target (after its shield)
+  const pm=previewMove!=null&&phase==="combat"&&pReady?moves[previewMove]:null;
+  let ghost=0;if(pm&&pm.power>0&&tgt){let d=previewDmg(equips,stage,pm,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
+    if(tgt.hasAoeResist&&(pm.aoe||pm.semiAoe))d=Math.floor(d*0.5);if((tgt.defBreakTurns||0)>0)d=Math.floor(d*1.5);ghost=Math.min(tgt.hp,Math.max(0,d-(tgt.shield||0)))}
+  const ms=isMilestoneStage(run.mode,stage);
+  const pw=useMemo(()=>powerOf(run),[run.equips,run.cl,run.buffs,run.martial,run.masteryLv,run.elemId]);
+  return(<div className="battle">
+    <CrBar run={run}/>
+    <div className="battle-main">
+      <div className="battle-left">
+        <div className="arena2">
+          <div className="side side-l">
+            <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:"🧙",hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color}}>
+              <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}>🧙</div>
+              {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
+            </div>
+            {run.clone&&run.clone.hp>0&&<div className="unit clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color}}>
+              <div className="u-sprite">👻</div>
+              <span className="u-tag" aria-hidden="true">Clone</span>
+              {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
+            </div>}
+          </div>
+          <div className="side side-r">
+            {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
+              return <div key={e.id} className={`unit enemy${e.isBoss?" boss":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+                title={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color}}>
+                {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
+                <div className={`u-sprite an-${alive?"idle":"dead"}`}>{ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN}</div>
+                {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
+              </div>})}
+          </div>
+          {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
+          {phase==="combat"&&wave>0&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
+          {castFx&&<div className="flash" key={"p"+run.combatSeq}>{castFx.move.icon} {castFx.move.name}</div>}
+          {!castFx&&eFlash&&phase==="combat"&&<div className="flash small" key={"e"+eFlash.k}>{eFlash.by}: {eFlash.name}</div>}
+        </div>
+        <div className="cards">
+          <ActorCard side="left" clone={run.clone} name={run.heroName||"Player"} icon="🧙" elemId={elem?.id} hp={hp} maxHp={maxHp} shield={run.shield}
+            fx={playerEffects(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span> · </span><span>{REALMS[rr]}</span><span> · </span><b className="c-g">{`Power ${pw}`}</b></>}/>
+          {tgt?<ActorCard side="right" name={tgt.name} icon={ENEMY_EMOJI[tgt.defId]||ENEMY_ICON_UNKNOWN} elemId={tgt.elemId} hp={tgt.hp} maxHp={tgt.maxHp} shield={tgt.shield}
+            fx={enemyEffects(tgt)} info={eInfo(tgt)} acting={nextKey===tgt.id} sub={tgt.isMilestone?"Milestone Boss":tgt.isBoss?"Boss":tgt.isElite?"Elite":null}
+            ghost={ghost} intent={phase==="combat"?enemyIntent(tgt,run):null} codex={codexIndex().map["en:"+tgt.defId]?"en:"+tgt.defId:undefined}/>
+            :<div className="panel actor-card right empty">—</div>}
+        </div>
+        <div className="skills2">
+          {moves.filter(Boolean).map((m,mi)=>{const onCd=(m.currentCd||0)>0;
+            const cloneLock=m.type==="phantom_s2"&&(!run.clone||run.clone.hp<=0);
+            const dis=phase!=="combat"||!pReady||onCd||cloneLock;
+            let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
+              est=`~${d}`}
+            /* v1.0.9: aria-disabled instead of disabled, so the effect chips inside (and their Encyclopedia button) still answer the pointer */
+            return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} className={`btn skill2${dis?" is-dis":""}`} title={skillText(m,martial)}
+              onMouseEnter={()=>onPreviewSkill&&onPreviewSkill(mi)} onMouseLeave={()=>onPreviewSkill&&onPreviewSkill(null)} onFocus={()=>onPreviewSkill&&onPreviewSkill(mi)} onBlur={()=>onPreviewSkill&&onPreviewSkill(null)}>
+              <span className="sk-key">{mi+1}</span>
+              <span className="sk-icon">{m.icon}</span>
+              <span className="sk-name">{m.name}</span>
+              {moveEffects(m).length>0&&<span className="sk-fx">{moveEffects(m).map(f=><EffectChip key={f.id} fx={f} size="sm"/>)}</span>}
+              <span className="sk-meta">{onCd?`CD ${m.currentCd}`:""}{est&&<span className="sk-est">{onCd?" ":""}{est}</span>}{!onCd&&!est?"\u00a0":""}</span>
+            </button>})}
+        </div>
+        <div className="controls">
+          <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode}><span className="dot"/>Auto</button>
+          {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl${autoSpeed===sp?" on":""}`}>{sp}×</button>)}
+          <button onClick={onShowSkillPlan} className={`btn ctl${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙<span className="ctl-l"> Skills</span></button>
+          {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Rank-up" title="Rank-up">{pillForRank.icon}<span className="ctl-l"> Rank-up</span></button>}
+          <div className="f1"/>
+          {phase==="loot_ready"&&wave>=tw&&onMenu&&!run.mode?.startsWith?.("hunt_")&&<button onClick={onMenu} className="btn ctl" title="Save this run and go back to the main menu">☰<span className="ctl-l"> Main menu</span></button>}   {/* v1.1.2: after a whole stage */}
+          {phase==="loot_ready"&&<button onClick={onNext} className="btn ctl go">{hunt&&wave===tw-1?"Boss Wave →":"Next →"}<span className="sk-key in">Space</span></button>}
+          {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go">Replay Hunt</button>}
+        </div>
+      </div>
+      <div className={`panel logpanel${logOpen?" open":""}`}>
+        <button className="btn log-toggle" aria-expanded={logOpen} onClick={()=>setLogOpen(o=>!o)}>
+          <span>{logOpen?"Hide the log":"Show the log"}</span><span className="c-2 fs-xs">{(run.reports||[]).length?`Log · Report · ${run.reports.length}`:"Log · Report"}</span><span aria-hidden="true">{logOpen?"▴":"▾"}</span></button>
+        <div className="log-tabs" role="tablist">
+          <button role="tab" aria-selected={logView==="log"} className={`btn btn--ghost log-tab${logView==="log"?" on":""}`} onClick={()=>setLogView("log")}>Log</button>
+          <button role="tab" aria-selected={logView==="rep"} className={`btn btn--ghost log-tab${logView==="rep"?" on":""}`} onClick={()=>setLogView("rep")}>{`Report${(run.reports||[]).length?` · ${run.reports.length}`:""}`}</button>
+        </div>
+        {logView==="log"?<div className="log-body" ref={logRef}>
+          {run.log.slice(-40).map(l=><div key={l.id} className={`log-l ${l.cls||""}`}>{l.msg}</div>)}
+        </div>:<div className="log-body"><BattleReports reports={run.reports||[]}/></div>}
+      </div>
+    </div>
+  </div>)}
+

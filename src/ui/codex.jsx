@@ -1,0 +1,264 @@
+// ===== v1.0.8 Encyclopedia: a list on the left and a page for every subject (layout B), global search, filters, cross-links =====
+// Open a page from anywhere in the game (info pop-ups, right-click on things marked data-codex).
+function openCodex(key){try{window.dispatchEvent(new CustomEvent("homa:codex",{detail:key}))}catch(e){}}
+const CODEX_CATS=[
+  {k:"concepts",l:"Concepts",i:"\uE05B"},{k:"stats",l:"Stats & Caps",i:"\uE057"},
+  {k:"arts",l:"Martial Arts",i:"\uE025"},{k:"skills",l:"Skills",i:"\uE027"},{k:"sets",l:"Gear Sets",i:"\uE028"},
+  {k:"effects",l:"Effects",i:"✦"},{k:"enemies",l:"Enemies",i:"\uE064"},{k:"achieve",l:"Achievements",i:"🏆"}];
+// Stats & Caps (v1.0.8: checked against combatStats / calcCritD / enemy turn code of this version)
+const CODEX_STATS=[
+  {k:"atk",n:"ATK",tag:"tag-atk",d:"Attack power. Most martial arts scale their skills from it.",soft:"",hard:"",src:"Gear (ATK+, ATK%), sets, blessings, faction milestones"},
+  {k:"hp",n:"HP",tag:"tag-hp",d:"Health. When it reaches 0 the run ends. Heaven Canon and Blood Fang scale from it.",soft:"",hard:"",src:"Gear (HP+, HP%), rank, sets, blessings"},
+  {k:"def",n:"DEF",tag:"tag-def",d:"Every hit you take loses DEF × 0.45. Iron Body and Mountain Wall scale from it.",soft:"",hard:"",src:"Gear (DEF+, DEF%), sets, DEF Up"},
+  {k:"spd",n:"SPD",tag:"tag-spd",d:"Fills your CR gauge: twice the SPD means twice the turns. Enemy SPD above 100 counts only 25%.",soft:"",hard:"",src:"Gear (SPD+), sets, Void Step and Star Gate passives"},
+  {k:"crt",n:"CRT%",tag:"tag-crt",d:"Crit chance, 5% to start. −20% against the faction that counters you. Every point above 100% becomes 2% CDM.",soft:"",hard:"100%",src:"Gear (CRT%), sets, Fire milestones"},
+  {k:"cdm",n:"CDM%",tag:"tag-crt",d:"Crit damage, 150% to start.",soft:"",hard:"",src:"Gear (CDM%), sets, overflow CRT"},
+  {k:"eff",n:"EFF%",tag:"tag-eff",d:"Your debuffs land with skill chance + EFF.",soft:"",hard:"",src:"Gear (EFF%), sets"},
+  {k:"res",n:"RES%",tag:"tag-def",d:"Enemy debuffs land with skill chance − RES, never below 15% (or the skill chance if that is lower).",soft:"",hard:"",src:"Gear (RES%), sets"},
+  {k:"pierce",n:"Pierce%",tag:"tag-atk",d:"Ignores this share of the enemy's DEF. Skills marked Pierce ignore all of it.",soft:"",hard:"50%",src:"Sets, Fire milestones, branches"},
+  {k:"lifesteal",n:"Lifesteal%",tag:"tag-hp",d:"Heals you for this share of the damage you deal.",soft:"20%",hard:"25%",src:"Sets, blessings"},
+  {k:"dmgred",n:"DMG Red%",tag:"tag-def",d:"Lowers every hit you take.",soft:"40%",hard:"50%",src:"Sets, Earth milestones, martial passives"},
+  {k:"dodge",n:"Dodge%",tag:"tag-spd",d:"Chance to evade an attack completely.",soft:"30%",hard:"40%",src:"Sets, faction milestones"},
+  {k:"counter",n:"Counter%",tag:"tag-atk",d:"Chance to strike back with S1 when hit. Counter damage = S1 × (1 − rate × 0.2).",soft:"",hard:"100%",src:"Sets, martial passives, Fire milestones"},
+  {k:"regen",n:"Regen%",tag:"tag-hp",d:"Heals this share of max HP at the start of each of your turns.",soft:"",hard:"",src:"Sets, faction milestones"},
+  {k:"dmgpct",n:"DMG%",tag:"tag-atk",d:"Raises all damage you deal.",soft:"",hard:"",src:"Sets, faction milestones"},
+  {k:"healpow",n:"Heal power%",tag:"tag-hp",d:"Raises every heal you receive. Heal Block stops all of it.",soft:"",hard:"",src:"Sets, Water milestones"},
+  {k:"shieldpct",n:"Shield%",tag:"tag-def",d:"You start a battle with a shield of this share of max HP.",soft:"",hard:"",src:"Sets, blessings, Earth milestones"},
+];
+const CODEX_CONCEPTS=[
+  {k:"damage",n:"Damage you deal",i:"⚔",body:[
+    ["Formula","DMG = scaling stat × skill power × rarity × faction × crit × (1 + DMG%) × (1 − enemy DEF reduction)"],
+    ["Enemy DEF","Reduction = DEF ÷ (DEF + 1200), at most 50%. Pierce% removes part of the DEF first; Pierce skills ignore it all. DEF Break halves it."],
+    ["Faction","Hitting the faction you counter: ×1.28. Hitting the faction that counters you: ×0.80 and −20% CRT."],
+    ["Bosses","AoE Resist bosses take 50% from AoE and semi-AoE skills. Shield bosses absorb hits first."]],links:["c:received","st:crt","st:pierce","fx:def_break"]},
+  {k:"received",n:"Damage you take",i:"\uE058",body:[
+    ["Formula","Hit = max(1, enemy ATK × skill multiplier − your DEF × 0.45) × (1 − DMG Red%)"],
+    ["Order","Shield absorbs first. Dodge evades the whole hit. Reflect sends 28% back. Counter may strike back with S1."],
+    ["Debuffs","An enemy debuff lands with (skill chance − your RES), never below 15%. Fortify blocks them."],
+    ["Intent","The tag above each enemy shows its next action, the damage it will roughly deal to you and the chance of its effect. A red tag means that hit could knock you out."]],links:["st:def","st:dmgred","st:dodge","st:res","fx:eff_resist"]},
+  {k:"turns",n:"Turn order (CR gauge)",i:"⏩",body:[
+    ["CR gauge","Every unit fills its CR by its SPD. At 100 it acts and drops to 0. The bar at the top of the battle shows who acts next."],
+    ["Changing it","CR Push moves a unit forward; CR Delay moves it back by 25 (down to −50). SPD Down fills the gauge 20% slower."],
+    ["Enemy SPD","Enemy SPD above 100 counts only 25%, so very fast enemies do not take every turn."]],links:["st:spd","fx:cr_push","fx:cr_delay","fx:spd_down"]},
+  {k:"rarity",n:"Rarity and upgrades",i:"◆",body:[
+    ["Levels","Common +3, Uncommon +6, Rare +9, Epic/Legendary/Mythic +15. Every 3 levels adds or raises a substat."],
+    ["Power","Martial arts of higher rarity multiply their skill power (see the table below)."]],table:"rarity",links:["c:hunt","c:fusion"]},
+  {k:"fusion",n:"Fusion and T2 skills",i:"⚗",body:[
+    ["Fusion","Fuse two martial arts to make a T2 art. Each slot takes one T2 skill made from the two parents' skills."],
+    ["Power","T2 power = 60% of art A's skill + 40% of art B's skill, +12%. Fusing an art with itself adds +5% more."],
+    ["Branches","Every T2 skill in the same slot shares one upgrade-branch table (+5, +10, +15)."]],links:["cat:skills","cat:arts"]},
+  {k:"hunt",n:"Hunts, trial seals and Trophies",i:"\uE053",body:[
+    ["Hunts","Five waves ending in a Hunt boss. Each Hunt drops the sets of its group. Legendary and Mythic gear only drop from Hard and Insane."],
+    ["Trial seals","Optional: Fury (boss ATK +25%), Bulwark (HP +30%), Swiftness (SPD +15%), Escort (an elite joins). Each seal gives +1 Trophies and +4% for every drop to roll one rarity higher."],
+    ["Trophies","Easy 1, Medium 2, Hard 3, Insane 4 per boss. Spend it in the Shop. Legendary needs a Hard clear of a Hunt holding that set; Mythic needs Insane."]],links:["c:endless","cat:sets"]},
+  {k:"endless",n:"Endless milestones",i:"♾",body:[
+    ["Milestones","Every 10th Endless stage ends with a milestone boss: +30% HP and one boss special (Shield, Dual Attack, AoE Resist, Revive, Reflect in turn)."],
+    ["Rewards","The first clear of each milestone gives Trophies."],
+    ["Scaling","Enemies grow faster until stage 20, then slower. From stage 30 bosses carry a regenerating shield."]],links:["c:hunt","fx:revive","fx:aoe_resist"]},
+];
+const CODEX_ACH=[{k:"kills",icon:"💀",label:"Monsters Slain"},{k:"items",icon:"📦",label:"Items Collected"},{k:"arts",icon:"📜",label:"Arts Learned"},
+  {k:"stages",icon:"⛰",label:"Stages Cleared"},{k:"fusions",icon:"⚗",label:"Fusions Done"},{k:"enhances",icon:"💎",label:"Enhancements"},{k:"endlessBest",icon:"♾",label:"Endless Best Stage"}];
+const HUNT_BOSSES=HUNT_GROUPS.flatMap(g=>g.bosses.map(b=>({...b,_group:g})));
+const fxOfSkill=m=>genSkillTags(m).filter(t=>EFFECTS[t]);
+let _codexIdx=null;
+function codexIndex(){
+  if(_codexIdx)return _codexIdx;const L=[];
+  const add=(key,cat,name,icon,extra={})=>L.push({key,cat,name,icon,...extra});
+  CODEX_CONCEPTS.forEach(c=>add("c:"+c.k,"concepts",c.n,c.i));
+  CODEX_STATS.forEach(s=>add("st:"+s.k,"stats",s.n,"",{tag:s.tag}));
+  // v1.0.8b: factions live in their own tab (more detailed), not in the Encyclopedia
+  MARTIAL_SCHOOLS.forEach(sc=>add("art:"+sc.id,"arts",sc.name,sc.moves[0]?.icon||"?",{fx:[...new Set(sc.moves.flatMap(fxOfSkill))]}));
+  MARTIAL_SCHOOLS.forEach(sc=>sc.moves.forEach((m,mi)=>add("sk:"+m.id,"skills",m.name,m.icon,{grp:"T1",tier:1,fx:fxOfSkill(m),sub:`${sc.name} · S${mi+1}`})));
+  (T2_SKILL_LIB._all||[]).forEach(sk=>add("t2:"+sk.id,"skills",sk.name,sk.icon,{grp:"T2",tier:2,fx:fxOfSkill(sk),sub:`${MARTIAL_SCHOOLS[sk.parentA.school]?.name} × ${MARTIAL_SCHOOLS[sk.parentB.school]?.name} · S${sk.parentA.slot+1}`}));
+  EQUIP_SETS.forEach(s=>add("set:"+s.id,"sets",s.name,s.icon));
+  ["buff","debuff","instant","passive"].forEach(k=>Object.values(EFFECTS).filter(ef=>ef.kind===k).forEach(ef=>add("fx:"+ef.id,"effects",ef.name,ef.icon,{grp:k})));
+  MINION_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Minions"}));
+  ELITE_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Elites"}));
+  BOSS_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Bosses"}));
+  HUNT_BOSSES.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Hunt bosses"}));
+  add("page:achieve","achieve","Achievements","🏆");
+  _codexIdx={list:L,map:Object.fromEntries(L.map(e=>[e.key,e]))};return _codexIdx;
+}
+const CODEX_GRP_L={T1:"T1 skills",T2:"T2 skills (fusion)",buff:"Buffs",debuff:"Debuffs",instant:"Instant",passive:"Passive"};
+// text used for search: English name, its Vietnamese form, and the sub line
+function codexHay(e){const n=(e.name+" "+(e.sub||""));return(n+" "+trText(n)).toLowerCase()}
+const CodexCtx=React.createContext({go:()=>{}});
+function CxLink({k,label}){const{go}=React.useContext(CodexCtx);const e=codexIndex().map[k];
+  const cat=k.startsWith("cat:")?CODEX_CATS.find(c=>"cat:"+c.k===k):null;
+  if(!e&&!cat)return label?<span>{label}</span>:null;
+  return <button type="button" className="btn cx-chip" onClick={()=>go(k)}><span className="cx-ci">{e?(e.icon||<Tag cls={e.tag||"tag-atk"}>{e.name}</Tag>):cat.i}</span><span>{label||(e?e.name:cat.l)}</span></button>}
+function CxInfo({items}){return <div className="cx-info">{items.filter(Boolean).map(([l,v],i)=><div key={i} className="cx-cell"><span>{l}</span><b>{v}</b></div>)}</div>}
+function CxSec({t,children}){return <section className="cx-sec"><h3>{t}</h3>{children}</section>}
+function CxRel({keys}){const ks=[...new Set(keys.filter(Boolean))].slice(0,6);return ks.length?<CxSec t="Related"><div className="cx-chips">{ks.map(k=><CxLink key={k} k={k}/>)}</div></CxSec>:null}
+function CxBranches({branches,base}){return branches?<div className="cx-br">{[5,10,15].map(lv=><div key={lv} className="cx-brc"><div className="cx-brl">{`+${lv}`}</div>
+  {(branches[lv]||[]).map((b,i)=><div key={i} className="cx-bro"><b>{b.n}</b><span>{branchText(b,base)}</span></div>)}</div>)}</div>:<div className="fs-sm c-2">No branch data for this slot.</div>}
+function skillInfo(m){return[["Power",`×${m.power}`],["Cooldown",m.cd>0?`${m.cd} turns`:"—"],["Target",m.aoe?"All enemies":m.semiAoe?`Semi-AoE (${m.semiAoe})`:"One enemy"],
+  m.eff&&EFFECTS[m.eff]?["Effect",`${EFFECTS[m.eff].name} ${m.effChance||0}%`]:null]}
+// enemy numbers at a given stage — the same formulas the battle uses (no random part)
+function codexEnemyAt(def,kind,stage,mode){
+  const em=mode==="endless"?(stage<=20?1+stage*.15:1+20*.15+(stage-20)*.08):1.0+stage*0.05;const ss=1+Math.max(0,stage-3)*0.06;
+  if(kind==="hunt"){const d=HUNT_DIFF[stage];const eq=d.eqStage;const em2=eq<=20?1+eq*.15:1+20*.15+(eq-20)*.08;const ss2=1+Math.max(0,eq-3)*0.06;
+    return{hp:Math.round((100+eq*30+8)*def.hpM*em2*ss2),atk:Math.round((9+eq*4.5+1.3)*def.atkM*em2*ss2),spd:capEnemySpd(Math.floor((62+eq*5.5+1.2)*def.spdM))}}
+  if(kind==="elite"){const hp=70+stage*22+6,atk=7+stage*4+1.1;return{hp:Math.round(hp*def.hpM*em*ss),atk:Math.round(atk*def.atkM*em*ss),spd:capEnemySpd(Math.floor((82+stage*3.5)*def.spdM))}}
+  const boss=kind==="boss";const w=boss?stageWaves(mode,stage):1;
+  const hp=boss?(100+stage*30+w*8):(42+stage*14+w*4),atk=boss?(9+stage*4.5+w*1.3):(5+stage*3.2+w*.9),sp=boss?(88+stage*4.5+w*1.0):(75+stage*3.2+w*0.5);
+  return{hp:Math.round(hp*def.hpM*em*ss),atk:Math.round(atk*def.atkM*em*ss),spd:capEnemySpd(Math.floor(sp*def.spdM))}}
+function enemySkillLine(sk){return[sk.mult>0?`×${sk.mult}`:null,sk.cd>0?`CD ${sk.cd}`:null,sk.aoe?"AoE":null,sk.heal?`Heal ${sk.heal}%`:null,sk.drain?"Drain":null].filter(Boolean).join(" · ")}
+// ---- the pages
+function CodexPage({k,run}){
+  const{go}=React.useContext(CodexCtx);const IDX=codexIndex();
+  const head=(icon,name,sub,cls)=><header className={`cx-h${cls?" "+cls:""}`}><span className="cx-hi">{icon}</span><div className="mw0"><h2>{name}</h2>{sub&&<div className="cx-sub">{sub}</div>}</div></header>;
+  if(k==="home"){return <article className="cx-art">{head("\uE05B","Encyclopedia","Everything in Path of Heroes, one page per subject")}
+    <div className="cx-grid">{CODEX_CATS.map(c=><button key={c.k} className="btn cx-card" onClick={()=>go("cat:"+c.k)}><span className="cx-ci">{c.i}</span><b>{c.l}</b><span className="fs-xs c-2">{`${IDX.list.filter(e=>e.cat===c.k).length} pages`}</span></button>)}</div></article>}
+  if(k.startsWith("cat:")){const c=CODEX_CATS.find(x=>"cat:"+x.k===k);const items=IDX.list.filter(e=>e.cat===c.k&&e.grp!=="T2");
+    return <article className="cx-art">{head(c.i,c.l,`${IDX.list.filter(e=>e.cat===c.k).length} pages`)}
+      <div className="cx-grid">{items.map(e=><button key={e.key} className="btn cx-card" onClick={()=>go(e.key)}><span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><b>{e.name}</b>{e.sub&&<span className="fs-xs c-2">{e.sub}</span>}</button>)}</div>
+      {c.k==="skills"&&<div className="fs-sm c-2 mt-2">{`T2 skills (${(T2_SKILL_LIB._all||[]).length}) are in the list; use the filter or search to find one.`}</div>}</article>}
+  const [pre,id]=[k.slice(0,k.indexOf(":")),k.slice(k.indexOf(":")+1)];
+  if(pre==="c"){const c=CODEX_CONCEPTS.find(x=>x.k===id);if(!c)return null;
+    return <article className="cx-art">{head(c.i,c.n,"Concept")}
+      {c.body.map(([t,d])=><CxSec key={t} t={t}><p>{d}</p></CxSec>)}
+      {c.table==="rarity"&&<CxSec t="Martial art rarity power"><CxInfo items={Object.entries(RARITY_MULT).map(([r,m])=>[R_NAME[r],`×${m}`])}/></CxSec>}
+      <CxRel keys={c.links}/></article>}
+  if(pre==="st"){const s=CODEX_STATS.find(x=>x.k===id);if(!s)return null;
+    return <article className="cx-art">{head(<Tag cls={s.tag}>{s.n}</Tag>,s.n,"Stat")}
+      <CxInfo items={[["Soft cap",s.soft||"—"],["Hard cap",s.hard||"—"]]}/>
+      <CxSec t="What it does"><p>{s.d}</p>{s.soft&&<p className="c-2 fs-sm">Above the soft cap, extra points count half.</p>}</CxSec>
+      <CxSec t="Where it comes from"><p>{s.src}</p></CxSec>
+      <CxSec t="All stats"><table className="cx-tbl"><thead><tr><th>Stat</th><th>Soft</th><th>Hard</th></tr></thead><tbody>
+        {CODEX_STATS.map(x=><tr key={x.k} className={x.k===id?"on":""}><td><button className="btn btn--sm btn--ghost cx-tlink" onClick={()=>go("st:"+x.k)}>{x.n}</button></td><td>{x.soft||"—"}</td><td>{x.hard||"—"}</td></tr>)}</tbody></table></CxSec>
+      <CxRel keys={["c:damage","c:received"]}/></article>}
+  if(pre==="art"){const sc=MARTIAL_SCHOOLS.find(x=>x.id===id);if(!sc)return null;const si=MARTIAL_SCHOOLS.indexOf(sc);
+    const fx=[...new Set(sc.moves.flatMap(fxOfSkill))];
+    return <article className="cx-art">{head(sc.moves[0]?.icon,sc.name,"Martial art")}
+      <CxInfo items={[["Scales from",{atk:"ATK",def:"DEF",hp:"HP",spd:"SPD",atk_elem:"ATK + faction"}[sc.scaleStat]||sc.scaleStat],["Style",(sc.tags||[]).map(t=>t.replace("tag-","").toUpperCase()).join(" · ")],["T2 fusions",`${(T2_SKILL_LIB._all||[]).filter(t=>t.parentA.school===si||t.parentB.school===si).length} skills`]]}/>
+      <CxSec t="How it plays"><p>{sc.desc}</p></CxSec>
+      <CxSec t="Skills (T1)"><div className="cx-list">{sc.moves.map((m,mi)=><button key={m.id} className="btn cx-row" onClick={()=>go("sk:"+m.id)}>
+        <span className="cx-ci">{m.icon}</span><span className="f1 mw0"><b>{`S${mi+1} · ${m.name}`}</b><span className="fs-xs c-2">{skillText(m,sc)}</span></span>
+        <span className="fs-xs c-2">{`×${m.power}${m.cd?` · CD ${m.cd}`:""}`}</span></button>)}</div></CxSec>
+      {fx.length>0&&<CxSec t="Effects it uses"><div className="cx-chips">{fx.map(f=><CxLink key={f} k={"fx:"+f}/>)}</div></CxSec>}
+      <CxRel keys={["c:fusion","c:rarity",...MARTIAL_SCHOOLS.filter(o=>o!==sc&&o.scaleStat===sc.scaleStat).map(o=>"art:"+o.id)]}/></article>}
+  if(pre==="sk"){let sc=null,mi=0,m=null;MARTIAL_SCHOOLS.forEach(s=>s.moves.forEach((x,i)=>{if(x.id===id){sc=s;mi=i;m=x}}));if(!m)return null;
+    return <article className="cx-art">{head(m.icon,m.name,`${sc.name} · S${mi+1} · Tier 1`)}
+      <CxInfo items={skillInfo(m)}/>
+      <CxSec t="What it does"><p>{skillText(m,sc)}</p><div className="cx-chips">{genSkillTags(m).map(t=>EFFECTS[t]?<CxLink key={t} k={"fx:"+t}/>:<span key={t} className="cx-tag">{skillTagName(t)}</span>)}</div></CxSec>
+      <CxSec t="Upgrade branches"><CxBranches branches={sc.branches?.[mi]} base={m}/></CxSec>
+      <CxRel keys={["art:"+sc.id,...sc.moves.filter(x=>x!==m).map(x=>"sk:"+x.id),"c:fusion"]}/></article>}
+  if(pre==="t2"){const sk=(T2_SKILL_LIB._all||[]).find(x=>x.id===id);if(!sk)return null;const A=MARTIAL_SCHOOLS[sk.parentA.school],Bs=MARTIAL_SCHOOLS[sk.parentB.school];
+    return <article className="cx-art">{head(sk.icon,sk.name,`${A?.name} × ${Bs?.name} · S${sk.parentA.slot+1} · Tier 2`)}
+      <CxInfo items={skillInfo(sk)}/>
+      <CxSec t="What it does"><p>{skillText(sk)}</p><div className="cx-chips">{genSkillTags(sk).map(t=>EFFECTS[t]?<CxLink key={t} k={"fx:"+t}/>:<span key={t} className="cx-tag">{skillTagName(t)}</span>)}</div></CxSec>
+      <CxSec t="Made from"><div className="cx-chips"><CxLink k={"sk:"+A?.moves[sk.parentA.slot]?.id}/><CxLink k={"sk:"+Bs?.moves[sk.parentB.slot]?.id}/></div></CxSec>
+      <CxSec t="Upgrade branches"><p className="fs-sm c-2">{`Every T2 skill in slot S${sk.parentA.slot+1} shares this table.`}</p><CxBranches branches={T2_SKILL_LIB._branches(sk)[sk.parentA.slot]} base={sk}/></CxSec>
+      <CxRel keys={["art:"+A?.id,"art:"+Bs?.id,"c:fusion"]}/></article>}
+  if(pre==="set"){const s=EQUIP_SETS.find(x=>x.id===id);if(!s)return null;const groups=HUNT_GROUPS.filter(g=>g.sets.includes(id));
+    const fx=Object.keys(EFFECTS).filter(f=>["b2","b4","b6"].some(b=>s[b]&&new RegExp("\\b"+EFFECTS[f].name+"\\b","i").test(s[b].desc)));
+    return <article className="cx-art">{head(s.icon,s.name,"Gear set")}
+      <CxInfo items={[["Pieces",["b2","b4","b6"].filter(b=>s[b]).map(b=>b.slice(1)).join(" / ")],["Hunts",groups.map(g=>g.name).join(", ")||"Endless and Story only"],["Shop","Epic · Legendary after Hard · Mythic after Insane"]]}/>
+      {GEAR_ART.has(id)&&<div className="cx-gear" aria-label="The six pieces">{EQUIP_SLOTS.map(sl=><figure key={sl.id}><img src={gearArtOf(id,sl.id)} alt="" loading="lazy"/><figcaption className="fs-xs c-2">{sl.name}</figcaption></figure>)}</div>}
+      <CxSec t="Set bonuses">{["b2","b4","b6"].map(b=>s[b]?<div key={b} className="cx-bonus"><b>{`${b.slice(1)} pieces`}</b><span>{s[b].desc}</span></div>:null)}</CxSec>
+      <CxSec t="Where to get it"><p>{groups.length?`Hunt bosses of ${groups.map(g=>g.name).join(" and ")} drop this set. Endless and Story waves can drop any set. The Shop sells it for Trophies.`:"Endless and Story waves can drop it."}</p></CxSec>
+      <CxRel keys={[...fx.map(f=>"fx:"+f),...groups.flatMap(g=>g.sets.filter(x=>x!==id).map(x=>"set:"+x)),"c:hunt"]}/></article>}
+  if(pre==="fx"){const ef=EFFECTS[id];if(!ef)return null;
+    const skills=[];MARTIAL_SCHOOLS.forEach(sc=>sc.moves.forEach(m=>{if(fxOfSkill(m).includes(id))skills.push("sk:"+m.id)}));
+    const foes=[...BOSS_DEFS,...MINION_DEFS,...ELITE_DEFS,...HUNT_BOSSES].filter(d=>(d.skills||[]).some(sk=>sk.eff===id||sk.buff===id)||(d.specials||[]).includes(id)).map(d=>"en:"+d.id);
+    const t2n=(T2_SKILL_LIB._all||[]).filter(t=>fxOfSkill(t).includes(id)).length;
+    return <article className="cx-art">{head(<EffectChip fx={{id,turns:0}}/>,ef.name,{buff:"Buff — helps its owner",debuff:"Debuff — harms its owner",instant:"Instant — happens once",passive:"Passive — always on"}[ef.kind])}
+      <CxInfo items={[["Kind",{buff:"Buff",debuff:"Debuff",instant:"Instant",passive:"Passive"}[ef.kind]],["Lasts",ef.dur?`${ef.dur} turns`:"—"],ef.kind==="debuff"?["Resisted by","RES%"]:null]}/>
+      <CxSec t="What it does"><p>{ef.desc}</p></CxSec>
+      {skills.length>0&&<CxSec t="T1 skills that use it"><div className="cx-chips">{skills.map(s=><CxLink key={s} k={s}/>)}</div>{t2n>0&&<p className="fs-sm c-2">{`Also on ${t2n} T2 skills — filter the list by this effect to see them.`}</p>}</CxSec>}
+      {foes.length>0&&<CxSec t="Enemies that use it"><div className="cx-chips">{foes.map(s=><CxLink key={s} k={s}/>)}</div></CxSec>}
+      <CxRel keys={[ef.kind==="debuff"?"st:res":null,ef.kind==="debuff"?"st:eff":null,"c:received"]}/></article>}
+  if(pre==="en"){const ent=IDX.map[k];const def=[...MINION_DEFS,...ELITE_DEFS,...BOSS_DEFS,...HUNT_BOSSES].find(d=>d.id===id);if(!def)return null;
+    const kind=ent.grp==="Minions"?"minion":ent.grp==="Elites"?"elite":ent.grp==="Bosses"?"boss":"hunt";
+    const bi=BOSS_DEFS.indexOf(def);
+    const rows=kind==="hunt"?HUNT_DIFF.map((d,i)=>[d.name,codexEnemyAt(def,"hunt",i)]):kind==="boss"?[[`Story ${bi+1}`,codexEnemyAt(def,"boss",bi+1,"normal")],[`Endless ${bi+1}`,codexEnemyAt(def,"boss",bi+1,"endless")]]
+      :[1,5,10,20].map(st=>[`Stage ${st}`,codexEnemyAt(def,kind,st,kind==="elite"?"endless":"normal")]);
+    const where=kind==="minion"?"Every mode, any wave before the boss.":kind==="elite"?"From stage 4: 40% chance per wave to join (Escort seal in Hunts).":kind==="boss"?(bi<9?`Boss of Story stage ${bi+1} and Endless stage ${bi+1}.`:"Boss of Story stage 10 and every Endless stage from 10 (milestones every 10 stages)."):`Hunt boss of ${def._group.name}.`;
+    const fx=[...new Set([...(def.skills||[]).flatMap(sk=>[sk.eff,sk.buff]).filter(f=>f&&EFFECTS[f]),...(def.specials||[])])];
+    return <article className="cx-art">{head(ent.icon,def.name,ent.grp)}
+      <CxInfo items={[["HP ×",def.hpM],["ATK ×",def.atkM],["SPD ×",def.spdM],kind==="hunt"?["Drops",def._group.sets.map(s=>SET_MAP[s]?.name).join(", ")]:null]}/>
+      <CxSec t="Where it appears"><p>{where}</p></CxSec>
+      <CxSec t="Skills"><div className="cx-list">{(def.skills||[]).map((sk,i)=><div key={i} className="cx-row static"><span className="f1 mw0"><b>{sk.name}</b><span className="fs-xs c-2">{enemySkillLine(sk)}</span></span>
+        {(sk.eff||sk.buff)&&EFFECTS[sk.eff||sk.buff]&&<CxLink k={"fx:"+(sk.eff||sk.buff)} label={`${EFFECTS[sk.eff||sk.buff].name}${sk.effC?` ${sk.effC}%`:""}`}/>}</div>)}</div></CxSec>
+      {(def.specials||[]).length>0&&<CxSec t="Boss specials"><div className="cx-list">{def.specials.map(sp=>BOSS_SPECIALS[sp]&&<div key={sp} className="cx-row static"><span className="f1 mw0"><b>{BOSS_SPECIALS[sp].name}</b><span className="fs-xs c-2">{BOSS_SPECIALS[sp].desc}</span></span><span className="fs-xs c-2">{`Prepare: ${BOSS_SPECIALS[sp].prep}`}</span></div>)}</div></CxSec>}
+      <CxSec t="Numbers"><table className="cx-tbl"><thead><tr><th/><th>HP</th><th>ATK</th><th>SPD</th></tr></thead><tbody>{rows.map(([l,v])=><tr key={l}><td>{l}</td><td>{v.hp}</td><td>{v.atk}</td><td>{v.spd}</td></tr>)}</tbody></table>
+        <p className="fs-xs c-2">{kind==="boss"?"Last wave of the stage. Milestone bosses have +30% HP.":"Before trial seals and faction effects."}</p></CxSec>
+      <CxRel keys={[...fx.map(f=>"fx:"+f),kind==="hunt"?"c:hunt":kind==="boss"?"c:endless":"c:received"]}/></article>}
+  if(k==="page:achieve")return <article className="cx-art">{head("🏆","Achievements","Your records")}
+    <div className="cx-list">{CODEX_ACH.map(a=><div key={a.k} className="cx-row static"><span className="cx-ci">{a.icon}</span><span className="f1">{a.label}</span><b className="c-g">{(run?.achievements||{})[a.k]||0}</b></div>)}</div></article>;
+  return null;
+}
+// ---- the frame: top bar (back, path, search), list column, page column
+function EncyclopediaModal({onClose,run,inline,openKey}){
+  const IDX=codexIndex();
+  const[hist,setHist]=useState(()=>[openKey?.key||"home"]);
+  const cur=hist[hist.length-1];
+  const go=useCallback(k=>{if(!k)return;setHist(h=>h[h.length-1]===k?h:[...h.slice(-40),k])},[]);
+  const back=useCallback(()=>setHist(h=>h.length>1?h.slice(0,-1):h),[]);
+  useEffect(()=>{if(openKey?.key)go(openKey.key)},[openKey?.n]);
+  const ent=IDX.map[cur];const catK=cur.startsWith("cat:")?cur.slice(4):ent?.cat||null;
+  const cat=CODEX_CATS.find(c=>c.k===catK);
+  // filters for Martial Arts and Skills: tier + effect
+  const[fTier,setFTier]=useState("all");const[fFx,setFFx]=useState("");
+  const filtering=(catK==="arts"||catK==="skills")&&(fTier!=="all"||fFx);
+  let list=catK?IDX.list.filter(e=>e.cat===catK):[];
+  if(catK==="arts"||catK==="skills"){
+    const pool=IDX.list.filter(e=>e.cat==="arts"||e.cat==="skills");
+    if(filtering)list=pool.filter(e=>{if(e.cat==="arts"){if(fTier==="t2")return false;return!fFx||(e.fx||[]).includes(fFx)}
+      if(fTier==="t1"&&e.tier!==1)return false;if(fTier==="t2"&&e.tier!==2)return false;return!fFx||(e.fx||[]).includes(fFx)});
+  }
+  const[openGrp,setOpenGrp]=useState({T2:false});
+  const groups=[];list.forEach(e=>{const g=filtering?(e.cat==="arts"?"Martial Arts":e.tier===2?"T2 skills (fusion)":"T1 skills"):(CODEX_GRP_L[e.grp]||e.grp||"");let x=groups.find(y=>y.g===g);if(!x){x={g,raw:e.grp,items:[]};groups.push(x)}x.items.push(e)});
+  // global search with suggestions
+  const[q,setQ]=useState("");const[sOpen,setSOpen]=useState(false);const[sIdx,setSIdx]=useState(0);
+  const sugg=useMemo(()=>{const t=q.trim().toLowerCase();if(t.length<1)return[];
+    const hits=IDX.list.map(e=>{const h=codexHay(e);const i=h.indexOf(t);return i<0?null:{e,s:(h.startsWith(t)?0:1)+(e.grp==="T2"?2:0)+i/100}}).filter(Boolean);
+    hits.sort((a,b)=>a.s-b.s);return hits.slice(0,8).map(x=>x.e)},[q]);
+  const pick=e=>{go(e.key);setQ("");setSOpen(false)};
+  const onKey=ev=>{if(!sugg.length)return;if(ev.key==="ArrowDown"){ev.preventDefault();setSIdx(i=>(i+1)%sugg.length)}
+    else if(ev.key==="ArrowUp"){ev.preventDefault();setSIdx(i=>(i-1+sugg.length)%sugg.length)}
+    else if(ev.key==="Enter"){ev.preventDefault();pick(sugg[Math.min(sIdx,sugg.length-1)])}else if(ev.key==="Escape"){setSOpen(false)}};
+  // keyboard: Backspace or Alt+← goes back (not while typing)
+  useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
+    if(ev.key==="Backspace"||(ev.altKey&&ev.key==="ArrowLeft")){if(document.querySelector(".enc")){ev.preventDefault();back()}}};
+    window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[back]);
+  const pageRef=useRef(null);useEffect(()=>{if(pageRef.current)pageRef.current.scrollTop=0},[cur]);
+  const onPage=!(cur==="home"||cur.startsWith("cat:"));
+  const fxOpts=useMemo(()=>[...new Set(IDX.list.filter(e=>e.cat==="skills").flatMap(e=>e.fx||[]))].map(f=>EFFECTS[f]).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name)),[]);
+  const body=<CodexCtx.Provider value={{go}}>
+    <div className="cx-top">
+      <button className="btn btn--icon" onClick={back} disabled={hist.length<2} aria-label="Back" title="Back (Backspace)">←</button>
+      <nav className="cx-path" aria-label="Path"><button className="btn btn--sm btn--ghost cx-pb" onClick={()=>go("home")}>Encyclopedia</button>
+        {cat&&<><span className="c-2">›</span><button className="btn btn--sm btn--ghost cx-pb" onClick={()=>go("cat:"+cat.k)}>{cat.l}</button></>}
+        {onPage&&ent&&<><span className="c-2">›</span><span className="cx-pc">{ent.name}</span></>}</nav>
+      <div className="cx-search" role="combobox" aria-expanded={sOpen&&sugg.length>0} aria-haspopup="listbox">
+        <input type="search" value={q} placeholder="Search the Encyclopedia…" aria-label="Search the Encyclopedia" onChange={e=>{setQ(e.target.value);setSOpen(true);setSIdx(0)}}
+          onFocus={()=>setSOpen(true)} onBlur={()=>setTimeout(()=>setSOpen(false),150)} onKeyDown={onKey}/>
+        {sOpen&&sugg.length>0&&<div className="cx-sugg" role="listbox">{sugg.map((e,i)=><button key={e.key} role="option" aria-selected={i===sIdx} className={`cx-so${i===sIdx?" on":""}`} onMouseDown={ev=>{ev.preventDefault();pick(e)}}>
+          <span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><span className="f1 mw0"><b>{e.name}</b>{e.sub&&<span className="fs-xs c-2">{e.sub}</span>}</span><span className="fs-xs c-2">{CODEX_CATS.find(c=>c.k===e.cat)?.l}</span></button>)}</div>}
+        {sOpen&&q.trim()&&!sugg.length&&<div className="cx-sugg"><div className="fs-sm c-2 p-2">No page matches.</div></div>}
+      </div>
+      {!inline&&<button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button>}
+    </div>
+    <div className={`cx${onPage?" cx--page":" cx--list"}`}>
+      <aside className="cx-side">
+        <div className="cx-cats">{CODEX_CATS.map(c=><button key={c.k} className={`btn btn--sm${catK===c.k?" is-sel":""}`} onClick={()=>go("cat:"+c.k)}><span className="cx-ci">{c.i}</span>{c.l}</button>)}</div>
+        {(catK==="arts"||catK==="skills")&&<div className="cx-filter">
+          <label><span>Tier</span><select className="sel" value={fTier} onChange={e=>setFTier(e.target.value)}><option value="all">T1 + T2</option><option value="t1">T1</option><option value="t2">T2</option></select></label>
+          <label><span>Effect</span><select className="sel" value={fFx} onChange={e=>setFFx(e.target.value)}><option value="">Any effect</option>{fxOpts.map(f=><option key={f.id} value={f.id}>{`${f.icon} ${f.name}`}</option>)}</select></label>
+          {filtering&&<div className="fs-xs c-2">{`${list.length} results`}<button className="btn btn--sm ml-2" onClick={()=>{setFTier("all");setFFx("")}}>Clear</button></div>}
+        </div>}
+        <div className="cx-items">{!catK?<div className="fs-sm c-2 p-2">Pick a section above, or search.</div>
+          :groups.map(gr=>{const fold=gr.raw==="T2"&&!filtering;const open=!fold||openGrp.T2;
+            return <div key={gr.g} className="cx-grp">{gr.g&&<button className="sect-h cx-gh" onClick={()=>fold&&setOpenGrp(o=>({...o,T2:!o.T2}))} aria-expanded={open}><span>{`${gr.g} (${gr.items.length})`}</span>{fold&&<span className={`chev${open?" open":""}`}/>}</button>}
+              {open&&gr.items.map(e=><button key={e.key} className={`btn btn--ghost cx-it${e.key===cur?" on":""}`} onClick={()=>go(e.key)} aria-current={e.key===cur?"page":undefined}>
+                <span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><span className="f1 mw0"><span className="cx-in">{e.name}</span>{e.sub&&<span className="cx-is">{e.sub}</span>}</span></button>)}</div>})}
+          {catK&&!groups.length&&<div className="fs-sm c-2 p-2">Nothing matches these filters.</div>}</div>
+      </aside>
+      <div className="cx-page" ref={pageRef}><CodexPage k={cur} run={run}/></div>
+    </div>
+  </CodexCtx.Provider>;
+  return inline?<div className="panel enc enc--inline">{body}</div>
+    :<div className="ovl"><div className="panel panel--main modal enc fade-in enc-win">{body}</div></div>}
+

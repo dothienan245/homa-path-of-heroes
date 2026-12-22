@@ -1,27 +1,30 @@
 #!/usr/bin/env node
 /*
- * HoMa build (v1.0.6) — turns src/index.src.html into the published index.html.
- * The JSX inside <script type="text/babel"> is compiled here, once, instead of in every
- * player's browser, and the 3 MB Babel download is dropped from the page.
+ * Path of Heroes build — joins the modules in src/ into the published index.html.
  *
  *   npm install            (once — installs @babel/standalone)
  *   npm run build          → writes index.html at the repo root (GitHub Pages serves it)
  *
- * Edit src/index.src.html, never index.html.
+ * src/files.json lists the modules in the order they are joined. src/page.html is the page around them.
+ * All modules share one script, so a function can be used from any of them; only the order of `const` matters.
+ * src/engine/ is the battle engine: it must not use the page (no document, storage, sound, React) because
+ * tools/build_worker.js puts the same files into server/worker.js.
+ *
+ * Edit src/, never index.html.
  */
 const fs=require("fs"),path=require("path");
 const Babel=require("@babel/standalone");
-const root=path.join(__dirname,"..");
-const src=fs.readFileSync(path.join(root,"src","index.src.html"),"utf8");
-const open='<script type="text/babel">',close="</script>";
-const a=src.indexOf(open);if(a<0)throw new Error("no text/babel script in src/index.src.html");
-const b=src.indexOf(close,a);
-const jsx=src.slice(a+open.length,b);
+const root=path.join(__dirname,".."),dir=path.join(root,"src");
+const read=f=>fs.readFileSync(path.join(dir,f),"utf8").replace(/\n$/,"");
+const files=JSON.parse(read("files.json"));
+const put=(t,mark,body)=>{const i=t.indexOf(mark);if(i<0)throw new Error("page.html has no "+mark);return t.slice(0,i)+body+t.slice(i+mark.length)};
+const jsx=[...files.engine,...files.js].map(read).join("\n");
 const t0=Date.now();
-const out=Babel.transform(jsx,{presets:[["react",{runtime:"classic"}]],compact:false,comments:false,sourceType:"script"}).code;
-let html=src.slice(0,a)+"<script>\n"+out+"\n"+src.slice(b);
-// the page no longer needs Babel in the browser
+const out=Babel.transform("\n"+jsx+"\n",{presets:[["react",{runtime:"classic"}]],compact:false,comments:false,sourceType:"script"}).code;
+let html=put(read("page.html"),"/*{{css}}*/",files.css.map(read).join("\n"));
+html=put(html,'<script type="text/babel">\n/*{{js}}*/\n',"<script>\n"+out+"\n");
+// the page does not need Babel in the browser
 html=html.replace(/<script src="https:\/\/unpkg\.com\/@babel\/standalone@[^"]+"><\/script>\n?/,"");
-html=html.replace("<!DOCTYPE html>","<!DOCTYPE html>\n<!-- Built by tools/build.js from src/index.src.html — edit the source, not this file. -->");
+html=html.replace("<!DOCTYPE html>","<!DOCTYPE html>\n<!-- Built by tools/build.js from src/ — edit the source, not this file. -->");
 fs.writeFileSync(path.join(root,"index.html"),html);
-console.log(`built index.html: ${(html.length/1024).toFixed(0)} KB, JSX compiled in ${Date.now()-t0} ms`);
+console.log(`built index.html: ${(html.length/1024).toFixed(0)} KB from ${files.js.length} scripts and ${files.css.length} style sheets, compiled in ${Date.now()-t0} ms`);

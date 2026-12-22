@@ -1,0 +1,56 @@
+// v1.1.1: Hero Board client. Endless clears form a hash chain kept in the save (an older save has an older chain);
+// the server keeps its own receive time for each clear. Only players who share detailed play data (level 2) take part.
+const BOARD=(()=>{
+  const load=()=>{try{return JSON.parse(localStorage.getItem("homa_board")||"null")||{}}catch(e){return{}}};
+  let st=load();st.out=st.out||[];st.rc=st.rc||{};st.pub=st.pub||{};
+  const save=()=>{try{localStorage.setItem("homa_board",JSON.stringify(st))}catch(e){}};
+  // v1.1.2d: the board was cleared for v1.1.2c (22/12/2026); entries made before that are forgotten here too, so heroes are entered again
+  const BOARD_RESET=Date.UTC(2026,11,21,20,20);   // moved to the second reset (22/12/2026 03:20, Hanoi time)
+  Object.keys(st.pub).forEach(h=>{if((st.pub[h].t||0)<BOARD_RESET){delete st.pub[h];delete st.rc[h]}});save();
+  const hidOf=cid=>hash28("poh-hero:"+cid);
+  const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
+    .then(r=>r.json().catch(()=>({})).then(j=>({...j,_status:r.status}))).catch(()=>({ok:0,error:"net"}));
+  const get=path=>fetch(TEL_URL+path).then(r=>r.json()).catch(()=>null);
+  let busy=false;
+  let inflightB=null;
+  const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes")return Promise.resolve();busy=true;
+    const by={};st.out.forEach(e=>{(by[e.hid]=by[e.hid]||[]).push(e)});const[hid,ev]=Object.entries(by)[0];
+    return inflightB=TEL.flushAll().then(()=>post("/b/log",{hid,ev:ev.slice(0,10).map(({hid:_,...e})=>e)})).then(j=>{if(j&&j.error!=="l2"&&(j.ok!==undefined||j._status===400)){const ss=new Set(ev.slice(0,10).map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));save()}})
+      .finally(()=>{busy=false;inflightB=null})};
+  const flushAll=async()=>{for(let i=0;i<12&&st.out.length;i++){const n=st.out.length;await flush();if(st.out.length>=n)break}};
+  if(typeof document!=="undefined")setInterval(()=>flush(),60e3);
+  return{
+    hid:hidOf,on:()=>TEL.state(2)==="yes"&&TEL.agreedVer(2)>="1.1.1"&&!!TEL_URL,
+    // a logged Endless clear: returns the new chain to keep in the save
+    clear:(p,stage)=>{const hid=hidOf(p.charId);const ch=p.boardChain||{seq:0,head:""};const seq=(ch.seq||0)+1;const t=Date.now();
+      const card=heroCard(p);const gh=cardHash(card);const gi=cardFps(card);const pw=powerOf(p)|0;const h=hash28(`${ch.head||""}|${hid}|${seq}|endless|${stage}|${t}|${gh}|${pw}|${gi.join(",")}`);
+      st.out.push({hid,seq,st:stage,t,gh,gi,pw,h,ph:ch.head||""});if(st.out.length>200)st.out=st.out.slice(-200);save();flush();
+      return{seq,head:h,best:Math.max(ch.best||0,stage),season:PVP_SEASON}},
+    flush,
+    // v1.1.2: the consent event and the logged clears reach the server before the hero does (it answered "l2" when they were still queued)
+    publish:(p)=>{const hid=hidOf(p.charId);return TEL.flushAll().then(flushAll).then(()=>post("/b/publish",{hid,card:heroCard(p),head:p.boardChain?.head||"",imp:p._imported?1:0}))
+      .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,status:j.status,why:j.why||null,season:PVP_SEASON};save()}return j})},
+    published:cid=>{const x=st.pub[hidOf(cid)];return x&&x.season===PVP_SEASON?x:null},rc:cid=>st.rc[hidOf(cid)]||null,
+    lastPub:cid=>(st.pub[hidOf(cid)]||{}).t||0,
+    board:()=>get(`/b/board?season=${PVP_SEASON}`),near:(pw,cid)=>get(`/b/near?season=${PVP_SEASON}&pw=${pw|0}&hid=${cid?hidOf(cid):""}`),
+    hero:hid=>get(`/b/hero?hid=${hid}`),
+    // v1.1.2c: lists carry a public card (no stats); the full card is fetched only to fight
+    // v1.1.3: a duel starts on the server. While an older server is still running, the duel is practice only and is not recorded.
+    duel:(atkCid,def)=>post("/b/duel",{atk:hidOf(atkCid),def,eng:ENGINE_VER}).then(j=>j&&j.error==="route"?post("/b/card",{hid:def}):j),
+    battle:(v,win)=>post("/b/battle",{did:v.did,card:v.atk,acts:v.acts,win:win?1:0,eng:ENGINE_VER}),
+    report:(hid,why)=>post("/b/report",{hid,why}),
+    recover:(cid,code)=>{const hid=hidOf(cid);return post("/b/recover",{hid,rc:String(code||"").trim().toUpperCase()}).then(j=>{if(j&&j.ok){st.rc[hid]=String(code).trim().toUpperCase();save()}return j})},
+  };
+})();
+// v1.1.0: every button answers with a soft click (tabs and switches have their own sounds); disabled buttons give a short "no"
+// v1.1.0d: a bronze coin for a click, a page for a tab, a book opening and closing for windows (see tools/ui_render.py)
+// v1.1.2b: with the tab bar hidden, ☰ brings it back until a tab is chosen
+if(typeof document!=="undefined")document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("#tabs-peek,.hub-tab");if(!t)return;
+  if(t.id==="tabs-peek")document.documentElement.classList.toggle("tabs-open");else document.documentElement.classList.remove("tabs-open")});
+if(typeof document!=="undefined")document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("button,[role=tab],summary");if(!b)return;
+  if(b.disabled||b.getAttribute("aria-disabled")==="true"){SFX.ui("error");return}
+  if(b.classList.contains("hub-tab")||b.getAttribute("role")==="tab")SFX.ui("tab");
+  else if(b.hasAttribute("data-close"))SFX.ui("close");
+  else if(b.closest(".seg")||b.hasAttribute("aria-pressed"))SFX.ui("toggle");
+  else SFX.ui("click")},true);
+

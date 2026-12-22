@@ -1,0 +1,96 @@
+const HUB_TABS=[{k:"home",l:"Adventure",s:"Play",i:"\uE052"},{k:"hero",l:"Character",s:"Hero",i:"\uE026"},{k:"arts",l:"Martial Arts",s:"Arts",i:"\uE025"},
+  {k:"faction",l:"Factions",s:"Factions",i:"\uE04C"},{k:"shop",l:"Shop",s:"Shop",i:"\uE05F"},{k:"book",l:"Encyclopedia",s:"Codex",i:"\uE05B"},
+  {k:"board",l:"Hero Board",s:"Board",i:"🏆"}];   // v1.1.2: the Hero Board is a tab of the main menu (battles keep their six tabs)
+function invCount(inv,sub){return(inv||[]).filter(x=>x.subtype===sub).reduce((a,x)=>a+(x.count||1),0)}
+// v1.0.9: books, stones and pills are counted the same way wherever they show (Items bag, where they are used, Shop)
+function bookCount(inv,tier){return(inv||[]).filter(x=>x.subtype==="skillbook"&&x.tier===tier).reduce((a,x)=>a+(x.count||1),0)}
+function pillCount(p,rank){return(p.pills||[]).filter(x=>x.rank===rank).length}
+function ownedMat(p,k){const inv=p.inventory||[];return k==="enhance"?invCount(inv,"enhance_stone"):k==="reforge"?invCount(inv,"reforge_stone")
+  :k==="reset"?(p.resetPills||0)+invCount(inv,"reset_pill"):/^sb[123]$/.test(k)?bookCount(inv,+k[2]):0}
+function nextMilestone(p){return(Math.floor((p.endlessMilestone||0)/10)+1)*10}
+function CurrencyBar({p}){
+  return <div className="cur-bar">
+    <span className="cur" title="Trophies — spend it in the Shop"><span className="cur-i">✦</span><b>{p.essence||0}</b><span className="cur-l">Trophies</span></span>
+  </div>;
+}
+function ModeCard({m,locked,onClick,children,vt}){
+  return <button className={`btn mode-card${locked?" locked":""}`} disabled={locked} onClick={e=>onClick(e)} style={{"--cat":m.color}} data-vt={vt}>
+    <span className="mc-i">{m.icon}</span>
+    <span className="mc-b"><span className="mc-n">{m.name}</span><span className="mc-d">{m.desc}</span>{children}</span>
+    <span className="mc-go" aria-hidden="true">{locked?"🔒":"›"}</span>
+  </button>;
+}
+function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard}){
+  // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
+  const best=player.achievements?.endlessBest||0;const ms=nextMilestone(player);
+  const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${Math.max(1,best)}`,f:e=>onMode("endless",e)};
+  const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
+  const stats=[["HP",calcMaxHp(player.equips,1,player.cl||1,player.buffs,mastery)],["ATK",calcAtk(player.equips,1,player.cl||1,player.buffs,mastery)],
+    ["DEF",calcDef(player.equips,player.cl||1,player.buffs,mastery)],["SPD",playerSpdOf(player.equips,player.buffs,mastery,player.martial)]];
+  const latest=CHANGE_LOGS[0];const pw=powerOf(player);
+  return <div className="hub-home">
+    <aside className="panel panel--main hub-char">
+      <div className="panel-t">Character</div>
+      <div className="hc-top">
+        <div className="hc-fig"><span className="hc-sprite">🧙</span><ElemBadge elemId={player.elemId}/></div>
+        <div className="hc-info">
+          <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
+          <div className="fs-sm c-1">{heroEpithet(player)}</div>
+          <div className="fs-sm c-2">{`${REALMS[REALM_RANK(player.cl)]} · Lv.${player.cl}`}</div>
+          <div className="fs-sm c-2"><b className="c-g">{`Power ${powerOf(player)}`}</b>{` · Proficiency Lv.${player.masteryLv||0}`}</div>
+          {player.martial&&<div className="fs-sm c-1 mt-1">{player.martial.moves?.[0]?.icon} {player.martial.name}</div>}
+        </div>
+      </div>
+      <StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/>
+      <div className="hc-io">
+        <button onClick={onSave} className="btn btn--sm">💾 Save</button>
+        <FileButton label="📥 Import" onText={t=>{let p=null;try{p=JSON.parse(t)}catch(ex){}onImport(p)}}/>
+        <button onClick={onExport} className="btn btn--sm">📤 Export</button>
+      </div>
+      <div className="hc-news inset">
+        <span className="fs-xs c-g b">{`What's new · ${latest.ver}`}</span>
+        <span className="fs-xs c-1 hc-news-t">{latest.changes[0].items[0]}</span>
+        <button className="btn btn--sm" onClick={onChangelog}>All versions</button>
+      </div>
+    </aside>
+    <main className="panel hub-adv">
+      <div className="panel-t">Adventure</div>
+      <button className="btn hub-cta" onClick={e=>cta.f(e)} data-vt="mode">{cta.t}</button>
+      {hasPausedRun&&<div className="row gap-2 ai-c wrap"><span className="fs-xs c-2">An unfinished battle is waiting.</span>
+        <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>}
+      <div className="hub-modes">
+        <ModeCard m={MODES.normal} onClick={e=>onMode("normal",e)} vt="mode">
+          {player.storyCleared?<span className="mc-x">Cleared</span>:<span className="mc-rec near">{`Recommended ~${recPower("normal",1)} at stage 1 → ~${recPower("normal",10)} at stage 10`}</span>}</ModeCard>
+        <ModeCard m={MODES.endless} locked={!player.storyCleared} onClick={e=>onMode("endless",e)} vt="mode">
+          {!player.storyCleared?<span className="mc-x">Clear Story first</span>:
+            <React.Fragment><span className="mc-x">{`Best Stage ${Math.max(1,best)} · Milestone boss at Stage ${ms}`}</span><RecPw pw={pw} rec={recPower("endless",best+1)}/></React.Fragment>}</ModeCard>
+        {HUNT_GROUPS.map(g=>{const m=MODES[g.id];const c=player.huntClears?.[g.id];
+          return <ModeCard key={g.id} m={m} locked={!player.storyCleared} onClick={()=>onHunt(g.id)}>
+            {!player.storyCleared?<span className="mc-x">Clear Story first</span>:
+              <span className="mc-x">{c!=null&&c>=0?`Best clear: ${HUNT_DIFF[c].name}`:"Not cleared yet"}<span className="mc-sets" data-notr>{g.sets.map(sid=><span key={sid} title={SET_MAP[sid]?.name}>{SET_MAP[sid]?.icon}</span>)}</span></span>}
+            {player.storyCleared&&(()=>{const nd=Math.min(3,(c??-1)+1);return <RecPw pw={pw} rec={recPower("endless",HUNT_DIFF[nd].eqStage)}/>})()}
+          </ModeCard>})}
+        {/* v1.1.2c: the Hero Board lives in its own tab now, not on the Adventure page */}
+      </div>
+    </main>
+  </div>;
+}
+
+// v1.1.1b: the first time a kind of item is found, a short card says what it is for (once per browser)
+const FIRST_FIND={
+  equip:{icon:"⚔",t:"Gear",d:"Six slots: helmet, weapon, armour, ring, amulet and boots. Higher rarity means more substats. Double-click an item to wear it, right-click to dismantle it. ▲ marks gear that is better for your Gear Advisor build."},
+  set:{icon:"◈",t:"Set gear",d:"Gear with a set icon. Wearing 2 or 4 pieces of the same set adds the set bonus. The Encyclopedia lists every set."},
+  martial:{icon:"📜",t:"Martial art",d:"A spare martial art. Wear it in the Martial Arts tab, or fuse two T1 arts into a T2 art there."},
+  skillbook:{icon:"📗",t:"Manual",d:"Raises one skill of the martial art you wear by 1 level, up to 15 (the book's tier picks S1, S2 or S3). Levels 5, 10 and 15 let you choose an upgrade. Use it from Character → Items."},
+  pill:{icon:"🏅",t:"Rank crest",d:"Needed to rank up at Lv.10, 20, 30 and so on: at that level, use the crest of your current rank to rise one rank and choose a blessing. Crests for ranks you have passed no longer drop."},
+  reset_pill:{icon:"🔮",t:"Attunement Stone",d:"Changes your element and faction. It is kept with your hero; use it with 🔮 Change on the Character tab."},
+  enhance_stone:{icon:"🔨",t:"Enhance Stone",d:"Raises a piece of gear by one level: the main stat grows, and every few levels a substat is added or rolls higher."},
+  reforge_stone:{icon:"🔁",t:"Reforge Stone",d:"Turns one substat of a piece of gear into another stat, keeping a similar strength."},
+};
+function findKey(it){if(!it)return null;if(it.type==="equip")return it.setId?"set":"equip";if(it.type==="martial")return"martial";return FIRST_FIND[it.subtype]?it.subtype:null}
+function FirstFindModal({k,onClose}){const f=FIRST_FIND[k];if(!f)return null;
+  return <div className="ovl" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="panel panel--main modal fade-in mw-420" role="dialog" aria-modal="true" aria-label={f.t}>
+    <div className="fs-xs c-2 mb-1">New find</div><div className="fs-2xl mb-1" aria-hidden="true">{f.icon}</div><div className="modal-t mb-2">{f.t}</div>
+    <div className="fs-sm c-1 mb-3 ta-l lh-15">{f.d}</div><button className="btn btn--primary" onClick={onClose} autoFocus>Got it</button></div></div>}
+function RecPw({pw,rec}){const c=pw>=rec?"ok":pw>=rec*0.85?"near":"low";
+  return <span className={`mc-rec ${c}`}>{`Recommended ~${rec} · you ${pw}`}</span>}

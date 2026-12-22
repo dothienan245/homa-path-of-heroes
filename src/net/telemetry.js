@@ -1,0 +1,49 @@
+// v1.1.0 — PLAY DATA. Two levels, each asked separately and off until the player agrees:
+//   1 = a small summary (highest stage, play time, deaths) — offered once the Story is cleared, to see where players stop;
+//   2 = detailed fights (stages, deaths, choices) — offered from Endless stage 20, to tune the balance.
+// Nothing is recorded before the player agrees. No name, IP address or device details are sent.
+const TEL_URL="https://homa-telemetry.do-thienan-contact.workers.dev";
+const TEL_VER="1.1.2c";   // v1.1.2c: the level 2 text now says heroes are entered on the board automatically
+function hash8(x){let h=2166136261;const s=String(x||"");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+const TEL=(()=>{
+  const load=()=>{try{return JSON.parse(localStorage.getItem("homa_tel")||"null")||{}}catch(e){return{}}};
+  let st=load();let paused=false,busy=false;
+  const save=()=>{try{localStorage.setItem("homa_tel",JSON.stringify(st))}catch(e){}};
+  const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,16);
+  if(!st.id){st={id:newId(),seq:0,out:[],chars:{},nChar:0};save()}
+  st.out=st.out||[];st.chars=st.chars||{};
+  const on=l=>st["l"+l]==="yes"&&!!TEL_URL;
+  const charOf=cid=>{let c=st.chars[cid];if(!c){st.nChar=(st.nChar||0)+1;c=st.chars[cid]={n:st.nChar,play:0,deaths:0,c:hash8(cid)};save()}return c};
+  let inflight=null;
+  const send=(beacon)=>{if(!TEL_URL||paused||!st.out.length)return Promise.resolve(false);if(busy)return inflight||Promise.resolve(false);const batch=st.out.slice(0,50);
+    const body=JSON.stringify({v:TEL_VER,id:st.id,ev:batch});const drop=()=>{const ss=new Set(batch.map(e=>e.s));st.out=st.out.filter(e=>!ss.has(e.s));save()};
+    if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(TEL_URL+"/e",new Blob([body],{type:"text/plain"})))drop()}catch(e){}return Promise.resolve(true)}
+    busy=true;inflight=fetch(TEL_URL+"/e",{method:"POST",body,headers:{"content-type":"text/plain"},keepalive:true}).then(r=>r.json().catch(()=>({}))
+      .then(j=>{if(j&&j.pause)paused=true;if(r.ok||r.status===400)drop();return r.ok})).catch(()=>false).finally(()=>{busy=false;inflight=null});return inflight};
+  const flushAll=async()=>{for(let i=0;i<8&&st.out.length&&!paused;i++){const ok=await send();if(!ok)break}};
+  const push=(lvl,k,data,force)=>{if(!force&&!on(lvl))return;st.seq=(st.seq||0)+1;st.out.push({s:st.seq,t:Date.now(),lvl,k,...data});
+    if(st.out.length>300)st.out=st.out.slice(-300);save();if(st.out.length>=20)send()};
+  if(typeof document!=="undefined"){document.addEventListener("visibilitychange",()=>{if(document.hidden)send(true)});setInterval(()=>send(),90e3)}
+  // When the server's data is cleared, a browser that agreed earlier sends its agreement again on the next load
+  // (it is the player's own answer, kept here), so detailed data and the Hero Board keep working without asking again.
+  const CONSENT_EPOCH="2026-12-22b";
+  if(typeof document!=="undefined"&&st.ce!==CONSENT_EPOCH){let n=0;
+    [1,2].forEach(l=>{if(st["l"+l]==="yes"){push(l,"consent",{best:0,again:1});n++}});st.ce=CONSENT_EPOCH;save();if(n)setTimeout(()=>send(),1500)}
+  return{
+    ready:()=>!!TEL_URL,id:()=>st.id,state:l=>st["l"+l]||null,agreedVer:l=>st["v"+l]||(st["l"+l]==="yes"?"1.1.0":null),
+    shouldAsk:l=>!!TEL_URL&&!st["l"+l]&&st["later"+l]!==TEL_VER,
+    later:l=>{st["later"+l]=TEL_VER;save()},
+    consent:(l,yes,extra)=>{const was=st["l"+l];st["l"+l]=yes?"yes":"no";if(yes)st["v"+l]=TEL_VER;save();
+      if(yes){push(l,"consent",{...(extra||{})});flushAll()}else if(was==="yes"){push(l,"off",{},true);send()}},
+    forget:()=>{const id=st.id;st={id:newId(),seq:0,out:[],chars:{},nChar:0,l1:"no",l2:"no"};save();
+      if(TEL_URL)return fetch(TEL_URL+"/forget",{method:"POST",body:JSON.stringify({id}),headers:{"content-type":"text/plain"}}).then(r=>r.ok).catch(()=>false);return Promise.resolve(false)},
+    char:charOf,saveNow:save,
+    tick:(cid,sec)=>{if(!on(1)&&!on(2))return;const c=charOf(cid);c.play+=sec;save()},
+    death:cid=>{const c=charOf(cid);c.deaths++;save()},
+    l1:(p)=>{if(!on(1)||!p)return;const c=charOf(p.charId);push(1,"sum",{c:c.c,n:c.n,story:!!p.storyCleared,best:p.achievements?.endlessBest||0,cl:p.cl||1,play:Math.round(c.play/60),deaths:c.deaths})},
+    l2:(k,cid,data)=>{if(!on(2))return;const c=charOf(cid);push(2,k,{c:c.c,n:c.n,...data})},
+    feedback:(o)=>{if(!TEL_URL)return Promise.resolve(false);return fetch(TEL_URL+"/f",{method:"POST",body:JSON.stringify({v:TEL_VER,id:st.id,...o}),headers:{"content-type":"text/plain"}})
+      .then(r=>r.ok).catch(()=>false)},
+    flush:()=>send(),flushAll,
+  };
+})();
