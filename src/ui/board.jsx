@@ -34,11 +34,12 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onReport,onClose}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
   const pw=x.pw;const old=mine&&me&&(me.elemId!==x.elem||(me.cl||1)!==(x.cl||1)||me.martial?.name!==m?.name);const el=ELEM_MAP[x.elem];
   return <div className="hb-det">
-    <div className="hb-dh"><span className={`hb-el big el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><HeroFace elem={x.elem}/></span><div className="f1 mw0"><b className="fs-lg can-copy" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>
-      <div className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/></div></div>
-      <b className="c-g fs-lg">{pw}</b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
-    <div className="inset hb-stats"><span><span className="fs-xs c-2">Level</span><b>{x.cl||1}</b></span><span><span className="fs-xs c-2">Endless best</span><b>{x.best}</b></span>
-      <span><span className="fs-xs c-2">Sets</span><SetChips eq={x.card?.eq}/></span></div>
+    <div className="hb-dh"><span className={`hb-por el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><HeroPortrait elem={x.elem}/></span>
+      <div className="hb-dm"><div className="row gap-2 ai-c"><b className="fs-lg can-copy f1 mw0" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
+        <div className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/></div>
+        <div className="fs-sm c-2"><span>Total Power</span> <b className="c-g fs-lg">{pw}</b></div>
+        <div className="hb-stats"><span><span>Level</span><b>{x.cl||1}</b></span><span><span>Endless best</span><b>{x.best}</b></span>
+          <span><span>Sets</span><SetChips eq={x.card?.eq}/></span></div></div></div>
     {old&&<div className="fs-xs c-2 hb-old">This is your hero as it was at the last logged clear. The entry follows after your next Endless best.</div>}
     {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>It stays on the board until it is checked.</span></div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>

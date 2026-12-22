@@ -120,7 +120,7 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
 function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
-  const[filterStat,setFilterStat]=useState("");
+  const[filterStat,setFilterStat]=useState("");const[mainF,setMainF]=useState("");   // v1.1.3h: main stat and substat are two filters, both always there
   // v1.1.2c: the chosen item is kept by id; an index pointed at another item (even gear in the art library) once the bag changed
   const[selId,setSelId]=useState(null);const artsPage=only==="martial";
   const selInvIdx=selId==null?-1:inventory.findIndex(it=>it&&it.id===selId&&(artsPage?it.type==="martial":it.type==="equip"));
@@ -137,12 +137,13 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockIn
   const[schoolF,setSchoolF]=useState("");const[tierF,setTierF]=useState("");   // v1.0.9: filters for the art library
   const tabs=["all","helmet","weapon","armor","ring","necklace","boots"];
   // v1.1.2b: one button puts every filter and the sort back to the start
-  const filtered0=tab!=="all"||rarF||setF||filterStat||schoolF||tierF||sortMode!=="rarity";
-  const resetF=()=>{setTab("all");setRarF("");setSetF("");setFilterStat("");setSchoolF("");setTierF("");setSortMode("rarity");setSelInvIdx(-1)};
+  const filtered0=tab!=="all"||rarF||setF||mainF||filterStat||schoolF||tierF||sortMode!=="rarity";
+  const resetF=()=>{setTab("all");setRarF("");setSetF("");setMainF("");setFilterStat("");setSchoolF("");setTierF("");setSortMode("rarity");setSelInvIdx(-1)};
   const resetBtn=<button className="btn btn--sm" disabled={!filtered0} onClick={resetF} title="Show everything again, sorted by rarity">↺ Reset filters</button>;
   const phone=useMedia(PHONE_Q);const[fOpen,setFOpen]=useState(false);
-  const nFilt=(arts?[schoolF,tierF,rarF]:[tab!=="all",rarF,setF,filterStat]).filter(Boolean).length;
-  const isEquipTab=["helmet","weapon","armor","ring","necklace","boots"].includes(tab);
+  const nFilt=(arts?[schoolF,tierF,rarF]:[tab!=="all",mainF,filterStat,rarF,setF]).filter(Boolean).length;
+  // a type whose pieces cannot have the chosen main stat clears that filter, so the list never goes empty by itself
+  const mainsOf=t=>t==="all"?null:SLOT_MAIN[t]||[];const pickType=v=>{setTab(v);setSelInvIdx(-1);if(mainF&&v!=="all"&&!mainsOf(v).includes(mainF))setMainF("")};
   let filtered=arts?inventory.filter(it=>it.type==="martial"):inventory.filter(it=>it.type==="equip"&&(tab==="all"||it.slot===tab));
   if(arts&&schoolF)filtered=filtered.filter(it=>it.schoolId===schoolF||(it.schoolIdA===schoolF||it.schoolIdB===schoolF));
   if(arts&&tierF)filtered=filtered.filter(it=>String(it.tier||1)===tierF);
@@ -151,7 +152,10 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockIn
   const setCount={};if(!arts)inventory.forEach(it=>{if(it.type==="equip"&&it.setId)setCount[it.setId]=(setCount[it.setId]||0)+1});
   // v1.0.9: ▲ on bag gear that would raise your Gear Advisor score in its slot (priorities follow the advisor, by default your art)
   const advCfg=arts?null:advSettings(run);const advCache={};
-  if(filterStat&&isEquipTab){filtered=filtered.filter(it=>{if(it.type!=="equip")return true;if(it.mainStat===filterStat)return true;return(it.allSubStats||[]).some(s=>s.key===filterStat)})}
+  const mainCount={};if(!arts)filtered.forEach(it=>{mainCount[it.mainStat]=(mainCount[it.mainStat]||0)+1});
+  if(mainF&&!arts)filtered=filtered.filter(it=>it.mainStat===mainF);
+  if(filterStat&&!arts)filtered=filtered.filter(it=>(it.allSubStats||[]).slice(0,getVisibleSubCount(it)).some(s=>s.key===filterStat));   // a substat still hidden is not given away
+  const mainOpts=arts?null:OPT.stat("Any main stat",{keep:k=>tab==="all"?mainCount[k]||k===mainF:mainsOf(tab).includes(k),count:mainCount}),subOpts=arts?null:OPT.stat("Any substat");
   filtered=[...filtered].sort((a,b)=>{
     if(sortMode==="set"){const sa=a.setId||"zzz",sb=b.setId||"zzz";if(sa!==sb)return sa<sb?-1:1}
     if(sortMode==="level")return(b.level||0)-(a.level||0);
@@ -175,9 +179,10 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockIn
         <FilterChips label="Tier" value={tierF} onPick={setTierF} options={[["","T1 + T2"],["1","T1"],["2","T2"]]}/>
         <div className="ff"><div className="ff-l">School</div><PickList value={schoolF} onPick={setSchoolF} label="Filter by school" options={OPT.school()}/></div>
       </React.Fragment>:<React.Fragment>
-        <FilterChips label="Type" value={tab} onPick={k=>{setTab(k);setSelInvIdx(-1);setFilterStat("")}} options={OPT.slot()}/>
+        <FilterChips label="Type" value={tab} onPick={pickType} options={OPT.slot()}/>
+        <FilterChips label="Main stat" value={mainF} onPick={setMainF} options={mainOpts}/>
         <div className="ff"><div className="ff-l">Gear set</div><PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/></div>
-        {isEquipTab&&<label className="ff"><div className="ff-l">Stat</div><select className="sel" value={filterStat} onChange={e=>setFilterStat(e.target.value)}><option value="">Any stat</option>{ALL_STATS.map(st=><option key={st} value={st}>{STAT_LABEL[st]}</option>)}</select></label>}
+        <FilterChips label="Substat" value={filterStat} onPick={setFilterStat} options={subOpts}/>
       </React.Fragment>}
       <FilterChips label="Rarity" value={rarF} onPick={setRarF} options={OPT.rarity("All rarities")}/>
       <FilterChips label="Sort by" value={sortMode} onPick={setSortMode} options={arts?[["rarity","Rarity"],["level","Level"],["gs","CP"],["name","Name"]]:[["rarity","Rarity"],["set","Gear set"],["level","Level"],["gs","Gear score"]]}/>
@@ -196,13 +201,13 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockIn
     {!arts&&view==="gear"&&<React.Fragment>
       <div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>
       {!phone&&<div className="bag-f">
-        <PickList value={tab} onPick={v=>{setTab(v);setSelInvIdx(-1);setFilterStat("")}} label="Filter by type" options={OPT.slot()}/>
+        <PickList value={tab} onPick={pickType} label="Filter by type" options={OPT.slot()}/>
+        <PickList value={mainF} onPick={setMainF} label="Filter by main stat" options={mainOpts}/>
+        <PickList value={filterStat} onPick={setFilterStat} label="Filter by substat" options={subOpts}/>
         <PickList value={rarF} onPick={setRarF} label="Filter by rarity" options={OPT.rarity("All rarities")}/>
         <PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/>
         <select className="sel" value={sortMode} onChange={e=>setSortMode(e.target.value)}>
           {[["rarity","Sort: rarity"],["set","Sort: set"],["level","Sort: level"],["gs","Sort: gear score"]].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>
-        {isEquipTab&&<select className="sel" value={filterStat} onChange={e=>setFilterStat(e.target.value)}>
-          <option value="">Any stat</option>{ALL_STATS.map(st=><option key={st} value={st}>{STAT_LABEL[st]}</option>)}</select>}
         {resetBtn}<button className={`btn btn--sm${showSell?" is-sel":""}`} onClick={()=>setShowSell(!showSell)}>🗑 Clear bag</button>
       </div>}
       {!phone&&showSell&&<CleanBar run={run} arts={false} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>}

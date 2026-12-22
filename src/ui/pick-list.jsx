@@ -28,6 +28,8 @@ const OPT={
   rarity:all=>[...(all?[{v:"",l:all}]:[]),...RARITIES.map(r=>({v:r,l:R_NAME[r],r}))],
   slot:()=>[{v:"all",l:"All types"},...EQUIP_SLOTS.map(s=>({v:s.id,l:{weapon:"Sword",necklace:"Amulet",helmet:"Helmet",armor:"Armor",ring:"Ring",boots:"Boots"}[s.id]||s.name,i:s.icon}))],
   set:(all,o={})=>[{v:"",l:all},...(o.none?[{v:"_none",l:"No set"}]:[]),...EQUIP_SETS.filter(o.keep||(()=>true)).map(s=>({v:s.id,l:o.count?`${s.name} (${o.count[s.id]||0})`:s.name,i:s.icon,b:true}))],
+  // v1.1.3h: gear stats; keep = which ones, count = pieces per stat
+  stat:(all,o={})=>[{v:"",l:all},...ALL_STATS.filter(o.keep||(()=>true)).map(k=>({v:k,l:o.count?`${STAT_LABEL[k]} (${o.count[k]||0})`:STAT_LABEL[k]}))],
   school:()=>[{v:"",l:"All schools"},...MARTIAL_SCHOOLS.map(s=>({v:s.id,l:s.name,i:s.moves[0].icon,c:s.color}))],
   tier:()=>[{v:"",l:"T1 + T2"},{v:"1",l:"T1"},{v:"2",l:"T2"}],
 };

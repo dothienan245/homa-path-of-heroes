@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.3g</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.3h</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -678,6 +678,14 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:1.5rem}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}
   .fd-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}.fd-rk{padding:4px 2px}.fd-rk b{font-size:var(--fs-xs)}
 }
+/* v1.1.3h: what the opposing faction costs — always open */
+.rival{margin-top:var(--sp-3);padding:var(--sp-3);display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line-strong);border-left:4px solid var(--cat);border-radius:var(--rad-m);background:var(--inset)}
+.fd-main>.rival:first-child{margin:0 0 var(--sp-3)}
+.rv-h{display:flex;align-items:center;gap:10px}.rv-e{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--cat);background:var(--panel);font-size:1.4rem;line-height:1}.rv-t{margin:0}.rv-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1.05fr);gap:var(--sp-3) var(--sp-4);align-items:start}.rv-l{display:flex;flex-direction:column;gap:8px}
+@media (max-width:760px){.rv-c{grid-template-columns:1fr}}
+.rv-tb{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}.rv-tb th{font-size:var(--fs-xs);font-weight:600;color:var(--text-2);text-align:left}.rv-tb td,.rv-tb th{padding:3px 6px;border-bottom:1px solid var(--line)}
+.rv-tb th{white-space:nowrap}.rv-tb :is(td,th):nth-child(n+2){text-align:right;width:27%;font-variant-numeric:tabular-nums}.rv-tb td:nth-child(2){color:var(--text-2)}.rv-tb tr.on td:nth-child(2){color:var(--danger);font-weight:700}
+.rv-hit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:var(--fs-sm);padding-top:6px;border-top:1px solid var(--line)}.rv-up b{color:var(--hp)}.rv-dn b{color:var(--danger)}
 /* ===== v1.0.9 ===== */
 .jc-e{justify-content:flex-end}
 .set-danger{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line);flex-wrap:wrap}
@@ -1279,20 +1287,28 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 10px}}
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}
 /* ===== v1.1.3g: sizes tell who is who =====
-   One scale for the field (percent of its height): a small monster 24, a person 42, an elite a little more than its kind, a boss 58-82 (FOE_ART in hero-pic.jsx).
+   One scale for the field (percent of its height): a monster by its kind 17-41, a person 42, a boss 58-82 (FOE_ART in hero-pic.jsx).
    The hero is an ordinary person; a boss towers over everyone. */
-.unit.enemy{--h:24}.unit.enemy.elite{--h:33}.unit.enemy.boss{--h:66}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:39}
-.unit.enemy.pic{--h:var(--fh);--u:calc(min(var(--h)*1cqh,var(--h)*9px,var(--h)*.62cqw,100cqh - var(--base,60px) - var(--d,0)*var(--rise,36)*1cqh - 12px));width:calc(var(--u)*var(--ar))}
-.unit.enemy.pic::before{width:92%;height:calc(var(--u)*.11);bottom:calc(var(--u)*-.03)}
+.unit.enemy{--h:24}.unit.enemy.elite:not(.pic){--h:33}.unit.enemy.boss{--h:66}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:39}
+/* v1.1.3h: common monsters and elites are painted too. They use the hero's own scale, so a person is as tall as a person; those that fly keep their
+   shadow on the ground (--lf = how far up, in heights of the picture) */
+.unit.enemy.pic{--h:var(--fh);width:calc(var(--u)*var(--ar));height:calc(var(--u)*(1 + var(--lf,0)));align-items:flex-start}
+.unit.enemy.pic .u-sprite{height:var(--u)}
+.unit.enemy.pic::before{width:84%;height:calc(var(--u)*var(--ar)*.15);bottom:calc(var(--u)*-.035)}
+.unit.enemy.pic.fly::before{width:58%;height:calc(var(--u)*var(--ar)*.1);opacity:.7}
+.unit.pic.fly .an-idle{animation:foeHover 3.4s ease-in-out infinite}@keyframes foeHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
+.foe-pic{transition:opacity .18s}.foe-pic.wait{opacity:0}
+.unit.enemy.pic.boss{--u:calc(min(var(--h)*1cqh,var(--h)*9px,var(--h)*.62cqw,100cqh - var(--base,60px) - var(--d,0)*var(--rise,36)*1cqh - 12px))}
+.unit.enemy.pic.boss::before{width:92%;height:calc(var(--u)*.11);bottom:calc(var(--u)*-.03)}
 .foe-pic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
-.unit.pic .an-idle{animation:heroBreath 4.6s ease-in-out infinite}
+.unit.pic:not(.fly) .an-idle{animation:heroBreath 4.6s ease-in-out infinite}
 .unit.pic.acted .u-sprite{filter:brightness(1.12)}
 /* the element beside a name or a bar */
 .el-dot{display:inline-grid;place-items:center;flex:none;width:1.45em;height:1.45em;border-radius:50%;font-size:.8em;line-height:1;vertical-align:-.28em;margin-right:.4em;color:#fff;background:var(--cat,var(--ucol,#555));font-weight:400}
 [data-theme="kim-da"] .el-dot{color:#10121f}
 .uh-b{display:flex;align-items:center;gap:3px;width:100%}.uh-b>.el-dot{margin:0;font-size:.72rem}.uh-b>.hpbar{flex:1;min-width:0}
 .uh-w{display:inline-flex;align-items:center;min-width:0}.uh-w>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uh-w>.el-dot{margin-right:.35em;vertical-align:0}
-.unit.elite .u-head.is-t{width:max(148px,calc(var(--u)*.9))}
+.unit.enemy.pic .u-head{width:clamp(78px,calc(var(--u)*var(--ar)*.7),9cqw)}.unit.enemy.pic .u-head.is-t{width:clamp(148px,calc(var(--u)*var(--ar)*1.1),240px)}
 .battle-main{--base:146px}   /* room for the arrow above the cards and the skills */.bb-n .el-dot{font-size:.82em}
 /* the arrow of the chosen target: at its feet, pointing up at it */
 .unit.boss.pic .tgt-m{bottom:-17px}
@@ -1303,11 +1319,21 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-width:720px) and (min-height:501px){.battle-main{--base:250px}}
 @media (max-height:500px) and (orientation:landscape){
   .battle-main{--base:88px}.unit.left{--rise:7}   /* the hero stays below the boss bar */
-  .unit.enemy{--h:23}.unit.enemy.elite{--h:31}.unit.enemy.boss{--h:60}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:38}
-  .unit.enemy.pic{--h:calc(var(--fh)*.92)}.el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
+  .unit.enemy{--h:23}.unit.enemy.elite:not(.pic){--h:31}.unit.enemy.boss{--h:60}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:38}
+  .unit.enemy.pic.boss{--h:calc(var(--fh)*.92)}.el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
+  .unit.enemy.pic .u-head{width:clamp(62px,calc(var(--u)*var(--ar)*.8),76px)}.unit.enemy.pic .u-head.is-t{width:128px}
   .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:0 6px 8px}
   .boss-bar{left:6px;right:auto;width:min(380px,48%)}
 }
+/* v1.1.3h: painted portraits. The paper keeps its colour in both themes; in Kim Dạ it is a little darker, like a picture in a dim room */
+.hero-por{display:block;object-fit:cover;object-position:50% 30%;pointer-events:none}[data-theme="kim-da"] .hero-por{filter:brightness(.86)}
+.hub-char .hc-fig:has(.hero-por){padding:0}.hub-char .hc-fig .hero-por{position:absolute;inset:0;width:100%;height:100%}.hub-char .hc-fig:has(.hero-por)::after{border-color:rgba(60,45,15,.35)}
+.hb-dh .hb-por{flex:none;width:min(148px,36%);aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:2px solid var(--cat,var(--line-strong))}.hb-por .hero-por{width:100%;height:100%}
+.hb-dh:has(.hb-por){align-items:stretch}.hb-dm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center}.hb-dm .hb-stats{display:flex;flex-direction:column;gap:0;padding:0;text-align:left}.hb-dm .hb-stats>span{flex-direction:row;justify-content:space-between;align-items:center;gap:8px;min-height:27px;font-size:var(--fs-sm);border-bottom:1px solid var(--line)}
+@media (max-height:500px) and (orientation:landscape){.hb-dh .hb-por{width:88px}}
+@media (max-height:375px) and (orientation:landscape){.unit.enemy.pic .u-head{width:56px}.unit.enemy.pic .u-head.is-t{width:116px}}
+/* round pictures in the Encyclopedia lists and links */
+.cx-ci .hero-face{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--inset);border:1px solid var(--line-strong)}.cx-card .cx-ci .hero-face{width:48px;height:48px}.cx-hi .hero-face{width:100%;height:100%;border-radius:inherit}
 </style>
 </head>
 <body>
@@ -14702,6 +14728,44 @@ Object.assign(I18N_VI, {
   "This is your hero as it was at the last logged clear. The entry follows after your next Endless best.": "Đây là nhân vật của bạn ở lần vượt ải được ghi nhận gần nhất. Mục này cập nhật khi bạn lập kỷ lục Vô Tận mới.",
   "Cannot be dismantled": "Không thể phân rã"
 });
+Object.assign(I18N_VI, {
+  "Round pictures in the Encyclopedia lists have their proper size; those of the bosses were far too large since v1.1.3g": "Ảnh tròn trong danh sách Bách khoa về đúng cỡ; ảnh boss bị quá to từ v1.1.3g",
+  "Enemies at the start of the turn bar no longer cover the stage and the wave": "Kẻ địch ở đầu thanh lượt không còn che số ải và số đợt",
+  "Common monsters and elites are painted too, each in the colour of its element: 13 pictures in five colours, with round icons in the turn bar, the reports and the Encyclopedia": "Quái thường và tinh anh cũng đã có tranh vẽ, mỗi con mang màu của hệ mình: 13 hình, mỗi hình năm màu, kèm icon tròn ở thanh lượt, báo cáo và Bách khoa",
+  "Every enemy has the size of its kind. Elites are people and stand as tall as your hero; bats, hawks, sprites and nightmares hover above their shadow": "Mỗi kẻ địch có kích thước đúng loài. Tinh anh là người nên cao ngang nhân vật; dơi, chim ưng, tinh linh và ác mộng bay phía trên bóng của mình",
+  "Pictures of the coming waves load ahead while you fight": "Ảnh của các đợt sau được tải trước trong lúc bạn đang đánh",
+  "Each faction has a painted portrait, ink on paper: on the main menu and in the hero details of the Hero Board. Battle, gear and icons keep the coloured figure": "Mỗi phe có một chân dung vẽ mực trên giấy dó: ở menu chính và phần hồ sơ chi tiết của Bảng Anh Hùng. Trận đấu, trang bị và icon vẫn dùng hình màu",
+  "The opposing faction has its own box, always open: who it is and why, what it costs you now, the next step and the most it can cost, and how your hits change against both factions": "Phe đối lập có khối riêng luôn hiện: là phe nào và vì sao, đang trừ bạn bao nhiêu, mốc kế tiếp, mức trừ tối đa, và đòn của bạn thay đổi thế nào với cả hai phe",
+  "After a change of faction the standings show the right opposing faction; before, the old one stayed below zero and the new one showed 0 although its losses already applied": "Sau khi đổi phe, điểm phe hiện đúng phe đối lập; trước đây phe cũ vẫn giữ điểm âm còn phe mới hiện 0 dù đã bị trừ chỉ số",
+  "Filter the bag by main stat, for one type or for all gear, with the number of pieces for each stat; substats have their own filter": "Lọc túi đồ theo chỉ số chính, cho một loại hoặc mọi trang bị, kèm số món của từng chỉ số; chỉ số phụ có bộ lọc riêng",
+  "Opposing": "Đối lập",
+  "Your opposing faction": "Phe đối lập của bạn",
+  "Opposing faction": "Phe đối lập",
+  "Opposing faction if you join": "Phe đối lập nếu bạn gia nhập",
+  "Opposing faction — no losses yet": "Phe đối lập — chưa bị trừ gì",
+  "Most · Lv.50": "Tối đa · Cấp 50",
+  "Damage reduction": "Giảm sát thương nhận",
+  "Damage over time": "Sát thương theo lượt",
+  "All damage": "Mọi sát thương",
+  "Burn damage taken": "Sát thương thiêu đốt phải nhận",
+  "Debuff duration": "Thời gian hiệu ứng xấu",
+  "HP Regen": "Hồi HP mỗi lượt",
+  "All five steps are reached; it will not get worse.": "Đã tới đủ năm mốc, không bị trừ thêm nữa.",
+  "The losses count in every battle, not only against that faction. A stat that is already 0 cannot go lower.": "Phần bị trừ có hiệu lực trong mọi trận, không chỉ khi gặp phe đó. Chỉ số đang là 0 thì không giảm thêm.",
+  "Your hits": "Đòn của bạn",
+  ", CRT −20%": ", CRT −20%",
+  "Monsters hit you equally hard, whatever their faction.": "Quái đánh bạn mạnh như nhau, bất kể hệ nào.",
+  "Substat": "Chỉ số phụ",
+  "Any main stat": "Mọi chỉ số chính",
+  "Any substat": "Mọi chỉ số phụ",
+  "Filter by main stat": "Lọc theo chỉ số chính",
+  "Filter by substat": "Lọc theo chỉ số phụ",
+  "−1 turn": "−1 lượt"
+});
+_R(/^Now · Lv\.(\d+)$/, m => `Hiện tại · Cấp ${m[1]}`);
+_R(/^Next step at Lv\.(\d+):$/, m => `Mốc kế tiếp ở Cấp ${m[1]}:`);
+_R(/^on (Fire|Water|Wood|Metal|Earth)$/, m => `vào hệ ${T(m[1])}`);
+_R(/^(\w+) counters (\w+), so the two factions stand against each other\. As your proficiency with \w+ grows, some of your own stats go down, until Lv\.50\.$/, m => `Hệ ${T(m[1])} khắc hệ ${T(m[2])} nên hai phe đối lập nhau. Thành thạo hệ ${T(m[1])} của bạn càng cao thì một số chỉ số của chính bạn càng giảm, dừng lại ở Cấp 50.`);
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -15082,7 +15146,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.3g")), React.createElement("div", {
+  }, "v1.1.3h")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -18201,13 +18265,6 @@ function PathPanel({
   }, pathTip.label), React.createElement("div", {
     className: "fs-xs c-1"
   }, pathTip.desc)), el && (() => {
-    const fl = run.factionLevels || {
-      fire: 0,
-      water: 0,
-      wood: 0,
-      earth: 0,
-      metal: 0
-    };
     const counteredElem = ELEM_COUNTER_MAP[elemId];
     const NEG_DESC = FACTION_HATRED[counteredElem] || FACTION_HATRED_FALLBACK;
     const FlagSVG = ({
@@ -18226,7 +18283,7 @@ function PathPanel({
         const absLv = Math.abs(lv);
         Object.entries(NEG_DESC).filter(([k]) => absLv >= parseInt(k)).forEach(([k, d]) => tipLines.push("Lv." + k + ": " + d));
       }
-      const tipText = tipLines.join("\n") || (lv > 0 ? "Favor — no milestones reached yet" : lv < 0 ? "Rivalry — no penalties yet" : "Neutral faction");
+      const tipText = tipLines.join("\n") || (lv > 0 ? "Favor — no milestones reached yet" : lv < 0 ? "Opposing faction — no losses yet" : "Neutral faction");
       return React.createElement("div", {
         className: "row f1 mw0 help",
         onMouseEnter: ev => {
@@ -18281,7 +18338,7 @@ function PathPanel({
     }, ELEMENTS.map(e => React.createElement(FlagSVG, {
       key: e.id,
       eData: e,
-      level: fl[e.id] || 0,
+      level: facStanding(run, e.id),
       isActive: e.id === elemId,
       isCountered: e.id === counteredElem
     }))));
@@ -18719,6 +18776,13 @@ const OPT = {
     l: o.count ? `${s.name} (${o.count[s.id] || 0})` : s.name,
     i: s.icon,
     b: true
+  }))],
+  stat: (all, o = {}) => [{
+    v: "",
+    l: all
+  }, ...ALL_STATS.filter(o.keep || (() => true)).map(k => ({
+    v: k,
+    l: o.count ? `${STAT_LABEL[k]} (${o.count[k] || 0})` : STAT_LABEL[k]
   }))],
   school: () => [{
     v: "",
@@ -19430,6 +19494,7 @@ function InvPanel({
     selMergeSlot
   } = run;
   const [filterStat, setFilterStat] = useState("");
+  const [mainF, setMainF] = useState("");
   const [selId, setSelId] = useState(null);
   const artsPage = only === "martial";
   const selInvIdx = selId == null ? -1 : inventory.findIndex(it => it && it.id === selId && (artsPage ? it.type === "martial" : it.type === "equip"));
@@ -19471,11 +19536,12 @@ function InvPanel({
   const [schoolF, setSchoolF] = useState("");
   const [tierF, setTierF] = useState("");
   const tabs = ["all", "helmet", "weapon", "armor", "ring", "necklace", "boots"];
-  const filtered0 = tab !== "all" || rarF || setF || filterStat || schoolF || tierF || sortMode !== "rarity";
+  const filtered0 = tab !== "all" || rarF || setF || mainF || filterStat || schoolF || tierF || sortMode !== "rarity";
   const resetF = () => {
     setTab("all");
     setRarF("");
     setSetF("");
+    setMainF("");
     setFilterStat("");
     setSchoolF("");
     setTierF("");
@@ -19490,8 +19556,13 @@ function InvPanel({
   }, "\u21BA Reset filters");
   const phone = useMedia(PHONE_Q);
   const [fOpen, setFOpen] = useState(false);
-  const nFilt = (arts ? [schoolF, tierF, rarF] : [tab !== "all", rarF, setF, filterStat]).filter(Boolean).length;
-  const isEquipTab = ["helmet", "weapon", "armor", "ring", "necklace", "boots"].includes(tab);
+  const nFilt = (arts ? [schoolF, tierF, rarF] : [tab !== "all", mainF, filterStat, rarF, setF]).filter(Boolean).length;
+  const mainsOf = t => t === "all" ? null : SLOT_MAIN[t] || [];
+  const pickType = v => {
+    setTab(v);
+    setSelInvIdx(-1);
+    if (mainF && v !== "all" && !mainsOf(v).includes(mainF)) setMainF("");
+  };
   let filtered = arts ? inventory.filter(it => it.type === "martial") : inventory.filter(it => it.type === "equip" && (tab === "all" || it.slot === tab));
   if (arts && schoolF) filtered = filtered.filter(it => it.schoolId === schoolF || it.schoolIdA === schoolF || it.schoolIdB === schoolF);
   if (arts && tierF) filtered = filtered.filter(it => String(it.tier || 1) === tierF);
@@ -19503,13 +19574,17 @@ function InvPanel({
   });
   const advCfg = arts ? null : advSettings(run);
   const advCache = {};
-  if (filterStat && isEquipTab) {
-    filtered = filtered.filter(it => {
-      if (it.type !== "equip") return true;
-      if (it.mainStat === filterStat) return true;
-      return (it.allSubStats || []).some(s => s.key === filterStat);
-    });
-  }
+  const mainCount = {};
+  if (!arts) filtered.forEach(it => {
+    mainCount[it.mainStat] = (mainCount[it.mainStat] || 0) + 1;
+  });
+  if (mainF && !arts) filtered = filtered.filter(it => it.mainStat === mainF);
+  if (filterStat && !arts) filtered = filtered.filter(it => (it.allSubStats || []).slice(0, getVisibleSubCount(it)).some(s => s.key === filterStat));
+  const mainOpts = arts ? null : OPT.stat("Any main stat", {
+      keep: k => tab === "all" ? mainCount[k] || k === mainF : mainsOf(tab).includes(k),
+      count: mainCount
+    }),
+    subOpts = arts ? null : OPT.stat("Any substat");
   filtered = [...filtered].sort((a, b) => {
     if (sortMode === "set") {
       const sa = a.setId || "zzz",
@@ -19599,12 +19674,13 @@ function InvPanel({
   }))) : React.createElement(React.Fragment, null, React.createElement(FilterChips, {
     label: "Type",
     value: tab,
-    onPick: k => {
-      setTab(k);
-      setSelInvIdx(-1);
-      setFilterStat("");
-    },
+    onPick: pickType,
     options: OPT.slot()
+  }), React.createElement(FilterChips, {
+    label: "Main stat",
+    value: mainF,
+    onPick: setMainF,
+    options: mainOpts
   }), React.createElement("div", {
     className: "ff"
   }, React.createElement("div", {
@@ -19614,20 +19690,12 @@ function InvPanel({
     onPick: setSetF,
     label: "Filter by set",
     options: setOpts
-  })), isEquipTab && React.createElement("label", {
-    className: "ff"
-  }, React.createElement("div", {
-    className: "ff-l"
-  }, "Stat"), React.createElement("select", {
-    className: "sel",
+  })), React.createElement(FilterChips, {
+    label: "Substat",
     value: filterStat,
-    onChange: e => setFilterStat(e.target.value)
-  }, React.createElement("option", {
-    value: ""
-  }, "Any stat"), ALL_STATS.map(st => React.createElement("option", {
-    key: st,
-    value: st
-  }, STAT_LABEL[st]))))), React.createElement(FilterChips, {
+    onPick: setFilterStat,
+    options: subOpts
+  })), React.createElement(FilterChips, {
     label: "Rarity",
     value: rarF,
     onPick: setRarF,
@@ -19706,13 +19774,19 @@ function InvPanel({
     className: "bag-f"
   }, React.createElement(PickList, {
     value: tab,
-    onPick: v => {
-      setTab(v);
-      setSelInvIdx(-1);
-      setFilterStat("");
-    },
+    onPick: pickType,
     label: "Filter by type",
     options: OPT.slot()
+  }), React.createElement(PickList, {
+    value: mainF,
+    onPick: setMainF,
+    label: "Filter by main stat",
+    options: mainOpts
+  }), React.createElement(PickList, {
+    value: filterStat,
+    onPick: setFilterStat,
+    label: "Filter by substat",
+    options: subOpts
   }), React.createElement(PickList, {
     value: rarF,
     onPick: setRarF,
@@ -19730,16 +19804,7 @@ function InvPanel({
   }, [["rarity", "Sort: rarity"], ["set", "Sort: set"], ["level", "Sort: level"], ["gs", "Sort: gear score"]].map(([k, l]) => React.createElement("option", {
     key: k,
     value: k
-  }, l))), isEquipTab && React.createElement("select", {
-    className: "sel",
-    value: filterStat,
-    onChange: e => setFilterStat(e.target.value)
-  }, React.createElement("option", {
-    value: ""
-  }, "Any stat"), ALL_STATS.map(st => React.createElement("option", {
-    key: st,
-    value: st
-  }, STAT_LABEL[st]))), resetBtn, React.createElement("button", {
+  }, l))), resetBtn, React.createElement("button", {
     className: `btn btn--sm${showSell ? " is-sel" : ""}`,
     onClick: () => setShowSell(!showSell)
   }, "\uD83D\uDDD1 Clear bag")), !phone && showSell && React.createElement(CleanBar, {
@@ -20600,8 +20665,90 @@ function HeroFace({
     "data-notr": true
   }, HERO_GLYPH);
 }
+function HeroPortrait({
+  elem
+}) {
+  return HERO_ART.has(elem) ? React.createElement("img", {
+    className: "hero-por",
+    src: `assets/hero/${elem}_portrait.webp`,
+    alt: "",
+    draggable: false
+  }) : React.createElement("span", {
+    "data-notr": true
+  }, HERO_GLYPH);
+}
 const isRival = e => !!(e && (e.hero || e.defId === "hero"));
+const FOE_ALL = ["fire", "water", "wood", "metal", "earth"];
 const FOE_ART = {
+  sprite: {
+    e: FOE_ALL,
+    r: 1.062,
+    h: 17,
+    l: 9
+  },
+  leech: {
+    e: FOE_ALL,
+    r: 1.048,
+    h: 22
+  },
+  bat: {
+    e: FOE_ALL,
+    r: 1.122,
+    h: 22,
+    l: 11
+  },
+  hawk: {
+    e: FOE_ALL,
+    r: .989,
+    h: 24,
+    l: 9
+  },
+  shade: {
+    e: FOE_ALL,
+    r: 1.191,
+    h: 24
+  },
+  serpent: {
+    e: FOE_ALL,
+    r: 1.028,
+    h: 26
+  },
+  nightmare: {
+    e: FOE_ALL,
+    r: .982,
+    h: 29,
+    l: 5
+  },
+  golem: {
+    e: FOE_ALL,
+    r: .968,
+    h: 33
+  },
+  archer: {
+    e: FOE_ALL,
+    r: .783,
+    h: 41
+  },
+  e_assassin: {
+    e: FOE_ALL,
+    r: 1.054,
+    h: 35
+  },
+  e_mage: {
+    e: FOE_ALL,
+    r: .728,
+    h: 41
+  },
+  e_healer: {
+    e: FOE_ALL,
+    r: .493,
+    h: 43
+  },
+  e_knight: {
+    e: FOE_ALL,
+    r: .747,
+    h: 44
+  },
   wolf: {
     e: ["fire"],
     r: 1.164,
@@ -20660,12 +20807,66 @@ const foeSrc = (id, elem) => {
 function FoePic({
   e
 }) {
+  const [ok, setOk] = useState(false);
+  const ref = useRef(null);
+  const src = `${foeSrc(e.defId, e.elemId)}.webp`;
+  useLayoutEffect(() => {
+    setOk(!!(ref.current && ref.current.complete && ref.current.naturalWidth));
+  }, [src]);
   return React.createElement("img", {
-    className: "foe-pic",
-    src: `${foeSrc(e.defId, e.elemId)}.webp`,
+    ref: ref,
+    className: `foe-pic${ok ? "" : " wait"}`,
+    src: src,
     alt: "",
-    draggable: false
+    draggable: false,
+    onLoad: () => setOk(true)
   });
+}
+const foeVars = e => {
+  const a = FOE_ART[e.defId];
+  return a && !isRival(e) ? {
+    "--fh": a.h,
+    "--ar": a.r,
+    "--lf": Math.round((a.l || 0) / a.h * 1000) / 1000
+  } : null;
+};
+const _warm = new Set();
+let _warmQ = [],
+  _warmOn = false;
+function warmFoes(run) {
+  const c = typeof navigator !== "undefined" && navigator.connection;
+  if (run.mode === "pvp" || c && (c.saveData || /2g|3g/.test(c.effectiveType || ""))) return;
+  const L = [],
+    put = (id, el) => {
+      const s = foeSrc(id, el);
+      if (s) [".webp", "_face.webp"].forEach(x => {
+        if (!_warm.has(s + x)) {
+          _warm.add(s + x);
+          L.push(s + x);
+        }
+      });
+    };
+  if (!run.mode?.startsWith?.("hunt_")) {
+    const i = Math.min((run.stage || 1) - 1, 9);
+    put(BOSS_DEFS[i].id, BOSS_ELEMS[i]);
+  }
+  MINION_DEFS.forEach(d => FOE_ALL.forEach(x => put(d.id, x)));
+  if ((run.stage || 1) > 3 || run.mode !== "normal") ELITE_DEFS.forEach(d => FOE_ALL.forEach(x => put(d.id, x)));
+  _warmQ = _warmQ.concat(L);
+  const next = () => {
+    const s = _warmQ.shift();
+    if (!s) {
+      _warmOn = false;
+      return;
+    }
+    const i = new Image();
+    i.onload = i.onerror = next;
+    i.src = s;
+  };
+  if (!_warmOn) {
+    _warmOn = true;
+    setTimeout(next, 600);
+  }
 }
 function foeIcon(e) {
   return isRival(e) ? React.createElement(HeroFace, {
@@ -20698,8 +20899,8 @@ function HeroTitle({
 const FOE_SPOTS = {
   1: [[22, .4]],
   2: [[29, .08], [14, .72]],
-  3: [[37, 0], [12, .42], [24, 1]],
-  4: [[43, 0], [20, .3], [31, .72], [8, 1]]
+  3: [[37, 0], [12, .36], [25, .8]],
+  4: [[43, 0], [20, .5], [31.5, 1], [9.3, .16]]
 };
 function foeSpot(i, n, run) {
   if (n === 2 && run.enemies[0]?.isBoss) return [[30, .12], [11, 0]][i];
@@ -21036,6 +21237,11 @@ function CrBar({
     shift[u.key] = stack * -22;
     z[u.key] = 50 - i;
     prevP = p;
+  });
+  const W = typeof window !== "undefined" ? Math.max(300, window.innerWidth - 260) : 1000;
+  const over = Math.max(0, ...sorted.map(u => -(shift[u.key] + Math.max(0, Math.min(100, u.cr)) / 100 * W)));
+  if (over > 0) sorted.forEach(u => {
+    if (Math.max(0, u.cr) / 100 * W < over + 30) shift[u.key] += over;
   });
   return React.createElement("div", {
     className: "panel crbar"
@@ -21460,6 +21666,7 @@ function BattleView({
       setTipFoe(null);
     };
   useEffect(() => () => clearTimeout(tipT.current), []);
+  useEffect(() => warmFoes(run), [run.mode, run.stage]);
   const pw = useMemo(() => powerOf(run), [run.equips, run.cl, run.buffs, run.martial, run.masteryLv, run.elemId]);
   return React.createElement("div", {
     className: "battle",
@@ -21520,7 +21727,7 @@ function BattleView({
     const acted = eFlash && eFlash.id === e.id;
     return React.createElement("div", {
       key: e.id,
-      className: `unit right enemy${e.isBoss ? " boss" : e.isElite ? " elite" : ""}${FOE_ART[e.defId] && !isRival(e) ? " pic" : ""}${isRival(e) ? " rival" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
+      className: `unit right enemy${e.isBoss ? " boss" : e.isElite ? " elite" : ""}${FOE_ART[e.defId] && !isRival(e) ? ` pic${FOE_ART[e.defId].l ? " fly" : ""}` : ""}${isRival(e) ? " rival" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
       onClick: () => alive && onTarget(i),
       onMouseEnter: ev => alive && foeIn(e, ev.currentTarget),
       onMouseLeave: foeOut,
@@ -21540,10 +21747,7 @@ function BattleView({
       "aria-label": e.name,
       style: {
         "--ucol": ELEM_MAP[e.elemId]?.color,
-        ...(FOE_ART[e.defId] && !isRival(e) ? {
-          "--fh": FOE_ART[e.defId].h,
-          "--ar": FOE_ART[e.defId].r
-        } : null),
+        ...foeVars(e),
         ...spotStyle(foeSpot(i, run.enemies.length, run))
       }
     }, alive && bossU !== e && React.createElement(FoeHead, {
@@ -22776,6 +22980,25 @@ function CharSelectModal({
   }, "Next \u2192"))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.3h",
+  date: "23/12/2026",
+  changes: [{
+    cat: "Battle",
+    items: ["Common monsters and elites are painted too, each in the colour of its element: 13 pictures in five colours, with round icons in the turn bar, the reports and the Encyclopedia", "Every enemy has the size of its kind. Elites are people and stand as tall as your hero; bats, hawks, sprites and nightmares hover above their shadow", "Pictures of the coming waves load ahead while you fight"]
+  }, {
+    cat: "Hero",
+    items: ["Each faction has a painted portrait, ink on paper: on the main menu and in the hero details of the Hero Board. Battle, gear and icons keep the coloured figure"]
+  }, {
+    cat: "Factions",
+    items: ["The opposing faction has its own box, always open: who it is and why, what it costs you now, the next step and the most it can cost, and how your hits change against both factions", "After a change of faction the standings show the right opposing faction; before, the old one stayed below zero and the new one showed 0 although its losses already applied"]
+  }, {
+    cat: "Equipment",
+    items: ["Filter the bag by main stat, for one type or for all gear, with the number of pieces for each stat; substats have their own filter"]
+  }, {
+    cat: "Fixes",
+    items: ["Round pictures in the Encyclopedia lists have their proper size; those of the bosses were far too large since v1.1.3g", "Enemies at the start of the turn bar no longer cover the stage and the wave"]
+  }]
+}, {
   ver: "v1.1.3g",
   date: "23/12/2026",
   changes: [{
@@ -23980,10 +24203,16 @@ function codexIndex() {
   ["buff", "debuff", "instant", "passive"].forEach(k => Object.values(EFFECTS).filter(ef => ef.kind === k).forEach(ef => add("fx:" + ef.id, "effects", ef.name, ef.icon, {
     grp: k
   })));
-  MINION_DEFS.forEach(d => add("en:" + d.id, "enemies", d.name, ENEMY_EMOJI[d.id] || ENEMY_ICON_UNKNOWN, {
+  MINION_DEFS.forEach((d, i) => add("en:" + d.id, "enemies", d.name, foeIcon({
+    defId: d.id,
+    elemId: FOE_ALL[i % 5]
+  }), {
     grp: "Minions"
   }));
-  ELITE_DEFS.forEach(d => add("en:" + d.id, "enemies", d.name, ENEMY_EMOJI[d.id] || ENEMY_ICON_UNKNOWN, {
+  ELITE_DEFS.forEach((d, i) => add("en:" + d.id, "enemies", d.name, foeIcon({
+    defId: d.id,
+    elemId: FOE_ALL[(i + 2) % 5]
+  }), {
     grp: "Elites"
   }));
   BOSS_DEFS.forEach(d => add("en:" + d.id, "enemies", d.name, foeIcon({
@@ -25821,11 +26050,9 @@ function HubHome({
     className: "hc-top"
   }, React.createElement("div", {
     className: "hc-fig"
-  }, React.createElement("span", {
-    className: "hc-sprite"
-  }, React.createElement(HeroPic, {
+  }, React.createElement(HeroPortrait, {
     elem: player.elemId
-  }))), React.createElement("div", {
+  })), React.createElement("div", {
     className: "hc-info"
   }, React.createElement("div", {
     className: "hc-name can-copy",
@@ -26237,40 +26464,38 @@ function HeroDetail({
   }, React.createElement("div", {
     className: "hb-dh"
   }, React.createElement("span", {
-    className: `hb-el big el--${x.elem}`,
+    className: `hb-por el--${x.elem}`,
     title: el ? `${el.name} Faction` : undefined
-  }, React.createElement(HeroFace, {
+  }, React.createElement(HeroPortrait, {
     elem: x.elem
   })), React.createElement("div", {
-    className: "f1 mw0"
+    className: "hb-dm"
+  }, React.createElement("div", {
+    className: "row gap-2 ai-c"
   }, React.createElement("b", {
-    className: "fs-lg can-copy",
+    className: "fs-lg can-copy f1 mw0",
     "data-notr": true
   }, x.name, " ", React.createElement("span", {
     className: "c-2 hb-code"
-  }, `#${x.code}`)), React.createElement("div", {
-    className: "fs-xs c-2"
-  }, React.createElement(HeroTitle, {
-    cl: x.cl,
-    elem: x.elem
-  }))), React.createElement("b", {
-    className: "c-g fs-lg"
-  }, pw), onClose && React.createElement("button", {
+  }, `#${x.code}`)), onClose && React.createElement("button", {
     className: "btn btn--icon",
     "data-close": true,
     onClick: onClose,
     "aria-label": "Close"
   }, "\u2715")), React.createElement("div", {
-    className: "inset hb-stats"
-  }, React.createElement("span", null, React.createElement("span", {
     className: "fs-xs c-2"
-  }, "Level"), React.createElement("b", null, x.cl || 1)), React.createElement("span", null, React.createElement("span", {
-    className: "fs-xs c-2"
-  }, "Endless best"), React.createElement("b", null, x.best)), React.createElement("span", null, React.createElement("span", {
-    className: "fs-xs c-2"
-  }, "Sets"), React.createElement(SetChips, {
+  }, React.createElement(HeroTitle, {
+    cl: x.cl,
+    elem: x.elem
+  })), React.createElement("div", {
+    className: "fs-sm c-2"
+  }, React.createElement("span", null, "Total Power"), " ", React.createElement("b", {
+    className: "c-g fs-lg"
+  }, pw)), React.createElement("div", {
+    className: "hb-stats"
+  }, React.createElement("span", null, React.createElement("span", null, "Level"), React.createElement("b", null, x.cl || 1)), React.createElement("span", null, React.createElement("span", null, "Endless best"), React.createElement("b", null, x.best)), React.createElement("span", null, React.createElement("span", null, "Sets"), React.createElement(SetChips, {
     eq: x.card?.eq
-  }))), old && React.createElement("div", {
+  }))))), old && React.createElement("div", {
     className: "fs-xs c-2 hb-old"
   }, "This is your hero as it was at the last logged clear. The entry follows after your next Endless best."), x.why && React.createElement("div", {
     className: "fs-xs c-w hb-unvb"
@@ -26791,22 +27016,107 @@ function HuntPrepModal({
   }, "Start Hunt")))));
 }
 const FAC_RANK_LV = [10, 20, 40, 70, 100];
+function facStanding(p, id) {
+  const lv = p.masteryLv || 0;
+  return id === p.elemId ? lv : id === ELEM_COUNTER_MAP[p.elemId] ? -Math.min(50, lv) : Math.max(0, (p.factionLevels || {})[id] || 0);
+}
+const RIVAL_L = {
+  atkPct: "ATK",
+  hpPct: "HP",
+  defPct: "DEF",
+  spd: "SPD",
+  critR: "CRT",
+  critD: "CDM",
+  eff: "EFF",
+  effRes: "RES",
+  pierce: "Pierce",
+  lifesteal: "Lifesteal",
+  dmgReduce: "Damage reduction",
+  counterChance: "Counter",
+  hpRegen: "HP Regen",
+  healPow: "Healing",
+  dotDmg: "Damage over time",
+  dmgPct: "All damage",
+  defAtk: "DEF→ATK",
+  burnTaken: "Burn damage taken",
+  debuffDur: "Debuff duration"
+};
+const rivalV = (k, v) => v ? `${v > 0 ? "+" : "−"}${Math.abs(v)}${k === "spd" ? "" : k === "debuffDur" ? " turn" : "%"}` : "–";
+function RivalBox({
+  elem,
+  lv,
+  mode
+}) {
+  const foe = ELEM_COUNTER_MAP[elem],
+    me = ELEM_MAP[elem],
+    him = ELEM_MAP[foe],
+    cap = Math.min(50, lv);
+  const now = getHatredPenalties(elem, lv),
+    max = getHatredPenalties(elem, 50);
+  const next = [10, 20, 30, 40, 50].find(m => m > lv),
+    steps = FACTION_HATRED[foe] || FACTION_HATRED_FALLBACK;
+  return React.createElement("section", {
+    className: `rival el--${foe}`,
+    "aria-label": "Opposing faction"
+  }, React.createElement("div", {
+    className: "rv-h"
+  }, React.createElement("span", {
+    className: "rv-e",
+    "data-notr": true,
+    "aria-hidden": "true"
+  }, him.icon), React.createElement("div", {
+    className: "mw0"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, mode === "join" ? "Opposing faction if you join" : "Opposing faction"), React.createElement("b", null, FACTION_INFO[foe].name))), React.createElement("div", {
+    className: "rv-c"
+  }, React.createElement("div", {
+    className: "rv-l"
+  }, React.createElement("p", {
+    className: "fs-sm rv-t"
+  }, `${me.name} counters ${him.name}, so the two factions stand against each other. As your proficiency with ${me.name} grows, some of your own stats go down, until Lv.50.`), React.createElement("div", {
+    className: "fs-xs c-2 rv-n"
+  }, next ? React.createElement("span", null, `Next step at Lv.${next}: `, React.createElement("span", null, steps[next])) : React.createElement("span", null, "All five steps are reached; it will not get worse.")), React.createElement("div", {
+    className: "fs-xs c-2"
+  }, "The losses count in every battle, not only against that faction. A stat that is already 0 cannot go lower."), React.createElement("div", {
+    className: "rv-hit"
+  }, React.createElement("b", {
+    className: "fs-sm"
+  }, "Your hits"), React.createElement("span", {
+    className: "rv-up"
+  }, React.createElement("span", null, `on ${him.name}`), " ", React.createElement("b", {
+    "data-notr": true
+  }, "+28%")), React.createElement("span", {
+    className: "rv-dn"
+  }, React.createElement("span", null, `on ${ELEM_MAP[me.weakTo].name}`), " ", React.createElement("b", {
+    "data-notr": true
+  }, "\u221220%"), React.createElement("span", null, ", CRT \u221220%")), React.createElement("span", {
+    className: "fs-xs c-2"
+  }, "Monsters hit you equally hard, whatever their faction."))), React.createElement("table", {
+    className: "rv-tb"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Stat"), React.createElement("th", null, `Now · Lv.${cap}`), React.createElement("th", null, "Most \xB7 Lv.50"))), React.createElement("tbody", null, Object.keys(max).map(k => React.createElement("tr", {
+    key: k,
+    className: now[k] ? "on" : ""
+  }, React.createElement("td", null, RIVAL_L[k] || k), React.createElement("td", {
+    "data-notr": k === "debuffDur" ? undefined : true
+  }, rivalV(k, now[k])), React.createElement("td", {
+    "data-notr": k === "debuffDur" ? undefined : true
+  }, rivalV(k, max[k]))))))));
+}
 function FactionView({
   player,
   onChangeFaction
 }) {
   const own = player.elemId;
   const foe = ELEM_COUNTER_MAP[own];
-  const fl = player.factionLevels || {};
   const [sel, setSel] = useState(own);
   useEffect(() => setSel(own), [own]);
   const e = ELEM_MAP[sel];
   const mlv = player.masteryLv || 0;
   const mexp = player.masteryExp || 0;
   const need = mlv < MAX_MASTERY ? MASTERY_EXP_FOR(mlv) : 0;
-  const lvOf = id => id === own ? mlv : fl[id] || 0;
+  const lvOf = id => facStanding(player, id);
   const nextRank = FAC_RANK_LV.find(r => r > mlv);
-  const hatred = FACTION_HATRED[foe] || FACTION_HATRED_FALLBACK;
   const isOwn = sel === own;
   return React.createElement("div", {
     className: "fac-screen"
@@ -26829,7 +27139,7 @@ function FactionView({
       className: "fc-n"
     }, x.name), React.createElement("span", {
       className: "fc-r"
-    }, x.id === own ? getElemTitle(x.id, lv) || "Your faction" : x.id === foe ? "Rivalry" : "Neutral"), React.createElement("span", {
+    }, x.id === own ? getElemTitle(x.id, lv) || "Your faction" : x.id === foe ? "Opposing" : "Neutral"), React.createElement("span", {
       className: "fc-v"
     }, lv > 0 ? `+${lv}` : `${lv}`));
   })), React.createElement("div", {
@@ -26847,7 +27157,7 @@ function FactionView({
     className: "fs-sm c-1 ta-c fd-line"
   }, FACTION_INFO[sel]?.line), React.createElement("div", {
     className: "fd-rank"
-  }, isOwn ? getElemTitle(sel, mlv) || "No rank yet" : sel === foe ? "Rivalry — your proficiency lowers some of your stats" : "Not joined"), React.createElement("div", {
+  }, isOwn ? getElemTitle(sel, mlv) || "No rank yet" : sel === foe ? "Your opposing faction" : "Not joined"), React.createElement("div", {
     className: "fd-stand"
   }, React.createElement("span", {
     className: "fs-xs c-2"
@@ -26884,7 +27194,11 @@ function FactionView({
     className: "fs-xs c-2"
   }, "Change faction from the main menu."))), React.createElement("section", {
     className: "fd-main"
-  }, React.createElement("div", {
+  }, sel === foe && React.createElement(RivalBox, {
+    elem: own,
+    lv: mlv,
+    mode: "own"
+  }), React.createElement("div", {
     className: "panel-t"
   }, "Ranks"), React.createElement("div", {
     className: "fd-ranks"
@@ -26910,28 +27224,11 @@ function FactionView({
       className: "fd-st",
       "aria-label": got ? "Unlocked" : "Locked"
     }, got ? "✓" : "🔒"));
-  })), isOwn && React.createElement("div", {
-    className: "fd-hat mt-3"
-  }, React.createElement(Section, {
-    title: `Rivalry toward ${ELEM_MAP[foe]?.name}`,
-    open: false
-  }, React.createElement("div", {
-    className: "fs-xs c-2 mb-1"
-  }, "Your proficiency also lowers some of your stats, up to Lv.50."), React.createElement("div", {
-    className: "fd-ms"
-  }, Object.entries(hatred).map(([lv, d]) => {
-    const on = mlv >= +lv;
-    return React.createElement("div", {
-      key: lv,
-      className: `fd-m bad${on ? " got" : ""}`
-    }, React.createElement("span", {
-      className: "fd-ml"
-    }, `Lv.${lv}`), React.createElement("span", {
-      className: "f1"
-    }, d), React.createElement("span", {
-      className: "fd-st"
-    }, on ? "●" : "○"));
-  })))))));
+  })), sel !== foe && React.createElement(RivalBox, {
+    elem: sel,
+    lv: isOwn ? mlv : Math.max(0, lvOf(sel)),
+    mode: isOwn ? "own" : "join"
+  }))));
 }
 const SHOP_PRICE = {
   epic: 6,
@@ -29372,7 +29669,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.3g"), React.createElement(CurrencyBar, {
+    }, "v1.1.3h"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

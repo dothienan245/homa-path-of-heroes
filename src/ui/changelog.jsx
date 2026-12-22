@@ -1,5 +1,11 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.3h",date:"23/12/2026",changes:[
+    {cat:"Battle",items:["Common monsters and elites are painted too, each in the colour of its element: 13 pictures in five colours, with round icons in the turn bar, the reports and the Encyclopedia","Every enemy has the size of its kind. Elites are people and stand as tall as your hero; bats, hawks, sprites and nightmares hover above their shadow","Pictures of the coming waves load ahead while you fight"]},
+    {cat:"Hero",items:["Each faction has a painted portrait, ink on paper: on the main menu and in the hero details of the Hero Board. Battle, gear and icons keep the coloured figure"]},
+    {cat:"Factions",items:["The opposing faction has its own box, always open: who it is and why, what it costs you now, the next step and the most it can cost, and how your hits change against both factions","After a change of faction the standings show the right opposing faction; before, the old one stayed below zero and the new one showed 0 although its losses already applied"]},
+    {cat:"Equipment",items:["Filter the bag by main stat, for one type or for all gear, with the number of pieces for each stat; substats have their own filter"]},
+    {cat:"Fixes",items:["Round pictures in the Encyclopedia lists have their proper size; those of the bosses were far too large since v1.1.3g","Enemies at the start of the turn bar no longer cover the stage and the wave"]}]},
   {ver:"v1.1.3g",date:"23/12/2026",changes:[
     {cat:"Battle",items:["The ten bosses of Story and Endless are painted, each in the colour of its element","Sizes now tell who is who: heroes are ordinary people, elites stand above common monsters, and bosses tower over everyone","The rings on the ground are gone. A small arrow marks the chosen target, and the element shows as an icon beside the name or the health bar","The health bar of a boss moved to the left, so it never covers the boss"]},
     {cat:"Hero Board",items:["A hero has one title everywhere: the rank by level and the faction. It used to follow the martial art, so a Wood hero could be called a fire fighter and some masters had no title at all","Your own entry says so when your hero has changed since its last logged clear","Round pictures are cut close around the head"]},

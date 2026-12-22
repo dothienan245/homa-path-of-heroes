@@ -58,6 +58,8 @@ function CrBar({run}){
   const sorted=[...units].sort((a,b)=>b.cr-a.cr||(a.key===next?-1:b.key===next?1:0));const shift={},z={};let prevP=999,stack=0;
   const gap=typeof window!=="undefined"&&window.innerWidth<720?14:6;   // v1.0.5: a phone track is short, so portraits touch sooner
   sorted.forEach((u,i)=>{const p=Math.max(0,Math.min(100,u.cr));if(prevP-p<gap){stack++}else stack=0;shift[u.key]=stack*-22;z[u.key]=50-i;prevP=p});
+  // v1.1.3h: a pile at the start of the track leans to the right instead, so it no longer covers the stage and wave
+  const W=typeof window!=="undefined"?Math.max(300,window.innerWidth-260):1000;const over=Math.max(0,...sorted.map(u=>-(shift[u.key]+Math.max(0,Math.min(100,u.cr))/100*W)));if(over>0)sorted.forEach(u=>{if(Math.max(0,u.cr)/100*W<over+30)shift[u.key]+=over});
   return <div className="panel crbar">
     <div className="cr-info">
       <span className="cr-round">Round {Math.max(1,run._roundNum||1)}</span>
@@ -173,6 +175,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
   const bossU=run.enemies.find(e=>e.hp>0&&(e.isBoss||isRival(e)));const inFight=phase==="combat";
   const[tipFoe,setTipFoe]=useState(null);const tf=tipFoe&&run.enemies.find(e=>e.id===tipFoe.id&&e.hp>0);const tipT=useRef(null);
   const foeIn=(e,el)=>{if(byTouch())return;clearTimeout(tipT.current);tipT.current=setTimeout(()=>setTipFoe({id:e.id,el}),180)},foeOut=()=>{clearTimeout(tipT.current);setTipFoe(null)};useEffect(()=>()=>clearTimeout(tipT.current),[]);
+  useEffect(()=>warmFoes(run),[run.mode,run.stage]);
   const pw=useMemo(()=>powerOf(run),[run.equips,run.cl,run.buffs,run.martial,run.masteryLv,run.elemId]);
   return(<div className="battle" data-speed={autoSpeed===2?2:1}>
     <CrBar run={run}/>
@@ -189,8 +192,8 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             <div className="u-sprite"><HeroPic elem={elem?.id}/></div>
           </div>}
           {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?" pic":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
-              aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...(FOE_ART[e.defId]&&!isRival(e)?{"--fh":FOE_ART[e.defId].h,"--ar":FOE_ART[e.defId].r}:null),...spotStyle(foeSpot(i,run.enemies.length,run))}}>
+            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?` pic${FOE_ART[e.defId].l?" fly":""}`:""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+              aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...foeVars(e),...spotStyle(foeSpot(i,run.enemies.length,run))}}>
               {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
               <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:FOE_ART[e.defId]?<FoePic e={e}/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
               {isT&&alive&&inFight&&<span className="tgt-m" aria-hidden="true"/>}

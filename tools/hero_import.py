@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Hero pictures: python3 tools/hero_import.py <element> <picture.png> [state], or just "faces" to cut the round heads again
+"""Hero pictures: python3 tools/hero_import.py <element> <picture.png> [state], "faces" to cut the round heads again,
+or "portrait <element> <picture.png>" for the painted portrait of the main menu and the Hero Board (3:4, ink on paper)
 The picture must already have a transparent background. It is cut to the figure, set on a shared 3:4 frame
 (same height, feet on the same line, centred on the feet) and saved as assets/hero/<element>_<state>.webp."""
 import sys
@@ -13,6 +14,9 @@ HEAD = dict(fire=(244, 73, 112), water=(249, 66, 102), wood=(238, 69, 110), meta
 def face(elem):
     d = Path(__file__).resolve().parent.parent / "assets" / "hero"; im = Image.open(d / f"{elem}_idle.webp").convert("RGBA"); x, y, w = HEAD[elem]
     im.crop((round(x - w / 2), round(y - w / 2), round(x + w / 2), round(y + w / 2))).resize((128, 128), Image.LANCZOS).save(d / f"{elem}_face.webp", "WEBP", quality=88, method=6)
+def portrait(elem, src):
+    d = Path(__file__).resolve().parent.parent / "assets" / "hero" / f"{elem}_portrait.webp"
+    Image.open(src).convert("RGB").resize((600, 800), Image.LANCZOS).save(d, "WEBP", quality=84, method=6); print(d.name, d.stat().st_size)
 def main(elem, src, state="idle"):
     im = Image.open(src).convert("RGBA")
     px = np.array(im)                                                          # keep the figure only: loose specks around it go
@@ -33,4 +37,7 @@ def main(elem, src, state="idle"):
     if state == "idle": face(elem)
     print(dst.name, out.size, dst.stat().st_size, "box", out.getchannel("A").getbbox())
 if __name__ == "__main__":
-    [face(e) for e in HEAD] if sys.argv[1:] == ["faces"] else main(*sys.argv[1:])
+    a = sys.argv[1:]
+    if a == ["faces"]: [face(e) for e in HEAD]
+    elif a[0] == "portrait": portrait(*a[1:])
+    else: main(*a)

@@ -32,7 +32,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
     <aside className="panel panel--main hub-char">
       <div className="panel-t">Character</div>
       <div className="hc-top">
-        <div className="hc-fig"><span className="hc-sprite"><HeroPic elem={player.elemId}/></span></div>
+        <div className="hc-fig"><HeroPortrait elem={player.elemId}/></div>
         <div className="hc-info">
           <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
           <div className="fs-sm c-1 hc-title"><HeroTitle cl={player.cl} elem={player.elemId}/></div>
