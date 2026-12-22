@@ -38,9 +38,10 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onReport,onClose}){
       <div className="hb-dm"><div className="row gap-2 ai-c"><b className="fs-lg can-copy f1 mw0" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
         <div className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/></div>
         <div className="fs-sm c-2"><span>Total Power</span> <b className="c-g fs-lg">{pw}</b></div>
+        {mine&&me&&<div className="fs-xs c-2">{`Main menu, with blessings: ${powerOf(me)}`}</div>}
         <div className="hb-stats"><span><span>Level</span><b>{x.cl||1}</b></span><span><span>Endless best</span><b>{x.best}</b></span>
           <span><span>Sets</span><SetChips eq={x.card?.eq}/></span></div></div></div>
-    {old&&<div className="fs-xs c-2 hb-old">This is your hero as it was at the last logged clear. The entry follows after your next Endless best.</div>}
+    {old&&<div className="fs-xs c-2 hb-old">This is your hero as it was at the last logged clear. It follows when you open this tab or set a new Endless best.</div>}
     {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>It stays on the board until it is checked.</span></div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
       <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
@@ -51,17 +52,21 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onReport,onClose}){
       {!mine&&<button className="btn btn--primary hb-fight" disabled={!canFight||locked} onClick={onChallenge} title={locked?"Duels are locked during a battle":undefined}>{locked?"🔒 Challenge":"⚔ Challenge"}</button>}</div>
     {locked&&!mine&&<div className="fs-xs c-2 ta-r">Finish this battle or go back to the main menu to challenge.</div>}
   </div>}
+// the part of a build the server refused, in words a player knows
+const badPart=w=>/skill|martial/.test(w)?"Martial Art":/gear|stat|enhance/.test(w)?"Gear":"Hero";
 const BOARD_WHY={"older save":"an older save","imported save":"an imported save","reports":"reports from players","power mismatch":"Power does not match its build"};
 function HeroBoardView({player,onChallenge,flash,onAskData,locked,onRecover}){
   const[tab,setTab]=useState("top");const[data,setData]=useState(null);const[near,setNear]=useState(null);const[sel,setSel]=useState(null);const[sheet,setSheet]=useState(false);
-  const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));
+  const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));const[bad,setBad]=useState(()=>BOARD.bad(player.charId));const[waits,setWaits]=useState(false);
   const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
   const canFight=l2&&best>=PVP_RULES.boardFrom;const auto=TEL.agreedVer(2)>="1.1.2c";
   const load=useCallback(()=>{setData(null);BOARD.board().then(d=>setData(d||{error:true}));BOARD.near(pw,player.charId).then(d=>setNear(d?.near||[]))},[pw,player.charId]);
   useEffect(()=>{load()},[load]);
+  // v1.1.3h: opening the tab sends the hero as it is now; new pieces show after they have cleared an Endless stage
+  useEffect(()=>{if(locked)return;let on=true;BOARD.refresh(player).then(j=>{if(!on||!j)return;setBad(BOARD.bad(player.charId));setWaits(!!(j.ok&&j.wait));if(j.ok){setMine(BOARD.published(player.charId));load()}});return()=>{on=false}},[player.charId]);
   // v1.1.2c: no Publish button — a hero who shares detailed play data is entered on its first Endless 20 clear and updated after new bests
-  const enroll=()=>{setBusy(true);BOARD.publish(player).then(j=>{setBusy(false);if(j?.ok){setMine(BOARD.published(player.charId));load()}
-    else flash(j?.error==="stage"?"⏳ Your next Endless clear (stage 20 or higher) enters your hero":"❌ The Hero Board cannot be reached")})};
+  const enroll=()=>{setBusy(true);BOARD.publish(player).then(j=>{setBusy(false);setBad(BOARD.bad(player.charId));if(j?.ok){setMine(BOARD.published(player.charId));load()}
+    else if(j?.error!=="card")flash(j?.error==="stage"?"⏳ Your next Endless clear (stage 20 or higher) enters your hero":"❌ The Hero Board cannot be reached")})};
   const rows=tab==="top"?(data?.top||[]):(near||[]);
   const cur=rows.find(x=>x.hid===sel)||rows[0]||null;
   const myRank=(data?.top||[]).findIndex(x=>x.hid===myHid);
@@ -86,6 +91,8 @@ function HeroBoardView({player,onChallenge,flash,onAskData,locked,onRecover}){
         <button className="btn btn--primary btn--sm" onClick={onAskData}>Share play data</button></React.Fragment>
       :best<PVP_RULES.boardFrom?<span className="fs-sm">{`Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`}</span>:null}
     </div>}
+    {(bad!=null||waits)&&<div className="inset hb-me fs-sm" role="status">{bad!=null?<span className="f1"><b className="c-w">⚠ </b><span>Your entry still shows an older build: the server did not accept a part of the new one.</span>{" "}<b>{badPart(bad)}</b> <span className="c-2" data-notr>({bad})</span></span>
+      :<span>Your new gear shows on the board after it has cleared an Endless stage.</span>}</div>}
     <details className="hb-rules" open={typeof window!=="undefined"&&window.innerWidth>900}><summary><b className="hb-rt">⚔ Duel rules</b><span className="fs-xs c-2 hb-rsum">{rules.slice(0,2).map((t,i)=><React.Fragment key={t}>{i>0&&" · "}<span>{t}</span></React.Fragment>)}{" …"}</span></summary>
       <div className="hb-rchips">{rules.map(t=><span key={t} className="hb-rc2">{t}</span>)}</div></details>
     <div className="hb-grid">
@@ -99,6 +106,7 @@ function HeroBoardView({player,onChallenge,flash,onAskData,locked,onRecover}){
           {data&&!data.error&&!rows.length&&<div className="c-2 fs-sm ta-c hb-empty">{tab==="top"?"No hero has been entered this season yet.":`No hero within ±15% of your Power yet.`}</div>}
           {rows.map((x,i)=><BoardRow key={x.hid} x={x} rank={tab==="top"?i+1:"·"} sel={cur&&cur.hid===x.hid} mine={x.hid===myHid} onOpen={()=>{setSel(x.hid);setSheet(true)}}/>)}
         </div>
+        <div className="fs-xs c-2 mt-2 hb-nob">Power here leaves out rank blessings, so it is lower than on the main menu.</div>
         {locked?<div className="fs-xs c-2 mt-2">🔒 A battle is in progress: you can look, but duels are locked.</div>
           :!canFight&&<div className="fs-xs c-2 mt-2">Viewing is open to everyone; duels need shared play data and Endless 20.</div>}
       </div>

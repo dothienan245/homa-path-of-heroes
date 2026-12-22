@@ -2,7 +2,7 @@
 // the server keeps its own receive time for each clear. Only players who share detailed play data (level 2) take part.
 const BOARD=(()=>{
   const load=()=>{try{return JSON.parse(localStorage.getItem("homa_board")||"null")||{}}catch(e){return{}}};
-  let st=load();st.out=st.out||[];st.rc=st.rc||{};st.pub=st.pub||{};st.cl=st.cl||{};st.moved=st.moved||{};
+  let st=load();st.out=st.out||[];st.rc=st.rc||{};st.pub=st.pub||{};st.cl=st.cl||{};st.moved=st.moved||{};st.sent=st.sent||{};st.bad=st.bad||{};
   const save=()=>{try{localStorage.setItem("homa_board",JSON.stringify(st))}catch(e){}};
   // v1.1.2d: the board was cleared for v1.1.2c (22/12/2026); entries made before that are forgotten here too, so heroes are entered again
   const BOARD_RESET=Date.UTC(2026,11,21,20,20);   // moved to the second reset (22/12/2026 03:20, Hanoi time)
@@ -12,6 +12,8 @@ const BOARD=(()=>{
     .then(r=>r.json().catch(()=>({})).then(j=>({...j,_status:r.status}))).catch(()=>({ok:0,error:"net"}));
   const get=path=>fetch(TEL_URL+path).then(r=>r.json()).catch(()=>null);
   const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");let cloudBusy=false;
+  // what the server last took for a hero: build, level and proficiency (all three count in Power)
+  const sig=p=>`${cardHash(heroCard(p)).slice(0,14)}:${p.cl||1}:${p.masteryLv||0}`;
   let busy=false;
   let inflightB=null;
   const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes")return Promise.resolve();busy=true;
@@ -30,7 +32,12 @@ const BOARD=(()=>{
     flush,
     // v1.1.2: the consent event and the logged clears reach the server before the hero does (it answered "l2" when they were still queued)
     publish:(p)=>{const hid=hidOf(p.charId);return TEL.flushAll().then(flushAll).then(()=>post("/b/publish",{hid,card:heroCard(p),head:p.boardChain?.head||"",imp:p._imported?1:0}))
-      .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};save()}return j})},
+      .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};st.sent[hid]=sig(p);delete st.bad[hid];save()}
+        else if(j&&j.error==="card"){st.bad[hid]=String(j.why||"");save()}return j})},   // a refused build used to stay silent while the stage went on
+    bad:cid=>st.bad[hidOf(cid)]??null,
+    // the Hero Board tab brings the own entry up to date without waiting for a new best (the server takes one such update every 10 minutes)
+    refresh(p){const hid=hidOf(p.charId);if(!this.on()||!this.published(p.charId)||!p.boardChain?.head||st.sent[hid]===sig(p))return Promise.resolve(null);
+      return TEL.flushAll().then(flushAll).then(()=>st.out.some(e=>e.hid===hid)?null:this.publish(p))},
     published:cid=>{const x=st.pub[hidOf(cid)];return x&&x.season===PVP_SEASON?x:null},rc:cid=>st.rc[hidOf(cid)]||null,
     lastPub:cid=>(st.pub[hidOf(cid)]||{}).t||0,
     board:()=>get(`/b/board?season=${PVP_SEASON}`),near:(pw,cid)=>get(`/b/near?season=${PVP_SEASON}&pw=${pw|0}&hid=${cid?hidOf(cid):""}`),
@@ -54,7 +61,7 @@ const BOARD=(()=>{
       return TEL.flushAll().then(()=>post("/b/save",{hid,save:body,need:st.rc[hid]?0:1})).then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.cl[hid]={t:j.t||Date.now(),h,tryT:Date.now()}}else if(j&&j.error==="owner")st.moved[hid]=1;save();return j}).finally(()=>{cloudBusy=false})},
     find:code=>post("/b/restore",{rc:normCode(code)}),
     take:code=>post("/b/restore",{rc:normCode(code),take:1}).then(j=>{if(j&&j.ok){st.rc[j.hid]=normCode(code);delete st.moved[j.hid];st.cl[j.hid]={t:j.t};save()}return j}),
-    forgetLocal:()=>{st.rc={};st.pub={};st.cl={};st.out=[];save()},
+    forgetLocal:()=>{st.rc={};st.pub={};st.sent={};st.bad={};st.cl={};st.out=[];save()},
     recover:(cid,code)=>{const hid=hidOf(cid);return post("/b/recover",{hid,rc:String(code||"").trim().toUpperCase()}).then(j=>{if(j&&j.ok){st.rc[hid]=String(code).trim().toUpperCase();save()}return j})},
   };
 })();

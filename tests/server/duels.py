@@ -38,6 +38,10 @@ MAKE = r"""async ([school,elem,best])=>{
  const j=await BOARD.publish(p);saveToLS(p);return[BOARD.hid(p.charId),j.ok,powerOf(p)|0,pvpPower(p)|0]}"""
 FIGHT = """async def=>{const j=await BOARD.duel(window.__p.charId,def);if(!j.ok)return j;let s=newDuel(window.__p,j.card,{did:j.did,seed:j.seed,hid:def});let g=0;
  while(s.phase==="combat"&&g++<400){const c=autoChoose(s);s=executeSkill({...s,targetIdx:0},c.mi)}return{pvp:s.pvp,win:s.pvpResult.win,res:s.pvpResult}}"""
+REFORGE = r"""async ([slot,key])=>{const p=window.__p;p.equips=p.equips.map(e=>({...makeEquip(40,"endless",{slot:e.slot,rarity:"mythic"}),level:15}));
+ const e=p.equips.find(x=>x.slot===slot),i=e.allSubStats.findIndex(x=>x.key===key);e.allSubStats[i>=0?i:0]={key,val:BASE_SUB.mythic[key][1],rolls:0};
+ const st=p.achievements.endlessBest+1;p.achievements.endlessBest=st;p.boardChain=BOARD.clear(p,st);await BOARD.flush();await new Promise(r=>setTimeout(r,3300));
+ const j=await BOARD.publish(p),h=(await BOARD.board()).top.find(x=>x.hid===BOARD.hid(p.charId));return[j.ok,h.pw,pvpPower(p),BOARD.bad(p.charId),j]}"""
 SEND = "async([v,win])=>BOARD.battle(v,win)"
 ok = True
 def check(name, cond, info=""):
@@ -67,10 +71,19 @@ try:
         d = json.loads(call("/__dump")[1]); check("nothing else was recorded", len(d["pvp"]) == 6, len(d["pvp"]))
         j = b.evaluate("async()=>{await new Promise(r=>setTimeout(r,3300));const p=window.__p;p.elemId='earth';p.elem=ELEM_MAP.earth;const r=await BOARD.publish(p);const h=(await BOARD.board()).top.find(x=>x.hid===BOARD.hid(p.charId));const again=await BOARD.publish(p);return [r.ok,h.elem,again.error,r]}")
         check("a changed faction shows at once, other updates keep the 10 minutes", j[:3] == [1, "earth", "rate"], j)
+        # reforged gear: one line of a +15 piece may be a stat its slot never drops; the entry then follows the hero (it used to stay on the old build)
+        for slot, key in (("armor", "atkPct"), ("weapon", "defPct"), ("helmet", "spd"), ("armor", "atkFlat")):
+            j = b.evaluate(REFORGE, [slot, key]); check(f"a reforged {slot} ({key}) reaches the board", j[0] == 1 and j[1] == j[2] and j[3] is None, j)
+        j = b.evaluate("async()=>{const p=window.__p,q=JSON.parse(JSON.stringify(p)),e=q.equips.find(x=>x.slot==='armor');e.allSubStats[0]={key:'atkPct',val:7,rolls:0};e.allSubStats[1]={key:'atkFlat',val:40,rolls:0};const r=await BOARD.publish(q);return[r.error,r.why,BOARD.bad(p.charId)]}")
+        check("two lines the slot never drops are refused, and the game knows why", j == ["card", "substat", "substat"], j)
+        # opening the tab brings the entry up to date (here: the 10 minutes since the last update have passed on the server)
+        call("/__sql", "UPDATE heroes SET pub = pub - 700000")
+        j = b.evaluate("async()=>{const p=window.__p;p.masteryLv=60;const r=await BOARD.refresh(p);const h=(await BOARD.board()).top.find(x=>x.hid===BOARD.hid(p.charId));return[r&&r.ok,h.pw===pvpPower(p),h.why,BOARD.bad(p.charId),await BOARD.refresh(p)]}")
+        check("the entry is brought up to date without a new best, once", j == [1, True, None, None, None], j)
         # through the screen: challenge, Auto, report, "checked by the server"
         a.reload(); a.wait_for_function("window.homaLoaded===true"); a.wait_for_timeout(600)
         a.locator(".hub-tab", has_text="Hero Board").click(); a.wait_for_timeout(1200)
-        a.locator(".hb-row", has_text="#").nth(1).click(); a.locator(".hb-detp .hb-fight").click(); a.wait_for_timeout(1200)
+        a.locator(".hb-row:not(.mine)").first.click(); a.locator(".hb-detp .hb-fight").click(); a.wait_for_timeout(1200)
         a.locator(".ctl.auto").click(); a.wait_for_selector(".pvp-rep", timeout=60000); a.wait_for_timeout(1200)
         check("the report says the server checked it", "Checked by the server" in a.locator(".pvp-rep").inner_text(), a.locator(".pvp-rep").inner_text()[:300])
         a.locator(".pvp-rep [role=tab]", has_text="Skills").click(); a.wait_for_timeout(150)

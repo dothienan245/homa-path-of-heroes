@@ -96,9 +96,11 @@ function cardProblem(c) {
     if (e.en && e.lv < 15) return "enhancement";
     if (e.set != null && !R.SETS.includes(e.set)) return "gear set";
     const nSub = e.r === "epic" ? 4 : cfg.subCount; if (!Array.isArray(e.sub) || e.sub.length > nSub) return "substats";
-    const keys = new Set(); let rolls = 0;
+    const keys = new Set(); let rolls = 0, odd = 0;
     for (const [k, v, r] of e.sub) {
-      if (!R.SLOT_SUBS[e.sl].includes(k) || k === e.ms || keys.has(k)) return "substat"; keys.add(k);
+      if (k === e.ms || keys.has(k)) return "substat"; keys.add(k);
+      // reforging a +15 piece may turn one line into any stat, also one this slot never drops (ATK% on an armor)
+      if (!R.SLOT_SUBS[e.sl].includes(k) && (e.lv < 15 || ++odd > 1)) return "substat";
       const base = (R.BASE_SUB[e.r] || {})[k], inc = R.STAT_INCREASE[k]; if (!base || !inc) return "substat";
       const ms = cfg.milestones.filter(L => L <= e.lv).length; if (!Number.isInteger(r) || r < 0 || r > ms) return "substat rolls"; rolls += r;
       const cap = Math.floor((base[1] + r * inc[1]) * (e.en ? 1.1 : 1) * 1.02) + 1;
