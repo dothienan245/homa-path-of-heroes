@@ -2,10 +2,6 @@
 /* 1: phone tabs show the icon only (the name stays for screen readers and as a tooltip) */
 @media(max-width:720px){.hub-tab .ht-l,.hub-tab .ht-s{display:none!important}.hub-tab .ht-i{font-size:1.375rem}.hub-tab{min-height:48px}}
 /* 2: phone log folds away until asked for */
-.log-toggle{display:none}
-@media(max-width:720px){.log-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:var(--sp-2);min-height:44px;border:0;border-radius:0;background:color-mix(in srgb,var(--text) 7%,transparent)}
-  .logpanel:not(.open){height:auto!important;min-height:0!important}.logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body{display:none}
-  .logpanel.open>.log-body{max-height:40vh}}
 /* 4: your faction: a badge in the corner instead of a gold frame */
 .fc-own{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:0.75rem;font-weight:700;background:var(--text);color:var(--panel);line-height:1}

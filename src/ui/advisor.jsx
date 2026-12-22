@@ -50,6 +50,11 @@ function AdvSwap({ch,tip}){const f=ch.from,t=ch.to;const cell=(it,other)=><ItemC
   return <div className="inset adv-row" role="group" aria-label={`${f?gearLabel(f):"Nothing worn"} → ${t?gearLabel(t):"—"}`}>
     <span className="adv-swap">{cell(f,null)}<span className="adv-arr" aria-hidden="true">→</span>{cell(t,f)}</span>
     <span className="adv-why">{ch.why.map(w=><span key={w} className={w.startsWith("-")?"dn":"up"}>{w}</span>)}</span></div>}
+const AdvMain=({cfg,upd})=><React.Fragment><div className="panel-t mt-2">Main stat</div>
+  <div className="adv-mains">{ADV_MAIN_SLOTS.map(k=>{const sl=EQUIP_SLOTS.find(x=>x.id===k);return <div key={k}><span className="fs-xs c-2"><span data-notr>{sl.icon}</span> <span>{sl.name}</span></span>
+    <PickList value={(cfg.main||{})[k]||""} onPick={v=>upd({...cfg,main:{...(cfg.main||{}),[k]:v}})} label={`Main stat of ${sl.name}`} options={[{v:"",l:"Any"},...SLOT_MAIN[k].map(m=>({v:m,l:STAT_LABEL[m]}))]}/></div>})}</div></React.Fragment>;
+const AdvSets=({cfg,setSet})=><div className="adv-mins">{[0,1,2].map(i=><PickList key={i} value={(cfg.sets||[])[i]||""} onPick={v=>setSet(i,v)} label={`Set ${i+1}`} options={OPT.set("Any",{keep:st=>st.b2})}/>)}</div>;
+const AdvNoMain=({plan})=>plan.noMain.length?<div className="fs-xs dn mb-1">{plan.noMain.map(x=><div key={x.slot.id}>{`No ${x.slot.name} with ${STAT_LABEL[x.m]} in the bag`}</div>)}</div>:null;
 function EquipRecModal(props){return useNarrow()?<EquipRecModalPhone {...props}/>:<EquipRecModalDesk {...props}/>}
 // v1.0.9: Gear Advisor — priorities and minimums in, a preview of the best loadout out; nothing changes until Apply
 // v1.1.0c: this side-by-side layout is used again on wide screens (settings left, result right); phones keep the one-column layout below
@@ -86,9 +91,9 @@ function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
           <label><span>SPD at least</span><select className="sel" value={cfg.mins?.spd||0} onChange={e=>setMin("spd",e.target.value)}>{[0,100,130,160,200].map(v=><option key={v} value={v}>{v?v:"—"}</option>)}</select></label>
           <label><span>Crit rate at least</span><select className="sel" value={cfg.mins?.critR||0} onChange={e=>setMin("critR",e.target.value)}>{[0,50,70,100].map(v=><option key={v} value={v}>{v?`${v}%`:"—"}</option>)}</select></label>
         </div>
+        <AdvMain cfg={cfg} upd={upd}/>
         <div className="panel-t mt-2">Sets to favour</div>
-        <div className="adv-mins">{[0,1,2].map(i=><select key={i} className="sel" value={(cfg.sets||[])[i]||""} onChange={e=>setSet(i,e.target.value)} aria-label={`Set ${i+1}`}>
-          <option value="">Any</option>{EQUIP_SETS.filter(st=>st.b2).map(st=><option key={st.id} value={st.id}>{st.icon} {st.name}</option>)}</select>)}</div>
+        <AdvSets cfg={cfg} setSet={setSet}/>
         <div className="row gap-1 ai-c mt-2">
           <input value={presetName} onChange={ev=>setPresetName(ev.target.value)} placeholder="Preset name" maxLength={12} className="adv-name" aria-label="Preset name"/>
           <button onClick={saveCustom} className="btn btn--sm">Save preset</button>
@@ -109,6 +114,7 @@ function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
               <td className={r.d>0?"up":r.d<0?"dn":"c-2"}>{r.d?`${r.d>0?"+":""}${r.d}`:"="}</td></tr>)}
             <tr><td>CP</td><td>{plan.cpBefore}</td><td>{plan.cpAfter}</td><td className={plan.cpAfter>plan.cpBefore?"up":plan.cpAfter<plan.cpBefore?"dn":"c-2"}>{plan.cpAfter-plan.cpBefore||"="}</td></tr>
           </tbody></table>
+          <AdvNoMain plan={plan}/>
           {plan.unmet.length>0&&<div className="fs-xs dn mb-1">{`No mix reaches the minimums: ${plan.unmet.join(", ")}`}</div>}
           {plan.skipped>0&&<div className="fs-xs c-2 mb-1">{`${plan.skipped} locked item${plan.skipped>1?"s":""} in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).`}</div>}
           <div className="row gap-2 mt-2">
@@ -150,6 +156,7 @@ function EquipRecModalPhone({onClose,tip,run,onApply,onUndo,locked}){
     :plan&&<div className="adv-res">
       {plan.changes.length===0?<div className="inset fs-sm adv-done">Your current gear is already the best for this build.</div>
       :<div className="adv-ch">{plan.changes.map(ch=><AdvSwap key={ch.slot.id} ch={ch} tip={tip}/>)}</div>}
+      <AdvNoMain plan={plan}/>
       {plan.changes.length>0&&<React.Fragment><div className="adv-sum">
         <span>{`Power ${plan.cpBefore} → ${plan.cpAfter}`}{dcp!==0&&<b className={dcp>0?"up":"dn"}>{` (${dcp>0?"+":""}${dcp})`}</b>}</span>
         {rows.map(r=><span key={r.k} className={r.d>0?"up":"dn"}>{`${ADV_LABEL[r.k]} ${r.d>0?"+":""}${r.d}${ADV_PCT[r.k]?"%":""}`}</span>)}
@@ -172,9 +179,9 @@ function EquipRecModalPhone({onClose,tip,run,onApply,onUndo,locked}){
         <label><span>SPD at least</span><select className="sel" value={cfg.mins?.spd||0} onChange={e=>setMin("spd",e.target.value)}>{[0,100,130,160,200].map(v=><option key={v} value={v}>{v?v:"—"}</option>)}</select></label>
         <label><span>Crit rate at least</span><select className="sel" value={cfg.mins?.critR||0} onChange={e=>setMin("critR",e.target.value)}>{[0,50,70,100].map(v=><option key={v} value={v}>{v?`${v}%`:"—"}</option>)}</select></label>
       </div>
-      <div className="panel-t mt-2">Sets to favour</div>
-      <div className="adv-mins">{[0,1,2].map(i=><select key={i} className="sel" value={(cfg.sets||[])[i]||""} onChange={e=>setSet(i,e.target.value)} aria-label={`Set ${i+1}`}>
-        <option value="">Any</option>{EQUIP_SETS.filter(st=>st.b2).map(st=><option key={st.id} value={st.id}>{st.icon} {st.name}</option>)}</select>)}</div>
+      <AdvMain cfg={cfg} upd={upd}/>
+        <div className="panel-t mt-2">Sets to favour</div>
+      <AdvSets cfg={cfg} setSet={setSet}/>
       <div className="panel-t mt-2">My presets</div>
       <div className="row gap-1 ai-c wrap">
         <input value={presetName} onChange={ev=>setPresetName(ev.target.value)} placeholder="Preset name" maxLength={12} className="adv-name" aria-label="Preset name"/>

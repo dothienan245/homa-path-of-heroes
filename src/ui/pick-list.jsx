@@ -1,0 +1,33 @@
+// v1.1.3c: a drop-down list that can show an icon and a colour on every line (a browser's own <select> shows neither).
+// options: {v, l, i: icon, r: rarity colour, c: any other colour}
+function PickList({value,options,onPick,label,cls}){
+  const[open,setOpen]=useState(false);const[at,setAt]=useState(0);const btn=useRef(null),pop=useRef(null);
+  const cur=options.find(o=>o.v===value)||options[0]||{};
+  const show=()=>{setAt(Math.max(0,options.findIndex(o=>o.v===value)));setOpen(true)};
+  const pick=o=>{setOpen(false);onPick(o.v);btn.current&&btn.current.focus()};
+  useLayoutEffect(()=>{if(!open)return;const place=()=>{const b=btn.current,p=pop.current;if(!b||!p)return;const r=b.getBoundingClientRect(),H=window.innerHeight,W=window.innerWidth;
+      const below=H-r.bottom-8,above=r.top-8,down=below>=Math.min(p.scrollHeight,260)||below>=above;p.style.maxHeight=`${Math.max(120,Math.min(380,down?below:above))}px`;p.style.minWidth=`${r.width}px`;
+      p.style.left=`${Math.max(6,Math.min(r.left,W-p.offsetWidth-6))}px`;p.style.top=down?`${r.bottom+4}px`:`${r.top-4-p.offsetHeight}px`;p.style.visibility="visible"};place();
+    const out=e=>{if(!pop.current?.contains(e.target)&&!btn.current?.contains(e.target))setOpen(false)};const sc=e=>{if(!pop.current?.contains(e.target))setOpen(false)};
+    window.addEventListener("pointerdown",out,true);window.addEventListener("scroll",sc,true);window.addEventListener("resize",sc);
+    return()=>{window.removeEventListener("pointerdown",out,true);window.removeEventListener("scroll",sc,true);window.removeEventListener("resize",sc)}},[open]);
+  useEffect(()=>{if(open)pop.current?.querySelector(`[data-n="${at}"]`)?.scrollIntoView({block:"nearest"})},[open,at]);
+  const key=e=>{const k=e.key;if(!open){if(k==="ArrowDown"||k==="ArrowUp"||k==="Enter"||k===" "){e.preventDefault();e.stopPropagation();show()}return}
+    if(k==="Escape"||k==="Tab"){if(k==="Escape"){e.preventDefault();e.stopPropagation()}setOpen(false)}
+    else if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();setAt(n=>(n+(k==="ArrowDown"?1:-1)+options.length)%options.length)}
+    else if(k==="Home"||k==="End"){e.preventDefault();setAt(k==="Home"?0:options.length-1)}
+    else if(k==="Enter"||k===" "){e.preventDefault();e.stopPropagation();pick(options[at])}};
+  const line=o=><React.Fragment>{o.r?<i className={`pl-dot r--${o.r}`} aria-hidden="true"/>:o.i?<span className="pl-i" style={o.c?{"--c":o.c}:undefined} data-notr aria-hidden="true">{o.i}</span>:null}
+    <span className={`pl-l${o.r?` cat-t r--${o.r}`:""}`}>{o.l}</span></React.Fragment>;
+  return <React.Fragment><button type="button" ref={btn} className={`sel plist${cls?" "+cls:""}`} data-value={value} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={()=>open?setOpen(false):show()} onKeyDown={key}>
+      {line(cur)}<span className="pl-v" aria-hidden="true"/></button>
+    {open&&ReactDOM.createPortal(<div className="pl-pop panel" ref={pop} role="listbox" aria-label={label}>{options.map((o,n)=><button type="button" key={o.v} data-n={n} data-v={o.v} role="option" tabIndex={-1} aria-selected={o.v===value} className={`pl-o${n===at?" at":""}${o.v===value?" on":""}`}
+      onPointerEnter={()=>setAt(n)} onClick={()=>pick(o)}>{line(o)}</button>)}</div>,document.body)}</React.Fragment>}
+// the option lists shared by the filters, the clean-up bar and the Gear Advisor
+const OPT={
+  rarity:all=>[...(all?[{v:"",l:all}]:[]),...RARITIES.map(r=>({v:r,l:R_NAME[r],r}))],
+  slot:()=>[{v:"all",l:"All types"},...EQUIP_SLOTS.map(s=>({v:s.id,l:{weapon:"Sword",necklace:"Amulet",helmet:"Helmet",armor:"Armor",ring:"Ring",boots:"Boots"}[s.id]||s.name,i:s.icon}))],
+  set:(all,o={})=>[{v:"",l:all},...(o.none?[{v:"_none",l:"No set"}]:[]),...EQUIP_SETS.filter(o.keep||(()=>true)).map(s=>({v:s.id,l:o.count?`${s.name} (${o.count[s.id]||0})`:s.name,i:s.icon,c:s.color}))],
+  school:()=>[{v:"",l:"All schools"},...MARTIAL_SCHOOLS.map(s=>({v:s.id,l:s.name,i:s.moves[0].icon,c:s.color}))],
+  tier:()=>[{v:"",l:"T1 + T2"},{v:"1",l:"T1"},{v:"2",l:"T2"}],
+};

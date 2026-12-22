@@ -39,6 +39,7 @@
   "ui/character.jsx",
   "ui/fusion.jsx",
   "ui/skill-plan.jsx",
+  "ui/pick-list.jsx",
   "ui/gear.jsx",
   "ui/inventory.jsx",
   "ui/martial.jsx",

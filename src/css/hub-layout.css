@@ -42,7 +42,7 @@
   .hub-adv .hub-modes{grid-template-columns:1fr;grid-auto-rows:auto}
   .hub-adv .mode-card{min-height:72px}
   .hc-top{flex-direction:row;text-align:left;align-items:center}
-  .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:3.25rem}.hc-fig .medal,.hc-fig>span:last-child{display:none}
+  .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:3.25rem}
   .hc-io{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fac-cards{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
   .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:1.5rem}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}

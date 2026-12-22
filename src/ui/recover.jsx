@@ -16,10 +16,11 @@ function RecoverModal({player,replaces,onRestored,onClose,onAskData,flash}){
     {player&&<section className="inset rcv-s"><div className="panel-t">This hero</div>
       {info.moved?<div className="fs-sm">This hero was brought back in another browser. The copy here can still be played, but it is no longer saved to the server.</div>
       :!l2?<React.Fragment><div className="fs-sm mb-2">Share your play data to keep a copy of your save on the server. You then get a code that brings this hero back on any device.</div><button className="btn btn--primary btn--sm" onClick={onAskData}>Share play data</button></React.Fragment>
-      :!on?<React.Fragment><div className="fs-sm mb-2">New: the server can keep a copy of your save, so the code brings the whole hero back. The copy is deleted with your shared data.</div><button className="btn btn--primary btn--sm" onClick={()=>{BOARD.cloudYes();bump(v=>v+1)}}>Turn on the copy</button></React.Fragment>
+      :!on?<React.Fragment><div className="fs-sm mb-2">The copy on the server is off, so the code cannot bring this hero back.</div><button className="btn btn--primary btn--sm" onClick={()=>BOARD.cloudSet(true,cid).then(()=>bump(v=>v+1))}>Turn on the copy</button></React.Fragment>
       :<React.Fragment><div className="rcv-c"><b data-notr className="rcv-v can-copy">{rc?showCode(rc):busy?"…":"—"}</b>{rc&&<button className="btn btn--sm" onClick={copy}>Copy</button>}</div>
         <div className="fs-xs c-2">Write this code down. Anyone who has it can take this hero.</div>
-        <div className="row gap-2 ai-c wrap mt-2"><span className="fs-xs c-2 f1">{info.t?`Last copy: ${saveTime(info.t)}`:"No copy yet"}</span><button className="btn btn--sm" disabled={busy} onClick={saveNow}>Save a copy now</button></div></React.Fragment>}
+        <div className="row gap-2 ai-c wrap mt-2"><span className="fs-xs c-2 f1">{info.t?`Last copy: ${saveTime(info.t)}`:"No copy yet"}</span><button className="btn btn--sm" disabled={busy} onClick={saveNow}>Save a copy now</button>
+          <button className="btn btn--sm" disabled={busy} onClick={()=>{setBusy(true);BOARD.cloudSet(false,cid).then(ok=>{setBusy(false);flash(ok?"The copy was removed from the server":RESTORE_ERR.net);bump(v=>v+1)})}}>Turn off</button></div></React.Fragment>}
     </section>}
     <section className="inset rcv-s"><div className="panel-t">Bring a hero back</div>
       <form className="row gap-2" onSubmit={e=>{e.preventDefault();if(!busy&&code.replace(/[^A-Za-z0-9]/g,"").length>=10)find()}}>
@@ -32,3 +33,8 @@ function RecoverModal({player,replaces,onRestored,onClose,onAskData,flash}){
       {hit&&<button className="btn btn--primary w-full mt-2" disabled={busy} onClick={take}>Bring this hero back</button>}
     </section>
   </div></div>}
+// told once to players who agreed to share play data before the copy existed
+function CloudNote({cid,onOpen,flash}){const[show,setShow]=useState(()=>BOARD.cloudTell());if(!show)return null;const done=()=>{BOARD.cloudTold();setShow(false)};
+  return <div className="inset cloud-note" role="status"><div className="fs-sm f1">New: the server keeps a copy of your save, so your recovery code brings this hero back on any device. It is part of the play data you share.</div>
+    <div className="row gap-1 wrap"><button className="btn btn--sm btn--primary" onClick={()=>{done();onOpen()}}>See my code</button><button className="btn btn--sm" onClick={done}>OK</button>
+      <button className="btn btn--sm" onClick={()=>{setShow(false);BOARD.cloudSet(false,cid).then(()=>flash("The copy is off"))}}>Turn off</button></div></div>}

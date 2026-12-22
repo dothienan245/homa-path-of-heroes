@@ -1,7 +1,5 @@
 /* ===== battle ===== */
 .battle{display:flex;flex-direction:column;gap:var(--sp-3)}
-.battle-main{display:grid;grid-template-columns:1fr 300px;gap:var(--sp-3);align-items:start}
-.battle-left{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
 /* CR gauge (Epic Seven style): one track, round portraits slide towards the turn mark */
 .crbar{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3)}
 .cr-info{display:flex;flex-direction:column;min-width:92px}
@@ -23,7 +21,6 @@
 .hpbar{position:relative;width:100%;background:var(--inset);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .hpbar>div{position:absolute;top:0;left:0;height:100%;transition:width var(--t-base)}
 .hpbar .hpbar-sh{background:var(--shield);opacity:.75}
-.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3)}
 .actor-card{min-width:0}.ac-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .actor-card{position:relative;display:flex;flex-direction:column;gap:var(--sp-2)}
 .actor-card.acting{border-color:var(--line-strong)}
@@ -36,20 +33,16 @@
 .ac-pop{position:absolute;bottom:calc(100% + 6px);z-index:30;padding:var(--sp-3);display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1) var(--sp-4);font-size:var(--fs-xs);min-width:240px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 .actor-card.left .ac-pop{left:0}.actor-card.right .ac-pop{right:0}
 .ac-pop>div{display:flex;justify-content:space-between;gap:var(--sp-2)}.ac-pop span{color:var(--text-2)}
-.skills2{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3)}
-.skill2{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;padding:var(--sp-2) var(--sp-2);flex-direction:column}
-.skill2 .sk-icon{font-size:1.5rem;line-height:1}
-.skill2 .sk-name{font-size:var(--fs-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.skill2 .sk-meta{font-size:var(--fs-xs);color:var(--text-2)}.sk-est{color:var(--gold)}
+.sk-est{color:var(--gold)}
 .sk-key{position:absolute;top:var(--sp-1);left:var(--sp-2);font-size:0.6875rem;color:var(--text-2);border:1px solid var(--line);border-radius:3px;padding:0 4px;line-height:16px}
 .sk-key.in{position:static;color:inherit;border-color:currentColor;margin-left:var(--sp-1)}
 .controls{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
-.logpanel{display:flex;flex-direction:column;height:calc(min(40vh,360px) + 300px);min-height:300px;padding:0}
+.logpanel{display:flex;flex-direction:column;min-height:0;padding:0}
 .log-title{padding:var(--sp-3) var(--sp-3) var(--sp-2);margin:0;border-bottom:1px solid var(--line)}
 .log-body{flex:1;overflow-y:auto;padding:var(--sp-2) var(--sp-3)}
 .log-l{font-size:var(--fs-xs);line-height:1.6;color:var(--text-2)}
 .log-l.skill,.log-l.merge,.log-l.aoe{color:var(--text)}.log-l.boss{color:#d99a8c}.log-l.dot{color:var(--text-2)}.log-l.loot{color:var(--hp)}.log-l.sys{color:var(--text-3)}
-@media(max-width:1100px){.battle-main{grid-template-columns:1fr}.logpanel{height:220px;min-height:0}.grid-gear{grid-template-columns:1fr 1fr}.grid-gear>:last-child{grid-column:1/-1}}
+@media(max-width:1100px){.grid-gear{grid-template-columns:1fr 1fr}.grid-gear>:last-child{grid-column:1/-1}}
 @media(max-width:720px){
   :root{--h-ctl:44px;--h-ctl-s:36px}
   .topnav{padding:var(--sp-1) var(--sp-2);gap:2px}.topnav .logo{display:none}
@@ -58,7 +51,6 @@
   .crbar{gap:var(--sp-2);padding:var(--sp-1) var(--sp-2)}.cr-info{min-width:64px}
   .cr-unit{width:30px;height:30px;margin-left:-15px;font-size:1rem}
   .cards{gap:var(--sp-2)}.actor-card{padding:var(--sp-2)}.ac-head{gap:6px}.ac-name{font-size:var(--fs-sm)}.ac-head .medal{width:28px!important;height:28px!important;font-size:1rem!important}
-  .skills2{gap:var(--sp-2)}.skill2{min-height:68px}.skill2 .sk-name{font-size:var(--fs-xs)}
   .grid-gear,.grid-2{grid-template-columns:1fr}
   .flash{font-size:var(--fs-lg)}
   .menu-pop{width:min(300px,92vw)}

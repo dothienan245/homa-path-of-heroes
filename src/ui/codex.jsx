@@ -216,6 +216,7 @@ function EncyclopediaModal({onClose,run,inline,openKey}){
     const hits=IDX.list.map(e=>{const h=codexHay(e);const i=h.indexOf(t);return i<0?null:{e,s:(h.startsWith(t)?0:1)+(e.grp==="T2"?2:0)+i/100}}).filter(Boolean);
     hits.sort((a,b)=>a.s-b.s);return hits.slice(0,8).map(x=>x.e)},[q]);
   const pick=e=>{go(e.key);setQ("");setSOpen(false)};
+  const resetAll=()=>{setQ("");setSOpen(false);setSIdx(0);setFTier("all");setFFx("")};   // v1.1.3c
   const onKey=ev=>{if(!sugg.length)return;if(ev.key==="ArrowDown"){ev.preventDefault();setSIdx(i=>(i+1)%sugg.length)}
     else if(ev.key==="ArrowUp"){ev.preventDefault();setSIdx(i=>(i-1+sugg.length)%sugg.length)}
     else if(ev.key==="Enter"){ev.preventDefault();pick(sugg[Math.min(sIdx,sugg.length-1)])}else if(ev.key==="Escape"){setSOpen(false)}};
@@ -235,6 +236,7 @@ function EncyclopediaModal({onClose,run,inline,openKey}){
       <div className="cx-search" role="combobox" aria-expanded={sOpen&&sugg.length>0} aria-haspopup="listbox">
         <input type="search" value={q} placeholder="Search the Encyclopedia…" aria-label="Search the Encyclopedia" onChange={e=>{setQ(e.target.value);setSOpen(true);setSIdx(0)}}
           onFocus={()=>setSOpen(true)} onBlur={()=>setTimeout(()=>setSOpen(false),150)} onKeyDown={onKey}/>
+        {q&&<button type="button" className="cx-clr" aria-label="Clear the search" onMouseDown={e=>e.preventDefault()} onClick={()=>{setQ("");setSOpen(false)}}>✕</button>}
         {sOpen&&sugg.length>0&&<div className="cx-sugg" role="listbox">{sugg.map((e,i)=><button key={e.key} role="option" aria-selected={i===sIdx} className={`cx-so${i===sIdx?" on":""}`} onMouseDown={ev=>{ev.preventDefault();pick(e)}}>
           <span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><span className="f1 mw0"><b>{e.name}</b>{e.sub&&<span className="fs-xs c-2">{e.sub}</span>}</span><span className="fs-xs c-2">{CODEX_CATS.find(c=>c.k===e.cat)?.l}</span></button>)}</div>}
         {sOpen&&q.trim()&&!sugg.length&&<div className="cx-sugg"><div className="fs-sm c-2 p-2">No page matches.</div></div>}
@@ -247,7 +249,7 @@ function EncyclopediaModal({onClose,run,inline,openKey}){
         {(catK==="arts"||catK==="skills")&&<div className="cx-filter">
           <label><span>Tier</span><select className="sel" value={fTier} onChange={e=>setFTier(e.target.value)}><option value="all">T1 + T2</option><option value="t1">T1</option><option value="t2">T2</option></select></label>
           <label><span>Effect</span><select className="sel" value={fFx} onChange={e=>setFFx(e.target.value)}><option value="">Any effect</option>{fxOpts.map(f=><option key={f.id} value={f.id}>{`${f.icon} ${f.name}`}</option>)}</select></label>
-          {filtering&&<div className="fs-xs c-2">{`${list.length} results`}<button className="btn btn--sm ml-2" onClick={()=>{setFTier("all");setFFx("")}}>Clear</button></div>}
+          <div className="row ai-c gap-2"><span className="fs-xs c-2 f1">{`${list.length} results`}</span><button className="btn btn--sm cx-reset" disabled={!filtering&&!q} onClick={resetAll}>↺ Reset filters</button></div>
         </div>}
         <div className="cx-items">{!catK?<div className="fs-sm c-2 p-2">Pick a section above, or search.</div>
           :groups.map(gr=>{const fold=gr.raw==="T2"&&!filtering;const open=!fold||openGrp.T2;

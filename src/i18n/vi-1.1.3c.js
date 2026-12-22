@@ -1,5 +1,12 @@
 // v1.1.3c: strings that were still shown in English
 Object.assign(I18N_VI,{
+  "Auto is on":"Tự động đang bật","Auto is off":"Tự động đang tắt","Battle controls":"Điều khiển trận đấu",
+  "Not now":"Để sau","These three blessings are kept until you rank up.":"Ba phúc lành này được giữ nguyên cho tới khi bạn thăng bậc.",
+  "Main stat":"Chỉ số chính","Any":"Bất kỳ","Clear the search":"Xoá ô tìm kiếm","Make the log large":"Phóng to nhật ký","Make the log small":"Thu nhỏ nhật ký",
+  "Filter by school":"Lọc theo lưu phái","Filter by tier":"Lọc theo bậc","Filter by rarity":"Lọc theo độ hiếm","Filter by type":"Lọc theo loại","Filter by set":"Lọc theo bộ",
+  "New: the server keeps a copy of your save, so your recovery code brings this hero back on any device. It is part of the play data you share.":"Mới: máy chủ giữ một bản lưu của bạn, nhờ đó mã khôi phục lấy lại được nhân vật này trên mọi thiết bị. Bản lưu nằm trong dữ liệu chơi bạn đã chia sẻ.",
+  "See my code":"Xem mã của tôi","The copy is off":"Đã tắt bản lưu máy chủ","The copy was removed from the server":"Đã xoá bản lưu khỏi máy chủ",
+  "The copy on the server is off, so the code cannot bring this hero back.":"Bản lưu máy chủ đang tắt nên mã không lấy lại được nhân vật này.",
   "Equip":"Trang bị","Reforge to:":"Rèn lại thành:","Reroll":"Quay lại chỉ số","Also:":"Thêm:","Immortality Achieved":"Chứng thành Bất tử",
   "☰ Menu":"☰ Menu chính","This skill is at +15":"Chiêu này đã đạt +15","No martial art":"Chưa có công pháp","Need 2+ martial arts to fuse":"Cần ít nhất 2 công pháp để dung hợp",
   "Select an art from inventory →":"Chọn một công pháp trong túi →","Choose a language. You can change it later from the ⚙ icon at the top right.":"Chọn ngôn ngữ. Có thể đổi lại ở biểu tượng ⚙ góc trên bên phải.",
@@ -13,7 +20,6 @@ Object.assign(I18N_VI,{
   "Recovery code":"Mã khôi phục","This hero":"Nhân vật này","Bring a hero back":"Khôi phục nhân vật","Restore a hero with a code":"Khôi phục nhân vật bằng mã",
   "This hero was brought back in another browser. The copy here can still be played, but it is no longer saved to the server.":"Nhân vật này đã được khôi phục ở trình duyệt khác. Bản ở đây vẫn chơi được nhưng không còn lưu lên máy chủ.",
   "Share your play data to keep a copy of your save on the server. You then get a code that brings this hero back on any device.":"Chia sẻ dữ liệu chơi để máy chủ giữ một bản lưu của bạn. Bạn sẽ nhận một mã để lấy lại nhân vật này trên mọi thiết bị.",
-  "New: the server can keep a copy of your save, so the code brings the whole hero back. The copy is deleted with your shared data.":"Mới: máy chủ có thể giữ một bản lưu để mã lấy lại được trọn vẹn nhân vật. Bản này bị xóa cùng lúc khi bạn xóa dữ liệu đã chia sẻ.",
   "Turn on the copy":"Bật bản lưu máy chủ","Copy":"Sao chép","Write this code down. Anyone who has it can take this hero.":"Hãy ghi lại mã này. Ai có mã đều lấy được nhân vật này.","No copy yet":"Chưa có bản lưu","Save a copy now":"Lưu ngay",
   "Find":"Tìm","Searching…":"Đang tìm…","Bring this hero back":"Lấy lại nhân vật này","The hero in this browser goes back to that copy.":"Nhân vật trong trình duyệt này sẽ quay về bản lưu đó.",
   "This replaces the hero in this browser. Export it first if you want to keep it.":"Nhân vật đang có trong trình duyệt này sẽ bị thay. Hãy xuất bản lưu trước nếu muốn giữ.",
@@ -50,6 +56,19 @@ Object.assign(I18N_VI,{
   "Martial arts carry a rarity tag like gear, in Martial Arts, Fusion, the main menu, tips and the Hero Board":"Công pháp có tag độ hiếm như trang bị ở tab Công pháp, khung Dung hợp, menu chính, ô thông tin và Bảng Anh Hùng",
   "Hero Board details no longer repeat the level: under the name are the rank and the title":"Chi tiết ở Bảng Anh Hùng không còn lặp lại cấp: dưới tên chỉ còn mốc đột phá và danh hiệu",
   "A recovery code now brings the whole hero back on a new device: enter it on the first screen or under Recovery code on the main menu":"Mã khôi phục nay lấy lại được trọn vẹn nhân vật trên thiết bị mới: nhập ở màn hình đầu hoặc ở nút Mã khôi phục trên menu chính",
-  "For this the server keeps a copy of your save if you share play data. If you agreed before this version, turn the copy on yourself; deleting your shared data deletes it":"Để làm được vậy, máy chủ giữ một bản lưu nếu bạn chia sẻ dữ liệu chơi. Nếu bạn đã đồng ý từ trước phiên bản này, hãy tự bật bản lưu; khi xóa dữ liệu đã chia sẻ, bản này cũng bị xóa",
+  "For this the server keeps a copy of your save if you share play data. You can turn the copy off under Recovery code; deleting your shared data deletes it too":"Để làm được vậy, máy chủ giữ một bản lưu nếu bạn chia sẻ dữ liệu chơi. Bạn có thể tắt bản lưu ở mục Mã khôi phục; khi xóa dữ liệu đã chia sẻ, bản này cũng bị xóa",
   "Texts that were still in English are translated: the Equip button, the end of the Story, dust and fusion notes and many battle-log lines":"Đã dịch các chỗ còn tiếng Anh: nút Trang bị, màn kết Cốt truyện, ghi chú bụi và dung hợp, cùng nhiều dòng nhật ký trận đấu",
+});
+_R(/^Main stat of (.+)$/,m=>`Chỉ số chính của ${T(m[1])}`);
+_R(/^No (.+) with (\S+) in the bag$/,m=>`Không có ${T(m[1])} nào có ${T(m[2])} trong túi`);
+Object.assign(I18N_VI,{
+  "The battlefield takes the whole width and is taller, with smaller fighters. Under it, in one row: your card, the target, the skills, the log (a button on phones)":"Khung chiến đấu trải hết chiều ngang và cao hơn, các nhân vật nhỏ lại. Bên dưới là một hàng theo thứ tự: thẻ của bạn, mục tiêu, chiêu thức, nhật ký (trên điện thoại là một nút)",
+  "Skills are compact tiles: icon, effect icons and damage. Point at a tile (or hold it on a phone) for its name and text; Skill Settings stands beside them":"Chiêu thức là ô nhỏ gọn: icon, icon hiệu ứng và sát thương. Trỏ vào ô (hoặc giữ trên điện thoại) để đọc tên và mô tả; nút Cài đặt kỹ năng nằm ngay cạnh",
+  "Auto is a ring that turns while it is on; it sits with 1× and 2× in the top right corner of the battlefield":"Tự động là một vòng xoay, quay khi đang bật; nằm cùng 1× và 2× ở góc trên bên phải khung chiến đấu",
+  "The Hero Board shows your current faction at your next Endless clear, even without a new best; a paused battle no longer brings the old faction back":"Bảng Anh Hùng hiện đúng hệ hiện tại sau lần vượt ải Vô Tận kế tiếp, kể cả khi không lập kỷ lục mới; trận đang tạm dừng cũng không còn đưa hệ cũ trở lại",
+  "Rank-up can wait: Not now closes the window and keeps the same three blessings":"Có thể hoãn thăng bậc: bấm Để sau để rời cửa sổ, ba phúc lành được giữ nguyên",
+  "Gear Advisor: fix the main stat of boots, necklace and ring":"Cố vấn trang bị: cố định được chỉ số chính của giày, bùa hộ mệnh và nhẫn",
+  "Filters and clean-up of the bag and the art library show set and school icons and rarity colours":"Phần lọc và dọn túi đồ, kho công pháp có icon bộ, icon lưu phái và màu độ hiếm",
+  "Encyclopedia: ↺ Reset filters, and ✕ clears the search":"Bách khoa: thêm ↺ Đặt lại bộ lọc, và ✕ để xoá ô tìm kiếm",
+  "The hero on the main menu stands in an upright frame":"Nhân vật ở menu chính đứng trong khung dọc",
 });

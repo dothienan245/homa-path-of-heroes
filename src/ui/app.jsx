@@ -179,9 +179,11 @@ function App(){
       setHubTab(k)})},[hubTab,run,player,pausedRun]);
   const goTab=useCallback(k=>{if(k===tab)return;const order=NAV_TABS.map(t=>t.k);
     withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab]);
-  const changeFactionHub=useCallback(newElemId=>{setPlayer(p=>{if(!p||(p.resetPills||0)<=0||newElemId===p.elemId)return p;
+  // v1.1.3c: a paused battle changes faction too; it used to bring the old one back when it was resumed
+  const changeFactionHub=useCallback(newElemId=>{const turn=p=>{if(!p||(p.resetPills||0)<=0||newElemId===p.elemId)return p;
     const fl={...(p.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};const lv=Math.max(0,fl[newElemId]||0);
-    return{...p,elemId:newElemId,elem:ELEM_MAP[newElemId],masteryLv:lv,masteryExp:0,factionLevels:fl,resetPills:(p.resetPills||0)-1}});
+    return{...p,elemId:newElemId,elem:ELEM_MAP[newElemId],masteryLv:lv,masteryExp:0,factionLevels:fl,resetPills:(p.resetPills||0)-1}};
+    setPlayer(turn);setPausedRun(pr=>{if(!pr)return pr;const n=turn(pr);return n===pr?pr:{...n,mastery:getMasteryBonuses(n.elemId,n.masteryLv)}});
     flash("🔮 Faction changed")},[flash]);
   const shopGive=(p,item,price)=>{if(!p||(p.essence||0)<price)return p;const e={...p,essence:(p.essence||0)-price};
       if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
@@ -405,12 +407,14 @@ function App(){
   const doTarget=useCallback(idx=>setRun(s=>({...s,targetIdx:idx})),[]);
   const doBreakthrough=useCallback(()=>{setRun(s=>{const cl=s.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)return s;TEL.l2("break",s.charId,{cl});
     const rank=REALM_RANK(cl);const pillIdx=(s.pills||[]).findIndex(p=>p.rank===rank);if(pillIdx<0)return s;
-    setBuffChoices({choices:rollBuffChoices(),rank,pillIdx});return s})},[]);
+    // v1.1.3c: the same three blessings wait until this rank-up is taken, so leaving the window costs nothing and re-rolls nothing
+    const kept=s.breakPick&&s.breakPick.cl===cl?(s.breakPick.ids||[]).map(id=>BUFF_POOL.find(b=>b.id===id)).filter(Boolean):[];
+    const choices=kept.length===3?kept:rollBuffChoices();setBuffChoices({choices,rank,pillIdx});return kept.length===3?s:{...s,breakPick:{cl,ids:choices.map(b=>b.id)}}})},[]);
   const doPickBuff=useCallback(buff=>{setRun(s=>{const cl=s.cl||1;const rank=REALM_RANK(cl);
     const pillIdx=(s.pills||[]).findIndex(p=>p.rank===rank);if(pillIdx<0)return s;
     const pills=[...(s.pills||[])];pills.splice(pillIdx,1);const nCl=cl+1;
     const ns=applyBuff(s,buff);const maxHp=calcMaxHp(ns.equips,ns.stage,nCl,ns.buffs,ns.mastery);SFX.levelUp();
-    return{...ns,cl:nCl,exp:0,pills,hp:Math.min(maxHp,ns.hp+(maxHp-ns.maxHp)),maxHp,
+    return{...ns,cl:nCl,exp:0,pills,breakPick:undefined,hp:Math.min(maxHp,ns.hp+(maxHp-ns.maxHp)),maxHp,
       log:[...ns.log.slice(-60),{id:uid(),msg:`🌟 BREAKTHROUGH! → ${REALMS[REALM_RANK(nCl)]}`,cls:"merge"},
         {id:uid(),msg:`${buff.icon} ${buff.name}: ${buff.desc}`,cls:"merge"}]}});setBuffChoices(null)},[]);
   const doPickSkillBranch=useCallback(branch=>{if(!skillBranch)return;
@@ -568,7 +572,7 @@ function App(){
       // v1.1.2c: the first clear of stage 20+ enters the hero; a new season best updates it (the server allows one update per 10 minutes)
       const pub=BOARD.published(run.charId);const isNew=!pub||pub.season!==PVP_SEASON;
       // v1.1.2e: every new best updates the entry at once, so the board shows the Power and level of the clear that set the stage
-      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0))&&Date.now()-BOARD.lastPub(run.charId)>3e3)
+      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0)||pub.elem!==run.elemId)&&Date.now()-BOARD.lastPub(run.charId)>3e3)
         {const pp={...runToPlayer(run),boardChain:ch};
         setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("🏆 Your hero now stands on the Hero Board");
           else if(j?.error==="rate"&&j.wait<15e3)setTimeout(()=>BOARD.publish(pp),j.wait+300)}),1500)}}
@@ -669,7 +673,7 @@ function App(){
   const sharedModals=<React.Fragment>
     {findQ.length>0&&(!run||run.phase!=="combat"||!run.autoMode)&&<FirstFindModal k={findQ[0]} onClose={()=>setFindQ(q=>q.slice(1))}/>}
       {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
-      {run&&buffChoices&&<BuffPickModal choices={buffChoices.choices} onPick={doPickBuff}/>}
+      {run&&buffChoices&&<BuffPickModal choices={buffChoices.choices} onPick={doPickBuff} onLater={()=>setBuffChoices(null)}/>}
       {run&&skillBranch&&<SkillBranchModal skillName={skillBranch.skillName} level={skillBranch.level} branches={skillBranch.branches} base={skillBranch.base} art={skillBranch.art} onPick={doPickSkillBranch}/>}
       {run&&showEquipRec&&<EquipRecModal tip={tip} onClose={()=>setShowEquipRec(false)} run={run} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={run.phase==="combat"}/>}
       {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
@@ -709,7 +713,7 @@ function App(){
         {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onHunt={id=>setHuntPrep(id)}
 
-          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)}/>}
+          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} flash={flash}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
           <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>setPausedRun(null)}>Abandon it</button></div></div>}

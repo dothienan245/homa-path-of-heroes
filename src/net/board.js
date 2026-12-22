@@ -30,7 +30,7 @@ const BOARD=(()=>{
     flush,
     // v1.1.2: the consent event and the logged clears reach the server before the hero does (it answered "l2" when they were still queued)
     publish:(p)=>{const hid=hidOf(p.charId);return TEL.flushAll().then(flushAll).then(()=>post("/b/publish",{hid,card:heroCard(p),head:p.boardChain?.head||"",imp:p._imported?1:0}))
-      .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,status:j.status,why:j.why||null,season:PVP_SEASON};save()}return j})},
+      .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};save()}return j})},
     published:cid=>{const x=st.pub[hidOf(cid)];return x&&x.season===PVP_SEASON?x:null},rc:cid=>st.rc[hidOf(cid)]||null,
     lastPub:cid=>(st.pub[hidOf(cid)]||{}).t||0,
     board:()=>get(`/b/board?season=${PVP_SEASON}`),near:(pw,cid)=>get(`/b/near?season=${PVP_SEASON}&pw=${pw|0}&hid=${cid?hidOf(cid):""}`),
@@ -41,8 +41,12 @@ const BOARD=(()=>{
     battle:(v,win)=>post("/b/battle",{did:v.did,card:v.atk,acts:v.acts,win:win?1:0,eng:ENGINE_VER}),
     report:(hid,why)=>post("/b/report",{hid,why}),
     // v1.1.3c: a copy of the save on the server, brought back with the recovery code alone. It is sent after stages and on the main menu,
-    // at most every two minutes and only when something changed. Players who agreed to an older text switch it on themselves.
-    cloudOn:()=>TEL.state(2)==="yes"&&!!TEL_URL&&(TEL.agreedVer(2)>="1.1.3c"||!!st.cloudYes),cloudYes:()=>{st.cloudYes=1;save()},
+    // at most every two minutes and only when something changed. It is on for everyone who shares play data; players whose agreement is older
+    // than this text are told once on the main menu (cloudTell). Switching it off removes the copy from the server.
+    cloudOn:()=>TEL.state(2)==="yes"&&!!TEL_URL&&!st.cloudOff,
+    cloudTell:()=>TEL.state(2)==="yes"&&!!TEL_URL&&!st.cloudOff&&!st.cloudTold&&TEL.agreedVer(2)<"1.1.3c",cloudTold:()=>{st.cloudTold=1;save()},
+    cloudSet(on,cid){st.cloudTold=1;if(on){delete st.cloudOff;save();return Promise.resolve(true)}
+      st.cloudOff=1;const hid=hidOf(cid);delete st.cl[hid];save();return post("/b/save",{hid,drop:1}).then(j=>!!(j&&j.ok))},
     cloudInfo:cid=>({t:(st.cl[hidOf(cid)]||{}).t||0,moved:!!st.moved[hidOf(cid)]}),
     cloud(p,force){if(!p||!p.charId||!this.cloudOn())return Promise.resolve(null);const hid=hidOf(p.charId);const c=st.cl[hid]||{};if(st.moved[hid]||cloudBusy)return Promise.resolve(null);
       const body=JSON.stringify({...p,saveVersion:SAVE_VERSION});const h=hash28(body);if(!force&&(c.h===h&&st.rc[hid]||Date.now()-(c.tryT||0)<120e3))return Promise.resolve(null);
