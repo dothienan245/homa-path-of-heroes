@@ -35,3 +35,18 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
   .controls .ctl,.log-toggle{min-height:40px!important}.ac-i{min-height:22px!important}
   .ac-head .ac-i{min-width:22px}
 }
+/* v1.1.3b: bag filters behind one button on phones */
+.bag-head{display:flex;gap:6px;align-items:stretch;margin-bottom:var(--sp-2)}.bag-head>.bag-views{flex:1;margin:0;min-width:0}.bag-fb{gap:5px;flex:0 0 auto;white-space:nowrap}
+.bag>.bag-fb{align-self:stretch;width:100%}.bag-fn{min-width:18px;height:18px;border-radius:9px;background:var(--gold-fill);color:var(--on-gold-fill);font-size:.6875rem;line-height:18px;text-align:center;padding:0 5px}
+.fsheet .ff{display:flex;flex-direction:column;gap:4px}.ff-l{font-size:var(--fs-xs);color:var(--text-2)}.ff-c{display:flex;flex-wrap:wrap;gap:6px}.ff .sel{width:100%}
+.fsheet-f{display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ff-clean{border-top:1px solid var(--line);padding-top:10px;align-items:stretch}.ff-clean>.btn{align-self:flex-start}
+/* v1.1.3b: 2x speeds the pictures up too, with Auto or by hand */
+.battle[data-speed="2"] .flash{animation-duration:.45s}.battle[data-speed="2"] .fly-dmg{animation-duration:.5s}.battle[data-speed="2"] .wave-banner>span{animation-duration:.6s}
+.battle[data-speed="2"] .an-atk,.battle[data-speed="2"] .an-cast{animation-duration:.2s}.battle[data-speed="2"] .an-dead{animation-duration:.25s}
+/* v1.1.3b: a chosen button keeps its chosen look under the pointer. The hover colour used to win, and on a touch screen the last button tapped stays "hovered", so 2x looked switched off */
+.btn.on:hover:not(:disabled),.btn.is-sel:hover:not(:disabled){background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+.controls .ctl.on:not(.auto){font-weight:700;box-shadow:inset 0 -3px 0 var(--gold)}
+@media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
+/* v1.1.3b: the play-data form keeps its three answers in view on short screens */
+.tel-ask{display:flex;flex-direction:column;overflow:hidden!important}.tel-ask>.tel-scroll{overflow:auto;min-height:0;flex:0 1 auto}

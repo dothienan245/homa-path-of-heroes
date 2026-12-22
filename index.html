@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.3</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.3b</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1122,6 +1122,21 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
   .controls .ctl,.log-toggle{min-height:40px!important}.ac-i{min-height:22px!important}
   .ac-head .ac-i{min-width:22px}
 }
+/* v1.1.3b: bag filters behind one button on phones */
+.bag-head{display:flex;gap:6px;align-items:stretch;margin-bottom:var(--sp-2)}.bag-head>.bag-views{flex:1;margin:0;min-width:0}.bag-fb{gap:5px;flex:0 0 auto;white-space:nowrap}
+.bag>.bag-fb{align-self:stretch;width:100%}.bag-fn{min-width:18px;height:18px;border-radius:9px;background:var(--gold-fill);color:var(--on-gold-fill);font-size:.6875rem;line-height:18px;text-align:center;padding:0 5px}
+.fsheet .ff{display:flex;flex-direction:column;gap:4px}.ff-l{font-size:var(--fs-xs);color:var(--text-2)}.ff-c{display:flex;flex-wrap:wrap;gap:6px}.ff .sel{width:100%}
+.fsheet-f{display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ff-clean{border-top:1px solid var(--line);padding-top:10px;align-items:stretch}.ff-clean>.btn{align-self:flex-start}
+/* v1.1.3b: 2x speeds the pictures up too, with Auto or by hand */
+.battle[data-speed="2"] .flash{animation-duration:.45s}.battle[data-speed="2"] .fly-dmg{animation-duration:.5s}.battle[data-speed="2"] .wave-banner>span{animation-duration:.6s}
+.battle[data-speed="2"] .an-atk,.battle[data-speed="2"] .an-cast{animation-duration:.2s}.battle[data-speed="2"] .an-dead{animation-duration:.25s}
+/* v1.1.3b: a chosen button keeps its chosen look under the pointer. The hover colour used to win, and on a touch screen the last button tapped stays "hovered", so 2x looked switched off */
+.btn.on:hover:not(:disabled),.btn.is-sel:hover:not(:disabled){background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+.controls .ctl.on:not(.auto){font-weight:700;box-shadow:inset 0 -3px 0 var(--gold)}
+@media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
+/* v1.1.3b: the play-data form keeps its three answers in view on short screens */
+.tel-ask{display:flex;flex-direction:column;overflow:hidden!important}.tel-ask>.tel-scroll{overflow:auto;min-height:0;flex:0 1 auto}
 </style>
 </head>
 <body>
@@ -14248,6 +14263,57 @@ Object.assign(I18N_VI_NUM, {
   "# turns": "# lượt",
   "Semi-AoE (#)": "Bán AoE (#)"
 });
+Object.entries({
+  "Share your play data?": "Chia sẻ dữ liệu chơi của bạn?",
+  "Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser": "Ải cao nhất ở Cốt truyện và Vô Tận, cấp độ, thời gian đã chơi, số lần gục ngã và số nhân vật đã tạo trên trình duyệt này",
+  "It shows where players stop and which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code.": "Dữ liệu cho thấy người chơi dừng ở đâu, ải, công pháp và trùm nào quá khó hoặc quá dễ, để chỉnh cân bằng. Chỉ nhân vật chia sẻ dữ liệu này mới lên Bảng Anh Hùng và song đấu được. Kết quả song đấu được giữ theo mùa và phiên bản để cân bằng, không kèm mã trình duyệt.",
+  "Path of Heroes has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Nothing is sent unless you turn it on.": "Con đường Anh Hùng còn ít người chơi nên cân bằng được kiểm bằng mô phỏng máy tính. Dữ liệu chơi thật, nếu bạn chọn chia sẻ, cho biết mô phỏng sai ở đâu. Không có gì được gửi đi trừ khi bạn bật.",
+  "Share my play data": "Chia sẻ dữ liệu chơi của tôi",
+  "Sharing the summary only (your earlier answer)": "Chỉ đang chia sẻ bản tóm tắt (lựa chọn trước đây của bạn)",
+  "Share everything": "Chia sẻ toàn bộ",
+  "Turn off": "Tắt",
+  "What is sent, and why": "Gửi những gì, và vì sao",
+  "Open the form": "Mở mẫu đồng ý",
+  "Share play data": "Chia sẻ dữ liệu chơi",
+  "Everyone can look. Heroes who share their play data are entered on the board at Endless stage 20 and can fight duels.": "Ai cũng xem được. Nhân vật chia sẻ dữ liệu chơi sẽ được ghi danh khi đạt ải Vô Tận 20 và được song đấu.",
+  "🔒 A battle is in progress: you can look, but duels are locked.": "🔒 Đang trong trận: bạn xem được, nhưng song đấu tạm khoá.",
+  "Viewing is open to everyone; duels need shared play data and Endless 20.": "Ai cũng xem được; song đấu cần chia sẻ dữ liệu chơi và đạt ải Vô Tận 20.",
+  "🔒 Challenge": "🔒 Khiêu chiến",
+  "Duels are locked during a battle": "Song đấu bị khoá khi đang trong trận",
+  "Finish this battle or go back to the main menu to challenge.": "Hãy xong trận này hoặc về màn chính để khiêu chiến.",
+  "❌ Duels need shared play data (Settings → Play data)": "❌ Song đấu cần chia sẻ dữ liệu chơi (Cài đặt → Dữ liệu chơi)",
+  "Battle speed, with Auto or by hand": "Tốc độ trận, dùng cho cả Auto lẫn đánh tay",
+  "Filter and sort": "Lọc và sắp xếp",
+  "Filter": "Lọc",
+  "Gear set": "Bộ trang bị",
+  "On": "Bật",
+  "A chosen button keeps its chosen look under the pointer; on phones 2× looked switched off right after you tapped it": "Nút đang chọn giữ nguyên màu khi trỏ hoặc vừa chạm; trên điện thoại, nút 2× từng trông như chưa bật ngay sau khi bấm",
+  "Tier": "Bậc",
+  "School": "Môn phái",
+  "Type": "Loại",
+  "Stat": "Chỉ số",
+  "Sort by": "Sắp xếp theo",
+  "Rarity": "Độ hiếm",
+  "Name": "Tên",
+  "Gear score": "Điểm trang bị",
+  "Bag": "Túi đồ",
+  "Art library": "Thư viện công pháp",
+  "Painted gear for the last four sets — Phoenix, Sage, Shadow, Warlord — and for gear without a set, so every piece has its own picture": "Hình vẽ cho bốn bộ cuối: Phượng Hoàng, Hiền Giả, Bóng, Chiến Vương, và cho trang bị không thuộc bộ. Nay món nào cũng có hình riêng",
+  "White specks left inside chains, between boots and under plumes are gone, also on earlier pictures": "Xoá các đốm trắng còn sót trong mắt xích, giữa đôi giày và dưới chùm lông mũ, kể cả ở hình cũ",
+  "The Hero Board stays in the tab bar during battles (key U). You can look at every hero there; challenges open again once the battle is finished or left": "Bảng Anh Hùng luôn có trên thanh tab, kể cả khi đang trong trận (phím U). Bạn xem được mọi nhân vật; khiêu chiến mở lại khi xong hoặc rời trận",
+  "2× also counts when you fight by hand: enemy turns, skill effects and the stage banner run twice as fast": "2× có tác dụng cả khi đánh tay: lượt địch, hiệu ứng chiêu và bảng tên ải chạy nhanh gấp đôi",
+  "The speed you choose stays for the next fights instead of going back to 1×; Auto still starts off": "Tốc độ đã chọn được giữ cho các trận sau, không tự về 1×; Auto vẫn tắt khi bắt đầu",
+  "Bag and art library: every filter, the sort and the clean-up moved behind one button and open in a sheet from the right, so the bag shows more rows": "Túi đồ và thư viện công pháp: mọi bộ lọc, sắp xếp và dọn túi gom vào một nút, mở thành tấm trượt từ bên phải, nên túi hiện được nhiều hàng hơn",
+  "One form and one switch instead of two questions. If you answered before, your answer is kept": "Một mẫu và một công tắc thay cho hai câu hỏi. Nếu đã trả lời trước đây, lựa chọn của bạn được giữ nguyên",
+  "Play data": "Dữ liệu chơi",
+  "Art": "Hình ảnh",
+  "Phones": "Điện thoại"
+}).forEach(([k, v]) => {
+  if (!(k in I18N_VI)) I18N_VI[k] = v;
+});
+Object.assign(I18N_VI_NUM, {
+  "Show # of #": "Xem #/# món"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -14628,7 +14694,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.3")), React.createElement("div", {
+  }, "v1.1.3b")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -15914,10 +15980,14 @@ const TEL = (() => {
     id: () => st.id,
     state: l => st["l" + l] || null,
     agreedVer: l => st["v" + l] || (st["l" + l] === "yes" ? "1.1.0" : null),
-    shouldAsk: l => !!TEL_URL && !st["l" + l] && st["later" + l] !== TEL_VER,
-    later: l => {
-      st["later" + l] = TEL_VER;
+    shouldAsk: () => !!TEL_URL && !st.l2 && st.l1 !== "no" && st.later2 !== TEL_VER,
+    later: () => {
+      st.later2 = TEL_VER;
       save();
+    },
+    stateAll: () => st.l1 === "yes" && st.l2 === "yes" ? "yes" : st.l1 === "yes" || st.l2 === "yes" ? "part" : null,
+    consentAll(yes, extra) {
+      [1, 2].forEach(l => this.consent(l, yes, extra));
     },
     consent: (l, yes, extra) => {
       const was = st["l" + l];
@@ -16868,27 +16938,25 @@ function exportJSON(p) {
   a.click();
   URL.revokeObjectURL(u);
 }
-function getAutoPref(cid) {
-  try {
-    const a = JSON.parse(localStorage.getItem("homa_auto") || "null");
-    if (a && a.cid && a.cid === cid) return {
-      autoMode: !!a.on,
-      autoSpeed: a.speed === 2 ? 2 : 1
-    };
-  } catch (e) {}
-  return {
-    autoMode: false,
-    autoSpeed: 1
-  };
+let _speed = null;
+function getSpeedPref() {
+  if (_speed === null) try {
+    _speed = localStorage.getItem("homa_speed") === "2" ? 2 : 1;
+  } catch (e) {
+    _speed = 1;
+  }
+  return _speed;
 }
-function setAutoPref(on, speed, cid) {
+function setSpeedPref(sp) {
+  _speed = sp === 2 ? 2 : 1;
   try {
-    localStorage.setItem("homa_auto", JSON.stringify({
-      on,
-      speed,
-      cid
-    }));
+    localStorage.setItem("homa_speed", String(_speed));
   } catch (e) {}
+}
+function startRun(p, mode, stage) {
+  const r = newRun(p, mode, stage);
+  r.autoSpeed = getSpeedPref();
+  return r;
 }
 function newCharId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -17982,7 +18050,7 @@ function SkillPlanModal({
     title: "Order S1 \u2192 S2 \u2192 S3, every rule back to AI decides"
   }, "Reset to default order"))));
 }
-const GEAR_ART = new Set(["aegis", "berserker", "dragon", "gambler", "guardian", "immortal", "jade", "mirage", "phantom"]);
+const GEAR_ART = new Set(["aegis", "berserker", "dragon", "gambler", "guardian", "immortal", "jade", "mirage", "phantom", "phoenix", "plain", "sage", "shadow", "warlord"]);
 function gearArtOf(set, slot) {
   const k = set || "plain";
   return GEAR_ART.has(k) && slot ? `assets/gear/${k}_${slot}.webp` : null;
@@ -18503,6 +18571,74 @@ function CleanBar({
     onClick: onClose
   }, "Close"))));
 }
+function FilterChips({
+  label,
+  value,
+  options,
+  onPick
+}) {
+  return React.createElement("div", {
+    className: "ff",
+    role: "group",
+    "aria-label": label
+  }, React.createElement("div", {
+    className: "ff-l"
+  }, label), React.createElement("div", {
+    className: "ff-c"
+  }, options.map(([k, l]) => React.createElement("button", {
+    key: k,
+    className: `btn btn--sm${value === k ? " is-sel" : ""}`,
+    "aria-pressed": value === k,
+    onClick: () => onPick(k)
+  }, l))));
+}
+function FilterSheet({
+  title,
+  shown,
+  total,
+  dirty,
+  onReset,
+  onClose,
+  children
+}) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current && ref.current.focus();
+  }, []);
+  return ReactDOM.createPortal(React.createElement("div", {
+    className: "sheet-bg",
+    onClick: e => {
+      if (e.target === e.currentTarget) onClose();
+    }
+  }, React.createElement("aside", {
+    className: "sheet panel fsheet",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": title,
+    tabIndex: -1,
+    ref: ref
+  }, React.createElement("div", {
+    className: "sheet-h"
+  }, React.createElement("b", {
+    className: "f1 mw0"
+  }, title), React.createElement("button", {
+    className: "btn btn--icon",
+    "data-close": true,
+    "aria-label": "Close",
+    onClick: onClose
+  }, "\u2715")), React.createElement("div", {
+    className: "sheet-b"
+  }, children), React.createElement("div", {
+    className: "fsheet-f"
+  }, React.createElement("button", {
+    className: "btn",
+    disabled: !dirty,
+    onClick: onReset
+  }, "\u21BA Reset filters"), React.createElement("button", {
+    className: "btn btn--primary f1",
+    onClick: onClose
+  }, `Show ${shown} of ${total}`)))), document.body);
+}
 function InvPanel({
   run,
   onEquip,
@@ -18564,6 +18700,9 @@ function InvPanel({
     onClick: resetF,
     title: "Show everything again, sorted by rarity"
   }, "\u21BA Reset filters");
+  const phone = useMedia(PHONE_Q);
+  const [fOpen, setFOpen] = useState(false);
+  const nFilt = (arts ? [schoolF, tierF, rarF] : [tab !== "all", rarF, setF, filterStat]).filter(Boolean).length;
   const isEquipTab = ["helmet", "weapon", "armor", "ring", "necklace", "boots"].includes(tab);
   let filtered = arts ? inventory.filter(it => it.type === "martial") : inventory.filter(it => it.type === "equip" && (tab === "all" || it.slot === tab));
   if (arts && schoolF) filtered = filtered.filter(it => it.schoolId === schoolF || it.schoolIdA === schoolF || it.schoolIdB === schoolF);
@@ -18605,6 +18744,16 @@ function InvPanel({
   };
   const nItems = inventory.filter(it => it.type === "special").reduce((a, x) => a + (x.count || 1), 0) + (run.pills || []).length + (run.resetPills || 0);
   const nGear = inventory.filter(it => it.type === "equip").length;
+  const nArts = inventory.filter(it => it.type === "martial").length;
+  const filterBtn = phone && React.createElement("button", {
+    className: `btn btn--sm bag-fb${filtered0 ? " is-sel" : ""}`,
+    "aria-haspopup": "dialog",
+    "aria-expanded": fOpen,
+    "aria-label": "Filter and sort",
+    onClick: () => setFOpen(true)
+  }, React.createElement("span", null, "\u2630"), React.createElement("span", null, "Filter"), nFilt > 0 && React.createElement("b", {
+    className: "bag-fn"
+  }, nFilt));
   return React.createElement("div", {
     className: "bag",
     onDragOver: ev => {
@@ -18618,6 +18767,8 @@ function InvPanel({
       }
     }
   }, !arts && React.createElement("div", {
+    className: "bag-head"
+  }, React.createElement("div", {
     className: "seg bag-views",
     role: "tablist"
   }, React.createElement("button", {
@@ -18633,11 +18784,104 @@ function InvPanel({
       setView("items");
       setSelInvIdx(-1);
     }
-  }, `Items · ${nItems}`)), !arts && view === "items" && React.createElement(ItemsList, {
+  }, `Items · ${nItems}`)), view === "gear" && filterBtn), !arts && view === "items" && React.createElement(ItemsList, {
     run: run,
     onUse: onEquip,
     locked: locked
-  }), arts && React.createElement("div", {
+  }), arts && filterBtn, phone && fOpen && React.createElement(FilterSheet, {
+    title: arts ? "Art library" : "Bag",
+    shown: filtered.length,
+    total: arts ? nArts : nGear,
+    dirty: filtered0,
+    onReset: resetF,
+    onClose: () => {
+      setFOpen(false);
+      setShowSell(false);
+    }
+  }, arts ? React.createElement(React.Fragment, null, React.createElement(FilterChips, {
+    label: "Tier",
+    value: tierF,
+    onPick: setTierF,
+    options: [["", "T1 + T2"], ["1", "T1"], ["2", "T2"]]
+  }), React.createElement("label", {
+    className: "ff"
+  }, React.createElement("div", {
+    className: "ff-l"
+  }, "School"), React.createElement("select", {
+    className: "sel",
+    value: schoolF,
+    onChange: e => setSchoolF(e.target.value)
+  }, React.createElement("option", {
+    value: ""
+  }, "All schools"), MARTIAL_SCHOOLS.map(sc => React.createElement("option", {
+    key: sc.id,
+    value: sc.id
+  }, sc.name))))) : React.createElement(React.Fragment, null, React.createElement(FilterChips, {
+    label: "Type",
+    value: tab,
+    onPick: k => {
+      setTab(k);
+      setSelInvIdx(-1);
+      setFilterStat("");
+    },
+    options: tabs.map(t => [t, TYPE_L[t]])
+  }), React.createElement("label", {
+    className: "ff"
+  }, React.createElement("div", {
+    className: "ff-l"
+  }, "Gear set"), React.createElement("select", {
+    className: "sel",
+    value: setF,
+    onChange: e => setSetF(e.target.value)
+  }, React.createElement("option", {
+    value: ""
+  }, "All sets"), EQUIP_SETS.filter(st => setCount[st.id] || st.id === setF).map(st => React.createElement("option", {
+    key: st.id,
+    value: st.id
+  }, `${st.name} (${setCount[st.id] || 0})`)))), isEquipTab && React.createElement("label", {
+    className: "ff"
+  }, React.createElement("div", {
+    className: "ff-l"
+  }, "Stat"), React.createElement("select", {
+    className: "sel",
+    value: filterStat,
+    onChange: e => setFilterStat(e.target.value)
+  }, React.createElement("option", {
+    value: ""
+  }, "Any stat"), ALL_STATS.map(st => React.createElement("option", {
+    key: st,
+    value: st
+  }, STAT_LABEL[st]))))), React.createElement(FilterChips, {
+    label: "Rarity",
+    value: rarF,
+    onPick: setRarF,
+    options: [["", "All rarities"], ...RARITIES.map(r => [r, R_NAME[r]])]
+  }), React.createElement(FilterChips, {
+    label: "Sort by",
+    value: sortMode,
+    onPick: setSortMode,
+    options: arts ? [["rarity", "Rarity"], ["level", "Level"], ["gs", "CP"], ["name", "Name"]] : [["rarity", "Rarity"], ["set", "Gear set"], ["level", "Level"], ["gs", "Gear score"]]
+  }), React.createElement("div", {
+    className: "ff ff-clean"
+  }, showSell ? React.createElement(CleanBar, {
+    run: run,
+    arts: arts,
+    locked: locked,
+    init: arts ? {
+      school: schoolF,
+      tier: tierF,
+      max: "rare"
+    } : {
+      type: tab,
+      set: setF,
+      max: sellR
+    },
+    onRun: ids => onBulkSell("all", "mythic", null, ids),
+    onClose: () => setShowSell(false)
+  }) : React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: () => setShowSell(true)
+  }, arts ? "🗑 Bulk dismantle" : "🗑 Clear bag"))), arts && !phone && React.createElement("div", {
     className: "bag-f"
   }, React.createElement("select", {
     className: "sel",
@@ -18679,7 +18923,7 @@ function InvPanel({
   }, l))), resetBtn, React.createElement("button", {
     className: `btn btn--sm${showSell ? " is-sel" : ""}`,
     onClick: () => setShowSell(!showSell)
-  }, "\uD83D\uDDD1 Bulk dismantle")), arts && showSell && React.createElement(CleanBar, {
+  }, "\uD83D\uDDD1 Bulk dismantle")), arts && !phone && showSell && React.createElement(CleanBar, {
     run: run,
     arts: true,
     locked: locked,
@@ -18697,7 +18941,7 @@ function InvPanel({
     title: sl.name
   }, React.createElement("span", {
     className: "ico"
-  }, sl.icon), " ", run.dustStore[sl.id] || 0))), React.createElement("div", {
+  }, sl.icon), " ", run.dustStore[sl.id] || 0))), !phone && React.createElement("div", {
     className: "bag-f"
   }, React.createElement("select", {
     className: "sel",
@@ -18748,7 +18992,7 @@ function InvPanel({
   }, STAT_LABEL[st]))), resetBtn, React.createElement("button", {
     className: `btn btn--sm${showSell ? " is-sel" : ""}`,
     onClick: () => setShowSell(!showSell)
-  }, "\uD83D\uDDD1 Clear bag")), showSell && React.createElement(CleanBar, {
+  }, "\uD83D\uDDD1 Clear bag")), !phone && showSell && React.createElement(CleanBar, {
     run: run,
     arts: false,
     locked: locked,
@@ -19716,6 +19960,10 @@ const NAV_TABS = [{
   k: "book",
   l: "Encyclopedia",
   key: "Y"
+}, {
+  k: "board",
+  l: "Hero Board",
+  key: "U"
 }];
 const TAB_KEYS = {
   q: "battle",
@@ -19723,7 +19971,8 @@ const TAB_KEYS = {
   e: "arts",
   r: "faction",
   t: "shop",
-  y: "book"
+  y: "book",
+  u: "board"
 };
 function HpBar({
   hp,
@@ -20078,7 +20327,8 @@ function BattleView({
   const ms = isMilestoneStage(run.mode, stage);
   const pw = useMemo(() => powerOf(run), [run.equips, run.cl, run.buffs, run.martial, run.masteryLv, run.elemId]);
   return React.createElement("div", {
-    className: "battle"
+    className: "battle",
+    "data-speed": autoSpeed === 2 ? 2 : 1
   }, React.createElement(CrBar, {
     run: run
   }), React.createElement("div", {
@@ -20255,7 +20505,9 @@ function BattleView({
   }), "Auto"), [1, 2].map(sp => React.createElement("button", {
     key: sp,
     onClick: () => onAutoSpeed(sp),
-    className: `btn ctl${autoSpeed === sp ? " on" : ""}`
+    className: `btn ctl${autoSpeed === sp ? " on" : ""}`,
+    "aria-pressed": autoSpeed === sp,
+    title: "Battle speed, with Auto or by hand"
   }, sp, "\xD7")), React.createElement("button", {
     onClick: onShowSkillPlan,
     className: `btn ctl${skillPlanOf(run.martial, moves.length).freq.some(f => f !== "ai") ? " on" : ""}`,
@@ -20455,37 +20707,26 @@ function SaveErrorScreen({
   }, "The damaged save is kept aside in this browser (homa_save:broken) and can still be downloaded later.")));
 }
 const TEL_TXT = {
-  1: {
-    t: "Share a short summary of your play?",
-    what: ["Your highest stage in Story and Endless", "How long you have played and how many times you fell", "Your level, and how many characters you have made in this browser"],
-    why: "It shows where players stop, so the early game can be made smoother."
-  },
-  2: {
-    t: "Share detailed fight data?",
-    what: ["Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results"],
-    why: "It shows which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."
-  }
+  t: "Share your play data?",
+  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results"],
+  why: "It shows where players stop and which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."
 };
-function TelInfo({
-  l
-}) {
-  const x = TEL_TXT[l];
+function TelInfo() {
   return React.createElement(React.Fragment, null, React.createElement("div", {
     className: "fs-sm mb-1"
   }, React.createElement("b", null, "What is sent")), React.createElement("ul", {
     className: "tel-ul"
-  }, x.what.map(w => React.createElement("li", {
+  }, TEL_TXT.what.map(w => React.createElement("li", {
     key: w
   }, w))), React.createElement("div", {
     className: "fs-sm mb-1"
   }, React.createElement("b", null, "Why")), React.createElement("p", {
     className: "fs-sm mb-2"
-  }, x.why), React.createElement("p", {
+  }, TEL_TXT.why), React.createElement("p", {
     className: "fs-xs c-2"
   }, "No name, e-mail, IP address or device details are kept. A random code stands for this browser. You can stop or delete everything at any time in Settings \u2192 Play data."));
 }
 function TelAsk({
-  l,
   onYes,
   onNo,
   onLater
@@ -20496,13 +20737,13 @@ function TelAsk({
     className: "panel panel--main modal fade-in tel-ask",
     role: "alertdialog",
     "aria-modal": "true",
-    "aria-label": TEL_TXT[l].t
+    "aria-label": TEL_TXT.t
   }, React.createElement("div", {
     className: "modal-t mb-2"
-  }, TEL_TXT[l].t), React.createElement(TelInfo, {
-    l: l
-  }), React.createElement("div", {
-    className: "row gap-2 jc-e wrap mt-2"
+  }, TEL_TXT.t), React.createElement("div", {
+    className: "tel-scroll"
+  }, React.createElement(TelInfo, null)), React.createElement("div", {
+    className: "row gap-2 jc-e mt-2"
   }, React.createElement("button", {
     className: "btn",
     onClick: onLater
@@ -20521,28 +20762,15 @@ function DataModal({
 }) {
   const [, bump] = useState(0);
   const [sure, setSure] = useState(false);
-  const can1 = true,
-    can2 = true;
-  const row = (l, can) => React.createElement("div", {
-    className: "inset tel-row",
-    key: l
-  }, React.createElement("div", {
-    className: "f1 mw0"
-  }, React.createElement("div", {
-    className: "fs-md"
-  }, React.createElement("b", null, l === 1 ? "Summary" : "Detailed fights")), React.createElement("div", {
-    className: "fs-xs c-2"
-  }, can ? TEL.state(l) === "yes" ? "Sharing" : "Not sharing" : l === 1 ? "Opens after the Story is cleared" : "Opens at Endless stage 20")), can && React.createElement("button", {
-    className: `btn btn--sm${TEL.state(l) === "yes" ? " is-sel" : ""}`,
-    "aria-pressed": TEL.state(l) === "yes",
-    onClick: () => {
-      TEL.consent(l, TEL.state(l) !== "yes", {
-        best: p?.achievements?.endlessBest || 0,
-        story: !!p?.storyCleared
-      });
-      bump(v => v + 1);
-    }
-  }, TEL.state(l) === "yes" ? "On" : "Off"));
+  const st = TEL.stateAll();
+  const set = yes => {
+    TEL.consentAll(yes, {
+      best: p?.achievements?.endlessBest || 0,
+      story: !!p?.storyCleared
+    });
+    if (yes) TEL.l1(p);
+    bump(v => v + 1);
+  };
   return React.createElement("div", {
     className: "ovl",
     onClick: onClose
@@ -20563,21 +20791,28 @@ function DataModal({
     "aria-label": "Close"
   }, "\u2715")), React.createElement("p", {
     className: "fs-sm mb-2"
-  }, "Path of Heroes has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Both levels are off unless you turn them on."), row(1, can1), row(2, can2), React.createElement("details", {
+  }, "Path of Heroes has few players, so balance is checked with computer simulations. Data from real play, if you choose to share it, shows where those guesses are wrong. Nothing is sent unless you turn it on."), React.createElement("div", {
+    className: "inset tel-row"
+  }, React.createElement("div", {
+    className: "f1 mw0"
+  }, React.createElement("div", {
+    className: "fs-md"
+  }, React.createElement("b", null, "Share my play data")), React.createElement("div", {
+    className: "fs-xs c-2"
+  }, st === "yes" ? "Sharing" : st === "part" ? "Sharing the summary only (your earlier answer)" : "Not sharing")), st === "part" && React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: () => set(true)
+  }, "Share everything"), React.createElement("button", {
+    className: `btn btn--sm${st === "yes" ? " is-sel" : ""}`,
+    "aria-pressed": st === "yes",
+    onClick: () => set(!st)
+  }, st === "part" ? "Turn off" : st ? "On" : "Off")), React.createElement("details", {
     className: "mt-2"
   }, React.createElement("summary", {
     className: "fs-sm"
-  }, "What each level sends"), React.createElement("div", {
+  }, "What is sent, and why"), React.createElement("div", {
     className: "mt-1"
-  }, React.createElement("div", {
-    className: "fs-sm mb-1"
-  }, React.createElement("b", null, "Summary")), React.createElement(TelInfo, {
-    l: 1
-  }), React.createElement("div", {
-    className: "fs-sm mb-1 mt-2"
-  }, React.createElement("b", null, "Detailed fights")), React.createElement(TelInfo, {
-    l: 2
-  }))), React.createElement("div", {
+  }, React.createElement(TelInfo, null))), React.createElement("div", {
     className: "row gap-2 ai-c wrap mt-2"
   }, !sure ? React.createElement("button", {
     className: "btn btn--sm btn--danger",
@@ -21069,6 +21304,25 @@ function CharSelectModal({
   }, "Next \u2192"))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.3b",
+  date: "22/12/2026",
+  changes: [{
+    cat: "Art",
+    items: ["Painted gear for the last four sets — Phoenix, Sage, Shadow, Warlord — and for gear without a set, so every piece has its own picture", "White specks left inside chains, between boots and under plumes are gone, also on earlier pictures"]
+  }, {
+    cat: "Hero Board",
+    items: ["The Hero Board stays in the tab bar during battles (key U). You can look at every hero there; challenges open again once the battle is finished or left"]
+  }, {
+    cat: "Battle",
+    items: ["A chosen button keeps its chosen look under the pointer; on phones 2× looked switched off right after you tapped it", "2× also counts when you fight by hand: enemy turns, skill effects and the stage banner run twice as fast", "The speed you choose stays for the next fights instead of going back to 1×; Auto still starts off"]
+  }, {
+    cat: "Phones",
+    items: ["Bag and art library: every filter, the sort and the clean-up moved behind one button and open in a sheet from the right, so the bag shows more rows"]
+  }, {
+    cat: "Play data",
+    items: ["One form and one switch instead of two questions. If you answered before, your answer is kept"]
+  }]
+}, {
   ver: "v1.1.3",
   date: "22/12/2026",
   changes: [{
@@ -23023,6 +23277,21 @@ function ElemChangeModal({
     className: "btn btn--primary btn-md btn--m"
   }, "Confirm"))));
 }
+function useMedia(q) {
+  const [n, setN] = useState(() => typeof matchMedia !== "undefined" && matchMedia(q).matches);
+  useEffect(() => {
+    if (typeof matchMedia === "undefined") return;
+    const m = matchMedia(q);
+    const f = () => setN(m.matches);
+    f();
+    m.addEventListener ? m.addEventListener("change", f) : m.addListener(f);
+    return () => {
+      m.removeEventListener ? m.removeEventListener("change", f) : m.removeListener(f);
+    };
+  }, [q]);
+  return n;
+}
+const PHONE_Q = "(max-height:500px) and (orientation:landscape),(max-width:720px)";
 function useNarrow(px = 720) {
   const q = `(max-width:${px}px)`;
   const [n, setN] = useState(() => typeof matchMedia !== "undefined" && matchMedia(q).matches);
@@ -24287,6 +24556,7 @@ function HeroDetail({
   x,
   mine,
   canFight,
+  locked,
   onChallenge,
   onReport,
   onClose
@@ -24360,9 +24630,12 @@ function HeroDetail({
     className: "f1 fs-xs c-2"
   }, `Rebuilt with v${PVP_SEASON} rules`), !mine && React.createElement("button", {
     className: "btn btn--primary hb-fight",
-    disabled: !canFight,
-    onClick: onChallenge
-  }, "\u2694 Challenge")));
+    disabled: !canFight || locked,
+    onClick: onChallenge,
+    title: locked ? "Duels are locked during a battle" : undefined
+  }, locked ? "🔒 Challenge" : "⚔ Challenge")), locked && !mine && React.createElement("div", {
+    className: "fs-xs c-2 ta-r"
+  }, "Finish this battle or go back to the main menu to challenge."));
 }
 const BOARD_WHY = {
   "older save": "an older save",
@@ -24373,7 +24646,9 @@ const BOARD_WHY = {
 function HeroBoardView({
   player,
   onChallenge,
-  flash
+  flash,
+  onAskData,
+  locked
 }) {
   const [tab, setTab] = useState("top");
   const [data, setData] = useState(null);
@@ -24385,12 +24660,12 @@ function HeroBoardView({
   const [code, setCode] = useState("");
   const [showRc, setShowRc] = useState(false);
   const best = player.achievements?.endlessBest || 0;
-  const [l2, setL2] = useState(() => BOARD.on());
+  const l2 = BOARD.on();
   const oldAgree = TEL.state(2) === "yes" && !l2;
   const pw = pvpPower(player);
   const myHid = BOARD.hid(player.charId);
   const canFight = l2 && best >= PVP_RULES.boardFrom;
-  const [auto, setAuto] = useState(() => TEL.agreedVer(2) >= "1.1.2c");
+  const auto = TEL.agreedVer(2) >= "1.1.2c";
   const load = useCallback(() => {
     setData(null);
     BOARD.board().then(d => setData(d || {
@@ -24430,6 +24705,7 @@ function HeroBoardView({
     x: cur,
     mine: cur.hid === myHid,
     canFight: canFight,
+    locked: locked,
     onChallenge: () => onChallenge(cur),
     onReport: () => BOARD.report(cur.hid, "player report").then(() => flash("Thank you — the entry will be checked"))
   });
@@ -24460,25 +24736,18 @@ function HeroBoardView({
     className: "fs-sm f1"
   }, "Heroes are now entered on the board automatically from Endless stage 20 (stats stay hidden). Agree to the updated play-data text, or keep using Enter now."), React.createElement("button", {
     className: "btn btn--sm",
-    onClick: () => {
-      TEL.consent(2, true, {
-        best
-      });
-      setAuto(true);
-    }
-  }, "Agree")), oldAgree ? React.createElement(React.Fragment, null, React.createElement("span", {
+    onClick: onAskData
+  }, "Open the form")), oldAgree ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "fs-sm f1"
   }, "The play-data agreement now covers the Hero Board (your Endless clears, your hero card and duel results). Agree again to take part."), React.createElement("button", {
     className: "btn btn--primary btn--sm",
-    onClick: () => {
-      TEL.consent(2, true, {
-        best
-      });
-      setL2(true);
-    }
-  }, "I agree")) : !l2 ? React.createElement("span", {
-    className: "fs-sm"
-  }, "Everyone can look. Heroes who share detailed play data are entered on the board at Endless stage 20 and can fight duels \u2014 turn it on in Settings \u2192 Play data.") : best < PVP_RULES.boardFrom ? React.createElement("span", {
+    onClick: onAskData
+  }, "Open the form")) : !l2 ? React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "fs-sm f1"
+  }, "Everyone can look. Heroes who share their play data are entered on the board at Endless stage 20 and can fight duels."), React.createElement("button", {
+    className: "btn btn--primary btn--sm",
+    onClick: onAskData
+  }, "Share play data")) : best < PVP_RULES.boardFrom ? React.createElement("span", {
     className: "fs-sm"
   }, `Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null, showRc && rc && React.createElement("div", {
     className: "hb-rc fs-sm"
@@ -24566,9 +24835,11 @@ function HeroBoardView({
       setSel(x.hid);
       setSheet(true);
     }
-  }))), !canFight && React.createElement("div", {
+  }))), locked ? React.createElement("div", {
     className: "fs-xs c-2 mt-2"
-  }, "Viewing is open to everyone; duels need detailed play data and Endless 20.")), React.createElement("div", {
+  }, "\uD83D\uDD12 A battle is in progress: you can look, but duels are locked.") : !canFight && React.createElement("div", {
+    className: "fs-xs c-2 mt-2"
+  }, "Viewing is open to everyone; duels need shared play data and Endless 20.")), React.createElement("div", {
     className: "panel hb-detp"
   }, detail || React.createElement("div", {
     className: "c-2 fs-sm ta-c hb-empty"
@@ -24589,6 +24860,7 @@ function HeroBoardView({
     x: cur,
     mine: cur.hid === myHid,
     canFight: canFight,
+    locked: locked,
     onChallenge: () => {
       setSheet(false);
       onChallenge(cur);
@@ -24597,6 +24869,7 @@ function HeroBoardView({
     onReport: () => BOARD.report(cur.hid, "player report").then(() => flash("Thank you — the entry will be checked"))
   }))));
 }
+const HeroBoardInRun = React.memo(HeroBoardView);
 const DUEL_CHECK = {
   wait: "The server is checking this duel…",
   ok: "✓ Checked by the server and recorded",
@@ -25268,7 +25541,7 @@ function App() {
         };
         return resolveEnemyPhase(ns);
       });
-    }, 1500);
+    }, run?.autoSpeed === 2 ? 750 : 1500);
     return () => clearTimeout(t);
   }, [showTransition]);
   const [savedPlayer, setSavedPlayer] = useState(() => boot.player || null);
@@ -25341,7 +25614,7 @@ function App() {
   }, [flash]);
   const playAnim = useCallback(type => {
     setAnim(type);
-    setTimeout(() => setAnim(null), 400);
+    setTimeout(() => setAnim(null), 400 / getSpeedPref());
   }, []);
   const onCreateChar = useCallback((elemId, art, hero) => {
     const p = newPlayer(elemId, hero);
@@ -25434,6 +25707,7 @@ function App() {
   }, [sig, seen]);
   const news = useMemo(() => newsOf(sig, seenView(seen, sig?.cid)), [sig, seen]);
   const activeTab = screen === "run" && run?.mode !== "camp" ? tab : hubTab;
+  const boardHero = useMemo(() => tab !== "board" || !run || run.mode === "camp" ? null : run.mode === "pvp" && pvpHome.current ? pvpHome.current : runToPlayer(run), [tab, run?.charId, run?.mode]);
   useEffect(() => {
     if (news[activeTab]) markSeen([activeTab]);
   }, [activeTab, news, markSeen]);
@@ -25453,7 +25727,7 @@ function App() {
       } : null
     } : cur;
     const startStage = mode === "endless" ? Math.max(1, p.achievements?.endlessBest || 1) : 1;
-    const r = newRun(p, mode, startStage);
+    const r = startRun(p, mode, startStage);
     withTransition("zoom", () => {
       setPlayer(cur);
       setPausedRun(null);
@@ -25476,9 +25750,8 @@ function App() {
       _hunt: run.hunt || null
     };
     setPlayer(runToPlayer(run));
-    const r = newRun(syncP, run.mode);
+    const r = startRun(syncP, run.mode);
     r.autoMode = !!run.autoMode;
-    r.autoSpeed = run.autoSpeed || 1;
     setRun(r);
   }, [run, player]);
   const [duelCheck, setDuelCheck] = useState(null);
@@ -25487,7 +25760,7 @@ function App() {
     if (!base) return;
     const j = await BOARD.duel(base.charId, x.hid);
     if (!j?.ok || !j.card) {
-      flash(j?.error === "l2" ? "❌ Duels need detailed play data (Settings → Play data)" : j?.error === "rate" ? "⏳ Too many duels this hour — try again later" : j?.error === "version" ? "🔄 Reload the page to get the newest version" : "❌ The Hero Board cannot be reached");
+      flash(j?.error === "l2" ? "❌ Duels need shared play data (Settings → Play data)" : j?.error === "rate" ? "⏳ Too many duels this hour — try again later" : j?.error === "version" ? "🔄 Reload the page to get the newest version" : "❌ The Hero Board cannot be reached");
       return;
     }
     const r = newDuel(base, j.card, {
@@ -25500,6 +25773,7 @@ function App() {
       flash("❌ This hero card cannot be rebuilt");
       return;
     }
+    r.autoSpeed = getSpeedPref();
     setDuelCheck(null);
     pvpHome.current = base;
     pvpSent.current = null;
@@ -25572,7 +25846,7 @@ function App() {
         _huntDiff: run.huntDiff || 0,
         _hunt: run.hunt || null
       };
-      const r = newRun(p, run.mode);
+      const r = startRun(p, run.mode);
       setRun(r);
     }
   }, [run]);
@@ -25648,7 +25922,7 @@ function App() {
       }))
     };
     setPlayer(p);
-    const r = newRun(p, "endless");
+    const r = startRun(p, "endless");
     setRun(r);
   }, [run]);
   const doSave = useCallback(() => {
@@ -26451,10 +26725,13 @@ function App() {
     ...s,
     autoMode: !s.autoMode
   })), []);
-  const doAutoSpeed = useCallback(sp => setRun(s => ({
-    ...s,
-    autoSpeed: sp
-  })), []);
+  const doAutoSpeed = useCallback(sp => {
+    setSpeedPref(sp);
+    setRun(s => ({
+      ...s,
+      autoSpeed: sp
+    }));
+  }, []);
   const [showSkillPlan, setShowSkillPlan] = useState(false);
   const setSkillPlan = useCallback(plan => setRun(s => s && s.martial ? {
     ...s,
@@ -26557,7 +26834,7 @@ function App() {
     if (run?.martial?.moves[mi]) setCastFx({
       move: run.martial.moves[mi]
     });
-    setTimeout(() => setCastFx(null), 900);
+    setTimeout(() => setCastFx(null), 900 / getSpeedPref());
     setRun(s => {
       if (s.phase !== "combat" || s.phase === "transition" || s.pCR < 100) return s;
       return executeSkill(s, mi);
@@ -26755,7 +27032,7 @@ function App() {
         var r = resolveEnemyPhase(s);
         return r.phase === "combat" ? checkCleared(r) : r;
       });
-    }, 300);
+    }, run.autoSpeed === 2 ? 150 : 300);
     return () => clearTimeout(t);
   }, [run?.phase, run?.pCR, run?.autoMode]);
   useEffect(() => {
@@ -26924,35 +27201,31 @@ function App() {
       document.removeEventListener("visibilitychange", vis);
     };
   }, []);
-  const [telAsk, setTelAsk] = useState(0);
+  const [telAsk, setTelAsk] = useState(false);
+  const askData = useCallback(() => setTelAsk(true), []);
   const [showData, setShowData] = useState(false);
   const [showFb, setShowFb] = useState(false);
   const telAsked = useRef(false);
   useEffect(() => {
     if (screen !== "menu" || !player || telAsked.current || showMenu) return;
     const t = setTimeout(() => {
-      if (TEL.shouldAsk(1)) {
+      if (TEL.shouldAsk()) {
         telAsked.current = true;
-        setTelAsk(1);
-      } else if (TEL.shouldAsk(2)) {
-        telAsked.current = true;
-        setTelAsk(2);
+        setTelAsk(true);
       }
     }, 1200);
     return () => clearTimeout(t);
   }, [screen, player, showMenu]);
   const telAnswer = (yes, later) => {
-    const l = telAsk;
     const p = hubPlayer || player;
-    if (later) TEL.later(l);else {
-      TEL.consent(l, yes, {
+    if (later) TEL.later();else {
+      TEL.consentAll(yes, {
         best: p?.achievements?.endlessBest || 0,
         story: !!p?.storyCleared
       });
-      if (yes && l === 1) TEL.l1(p);
+      if (yes) TEL.l1(p);
     }
-    setTelAsk(0);
-    if (l === 1 && TEL.shouldAsk(2)) setTimeout(() => setTelAsk(2), 400);
+    setTelAsk(false);
   };
   const fbCtx = {
     info: {
@@ -27334,8 +27607,7 @@ function App() {
     onSelect: doChangeElem,
     onCancel: () => setShowElemChange(false),
     currentElem: run.elemId
-  }), telAsk > 0 && React.createElement(TelAsk, {
-    l: telAsk,
+  }), telAsk && React.createElement(TelAsk, {
     onYes: () => telAnswer(true),
     onNo: () => telAnswer(false),
     onLater: () => telAnswer(false, true)
@@ -27403,7 +27675,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.3"), React.createElement(CurrencyBar, {
+    }, "v1.1.3b"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -27462,7 +27734,9 @@ function App() {
     }), hubTab === "board" && React.createElement(HeroBoardView, {
       player: hp,
       onChallenge: x => startDuel(x),
-      flash: flash
+      flash: flash,
+      onAskData: askData,
+      asking: telAsk
     })), React.createElement("nav", {
       className: "hub-nav",
       "aria-label": "Main menu"
@@ -27529,7 +27803,7 @@ function App() {
     })))), React.createElement("nav", {
       className: "hub-nav",
       "aria-label": "Battle menu"
-    }, NAV_TABS.filter(tb => run.mode !== "pvp" || tb.k === "battle" || tb.k === "book").map(tb => React.createElement("button", {
+    }, NAV_TABS.filter(tb => run.mode !== "pvp" || tb.k === "battle" || tb.k === "board" || tb.k === "book").map(tb => React.createElement("button", {
       key: tb.k,
       onClick: () => goTab(tb.k),
       className: `btn hub-tab${tab === tb.k ? " on" : ""}`,
@@ -27576,6 +27850,12 @@ function App() {
     }), tab === "shop" && React.createElement(ShopView, {
       player: run,
       onBuy: buyRun
+    }), tab === "board" && boardHero && React.createElement(HeroBoardInRun, {
+      player: boardHero,
+      flash: flash,
+      onAskData: askData,
+      asking: telAsk,
+      locked: true
     }), tab === "book" && React.createElement(EncyclopediaModal, {
       inline: true,
       onClose: () => goTab("battle"),

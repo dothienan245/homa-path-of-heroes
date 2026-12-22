@@ -981,15 +981,14 @@ def t_v110(g):
     P.locator(".fb-text").fill("The boss at stage 9 hits too hard"); P.locator(".fb-m .btn--primary").click(); P.wait_for_timeout(600)
     fb = [b for u, b in sent if u.startswith("/f")]
     r["feedback"] = bool(fb) and '"kind":"bug"' in fb[0] and "stage 9" in fb[0]
-    # play data: nothing is sent before the player agrees; the summary is asked after the Story, the detailed level from Endless 20
+    # play data: nothing is sent before the player agrees; v1.1.3b: one form, one answer, both levels sent
     r["silent_before"] = not any(u.startswith("/e") for u, b in sent)
     P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));delete t.later1;delete t.later2;localStorage.setItem('homa_tel',JSON.stringify(t))}")
     s1 = P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;s.achievements.endlessBest=22;return JSON.stringify(s)}")
     P.evaluate("v=>localStorage.setItem('homa_save',v)", s1); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(2000)
-    ask1 = P.locator(".tel-ask", has_text="summary").count()
-    P.locator(".tel-ask .btn--primary").click(); P.wait_for_timeout(900)
-    ask2 = P.locator(".tel-ask", has_text="detailed").count()
-    P.locator(".tel-ask .btn--primary").click(); P.wait_for_timeout(300)
+    ask1 = P.locator(".tel-ask", has_text="Share your play data?").count()
+    P.locator(".tel-ask .btn--primary").click(); P.wait_for_timeout(1200)
+    ask2 = P.locator(".tel-ask").count()
     P.evaluate("TEL.flush()"); P.wait_for_timeout(600)
     ev = " ".join(b for u, b in sent if u.startswith("/e"))
     r["consent"] = (ask1, ask2, '"k":"consent","lvl":1' in ev.replace('"lvl":1,"k":"consent"', '"k":"consent","lvl":1') or ('"consent"' in ev and '"lvl":1' in ev),
@@ -1006,7 +1005,7 @@ def t_v110(g):
     r["advisor"] = (P.locator(".adv2").count() == 0, P.get_by_role("button", name="Find the best gear").count() == 1)   # v1.1.0c: desktop layout
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
     ok = (r["auto_reset"] == (True, False, 1) and all(r["faction"]) and all(r["slots"]) and all(r["migrate"]) and all(r["sound"]) and r["feedback"]
-          and r["silent_before"] and r["consent"][:2] == (1, 1) and all(r["consent"][2:]) and r["forget"] == (True, "no") and all(r["advisor"]))
+          and r["silent_before"] and r["consent"][:2] == (1, 0) and all(r["consent"][2:]) and r["forget"] == (True, "no") and all(r["advisor"]))
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1218,10 +1217,9 @@ def t_v112c(g):
     P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(1700)
     # play data is asked at once, without the Story or Endless 20
     r["reset"] = P.evaluate("cid=>BOARD.published(cid)===null&&BOARD.rc(cid)===null", p["charId"])
-    r["ask_start"] = P.locator(".tel-ask", has_text="summary").count() == 1
-    P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(700)
-    r["ask_l2"] = P.locator(".tel-ask", has_text="detailed").count() == 1 and "entered automatically" in P.locator(".tel-ask").inner_text()
-    P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(300)
+    r["ask_start"] = P.locator(".tel-ask").count() == 1 and "entered automatically" in P.locator(".tel-ask").inner_text()
+    P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(1000)
+    r["ask_l2"] = P.locator(".tel-ask").count() == 0 and P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));return t.l1==='no'&&t.l2==='no'}")
     r["no_board_card"] = P.locator(".hub-home .mode-card", has_text="Hero Board").count() == 0
     # the art library shows only arts; choosing gear in Character then opening Martial Arts leaves no gear window behind
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(500)
@@ -1258,8 +1256,8 @@ def t_v112e(g):
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(300)
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(800)
     r["cells"] = (P.locator(".hero-right .icell.has-art").count(), P.evaluate("()=>[...document.querySelectorAll('.hero-right .ic-art')].every(i=>i.complete&&i.naturalWidth===256)"))
-    r["badge"] = P.locator(".hero-right .icell.has-art .ic-set").count() == 1   # v1.1.2d: painted gear keeps the small set badge
-    ok = len(sets) == 9 and not r["files"] and r["cells"] == (1, True) and r["badge"]
+    r["badge"] = P.locator(".hero-right .icell.has-art .ic-set").count() == 2   # v1.1.2d: painted gear keeps the small set badge
+    ok = len(sets) == 14 and not r["files"] and r["cells"] == (2, True) and r["badge"]
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1412,6 +1410,56 @@ def t_v112e_ui(g):
     return {"pass": bool(ok), "detail": str(r)}
 
 
+def t_v113b(g):
+    """1.1.3b — every set has six pictures, the Hero Board is a fixed tab that is view-only in a run, 2x stays lit and works in manual play
+    and is kept for the next run, and phones fold the bag filters into one button with a sheet."""
+    P = g.page; r = {}
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "gear")
+    sets = P.evaluate("()=>[...EQUIP_SETS.map(s=>s.id),'plain']"); slots = P.evaluate("()=>GEAR_SLOTS.map(s=>s.k||s.id||s)") if P.evaluate("()=>typeof GEAR_SLOTS!=='undefined'") else ["helmet", "weapon", "armor", "ring", "necklace", "boots"]
+    r["missing_art"] = [f"{a}_{b}" for a in sets for b in slots if not os.path.isfile(os.path.join(root, f"{a}_{b}.webp"))]
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
+    g.create_char(); P.wait_for_timeout(300)
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2300)
+    r["tabs"] = P.locator(".hub-tab").count()
+    two = P.locator(".controls .ctl", has_text="2×"); two.click(); P.wait_for_timeout(400)
+    hov = two.evaluate("e=>getComputedStyle(e).backgroundColor"); off = P.locator(".controls .ctl", has_text="1×").evaluate("e=>getComputedStyle(e).backgroundColor")
+    st = g.state()["run"]
+    r["two"] = (two.get_attribute("aria-pressed"), hov != off, st["autoMode"], st["autoSpeed"], P.locator(".battle[data-speed='2']").count())
+    P.keyboard.press("u"); P.wait_for_timeout(1200)
+    r["board"] = (P.locator(".hb-row").count(), P.locator(".hb-fight").first.is_disabled(), P.locator(".hb-detp").count())
+    P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
+    r["still_two"] = g.state()["run"]["autoSpeed"], P.locator(".controls .ctl.on", has_text="2×").count()
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(600)
+    ab = P.locator("button", has_text="Abandon")
+    if ab.count(): ab.first.click(); P.wait_for_timeout(300)
+    P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1000)
+    r["open_at_home"] = P.locator(".hb-fight", has_text="🔒").count() == 0
+    P.locator(".hub-tab").first.click(); P.wait_for_timeout(200)
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2300)
+    r["kept"] = g.state()["run"]["autoSpeed"], g.state()["run"]["autoMode"]
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(600)
+    k, p = save_key(g)
+    p["inventory"] = P.evaluate("()=>['ring','ring','boots'].map((s,i)=>{const e=makeEquip(10,'endless',{slot:s,rarity:'rare'});e.id='g'+i;return e})")
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(300)
+    P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(500)
+    r["folded"] = (P.locator(".bag-f select").count(), P.locator(".bag-fb").count())
+    P.locator(".bag-fb").click(); P.wait_for_timeout(350)
+    P.locator(".fsheet .ff-c .btn", has_text="Ring").first.click(); P.wait_for_timeout(150)
+    b = P.locator(".fsheet").bounding_box()
+    r["sheet"] = ("2 of 3" in P.locator(".fsheet-f .btn--primary").inner_text(), b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 845 and b["y"] + b["height"] <= 391)
+    P.locator(".fsheet-f .btn--primary").click(); P.wait_for_timeout(250)
+    r["applied"] = (P.locator(".fsheet").count(), P.locator(".bag-fn").inner_text(), P.locator(".bag .icell").count())
+    P.locator(".bag-fb").click(); P.wait_for_timeout(250); P.keyboard.press("Escape"); P.wait_for_timeout(250); r["esc"] = P.locator(".fsheet").count()
+    P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(400)
+    r["desktop"] = (P.locator(".bag-f select").count() >= 3, P.locator(".bag-fb").count())
+    r["errors"] = [e for e in g.errors if "Failed to load resource" not in e]
+    ok = (not r["missing_art"] and r["tabs"] == 7 and r["two"] == ("true", True, False, 2, 1) and r["board"] == (1, True, 1) and r["still_two"] == (2, 1)
+          and r["open_at_home"] and r["kept"] == (2, False) and r["folded"] == (0, 1) and all(r["sheet"]) and r["applied"] == (0, "1", 2) and r["esc"] == 0
+          and r["desktop"] == (True, 0) and not r["errors"])
+    return {"pass": bool(ok), "detail": str(r)}
+
+
 BOARD_MOCK = {"season": "1.1.2", "total": 1, "top": [{"hid": "a" * 28, "name": "Lê Thử", "code": "1234", "elem": "fire", "art": "flame", "cl": 60, "best": 45, "pw": 52000,
     "status": "ok", "why": "older save", "upd": 0,
     "card": {"v": 1, "season": "1.1.2", "name": "Lê Thử", "code": "1234", "elem": "fire", "cl": 60,
@@ -1426,7 +1474,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

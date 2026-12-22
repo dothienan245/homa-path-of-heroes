@@ -9,8 +9,8 @@ const NAV_ICON={
   menu:<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>,
 };
 // v1.0.8: the battle screen has the same six tabs as the main menu (Factions read-only, Shop buys into this run)
-const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"},{k:"arts",l:"Martial Arts",key:"E"},{k:"faction",l:"Factions",key:"R"},{k:"shop",l:"Shop",key:"T"},{k:"book",l:"Encyclopedia",key:"Y"}];
-const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"faction",t:"shop",y:"book"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
+const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"},{k:"arts",l:"Martial Arts",key:"E"},{k:"faction",l:"Factions",key:"R"},{k:"shop",l:"Shop",key:"T"},{k:"book",l:"Encyclopedia",key:"Y"},{k:"board",l:"Hero Board",key:"U"}];   // v1.1.3b: the Hero Board stays in the bar during battles (view only)
+const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"faction",t:"shop",y:"book",u:"board"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
 
 // v1.0.4: HP is the only bar in the game
 function HpBar({hp,max,shield,h=8,ghost=0}){
@@ -138,7 +138,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
     if(tgt.hasAoeResist&&(pm.aoe||pm.semiAoe))d=Math.floor(d*0.5);if((tgt.defBreakTurns||0)>0)d=Math.floor(d*1.5);ghost=Math.min(tgt.hp,Math.max(0,d-(tgt.shield||0)))}
   const ms=isMilestoneStage(run.mode,stage);
   const pw=useMemo(()=>powerOf(run),[run.equips,run.cl,run.buffs,run.martial,run.masteryLv,run.elemId]);
-  return(<div className="battle">
+  return(<div className="battle" data-speed={autoSpeed===2?2:1}>
     <CrBar run={run}/>
     <div className="battle-main">
       <div className="battle-left">
@@ -194,7 +194,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
         </div>
         <div className="controls">
           <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode}><span className="dot"/>Auto</button>
-          {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl${autoSpeed===sp?" on":""}`}>{sp}×</button>)}
+          {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
           <button onClick={onShowSkillPlan} className={`btn ctl${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙<span className="ctl-l"> Skills</span></button>
           {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Rank-up" title="Rank-up">{pillForRank.icon}<span className="ctl-l"> Rank-up</span></button>}
           <div className="f1"/>
