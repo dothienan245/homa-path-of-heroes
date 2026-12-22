@@ -1,0 +1,121 @@
+/* ===== v1.0.9 ===== */
+.jc-e{justify-content:flex-end}
+.set-danger{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line);flex-wrap:wrap}
+/* must-fix 2: the next-turn tag wraps under its label instead of being cut; enemies stay on one row on phones so no intent tag is pushed above the frame */
+.ac-intent{flex-direction:column;align-items:flex-start;gap:2px}
+.intent.full{flex-wrap:wrap;max-width:100%;row-gap:0}
+@media(max-width:720px){
+  .side-r{flex-wrap:nowrap;max-width:74%;gap:4px}
+  .unit{--unit:64px}.unit.enemy{--unit:54px;flex:0 1 auto;padding:4px 2px 6px}.unit.enemy.boss{--unit:66px}.unit.clone{--unit:46px}
+  .unit.enemy .intent{max-width:100%;padding:1px 5px;gap:3px}
+  .arena2{padding-top:6px}
+}
+/* must-fix 4: every control is at least 44 px tall on phones and touch screens */
+.ac-i{width:28px;min-height:28px;border-radius:50%;font-style:italic;font-weight:600;position:relative}
+@media(max-width:720px),(pointer:coarse){
+  :root{--h-ctl:44px;--h-ctl-s:44px}
+  .btn-xs{min-height:44px}
+  .ac-i{width:36px;min-height:36px}
+  .ac-i::after{content:"";position:absolute;inset:-4px}
+}
+/* v1.0.9: Log | Report tabs */
+.log-tabs{display:flex;gap:var(--sp-1);padding:var(--sp-2) var(--sp-3) 0;border-bottom:1px solid var(--line)}
+.log-tab{font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 var(--sp-2)}
+.log-tab.on{color:var(--text);border-bottom-color:var(--gold)}
+.reps{display:flex;flex-direction:column;gap:var(--sp-1)}
+.rep-sum{display:flex;flex-direction:column;gap:2px;padding:var(--sp-2);font-size:var(--fs-xs)}.rep-sum b{font-size:var(--fs-sm)}
+.rep-h{gap:var(--sp-2);font-size:var(--fs-xs);padding:0 var(--sp-1)}.rep-h .rep-q{margin-left:auto;color:var(--text-2);font-variant-numeric:tabular-nums}
+.rep-b{padding:var(--sp-1) 0 var(--sp-2)}.rep-b .sum-table{width:100%;font-size:var(--fs-xs)}
+.rep-ic{font-family:var(--icon-font,inherit)}
+/* v1.0.9: a locked mode reads as closed (lock, flat inset, no hover) but keeps readable text */
+.mode-card.locked{opacity:1;background:var(--inset);border-style:dashed;border-left-style:solid;box-shadow:none;cursor:not-allowed;transform:none}
+.mode-card.locked .mc-i,.mode-card.locked .mc-n{color:var(--text-2)}
+.mode-card.locked .mc-go{font-size:var(--fs-md);color:var(--text-2)}
+.mode-card.locked .mc-x{color:var(--text)}
+/* item 1: an invisible bridge over the gap between an effect chip and its tooltip */
+/* v1.1.2e: the effect description is a fixed layer placed by EffectChip */
+/* item 2: the red dot sits at the top-left of a tab or button, away from the shortcut key */
+.dot-new,.hub-tab .dot-new,.has-dot .dot-new{top:4px;left:4px;right:auto}
+@media(min-width:721px){.hub-tab .dot-new{top:4px;left:4px;right:auto}}
+/* phone tab labels stay on one line */
+@media(max-width:720px){.ht-l{font-size:0.6875rem;white-space:nowrap;letter-spacing:-.01em;line-height:1.2}.hub-tab{padding:0 1px}}
+@media(min-width:390px) and (max-width:720px){.ht-l{font-size:0.75rem}}
+/* Hunt Essence keeps its name on phones too */
+@media(max-width:720px){.cur-l{display:inline}}
+/* phones: small text is 13 px (it was 12) */
+@media(max-width:720px){:root{--fs-xs:.8125rem}}
+/* short windows (or a page zoomed to 200%): a slimmer header and tab bar leave room for the game */
+@media(max-height:520px){
+  .menu-top{padding:2px var(--sp-3);gap:var(--sp-2)}
+  .hub-nav{padding-top:2px;padding-bottom:2px}.hub-tab{min-height:40px}.hub-tab .ht-i{font-size:1rem}
+  .hub .cur-bar{width:auto;margin-left:auto}
+}
+/* the Auto switch is the most used control in an idle game: wider, bolder, gold when on */
+.ctl.auto{min-width:8.5rem;font-size:var(--fs-md);font-weight:600;justify-content:center}
+.ctl.auto.on{background:var(--gold-wash);border-color:var(--gold-lo)}
+@media(max-width:720px){.controls .ctl.auto{flex:1 1 40%}}
+/* v1.0.9: bag pages and the Items list */
+.bag-views{margin-bottom:var(--sp-2)}.bag-views .btn{flex:1}
+.items-list{display:flex;flex-direction:column;gap:var(--sp-1)}
+.item-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:var(--sp-2);align-items:center;padding:6px 10px}
+.item-row.none{color:var(--text-2)}.item-row.none .item-c{color:var(--text-3)}
+.item-n{display:flex;flex-direction:column;min-width:0}.item-n b{font-size:var(--fs-sm)}
+.item-c{font-variant-numeric:tabular-nums;font-weight:600;min-width:2.5rem;text-align:right}
+.item-ic{color:var(--gold)}.item-ic.big{font-size:1.5rem;width:2rem;text-align:center}
+.item-pad{width:0}
+.item-row .dust-row{grid-column:3/-1;flex-wrap:wrap;justify-content:flex-end}
+.mv-book{padding:0 6px;gap:2px}
+@media(max-width:720px){.item-row{grid-template-columns:auto minmax(0,1fr) auto}.item-row>.btn{grid-column:2/-1;justify-self:start}.item-row .dust-row{grid-column:1/-1;justify-content:flex-start}}
+/* v1.0.9: Gear Advisor */
+.adv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--sp-4)}
+.adv-presets{display:flex;flex-wrap:wrap;gap:var(--sp-1)}.adv-presets .btn{gap:4px}.adv-rec{color:var(--gold);font-size:var(--fs-xs)}
+.adv-custom{display:inline-flex;gap:2px}
+.adv-sliders{display:grid;gap:2px}.adv-sl{display:grid;grid-template-columns:3rem minmax(0,1fr) 1.5rem;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs)}
+.adv-sl input{width:100%;accent-color:var(--gold)}.adv-sl b{color:var(--gold);text-align:center}
+.adv-mins{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.adv-mins label{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-xs);color:var(--text-2)}.adv-mins .sel{min-width:7rem}
+.adv-name{flex:1;min-height:var(--h-ctl-s);background:var(--inset);border:1px solid var(--line);color:var(--text);border-radius:var(--rad-s);padding:0 8px;font-size:var(--fs-xs)}
+.adv-res{margin-top:var(--sp-2)}.adv-ch{display:flex;flex-direction:column;gap:var(--sp-1)}
+.adv-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px var(--sp-2);align-items:center;padding:6px 8px}
+.adv-sw{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;font-size:var(--fs-sm)}.adv-why{grid-column:2;font-size:var(--fs-xs);color:var(--hp)}
+.adv-tab td:first-child,.adv-tab th:first-child{text-align:left}
+.up{color:var(--hp)}.dn{color:var(--danger)}
+[data-theme="giay-do"] .up,[data-theme="giay-do"] .adv-why{color:#2f6b33}
+@media(max-width:720px){.adv-grid{grid-template-columns:1fr}}
+@media(max-width:720px),(pointer:coarse){
+  .btn--icon,.nav-btn.btn--icon{min-width:44px}
+  .mv-book,.ctl,.cx-chip{min-width:44px;min-height:44px}
+}
+/* skill buttons that cannot be used look exactly like disabled buttons */
+.skill2.is-dis,.skill2.is-dis:hover{opacity:1;background:var(--inset);border-color:var(--btn-line);color:var(--text-3);cursor:not-allowed;box-shadow:none;filter:none;transform:none}
+.skill2.is-dis .sk-icon,.skill2.is-dis .sk-name{color:var(--text-2)}
+.skill2.is-dis:active{transform:none}
+@media(max-width:720px),(pointer:coarse){.nav-btn{min-height:44px}}
+/* ===== v1.0.9b ===== */
+/* 2: Next / Replay Hunt answer the pointer the way the other battle buttons do: the border lights up and the fill brightens (it used to turn dark) */
+.ctl.go:hover:not(:disabled){background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold);filter:brightness(1.07)}
+.ctl.go:active:not(:disabled){transform:scale(.97)}
+/* 4: fixed room for the damage line on skills and for "Next turn" on the enemy card, so nothing jumps between turns */
+.skill2 .sk-meta{min-height:1.4em}
+.ac-intent{min-height:2.75rem}.ac-intent.is-empty{visibility:hidden}
+@media(max-width:720px){.ac-intent{min-height:4.1rem}
+  .controls{flex-wrap:nowrap;gap:6px}.controls .ctl.auto{flex:1 1 auto;min-width:0}.controls .ctl{padding:0 10px}
+  .ctl-l,.controls .ctl.go .sk-key{display:none}}
+/* 5: every tab is its own block, so a red dot clearly belongs to the tab it sits in */
+.hub-nav{gap:var(--sp-2)}
+.hub-tab{background:color-mix(in srgb,var(--btn-bg) 40%,transparent);border-color:var(--line)}
+.ht-s{display:none}
+@media(max-width:720px){.hub-nav{gap:4px}.hub-tab{padding:0 2px}.ht-l,.ht-s{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:560px){
+  html[lang="en"] .hub-tab .ht-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html[lang="en"] .hub-tab .ht-s{display:block;font-size:0.75rem;font-weight:600;letter-spacing:.02em;line-height:1.2;white-space:nowrap}}
+/* 6: the Fallen dialog says what each choice does */
+.death-ch{display:flex;flex-direction:column;gap:var(--sp-2);text-align:left}
+.dc-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;min-height:52px;width:100%}
+.dc-b b{font-size:var(--fs-md)}.dc-b span{font-size:var(--fs-xs);color:var(--text-2);font-weight:400}
+.btn--primary.dc-b span{color:inherit;opacity:.85}
+/* 1: Settings in battle: way back to the main menu */
+.set-home{width:100%;margin-top:var(--sp-1)}
+.ac-intent{justify-content:flex-start}
+/* phones: the card's next-turn tag drops the words that the icons already say (DMG, effect name); the full text stays in its label */
+@media(max-width:720px){.ac-intent .intent.full>.fs-xs,.ac-intent .intent.full .int-eff>span:not(:last-child){display:none}}
+@media(max-width:400px){.hub-nav{gap:3px;padding-left:4px;padding-right:4px}.hub-tab{padding:0 1px}.ht-l{font-size:0.6875rem;letter-spacing:-.01em}}

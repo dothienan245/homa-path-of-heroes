@@ -1,0 +1,767 @@
+function App(){
+  // v1.0.9: with a save the game opens on the main menu; a damaged save opens the repair screen
+  const[boot]=useState(()=>readSave());
+  const[screen,setScreen]=useState(()=>boot.player?"menu":boot.broken!=null?"save_error":"char_select");
+  const[player,setPlayer]=useState(()=>boot.player||null);const[run,setRun]=useState(null);
+  const[saveIssue,setSaveIssue]=useState(()=>boot.broken!=null?{broken:boot.broken,backup:boot.backup}:null);
+  const[askNewChar,setAskNewChar]=useState(false);
+  const[showBoard,setShowBoard]=useState(false);
+  const[findQ,setFindQ]=useState([]);
+  // v1.1.2: first-find marks live in their own key — the hub's "seen" state rewrote homa_seen and wiped them, so the cards came back
+  useEffect(()=>{if(!run||run.mode==="pvp")return;let seen=loadFound();
+    if(!seen){seen={};let old=null;try{old=JSON.parse(localStorage.getItem("homa_seen")||"null")}catch(e){}
+      Object.keys(FIRST_FIND).forEach(k=>{if(old&&old[k])seen[k]=1});
+      [...(run.inventory||[]),...(run.equips||[]),run.martial].forEach(it=>{const k=findKey(it);if(k)seen[k]=1});saveFound(seen)}   // what a hero already owns is not new
+    const add=[];[...(run.pendingLoot||[]),...(run.inventory||[]),...(run.pills||[])].forEach(it=>{const k=findKey(it);if(k&&!seen[k]&&!add.includes(k))add.push(k)});
+    if(add.length){add.forEach(k=>seen[k]=1);saveFound(seen);setFindQ(q=>[...q,...add.filter(k=>!q.includes(k))])}},[run?.pendingLoot,run?.inventory,run?.pills]);const pvpHome=useRef(null);const pvpSent=useRef(null);   // v1.1.1 Hero Board and duels
+  const[askRestart,setAskRestart]=useState(false); // v1.0.9b: Start again from Stage 1 asks first
+
+  const[anim,setAnim]=useState(null);const[castFx,setCastFx]=useState(null);
+  const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
+  const[showMenu,setShowMenu]=useState(false);   // v1.0.4: settings + menu popover
+  const[dismTarget,setDismTarget]=useState(null);const[hoverEquip,setHoverEquip]=useState(null);
+  // v6.6.5: Universal Upgrade Dropbox state
+  const[upgradeTarget,setUpgradeTarget]=useState(null); // {item, source:'equip'|'inv', idx}
+  // Keep upgradeTarget synced with live run state
+  const liveUpgradeTarget=useMemo(()=>{
+    if(!upgradeTarget||!run)return null;
+    const{source,idx}=upgradeTarget;
+    // v1.0.1: inventory items are tracked by id, because consuming a stone can shift indexes
+    const liveIdx=source==="inv"?(run.inventory||[]).findIndex(x=>x.id===upgradeTarget.item?.id):idx;
+    const liveItem=source==="equip"?run.equips[idx]:run.inventory?.[liveIdx];
+    if(!liveItem||liveItem.type!=="equip")return null;
+    return{...upgradeTarget,idx:liveIdx,item:liveItem};
+  },[upgradeTarget,run?.equips,run?.inventory]);
+  const[showTransition,setShowTransition]=useState(null);
+  // v1.0.8: the stage banner lasts 1.5 s, then combat starts (timer lives here so other tabs do not stall it)
+  useEffect(()=>{if(!showTransition)return;const t=setTimeout(()=>{setShowTransition(null);setRun(prev=>{
+        if(!prev||prev.phase!=="transition")return prev;
+        const mart=prev.martial?{...prev.martial,moves:prev.martial.moves.map(m=>({...m,currentCd:0}))}:prev.martial;
+        const ns={...prev,phase:"combat",martial:mart,_roundNum:0,_lastActor:null,combatSeq:0};
+        return resolveEnemyPhase(ns)})},1500);return()=>clearTimeout(t)},[showTransition]);
+  const[savedPlayer,setSavedPlayer]=useState(()=>boot.player||null);
+  const[toast,setToast]=useState(null);const[buffChoices,setBuffChoices]=useState(null);
+  const[pausedRun,setPausedRun]=useState(null);const[skillBranch,setSkillBranch]=useState(null);
+  const[showEncyclopedia,setShowEncyclopedia]=useState(false);
+  const[showEquipRec,setShowEquipRec]=useState(false);const[showElemChange,setShowElemChange]=useState(false);
+  const[aud,setAudState]=useState(()=>SFX.prefs());
+  const setAud=useCallback(p=>{SFX.setPrefs(p);setAudState(SFX.prefs())},[]);
+  // v1.0.3: language — null until the player picks one on first launch
+  const[lang,setLangState]=useState(_lang);
+  const setLang=useCallback(l=>{applyLang(l);setLangState(l)},[]);
+  useEffect(()=>{if(_lang)applyLang(_lang);
+    const on=()=>setLangState(_lang);window.addEventListener("homa-lang",on);return()=>window.removeEventListener("homa-lang",on)},[]);
+  // v1.0.7: two colour sets — Giấy Dó (light, default) and Kim Dạ (dark); motion setting for screen transitions
+  const[showChangelog,setShowChangelog]=useState(false);const[showCredits,setShowCredits]=useState(false);
+  const[theme,setThemeState]=useState(getTheme);const setTheme=useCallback(t=>{applyTheme(t);setThemeState(t)},[]);
+  const[motion,setMotionState]=useState(getMotion);const setMotion=useCallback(m=>{applyMotion(m);setMotionState(m)},[]);
+  const[lootPop,setLootPopState]=useState(getLootPop);const setLootPop=useCallback(v=>{setLootPopLS(v);setLootPopState(v)},[]);
+  useEffect(()=>{applyTheme(getTheme());applyMotion(getMotion())},[]);
+  const[hubTab,setHubTab]=useState("home");const[huntPrep,setHuntPrep]=useState(null);
+  const[previewMove,setPreviewMove]=useState(null);   // v1.0.7: skill under the pointer → HP ghost on its targets
+  const tip=useTip();
+
+  const flash=useCallback(msg=>{setToast(msg);setTimeout(()=>setToast(null),1800)},[]);
+  const playAnim=useCallback(type=>{setAnim(type);setTimeout(()=>setAnim(null),400)},[]);
+
+  const onCreateChar=useCallback((elemId,art,hero)=>{
+    const p=newPlayer(elemId,hero);p.martial=art;// v6.4.2: No pre-existing equipment
+    setPlayer(p);setScreen("menu");SFX.levelUp()},[]);
+  const onLoadSave=useCallback(()=>{const p=loadFromLS(); // v1.0.1: legacy keys handled inside loadFromLS
+      if(p){setPlayer(p);setSavedPlayer(p);setScreen("menu")}},[]);
+  // v1.0.7: the character as the hub sees it (the camp run holds the newest gear while Character / Martial Arts is open)
+  const hubPlayer=useMemo(()=>run?.mode==="camp"?runToPlayer(run):player,[run,player]);
+  // v1.0.8: open an Encyclopedia page from anywhere (info pop-ups, right-click on marked things)
+  const[codexReq,setCodexReq]=useState(null);
+  const codexRef=useRef({});
+  useEffect(()=>{const h=ev=>{const k=codexRef.current;const key=ev.detail;if(!key)return;setCodexReq({key,n:Date.now()});
+      if(k.screen==="run"&&k.run&&k.run.mode!=="camp")k.goTab("book");else if(k.screen==="menu")k.goHub("book")};
+    const ctx=ev=>{const el=ev.target.closest?.("[data-codex]");if(!el)return;ev.preventDefault();openCodex(el.dataset.codex)};
+    window.addEventListener("homa:codex",h);document.addEventListener("contextmenu",ctx);
+    return()=>{window.removeEventListener("homa:codex",h);document.removeEventListener("contextmenu",ctx)}},[]);
+  // v1.0.8: red dots
+  const[seen,setSeen]=useState(loadSeen);
+  const newsSrc=screen==="run"&&run&&run.mode!=="camp"?run:hubPlayer;
+  const sig=useMemo(()=>newsSigs(newsSrc),[newsSrc]);
+  const markSeen=useCallback(keys=>{if(!sig)return;setSeen(prev=>{const n={...(prev||{}),c:{...(prev?.c||{})}};const mine={...(n.c[sig.cid]||{})};
+    keys.forEach(k=>{if(SEEN_CHAR.includes(k))mine[k]=sig[k];else n[k]=sig[k]});n.c[sig.cid]=mine;saveSeen(n);return n})},[sig]);
+  // first time for a character: everything it has counts as seen; on the very first run the change log and encyclopedia marks show after an update
+  const hadSave=useRef((()=>{try{return!!localStorage.getItem(SAVE_KEY)}catch(e){return false}})()); // slot 1 = an older player
+  useEffect(()=>{if(!sig||(seen&&seen.c&&seen.c[sig.cid]))return;
+    const n={...(seen||{}),c:{...(seen?.c||{})}};SEEN_CHAR.forEach(k=>delete n[k]);
+    n.c[sig.cid]=Object.fromEntries(SEEN_CHAR.map(k=>[k,sig[k]]));
+    if(!seen){n.log=hadSave.current?"":sig.log;n.book=hadSave.current?"":sig.book}
+    setSeen(n);saveSeen(n)},[sig,seen]);
+  const news=useMemo(()=>newsOf(sig,seenView(seen,sig?.cid)),[sig,seen]);
+  const activeTab=screen==="run"&&run?.mode!=="camp"?tab:hubTab;
+  useEffect(()=>{if(news[activeTab])markSeen([activeTab])},[activeTab,news,markSeen]);
+  useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
+  const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
+    const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
+    // v6.6.5: Endless continue from endlessBest
+    const startStage=mode==="endless"?Math.max(1,(p.achievements?.endlessBest||1)):1;
+    const r=newRun(p,mode,startStage);
+    withTransition("zoom",()=>{setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer]);
+  // v6.6.5: Hunt replay — restart same hunt with same difficulty
+  useEffect(()=>{setUpgradeTarget(null)},[tab,hubTab]);   // v1.1.2c: the upgrade window belongs to the page it was opened on
+  const doHuntReplay=useCallback(()=>{
+    if(!run||!player)return;
+    // v1.0.7: the replay keeps everything won so far (Essence, clears, arts in the fusion slots) and the same Hunt setup
+    const syncP={...runToPlayer(run),_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
+    setPlayer(runToPlayer(run));
+    const r=newRun(syncP,run.mode);r.autoMode=!!run.autoMode;r.autoSpeed=run.autoSpeed||1;setRun(r)},[run,player]);   // v1.1.2c: the replay keeps your battle settings
+  // v1.0.7: runToPlayer returns the arts waiting in the fusion slots (they used to be lost here)
+  // v1.1.1: a duel works on a copy of the hero; leaving it gives the hero back exactly as it was
+  // v1.1.3: the server gives the seed and the opponent's card, then fights the duel again from the skills pressed and records its own result
+  const[duelCheck,setDuelCheck]=useState(null);   // null | "wait" | "ok" | "no" | "off"
+  const startDuel=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="pvp"?pvpHome.current:hubPlayer;if(!base)return;
+    const j=await BOARD.duel(base.charId,x.hid);
+    if(!j?.ok||!j.card){flash(j?.error==="l2"?"❌ Duels need detailed play data (Settings → Play data)":j?.error==="rate"?"⏳ Too many duels this hour — try again later":j?.error==="version"?"🔄 Reload the page to get the newest version":"❌ The Hero Board cannot be reached");return}
+    const r=newDuel(base,j.card,{hid:x.hid,did:j.did||null,seed:j.seed||(Date.now()>>>0),now:Date.now()});if(!r){flash("❌ This hero card cannot be rebuilt");return}
+    setDuelCheck(null);
+    pvpHome.current=base;pvpSent.current=null;
+    withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowBoard(false);setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
+  const leaveDuel=useCallback(toBoard=>{const p=pvpHome.current;if(!p)return;
+    withTransition("back",()=>{setPlayer(p);setRun(null);setScreen("menu");setHubTab(toBoard?"board":"home");setShowMenu(false)})},[]);
+  useEffect(()=>{if(run?.mode!=="pvp"||run.phase!=="pvp_end"||pvpSent.current===run)return;pvpSent.current=run;
+    const r=run.pvpResult||{};
+    if(!run.pvp?.did)setDuelCheck("off");
+    else{setDuelCheck("wait");BOARD.battle(run.pvp,r.win).then(j=>setDuelCheck(j?.ok?"ok":"no"))}
+    r.win?SFX.levelUp():SFX.die()},[run]);
+  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"){leaveDuel(false);return}if(run){const isResumable=run.phase==="combat"||run.phase==="loot_ready"||run.phase==="transition"||run.phase==="hunt_complete";
+    const p=runToPlayer(run);
+    withTransition("back",()=>{setPausedRun(isResumable?returnMergeSlots(run):null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
+  const onResumeGame=useCallback(ev=>{if(pausedRun){withTransition("zoom",()=>{setRun(pausedRun);setPausedRun(null);setScreen("run");setTab("battle");setHubTab("home")},ev?.currentTarget)}},[pausedRun]);
+  // v1.0.9b: starting again from Stage 1 keeps everything this run earned (it used to fall back to the character as it was when the run began)
+  const onRetry=useCallback(()=>{if(run){
+    const cur=runToPlayer(run);setPlayer(cur);
+    const p={...cur,_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
+    const r=newRun(p,run.mode);setRun(r)}},[run]);
+  const onRetryStage=useCallback(()=>{if(!run)return;TEL.l2("choice",run.charId,{c:"retry",mode:run.mode,stage:run.stage});
+    const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode,run.huntDiff||0,run.hunt||null); // v1.0.1: keep Hunt difficulty on retry
+    const pSpd=playerSpdOf(run.equips,run.buffs,run.mastery,run.martial);
+    const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
+    const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEn);
+    const maxHp=calcMaxHp(run.equips,run.stage,run.cl,run.buffs,run.mastery);
+    const martial=run.martial?{...run.martial,moves:run.martial.moves.map(m=>({...m,currentCd:0}))}:null;
+    const csR=combatStats(run.equips,run.buffs,run.mastery);
+    const shAmt=csR.shieldPct?Math.floor(maxHp*csR.shieldPct/100):0;
+    setRun(resolveEnemyPhase({...run,wave:1,tw:stageWaves(run.mode,run.stage),hp:maxHp,maxHp,enemies:crE,pCR,phase:"combat",martial,
+      shield:shAmt,maxShield:shAmt,_roundNum:0,_lastActor:null,pfx:makePfx(csR),clone:null,combatSeq:0,_adjustedPSpd:adjustedPSpd,...freshCounts(crE),
+      pendingLoot:[],defBuff:0,reflectActive:false,dodge:0,targetIdx:0,
+      log:[{id:uid(),msg:`🔄 Retry Stage ${run.stage}`,cls:"sys"}]}))},[run]);
+  // v6.6.5: Reset skill CDs when transitioning to endless
+  const onVictoryEndless=useCallback(()=>{if(!run)return;const p={...run,storyCleared:true};
+    if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
+    setPlayer(p);const r=newRun(p,"endless");setRun(r)},[run]);
+  const doSave=useCallback(()=>{if(player){saveToLS(player);flash("💾 Saved!");SFX.save()}},[player,flash]);
+  // v1.0.1: one entry point for save files (Load button and Import button)
+  const applyLoadedSave=useCallback(raw=>{const p=migrateSave(raw);
+    if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
+    p._imported=true;   // v1.1.1: an imported save is checked by hand before it can stand on the Hero Board
+    setPausedRun(null);setPlayer(p);setScreen("menu");flash("📂 Loaded!");return true},[flash]);
+  const doExport=useCallback(()=>{if(hubPlayer)exportJSON(hubPlayer)},[hubPlayer]);
+  // v1.0.7: hub tabs — Character / Martial Arts open a camp run; leaving them writes it back to the character
+  const goHub=useCallback(k=>{if(k===hubTab)return;const order=HUB_TABS.map(t=>t.k);
+    withTransition(order.indexOf(k)>order.indexOf(hubTab)?"push-l":"push-r",()=>{
+      const camp=k==="hero"||k==="arts";setUpgradeTarget(null);setShowMenu(false);
+      if(run?.mode==="camp"&&!camp){setPlayer(runToPlayer(run));setRun(null)}
+      else if(camp&&!pausedRun&&run?.mode!=="camp"&&player)setRun(campRun(player));
+      setHubTab(k)})},[hubTab,run,player,pausedRun]);
+  const goTab=useCallback(k=>{if(k===tab)return;const order=NAV_TABS.map(t=>t.k);
+    withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab]);
+  const changeFactionHub=useCallback(newElemId=>{setPlayer(p=>{if(!p||(p.resetPills||0)<=0||newElemId===p.elemId)return p;
+    const fl={...(p.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};const lv=Math.max(0,fl[newElemId]||0);
+    return{...p,elemId:newElemId,elem:ELEM_MAP[newElemId],masteryLv:lv,masteryExp:0,factionLevels:fl,resetPills:(p.resetPills||0)-1}});
+    flash("🔮 Faction changed")},[flash]);
+  const shopGive=(p,item,price)=>{if(!p||(p.essence||0)<price)return p;const e={...p,essence:(p.essence||0)-price};
+      if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
+      return{...e,inventory:item.stackable?addToInv(p.inventory||[],item):[...(p.inventory||[]),item]}};
+  const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
+    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
+  // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
+  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
+  // the camp run is saved like the character
+  useEffect(()=>{if(run?.mode==="camp")saveToLS(runToPlayer(run))},[run]);
+
+    const doEquip=useCallback(idx=>setRun(s=>{
+    if(s.phase==="combat")return s;let{inventory,equips,martial,hp}=s;const item=inventory[idx];if(!item)return s;
+    inventory=[...inventory];inventory.splice(idx,1);equips=[...equips];
+    // Reset pill
+    if(item.subtype==="reset_pill"){
+      const rp=(s.resetPills||0)+(item.count||1);
+      return{...s,inventory,resetPills:rp,log:[...s.log.slice(-60),{id:uid(),msg:"🔮 Attunement Stone stored!",cls:"merge"}]}}
+    // Skill book
+    if(item.subtype==="skillbook"&&martial){
+      const ti=item.tier-1;const mv=martial.moves[ti];if(!mv)return s;
+      // Consume 1 from stack
+      if((item.count||1)>1){inventory=s.inventory.map((x,i)=>i===idx?{...x,count:x.count-1}:x)}
+      else{inventory=[...s.inventory];inventory.splice(idx,1)}
+      const newLv=(mv.skillLv||0)+1;if(newLv>15)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:'⚠ Skill already max +15',cls:'sys'}]};const upd={...mv,skillLv:newLv,power:+(mv.power*1.08).toFixed(3)};
+      // Check skill branch
+      // v1.0.3 (option B): fused T2 arts use the T2 branch table; T1 arts use their school's table
+      const brTable=martialBranches(martial);
+      if(brTable?.[ti]?.[newLv]){
+        setSkillBranch({skillName:mv.name,tier:ti,level:newLv,branches:brTable[ti][newLv],base:upd,art:martial});   // v1.1.2b: the skill as it is after this level
+        const nm=[...martial.moves];nm[ti]=upd;
+        return{...s,inventory,martial:{...martial,moves:nm},log:[...s.log.slice(-60),{id:uid(),msg:`📗 ${mv.name} +${newLv}`,cls:"merge"}]}}
+      const nm=[...martial.moves];nm[ti]=upd;SFX.equip();
+      return{...s,inventory,martial:{...martial,moves:nm},log:[...s.log.slice(-60),{id:uid(),msg:`📗 ${mv.name} +${newLv}`,cls:"merge"}]}}
+    // Stackable handling
+    if(item.stackable){if((item.count||1)>1)inventory=s.inventory.map((x,i)=>i===idx?{...x,count:x.count-1}:x).filter(x=>x);
+      else{inventory=[...s.inventory];inventory.splice(idx,1)}}
+    else{inventory=[...s.inventory];inventory.splice(idx,1)}
+    if(item.type==="equip"){
+      if(item.locked)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:"🔒 Item is locked",cls:"sys"}]};
+      const si=EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot);
+      if(si>=0){const old=equips[si];equips[si]=item;if(old)inventory.push(old)}}
+    else if(item.type==="martial"){// v6.6.5: Check martial lock before equipping
+    if(martial&&martial.locked)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:"🔒 Current art is locked",cls:"sys"}]};if(martial)inventory.push(martial);martial=item}
+    else return s;
+    // v6.6.5: Track achievements
+    const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};
+    if(item.type==="martial")ach.arts=(ach.arts||0)+1;
+    const cl=s.cl||1;const maxHp=calcMaxHp(equips,s.stage,cl,s.buffs,s.mastery);
+    SFX.equip();
+    return{...s,equips,martial,inventory,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),achievements:ach,
+      log:[...s.log.slice(-60),{id:uid(),msg:`✦ Equipped ${gearLabel(item)}`,cls:"sys"}]}
+    }),[]);  const doUneqEquip=useCallback(i=>setRun(s=>{if(s.phase==="combat")return s;const equips=[...s.equips];const e=equips[i];if(!e)return s;
+    equips[i]=null;const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
+    return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp,maxHp)),inventory:[...s.inventory,e]}}),[]);
+  const doUneqMartial=useCallback(()=>setRun(s=>{if(!s.martial)return s;if(s.martial.locked)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:"🔒 Art is locked",cls:"sys"}]};return{...s,inventory:[...s.inventory,s.martial],martial:null,log:[...s.log.slice(-60),{id:uid(),msg:"📜 Martial unequipped — using basic Action",cls:"sys"}]}}),[]);
+
+  // v6.3: Fix — upgrade milestone actually increases substat value
+  const doUpgradeEquip=useCallback(si=>setRun(s=>{
+    if(s.phase==="combat")return s;const e=s.equips[si];if(!e||e.locked)return s;
+    const cfg=RARITY_CONFIG[e.rarity];if(!cfg||e.level>=cfg.maxLv)return s;
+    const cost=DUST_COST[e.level+1];if((s.dustStore[e.slot]||0)<cost)return s;
+    const nLv=e.level+1;const upd={...e,level:nLv,cp:Math.round(e.cp*1.07)};
+    const vis=getVisibleSubCount(upd);
+    // v6.4.4.2: Epic lv12 — reveal hidden 4th sub, do NOT count as milestone roll
+    const isEpicReveal=e.rarity==="epic"&&nLv===12;
+    if(isEpicReveal){
+      // Just reveal the hidden sub with a fresh roll value, no rolls++ on existing
+      if(upd.allSubStats.length>=4){
+        upd.allSubStats=[...upd.allSubStats];
+        const sr=BASE_SUB[e.rarity][upd.allSubStats[3]?.key]||[5,9];
+        upd.allSubStats[3]={...upd.allSubStats[3],val:rng(sr[0],sr[1]),rolls:0};
+      }
+    } else if(cfg.milestones.includes(nLv)&&vis>0&&upd.allSubStats.length>0){
+      const bi=rng(0,Math.min(vis,upd.allSubStats.length)-1);
+      // v6.6.5: Universal increase range for all rarities
+      const sr=STAT_INCREASE[upd.allSubStats[bi]?.key]||[5,9];
+      const rollVal=rng(sr[0],sr[1]);
+      upd.allSubStats=[...upd.allSubStats];
+      upd.allSubStats[bi]={...upd.allSubStats[bi],val:upd.allSubStats[bi].val+rollVal,rolls:(upd.allSubStats[bi].rolls||0)+1}}
+    const equips=[...s.equips];equips[si]=upd;const dustStore={...s.dustStore,[e.slot]:(s.dustStore[e.slot]||0)-cost};
+    const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
+    return{...s,equips,dustStore,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),maxHp,
+      log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${gearLabel(e)} +${nLv}`,cls:"sys"}]}}),[]);
+
+  // v1.0.1: one code path for gear in an equip slot or in the inventory
+  // loc = {source:"equip", idx:slot} | {source:"inv", idx:inventoryIndex}
+  const doEnhanceAt=useCallback(loc=>setRun(s=>{
+    if(s.phase==="combat"||!loc)return s;
+    const e=loc.source==="equip"?s.equips[loc.idx]:s.inventory[loc.idx];
+    if(!e||e.type!=="equip"||e.level<15||e.enhanced)return s;
+    if(!s.inventory.some(x=>x.subtype==="enhance_stone"))return s;
+    const upd={...e,enhanced:true,cp:Math.round(e.cp*1.15),mainVal:Math.floor(e.mainVal*1.08),
+      allSubStats:(e.allSubStats||[]).map(sub=>({...sub,val:Math.floor(sub.val*1.1)}))};
+    const placed=placeGear(s,loc,upd);const inv=consumeStack(placed.inventory,"enhance_stone");
+    SFX.fuse();
+    const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
+    // v6.6.5: Track enhances
+    const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};ach.enhances=(ach.enhances||0)+1;
+    return{...s,equips:placed.equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),achievements:ach,
+      log:[...s.log.slice(-60),{id:uid(),msg:`💎 Enhanced ${gearLabel(upd)}!`,cls:"merge"}]};
+  }),[]);
+  const doReforgeAt=useCallback((loc,subIdx,newKey)=>setRun(s=>{
+    if(s.phase==="combat"||!loc)return s;
+    const e=loc.source==="equip"?s.equips[loc.idx]:s.inventory[loc.idx];
+    if(!e||e.type!=="equip"||e.level<15||!e.allSubStats?.[subIdx])return s;
+    if(e.reforgedSub!==undefined&&e.reforgedSub!==null&&e.reforgedSub!==subIdx)return s;
+    if(!s.inventory.some(x=>x.subtype==="reforge_stone"))return s;
+    const upd={...e,allSubStats:[...e.allSubStats]};
+    // v6.4: new value <= old value (best = equal, most = slightly lower)
+    const oldVal=e.allSubStats[subIdx].val;
+    // v1.0.2: flat and % stats use different scales, so convert the old value into the new stat's scale first
+    const srOld=SUB_RANGE[e.rarity][e.allSubStats[subIdx].key]||[1,5];
+    const sr=SUB_RANGE[e.rarity][newKey]||[1,5];
+    const ref=oldVal*(sr[1]/srOld[1]);
+    // v6.4.4.2: Reroll always <= original value with hidden ratio for cross-stat
+    const isCrossStat=newKey!==e.allSubStats[subIdx].key;
+    const crossRatio=isCrossStat?0.85:1.0;
+    const maxRoll=Math.max(1,Math.floor(ref*crossRatio));
+    const minRoll=Math.min(maxRoll,Math.max(sr[0],Math.floor(ref*0.5)));
+    const newVal=rng(minRoll,maxRoll);
+    // Prevent duplicate substats
+    const existingKeys=(upd.allSubStats||[]).map((s,i)=>i===subIdx?null:s.key).filter(Boolean);
+    const finalKey=existingKeys.includes(newKey)?e.allSubStats[subIdx].key:newKey;
+    // v6.4.4.2: Fix — only modify the specific subIdx line, never touch others
+    upd.allSubStats[subIdx]={key:finalKey,val:newVal,rolls:(upd.allSubStats[subIdx]?.rolls||0)};
+    upd.reforgedSub=subIdx;
+    const placed=placeGear(s,loc,upd);const inv=consumeStack(placed.inventory,"reforge_stone");
+    SFX.fuse();
+    const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
+    return{...s,equips:placed.equips,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),
+      log:[...s.log.slice(-60),{id:uid(),msg:`🔄 Reforged ${gearLabel(upd)} sub!`,cls:"merge"}]};
+  }),[]);
+  const doEnhance=useCallback(si=>doEnhanceAt({source:"equip",idx:si}),[doEnhanceAt]);
+  const doReforge=useCallback((si,subIdx,newKey)=>doReforgeAt({source:"equip",idx:si},subIdx,newKey),[doReforgeAt]);
+  const doUpgradeInv=useCallback((invIdx)=>setRun(s=>{
+    if(s.phase==="combat")return s;const item=s.inventory[invIdx];
+    if(!item||item.type!=="equip")return s;
+    const cfg=RARITY_CONFIG[item.rarity];if(!cfg||item.level>=cfg.maxLv)return s;
+    const cost=DUST_COST[item.level+1];if((s.dustStore[item.slot]||0)<cost)return s;
+    const nLv=item.level+1;const upd={...item,level:nLv,cp:Math.round(item.cp*1.07)};
+    const vis=getVisibleSubCount(upd);
+    // v6.4.4.2: Epic lv12 — reveal hidden 4th sub, do NOT count as milestone roll
+    const isEpicReveal=item.rarity==="epic"&&nLv===12;
+    if(isEpicReveal){
+      if(upd.allSubStats.length>=4){
+        upd.allSubStats=[...upd.allSubStats];
+        const sr=BASE_SUB[item.rarity][upd.allSubStats[3]?.key]||[5,9];
+        upd.allSubStats[3]={...upd.allSubStats[3],val:rng(sr[0],sr[1]),rolls:0};
+      }
+    } else if(cfg.milestones.includes(nLv)&&vis>0&&upd.allSubStats.length>0){
+      const bi=rng(0,Math.min(vis,upd.allSubStats.length)-1);
+      const sr=STAT_INCREASE[upd.allSubStats[bi]?.key]||[5,9];
+      upd.allSubStats=[...upd.allSubStats];
+      upd.allSubStats[bi]={...upd.allSubStats[bi],val:upd.allSubStats[bi].val+rng(sr[0],sr[1]),rolls:(upd.allSubStats[bi].rolls||0)+1}}
+    const inv=[...s.inventory];inv[invIdx]=upd;
+    const dustStore={...s.dustStore,[item.slot]:(s.dustStore[item.slot]||0)-cost};
+    return{...s,inventory:inv,dustStore,log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${gearLabel(upd)} +${nLv}`,cls:"sys"}]};
+  }),[]);
+  const doToggleLock=useCallback(si=>setRun(s=>{
+    const e=s.equips[si];if(!e)return s;const equips=[...s.equips];equips[si]={...e,locked:!e.locked};return{...s,equips}}),[]);
+  // v6.4.4.2: Toggle lock for inventory items
+  // v6.6.5: Lock martial arts
+  const doToggleLockMartial=useCallback(()=>{
+    setRun(s=>{if(!s||!s.martial)return s;
+      return{...s,martial:{...s.martial,locked:!s.martial.locked},
+        log:[...s.log.slice(-60),{id:uid(),msg:s.martial.locked?"🔓 Art unlocked":"🔒 Art locked",cls:"sys"}]}})
+  },[]);
+  const doToggleLockInv=useCallback(idx=>setRun(s=>{
+    const item=s.inventory[idx];if(!item)return s;
+    const inventory=[...s.inventory];inventory[idx]={...item,locked:!item.locked};
+    return{...s,inventory}}),[]);
+
+  const doDismantle=useCallback(idx=>setRun(s=>{
+    if(s.phase==="combat")return s;const item=s.inventory[idx];if(!item||item.locked)return s;
+    let inventory=[...s.inventory];inventory.splice(idx,1);let dustStore=s.dustStore;
+    if(item.type==="equip"){const ri=RARITIES.indexOf(item.rarity);const dust=Math.max(1,(ri+1)*3+(item.level||0)*2);
+      dustStore={...dustStore,[item.slot]:(dustStore[item.slot]||0)+dust}}
+    else if(item.type==="martial"){const tier=rng(1,3);inventory=addToInv(inventory,makeSkillBook(tier));inventory=addToInv(inventory,makeSkillBook(tier>1?tier-1:1))}
+    return{...s,inventory,dustStore}}),[]);
+
+  // v6.3: Bulk sell up to mythic
+  const doBulkSell=useCallback((slotTab,maxR,setFilter,idList)=>setRun(s=>{   // v1.1.1b: idList = exactly the items the bag filters show
+    if(s.phase==="combat")return s;const threshold=idList?99:RARITIES.indexOf(maxR);
+    let dustStore={...s.dustStore};let inv=[...s.inventory];
+    const toRemove=new Set();
+    inv.forEach((item,idx)=>{
+      if(item.stackable||item.locked)return;
+      if(item.subtype==="enhance_stone"||item.subtype==="reforge_stone"||item.subtype==="skillbook")return; // v6.6.5: Protect stones & books
+      const cs=idList?idList.includes(item.id)&&(item.type==="equip"||item.type==="martial"):slotTab==="martial"?item.type==="martial":slotTab==="all"?item.type==="equip":(item.type==="equip"&&item.slot===slotTab);   // v1.0.5: "all" = every gear slot
+      if(!idList&&setFilter&&item.setId!==setFilter)return; // v6.6.5: Filter by set
+      if(!cs||RARITIES.indexOf(item.rarity)>threshold)return;
+      toRemove.add(idx);
+      const ri=RARITIES.indexOf(item.rarity);const dust=Math.max(1,(ri+1)*3+(item.level||0)*2);
+      if(item.type==="equip")dustStore={...dustStore,[item.slot]:(dustStore[item.slot]||0)+dust}});
+    const books=[];inv.forEach((item,idx)=>{if(toRemove.has(idx)&&item.type==="martial"){const tier=rng(1,3);books.push(makeSkillBook(tier),makeSkillBook(tier>1?tier-1:1))}});   // v1.1.2: bulk dismantle pays like a single one
+    inv=inv.filter((_,i)=>!toRemove.has(i));books.forEach(b=>{inv=addToInv(inv,b)});
+    return{...s,inventory:inv,dustStore}}),[]);
+
+  const selMerge=useCallback(slot=>setRun(s=>({...s,selMergeSlot:slot})),[]);
+  const cancMerge=useCallback(()=>setRun(s=>{const ret=[];if(s.mergeA)ret.push(s.mergeA);if(s.mergeB)ret.push(s.mergeB);
+    return{...s,mergeA:null,mergeB:null,selMergeSlot:null,inventory:ret.length?[...s.inventory,...ret]:s.inventory}}),[]);
+  const pickMerge=useCallback(idx=>setRun(s=>{
+    if(s.selMergeSlot===null)return s;const item=s.inventory[idx];if(!item||item.type!=="martial")return s;
+    const why=fusionBlock(item);if(why)return{...s,selMergeSlot:null,log:[...s.log.slice(-60),{id:uid(),msg:`⚠ ${why}`,cls:"sys"}]};
+    const inventory=[...s.inventory];inventory.splice(idx,1);const slotIsA=s.selMergeSlot===0;
+    const displaced=slotIsA?s.mergeA:s.mergeB;if(displaced)inventory.push(displaced);
+    return{...s,mergeA:slotIsA?item:s.mergeA,mergeB:slotIsA?s.mergeB:item,inventory,selMergeSlot:null}}),[]);
+  const doFuse=useCallback(()=>setRun(s=>{
+    if(s.phase==="combat"||!s.mergeA||!s.mergeB)return s;
+    const r=fuseSchools(s.mergeA,s.mergeB);
+    // v1.0.7: only the 8% roll consumes both arts; a refused fusion puts them back in the library
+    if(!r.success&&!r.failed)return{...returnMergeSlots(s),log:[...s.log.slice(-60),{id:uid(),msg:`⚠ ${r.log}`,cls:"sys"}]};
+    if(!r.success)return{...s,mergeA:null,mergeB:null,selMergeSlot:null,log:[...s.log.slice(-60),{id:uid(),msg:r.log,cls:"sys"}]};
+    let inventory=[...s.inventory],martial=s.martial;
+    if(martial&&martial.id===s.mergeA.id)martial=r.result;else inventory=[...inventory,r.result];
+    // v6.6.5: Track fusions
+    const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};ach.fusions=(ach.fusions||0)+1;
+    return{...s,martial,inventory,mergeA:null,mergeB:null,selMergeSlot:null,achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`⚗ ${r.log}`,cls:"merge"}]}}),[]);
+
+  const doTarget=useCallback(idx=>setRun(s=>({...s,targetIdx:idx})),[]);
+  const doBreakthrough=useCallback(()=>{setRun(s=>{const cl=s.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)return s;TEL.l2("break",s.charId,{cl});
+    const rank=REALM_RANK(cl);const pillIdx=(s.pills||[]).findIndex(p=>p.rank===rank);if(pillIdx<0)return s;
+    setBuffChoices({choices:rollBuffChoices(),rank,pillIdx});return s})},[]);
+  const doPickBuff=useCallback(buff=>{setRun(s=>{const cl=s.cl||1;const rank=REALM_RANK(cl);
+    const pillIdx=(s.pills||[]).findIndex(p=>p.rank===rank);if(pillIdx<0)return s;
+    const pills=[...(s.pills||[])];pills.splice(pillIdx,1);const nCl=cl+1;
+    const ns=applyBuff(s,buff);const maxHp=calcMaxHp(ns.equips,ns.stage,nCl,ns.buffs,ns.mastery);SFX.levelUp();
+    return{...ns,cl:nCl,exp:0,pills,hp:Math.min(maxHp,ns.hp+(maxHp-ns.maxHp)),maxHp,
+      log:[...ns.log.slice(-60),{id:uid(),msg:`🌟 BREAKTHROUGH! → ${REALMS[REALM_RANK(nCl)]}`,cls:"merge"},
+        {id:uid(),msg:`${buff.icon} ${buff.name}: ${buff.desc}`,cls:"merge"}]}});setBuffChoices(null)},[]);
+  const doPickSkillBranch=useCallback(branch=>{if(!skillBranch)return;
+    setRun(s=>{if(!s||!s.martial)return s;const ti=skillBranch.tier;const mv=s.martial.moves[ti];if(!mv)return s;
+      const upgraded={...branch.f(mv),br:{...(mv.br||{}),[mv.skillLv||0]:branch.n}};const nm=[...s.martial.moves];nm[ti]=upgraded;   // v1.1.1: the pick is kept for the hero card
+      return{...s,martial:{...s.martial,moves:nm},log:[...s.log.slice(-60),{id:uid(),msg:`⚡ ${mv.name} → ${branch.n}: ${branchText(branch,mv)}`,cls:"merge"}]}});
+    setSkillBranch(null);SFX.levelUp()},[skillBranch]);
+
+  const doAutoToggle=useCallback(()=>setRun(s=>({...s,autoMode:!s.autoMode})),[]);
+  const doAutoSpeed=useCallback(sp=>setRun(s=>({...s,autoSpeed:sp})),[]);
+  // v1.0.5: one Skill Settings panel replaces the GOAP / Manual switch (the plan is stored on the equipped art)
+  const[showSkillPlan,setShowSkillPlan]=useState(false);
+  const setSkillPlan=useCallback(plan=>setRun(s=>s&&s.martial?{...s,martial:{...s.martial,plan}}:s),[]);
+
+  // v6.3: Auto-equip based on priorities
+  // v1.0.9: Gear Advisor applies a previewed loadout; Undo puts the previous one back
+  const advUndo=useRef(null);
+  const doApplyLoadout=useCallback(newEq=>{if(!run||run.phase==="combat")return;TEL.l2("advisor",run.charId,{cl:run.cl||1,stage:run.stage||0});advUndo.current={equips:run.equips,inventory:run.inventory};
+    setRun(s=>{if(!s||s.phase==="combat")return s;const pool=new Map([...s.equips.filter(Boolean),...s.inventory].map(x=>[x.id,x]));
+      const eq=newEq.map((x,i)=>x?(pool.get(x.id)||s.equips[i]):null);const ids=new Set(eq.filter(Boolean).map(x=>x.id));
+      const inv=s.inventory.filter(it=>!ids.has(it.id));s.equips.forEach(old=>{if(old&&!ids.has(old.id))inv.push(old)});
+      const maxHp=calcMaxHp(eq,s.stage,s.cl||1,s.buffs,s.mastery);
+      return{...s,equips:eq,inventory:inv,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp))}});SFX.equip()},[run]);
+  const doUndoLoadout=useCallback(()=>{const u=advUndo.current;if(!u)return;advUndo.current=null;
+    setRun(s=>{if(!s||s.phase==="combat")return s;const maxHp=calcMaxHp(u.equips,s.stage,s.cl||1,s.buffs,s.mastery);
+      return{...s,equips:u.equips,inventory:u.inventory,maxHp,hp:Math.max(1,Math.min(s.hp,maxHp))}})},[]);
+
+  const doChangeElem=useCallback(newElemId=>{
+    setRun(s=>{if(!s||s.phase==="combat")return s;
+      if((s.resetPills||0)<=0)return{...s,log:[...s.log.slice(-60),{id:uid(),msg:'⚠ No Attunement Stones',cls:'sys'}]};
+      const newElem=ELEM_MAP[newElemId];if(!newElem)return s;
+      if(newElemId===s.elemId)return s;
+      const fl2={...(s.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};const inheritLv=Math.max(0,fl2[newElemId]||0);return{...s,elemId:newElemId,elem:newElem,masteryLv:inheritLv,masteryExp:0,factionLevels:fl2,mastery:getMasteryBonuses(newElemId,inheritLv),
+        resetPills:(s.resetPills||0)-1,
+        log:[...s.log.slice(-60),{id:uid(),msg:`🔮 Path changed to ${newElem.icon} ${newElem.name}!`,cls:"merge"}]}});
+    setShowElemChange(false)},[]);
+
+  const doSkill=useCallback(mi=>{
+    playAnim(mi===0?"attacking":"casting");
+    if(run?.martial?.moves[mi])setCastFx({move:run.martial.moves[mi]});setTimeout(()=>setCastFx(null),900);
+    setRun(s=>{if(s.phase!=="combat"||s.phase==="transition"||s.pCR<100)return s;return executeSkill(s,mi)})},[run]);
+
+  const doNext=useCallback(()=>setRun(s=>{
+    let{stage,wave,tw,mode,cl}=s;wave++;const newStage=wave>tw;
+    const csN=combatStats(s.equips,s.buffs,s.mastery);
+    // v6.6.5: Hunt mode — single repeatable stage, no advancement
+    if(newStage&&mode?.startsWith?.("hunt_")){
+      return{...s,phase:"hunt_complete",wave:tw,
+        log:[...s.log.slice(-60),{id:uid(),msg:`🏆 Hunt Complete! Tap Replay to run again.`,cls:"merge"}]};
+    }
+    if(newStage){if(mode==="normal"&&stage>=10)return{...s,phase:"victory",storyCleared:true};
+      stage++;wave=1;tw=stageWaves(mode,stage);setShowTransition({stage,mode});SFX.boss();
+      const mhT=calcMaxHp(s.equips,stage,cl||1,s.buffs,s.mastery);const enT=makeWave(stage,wave,tw,mode,s?.huntDiff||player?._huntDiff||0,s?.hunt||null);
+      const psT=playerSpdOf(s.equips,s.buffs,s.mastery,s.martial);
+      // v6.4.4.2: Apply wave SPD variance
+      const{adjustedPSpd:apsT,enemies:spdEnT}=applyWaveSpdVariance(enT,psT);
+      const crT=initCR(apsT,spdEnT);
+      const maT=s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:null;
+      // v6.4.4.2: Regen shield on new stage
+      const shAmt=csN.shieldPct?Math.floor(mhT*csN.shieldPct/100):0;
+      return{...s,phase:"transition",stage,wave,tw,enemies:crT.enemies,pCR:crT.pCR,maxHp:mhT,martial:maT,
+        hp:mhT,shield:shAmt,maxShield:shAmt,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,targetIdx:0,
+        _roundNum:0,_lastActor:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:apsT,...freshCounts(crT.enemies),
+        pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:"--- Stage "+stage+" ---",cls:"sys"}]}}
+    const maxHp=calcMaxHp(s.equips,stage,cl||1,s.buffs,s.mastery);const enemies=makeWave(stage,wave,tw,mode,s?.huntDiff||player?._huntDiff||0,s?.hunt||null);
+    const pSpd=playerSpdOf(s.equips,s.buffs,s.mastery,s.martial);
+    // v6.4.4.2: Apply wave SPD variance
+    const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
+    const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEn);
+    // v6.3: Fix — reset all skill CDs at wave start
+    const martial=s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:s.martial;
+    // v6.4.4.2: Regen shield on new wave
+    const shAmt=csN.shieldPct?Math.floor(maxHp*csN.shieldPct/100):0;
+    const ns={...s,stage,wave,tw,hp:newStage?maxHp:Math.min(s.hp,maxHp),maxHp,martial,enemies:crE,pCR,phase:"combat",
+      shield:shAmt,maxShield:shAmt,_roundNum:0,_lastActor:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:adjustedPSpd,...freshCounts(crE),
+      pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:newStage?`⛰ Stage ${stage}!`:`⚔ Wave ${wave}`,cls:"sys"}],
+      defBuff:0,reflectActive:false,dodge:0,targetIdx:0};
+    return resolveEnemyPhase(ns)}),[]);
+
+  const collectLoot=useCallback(()=>setRun(s=>{
+    let inventory=[...s.inventory];let elem=s.elem,pills=[...(s.pills||[])];let resetPills=s.resetPills||0;
+    // v6.6.5: Track items collected
+    const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};
+    ach.items+=(s.pendingLoot||[]).length;
+    s.pendingLoot.forEach(item=>{
+      if(item.subtype==="pill")pills.push(item);
+      else if(item.subtype==="reset_pill"){resetPills+=item.count||1}
+      else if(item.stackable){inventory=addToInv(inventory,item)}
+      else inventory.push(item)});
+    return{...s,inventory,resetPills,pendingLoot:[],phase:"loot_ready",elem,pills,elemId:elem?.id||s.elemId,achievements:ach}}),[]);
+  // v1.0.9: collect without a window unless the drop is rare (see the Loot window setting); a short note says what came in
+  // v1.1.0: the window only opens on the Battle tab with Auto off; on other tabs (or with Auto on) loot is collected with a note,
+  // so an old wave window can no longer wait behind another tab and pop up later
+  const lootWin=!!run&&run.phase==="loot"&&lootNeedsWindow(run.pendingLoot,lootPop)&&screen==="run"&&tab==="battle"&&!run.autoMode;
+  useEffect(()=>{if(!run||run.phase!=="loot"||lootWin)return;
+    const n=(run.pendingLoot||[]).length;const best=[...(run.pendingLoot||[])].sort((a,b)=>RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity))[0];
+    const rare=best&&RARITIES.indexOf(best.rarity)>=RARITIES.indexOf("legend");
+    collectLoot();if(rare)SFX.rare();else if(n)SFX.loot();
+    flash(`+${run._lootExp||0} EXP${n?` · ${n} item${n>1?"s":""}`:""}${rare?` · ★ ${gearLabel(best)}`:""}`)},[run?.phase,run?.pendingLoot,lootWin,collectLoot,flash]);
+
+  // Auto-combat
+  useEffect(()=>{
+    if(!run||run.phase!=="combat"||run.pCR>=100||run.autoMode)return;
+    var t=setTimeout(()=>{setRun(s=>{
+      if(!s||s.phase!=="combat"||s.pCR>=100)return s;
+      var r=resolveEnemyPhase(s);return r.phase==="combat"?checkCleared(r):r;
+    })},300);return()=>clearTimeout(t);
+  },[run?.phase,run?.pCR,run?.autoMode]);
+
+  useEffect(()=>{if(!run?.autoMode)return;const delay=run?.autoSpeed===2?180:400;
+    let pending=false;
+    const id=setInterval(()=>{
+      if(pending)return;pending=true;
+      setRun(s=>{
+      pending=false;
+      if(!s||!s.autoMode||s.phase==="transition")return s;
+      if(s.phase==="loot"){let inv=[...s.inventory];let elem=s.elem,pills=[...(s.pills||[])];let resetPills=s.resetPills||0;
+        s.pendingLoot.forEach(item=>{if(item.subtype==="pill")pills.push(item);else if(item.subtype==="reset_pill")resetPills+=item.count||1;
+          else if(item.stackable){inv=addToInv(inv,item)}else inv.push(item)});
+        return{...s,inventory:inv,resetPills,pendingLoot:[],phase:"loot_ready",elem,pills,elemId:elem?.id||s.elemId}}
+      if(s.phase==="loot_ready"||s.phase!=="combat")return s;
+      if(s.pCR<100){var er=resolveEnemyPhase(s);return er.phase==="combat"?checkCleared(er):er}
+      const aliveIdx=s.enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);
+      if(aliveIdx.length===0)return checkCleared(s);
+      const ac=autoChoose(s);
+      return executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)})},delay);return()=>clearInterval(id)},[run?.autoMode,run?.autoSpeed]);
+
+  // v1.1.1: one piece per mode, chosen by the screen alone; it does not follow the fight
+  const isHunt=!!run&&String(run.mode).startsWith("hunt");
+  const musPiece=screen!=="run"||!run||run.mode==="camp"?"menu":run.mode==="pvp"?"pvp":isHunt?"hunt":run.mode==="endless"?"endless":"story";
+  useEffect(()=>{SFX.music({piece:musPiece})},[musPiece]);
+  useEffect(()=>{if(run?.martial)SFX.prepare(run.martial)},[run?.martial?.id]);
+  useEffect(()=>{SFX.duck(run&&run.phase==="dead"?0.35:1)},[run?.phase]);
+  // v1.1.0: sounds for what happens in a fight, read from the state changes
+  const sndRef=useRef({});
+  useEffect(()=>{if(!run||run.mode==="camp"){sndRef.current={};return}const o=sndRef.current;
+    if(o.wave!=null&&run.stage===o.stage&&run.wave!==o.wave&&run.wave===run.tw)SFX.boss();
+    if(o.hp!=null&&run.hp<o.hp&&run.stage===o.stage&&run.wave===o.wave)SFX.hurt();
+    const dead=(run.enemies||[]).filter(e=>e.hp<=0).length;if(o.dead!=null&&dead>o.dead&&run.wave===o.wave)SFX.kill();
+    if(o.phase!==run.phase){if(run.phase==="dead")SFX.die();else if(run.phase==="loot"||(run.phase==="loot_ready"&&o.phase==="combat"))SFX.wave();
+      else if(run.phase==="transition")SFX.stage();else if(run.phase==="victory")SFX.levelUp()}
+    if(o.cl!=null&&run.cl>o.cl)SFX.levelUp();
+    // v1.1.0 play data (level 2): a stage's time, HP lost and tries; falls
+    const tel=o.tel||{};
+    if(run.phase==="combat"&&(tel.stage!==run.stage||tel.mode!==run.mode))Object.assign(tel,{stage:run.stage,mode:run.mode,t0:Date.now(),minHp:run.hp,tries:tel.stage===run.stage?tel.tries:0});
+    if(run.phase==="combat"&&tel.t0)tel.minHp=Math.min(tel.minHp??run.hp,run.hp);
+    // v1.1.2d: a stage counts as cleared the moment its last wave falls (the Stages counter goes up), not when the next stage starts,
+    // so a player who goes to the main menu right after clearing a stage still logs it (Endless 20 was never logged that way)
+    const stc=run.achievements?.stages||0;
+    const doneStage=tel.t0&&tel.stage!=null&&(run.stage>tel.stage||run.phase==="victory"||run.phase==="hunt_complete"||(o.stc!=null&&stc>o.stc&&run.stage===tel.stage));
+    if(doneStage&&tel.mode==="endless"&&BOARD.on()&&run.mode==="endless"){const ch=BOARD.clear(runToPlayer(run),tel.stage);setRun(s=>s&&s.charId===run.charId?{...s,boardChain:ch}:s);
+      // a new season best of a hero that stands on the board updates the entry (the server allows one update per 10 minutes)
+      // v1.1.2c: the first clear of stage 20+ enters the hero; a new season best updates it (the server allows one update per 10 minutes)
+      const pub=BOARD.published(run.charId);const isNew=!pub||pub.season!==PVP_SEASON;
+      // v1.1.2e: every new best updates the entry at once, so the board shows the Power and level of the clear that set the stage
+      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0))&&Date.now()-BOARD.lastPub(run.charId)>3e3)
+        {const pp={...runToPlayer(run),boardChain:ch};
+        setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("🏆 Your hero now stands on the Hero Board");
+          else if(j?.error==="rate"&&j.wait<15e3)setTimeout(()=>BOARD.publish(pp),j.wait+300)}),1500)}}
+    if(doneStage){TEL.l2("stage",run.charId,{mode:tel.mode,stage:tel.stage,sec:Math.round((Date.now()-tel.t0)/1000),hpLost:Math.round(100*(1-(tel.minHp||0)/Math.max(1,run.maxHp||1))),
+        art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:run.autoSpeed||1,tries:tel.tries||0});tel.t0=0}
+    if(o.phase!==run.phase&&run.phase==="dead"){TEL.death(run.charId);tel.tries=(tel.tries||0)+1;tel.t0=0;tel.stage=null;
+      TEL.l2("death",run.charId,{mode:run.mode,stage:run.stage,wave:run.wave,boss:run.wave===run.tw,auto:!!run.autoMode,cl:run.cl||1})}
+    sndRef.current={stage:run.stage,wave:run.wave,hp:run.hp,dead,phase:run.phase,cl:run.cl,tel,stc}},[run]);
+  // v1.1.0 play data (level 1): play time while the game is in view, and a short summary every 10 minutes and when the tab is left
+  const telP=useRef(null);telP.current=run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player);
+  useEffect(()=>{let n=0;const id=setInterval(()=>{const p=telP.current;if(!p||document.hidden)return;TEL.tick(p.charId,30);if(++n%20===0)TEL.l1(p)},30000);
+    const vis=()=>{if(document.hidden&&telP.current){TEL.l1(telP.current);TEL.flush()}};document.addEventListener("visibilitychange",vis);
+    return()=>{clearInterval(id);document.removeEventListener("visibilitychange",vis)}},[]);
+  // v1.1.2c: asked from the start (main menu, once a session): the summary first, then detailed fights
+  const[telAsk,setTelAsk]=useState(0);const[showData,setShowData]=useState(false);const[showFb,setShowFb]=useState(false);const telAsked=useRef(false);
+  useEffect(()=>{if(screen!=="menu"||!player||telAsked.current||showMenu)return;
+    const t=setTimeout(()=>{if(TEL.shouldAsk(1)){telAsked.current=true;setTelAsk(1)}
+      else if(TEL.shouldAsk(2)){telAsked.current=true;setTelAsk(2)}},1200);return()=>clearTimeout(t)},[screen,player,showMenu]);
+  const telAnswer=(yes,later)=>{const l=telAsk;const p=hubPlayer||player;if(later)TEL.later(l);else{TEL.consent(l,yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes&&l===1)TEL.l1(p)}
+    setTelAsk(0);if(l===1&&TEL.shouldAsk(2))setTimeout(()=>setTelAsk(2),400)};
+  const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
+    save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
+  useEffect(()=>{if(screen==="menu"&&player){saveToLS(player);setSavedPlayer({...player})}},[screen,player]);
+
+  const inCombat=run?.phase==="combat";
+  // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
+  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,setTab:goTab,showMenu,setShowMenu,goHub};codexRef.current={screen,run,goTab,goHub};
+  // v1.0.6: Esc closes the top dialog / the ⚙ menu anywhere; Q W E R switch the main tabs during a run
+  useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
+      if(x){ev.preventDefault();x.click()}else if(keyRef.current.showMenu){ev.preventDefault();keyRef.current.setShowMenu(false)}return}
+    const k=keyRef.current;
+    if(k.screen==="menu"){if(document.querySelector("[data-close]"))return;const i=+ev.key;if(i>=1&&i<=HUB_TABS.length){ev.preventDefault();k.goHub(HUB_TABS[i-1].k)}return}
+    if(k.screen!=="run"||!k.run||k.run.mode==="camp")return;
+    if(document.querySelector("[data-close]"))return;   // a dialog is open: tab keys wait
+    const t=TAB_KEYS[ev.key.toLowerCase()];if(t){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
+    window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
+  useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
+    if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
+    if(["1","2","3"].includes(ev.key)&&k.run.phase==="combat"&&k.run.pCR>=100){const mi=+ev.key-1;const m=k.run.martial?.moves?.[mi]||(mi===0?DEFAULT_S1:null);
+      if(m&&!(m.currentCd>0)){ev.preventDefault();k.doSkill(mi)}}
+    else if(ev.key===" "&&k.run.phase==="loot_ready"){ev.preventDefault();k.doNext()}};
+    window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
+
+  if(screen==="save_error"&&saveIssue)return<><SaveErrorScreen broken={saveIssue.broken} backup={saveIssue.backup}
+    onRestore={()=>{const p=saveIssue.backup;try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
+    onImport={raw=>{const p=migrateSave(raw);if(!isPlayerSave(p)){flash("❌ Invalid save file");return}p._imported=true;
+      try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
+    onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
+  if(screen==="char_select")return<CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave}/>;
+  // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
+  const heroView=run&&(<div className="grid-hero">
+            <div className="panel hero-left">
+              <Section title="Rank & Factions"><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
+              <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
+              <Section title="Blessings" open={false}>
+                {(run.buffs||[]).length?<div className="row col gap-2">
+                  {run.buffs.map((b,i)=><div key={b.id+i} style={{display:"flex",gap:8,alignItems:"flex-start",fontSize:"var(--fs-sm)"}}>
+                    <span className="fs-lg">{b.icon}</span><div><b>{b.name}</b><div className="c-2 fs-xs">{b.desc}</div></div></div>)}</div>
+                  :<div className="fs-xs c-2">No blessings yet.</div>}
+              </Section>
+            </div>
+            <div className="hero-mid">
+              <div className="panel"><div className="panel-t">Equipment</div>
+                <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
+                <button onClick={()=>setShowEquipRec(true)} className="btn" style={{marginTop:8,width:"100%"}}>Gear Advisor</button>
+              </div>
+              {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
+              {liveUpgradeTarget&&<div style={OVL} className="up-ovl" onClick={e=>{if(e.target===e.currentTarget)setUpgradeTarget(null)}}><div className="panel panel--main modal fade-in up-modal" role="dialog" aria-modal="true" aria-label="Upgrade">
+                <UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
+                onClose={()=>setUpgradeTarget(null)}
+                onUpgrade={(eqIdx,invIdx)=>{if(eqIdx!==null)doUpgradeEquip(eqIdx);else if(invIdx!==null)doUpgradeInv(invIdx)}}
+                onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
+                onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/></div></div>}
+            </div>
+            <div className="panel hero-right"><div className="panel-t">{`Inventory · ${(run.inventory||[]).filter(it=>it.type!=="martial").length}`}</div>
+              <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
+                onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
+                onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
+            </div>
+          </div>);
+  const artsView=run&&(<div className="grid-2">
+            <div className="panel"><div className="panel-t">Martial Art</div>
+              <MartialPanel run={run} onUneq={doUneqMartial} onLockMartial={doToggleLockMartial} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} tip={tip} locked={inCombat}
+                onReadBook={t=>{const i=(run.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}}/>
+              <button onClick={()=>setShowSkillPlan(true)} className="btn" style={{marginTop:8,width:"100%"}}>⚙ Skill Settings</button>
+              <div className="panel-t mt-4">{`Art Library · ${(run.inventory||[]).filter(it=>it.type==="martial").length}`}</div>
+              <InvPanel only="martial" run={run} onEquip={doEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
+                onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked)setDismTarget({item,idx})}}
+                onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
+            </div>
+            <div className="panel"><div className="panel-t">Fusion</div><FusionBox run={run} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} locked={inCombat}/></div>
+          </div>);
+  // dialogs both the run screen and the hub can open
+  const sharedModals=<React.Fragment>
+    {findQ.length>0&&(!run||run.phase!=="combat"||!run.autoMode)&&<FirstFindModal k={findQ[0]} onClose={()=>setFindQ(q=>q.slice(1))}/>}
+      {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
+      {run&&buffChoices&&<BuffPickModal choices={buffChoices.choices} onPick={doPickBuff}/>}
+      {run&&skillBranch&&<SkillBranchModal skillName={skillBranch.skillName} level={skillBranch.level} branches={skillBranch.branches} base={skillBranch.base} art={skillBranch.art} onPick={doPickSkillBranch}/>}
+      {run&&showEquipRec&&<EquipRecModal onClose={()=>setShowEquipRec(false)} run={run} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={run.phase==="combat"}/>}
+      {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
+      {showCredits&&<CreditsModal onClose={()=>setShowCredits(false)}/>}
+      {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
+        ctx={{alive:Math.max(1,run.enemies.filter(e=>e.hp>0).length),boss:run.enemies.some(e=>e.hp>0&&(e.isBoss||e.isElite)),hpPct:run.hp/Math.max(1,run.maxHp)}}/>}
+      {run&&showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
+      {telAsk>0&&<TelAsk l={telAsk} onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)} onLater={()=>telAnswer(false,true)}/>}
+      {showData&&<DataModal p={hubPlayer||player} onClose={()=>setShowData(false)} flash={flash}/>}
+      {showFb&&<FeedbackModal onClose={()=>setShowFb(false)} flash={flash} ctx={fbCtx}/>}
+      {toast&&<div className="toast">{toast}</div>}
+      <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
+  </React.Fragment>;
+  // v1.0.9b: one confirmation for New character, used by the main menu and the battle screen
+  const newCharConfirm=askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" onCancel={()=>setAskNewChar(false)}
+    onConfirm={()=>{setAskNewChar(false);setShowMenu(false);setRun(null);setPlayer(null);setPausedRun(null);setScreen("char_select")}}>
+    <p className="mb-2">The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it.</p>
+    {run&&run.mode!=="camp"&&<p className="mb-2">The battle in progress ends too.</p>}
+    <button className="btn btn--sm" onClick={doExport}>📤 Export the current save</button></ConfirmModal>;
+  const settingsProps={onData:()=>setShowData(true),onFeedback:()=>setShowFb(true),lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onChangelog:()=>setShowChangelog(true),onCredits:()=>setShowCredits(true),onClose:()=>setShowMenu(false),logNew:news.log};
+
+  // v1.0.7: the hub (main menu)
+  if(screen==="menu"&&player){
+    const hp=hubPlayer;
+    const campTab=hubTab==="hero"||hubTab==="arts";
+    return(<div className="menu-screen hub">
+      <header className="menu-top">
+        <span className="menu-title">Path of Heroes</span>
+        <span className="c-2 fs-sm" style={{letterSpacing:2}}>v1.1.2f</span>
+        <CurrencyBar p={hp}/>
+        <div className="nav-end">
+          <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
+        </div>
+      </header>
+      <div className={`hub-view hv-${hubTab}`}>
+        {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
+          onMode={onSelectMode} onHunt={id=>setHuntPrep(id)}
+
+          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")}/>}
+        {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
+          <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
+          <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>setPausedRun(null)}>Abandon it</button></div></div>}
+        {campTab&&!pausedRun&&run?.mode==="camp"&&(hubTab==="hero"?<React.Fragment key="hero">{heroView}</React.Fragment>:<React.Fragment key="arts">{artsView}</React.Fragment>)}
+        {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
+        {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
+        {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
+        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} flash={flash}/>}
+      </div>
+      <nav className="hub-nav" aria-label="Main menu">
+        {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={String(i+1)} aria-current={hubTab===t.k?"page":undefined}>
+          <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{i+1}</kbd>
+          {news[t.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
+      </nav>
+      {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
+        onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}}/>}
+      {sharedModals}
+      {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)}/>}
+      {newCharConfirm}
+    </div>);
+  }
+
+  if(screen==="run"&&run&&run.mode!=="camp"){
+    return(<div className="menu-screen hub run-screen">
+      {/* v1.0.8: same frame as the main menu: header, then the six tabs (top on computers, bottom on phones) */}
+      <header className="menu-top">
+        <span className="menu-title">Path of Heroes</span>
+        <span className="c-2 fs-sm run-where">{`Stage ${run.stage}`}<span> · </span>{MODES[run.mode]?.name}</span>
+        <CurrencyBar p={run}/>
+        <div className="nav-end">
+          <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
+        </div>
+      </header>
+      <nav className="hub-nav" aria-label="Battle menu">
+        {NAV_TABS.filter(tb=>run.mode!=="pvp"||tb.k==="battle"||tb.k==="book").map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+          <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
+          {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
+      </nav>
+      <div className={`hub-view rv-${tab}`}>
+        <div className="view">
+          {tab==="battle"&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget} onMenu={onReturnMenu}
+            onBreakthrough={doBreakthrough} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
+            onHuntReplay={doHuntReplay} onPreviewSkill={setPreviewMove} previewMove={previewMove}
+            onShowSkillPlan={()=>setShowSkillPlan(v=>!v)} stageBanner={showTransition}/>}
+          {/* v1.0.5: Character and Gear are one screen — stats once (left), equipped (middle), bag (right) */}
+          {tab==="hero"&&heroView}
+          {tab==="arts"&&artsView}
+          {tab==="faction"&&<FactionView player={run}/>}
+          {tab==="shop"&&<ShopView player={run} onBuy={buyRun}/>}
+          {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={run} openKey={codexReq}/>}
+        </div>
+      </div>
+      {run.phase==="loot"&&lootWin&&<LootModal loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
+      {run.phase==="dead"&&!askRestart&&<DeathModal stage={run.stage} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={(run.reports||[]).filter(r=>r.lost).slice(-1)[0]}/>}
+      {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
+      {run.phase==="pvp_end"&&<PvpResultModal run={run} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)} onAgain={()=>startDuel({hid:run.pvp.defHash})} check={duelCheck}/>}
+      {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}
+      {sharedModals}
+      {showMenu&&<SettingsMenu {...settingsProps} onReturnMenu={onReturnMenu} onNewChar={()=>setAskNewChar(true)}/>}
+      {newCharConfirm}
+      {askRestart&&<ConfirmModal title={`Start ${MODES[run.mode]?.name||""} again from Stage 1?`} danger={false} confirmLabel="Start from Stage 1"
+        onCancel={()=>setAskRestart(false)} onConfirm={()=>{setAskRestart(false);TEL.l2("choice",run.charId,{c:"restart",mode:run.mode,stage:run.stage});onRetry()}}>
+        <p className="mb-2">{`You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`}</p>
+        <p>Your level, gear, items and martial arts stay as they are now.</p></ConfirmModal>}
+    </div>)}
+  return null;
+}

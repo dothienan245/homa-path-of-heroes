@@ -46,3 +46,9 @@ CREATE TABLE IF NOT EXISTS pvp (
 );
 CREATE INDEX IF NOT EXISTS pvp_season ON pvp (season, ver);
 CREATE TABLE IF NOT EXISTS reports (hid TEXT, pid TEXT, why TEXT, rcv INTEGER, PRIMARY KEY (hid, pid));
+-- v1.1.3: a duel from its start until its result is checked. The server picks the seed and keeps the opponent's card; it fights the duel again
+-- from the skills that were pressed. st: 0 open, 1 checked and recorded in pvp, 2 refused (note says why). Rows go after 7 days.
+CREATE TABLE IF NOT EXISTS duels (
+  did TEXT PRIMARY KEY, pid TEXT, atk TEXT, def TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, note TEXT
+);
+CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t);

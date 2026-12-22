@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+// Puts the battle engine (src/engine/) into server/worker.src.js and writes server/worker.js, the one file to paste into Cloudflare.
+// Run after any change in src/engine/ or server/worker.src.js:  npm run build:worker
+const fs=require("fs"),path=require("path");const root=path.join(__dirname,"..");
+const code=require("./engine_bundle.js")("ENGINE");
+const E=new Function(code+"\nreturn ENGINE")();
+const{duelSet}=require("../tests/engine/heroes.js");
+const d=duelSet(E,12).filter(x=>x.res).sort((a,b)=>b.acts.length-a.acts.length)[0];
+const w=fs.readFileSync(path.join(root,"server/worker.src.js"),"utf8");
+const put=(t,mark,body)=>{const i=t.indexOf(mark);if(i<0)throw new Error("worker.src.js has no "+mark);return t.slice(0,i)+body+t.slice(i+mark.length)};
+let out=put(w,"/*{{engine}}*/",code);out=put(out,"/*{{warm}}*/null",JSON.stringify({atk:d.atk,def:d.def,seed:d.seed,acts:d.acts}));
+fs.writeFileSync(path.join(root,"server/worker.js"),"// Built by tools/build_worker.js — edit server/worker.src.js and src/engine/, not this file.\n"+out);
+console.log(`built server/worker.js: ${(out.length/1024).toFixed(0)} KB, engine ${E.ENGINE_VER}`);
