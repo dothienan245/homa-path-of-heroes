@@ -1,13 +1,13 @@
 /* ===== v1.1.3d gear cells: the whole cell carries the rarity colour, set badge bottom left, level top right ===== */
 .r--common{--rf:#8f887a}.r--uncommon{--rf:#4f9a4a}.r--rare{--rf:#2f77c8}.r--epic{--rf:#8a49cc}.r--legend{--rf:#e39a14}.r--mythic{--rf:#d12b48}
-.icell[class*="r--"]:not(.empty),.icell.has-art,.up-pic[class*="r--"]{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rf) 34%,#fbf3df) 0,color-mix(in srgb,var(--rf) 62%,#fbf3df) 58%,var(--rf) 100%)!important;border:2px solid color-mix(in srgb,var(--rf) 78%,#000)!important}
-[data-theme="kim-da"] .icell[class*="r--"]:not(.empty),[data-theme="kim-da"] .up-pic[class*="r--"]{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rf) 46%,#d9d4c6) 0,color-mix(in srgb,var(--rf) 80%,#171a2e) 62%,color-mix(in srgb,var(--rf) 62%,#0d0f1c) 100%)!important;border-color:var(--rf)!important}
-.icell[class*="r--"]:not(.empty) .ic-icon,.up-pic[class*="r--"]{color:#221a0c}
+.icell[class*="r--"]:not(.empty),.icell.has-art,.up-pic[class*="r--"],.art-tile[class*="r--"]{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rf) 34%,#fbf3df) 0,color-mix(in srgb,var(--rf) 62%,#fbf3df) 58%,var(--rf) 100%)!important;border:2px solid color-mix(in srgb,var(--rf) 78%,#000)!important}
+[data-theme="kim-da"] .icell[class*="r--"]:not(.empty),[data-theme="kim-da"] .up-pic[class*="r--"],[data-theme="kim-da"] .art-tile[class*="r--"]{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rf) 46%,#d9d4c6) 0,color-mix(in srgb,var(--rf) 80%,#171a2e) 62%,color-mix(in srgb,var(--rf) 62%,#0d0f1c) 100%)!important;border-color:var(--rf)!important}
+.icell[class*="r--"]:not(.empty) .ic-icon,.up-pic[class*="r--"],.art-tile[class*="r--"]{color:#221a0c}
 .icell.is-sel[class*="r--"]{border-color:var(--gold)!important;box-shadow:0 0 0 2px var(--gold)!important}
 .ic-lv,.ic-set{color:#fff;background:rgba(24,18,8,.82);font-size:var(--fs-2xs);padding:2px 4px}.ic-lv{top:0;right:0;font-weight:700;border-radius:0 0 0 6px}.ic-set{left:0;bottom:0;font-size:.875rem;border-radius:0 6px 0 0;border:0}
 .bag-up{position:absolute;top:1px;left:2px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:#1f6b2e;color:#fff;font-size:.5625rem;line-height:1;font-weight:700;font-family:sans-serif}
 /* ===== the Character screen: rank and stats | the figure with its six slots | the bag ===== */
-.gh-t{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-seg{display:none}
+.gh-t{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-seg{display:none}.gh-fac{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:var(--fs-xs);letter-spacing:0;text-transform:none;color:var(--text)}.gh-fac .medal{width:26px;height:26px;font-size:.9375rem}.gh-adv{letter-spacing:0;text-transform:none;white-space:nowrap}
 .hero-mid>.panel:first-child{flex:1 0 auto;display:flex;flex-direction:column}
 .gear-doll{position:relative;flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .gd-main{--gc:104px;flex:1 1 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;min-height:0;padding:0 14px}
@@ -17,7 +17,7 @@
 .gslot .icell.empty{border:2px dashed var(--line-strong)!important}.gslot .icell.empty .ic-icon{font-size:2.6rem}
 .gslot .ic-lv{font-size:var(--fs-md);padding:4px 7px;border-radius:0 0 0 9px}.gslot .ic-set{font-size:1.5rem;padding:4px 6px;border-radius:0 9px 0 0}
 .gd-fig{position:relative;min-height:0;min-width:0;background:radial-gradient(ellipse 60% 7% at 50% 95%,color-mix(in srgb,var(--text) 24%,transparent),transparent),radial-gradient(ellipse at 50% 45%,var(--gold-wash),transparent 70%)}
-.gd-fig .hero-pic{position:absolute;inset:0;height:97%;width:100%;object-fit:contain;object-position:50% 100%}.gd-fig .medal{position:absolute;top:2px;left:50%;transform:translateX(-50%)}
+.gd-fig .hero-pic{position:absolute;inset:0;height:97%;width:100%;object-fit:contain;object-position:50% 100%}
 /* under the figure: the set bonuses and the advisor, or the worn piece in full */
 .gd-low{flex:0 0 272px;display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:flex-end}
 .wb-t{font-size:var(--fs-xs);color:var(--text-2);line-height:1.2}
@@ -47,11 +47,11 @@
 @media (max-height:500px) and (orientation:landscape){
   .gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(100dvh - 60px)}
   .gh2>.hero-mid{overflow:hidden!important;display:flex}.gh2>.hero-mid>.panel{padding:4px 6px;flex:1;min-height:0}.gh-t{margin:0 0 3px}.gh-seg .btn{padding:0 12px}
-  .gd-main{--gc:clamp(50px,calc((100dvh - 190px)/3),72px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gd-fig .medal{width:22px;height:22px;font-size:.8rem}.gslot .icell{border-width:2px!important}
+  .gd-main{--gc:clamp(50px,min(calc((100dvh - 146px)/3),8.1vw),84px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gslot .icell{border-width:2px!important}
   .gslot .ic-lv{font-size:var(--fs-xs);padding:2px 5px}.gslot .ic-set{font-size:1.125rem;padding:3px 5px}
-  .gd-low{flex:0 0 72px;gap:4px}.set-list{flex-direction:row;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.set-list>.wb-t,.sl-d{display:none}.sl{display:flex;gap:5px;padding:1px 8px;white-space:nowrap;border-radius:12px;align-items:center}.sl .ico{font-size:.875rem}
+  .gd-low{gap:4px}.set-list{flex-direction:row;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.set-list>.wb-t,.sl-d{display:none}.sl{display:flex;gap:5px;padding:1px 8px;white-space:nowrap;border-radius:12px;align-items:center}.sl .ico{font-size:.875rem}
   /* a chosen piece opens between the two columns, where the figure stands: no slot is covered and none moves (a double-click must hit the same slot twice) */
-  .has-sel .gd-main{margin-bottom:76px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,calc((100dvh - 190px)/3),72px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
+  .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((100dvh - 146px)/3),8.1vw),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
   .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl,.gh2 .det-up{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
   .gh2 .bag-det{gap:3px;max-height:68dvh;padding:5px 8px}.gh2 .bag-det>.row:last-child .btn{padding:0 4px;white-space:nowrap}.gh2 .bag-det .wb-s{gap:0 16px}.gh2 .bag-det>.row:nth-child(2){padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 10px}}

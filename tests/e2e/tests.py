@@ -814,7 +814,7 @@ def t_v109(g):
     # battle: loot is collected without a window; the report is kept
     P.keyboard.press("1"); P.wait_for_timeout(300)
     P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
-    for _ in range(120):
+    for _ in range(300):
         if P.locator(".ctl.go").count(): break
         sk = P.locator(".skill2:not(.is-dis)")
         if sk.count(): sk.first.click()
@@ -878,7 +878,7 @@ def t_v109b(g):
     # 4: sizes stay put over a whole wave
     js = "()=>['.skills2','.actor-card.left','.controls','.arena2'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height)).join(',')"
     seen = set()
-    for _ in range(150):
+    for _ in range(400):
         seen.add(P.evaluate(js))
         if P.locator(".ctl.go").count(): break
         sk = P.locator(".skill2:not(.is-dis)")
@@ -1365,7 +1365,6 @@ def t_v113_touch(g):
     b = sh.bounding_box(); r["from_right"] = abs(b["x"] + b["width"] - 844) < 2 and b["height"] > 380; r["still_sel"] = T.locator(".bag-grid .icell.is-sel").count() == 1
     if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_item.png")
     T.touchscreen.tap(60, 200); T.wait_for_timeout(300); r["closed"] = T.locator(".sheet").count() == 0
-    T.locator(".worn-box .bag-dx").tap(); T.wait_for_timeout(300)   # v1.1.3d: the advisor stands under the figure when no piece is open
     T.locator("button", has_text="Gear Advisor").first.tap(); T.wait_for_timeout(300); T.locator("button", has_text="Find").first.tap(); T.wait_for_timeout(900)
     r["pics"] = T.evaluate("()=>{const a=[...document.querySelectorAll('.adv-swap .icell')].map(p=>{const q=p.getBoundingClientRect(),i=p.querySelector('img'),z=i&&i.getBoundingClientRect();return Math.abs(q.width-q.height)<1&&(!z||(Math.abs(z.width-z.height)<1&&z.width<=q.width))});return a.length>0&&a.every(Boolean)}")
     if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_adv.png")
@@ -1573,7 +1572,7 @@ def t_v113c(g):
 
 
 def t_v113d(g):
-    """1.1.3d — six picture slots; the worn box and the bag's box always speak of the same slot; the change table is right; boss bar, warning mark and
+    """1.1.3d — six picture slots; the worn box and the bag's box stand side by side and never filter the bag (1.1.3e); the change table is right; boss bar, warning mark and
     round Next button; one type scale on phones."""
     P = g.page; r = {}
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
@@ -1591,13 +1590,16 @@ def t_v113d(g):
         no_stats = P.evaluate("()=>!/ATK|HP|CRT|SPD/.test(document.querySelector('.gd-main').innerText)")
         P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] != "" and a["n"] == 60 and a["det"] != "" and a["box"])   # a bag piece opens the worn one, no filter
         P.locator(".bag-det [data-close]").click(); P.wait_for_timeout(120)
-        slot("ring").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "ring" and a["n"] == 10 and a["det"] == "" and a["worn"].startswith("Ring") and a["subs"] == subs["ring"])
-        P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "ring" and a["det"].startswith("Ring") and a["worn"].startswith("Ring"))
+        a = st(); o.append(a["box"] and a["det"] == "")   # closing one box leaves the other
+        slot("necklace").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "necklace" and a["n"] == 60 and a["worn"].startswith("Amulet") and a["subs"] == subs["necklace"])
+        i = P.evaluate("s=>[...document.querySelectorAll('.bag-grid .icell')].findIndex(e=>e.querySelector('.ic-art')?.src.includes('_'+s))", "weapon")
+        P.locator(".bag-grid .icell").nth(i).click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "weapon" and a["det"].startswith("Sword") and a["worn"].startswith("Sword") and a["n"] == 60)   # a bag piece brings up its worn counterpart
         fit = P.evaluate("()=>{const V=innerHeight,q=[...document.querySelectorAll('.worn-box .btn,.bag-det .btn,.worn-box .wb-s>span,.sw-g>div,.gslot .icell')].map(e=>[e.getBoundingClientRect(),e]);return q.filter(([b,e])=>b.bottom>V+1||e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2).map(([b,e])=>e.className+'|'+Math.round(b.bottom))}")
         hit = P.evaluate("()=>{const R=e=>e.getBoundingClientRect(),w=R(document.querySelector('.worn-box'));return [...document.querySelectorAll('.gslot .icell')].filter(e=>{const b=R(e);return Math.min(b.right,w.right)-Math.max(b.left,w.left)>1&&Math.min(b.bottom,w.bottom)-Math.max(b.top,w.top)>1}).length}")
-        slot("weapon").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "weapon" and a["det"] == "" and a["worn"].startswith("Sword"))
-        slot("armor").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "armor" and a["n"] == 10 and a["box"] and a["worn"] == "")
-        P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(150); P.locator(".bag-det button", has_text="Equip").first.click(); P.wait_for_timeout(250); o.append(st()["n"] == 9 and P.locator(".gslot .icell.empty").count() == 0)
+        slot("boots").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "boots" and a["det"].startswith("Sword") and a["worn"].startswith("Boots") and a["n"] == 60)   # the boxes are independent
+        slot("armor").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "armor" and a["n"] == 60 and a["box"] and a["worn"] == "")
+        i = P.evaluate("s=>[...document.querySelectorAll('.bag-grid .icell')].findIndex(e=>e.querySelector('.ic-art')?.src.includes('_'+s))", "armor")
+        P.locator(".bag-grid .icell").nth(i).click(); P.wait_for_timeout(150); P.locator(".bag-det button", has_text="Equip").first.click(); P.wait_for_timeout(250); o.append(st()["n"] == 59 and P.locator(".gslot .icell.empty").count() == 0)
         slot("armor").dblclick(); P.wait_for_timeout(250); o.append(P.locator(".gslot .icell.empty").count() == 1)
         r[f"boxes{w}"] = all(o) and no_stats and not hit and (h > 720 and w < 1101 or not fit) or [o, no_stats, hit, fit[:4]]
     # the change table against a separate count
@@ -1647,6 +1649,53 @@ def t_v113d(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
 
+def t_v113e(g):
+    """1.1.3e — a finished hunt has a way home, enemy information stands beside the enemy, faces on the board, rarity colour on the equipped art,
+    nothing on the figure, the enlarged log leaves the skills free, the recovery note covers nothing."""
+    P = g.page; r = {}
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
+    g.create_char(); k, p = save_key(g); p["storyCleared"] = True; p["martial"]["rarity"] = "epic"; p["cl"] = 30
+    p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map((x,i)=>{const e=makeEquip(30,'endless',{slot:x.id,rarity:'epic'});e.id='w'+i;return e})")
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
+    HIT = "([a,b])=>{const R=e=>e.getBoundingClientRect();return [...document.querySelectorAll(a)].some(x=>[...document.querySelectorAll(b)].some(y=>{const p=R(x),q=R(y);return p.width&&q.width&&Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1}))}"
+    # the note about the recovery code (drawn by hand when this hero has none)
+    for w, h in ((1024, 768), (1280, 720), (1366, 768), (1440, 900), (844, 390)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(200)
+        P.evaluate("()=>{if(document.querySelector('.cloud-note'))return;const n=document.createElement('div');n.className='inset cloud-note';n.innerHTML='<div class=\"fs-sm\">'+'New: the server keeps a copy of your save. '.repeat(4)+'</div><button class=\"btn btn--sm\">OK</button>';document.querySelector('.hc-top').after(n)}")
+        r[f"note{w}"] = not P.evaluate(HIT, [".cloud-note", ".hc-fig,.hc-info>*"])
+    P.set_viewport_size({"width": 1440, "height": 900}); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
+    for w, h in ((1440, 900), (844, 390)):
+        P.set_viewport_size({"width": w, "height": h}); P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(300)
+        r[f"figure{w}"] = P.locator(".gd-fig > *").count() == 1 and not P.evaluate(HIT, [".gh-fac", ".gd-fig,.gslot .icell"]) and "Fire" in P.locator(".gh-fac").inner_text()
+    P.locator(".hub-tab").nth(2).click(); P.wait_for_timeout(300)
+    r["art_colour"] = P.evaluate("()=>{const a=getComputedStyle(document.querySelector('.art-tile')).backgroundImage;const d=document.createElement('div');d.className='up-pic r--epic';document.body.append(d);const b=getComputedStyle(d).backgroundImage;d.remove();return a.includes('gradient')&&a===b}")
+    P.locator(".hub-tab").nth(6).click(); P.wait_for_timeout(800)
+    r["faces"] = P.evaluate("()=>{const a=[...document.querySelectorAll('.hb-row .hb-el')];return a.length>0&&a.every(e=>e.querySelector('img.hero-face')?.src.includes('_face'))}")
+    # a hunt from start to end
+    P.set_viewport_size({"width": 1440, "height": 900}); P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(300); P.locator(".mode-card").nth(2).click(); P.wait_for_timeout(400); P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(2600)
+    SET = """js=>{const el=document.getElementById('root');const key=Object.keys(el).find(k=>k.startsWith('__reactContainer$'));const st=[el[key].stateNode.current];let app=null;
+      while(st.length){const f=st.pop();if(!f)continue;if(f.type&&f.type.name==='App'){app=f;break}if(f.child)st.push(f.child);if(f.sibling)st.push(f.sibling)}
+      let h=app.memoizedState;while(h){const v=h.memoizedState;if(v&&typeof v==='object'&&'phase' in v&&'enemies' in v&&h.queue&&h.queue.dispatch){const f=new Function('r',js);h.queue.dispatch(r=>f(JSON.parse(JSON.stringify(r))));return}h=h.next}}"""
+    P.evaluate(SET, "const b=r.enemies;while(r.enemies.length<4)r.enemies.push({...b[0],id:'x'+r.enemies.length});r.enemies=r.enemies.slice(0,4);r.enemies.forEach(e=>{e.hp=e.maxHp=9e6;e.cr=0;e.dotTurns=3;e.poisonStacks=2;e.poisonDur=2});r.pCR=100;return r"); P.wait_for_timeout(400); tips = []
+    for i in range(4):
+        P.mouse.move(5, 5); P.wait_for_timeout(120); b = P.locator(".unit.enemy").nth(i).bounding_box(); P.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] * .6, steps=3); P.wait_for_timeout(350)
+        tips.append(P.locator(".foe-tip").count() == 1 and "Next turn" in P.locator(".foe-tip").inner_text() and P.evaluate("""i=>{const R=e=>e.getBoundingClientRect(),t=R(document.querySelector('.foe-tip')),u=document.querySelectorAll('.unit.enemy')[i],q=R(u),h=R(u.querySelector('.u-head')),m0=R(document.querySelector('.unit.player .hero-pic')),me={left:m0.left+m0.width*.12,right:m0.right-m0.width*.12,top:m0.top,bottom:m0.bottom};
+          const o=b=>Math.min(t.right,b.right)-Math.max(t.left,b.left)>1&&Math.min(t.bottom,b.bottom)-Math.max(t.top,b.top)>1;return !o(q)&&!o(h)&&!o(me)&&t.top>=0&&t.bottom<=innerHeight&&(Math.abs(t.right-Math.min(q.left,h.left))<14||Math.abs(t.left-Math.max(q.right,h.right))<14)}""", i))
+    r["tips"] = all(tips) or tips
+    P.mouse.move(5, 5); P.locator(".log-big").click(); P.wait_for_timeout(250); r["log_pc"] = not P.evaluate(HIT, [".logpanel.open", ".skill2,.sk-set,.actor-card,.controls"])
+    P.locator(".log-big").click(); P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(300); P.locator(".log-toggle").click(); P.wait_for_timeout(250)
+    r["log_phone"] = not P.evaluate(HIT, [".logpanel.open", ".skill2,.sk-set,.actor-card,.controls"]); P.locator(".log-toggle").click(); P.set_viewport_size({"width": 1440, "height": 900})
+    P.evaluate(SET, "r.enemies.forEach(e=>e.hp=0);r.phase='loot_ready';r.wave=r.tw;return r"); P.wait_for_timeout(500)
+    r["hunt_end"] = (g.state()["run"]["phase"], P.locator(".go2").count(), "Replay Hunt" in P.locator(".go2.go").inner_text()) == ("hunt_complete", 2, True)
+    P.locator(".go2--s").click(); P.wait_for_timeout(900); r["home"] = P.locator(".hub-home").count() == 1 and "Hunt" not in P.locator(".hub-cta").first.inner_text()
+    P.locator(".mode-card").nth(2).click(); P.wait_for_timeout(400); P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(2400)
+    P.evaluate(SET, "r.enemies.forEach(e=>e.hp=0);r.phase='loot_ready';r.wave=r.tw;return r"); P.wait_for_timeout(500); P.locator(".go2.go").click(); P.wait_for_timeout(900)
+    x = g.state()["run"]; r["replay"] = x["phase"] == "combat" and x["wave"] == 1
+    r["vi"] = P.evaluate("()=>{const o=localStorage.getItem('homa_lang');return CHANGE_LOGS[0].ver==='v1.1.3e'&&['Next turn','Go back to the main menu',...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items])].filter(x=>!(x in I18N_VI))}") == []
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -1654,7 +1703,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

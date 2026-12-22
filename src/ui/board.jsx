@@ -6,8 +6,7 @@ function CardGear({eq,open}){return <span className="hb-gear">{EQUIP_SLOTS.map((
 function CardGearDetail({eq}){return <div className="hb-gd">{EQUIP_SLOTS.map(sd=>{const e=(eq||[]).find(x=>x&&x.sl===sd.id);
   if(!e)return <div key={sd.id} className="hb-gdi hb-gdx"><span data-notr className="hb-gdic">{sd.icon}</span><span className="fs-xs c-2">Empty</span></div>;
   return <div key={sd.id} className={`hb-gdi cat-b r--${e.r}`} title={`${R_LONG[e.r]} ${sd.name} +${e.lv}`}>
-    <span className="hb-gdic"><GearPic set={e.set} slot={e.sl} size={40} glyph={sd.icon}/></span><b className="hb-gdlv">{`+${e.lv}`}</b>
-    <span className={`fs-xs hb-gdr cat-t r--${e.r}`}>{R_NAME[e.r]}</span>
+    <ItemCell item={{type:"equip",slot:e.sl,setId:e.set,rarity:e.r,level:e.lv,icon:sd.icon}} hold={()=>null}/>
     {e.set?<span className="fs-xs c-2 hb-gds" title={SET_MAP[e.set]?.name}><span data-notr>{SET_MAP[e.set]?.icon}</span> <span>{SET_MAP[e.set]?.name}</span></span>:<span className="fs-xs c-2 hb-gds">No set</span>}</div>})}</div>}
 // sets a hero wears: "Flame ×4"
 function cardSets(eq){const n={};(eq||[]).forEach(e=>{if(e&&e.set)n[e.set]=(n[e.set]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1])}
@@ -24,7 +23,7 @@ function BoardRow({x,rank,sel,onOpen,mine}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);const hero={martial:m};const pw=x.pw;const el=ELEM_MAP[x.elem];
   return <button className={`btn btn--ghost hb-row${sel?" sel":""}${mine?" mine":""}`} onClick={onOpen} aria-pressed={sel}>
       <span className="hb-rank">{rank}</span>
-      <span className={`hb-el el--${x.elem}`} title={el?.name}>{el?.icon}</span>
+      <span className={`hb-el el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><HeroFace elem={x.elem}/></span>
       <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2">{heroEpithet(hero)}{mine?" · You":""}{x.why?<span className="hb-unv" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span></span>
       <span className="hb-num"><b>{x.cl||1}</b></span>
       <span className="hb-art"><span className="fs-xs c-1 hb-artn">{m?.name}</span><span className="hb-arts"><RarTag r={m?.rarity}/><SetChips eq={x.card?.eq} limit={4}/></span></span>
@@ -35,7 +34,7 @@ function HeroDetail({x,mine,canFight,locked,onChallenge,onReport,onClose}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
   const hero={martial:m};const pw=x.pw;const el=ELEM_MAP[x.elem];
   return <div className="hb-det">
-    <div className="hb-dh"><span className={`hb-el big el--${x.elem}`}>{el?.icon}</span><div className="f1 mw0"><b className="fs-lg can-copy" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>
+    <div className="hb-dh"><span className={`hb-el big el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><HeroFace elem={x.elem}/></span><div className="f1 mw0"><b className="fs-lg can-copy" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>
       <div className="fs-xs c-2">{`${REALMS[REALM_RANK(x.cl||1)]} · ${heroEpithet(hero)}`}</div></div>
       <b className="c-g fs-lg">{pw}</b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
     <div className="inset hb-stats"><span><span className="fs-xs c-2">Level</span><b>{x.cl||1}</b></span><span><span className="fs-xs c-2">Endless best</span><b>{x.best}</b></span>
@@ -43,7 +42,7 @@ function HeroDetail({x,mine,canFight,locked,onChallenge,onReport,onClose}){
     {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>It stays on the board until it is checked.</span></div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
       <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
-    <div className="fs-xs c-2">Gear · the frame colour shows rarity · stats stay hidden until you fight</div>
+    <div className="fs-xs c-2">Gear · the colour shows rarity · stats stay hidden until you fight</div>
     <CardGearDetail eq={x.card?.eq}/>
     <div className="row gap-2 ai-c hb-dact">
       {!mine&&<button className="btn btn--sm" onClick={onReport}>Report</button>}<span className="f1 fs-xs c-2">{`Rebuilt with v${PVP_SEASON} rules`}</span>

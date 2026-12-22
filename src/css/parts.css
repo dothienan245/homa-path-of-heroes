@@ -30,7 +30,7 @@
 .hp-ok{background:var(--hp)}.hp-low{background:var(--danger)}
 /* martial art tile, fusion */
 .art-tile{width:56px;height:56px;flex-shrink:0;border-radius:4px;background:var(--inset);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.fuse-slot{flex:1;min-height:40px;padding:6px 4px;border:1px solid var(--line);border-radius:4px;background:var(--inset);text-align:center;cursor:pointer}.fuse-slot.cat-b{border-color:var(--cat)}
+.fuse-slot{flex:1;min-height:40px;padding:6px 4px;border:1px solid var(--line);border-radius:4px;background:var(--inset);text-align:center;cursor:pointer}.fuse-slot.cat-b{border:2px solid var(--cat);background:color-mix(in srgb,var(--rf,var(--cat)) 26%,var(--panel-raised))}
 .fuse-pre{min-height:44px;padding:5px 3px;border:1px solid var(--line);border-radius:4px;background:var(--inset);text-align:center;cursor:help}
 .el-pick{background:var(--inset);border:1px solid color-mix(in srgb,var(--cat) 14%,transparent);border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center}.el-pick.on{border-color:color-mix(in srgb,var(--cat) 47%,transparent)}
 /* unit pictures in battle */
