@@ -48,3 +48,11 @@
   .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:1.5rem}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}
   .fd-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}.fd-rk{padding:4px 2px}.fd-rk b{font-size:var(--fs-xs)}
 }
+/* v1.1.3h: what the opposing faction costs — always open */
+.rival{margin-top:var(--sp-3);padding:var(--sp-3);display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line-strong);border-left:4px solid var(--cat);border-radius:var(--rad-m);background:var(--inset)}
+.fd-main>.rival:first-child{margin:0 0 var(--sp-3)}
+.rv-h{display:flex;align-items:center;gap:10px}.rv-e{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--cat);background:var(--panel);font-size:1.4rem;line-height:1}.rv-t{margin:0}.rv-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1.05fr);gap:var(--sp-3) var(--sp-4);align-items:start}.rv-l{display:flex;flex-direction:column;gap:8px}
+@media (max-width:760px){.rv-c{grid-template-columns:1fr}}
+.rv-tb{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}.rv-tb th{font-size:var(--fs-xs);font-weight:600;color:var(--text-2);text-align:left}.rv-tb td,.rv-tb th{padding:3px 6px;border-bottom:1px solid var(--line)}
+.rv-tb th{white-space:nowrap}.rv-tb :is(td,th):nth-child(n+2){text-align:right;width:27%;font-variant-numeric:tabular-nums}.rv-tb td:nth-child(2){color:var(--text-2)}.rv-tb tr.on td:nth-child(2){color:var(--danger);font-weight:700}
+.rv-hit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:var(--fs-sm);padding-top:6px;border-top:1px solid var(--line)}.rv-up b{color:var(--hp)}.rv-dn b{color:var(--danger)}

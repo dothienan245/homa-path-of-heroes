@@ -72,8 +72,8 @@ function codexIndex(){
   (T2_SKILL_LIB._all||[]).forEach(sk=>add("t2:"+sk.id,"skills",sk.name,sk.icon,{grp:"T2",tier:2,fx:fxOfSkill(sk),sub:`${MARTIAL_SCHOOLS[sk.parentA.school]?.name} × ${MARTIAL_SCHOOLS[sk.parentB.school]?.name} · S${sk.parentA.slot+1}`}));
   EQUIP_SETS.forEach(s=>add("set:"+s.id,"sets",s.name,s.icon));
   ["buff","debuff","instant","passive"].forEach(k=>Object.values(EFFECTS).filter(ef=>ef.kind===k).forEach(ef=>add("fx:"+ef.id,"effects",ef.name,ef.icon,{grp:k})));
-  MINION_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Minions"}));
-  ELITE_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Elites"}));
+  MINION_DEFS.forEach((d,i)=>add("en:"+d.id,"enemies",d.name,foeIcon({defId:d.id,elemId:FOE_ALL[i%5]}),{grp:"Minions"}));
+  ELITE_DEFS.forEach((d,i)=>add("en:"+d.id,"enemies",d.name,foeIcon({defId:d.id,elemId:FOE_ALL[(i+2)%5]}),{grp:"Elites"}));
   BOSS_DEFS.forEach(d=>add("en:"+d.id,"enemies",d.name,foeIcon({defId:d.id}),{grp:"Bosses"}));
   HUNT_BOSSES.forEach(d=>add("en:"+d.id,"enemies",d.name,ENEMY_EMOJI[d.id]||ENEMY_ICON_UNKNOWN,{grp:"Hunt bosses"}));
   add("page:achieve","achieve","Achievements","🏆");

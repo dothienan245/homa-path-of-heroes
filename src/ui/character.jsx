@@ -77,7 +77,6 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
     </div>}
     {/* v6.6.5: 5 GONFALON FLAGS */}
     {el&&(()=>{
-      const fl=run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0};
       const counteredElem=ELEM_COUNTER_MAP[elemId];
       // v1.0.1: single shared table (FACTION_HATRED, module level)
       const NEG_DESC=FACTION_HATRED[counteredElem]||FACTION_HATRED_FALLBACK;
@@ -86,7 +85,7 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
         const tipLines=[];
         if(isActive&&lv>0){(eData.masteryBonus||[]).filter(mb=>lv>=mb.lv).forEach(mb=>tipLines.push("Lv."+mb.lv+": "+mb.desc))}
         if(isCountered&&lv<0){const absLv=Math.abs(lv);Object.entries(NEG_DESC).filter(([k])=>absLv>=parseInt(k)).forEach(([k,d])=>tipLines.push("Lv."+k+": "+d))}
-        const tipText=tipLines.join("\n")||(lv>0?"Favor — no milestones reached yet":lv<0?"Rivalry — no penalties yet":"Neutral faction");
+        const tipText=tipLines.join("\n")||(lv>0?"Favor — no milestones reached yet":lv<0?"Opposing faction — no losses yet":"Neutral faction");
         return(<div className="row f1 mw0 help"
           onMouseEnter={ev=>{setPathTip({label:`${eData?.icon||""} ${eData?.name||""} ${lv>=0?"+"+lv:lv}`,desc:tipText,color:col});setPathTipPos({x:ev.clientX,y:ev.clientY})}}
           onMouseLeave={()=>setPathTip(null)}
@@ -107,7 +106,7 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
           {resetPills>0&&phase!=="combat"&&<button onClick={onChangeElem} className="btn btn--s">🔮 Change</button>}
         </div>
         <div className="row gap-1 jc-sb p-1">
-          {ELEMENTS.map(e=><FlagSVG key={e.id} eData={e} level={fl[e.id]||0} isActive={e.id===elemId} isCountered={e.id===counteredElem}/>)}
+          {ELEMENTS.map(e=><FlagSVG key={e.id} eData={e} level={facStanding(run,e.id)} isActive={e.id===elemId} isCountered={e.id===counteredElem}/>)}
         </div>
       </div>)})()}
   </div>)}
