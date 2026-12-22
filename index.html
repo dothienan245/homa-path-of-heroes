@@ -14760,12 +14760,20 @@ Object.assign(I18N_VI, {
   "Any substat": "Mọi chỉ số phụ",
   "Filter by main stat": "Lọc theo chỉ số chính",
   "Filter by substat": "Lọc theo chỉ số phụ",
-  "−1 turn": "−1 lượt"
+  "−1 turn": "−1 lượt",
+  "Your entry follows your hero again. Reforged gear could make the server refuse the new build, so the board kept an old Power while the stage went on rising; duels of such heroes were not recorded either": "Mục của bạn lại theo đúng nhân vật. Đồ tái luyện có thể khiến máy chủ từ chối bộ đồ mới, nên bảng giữ lực chiến cũ trong khi số ải vẫn tăng; song đấu của các nhân vật này cũng không được ghi lại",
+  "Opening the Hero Board brings your entry up to date without a new Endless best, and tells you if the server does not accept your build": "Mở Bảng Anh Hùng là mục của bạn được cập nhật, không cần lập kỷ lục Vô Tận mới; nếu máy chủ không nhận bộ đồ thì có báo ngay",
+  "A note says that Power on the board leaves out rank blessings; your own entry shows both numbers": "Có ghi chú rằng lực chiến trên bảng không tính phúc lành; mục của chính bạn hiện cả hai con số",
+  "Your entry still shows an older build: the server did not accept a part of the new one.": "Mục của bạn vẫn là bản cũ: máy chủ không chấp nhận một phần của bản mới.",
+  "Your new gear shows on the board after it has cleared an Endless stage.": "Đồ mới sẽ hiện trên bảng sau khi vượt một ải Vô Tận.",
+  "Power here leaves out rank blessings, so it is lower than on the main menu.": "Lực chiến ở đây không tính phúc lành thăng bậc nên thấp hơn ở menu chính.",
+  "This is your hero as it was at the last logged clear. It follows when you open this tab or set a new Endless best.": "Đây là nhân vật của bạn ở lần vượt ải được ghi nhận gần nhất. Mục này cập nhật khi bạn mở tab này hoặc lập kỷ lục Vô Tận mới."
 });
 _R(/^Now · Lv\.(\d+)$/, m => `Hiện tại · Cấp ${m[1]}`);
 _R(/^Next step at Lv\.(\d+):$/, m => `Mốc kế tiếp ở Cấp ${m[1]}:`);
 _R(/^on (Fire|Water|Wood|Metal|Earth)$/, m => `vào hệ ${T(m[1])}`);
 _R(/^(\w+) counters (\w+), so the two factions stand against each other\. As your proficiency with \w+ grows, some of your own stats go down, until Lv\.50\.$/, m => `Hệ ${T(m[1])} khắc hệ ${T(m[2])} nên hai phe đối lập nhau. Thành thạo hệ ${T(m[1])} của bạn càng cao thì một số chỉ số của chính bạn càng giảm, dừng lại ở Cấp 50.`);
+_R(/^Main menu, with blessings: (\d+)$/, m => `Menu chính, có phúc lành: ${m[1]}`);
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16546,6 +16554,8 @@ const BOARD = (() => {
   st.pub = st.pub || {};
   st.cl = st.cl || {};
   st.moved = st.moved || {};
+  st.sent = st.sent || {};
+  st.bad = st.bad || {};
   const save = () => {
     try {
       localStorage.setItem("homa_board", JSON.stringify(st));
@@ -16580,6 +16590,7 @@ const BOARD = (() => {
   const get = path => fetch(TEL_URL + path).then(r => r.json()).catch(() => null);
   const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   let cloudBusy = false;
+  const sig = p => `${cardHash(heroCard(p)).slice(0, 14)}:${p.cl || 1}:${p.masteryLv || 0}`;
   let busy = false;
   let inflightB = null;
   const flush = () => {
@@ -16672,10 +16683,21 @@ const BOARD = (() => {
             why: j.why || null,
             season: PVP_SEASON
           };
+          st.sent[hid] = sig(p);
+          delete st.bad[hid];
+          save();
+        } else if (j && j.error === "card") {
+          st.bad[hid] = String(j.why || "");
           save();
         }
         return j;
       });
+    },
+    bad: cid => st.bad[hidOf(cid)] ?? null,
+    refresh(p) {
+      const hid = hidOf(p.charId);
+      if (!this.on() || !this.published(p.charId) || !p.boardChain?.head || st.sent[hid] === sig(p)) return Promise.resolve(null);
+      return TEL.flushAll().then(flushAll).then(() => st.out.some(e => e.hid === hid) ? null : this.publish(p));
     },
     published: cid => {
       const x = st.pub[hidOf(cid)];
@@ -16786,6 +16808,8 @@ const BOARD = (() => {
     forgetLocal: () => {
       st.rc = {};
       st.pub = {};
+      st.sent = {};
+      st.bad = {};
       st.cl = {};
       st.out = [];
       save();
@@ -22992,6 +23016,9 @@ const CHANGE_LOGS = [{
     cat: "Factions",
     items: ["The opposing faction has its own box, always open: who it is and why, what it costs you now, the next step and the most it can cost, and how your hits change against both factions", "After a change of faction the standings show the right opposing faction; before, the old one stayed below zero and the new one showed 0 although its losses already applied"]
   }, {
+    cat: "Hero Board",
+    items: ["Your entry follows your hero again. Reforged gear could make the server refuse the new build, so the board kept an old Power while the stage went on rising; duels of such heroes were not recorded either", "Opening the Hero Board brings your entry up to date without a new Endless best, and tells you if the server does not accept your build", "A note says that Power on the board leaves out rank blessings; your own entry shows both numbers"]
+  }, {
     cat: "Equipment",
     items: ["Filter the bag by main stat, for one type or for all gear, with the number of pieces for each stat; substats have their own filter"]
   }, {
@@ -26491,13 +26518,15 @@ function HeroDetail({
     className: "fs-sm c-2"
   }, React.createElement("span", null, "Total Power"), " ", React.createElement("b", {
     className: "c-g fs-lg"
-  }, pw)), React.createElement("div", {
+  }, pw)), mine && me && React.createElement("div", {
+    className: "fs-xs c-2"
+  }, `Main menu, with blessings: ${powerOf(me)}`), React.createElement("div", {
     className: "hb-stats"
   }, React.createElement("span", null, React.createElement("span", null, "Level"), React.createElement("b", null, x.cl || 1)), React.createElement("span", null, React.createElement("span", null, "Endless best"), React.createElement("b", null, x.best)), React.createElement("span", null, React.createElement("span", null, "Sets"), React.createElement(SetChips, {
     eq: x.card?.eq
   }))))), old && React.createElement("div", {
     className: "fs-xs c-2 hb-old"
-  }, "This is your hero as it was at the last logged clear. The entry follows after your next Endless best."), x.why && React.createElement("div", {
+  }, "This is your hero as it was at the last logged clear. It follows when you open this tab or set a new Endless best."), x.why && React.createElement("div", {
     className: "fs-xs c-w hb-unvb"
   }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, "It stays on the board until it is checked.")), m && React.createElement("div", {
     className: "fs-sm hb-dart"
@@ -26536,6 +26565,7 @@ function HeroDetail({
     className: "fs-xs c-2 ta-r"
   }, "Finish this battle or go back to the main menu to challenge."));
 }
+const badPart = w => /skill|martial/.test(w) ? "Martial Art" : /gear|stat|enhance/.test(w) ? "Gear" : "Hero";
 const BOARD_WHY = {
   "older save": "an older save",
   "imported save": "an imported save",
@@ -26557,6 +26587,8 @@ function HeroBoardView({
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState(() => BOARD.published(player.charId));
+  const [bad, setBad] = useState(() => BOARD.bad(player.charId));
+  const [waits, setWaits] = useState(false);
   const best = player.achievements?.endlessBest || 0;
   const l2 = BOARD.on();
   const oldAgree = TEL.state(2) === "yes" && !l2;
@@ -26574,14 +26606,31 @@ function HeroBoardView({
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    if (locked) return;
+    let on = true;
+    BOARD.refresh(player).then(j => {
+      if (!on || !j) return;
+      setBad(BOARD.bad(player.charId));
+      setWaits(!!(j.ok && j.wait));
+      if (j.ok) {
+        setMine(BOARD.published(player.charId));
+        load();
+      }
+    });
+    return () => {
+      on = false;
+    };
+  }, [player.charId]);
   const enroll = () => {
     setBusy(true);
     BOARD.publish(player).then(j => {
       setBusy(false);
+      setBad(BOARD.bad(player.charId));
       if (j?.ok) {
         setMine(BOARD.published(player.charId));
         load();
-      } else flash(j?.error === "stage" ? "⏳ Your next Endless clear (stage 20 or higher) enters your hero" : "❌ The Hero Board cannot be reached");
+      } else if (j?.error !== "card") flash(j?.error === "stage" ? "⏳ Your next Endless clear (stage 20 or higher) enters your hero" : "❌ The Hero Board cannot be reached");
     });
   };
   const rows = tab === "top" ? data?.top || [] : near || [];
@@ -26638,7 +26687,17 @@ function HeroBoardView({
     onClick: onAskData
   }, "Share play data")) : best < PVP_RULES.boardFrom ? React.createElement("span", {
     className: "fs-sm"
-  }, `Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null), React.createElement("details", {
+  }, `Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null), (bad != null || waits) && React.createElement("div", {
+    className: "inset hb-me fs-sm",
+    role: "status"
+  }, bad != null ? React.createElement("span", {
+    className: "f1"
+  }, React.createElement("b", {
+    className: "c-w"
+  }, "\u26A0 "), React.createElement("span", null, "Your entry still shows an older build: the server did not accept a part of the new one."), " ", React.createElement("b", null, badPart(bad)), " ", React.createElement("span", {
+    className: "c-2",
+    "data-notr": true
+  }, "(", bad, ")")) : React.createElement("span", null, "Your new gear shows on the board after it has cleared an Endless stage.")), React.createElement("details", {
     className: "hb-rules",
     open: typeof window !== "undefined" && window.innerWidth > 900
   }, React.createElement("summary", null, React.createElement("b", {
@@ -26704,7 +26763,9 @@ function HeroBoardView({
       setSel(x.hid);
       setSheet(true);
     }
-  }))), locked ? React.createElement("div", {
+  }))), React.createElement("div", {
+    className: "fs-xs c-2 mt-2 hb-nob"
+  }, "Power here leaves out rank blessings, so it is lower than on the main menu."), locked ? React.createElement("div", {
     className: "fs-xs c-2 mt-2"
   }, "\uD83D\uDD12 A battle is in progress: you can look, but duels are locked.") : !canFight && React.createElement("div", {
     className: "fs-xs c-2 mt-2"

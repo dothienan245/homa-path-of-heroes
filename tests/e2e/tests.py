@@ -1847,7 +1847,19 @@ def t_v113h(g):
             for id_, x, a in zip(l, q, art):
                 if not (f"foe/{id_}_" in x["src"] and x["ok"] and x["in"] and x["free"] and abs(x["size"] - a["h"] / 42) < .05 and (x["up"] > 4) == bool(a.get("l"))): o.append((id_, x))
         r[f"field{w}"] = o or True
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),...Object.values(RIVAL_L).filter(x=>/[a-z]/.test(x)),'Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.3h"
+    # the Hero Board: the own entry is sent again when the tab opens; a refused part and new gear are told; both Power numbers of the own entry
+    P.set_viewport_size({"width": 1440, "height": 900}); k, p = save_key(g); p["boardChain"] = dict(seq=5, head="b" * 28, best=30, season="1.1.3"); p["achievements"]["endlessBest"] = 30
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); hid = P.evaluate("c=>BOARD.hid(c)", p["charId"]); sent = []; ans = {"v": {"ok": 0, "error": "card", "why": "substat atkPct"}}
+    M = json.loads(json.dumps(BOARD_MOCK)); M["top"][0]["hid"] = hid; P.unroute("**/b/board*"); P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(M)))
+    P.route("**/b/publish", lambda rt: (sent.append(json.loads(rt.request.post_data)), rt.fulfill(status=200, content_type="application/json", body=json.dumps(ans["v"]))))
+    P.evaluate("""([h])=>{const t=JSON.parse(localStorage.getItem('homa_tel')||'{}');localStorage.setItem('homa_tel',JSON.stringify({...t,id:t.id||'testbrowser0aaaa',seq:t.seq||0,out:[],chars:t.chars||{},nChar:1,l1:'yes',l2:'yes',v1:'1.1.3c',v2:'1.1.3c'}));
+      localStorage.setItem('homa_board',JSON.stringify({pub:{[h]:{t:Date.now(),best:30,elem:'fire',status:'ok',why:null,season:'1.1.3'}}}))}""", [hid])
+    def board(): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.keyboard.press("u"); P.wait_for_timeout(1200); return P.locator(".hb-tab").inner_text()
+    t = board(); r["b_refused"] = len(sent) == 1 and sent[0]["head"] == "b" * 28 and "did not accept" in t and "substat atkPct" in t
+    r["b_power"] = f"Main menu, with blessings: {P.evaluate('p=>powerOf(p)', p)}" in t and "leaves out rank blessings" in t
+    ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
+    t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),...Object.values(RIVAL_L).filter(x=>/[a-z]/.test(x)),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Power here leaves out rank blessings, so it is lower than on the main menu.','Main menu, with blessings: 5','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.3h"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}

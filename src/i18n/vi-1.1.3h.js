@@ -32,8 +32,16 @@ Object.assign(I18N_VI,{
   "Filter by main stat":"Lọc theo chỉ số chính",
   "Filter by substat":"Lọc theo chỉ số phụ",
   "−1 turn":"−1 lượt",
+  "Your entry follows your hero again. Reforged gear could make the server refuse the new build, so the board kept an old Power while the stage went on rising; duels of such heroes were not recorded either":"Mục của bạn lại theo đúng nhân vật. Đồ tái luyện có thể khiến máy chủ từ chối bộ đồ mới, nên bảng giữ lực chiến cũ trong khi số ải vẫn tăng; song đấu của các nhân vật này cũng không được ghi lại",
+  "Opening the Hero Board brings your entry up to date without a new Endless best, and tells you if the server does not accept your build":"Mở Bảng Anh Hùng là mục của bạn được cập nhật, không cần lập kỷ lục Vô Tận mới; nếu máy chủ không nhận bộ đồ thì có báo ngay",
+  "A note says that Power on the board leaves out rank blessings; your own entry shows both numbers":"Có ghi chú rằng lực chiến trên bảng không tính phúc lành; mục của chính bạn hiện cả hai con số",
+  "Your entry still shows an older build: the server did not accept a part of the new one.":"Mục của bạn vẫn là bản cũ: máy chủ không chấp nhận một phần của bản mới.",
+  "Your new gear shows on the board after it has cleared an Endless stage.":"Đồ mới sẽ hiện trên bảng sau khi vượt một ải Vô Tận.",
+  "Power here leaves out rank blessings, so it is lower than on the main menu.":"Lực chiến ở đây không tính phúc lành thăng bậc nên thấp hơn ở menu chính.",
+  "This is your hero as it was at the last logged clear. It follows when you open this tab or set a new Endless best.":"Đây là nhân vật của bạn ở lần vượt ải được ghi nhận gần nhất. Mục này cập nhật khi bạn mở tab này hoặc lập kỷ lục Vô Tận mới.",
 });
 _R(/^Now · Lv\.(\d+)$/,m=>`Hiện tại · Cấp ${m[1]}`);
 _R(/^Next step at Lv\.(\d+):$/,m=>`Mốc kế tiếp ở Cấp ${m[1]}:`);
 _R(/^on (Fire|Water|Wood|Metal|Earth)$/,m=>`vào hệ ${T(m[1])}`);
 _R(/^(\w+) counters (\w+), so the two factions stand against each other\. As your proficiency with \w+ grows, some of your own stats go down, until Lv\.50\.$/,m=>`Hệ ${T(m[1])} khắc hệ ${T(m[2])} nên hai phe đối lập nhau. Thành thạo hệ ${T(m[1])} của bạn càng cao thì một số chỉ số của chính bạn càng giảm, dừng lại ở Cấp 50.`);
+_R(/^Main menu, with blessings: (\d+)$/,m=>`Menu chính, có phúc lành: ${m[1]}`);
