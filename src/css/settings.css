@@ -40,7 +40,7 @@
 .hb-row{border:1px solid var(--line);border-radius:8px;background:var(--inset)}.hb-row.mine{border-color:var(--gold)}.hb-row.open{box-shadow:var(--shadow-sm,none)}
 .hb-main{display:grid;grid-template-columns:2rem 2rem minmax(9rem,1.4fr) minmax(8rem,1.2fr) 3.6rem 4.6rem auto;align-items:center;gap:.5rem;width:100%;text-align:left;padding:.45rem .6rem;min-height:56px}
 .hb-rank{font-size:var(--fs-lg);font-weight:600;color:var(--gold);text-align:center}
-.hb-el{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--panel);font-size:var(--fs-md)}
+.hb-el{display:grid;place-items:center;width:2.25rem;height:2.25rem;box-sizing:border-box;border-radius:50%;background:var(--panel);border:2px solid var(--cat,var(--line-strong));overflow:hidden;font-size:var(--fs-md)}
 .hb-who,.hb-art,.hb-num{display:flex;flex-direction:column;min-width:0}.hb-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-code{font-weight:400;font-size:var(--fs-xs)}
 .hb-artn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-num{align-items:center;text-align:center;font-variant-numeric:tabular-nums}
 .hb-rank{text-align:center}.hb-sets{display:flex;flex-wrap:nowrap;gap:4px;overflow:hidden;font-size:var(--fs-xs)}

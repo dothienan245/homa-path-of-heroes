@@ -116,6 +116,25 @@ function FoeHead({e,target,ghost,lethal}){
     <HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={target?9:7} ghost={ghost}/>
     {fx.length>0&&<div className="uh-fx">{show.map(f=><EffectChip key={f.id} fx={f} size={target?undefined:"sm"}/>)}{more>0&&<span className="uh-m" data-notr>+{more}</span>}</div>}
   </div>}
+// v1.1.3e: point at an enemy and its information opens right beside it (left of it, or right when there is no room), never over it.
+// Read from the top: who it is, what it does next, its numbers, what lies on it.
+function FoeTip({e,at,info,intent}){
+  const ref=useRef(null);
+  useLayoutEffect(()=>{const el=ref.current;if(!el||!at)return;const u=at.getBoundingClientRect(),h=at.querySelector(".u-head")?.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,w=el.offsetWidth,t=el.offsetHeight;
+    const L=Math.min(u.left,h?h.left:u.left),R=Math.max(u.right,h?h.right:u.right),top=h?h.top:u.top,mid=(top+u.bottom)/2;
+    // of the places that touch this enemy without covering it, take the one that hides least of the others
+    const rest=[...document.querySelectorAll(".arena2 .unit:not(.dead),.arena2 .u-head,.boss-bar,.skills2,.controls")].filter(x=>x!==at&&!at.contains(x)).map(x=>{const b=x.getBoundingClientRect(),k=x.matches(".unit.left")?b.width*.24:0;return{left:b.left+k,right:b.right-k,top:b.top,bottom:b.bottom}});   // a drawn hero fills only the middle of its square
+    let best=null;[L-w-12,R+12].forEach(x=>{if(x<6||x+w>W-6)return;[mid-t/2,u.bottom-t*.35,top-t*.65,u.bottom-t,top].forEach((y0,i)=>{const y=Math.max(6,Math.min(y0,H-t-6));
+      const c=rest.reduce((a,b)=>a+Math.max(0,Math.min(b.right,x+w)-Math.max(b.left,x))*Math.max(0,Math.min(b.bottom,y+t)-Math.max(b.top,y)),0)+i*40;if(!best||c<best.c)best={c,x,y}})});
+    if(!best)best={x:Math.max(6,Math.min(L-w-12,W-w-6)),y:Math.max(6,Math.min(mid-t/2,H-t-6))};
+    el.style.left=`${Math.round(best.x)}px`;el.style.top=`${Math.round(best.y)}px`;el.style.visibility="visible"});
+  const fx=enemyEffects(e).sort((a,b)=>fxRank(a)-fxRank(b)),el=ELEM_MAP[e.elemId];
+  return ReactDOM.createPortal(<div className="foe-tip" role="tooltip" ref={ref}>
+    <div className="ft-h"><span className={`medal el--${e.elemId||"none"}`}>{el?.icon||"·"}</span><b>{e.name}</b><span className="c-2">{e.isMilestone?"Milestone Boss":e.isBoss?"Boss":e.isElite?"Elite":""}</span></div>
+    {intent&&<div className="ft-n"><span className="ft-l">Next turn</span><IntentTag it={intent} full/></div>}
+    <div className="ft-s"><div><span>HP</span><b>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
+    {fx.length>0&&<div className="ft-f"><span className="ft-l">Effects</span>{fx.map(f=>{const d=EFFECTS[f.id];return d&&<div key={f.id} className={d.kind==="debuff"?"bad":"good"}><span className="ico">{d.icon}</span><span>{d.name}</span><b><span data-notr>{f.stacks>1?`×${f.stacks}`:""}</span>{f.turns>0?<span>{`${f.turns} turns`}</span>:null}</b></div>})}</div>}
+  </div>,document.body)}
 function BossBar({e,run,target,ghost,onPick,lethal}){
   const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));
   return <div className={`boss-bar${target?" is-t":""}`} onClick={onPick}>
@@ -149,7 +168,8 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
     if(tgt.hasAoeResist&&(pm.aoe||pm.semiAoe))d=Math.floor(d*0.5);if((tgt.defBreakTurns||0)>0)d=Math.floor(d*1.5);ghost=Math.min(tgt.hp,Math.max(0,d-(tgt.shield||0)))}
   const ms=isMilestoneStage(run.mode,stage);
   const bossU=run.enemies.find(e=>e.hp>0&&(e.isBoss||isRival(e)));const inFight=phase==="combat";
-  const[tipFoe,setTipFoe]=useState(null);const tf=tipFoe!=null&&run.enemies.find(e=>e.id===tipFoe&&e.hp>0);
+  const[tipFoe,setTipFoe]=useState(null);const tf=tipFoe&&run.enemies.find(e=>e.id===tipFoe.id&&e.hp>0);const tipT=useRef(null);
+  const foeIn=(e,el)=>{if(byTouch())return;clearTimeout(tipT.current);tipT.current=setTimeout(()=>setTipFoe({id:e.id,el}),180)},foeOut=()=>{clearTimeout(tipT.current);setTipFoe(null)};useEffect(()=>()=>clearTimeout(tipT.current),[]);
   const pw=useMemo(()=>powerOf(run),[run.equips,run.cl,run.buffs,run.martial,run.masteryLv,run.elemId]);
   return(<div className="battle" data-speed={autoSpeed===2?2:1}>
     <CrBar run={run}/>
@@ -166,7 +186,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             <div className="u-sprite"><HeroPic elem={elem?.id}/></div>
           </div>}
           {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={()=>alive&&setTipFoe(e.id)} onMouseLeave={()=>setTipFoe(null)} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
               aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...spotStyle(foeSpot(i,run.enemies.length,run))}}>
               {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
               <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
@@ -178,8 +198,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl spd${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
           </div>
           {bossU&&<BossBar e={bossU} run={run} target={tgt===bossU} ghost={tgt===bossU?ghost:0} lethal={inFight&&!!enemyIntent(bossU,run)?.lethal} onPick={()=>onTarget(run.enemies.indexOf(bossU))}/>}
-          {tf&&<div className="panel foe-tip" aria-hidden="true"><b>{tf.name}</b>{inFight&&<div className="ft-i"><span>Next turn:</span><IntentTag it={enemyIntent(tf,run)} full/></div>}
-            <div className="ft-s">{eInfo(tf).map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div></div>}
+          {tf&&<FoeTip e={tf} at={tipFoe.el} info={eInfo(tf)} intent={inFight?enemyIntent(tf,run):null}/>}
           {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
           {phase==="combat"&&wave>0&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
           {castFx&&<div className="flash" key={"p"+run.combatSeq}>{castFx.move.icon} {castFx.move.name}</div>}
@@ -206,7 +225,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             </button>})}
           <button onClick={onShowSkillPlan} className={`btn sk-set${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙</button>
           {/* v1.1.3d: when the wave is over the way on takes the place of the skills, in the same round shape */}
-          {phase==="loot_ready"&&wave>=tw&&onMenu&&!hunt&&<button onClick={onMenu} className="btn go2 go2--s" title="Save this run and go back to the main menu"><span className="sk-icon">☰</span><span className="sk-dmg">Main menu</span></button>}
+          {onMenu&&(phase==="hunt_complete"||phase==="loot_ready"&&wave>=tw)&&<button onClick={onMenu} className="btn go2 go2--s" title={hunt?"Go back to the main menu":"Save this run and go back to the main menu"}><span className="sk-icon">☰</span><span className="sk-dmg">Main menu</span></button>}
           {phase==="loot_ready"&&(()=>{const boss=wave===tw-1;return <button onClick={onNext} className={`btn ctl go go2${boss?" boss":""}`}><span className="sk-key in" title="Space" aria-hidden="true">␣</span>
             <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M12.500 5l7 7-7 7"/></svg>
             <span className="sk-dmg">{boss?"Boss Wave":wave>=tw?"Next stage":"Next wave"}</span></button>})()}
@@ -216,7 +235,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
       <div className={`panel logpanel${logOpen?" open":""}`}>
         <button className="btn log-toggle" aria-expanded={logOpen} aria-label={logOpen?"Hide the log":"Show the log"} title={logOpen?"Hide the log":"Show the log"} onClick={()=>setLogOpen(o=>!o)}>
           <svg className="lt-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>
-          <span className="lt-t">{logOpen?"Hide the log":"Show the log"}</span><span className="lt-a" aria-hidden="true">{logOpen?"▴":"▾"}</span></button>
+          <span className="lt-t">{logOpen?"Hide the log":"Show the log"}</span><span className="lt-a" aria-hidden="true">{logOpen?"✕":"▾"}</span></button>
         <div className="log-tabs"><button className="btn btn--ghost log-big" aria-pressed={logOpen} aria-label={logOpen?"Make the log small":"Make the log large"} title={logOpen?"Make the log small":"Make the log large"} onClick={()=>setLogOpen(o=>!o)}>
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{logOpen?<path d="M3 13l4-4M7 13V9H3M13 3L9 7M9 3v4h4"/>:<path d="M9 7l4-4M9 3h4v4M7 9l-4 4M7 13H3V9"/>}</svg></button>
           <div role="tablist" className="log-tl">

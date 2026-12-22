@@ -20,7 +20,7 @@ function App(){
   const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
   const[showMenu,setShowMenu]=useState(false);   // v1.0.4: settings + menu popover
   const[dismTarget,setDismTarget]=useState(null);const[hoverEquip,setHoverEquip]=useState(null);
-  const[gearSlot,setGearSlot]=useState(null);const[cmpSlot,setCmpSlot]=useState(null);const[gearClose,setGearClose]=useState(0);const[heroPane,setHeroPane]=useState("gear");
+  const[gearSlot,setGearSlot]=useState(null);const[heroPane,setHeroPane]=useState("gear");
   // v6.6.5: Universal Upgrade Dropbox state
   const[upgradeTarget,setUpgradeTarget]=useState(null); // {item, source:'equip'|'inv', idx}
   // Keep upgradeTarget synced with live run state
@@ -135,7 +135,8 @@ function App(){
     if(!run.pvp?.did)setDuelCheck("off");
     else{setDuelCheck("wait");BOARD.battle(run.pvp,r.win).then(j=>setDuelCheck(j?.ok?"ok":"no"))}
     r.win?SFX.levelUp():SFX.die()},[run]);
-  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"){leaveDuel(false);return}if(run){const isResumable=run.phase==="combat"||run.phase==="loot_ready"||run.phase==="transition"||run.phase==="hunt_complete";
+  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"){leaveDuel(false);return}if(run){const isResumable=run.phase==="combat"||run.phase==="loot_ready"||run.phase==="transition";   // v1.1.3e: a finished hunt has nothing left to resume
+    
     const p=runToPlayer(run);
     withTransition("back",()=>{setPausedRun(isResumable?returnMergeSlots(run):null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
   const onResumeGame=useCallback(ev=>{if(pausedRun){withTransition("zoom",()=>{setRun(pausedRun);setPausedRun(null);setScreen("run");setTab("battle");setHubTab("home")},ev?.currentTarget)}},[pausedRun]);
@@ -494,6 +495,8 @@ function App(){
       pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:newStage?`⛰ Stage ${stage}!`:`⚔ Wave ${wave}`,cls:"sys"}],
       defBuff:0,reflectActive:false,dodge:0,targetIdx:0};
     return resolveEnemyPhase(ns)}),[]);
+  // v1.1.3e: after the boss of a Hunt there is no next wave — the hunt is complete at once, with Replay and Main menu
+  useEffect(()=>{if(run&&run.mode?.startsWith?.("hunt_")&&run.phase==="loot_ready"&&run.wave>=run.tw)doNext()},[run?.phase,run?.wave,doNext]);
 
   const collectLoot=useCallback(()=>setRun(s=>{
     let inventory=[...s.inventory];let elem=s.elem,pills=[...(s.pills||[])];let resetPills=s.resetPills||0;
@@ -605,9 +608,9 @@ function App(){
     if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
       if(x){ev.preventDefault();x.click()}else if(keyRef.current.showMenu){ev.preventDefault();keyRef.current.setShowMenu(false)}return}
     const k=keyRef.current;
-    if(k.screen==="menu"){if(document.querySelector("[data-close]"))return;const i=+ev.key;if(i>=1&&i<=HUB_TABS.length){ev.preventDefault();k.goHub(HUB_TABS[i-1].k)}return}
+    if(k.screen==="menu"){if(document.querySelector("[data-close]:not(.bag-dx)"))return;const i=+ev.key;if(i>=1&&i<=HUB_TABS.length){ev.preventDefault();k.goHub(HUB_TABS[i-1].k)}return}
     if(k.screen!=="run"||!k.run||k.run.mode==="camp")return;
-    if(document.querySelector("[data-close]"))return;   // a dialog is open: tab keys wait
+    if(document.querySelector("[data-close]:not(.bag-dx)"))return;   // a dialog is open: tab keys wait
     const t=TAB_KEYS[ev.key.toLowerCase()];if(t){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
   useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
@@ -637,9 +640,11 @@ function App(){
               </Section>
             </div>
             <div className="hero-mid">
-              <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span></div>
+              <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
+                {ELEM_MAP[run.elemId]&&<span className={`gh-fac el--${run.elemId}`} title={`${ELEM_MAP[run.elemId].name} Faction`}><span className={`medal el--${run.elemId}`}>{ELEM_MAP[run.elemId].icon}</span><span className="gh-fl">{`${ELEM_MAP[run.elemId].name} Faction`}</span></span>}
+                <button className="btn btn--sm gh-adv" onClick={()=>setShowEquipRec(true)}>Gear Advisor</button></div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} focus={gearSlot} onFocus={k=>{if(k===null){setGearClose(x=>x+1)}setGearSlot(k)}} cmpSlot={cmpSlot} onAdvisor={()=>setShowEquipRec(true)}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} focus={gearSlot} onFocus={setGearSlot}/>
               </div>
               {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
               {liveUpgradeTarget&&<div className="up-ovl ovl" onClick={e=>{if(e.target===e.currentTarget)setUpgradeTarget(null)}}><div className="panel panel--main modal fade-in up-modal" role="dialog" aria-modal="true" aria-label="Upgrade">
@@ -653,7 +658,7 @@ function App(){
               <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)} focus={gearSlot} onFocus={setGearSlot} onCmp={setCmpSlot} closeKey={gearClose}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)} onCmp={setGearSlot}/>
             </div>
           </div>);
   const artsView=run&&(<div className="grid-2">
@@ -703,7 +708,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.3d</span>
+        <span className="c-2 fs-sm ls-2">v1.1.3e</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

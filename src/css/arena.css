@@ -79,7 +79,12 @@
 .boss-bar.is-t{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.bb-h{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm)}.bb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bb-h .medal{width:28px;height:28px;flex:0 0 28px;font-size:1rem}.bb-f{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}.bb-f .uh-fx{justify-content:flex-start;flex-wrap:nowrap;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:3px 9px 6px 0}.bb-f .uh-fx>*{flex:0 0 auto}.bb-i .intent.full{flex-wrap:nowrap;white-space:nowrap}
 .bb-i{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);white-space:nowrap}
-.foe-tip{position:absolute;z-index:30;top:10px;left:10px;width:236px;padding:8px 10px;font-size:var(--fs-xs);pointer-events:none}.ft-i{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}.ft-s{display:grid;grid-template-columns:1fr 1fr;gap:1px 12px}.ft-s>div{display:flex;justify-content:space-between}
+/* what an enemy is about: beside it while the pointer rests on it, or in the sheet when it is held */
+.foe-tip{position:fixed;left:0;top:0;visibility:hidden;z-index:900;width:252px;box-sizing:border-box;padding:9px 12px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-xs);line-height:1.3;pointer-events:none;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:var(--rad-m);box-shadow:var(--shadow-lg)}
+.ft-h{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm)}.ft-h .medal{width:24px;height:24px;font-size:.875rem}.ft-h>b{flex:1;min-width:0}.ft-h>.c-2{font-size:var(--fs-xs)}
+.ft-l{color:var(--text-2)}.ft-n{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.ft-n .intent.full{max-width:100%}
+.ft-s{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ft-s>div{display:flex;justify-content:space-between;gap:6px}.ft-s>div:first-child{grid-column:1/-1}.ft-s span{color:var(--text-2)}
+.ft-f{display:flex;flex-direction:column;gap:1px}.ft-f>div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:baseline}.ft-f>div>b{display:flex;gap:6px}.ft-f .bad>.ico{color:var(--danger)}
 /* buttons on the field */
 .controls{position:absolute;top:8px;right:8px;z-index:26;display:flex;flex-wrap:nowrap;gap:5px}.controls .ctl{min-width:40px;min-height:36px;padding:0 8px;justify-content:center;font-weight:600}
 .controls .ctl.auto{min-width:40px;flex:none}.controls .ctl:not(.on):not(.hot){background:color-mix(in srgb,var(--btn-bg) 90%,transparent)}
@@ -89,14 +94,14 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .logpanel.panel{justify-self:end;width:300px;height:112px;margin:0 10px 10px 0;padding:0;background:color-mix(in srgb,var(--panel) 90%,transparent)}
 .logpanel .log-tabs{align-items:center;padding:4px 8px 0;flex-direction:row-reverse;justify-content:space-between}.log-tl{display:flex;gap:2px}.log-tab{min-height:28px}.log-big{min-height:28px;min-width:28px;padding:0;border:1px solid var(--btn-line)}
 .logpanel>.log-body{flex:1 1 0;min-height:0}.log-toggle{display:none}
-.logpanel.panel.open{position:absolute;align-self:stretch;z-index:40;right:0;bottom:0;top:52px;height:auto;margin:0;width:min(460px,60%);background:var(--panel);box-shadow:var(--shadow-lg)}
+.logpanel.panel.open{position:absolute;align-self:stretch;z-index:40;right:10px;bottom:130px;top:52px;height:auto;margin:0;width:min(460px,60%);background:var(--panel);box-shadow:var(--shadow-lg)}
 @media (max-width:1100px),(max-height:500px){
   .battle{height:100%}.actor-card .ac-sub>span:nth-of-type(-n+2){display:none}
   .skills2{margin-right:62px}
   .logpanel.panel:not(.open){width:44px;height:44px;margin:0 10px 42px 0;border:0;background:none;box-shadow:none}.logpanel:not(.open)>.log-toggle{width:100%;height:100%;min-height:0;padding:0;justify-content:center;border:1px solid var(--btn-line);border-radius:50%;background:var(--btn-bg)}
-  .logpanel:not(.open) .lt-t,.logpanel:not(.open) .lt-a,.logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body,.log-big,.logpanel.open .lt-i{display:none}
+  .logpanel:not(.open) .lt-t,.logpanel:not(.open) .lt-a,.logpanel:not(.open)>.log-tabs,.logpanel:not(.open)>.log-body,.log-big,.logpanel.open .lt-i,.logpanel.open .lt-t{display:none}
   .log-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:0 8px;font-size:var(--fs-xs);background:transparent}
-  .logpanel.panel.open{top:0;z-index:41}.logpanel.open>.log-toggle{flex:0 0 auto;border:0;border-bottom:1px solid var(--line)}
+  .logpanel.panel.open{top:0;z-index:41}.logpanel.open>.log-toggle{position:absolute;top:2px;right:2px;z-index:1;width:40px;min-height:36px;justify-content:center;border:0;padding:0}.logpanel.open .log-tabs{flex-direction:row;padding-right:48px}
 }
 @media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(100dvh - 150px)}}
 /* a tall phone (only when "turn your phone" was passed): the skills over the card */
@@ -106,15 +111,16 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .battle-main{--base:74px}.unit{--rise:26;--xs:1.14}.unit.enemy{--h:24}.unit.enemy.boss{--h:40}.unit.player,.unit.rival,.unit.rival.boss{--h:56}.unit.clone{--h:46}
   .cards{width:244px;margin:0 0 5px 5px}.actor-card.panel{padding:3px 7px;gap:2px}.actor-card .ac-head{min-height:28px}.actor-card .ac-name,.actor-card .ac-sub{line-height:1.2}
   .ac-hp>.hpbar{height:8px!important}.ac-foot{height:26px}.ac-foot>.fxrow .fxc{width:20px;height:20px}.ac-foot>.fxrow .fxc-i{font-size:.75rem}
-  .skills2{gap:11px;height:78px;margin:0 6px 8px 0}.skill2{flex-basis:66px;width:66px;height:66px}.skill2 .sk-icon{font-size:2.1rem}.sk-cdn{font-size:1.7rem}.skill2 .sk-fx .fxc.sm{width:18px;height:18px}.sk-dmg{bottom:-10px}
-  .sk-set{flex-basis:40px;width:40px;height:40px}.logpanel.panel:not(.open){width:40px;height:40px;margin:0 283px 27px 0}
+  .skills2{gap:11px;height:78px;margin:0 10px 8px 0}.skill2{flex-basis:66px;width:66px;height:66px}.skill2 .sk-icon{font-size:2.1rem}.sk-cdn{font-size:1.7rem}.skill2 .sk-fx .fxc.sm{width:18px;height:18px}.sk-dmg{bottom:-10px}
+  .sk-set{flex-basis:40px;width:40px;height:40px}.logpanel.panel:not(.open){width:40px;height:40px;margin:0 287px 27px 0}
   .go2{flex-basis:78px;width:78px;height:78px}.go2>svg{width:34px;height:34px}.go2>.sk-key{display:none}.go2--s{flex-basis:54px;width:54px;height:54px}.go2--s>.sk-dmg{padding:0 4px}
-  .battle-left.is-rest~.logpanel.panel:not(.open){margin-right:143px}.battle-left.is-rest:has(.go2--s)~.logpanel.panel:not(.open){margin-right:211px}
+  .battle-left.is-rest~.logpanel.panel:not(.open){margin-right:147px}.battle-left.is-rest:has(.go2--s)~.logpanel.panel:not(.open){margin-right:215px}
   .u-head{width:62px;gap:2px}.u-head.clone-h{width:92px}.u-head.is-t{width:128px}.u-head .hpbar{height:6px!important}
   .uh-fx{gap:7px;padding-bottom:4px}.uh-fx .fxc.sm{width:18px;height:18px}.u-head.is-t .uh-fx .fxc{width:20px;height:20px}.uh-fx .fxc-i{font-size:.75rem}
   .u-warn{right:calc(100% + 4px);bottom:0;width:18px;height:18px;font-size:var(--fs-xs)}
   .boss-bar{top:4px;left:auto;right:142px;transform:none;width:min(410px,54%);padding:3px 7px;gap:3px}.bb-h .medal{width:20px;height:20px;flex-basis:20px;font-size:.75rem}.boss-bar>.hpbar{height:8px!important}.bb-f{min-height:20px}.bb-f .fxc{width:20px;height:20px}.bb-i>span:first-child{display:none}
-  .foe-tip{display:none}.controls{top:4px;right:4px;gap:4px}.controls .ctl{min-width:34px;min-height:32px;padding:0 6px}.controls .ctl.auto{min-width:34px}
+  .logpanel.panel.open{left:0;right:auto;bottom:86px;width:41%}
+  .controls{top:4px;right:4px;gap:4px}.controls .ctl{min-width:34px;min-height:32px;padding:0 6px}.controls .ctl.auto{min-width:34px}
 }
 @media (max-height:375px) and (orientation:landscape){.unit{--rise:20}.unit.enemy{--h:21}.u-head{width:56px}.u-head.is-t{width:116px}}
 /* v1.1.3c: a chosen bag item opens docked at the bottom of the view, however long the bag is */
@@ -139,7 +145,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .cs-load{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-3)}.cs-load .btn{flex:1 1 200px}
 @media (max-height:500px) and (orientation:landscape){.rcv-m{gap:6px;max-width:min(720px,94vw)!important}}
 /* v1.1.3c: the main menu shows the hero in an upright frame, name and rank beside it */
-.hub-char .hc-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--sp-3);align-items:center;text-align:left;flex:1 1 auto;min-height:0}
+.hub-char .hc-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--sp-3);align-items:center;text-align:left;flex:1 0 auto;min-height:0}
 .hub-char .hc-fig{width:100%;height:auto;min-height:0;max-height:none;flex:none;aspect-ratio:3/4;padding:6px;gap:0;overflow:hidden;position:relative;border:1px solid var(--line-strong);
   background:radial-gradient(ellipse 46% 7% at 50% 95%,color-mix(in srgb,var(--text) 26%,transparent),transparent),radial-gradient(ellipse at 50% 38%,var(--gold-wash),transparent 72%),var(--inset)}
 .hub-char .hc-fig::after{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:calc(var(--rad-m) - 2px);pointer-events:none}

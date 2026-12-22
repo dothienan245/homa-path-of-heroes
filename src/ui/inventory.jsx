@@ -8,7 +8,8 @@ function Section({title,open:open0=true,children}){
 }
 
 // v1.1.3d: the figure with its six slots shows pictures only (rarity colour, set badge, level). Fixed main stats on the left, chosen ones on the right.
-// One slot is in focus at a time and the bag follows it; the worn piece opens in full (substats included) beside the bag's detail box.
+// The chosen slot opens its piece in full (substats included) beside the bag's detail box. v1.1.3e: the bag is never filtered by this; a piece
+// chosen in the bag brings up the worn piece of its slot, for comparison.
 const PD_L=["weapon","helmet","armor"],PD_R=["necklace","ring","boots"];
 function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose}){
   const it=run.equips[fi],slot=EQUIP_SLOTS[fi];
@@ -29,8 +30,8 @@ function SetList({run}){
   const n={};run.equips.forEach(e=>{if(e&&e.setId)n[e.setId]=(n[e.setId]||0)+1});
   const L=Object.entries(n).map(([id,c])=>{const st=SET_MAP[id];const steps=[2,3,4,6].filter(k=>st&&st["b"+k]);return{id,st,c,got:steps.filter(k=>k<=c).pop(),nx:steps.find(k=>k>c)}}).filter(x=>x.st).sort((a,b)=>(b.got||0)-(a.got||0)||b.c-a.c);
   return <div className="set-list"><div className="wb-t">Gear sets</div>{L.length?L.map(x=>{const b=x.st["b"+(x.got||x.nx)];return <div key={x.id} className={`sl${x.got?" on":""}`}><span className="ico">{x.st.icon}</span><b>{x.st.name}</b><span className="sl-n" data-notr>{`${x.c}/${x.got&&!x.nx?x.got:x.nx}`}</span><span className="sl-d">{b?.desc||""}</span></div>}):<div className="c-2">No set pieces worn</div>}</div>}
-function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,focus,onFocus,cmpSlot,onAdvisor}){
-  const shown=focus||cmpSlot,fi=shown?EQUIP_SLOTS.findIndex(x=>x.id===shown):-1;
+function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,focus,onFocus}){
+  const shown=focus,fi=shown?EQUIP_SLOTS.findIndex(x=>x.id===shown):-1;
   const cell=id=>{const i=EQUIP_SLOTS.findIndex(x=>x.id===id),slot=EQUIP_SLOTS[i],e=run.equips[i];
     return <div key={id} className={`gslot${shown===id?" on":""}`} data-slot={id}><ItemCell item={e} placeholder={slot.icon} sel={shown===id}
       drag={e&&!locked?{from:"equip",idx:i}:null} canDrop={d=>d&&d.from==="inv"&&d.slot===id&&!locked} onDrop={d=>{if(d.from==="inv"&&d.slot===id&&!locked)onEquip&&onEquip(d.idx)}}
@@ -39,11 +40,11 @@ function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgra
     {locked&&<div className="fs-xs c-2">🔒 In combat — gear changes wait until the wave ends</div>}
     <div className="gd-main">
       <div className="gd-col">{PD_L.map(cell)}</div>
-      <div className="gd-fig"><HeroPic elem={run.elemId}/><span className={`medal el--${run.elemId||"none"} medal--32`}>{ELEM_MAP[run.elemId]?.icon||""}</span></div>
+      <div className="gd-fig"><HeroPic elem={run.elemId}/></div>
       <div className="gd-col">{PD_R.map(cell)}</div>
     </div>
     <div className="gd-low">{fi>=0?<WornBox run={run} fi={fi} locked={locked} onUneq={onUneq} onToggleLock={onToggleLock} onSelectForUpgrade={onSelectForUpgrade} onClose={()=>onFocus(null)}/>
-      :<React.Fragment><SetList run={run}/><button className="btn w-full" onClick={onAdvisor}>Gear Advisor</button></React.Fragment>}</div>
+      :<SetList run={run}/>}</div>
   </div>}
 // what the whole hero gains or loses when the chosen bag piece is worn
 // (a fixed table: every stat keeps its place, so two pieces can be compared at a glance; the total power stands alone on top)
@@ -114,7 +115,7 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
-function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange,focus,onFocus,onCmp,closeKey}){
+function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange,onCmp}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory,selMergeSlot}=run;
   const[filterStat,setFilterStat]=useState("");
@@ -123,10 +124,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
   const selInvIdx=selId==null?-1:inventory.findIndex(it=>it&&it.id===selId&&(artsPage?it.type==="martial":it.type==="equip"));
   const setSelInvIdx=i=>setSelId(i>=0&&inventory[i]?inventory[i].id:null);
   const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}if(selInvIdx>=0&&onSelChange)onSelChange()},[selInvIdx]);
-  // v1.1.3d: the bag follows the slot in focus on the figure, and tells it which slot the chosen piece belongs to; rarity and set filters stay
-  useEffect(()=>{if(artsPage||!onFocus)return;const t=focus||"all";setView("gear");setTab(t);setFilterStat("");setSelId(id=>{const it=inventory.find(x=>x&&x.id===id);return it&&(!focus||it.slot!==focus)?null:id})},[focus]);
-  useEffect(()=>{if(!artsPage&&closeKey)setSelId(null)},[closeKey]);
-  useEffect(()=>{onCmp&&onCmp(selInvIdx>=0?inventory[selInvIdx]?.slot:null)},[selId,selInvIdx]);
+  useEffect(()=>{const it=selInvIdx>=0?inventory[selInvIdx]:null;if(onCmp&&it?.type==="equip")onCmp(it.slot)},[selId]);
   const bagRef=useRef(null);   // v1.1.3c: the details stay docked at the bottom of the view; the chosen piece is kept in sight above them
   useEffect(()=>{if(selInvIdx<0)return;const f=requestAnimationFrame(()=>{if(!bagRef.current)return;const c=bagRef.current.querySelector(".icell.is-sel"),d=bagRef.current.querySelector(".bag-det");if(!c||!d)return;
     let p=c.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+2&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;if(!p)return;
@@ -176,7 +174,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
         <FilterChips label="Tier" value={tierF} onPick={setTierF} options={[["","T1 + T2"],["1","T1"],["2","T2"]]}/>
         <div className="ff"><div className="ff-l">School</div><PickList value={schoolF} onPick={setSchoolF} label="Filter by school" options={OPT.school()}/></div>
       </React.Fragment>:<React.Fragment>
-        <FilterChips label="Type" value={tab} onPick={k=>{setTab(k);setSelInvIdx(-1);setFilterStat("");onFocus&&onFocus(k==="all"?null:k)}} options={OPT.slot()}/>
+        <FilterChips label="Type" value={tab} onPick={k=>{setTab(k);setSelInvIdx(-1);setFilterStat("")}} options={OPT.slot()}/>
         <div className="ff"><div className="ff-l">Gear set</div><PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/></div>
         {isEquipTab&&<label className="ff"><div className="ff-l">Stat</div><select className="sel" value={filterStat} onChange={e=>setFilterStat(e.target.value)}><option value="">Any stat</option>{ALL_STATS.map(st=><option key={st} value={st}>{STAT_LABEL[st]}</option>)}</select></label>}
       </React.Fragment>}
@@ -197,7 +195,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onUpgradeInv,o
     {!arts&&view==="gear"&&<React.Fragment>
       <div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>
       {!phone&&<div className="bag-f">
-        <PickList value={tab} onPick={v=>{setTab(v);setSelInvIdx(-1);setFilterStat("");onFocus&&onFocus(v==="all"?null:v)}} label="Filter by type" options={OPT.slot()}/>
+        <PickList value={tab} onPick={v=>{setTab(v);setSelInvIdx(-1);setFilterStat("")}} label="Filter by type" options={OPT.slot()}/>
         <PickList value={rarF} onPick={setRarF} label="Filter by rarity" options={OPT.rarity("All rarities")}/>
         <PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/>
         <select className="sel" value={sortMode} onChange={e=>setSortMode(e.target.value)}>
