@@ -43,8 +43,8 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,gho
       {/* v1.0.9b: both cards keep room for "Next turn" (also between waves, when no enemy is shown), so the battle screen does not jump */}
       {clone&&clone.hp>0?<div className="ac-clone2" title="Shadow Clone: takes the hits meant for you">
           <span className="acc-l">{`👻 Shadow Clone${clone.turnsLeft?` · ${clone.turnsLeft} turns`:""}`}</span>
-          <div className="hpbar acc-bar"><div style={{width:`${Math.max(0,Math.min(100,clone.hp/Math.max(1,clone.maxHp)*100))}%`}}/></div>
-          <span className="acc-n">{`HP ${clone.hp}${(clone.shield||0)>0?` +${clone.shield}`:""} / ${clone.maxHp}`}</span></div>
+          <span className="acc-n">{`${clone.hp}${(clone.shield||0)>0?` +${clone.shield}`:""} / ${clone.maxHp}`}</span>
+          <div className="hpbar acc-bar"><div style={{width:`${Math.max(0,Math.min(100,clone.hp/Math.max(1,clone.maxHp)*100))}%`}}/></div></div>
       :intent?<div className="ac-nums ac-intent"><span>Next turn:</span><IntentTag it={intent} full/></div>
         :<div className="ac-nums ac-intent is-empty" aria-hidden="true"/>}
     </div>
@@ -55,8 +55,8 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,gho
 
 // v1.0.4: CR gauge in the Epic Seven style — round portraits slide along one track towards the turn mark
 function CrBar({run}){
-  const units=[{key:"player",icon:"🧙",cr:run.pCR||0,pl:true,name:"Player"}];
-  run.enemies.forEach(e=>{if(e.hp>0)units.push({key:e.id,icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,cr:e.cr||0,pl:false,name:e.name})});
+  const units=[{key:"player",icon:<HeroFace elem={run.elemId||run.elem?.id}/>,cr:run.pCR||0,pl:true,name:"Player"}];
+  run.enemies.forEach(e=>{if(e.hp>0)units.push({key:e.id,icon:foeIcon(e),cr:e.cr||0,pl:false,name:e.name})});
   const next=run.phase==="combat"?predictTurns(run,1)[0]:null;
   // portraits that sit on top of each other are lifted up and down a little
   // portraits that land on the same spot stack sideways, the one acting first in front (like a deck of cards)
@@ -115,7 +115,7 @@ function IntentTag({it,soon,full}){if(!it)return null;
   {full&&it.fx&&<span>{it.fx}</span>}{it.dmg==null&&!full&&it.kind!=="atk"&&<span>{it.name}</span>}</span>}
 function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
-  const pReady=pCR>=100;
+  const pReady=pCR>=100;const hasClone=!!(run.clone&&run.clone.hp>0);const heroIc=<HeroFace elem={elem?.id}/>;
   const rr=REALM_RANK(cl);
   const atBreak=cl%10===0&&cl<MAX_CHAR_LV;const pillForRank=pills?.find(p=>p.rank===rr);const canBreak=atBreak&&pillForRank;
   const moves=martial?.moves||[DEFAULT_S1];
@@ -142,36 +142,31 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
     <CrBar run={run}/>
     <div className="battle-main">
       <div className="battle-left">
+        {/* v1.1.3c: the field has depth — everyone stands on the same ground, staggered from front to back (positions: foeSpot) */}
         <div className="arena2">
-          <div className="side side-l">
-            <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:"🧙",hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color}}>
-              <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}>🧙</div>
-              {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
-            </div>
-            {run.clone&&run.clone.hp>0&&<div className="unit clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color}}>
-              <div className="u-sprite">👻</div>
-              <span className="u-tag" aria-hidden="true">Clone</span>
-              {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
-            </div>}
+          <ArenaGround/>
+          <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle([hasClone?17:21,hasClone?.55:.35])}}>
+            <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}><HeroPic elem={elem?.id}/></div>
           </div>
-          <div className="side side-r">
-            {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-              return <div key={e.id} className={`unit enemy${e.isBoss?" boss":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN,hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
-                title={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color}}>
-                {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
-                <div className={`u-sprite an-${alive?"idle":"dead"}`}>{ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN}</div>
-                {/* v1.1.2f: no small HP bar on the tile — the status card has the detailed one */}
-              </div>})}
-          </div>
+          {hasClone&&<div className="unit left clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color,...spotStyle([31,.05])}}>
+            <div className="u-sprite"><HeroPic elem={elem?.id}/></div>
+            <span className="u-tag" aria-hidden="true">Clone</span>
+          </div>}
+          {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
+            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+              title={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...spotStyle(foeSpot(i,run.enemies.length,run))}}>
+              {alive&&phase==="combat"&&<IntentTag it={enemyIntent(e,run)} soon={nextKey===e.id}/>}
+              <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
+            </div>})}
           {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
           {phase==="combat"&&wave>0&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
           {castFx&&<div className="flash" key={"p"+run.combatSeq}>{castFx.move.icon} {castFx.move.name}</div>}
           {!castFx&&eFlash&&phase==="combat"&&<div className="flash small" key={"e"+eFlash.k}>{eFlash.by}: {eFlash.name}</div>}
         </div>
         <div className="cards">
-          <ActorCard side="left" clone={run.clone} name={run.heroName||"Player"} icon="🧙" elemId={elem?.id} hp={hp} maxHp={maxHp} shield={run.shield}
+          <ActorCard side="left" clone={run.clone} name={run.heroName||"Player"} icon={heroIc} elemId={elem?.id} hp={hp} maxHp={maxHp} shield={run.shield}
             fx={playerEffects(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span> · </span><span>{REALMS[rr]}</span><span> · </span><b className="c-g">{`Power ${pw}`}</b></>}/>
-          {tgt?<ActorCard side="right" name={tgt.name} icon={ENEMY_EMOJI[tgt.defId]||ENEMY_ICON_UNKNOWN} elemId={tgt.elemId} hp={tgt.hp} maxHp={tgt.maxHp} shield={tgt.shield}
+          {tgt?<ActorCard side="right" name={tgt.name} icon={foeIcon(tgt)} elemId={tgt.elemId} hp={tgt.hp} maxHp={tgt.maxHp} shield={tgt.shield}
             fx={enemyEffects(tgt)} info={eInfo(tgt)} acting={nextKey===tgt.id} sub={tgt.isMilestone?"Milestone Boss":tgt.isBoss?"Boss":tgt.isElite?"Elite":null}
             ghost={ghost} intent={phase==="combat"?enemyIntent(tgt,run):null} codex={codexIndex().map["en:"+tgt.defId]?"en:"+tgt.defId:undefined}/>
             :<div className="panel actor-card right empty">—</div>}
@@ -212,7 +207,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
         </div>
         {logView==="log"?<div className="log-body" ref={logRef}>
           {run.log.slice(-40).map(l=><div key={l.id} className={`log-l ${l.cls||""}`}>{l.msg}</div>)}
-        </div>:<div className="log-body"><BattleReports reports={run.reports||[]}/></div>}
+        </div>:<div className="log-body"><BattleReports reports={run.reports||[]} elem={elem?.id}/></div>}
       </div>
     </div>
   </div>)}

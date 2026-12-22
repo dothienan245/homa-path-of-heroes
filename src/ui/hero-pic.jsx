@@ -1,0 +1,21 @@
+// v1.1.3c: the hero is drawn by faction. assets/hero/<element>_idle.webp is the waiting pose (3:4, feet on one line) and
+// <element>_face.webp the head for round frames; both are made by tools/hero_import.py. A faction without a picture keeps the glyph.
+const HERO_ART=new Set(["metal","wood","water","fire","earth"]);
+const HERO_GLYPH="🧙";
+function HeroPic({elem,flip,cls}){return HERO_ART.has(elem)?<img className={`hero-pic${flip?" flip":""}${cls?" "+cls:""}`} src={`assets/hero/${elem}_idle.webp`} alt="" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
+function HeroFace({elem,flip}){return HERO_ART.has(elem)?<img className={`hero-face${flip?" flip":""}`} src={`assets/hero/${elem}_face.webp`} alt="" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
+// the round picture of anyone on the other side: a rival hero has a face, the rest their glyph
+const isRival=e=>!!(e&&(e.hero||e.defId==="hero"));
+function foeIcon(e){return isRival(e)?<HeroFace elem={e.elemId} flip/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}
+// where everyone stands: x = distance from the own edge of the field (%), d = depth (0 front, 1 back).
+// Units are staggered from front to back, so a full wave needs half the width it took side by side and no tag covers a neighbour.
+const FOE_SPOTS={1:[[22,.4]],2:[[29,.08],[14,.72]],3:[[37,0],[12,.42],[24,1]],4:[[43,0],[20,.3],[31,.72],[8,1]]};
+function foeSpot(i,n,run){
+  if(n===2&&run.enemies[0]?.isBoss)return[[28,.5],[9,.05]][i];
+  const t=FOE_SPOTS[Math.min(4,Math.max(1,n))];return t[i]||[8+(i*11)%34,(i*.37)%1]}
+const spotStyle=([x,d],z)=>({"--x":x,"--d":d,zIndex:z!=null?z:20-Math.round(d*10)});
+// the ground: lines that run to one point far away, and rows that get closer together with distance
+const FLOOR_LINES=(()=>{const v=[];for(let i=-14;i<=14;i++)v.push(`M${(500+i*13).toFixed(1)} 0L${500+i*105} 100`);
+  const h=[];for(let k=1;k<=6;k++)h.push(`M0 ${(100*Math.pow(k/6.6,1.9)).toFixed(1)}H1000`);return v.join("")+h.join("")})();
+const ArenaGround=React.memo(function ArenaGround(){return <div className="ar-bg" aria-hidden="true"><div className="ar-hills"/>
+  <div className="ar-floor"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d={FLOOR_LINES} fill="none" vectorEffect="non-scaling-stroke"/></svg></div></div>});

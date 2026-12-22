@@ -3,7 +3,8 @@
 const TEL_TXT={t:"Share your play data?",
   what:["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser",
     "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off","Each fall: stage, wave, whether it was a boss, and what you chose next","Rank-ups and Gear Advisor use",
-    "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results"],
+    "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results",
+    "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device"],
   why:"It shows where players stop and which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."};
 function TelInfo(){return <React.Fragment>
   <div className="fs-sm mb-1"><b>What is sent</b></div><ul className="tel-ul">{TEL_TXT.what.map(w=><li key={w}>{w}</li>)}</ul>
@@ -31,7 +32,7 @@ function DataModal({p,onClose,flash}){
     <div className="row gap-2 ai-c wrap mt-2">
       {!sure?<button className="btn btn--sm btn--danger" onClick={()=>setSure(true)}>Delete my shared data</button>
         :<React.Fragment><span className="fs-sm">Delete everything this browser has sent and stop sharing?</span>
-          <button className="btn btn--sm btn--danger" onClick={()=>{TEL.forget().then(ok=>flash(ok?"Your shared data was deleted":"Could not reach the server; sharing is off, try deleting again later"));setSure(false);bump(v=>v+1)}}>Delete</button>
+          <button className="btn btn--sm btn--danger" onClick={()=>{BOARD.forgetLocal();TEL.forget().then(ok=>flash(ok?"Your shared data was deleted":"Could not reach the server; sharing is off, try deleting again later"));setSure(false);bump(v=>v+1)}}>Delete</button>
           <button className="btn btn--sm" onClick={()=>setSure(false)}>Cancel</button></React.Fragment>}
     </div>
     <div className="fs-xs c-2 mt-2">{`Browser code: ${TEL.id()}. Data is kept for at most 12 months.`}</div>

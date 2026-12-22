@@ -13,7 +13,7 @@ function FusionBox({run,onSelMerge,onMerge,onCancelMerge,locked}){
         <div className={`fuse-slot${art?` cat-b r--${art.rarity||"common"}`:""}${locked?" is-off":""}`} key={label} onClick={()=>!locked&&!art&&onSelMerge(slot)}
           >
           {art?<div><span className="fs-sm">{art.moves?.[0]?.icon}</span><div className="fs-xs c-1">{art.name}</div>
-            <div className="fs-xs c-1">{R_NAME[art.rarity]}</div></div>
+            <div className="mt-1"><RarTag r={art.rarity}/></div></div>
             :<div className="c-1 fs-xs">{label} (click)</div>}
         </div>)}
     </div>
@@ -23,8 +23,8 @@ function FusionBox({run,onSelMerge,onMerge,onCancelMerge,locked}){
           const slot=sk.parentA?.slot||0;const slotRate=[55,35,10][slot]||33;
           const sameSlot=preview.filter(s=>(s.parentA?.slot||0)===slot).length;
           const rate=Math.round(slotRate/Math.max(1,sameSlot));
-          const tags=genSkillTags(sk);
-          const tip=`${sk.name}\nPower: x${(sk.power||0).toFixed(2)} | CD: ${sk.cd||0}\n${sk.aoe?"AoE":sk.semiAoe?"Semi-AoE("+sk.semiAoe+")":"Single"}\n${sk.eff?"Effect: "+sk.eff:""}\nTags: ${tags.join(", ")}\n${skillText(sk)}`;
+          // v1.1.3c: each line is translated on its own; as one block it stayed half English
+          const tip=[sk.name,`Power ×${(sk.power||0).toFixed(2)} · Cooldown ${sk.cd||0} · ${sk.aoe?"All enemies":sk.semiAoe?`Semi-AoE (${sk.semiAoe})`:"One enemy"}`,skillText(sk)].map(trText).join("\n");
           return <div className="fuse-pre" key={sk.id} title={tip}
             >
             <div className="fs-lg">{sk.icon}</div>

@@ -18,22 +18,6 @@
 .cr-unit.now{box-shadow:0 0 0 3px rgba(220,180,80,.35)}
 .cr-unit.low{opacity:.6}
 .cr-unit .cr-pct{position:absolute;top:100%;margin-top:1px;font-size:0.6875rem;line-height:1;color:var(--text-2)}
-.arena2{position:relative;height:min(40vh,360px);min-height:220px;border-radius:var(--rad-m);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 120%,#24284a 0%,#1a1d33 45%,var(--world-0) 100%);
-  display:flex;align-items:flex-end;justify-content:space-between;padding:0 5% 7%;overflow:hidden}
-.side{position:relative;display:flex;gap:var(--sp-5);align-items:flex-end;z-index:2}
-.side-r{flex-wrap:wrap;justify-content:flex-end;max-width:64%}
-/* v1.1.1b: every unit is the same kind of tile — size by role (hero > boss > enemy > shadow), colour from its element, gold ring for the target */
-.unit{--unit:104px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:var(--unit);padding:6px 6px 8px;border-radius:var(--rad-m);
-  border:2px solid color-mix(in srgb,var(--ucol,var(--line-strong)) 45%,transparent);background:color-mix(in srgb,var(--ucol,var(--line)) 10%,transparent);transition:border-color var(--t-fast),background var(--t-fast),box-shadow var(--t-fast);color:var(--text)}
-.unit .u-sprite{font-size:calc(var(--unit)*.58);height:calc(var(--unit)*.66);display:flex;align-items:center;justify-content:center;line-height:1;transform-origin:center bottom}
-.unit.enemy{--unit:88px}.unit.enemy.boss{--unit:112px}
-.unit.clone{--unit:72px;border-style:dashed;opacity:.9}.unit.clone .u-sprite{color:var(--text-2)}
-.unit.target{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 16px color-mix(in srgb,var(--gold) 30%,transparent);background:color-mix(in srgb,var(--gold) 14%,transparent)}
-.unit.player.ready{border-color:var(--gold)}
-.u-hp{display:block;width:80%;height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 18%,transparent);overflow:hidden}.u-hp i{display:block;height:100%;background:var(--hp);transition:width .3s}
-.ac-clone{display:flex;align-items:center;gap:6px}
-.unit.acted .u-sprite{color:var(--gold-hi)}
-.unit.dead{opacity:0;transition:opacity .6s .3s;pointer-events:none}
 .flash{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-size:var(--fs-xl);font-weight:600;color:var(--gold);text-shadow:0 2px 10px #000;white-space:nowrap;animation:flashIn .9s ease-out forwards}
 .flash.small{font-size:var(--fs-md);top:20%;color:var(--text)}
 .hpbar{position:relative;width:100%;background:var(--inset);border:1px solid var(--line);border-radius:3px;overflow:hidden}
@@ -73,8 +57,6 @@
   .view{padding:var(--sp-2)}
   .crbar{gap:var(--sp-2);padding:var(--sp-1) var(--sp-2)}.cr-info{min-width:64px}
   .cr-unit{width:30px;height:30px;margin-left:-15px;font-size:1rem}
-  .arena2{height:30vh;min-height:180px;padding:0 3% 6%}
-  .unit{--unit:80px}.unit.enemy{--unit:68px}.unit.enemy.boss{--unit:86px}.unit.clone{--unit:56px}.side{gap:var(--sp-2)}.side-r{max-width:68%}
   .cards{gap:var(--sp-2)}.actor-card{padding:var(--sp-2)}.ac-head{gap:6px}.ac-name{font-size:var(--fs-sm)}.ac-head .medal{width:28px!important;height:28px!important;font-size:1rem!important}
   .skills2{gap:var(--sp-2)}.skill2{min-height:68px}.skill2 .sk-name{font-size:var(--fs-xs)}
   .grid-gear,.grid-2{grid-template-columns:1fr}

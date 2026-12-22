@@ -1,4 +1,4 @@
-function LootModal({loots,expGain,masteryGain,essence,onCollect,report}){
+function LootModal({elem,loots,expGain,masteryGain,essence,onCollect,report}){
   const[showSummary,setShowSummary]=useState(false);
   return(<div className="ovl"><div className="panel panel--main modal ev fade-in mw-620">
     <div className="modal-t mb-1">⚔ Wave Cleared</div>
@@ -10,7 +10,7 @@ function LootModal({loots,expGain,masteryGain,essence,onCollect,report}){
         <div className="fs-lg">{item.type==="martial"?(item.moves?.[0]?.icon||"📜"):<GearPic it={item} size={40} glyph={item.icon||SLOT_ICON[item.slot]||"?"}/>}</div>
         <div className="fs-xs c-1">{gearLabel(item)}</div>
       </div>)})}</div>
-    {showSummary&&report&&<WaveReport r={report}/>}
+    {showSummary&&report&&<WaveReport r={report} elem={elem}/>}
     <div className="row gap-2 jc-c">
       {report&&<button aria-label="Battle report" aria-expanded={showSummary} onClick={()=>setShowSummary(!showSummary)} className="btn btn--m">📊</button>}
       <button onClick={()=>{SFX.loot();onCollect()}} className="btn btn--primary btn--l">Collect →</button>
@@ -18,7 +18,7 @@ function LootModal({loots,expGain,masteryGain,essence,onCollect,report}){
   </div></div>)}
 
 // v1.0.9b: each choice says what it does; starting again from Stage 1 asks first
-function DeathModal({stage,onMenu,onRetry,onRetryStage,report}){
+function DeathModal({elem,stage,onMenu,onRetry,onRetryStage,report}){
   return(<div className="ovl"><div className="panel panel--main modal ev fade-in death-m" role="alertdialog" aria-modal="true" aria-label="Fallen">
     <div className="death-top"><div className="fs-2xl mb-1">💀</div>
       <div className="modal-t c-d mb-1">Fallen</div>
@@ -28,7 +28,7 @@ function DeathModal({stage,onMenu,onRetry,onRetryStage,report}){
       <button onClick={onRetry} className="btn dc-b"><b>⏮ Start from Stage 1</b><span>End this run and begin the mode again</span></button>
       <button onClick={onMenu} className="btn dc-b"><b>☰ Main menu</b><span>Leave the battle for now</span></button>
     </div>
-    {report&&<div className="inset death-rep"><div className="panel-t">{`Report · Wave ${report.wave}/${report.tw}`}</div><WaveReport r={report}/></div>}
+    {report&&<div className="inset death-rep"><div className="panel-t">{`Report · Wave ${report.wave}/${report.tw}`}</div><WaveReport r={report} elem={elem}/></div>}
   </div></div>)}
 
 function VictoryModal({onMenu,onEndless}){

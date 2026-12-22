@@ -8,7 +8,7 @@ function MartialPanel({run,onUneq,onLockMartial,onSelMerge,onMerge,onCancelMerge
 
       </div>
       <div className="f1 mw0">
-        <div className="fs-sm c-1 b">{martial.name}</div>
+        <div className="fs-sm c-1 b row gap-1 ai-c wrap"><span>{martial.name}</span><RarTag r={martial.rarity}/></div>
         <div className="row gap-1 wrap mb-1">{(martial.tags||[]).map(t=><Tag key={t} cls={t}>{t.replace("tag-","").toUpperCase()}</Tag>)}</div>
         <div className="fs-xs c-1">{SCALE_DESC[martial.scaleStat]} · {(martial.tier||1)===2?'T2':'T1'} {martial.fusionCount||0}/{MAX_FUSION} · ×{RARITY_MULT[martial.rarity]||1.0}</div>
         {/* v6.6.5: Lock/Equip actions */}

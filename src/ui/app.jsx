@@ -166,6 +166,9 @@ function App(){
     if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
     p._imported=true;   // v1.1.1: an imported save is checked by hand before it can stand on the Hero Board
     setPausedRun(null);setPlayer(p);setScreen("menu");flash("📂 Loaded!");return true},[flash]);
+  // v1.1.3c: a hero brought back with its recovery code (not an imported file: it is the server's own copy)
+  const[showRcv,setShowRcv]=useState(false);
+  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setHubTab("home");setScreen("menu");flash("✅ Your hero is back")},[flash]);
   const doExport=useCallback(()=>{if(hubPlayer)exportJSON(hubPlayer)},[hubPlayer]);
   // v1.0.7: hub tabs — Character / Martial Arts open a camp run; leaving them writes it back to the character
   const goHub=useCallback(k=>{if(k===hubTab)return;const order=HUB_TABS.map(t=>t.k);
@@ -558,7 +561,9 @@ function App(){
     // so a player who goes to the main menu right after clearing a stage still logs it (Endless 20 was never logged that way)
     const stc=run.achievements?.stages||0;
     const doneStage=tel.t0&&tel.stage!=null&&(run.stage>tel.stage||run.phase==="victory"||run.phase==="hunt_complete"||(o.stc!=null&&stc>o.stc&&run.stage===tel.stage));
-    if(doneStage&&tel.mode==="endless"&&BOARD.on()&&run.mode==="endless"){const ch=BOARD.clear(runToPlayer(run),tel.stage);setRun(s=>s&&s.charId===run.charId?{...s,boardChain:ch}:s);
+    const sendCopy=ch=>{const cp=ch?{...runToPlayer(run),boardChain:ch}:runToPlayer(run);setTimeout(()=>BOARD.cloud(cp),4000)};   // v1.1.3c: the copy for the recovery code, after the board has the clear
+    if(doneStage&&run.mode!=="pvp"&&!(tel.mode==="endless"&&BOARD.on()))sendCopy();
+    if(doneStage&&tel.mode==="endless"&&BOARD.on()&&run.mode==="endless"){const ch=BOARD.clear(runToPlayer(run),tel.stage);setRun(s=>s&&s.charId===run.charId?{...s,boardChain:ch}:s);sendCopy(ch);
       // a new season best of a hero that stands on the board updates the entry (the server allows one update per 10 minutes)
       // v1.1.2c: the first clear of stage 20+ enters the hero; a new season best updates it (the server allows one update per 10 minutes)
       const pub=BOARD.published(run.charId);const isNew=!pub||pub.season!==PVP_SEASON;
@@ -585,7 +590,7 @@ function App(){
     setTelAsk(false)};
   const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
     save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
-  useEffect(()=>{if(screen==="menu"&&player){saveToLS(player);setSavedPlayer({...player})}},[screen,player]);
+  useEffect(()=>{if(screen==="menu"&&player){saveToLS(player);setSavedPlayer({...player});BOARD.cloud(player)}},[screen,player]);
 
   const inCombat=run?.phase==="combat";
   // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
@@ -612,7 +617,8 @@ function App(){
     onImport={raw=>{const p=migrateSave(raw);if(!isPlayerSave(p)){flash("❌ Invalid save file");return}p._imported=true;
       try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
     onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
-  if(screen==="char_select")return<CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave}/>;
+  const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}}/>;
+  if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
   const heroView=run&&(<div className="grid-hero">
             <div className="panel hero-left">
@@ -665,7 +671,7 @@ function App(){
       {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
       {run&&buffChoices&&<BuffPickModal choices={buffChoices.choices} onPick={doPickBuff}/>}
       {run&&skillBranch&&<SkillBranchModal skillName={skillBranch.skillName} level={skillBranch.level} branches={skillBranch.branches} base={skillBranch.base} art={skillBranch.art} onPick={doPickSkillBranch}/>}
-      {run&&showEquipRec&&<EquipRecModal onClose={()=>setShowEquipRec(false)} run={run} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={run.phase==="combat"}/>}
+      {run&&showEquipRec&&<EquipRecModal tip={tip} onClose={()=>setShowEquipRec(false)} run={run} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={run.phase==="combat"}/>}
       {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
       {showCredits&&<CreditsModal onClose={()=>setShowCredits(false)}/>}
       {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
@@ -673,6 +679,7 @@ function App(){
       {run&&showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
       {telAsk&&<TelAsk onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)} onLater={()=>telAnswer(false,true)}/>}
       {showData&&<DataModal p={hubPlayer||player} onClose={()=>setShowData(false)} flash={flash}/>}
+      {rcvModal}
       {showFb&&<FeedbackModal onClose={()=>setShowFb(false)} flash={flash} ctx={fbCtx}/>}
       {toast&&<div className="toast">{toast}</div>}
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
@@ -692,7 +699,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.3b</span>
+        <span className="c-2 fs-sm ls-2">v1.1.3c</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -702,7 +709,7 @@ function App(){
         {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onHunt={id=>setHuntPrep(id)}
 
-          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")}/>}
+          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
           <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>setPausedRun(null)}>Abandon it</button></div></div>}
@@ -710,7 +717,7 @@ function App(){
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
-        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} flash={flash} onAskData={askData} asking={telAsk}/>}
+        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} flash={flash} onAskData={askData} asking={telAsk} onRecover={()=>setShowRcv(true)}/>}
       </div>
       <nav className="hub-nav" aria-label="Main menu">
         {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={String(i+1)} aria-current={hubTab===t.k?"page":undefined}>
@@ -756,8 +763,8 @@ function App(){
           {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={run} openKey={codexReq}/>}
         </div>
       </div>
-      {run.phase==="loot"&&lootWin&&<LootModal loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
-      {run.phase==="dead"&&!askRestart&&<DeathModal stage={run.stage} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={(run.reports||[]).filter(r=>r.lost).slice(-1)[0]}/>}
+      {run.phase==="loot"&&lootWin&&<LootModal elem={run.elem?.id} loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
+      {run.phase==="dead"&&!askRestart&&<DeathModal elem={run.elem?.id} stage={run.stage} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={(run.reports||[]).filter(r=>r.lost).slice(-1)[0]}/>}
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
       {run.phase==="pvp_end"&&<PvpResultModal run={run} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)} onAgain={()=>startDuel({hid:run.pvp.defHash})} check={duelCheck}/>}
       {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}

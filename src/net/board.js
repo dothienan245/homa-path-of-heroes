@@ -2,7 +2,7 @@
 // the server keeps its own receive time for each clear. Only players who share detailed play data (level 2) take part.
 const BOARD=(()=>{
   const load=()=>{try{return JSON.parse(localStorage.getItem("homa_board")||"null")||{}}catch(e){return{}}};
-  let st=load();st.out=st.out||[];st.rc=st.rc||{};st.pub=st.pub||{};
+  let st=load();st.out=st.out||[];st.rc=st.rc||{};st.pub=st.pub||{};st.cl=st.cl||{};st.moved=st.moved||{};
   const save=()=>{try{localStorage.setItem("homa_board",JSON.stringify(st))}catch(e){}};
   // v1.1.2d: the board was cleared for v1.1.2c (22/12/2026); entries made before that are forgotten here too, so heroes are entered again
   const BOARD_RESET=Date.UTC(2026,11,21,20,20);   // moved to the second reset (22/12/2026 03:20, Hanoi time)
@@ -11,6 +11,7 @@ const BOARD=(()=>{
   const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
     .then(r=>r.json().catch(()=>({})).then(j=>({...j,_status:r.status}))).catch(()=>({ok:0,error:"net"}));
   const get=path=>fetch(TEL_URL+path).then(r=>r.json()).catch(()=>null);
+  const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");let cloudBusy=false;
   let busy=false;
   let inflightB=null;
   const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes")return Promise.resolve();busy=true;
@@ -39,6 +40,17 @@ const BOARD=(()=>{
     duel:(atkCid,def)=>post("/b/duel",{atk:hidOf(atkCid),def,eng:ENGINE_VER}).then(j=>j&&j.error==="route"?post("/b/card",{hid:def}):j),
     battle:(v,win)=>post("/b/battle",{did:v.did,card:v.atk,acts:v.acts,win:win?1:0,eng:ENGINE_VER}),
     report:(hid,why)=>post("/b/report",{hid,why}),
+    // v1.1.3c: a copy of the save on the server, brought back with the recovery code alone. It is sent after stages and on the main menu,
+    // at most every two minutes and only when something changed. Players who agreed to an older text switch it on themselves.
+    cloudOn:()=>TEL.state(2)==="yes"&&!!TEL_URL&&(TEL.agreedVer(2)>="1.1.3c"||!!st.cloudYes),cloudYes:()=>{st.cloudYes=1;save()},
+    cloudInfo:cid=>({t:(st.cl[hidOf(cid)]||{}).t||0,moved:!!st.moved[hidOf(cid)]}),
+    cloud(p,force){if(!p||!p.charId||!this.cloudOn())return Promise.resolve(null);const hid=hidOf(p.charId);const c=st.cl[hid]||{};if(st.moved[hid]||cloudBusy)return Promise.resolve(null);
+      const body=JSON.stringify({...p,saveVersion:SAVE_VERSION});const h=hash28(body);if(!force&&(c.h===h&&st.rc[hid]||Date.now()-(c.tryT||0)<120e3))return Promise.resolve(null);
+      cloudBusy=true;st.cl[hid]={...c,tryT:Date.now()};save();
+      return TEL.flushAll().then(()=>post("/b/save",{hid,save:body,need:st.rc[hid]?0:1})).then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.cl[hid]={t:j.t||Date.now(),h,tryT:Date.now()}}else if(j&&j.error==="owner")st.moved[hid]=1;save();return j}).finally(()=>{cloudBusy=false})},
+    find:code=>post("/b/restore",{rc:normCode(code)}),
+    take:code=>post("/b/restore",{rc:normCode(code),take:1}).then(j=>{if(j&&j.ok){st.rc[j.hid]=normCode(code);delete st.moved[j.hid];st.cl[j.hid]={t:j.t};save()}return j}),
+    forgetLocal:()=>{st.rc={};st.pub={};st.cl={};st.out=[];save()},
     recover:(cid,code)=>{const hid=hidOf(cid);return post("/b/recover",{hid,rc:String(code||"").trim().toUpperCase()}).then(j=>{if(j&&j.ok){st.rc[hid]=String(code).trim().toUpperCase();save()}return j})},
   };
 })();

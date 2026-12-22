@@ -5,7 +5,7 @@ function DismantleModal({item,onConfirm,onCancel}){
     <button className="btn btn--icon modal-x" data-close onClick={onCancel} aria-label="Close">✕</button>
     <div className="modal-t mb-1">Dismantle?</div>
     <div className="fs-lg mb-1">{item.icon||"?"}</div>
-    <div className="fs-lg c-1 mb-1">{gearLabel(item)}</div>
+    <div className="fs-lg c-1 mb-1">{gearLabel(item)}{isMartial&&<> <RarTag r={item.rarity}/></>}</div>
     <div className="fs-md c-g mb-3">{isMartial?"→ Random Manual":`→ ${dust} Dust`}</div>
     <div className="row gap-2 jc-c">
       <button onClick={onCancel} className="btn btn--m">Cancel</button>
@@ -44,10 +44,16 @@ const PHONE_Q="(max-height:500px) and (orientation:landscape),(max-width:720px)"
 function useNarrow(px=720){const q=`(max-width:${px}px)`;const[n,setN]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia(q).matches);
   useEffect(()=>{if(typeof matchMedia==="undefined")return;const m=matchMedia(q);const f=()=>setN(m.matches);m.addEventListener?m.addEventListener("change",f):m.addListener(f);f();
     return()=>{m.removeEventListener?m.removeEventListener("change",f):m.removeListener(f)}},[q]);return n}
+// v1.1.3c: one change = the picture you wear → the picture suggested, with the two biggest gains beside it. The names moved into the tip (hover, tap or hold).
+function AdvSwap({ch,tip}){const f=ch.from,t=ch.to;const cell=(it,other)=><ItemCell item={it} placeholder={ch.slot.icon} hold={()=>itemSheet(it,other)} onClick={()=>it&&openSheet(itemSheet(it,other))}
+    onEnter={e=>it&&tip&&tip.show(e,it,other)} onLeave={()=>tip&&tip.hide()}/>;
+  return <div className="inset adv-row" role="group" aria-label={`${f?gearLabel(f):"Nothing worn"} → ${t?gearLabel(t):"—"}`}>
+    <span className="adv-swap">{cell(f,null)}<span className="adv-arr" aria-hidden="true">→</span>{cell(t,f)}</span>
+    <span className="adv-why">{ch.why.map(w=><span key={w} className={w.startsWith("-")?"dn":"up"}>{w}</span>)}</span></div>}
 function EquipRecModal(props){return useNarrow()?<EquipRecModalPhone {...props}/>:<EquipRecModalDesk {...props}/>}
 // v1.0.9: Gear Advisor — priorities and minimums in, a preview of the best loadout out; nothing changes until Apply
 // v1.1.0c: this side-by-side layout is used again on wide screens (settings left, result right); phones keep the one-column layout below
-function EquipRecModalDesk({onClose,run,onApply,onUndo,locked}){
+function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
   const STAT_ORDER=["atkPct","hpPct","defPct","critR","critD","spd","eff","effRes"];
   const[cfg,setCfg]=useState(()=>advSettings(run));
   const[customPresets,setCustomPresets]=useState(()=>{try{return JSON.parse(localStorage.getItem("homa_presets")||"[]")}catch(e){return[]}});
@@ -94,11 +100,7 @@ function EquipRecModalDesk({onClose,run,onApply,onUndo,locked}){
         <button className="btn btn--primary w-full" onClick={()=>{setPlan(advPlan(run,cfg));setApplied(false)}}>Find the best gear</button>
         {plan&&<div className="adv-res">
           {plan.changes.length===0?<div className="inset fs-sm p-2">Your current gear is already the best for these priorities.</div>
-          :<div className="adv-ch">{plan.changes.map(ch=><div key={ch.slot.id} className="inset adv-row">
-            <span className={`item-ic big adv-pic ${ch.to?`r--${ch.to.rarity}`:""}`}><GearPic it={ch.to} set={ch.to?.setId} slot={ch.slot.id} size={40} glyph={ch.slot.icon}/></span>
-            <span className="adv-sw"><span className="c-2">{(ch.from?gearLabel(ch.from):"—")}</span><span aria-hidden="true">→</span><b>{(ch.to?gearLabel(ch.to):"—")}</b>
-              {ch.to&&<span className={`fs-xs cat-t r--${ch.to.rarity}`}>{`${R_NAME[ch.to.rarity]}${ch.to.level?` +${ch.to.level}`:""}`}</span>}</span>
-            <span className="adv-why">{ch.why.join(" · ")}</span></div>)}</div>}
+          :<div className="adv-ch">{plan.changes.map(ch=><AdvSwap key={ch.slot.id} ch={ch} tip={tip}/>)}</div>}
           {(plan.setsGained.length>0||plan.setsLost.length>0)&&<div className="fs-xs mt-1">
             {plan.setsGained.length>0&&<span className="up">{`Sets gained: ${plan.setsGained.join(", ")}`}</span>}{plan.setsGained.length>0&&plan.setsLost.length>0&&" · "}
             {plan.setsLost.length>0&&<span className="dn">{`Sets lost: ${plan.setsLost.join(", ")}`}</span>}</div>}
@@ -121,7 +123,7 @@ function EquipRecModalDesk({onClose,run,onApply,onUndo,locked}){
 // v6.6.5: Universal Upgrade Dropbox — fixed panel for upgrade/enhance/reforge
 
 // v1.1.0: one short layout — pick a build, see what changes, Apply. The finer controls fold away under "Fine-tune". Phones only since v1.1.0c.
-function EquipRecModalPhone({onClose,run,onApply,onUndo,locked}){
+function EquipRecModalPhone({onClose,tip,run,onApply,onUndo,locked}){
   const STAT_ORDER=["atkPct","hpPct","defPct","critR","critD","spd","eff","effRes"];
   const[cfg,setCfg]=useState(()=>advSettings(run));
   const[customPresets,setCustomPresets]=useState(()=>{try{return JSON.parse(localStorage.getItem("homa_presets")||"[]")}catch(e){return[]}});
@@ -147,11 +149,7 @@ function EquipRecModalPhone({onClose,run,onApply,onUndo,locked}){
     {applied?<div className="inset adv-done"><span className="up" role="status">Applied ✓</span><button className="btn btn--sm" onClick={()=>{onUndo();setApplied(false)}}>Undo</button></div>
     :plan&&<div className="adv-res">
       {plan.changes.length===0?<div className="inset fs-sm adv-done">Your current gear is already the best for this build.</div>
-      :<div className="adv-ch">{plan.changes.map(ch=><div key={ch.slot.id} className="inset adv-row">
-        <span className={`item-ic adv-pic ${ch.to?`r--${ch.to.rarity}`:""}`}><GearPic it={ch.to} set={ch.to?.setId} slot={ch.slot.id} size={32} glyph={ch.slot.icon}/></span>
-        <span className="adv-sw"><b>{(ch.to?gearLabel(ch.to):"—")}</b>
-          {ch.to&&<span className={`fs-xs cat-t r--${ch.to.rarity}`}>{`${R_NAME[ch.to.rarity]} ${ch.to.level?`+${ch.to.level}`:"+0"}`}</span>}
-          <span className="fs-xs c-2">{ch.why.join(" · ")}</span></span></div>)}</div>}
+      :<div className="adv-ch">{plan.changes.map(ch=><AdvSwap key={ch.slot.id} ch={ch} tip={tip}/>)}</div>}
       {plan.changes.length>0&&<React.Fragment><div className="adv-sum">
         <span>{`Power ${plan.cpBefore} → ${plan.cpAfter}`}{dcp!==0&&<b className={dcp>0?"up":"dn"}>{` (${dcp>0?"+":""}${dcp})`}</b>}</span>
         {rows.map(r=><span key={r.k} className={r.d>0?"up":"dn"}>{`${ADV_LABEL[r.k]} ${r.d>0?"+":""}${r.d}${ADV_PCT[r.k]?"%":""}`}</span>)}

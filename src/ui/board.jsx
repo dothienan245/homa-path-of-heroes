@@ -27,7 +27,7 @@ function BoardRow({x,rank,sel,onOpen,mine}){
       <span className={`hb-el el--${x.elem}`} title={el?.name}>{el?.icon}</span>
       <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2">{heroEpithet(hero)}{mine?" · You":""}{x.why?<span className="hb-unv" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span></span>
       <span className="hb-num"><b>{x.cl||1}</b></span>
-      <span className="hb-art"><span className="fs-xs c-1 hb-artn">{m?.name}</span><SetChips eq={x.card?.eq} limit={4}/></span>
+      <span className="hb-art"><span className="fs-xs c-1 hb-artn">{m?.name}</span><span className="hb-arts"><RarTag r={m?.rarity}/><SetChips eq={x.card?.eq} limit={4}/></span></span>
       <span className="hb-num"><b>{x.best}</b></span>
       <span className="hb-num"><b className="c-g">{pw}</b></span>
   </button>}
@@ -36,12 +36,12 @@ function HeroDetail({x,mine,canFight,locked,onChallenge,onReport,onClose}){
   const hero={martial:m};const pw=x.pw;const el=ELEM_MAP[x.elem];
   return <div className="hb-det">
     <div className="hb-dh"><span className={`hb-el big el--${x.elem}`}>{el?.icon}</span><div className="f1 mw0"><b className="fs-lg can-copy" data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b>
-      <div className="fs-xs c-2">{`${heroEpithet(hero)} · Lv.${x.cl||1} · ${REALMS[REALM_RANK(x.cl||1)]}`}</div></div>
+      <div className="fs-xs c-2">{`${REALMS[REALM_RANK(x.cl||1)]} · ${heroEpithet(hero)}`}</div></div>
       <b className="c-g fs-lg">{pw}</b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
     <div className="inset hb-stats"><span><span className="fs-xs c-2">Level</span><b>{x.cl||1}</b></span><span><span className="fs-xs c-2">Endless best</span><b>{x.best}</b></span>
       <span><span className="fs-xs c-2">Sets</span><SetChips eq={x.card?.eq}/></span></div>
     {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>It stays on the board until it is checked.</span></div>}
-    {m&&<div className="fs-sm hb-dart"><b>{m.name}</b><span className="c-2">{` · ${(m.tier||1)===2?"T2":"T1"} · ${R_NAME[m.rarity]||""}`}</span>
+    {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
       <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
     <div className="fs-xs c-2">Gear · the frame colour shows rarity · stats stay hidden until you fight</div>
     <CardGearDetail eq={x.card?.eq}/>
@@ -51,20 +51,19 @@ function HeroDetail({x,mine,canFight,locked,onChallenge,onReport,onClose}){
     {locked&&!mine&&<div className="fs-xs c-2 ta-r">Finish this battle or go back to the main menu to challenge.</div>}
   </div>}
 const BOARD_WHY={"older save":"an older save","imported save":"an imported save","reports":"reports from players","power mismatch":"Power does not match its build"};
-function HeroBoardView({player,onChallenge,flash,onAskData,locked}){
+function HeroBoardView({player,onChallenge,flash,onAskData,locked,onRecover}){
   const[tab,setTab]=useState("top");const[data,setData]=useState(null);const[near,setNear]=useState(null);const[sel,setSel]=useState(null);const[sheet,setSheet]=useState(false);
-  const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));const[code,setCode]=useState("");const[showRc,setShowRc]=useState(false);
+  const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));
   const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
   const canFight=l2&&best>=PVP_RULES.boardFrom;const auto=TEL.agreedVer(2)>="1.1.2c";
   const load=useCallback(()=>{setData(null);BOARD.board().then(d=>setData(d||{error:true}));BOARD.near(pw,player.charId).then(d=>setNear(d?.near||[]))},[pw,player.charId]);
   useEffect(()=>{load()},[load]);
   // v1.1.2c: no Publish button — a hero who shares detailed play data is entered on its first Endless 20 clear and updated after new bests
-  const enroll=()=>{setBusy(true);BOARD.publish(player).then(j=>{setBusy(false);if(j?.ok){setMine(BOARD.published(player.charId));if(j.rc)setShowRc(true);load()}
+  const enroll=()=>{setBusy(true);BOARD.publish(player).then(j=>{setBusy(false);if(j?.ok){setMine(BOARD.published(player.charId));load()}
     else flash(j?.error==="stage"?"⏳ Your next Endless clear (stage 20 or higher) enters your hero":"❌ The Hero Board cannot be reached")})};
-  const recover=()=>{setBusy(true);BOARD.recover(player.charId,code).then(j=>{setBusy(false);flash(j?.ok?"✅ This browser now owns your hero":"❌ The code does not match");if(j?.ok)setCode("")})};
   const rows=tab==="top"?(data?.top||[]):(near||[]);
   const cur=rows.find(x=>x.hid===sel)||rows[0]||null;
-  const rc=BOARD.rc(player.charId);const myRank=(data?.top||[]).findIndex(x=>x.hid===myHid);
+  const myRank=(data?.top||[]).findIndex(x=>x.hid===myHid);
   const status=mine?(myRank>=0?`rank ${myRank+1}`:mine.status==="wait"?"appears after your next logged clear":"on the board"):null;
   const rules=["Rank blessings do not count, in duels or in the Power shown here",`HP ×${PVP_RULES.hpMul}`,`Healing −${PVP_RULES.healCut}%`,`Faster hero starts up to ${PVP_RULES.headStartMax}% ahead`,"No double turn before the first reply","1 turn of stun immunity",
     `Effect chance ${PVP_RULES.effMin}–${PVP_RULES.effMax}%`,`Damage +${Math.round(PVP_RULES.suddenStep*100)}% a turn from turn ${PVP_RULES.suddenFrom}`,`${PVP_RULES.maxTurns} turns each, then more HP wins; a tie goes to the defender`,"Both heroes rebuilt with today's rules · no rewards this season"];
@@ -75,8 +74,9 @@ function HeroBoardView({player,onChallenge,flash,onAskData,locked}){
       {l2&&!oldAgree&&best>=PVP_RULES.boardFrom&&<span className="hb-mine">
         <span className="fs-sm">{mine?<React.Fragment>{"Your entry: "}<b>{status}</b>{" · "}<span>{`Stage ${mine.best}`}</span>{mine.why?<span className="c-w">{" · ⚠ "}<span>Unverified</span></span>:null}</React.Fragment>:"Your hero is entered automatically."}</span>
         {!mine&&<button className="btn btn--sm" disabled={busy} onClick={enroll}>Enter now</button>}
-        {rc&&<button className="btn btn--sm" onClick={()=>setShowRc(v=>!v)}>Recovery code</button>}</span>}</div>
-    {(oldAgree||!l2||best<PVP_RULES.boardFrom||showRc||(l2&&!rc)||(l2&&!auto&&!mine))&&<div className="inset hb-me">
+        </span>}
+      {!locked&&onRecover&&<button className="btn btn--sm" onClick={onRecover}>Recovery code</button>}</div>
+    {(oldAgree||!l2||best<PVP_RULES.boardFrom||(l2&&!auto&&!mine))&&<div className="inset hb-me">
       {l2&&!oldAgree&&!auto&&!mine&&<React.Fragment><span className="fs-sm f1">Heroes are now entered on the board automatically from Endless stage 20 (stats stay hidden). Agree to the updated play-data text, or keep using Enter now.</span>
         <button className="btn btn--sm" onClick={onAskData}>Open the form</button></React.Fragment>}
       {oldAgree?<React.Fragment><span className="fs-sm f1">The play-data agreement now covers the Hero Board (your Endless clears, your hero card and duel results). Agree again to take part.</span>
@@ -84,10 +84,6 @@ function HeroBoardView({player,onChallenge,flash,onAskData,locked}){
       :!l2?<React.Fragment><span className="fs-sm f1">Everyone can look. Heroes who share their play data are entered on the board at Endless stage 20 and can fight duels.</span>
         <button className="btn btn--primary btn--sm" onClick={onAskData}>Share play data</button></React.Fragment>
       :best<PVP_RULES.boardFrom?<span className="fs-sm">{`Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`}</span>:null}
-      {showRc&&rc&&<div className="hb-rc fs-sm">Keep this code to move your hero to another device: <b data-notr className="hb-rcv can-copy">{rc}</b></div>}
-      {l2&&!rc&&<details className="hb-mv fs-xs"><summary>Moving from another device?</summary><div className="row gap-1 mt-1">
-        <input className="inp" value={code} onChange={e=>setCode(e.target.value)} placeholder="Recovery code" aria-label="Recovery code" maxLength={12}/>
-        <button className="btn btn--sm" disabled={busy||code.trim().length<10} onClick={recover}>Use code</button></div></details>}
     </div>}
     <details className="hb-rules" open={typeof window!=="undefined"&&window.innerWidth>900}><summary><b className="hb-rt">⚔ Duel rules</b><span className="fs-xs c-2 hb-rsum">{rules.slice(0,2).map((t,i)=><React.Fragment key={t}>{i>0&&" · "}<span>{t}</span></React.Fragment>)}{" …"}</span></summary>
       <div className="hb-rchips">{rules.map(t=><span key={t} className="hb-rc2">{t}</span>)}</div></details>

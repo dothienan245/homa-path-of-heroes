@@ -1358,7 +1358,7 @@ def t_v113_touch(g):
     if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_item.png")
     T.touchscreen.tap(60, 200); T.wait_for_timeout(300); r["closed"] = T.locator(".sheet").count() == 0
     T.locator("button", has_text="Gear Advisor").first.tap(); T.wait_for_timeout(300); T.locator("button", has_text="Find").first.tap(); T.wait_for_timeout(900)
-    r["pics"] = T.evaluate("()=>{const a=[...document.querySelectorAll('.adv-pic')].map(p=>{const q=p.getBoundingClientRect(),i=p.querySelector('img'),z=i&&i.getBoundingClientRect();return Math.abs(q.width-q.height)<1&&(!z||(Math.abs(z.width-z.height)<1&&z.width<=q.width))});return a.length>0&&a.every(Boolean)}")
+    r["pics"] = T.evaluate("()=>{const a=[...document.querySelectorAll('.adv-swap .icell')].map(p=>{const q=p.getBoundingClientRect(),i=p.querySelector('img'),z=i&&i.getBoundingClientRect();return Math.abs(q.width-q.height)<1&&(!z||(Math.abs(z.width-z.height)<1&&z.width<=q.width))});return a.length>0&&a.every(Boolean)}")
     if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_adv.png")
     T.keyboard.press("Escape"); T.wait_for_timeout(300)
     T.locator(".hub-tab").nth(0).tap(); T.wait_for_timeout(300); T.locator(".hub-cta").first.tap(); T.wait_for_timeout(2600)
@@ -1467,6 +1467,65 @@ BOARD_MOCK = {"season": "1.1.2", "total": 1, "top": [{"hid": "a" * 28, "name": "
              "eq": [{"sl": "weapon", "r": "legend", "lv": 12, "set": None}, {"sl": "armor", "r": "epic", "lv": 9, "set": None}, None, None, None, None]}}]}
 
 
+def t_v113c(g):
+    """1.1.3c — hero pictures by faction, a battlefield with depth where nothing overlaps, cards that keep still with a Shadow Clone, no shadow on
+    chosen buttons, picture advisor, docked item details, rarity tags on arts, no repeated level on the board, recovery on the first screen."""
+    P = g.page; r = {}
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "hero")
+    r["missing_art"] = [f"{e}_{k}" for e in ("metal", "wood", "water", "fire", "earth") for k in ("idle", "face") if not os.path.isfile(os.path.join(root, f"{e}_{k}.webp"))]
+    r["first_screen"] = P.locator("button", has_text="Restore a hero with a code").count()
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
+    g.create_char(); P.wait_for_timeout(300)
+    r["home_pic"] = P.locator(".hc-fig .hero-pic").evaluate("e=>{const a=e.getBoundingClientRect(),b=e.closest('.hc-fig').getBoundingClientRect();return e.src.includes('fire_idle')&&a.top>=b.top-1&&a.bottom<=b.bottom+1}")
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2600)
+    SET = """js=>{const el=document.getElementById('root');const key=Object.keys(el).find(k=>k.startsWith('__reactContainer$'));const st=[el[key].stateNode.current];let app=null;
+      while(st.length){const f=st.pop();if(!f)continue;if(f.type&&f.type.name==='App'){app=f;break}if(f.child)st.push(f.child);if(f.sibling)st.push(f.sibling)}
+      let h=app.memoizedState;while(h){const v=h.memoizedState;if(v&&typeof v==='object'&&'phase' in v&&'enemies' in v&&h.queue&&h.queue.dispatch){const f=new Function('r',js);h.queue.dispatch(r=>f(JSON.parse(JSON.stringify(r))));return}h=h.next}}"""
+    four = "const b=r.enemies;while(r.enemies.length<4)r.enemies.push({...b[0],id:'x'+r.enemies.length});return r"
+    clone = "r.clone={hp:300,maxHp:420,shield:0,turnsLeft:3,immortality:true};r.pfx={...(r.pfx||{})};return r"
+    BOX = """()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(Math.round)});
+      return {cards:q('.actor-card'),bars:q('.ac-hp>.hpbar'),arena:q('.arena2')[0],units:q('.unit .u-sprite'),tags:q('.unit>.intent'),feet:[...document.querySelectorAll('.unit.enemy')].map(e=>Math.round(e.getBoundingClientRect().bottom))}}"""
+    for size in ((1440, 900), (844, 390)):
+        P.set_viewport_size({"width": size[0], "height": size[1]}); P.evaluate(SET, "delete r.clone;r.clone=null;return r"); P.evaluate(SET, four); P.wait_for_timeout(700)
+        a = P.evaluate(BOX); P.evaluate(SET, clone); P.wait_for_timeout(700); b = P.evaluate(BOX)
+        k = str(size[0]); A = b["arena"]
+        r["still" + k] = a["cards"] == b["cards"] and a["bars"] == b["bars"] and a["arena"] == b["arena"]
+        r["inside" + k] = all(x[0] >= A[0] - 2 and x[2] <= A[2] + 2 and x[1] >= A[1] - 2 and x[3] <= A[3] + 2 for x in b["units"] + b["tags"])
+        r["depth" + k] = len(set(b["feet"])) == 4 and max(b["feet"]) - min(b["feet"]) > (A[3] - A[1]) * .25
+        ov = lambda u, v: max(0, min(u[2], v[2]) - max(u[0], v[0])) * max(0, min(u[3], v[3]) - max(u[1], v[1]))
+        r["tags_apart" + k] = max(ov(u, v) for i, u in enumerate(b["tags"]) for v in b["tags"][i + 1:]) == 0
+    P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(300)
+    P.locator(".controls .ctl", has_text="Auto").click(); P.locator(".controls .ctl", has_text="2×").click(); P.mouse.move(5, 5); P.wait_for_timeout(300)
+    r["one_look"] = P.evaluate("()=>[...new Set([...document.querySelectorAll('.controls .ctl.on')].map(e=>{const c=getComputedStyle(e);return [c.boxShadow,c.borderColor,c.backgroundColor].join('|')}))]")
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(600)
+    ab = P.locator("button", has_text="Abandon")
+    if ab.count(): ab.first.click(); P.wait_for_timeout(300)
+    k, p = save_key(g)
+    p["inventory"] = P.evaluate("()=>Array.from({length:120},(_,i)=>{const e=makeEquip(20,'endless',{slot:EQUIP_SLOTS[i%6].id,rarity:'epic'});e.id='g'+i;return e})")
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    for w, h in ((1440, 900), (1000, 700), (844, 390)):
+        P.set_viewport_size({"width": w, "height": h}); P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(400)
+        P.locator(".bag .icell").nth(3).click(); P.wait_for_timeout(300)
+        d = P.locator(".bag-det").bounding_box(); c = P.locator(".bag .icell.is-sel").bounding_box()
+        r[f"dock{w}"] = d["y"] + d["height"] <= h + 1 and c["y"] + c["height"] <= d["y"] + 1
+        P.locator(".bag-dx").click(); P.wait_for_timeout(150)
+    P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(200)
+    P.locator("button", has_text="Gear Advisor").first.click(); P.wait_for_timeout(300); P.locator(".adv-out .btn--primary").first.click(); P.wait_for_timeout(400)
+    r["advisor"] = (P.locator(".adv-row").count() > 0, P.locator(".adv-row").first.locator(".icell").count(), P.locator(".adv-row .adv-arr").count() == P.locator(".adv-row").count())
+    P.locator(".adv-row .icell").nth(1).hover(); P.wait_for_timeout(250); r["advisor_tip"] = P.locator(".tip-layer").count(); P.mouse.move(5, 5)
+    P.locator(".adv [data-close]").first.click(); P.wait_for_timeout(200)
+    P.locator(".hub-tab").nth(2).click(); P.wait_for_timeout(300); r["art_tag"] = P.locator(".art-tile + div .rar-tag").inner_text()
+    P.locator(".hub-tab").nth(6).click(); P.wait_for_timeout(900)
+    r["board_tag"] = (P.locator(".hb-row .rar-tag").count(), P.locator(".hb-detp .hb-dart .rar-tag").count()); r["no_level"] = "Lv." not in P.locator(".hb-detp .hb-dh").inner_text()
+    P.evaluate("()=>localStorage.setItem('homa_lang','vi')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
+    r["vi"] = P.evaluate("()=>['Equip','Immortality Achieved','⚔ Spirit strikes again!','Need 2+ martial arts to fuse','Recovery code'].map(trText)")
+    r["errors"] = [e for e in g.errors if "Failed to load resource" not in e]
+    flags = [v for k2, v in r.items() if k2.startswith(("still", "inside", "depth", "tags_apart", "dock"))]
+    ok = (not r["missing_art"] and r["first_screen"] == 1 and r["home_pic"] and all(flags) and len(r["one_look"]) == 1 and r["one_look"][0].startswith("none") and r["advisor"] == (True, 2, True)
+          and r["advisor_tip"] == 1 and r["art_tag"] == "Common" and r["board_tag"][0] >= 1 and r["board_tag"][1] == 1 and r["no_level"] and not any(x in " ".join(r["vi"]) for x in ("Equip", "Immortality", "strikes", "Need", "Recovery")) and not r["errors"])
+    return {"pass": ok, "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -1474,7 +1533,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
