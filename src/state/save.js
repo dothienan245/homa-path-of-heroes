@@ -66,13 +66,41 @@ function migrateSave(raw){
 function isPlayerSave(p){return !!(p&&typeof p==="object"&&!oldEra(p)&&p.elemId&&ELEM_MAP[p.elemId]&&!p._pvp)}
 // v1.0.9: every save keeps the previous good copy under homa_save:backup
 const backupKey=()=>SAVE_KEY+":backup",brokenKey=()=>SAVE_KEY+":broken";
-function saveToLS(p){try{const k=SAVE_KEY;const nv=JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION,savedAt:Date.now()});const old=localStorage.getItem(k);
-  if(old&&old!==nv){try{if(isPlayerSave(JSON.parse(old)))localStorage.setItem(backupKey(),old)}catch(e){}}
-  localStorage.setItem(k,nv);return true}catch(e){return false}}
+// v1.1.4d: the game saves all the time now, so the copy moves on once a minute (and at once when another hero takes the place)
+let _copied=0;
+function saveToLS(p,at=Date.now()){try{const k=SAVE_KEY,{savedAt,...q}=p;const nv=JSON.stringify({...q,era:ERA,saveVersion:SAVE_VERSION,savedAt:at});const old=localStorage.getItem(k);
+  if(old&&old!==nv&&(at-_copied>6e4||!old.includes(`"charId":"${p.charId}"`))){try{if(isPlayerSave(JSON.parse(old))){localStorage.setItem(backupKey(),old);_copied=at}}catch(e){}}
+  try{localStorage.setItem(k,nv)}catch(e){localStorage.removeItem(backupKey());localStorage.setItem(k,nv)}   // no room left: the hero comes before its copy
+  return true}catch(e){return false}}
+// v1.1.4d — the snapshot. While a battle runs, the hero (bag, gear, arts, blessings, money) is written as soon as something of it changes, and the battle itself
+// (stage, wave, HP, enemies, cooldowns, the seed) goes into its own small key. Whatever closes the page, the main menu offers to go on from the same turn.
+// A battle belongs to the save it was written with (at); beside any other save it is dropped, and the hero alone counts.
+const RUN_KEY="homa_run",RUN_LIVE=["combat","loot_ready","transition","dead"];
+const ownRun=r=>!!r&&r.mode!=="camp"&&r.mode!=="pvp"&&r.mode!=="season"&&!r.replay;      // duels and the season boss are fought by a copy of the hero
+let _disk=null;                                                                          // {p, at}: the hero as it was last written
+const artKeyOf=m=>JSON.stringify(m,(k,v)=>k==="currentCd"?undefined:v);
+function sameHero(a,b){return Object.keys(b).every(k=>a[k]===b[k]||k!=="inventory"&&k!=="equips"&&(k==="martial"?artKeyOf(a[k])===artKeyOf(b[k]):JSON.stringify(a[k])===JSON.stringify(b[k])))}
+function heroOfRun(run){const r=run.phase==="loot"?takeLoot(run):run;return{hero:runToPlayer(r),r:returnMergeSlots(r)}}   // loot still on the table goes into the bag
+// p: the hero; r: its battle, if one is open; live: written during play, so an unchanged hero is not written again
+function saveGame(p,r,live){
+  const at=Date.now();
+  if(!(live&&_disk&&sameHero(_disk.p,p)&&(localStorage.getItem(SAVE_KEY)||"").endsWith(`"savedAt":${_disk.at}}`))){if(!saveToLS(p,at))return false;_disk={p,at}}
+  try{
+    if(!r||!ownRun(r)||!RUN_LIVE.includes(r.phase)||r.mode==="normal"&&r.storyCleared&&r.stage>=10&&r.wave>=r.tw&&r.phase==="loot_ready"){localStorage.removeItem(RUN_KEY);return true}
+    const rest={...r};Object.keys(p).forEach(k=>delete rest[k]);rest.log=(r.log||[]).slice(-20);
+    localStorage.setItem(RUN_KEY,JSON.stringify({at:_disk.at,cid:p.charId,eng:ENGINE_VER,seed:r._seed??_battleSeed,cds:(r.martial?.moves||[]).map(m=>m?.currentCd||0),run:rest}))}
+  catch(e){try{localStorage.removeItem(RUN_KEY)}catch(x){}}
+  return true}
+const saveRun=run=>{const{hero,r}=heroOfRun(run);return saveGame(hero,r,true)};
+// the battle that belongs to this hero, ready to go on; null when there is none or it does not fit
+function readRun(p){try{const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");if(!d||!p)return null;const r=d.run;
+  if(d.at!==p.savedAt||d.cid!==p.charId||d.eng!==ENGINE_VER||!ownRun(r)||!RUN_LIVE.includes(r.phase)||!MODES[r.mode]||!(r.stage>0)||!(r.maxHp>0)||!Array.isArray(r.enemies)||!r.enemies.length)return null;
+  const{savedAt,saveVersion,era,...hero}=p;const m=hero.martial;
+  return{...r,...hero,martial:m&&m.moves?{...m,moves:m.moves.map((x,i)=>x&&{...x,currentCd:d.cds?.[i]||0})}:m,_seed:d.seed>>>0}}catch(e){return null}}
 function readBackupSave(){try{const b=localStorage.getItem(backupKey());if(!b)return null;const p=migrateSave(JSON.parse(b));return isPlayerSave(p)?p:null}catch(e){return null}}
 // v1.0.9: a save that exists but cannot be read is reported instead of silently opening character creation
 function readSave(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}
-  if(raw){try{const o=JSON.parse(raw);if(oldEra(o))return{player:null};const p=migrateSave(o);if(isPlayerSave(p))return{player:p}}catch(e){}
+  if(raw){try{const o=JSON.parse(raw);if(oldEra(o))return{player:null};const p=migrateSave(o);if(isPlayerSave(p))return{player:p,run:readRun(p)}}catch(e){}
     return{player:null,broken:raw,backup:readBackupSave()}}
   return{player:loadFromLS()}}
 function loadFromLS(){

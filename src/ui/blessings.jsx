@@ -44,14 +44,14 @@ function BlessModal({run,rankUp,locked,onPick,onClose}){
   const[sel,setSel0]=useState(()=>rankUp||gap());const[peek,setPeek]=useState(0);const[aim,setAim]=useState(null);const go=useRef(0);   // peek: another path looked at, not chosen; aim: the choice pointed at on the tree
   const setSel=(t,id)=>{clearTimeout(go.current);setSel0(t);setAim(id||null)};useEffect(()=>()=>clearTimeout(go.current),[]);   // a click of the player always wins over the step to the next free rank
   const look=peek||own;const opts=blessChoices(sel,look).filter(n=>sel===1||!n.path||n.path===look);const tier=BLESS_TIERS[sel-1];const cur=picks[sel-1];
-  const other=(sel===2||sel===9)&&look!==own;const can=!locked&&sel<=open&&!other;
+  const other=(sel===2||sel===9)&&look!==own;const shut=locked&&sel!==rankUp;const can=!shut&&sel<=open&&!other;
   const pick=n=>{if(!can||(cur?.id===n.id&&sel!==rankUp))return;onPick(n.id,sel===rankUp);setPeek(0);setAim(null);
     if(sel!==rankUp){const after=blessPicks(pickBlessing(run.buffs,n.id));let t=0;for(let k=1;k<=blessOpen(run.cl)&&!t;k++)if(k!==sel&&!after[k-1])t=k;clearTimeout(go.current);if(t&&(!cur||sel===1))go.current=setTimeout(()=>setSel(t),450)}};
   // a new path starts its own branches again
   const turns=sel===1&&!!own&&!locked&&!!(picks[1]||picks[8]);
-  const note=sel>open?`Opens with the rank-up at Lv.${tier.lv}`:locked?"Blessings cannot be changed during a battle":other?(own?"You are on another path":"Choose a path at Lv.10 first."):turns?"Another path starts its own two branches again":null;
-  return(<div className="ovl" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className={`panel panel--main modal fade-in bl-modal${pathCls(look)}`} role="dialog" aria-modal="true" aria-label={rankUp?"Rank-up":"Blessing tree"}>
-    <div className="modal-h"><div className="modal-t">{rankUp?"Rank-up":"Blessing tree"}</div><HelpBtn k="c:blessings"/><button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button></div>
+  const note=sel>open?`Opens with the rank-up at Lv.${tier.lv}`:shut?"Blessings cannot be changed during a battle":other?(own?"You are on another path":"Choose a path at Lv.10 first."):turns?"Another path starts its own two branches again":sel===rankUp?"Your choice completes the rank-up":null;
+  return(<div className="ovl" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className={`panel panel--main modal fade-in bl-modal${pathCls(look)}`} role="dialog" aria-modal="true" aria-label="Blessing tree">
+    <div className="modal-h"><div className="modal-t">Blessing tree</div><HelpBtn k="c:blessings"/><button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button></div>
     <BlessTree picks={picks} open={open} look={look} sel={sel} focus={aim} onNode={(t,n)=>{if(t===sel&&aim===n.id&&can){pick(n);return}setSel(t,n.id);if(t===1)setPeek(n.n===own?0:n.n)}}/>
     <div className="bl-ranks">{BLESS_TIERS.map((t,i)=>{const n=picks[i];return <button key={t.lv} className={`bl-rk${sel===i+1?" is-sel":""}${i<open?"":" shut"}`} aria-pressed={sel===i+1} onClick={()=>setSel(i+1)}>
       <span className="bl-lv">{`Lv.${t.lv}`}</span><span className={`bl-nm${i<open&&!n?" todo":""}`}>{n?n.name:i<open?"Choose":"🔒"}</span></button>})}</div>

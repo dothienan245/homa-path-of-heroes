@@ -66,6 +66,6 @@ function waveCleared(s){
     achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`✅ Wave ${s.wave} cleared! +${gold}💠 +${expGain}EXP`,cls:"sys"},
       ...loots.map(l=>({id:uid(),msg:`💎 ${gearLabel(l)}`,cls:"loot"})),...extraLog]},expGain);
   ns=applyMasteryExp(ns,masteryGain);
-  return ns;
+  return s.mode==="normal"&&s.stage>=10&&s.wave>=s.tw?{...ns,storyCleared:true}:ns;   // v1.1.4d: Story is cleared the moment its last wave falls, not when the next button is pressed
 }
 function checkCleared(s){if(s._mirror)return s;if(s.mode==="pvp")return pvpCheckEnd(s);return s.enemies.every(e=>e.hp<=0)?waveCleared(s):s}

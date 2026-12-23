@@ -1429,7 +1429,7 @@ def t_v113b(g):
     p["inventory"] = P.evaluate("()=>['ring','ring','boots'].map((s,i)=>{const e=makeEquip(10,'endless',{slot:s,rarity:'rare'});e.id='g'+i;return e})")
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
     P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(300)
-    P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(500)
+    P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(500); P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(400)   # v1.1.4d: the battle left before the page was closed is still there
     r["folded"] = (P.locator(".bag-f .plist").count(), P.locator(".bag-fb").count())
     P.locator(".bag-fb").click(); P.wait_for_timeout(350)
     P.locator(".fsheet .ff-c .btn", has_text="Ring").first.click(); P.wait_for_timeout(150)
@@ -1620,7 +1620,7 @@ def t_v113d(g):
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
     for i in range(7):
         P.locator(".hub-tab").nth(i).click(); P.wait_for_timeout(350); sizes.update(P.evaluate(FS))
-        if i == 1: slot("ring").click(); P.wait_for_timeout(150); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); sizes.update(P.evaluate(FS))
+        if i == 1: P.locator(".hub-note .btn").nth(1).click(); P.wait_for_timeout(400); sizes.update(P.evaluate(FS)); slot("ring").click(); P.wait_for_timeout(150); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); sizes.update(P.evaluate(FS))
     r["type_scale"] = set(sizes) <= {"11", "12", "14", "16", "18", "22"} or {k2: v for k2, v in sizes.items() if k2 not in ("11", "12", "14", "16", "18", "22")}
     r["vi"] = P.evaluate("()=>['Worn now','If worn','Next wave','Boss Wave','Its next hit can defeat you','3 turns',...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items])].filter(x=>trText(x)===x)") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
@@ -1835,7 +1835,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.4c"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.4d"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2166,6 +2166,67 @@ def t_v114c(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
 
+def t_v114d(g):
+    """v1.1.4d: the battle and the hero are saved all the time and go on after the page was closed; the last wave ends a stage; no rank-up in a season battle; A and Space; one name for the blessing tree; several sets in the clean-up."""
+    P = g.page; r = {}; run = lambda: g.state()["run"]
+    def up(): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600)
+    g.create_char(); P.wait_for_timeout(300); k, p = save_key(g); p["cl"] = 30; p["exp"] = 0
+    p["pills"] = P.evaluate("()=>[{id:'rk',type:'special',subtype:'pill',rank:REALM_RANK(30)}]"); p["buffs"] = [{"id": "b1.1"}]
+    p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map((x,i)=>{const e=makeEquip(12,'endless',{slot:x.id,rarity:'epic'});e.id='w'+i;e.level=9;return e})")
+    p["inventory"] = P.evaluate("()=>['dragon','dragon','dragon','phoenix','phoenix','sage',null].map((s,i)=>{const e=makeEquip(5,'normal',{rarity:i===2?'mythic':'rare',setId:s||undefined});e.id='g'+i;if(!s)delete e.setId;e.locked=i===1;return e})")
+    P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(p)]); up(); r["no battle yet"] = P.get_by_text("Resume Battle").count() == 0
+    # a battle in the middle of a wave: the page is closed, the same turn is there again and plays on exactly as it would have
+    P.locator(".mode-card").nth(0).click(); P.wait_for_timeout(1500)
+    set_run(g, "r.stage=4;r.wave=2;r.tw=5;r.enemies.forEach(e=>{e.hp=e.maxHp=9e5;e.atk=5});return r"); P.wait_for_timeout(300)
+    for _ in range(4): P.keyboard.press("1"); P.wait_for_timeout(450)
+    P.wait_for_timeout(500); same = "s=>JSON.stringify([s.mode,s.stage,s.wave,s.tw,s.hp,s.combatSeq,s.pCR,s.enemies,s.martial.moves.map(m=>m.currentCd),s.pfx,s.buffs,s.equips.map(e=>e&&e.id),s.inventory.map(e=>e.id)])"
+    was = P.evaluate(same, run()); play = "s=>{for(let i=0;i<14&&s.phase==='combat';i++){const a=autoChoose(s);s=executeSkill({...s,targetIdx:a.targetIdx},a.mi)}return JSON.stringify([s.hp,s.enemies.map(e=>[e.hp,e.cr])])}"
+    on = P.evaluate(play, run()); r["seq"] = run()["combatSeq"] >= 3; up(); r["home"] = P.locator(".hub-home").count() == 1; P.get_by_text("Resume Battle").first.click(); P.wait_for_timeout(900)
+    r["same turn"] = P.evaluate(same, run()) == was; r["plays on"] = P.evaluate(play, run()) == on; r["other pages"] = P.evaluate("()=>['homa_save','homa_run'].every(k=>localStorage.getItem(k))")
+    # a rank-up during a battle: one window, one name; the other ranks say they are closed; the choice is kept
+    P.locator(".ctl.hot").click(); P.wait_for_timeout(400); r["name"] = P.locator(".bl-modal .modal-t").inner_text() == "Blessing tree" and "completes the rank-up" in P.locator(".bl-q").inner_text()
+    P.locator(".bl-rk").nth(1).click(); P.wait_for_timeout(200); r["others closed"] = P.locator(".bl-opt:not([disabled])").count() == 0 and "cannot be changed during a battle" in P.locator(".bl-q").inner_text()
+    P.locator(".bl-rk").nth(2).click(); P.wait_for_timeout(200); P.locator(".bl-opt").nth(1).click(); P.wait_for_timeout(900); up()
+    s = json.loads(g.ls()[k]); r["blessing kept"] = [b["id"] for b in s["buffs"]] == ["b1.1", "b3.2"] and s["cl"] == 31
+    # keys: Space never presses Auto, A does; Space moves on
+    P.get_by_text("Resume Battle").first.click(); P.wait_for_timeout(900); P.locator(".ctl.auto").click(); P.locator(".ctl.auto").click(); off = run()["autoMode"]; P.keyboard.press(" "); P.wait_for_timeout(150); a = run()["autoMode"]
+    P.keyboard.press("a"); P.wait_for_timeout(100); b = run()["autoMode"]; P.keyboard.press("a"); P.wait_for_timeout(100); r["keys"] = [off, a, b, run()["autoMode"]] == [False, False, True, False]
+    # loot in the open window goes into the bag; the stage counts as finished on the way home, and the next one waits
+    set_run(g, "return {...takeLoot({...r,phase:'loot',pendingLoot:[]}),wave:2}"); P.wait_for_timeout(200); n = len(run()["inventory"]); P.keyboard.press(" "); P.wait_for_timeout(700); r["space"] = run()["wave"] == 3
+    set_run(g, "const e=makeEquip(20,'endless',{rarity:'mythic'});e.id='drop';return {...r,wave:r.tw,phase:'loot',autoMode:false,pendingLoot:[e]}"); P.wait_for_timeout(900); up()
+    r["loot kept"] = any(x["id"] == "drop" for x in json.loads(g.ls()[k])["inventory"]); P.get_by_text("Resume Battle").first.click(); P.wait_for_timeout(900); r["loot ready"] = run()["phase"] == "loot_ready" and len(run()["inventory"]) == n + 1
+    P.locator(".go2--s").click(); P.wait_for_timeout(900); P.get_by_text("Resume Battle").first.click(); P.wait_for_timeout(3200); r["next stage"] = (run()["stage"], run()["wave"], run()["phase"]) == (5, 1, "combat")
+    # the last wave of Story: home at once, or the page closed at once: the other modes are open
+    last = "r.stage=10;r.wave=r.tw=stageWaves('normal',10);r.storyCleared=false;r.phase='combat';r.enemies=r.enemies.slice(0,1);r.enemies[0].hp=0;return checkCleared(r)"
+    set_run(g, last); P.wait_for_timeout(900); up(); open_ = lambda: P.locator(".mode-card").nth(0).inner_text().count("Cleared") == 1 and "Clear Story first" not in P.locator(".hub-home").inner_text() and P.get_by_text("Resume Battle").count() == 0
+    r["story, closed"] = open_(); s = json.loads(g.ls()[k]); s["storyCleared"] = False; P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(s)]); up(); r["locked again"] = not open_()
+    P.locator(".mode-card").nth(0).click(); P.wait_for_timeout(1500); set_run(g, last); P.wait_for_timeout(500)
+    if P.locator(".loot-modal,.modal .btn--primary").count(): P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(300)
+    P.locator(".go2--s").click(); P.wait_for_timeout(1000); r["story, home"] = open_()
+    # a save without its battle: another hero, or a battle written beside another save
+    P.locator(".mode-card").nth(1).click(); P.wait_for_timeout(1500); P.wait_for_timeout(600); s = json.loads(g.ls()[k]); s["savedAt"] = 5; P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(s)])
+    P.goto("about:blank"); P.goto("http://homa.test/index.html"); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(s)]); P.evaluate("()=>{localStorage.homa_run=JSON.stringify({...JSON.parse(localStorage.homa_run||'{}'),at:7})}"); up()
+    r["foreign battle"] = P.locator(".hub-home").count() == 1 and P.get_by_text("Resume Battle").count() == 0
+    # a finished Hunt starts again with Space, Auto as it was
+    P.locator(".mode-card").nth(2).click(); P.wait_for_timeout(400); P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(2400); set_run(g, "r.enemies.forEach(e=>e.hp=0);r.phase='loot_ready';r.wave=r.tw;return r"); P.wait_for_timeout(500)
+    a = run()["phase"]; P.keyboard.press(" "); P.wait_for_timeout(700); r["hunt again"] = (a, run()["phase"], run()["wave"]) == ("hunt_complete", "combat", 1)
+    # the season boss: nothing of the copy can be changed
+    set_run(g, "const q=newSeason({...r,cl:40,pills:[{id:'rk',rank:REALM_RANK(40)}]},{seed:9});return q"); P.wait_for_timeout(600); P.keyboard.press("w"); P.wait_for_timeout(500)
+    r["season"] = P.locator(".arena2").count() == 1 and P.locator(".ctl.hot").count() == 0 and run()["mode"] == "season"
+    P.goto("about:blank"); P.goto("http://homa.test/index.html"); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    # the clean-up: several sets at once; locked and rarer pieces stay
+    P.keyboard.press("w"); P.wait_for_timeout(700); P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(500); r["abandoned"] = P.evaluate("()=>!localStorage.getItem('homa_run')") is True; r["camp opens"] = P.locator(".bag").count() == 1
+    if not r["camp opens"]: P.keyboard.press("q"); P.wait_for_timeout(500); P.keyboard.press("w"); P.wait_for_timeout(900)
+    P.get_by_role("button", name="🗑 Clear bag").click(); P.wait_for_timeout(200); c = P.locator(".clean-bar"); c.get_by_role("combobox", name="Highest rarity to remove").click(); P.locator(".pl-pop [data-v=rare]").click()
+    c.get_by_role("button", name="Sets to sell").click(); P.wait_for_timeout(150); r["ticks"] = P.locator(".pl-multi [data-v=dragon]").inner_text().strip().endswith("(1)") and P.locator(".pl-multi [data-v=jade]").is_disabled()
+    for x in ("dragon", "phoenix", "_none"): P.locator(f".pl-multi [data-v={x}]").click()
+    r["sets named"] = c.get_by_role("button", name="Sets to sell").inner_text().strip() == "3 sets"; P.keyboard.press("Escape"); c.locator(".btn--danger").click(); P.wait_for_timeout(100); c.locator(".btn--danger").click(); P.wait_for_timeout(700)
+    r["sold"] = [x for x in ("g0", "g1", "g2", "g3", "g4", "g5", "g6") if x in [i["id"] for i in run()["inventory"]]] == ["g1", "g2", "g5"]; up(); r["bag kept"] = [x["id"] for x in json.loads(g.ls()[k])["inventory"] if x["id"][0] == "g"] == ["g1", "g2", "g5"]
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Sets to sell','Pieces of any ticked set','Your choice completes the rank-up','Blessing tree'].filter(x=>!(x in I18N_VI))") == []
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
 def t_v114_blessings(g):
     """1.1.4 — the blessing tree: 39 blessings, one per rank on one path, no skill is changed, every mechanic works, and the window fits PC and phone."""
     P = g.page; g.create_char(); r = {}
@@ -2218,7 +2279,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

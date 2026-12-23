@@ -9360,7 +9360,10 @@ function waveCleared(s) {
     })), ...extraLog]
   }, expGain);
   ns = applyMasteryExp(ns, masteryGain);
-  return ns;
+  return s.mode === "normal" && s.stage >= 10 && s.wave >= s.tw ? {
+    ...ns,
+    storyCleared: true
+  } : ns;
 }
 function checkCleared(s) {
   if (s._mirror) return s;

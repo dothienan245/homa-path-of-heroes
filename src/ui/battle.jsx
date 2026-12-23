@@ -13,6 +13,7 @@ const NAV_TABS=[{k:"battle",l:"Battle",key:"Q"},{k:"hero",l:"Character",key:"W"}
 const TAB_KEYS={q:"battle",w:"hero",e:"arts",r:"faction",t:"shop",y:"book",u:"board"};   // v1.0.6: keyboard shortcuts for the main tabs (left-hand row, same order as the bar)
 // the key as it stands on the keyboard: a Vietnamese typing tool (Telex) turns W into ư before the page sees it
 const tabKey=ev=>{const c=/^Key([A-Z])$/.exec(ev.code||"");const k=c?c[1].toLowerCase():ev.key.toLowerCase();return k==="ư"?"w":k};
+const tabIn=(run,t)=>run.mode!=="pvp"&&run.mode!=="season"||t==="battle"||t==="board"||t==="book";   // v1.1.4d: a duel and the season boss are fought by a copy; nothing of it can be changed
 const TAB_ROW=Object.keys(TAB_KEYS);   // v1.1.3f: the same row opens the tabs of the main menu
 
 // v1.0.4: HP is the only bar in the game
@@ -157,7 +158,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
   const pReady=pCR>=100;const hasClone=!!(run.clone&&run.clone.hp>0);const heroIc=<HeroFace elem={elem?.id}/>;
   const rr=REALM_RANK(cl);
-  const atBreak=cl%10===0&&cl<MAX_CHAR_LV;const pillForRank=pills?.find(p=>p.rank===rr);const canBreak=atBreak&&pillForRank;
+  const atBreak=cl%10===0&&cl<MAX_CHAR_LV;const pillForRank=pills?.find(p=>p.rank===rr);const canBreak=atBreak&&pillForRank&&run.mode!=="season"&&run.mode!=="pvp";
   const moves=martial?.moves||[DEFAULT_S1];
   const logRef=useRef(null);const[logView,setLogView]=useState("log");
   const[logOpen,setLogOpen]=useState(false); // v1.1.0: on phones the log stays folded until asked for
@@ -207,7 +208,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           {/* v1.1.3c: Auto (a turning ring) and the speed sit in the top right corner of the field; Next and the like in the bottom right */}
           <div className="controls" role="group" aria-label="Battle controls">
             {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Rank-up" title="Rank-up">{pillForRank.icon}</button>}
-            <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode} aria-label="Auto" title={autoMode?"Auto is on":"Auto is off"}>{AUTO_ICON}</button>
+            <button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode} aria-label="Auto" aria-keyshortcuts="A" title={autoMode?"Auto is on":"Auto is off"}>{AUTO_ICON}<kbd className="ctl-k" data-notr aria-hidden="true">A</kbd></button>
             {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl spd${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
           </div>
           {bossU&&<BossBar e={bossU} run={run} target={tgt===bossU} ghost={tgt===bossU?ghost:0} lethal={inFight&&!!enemyIntent(bossU,run)?.lethal} onPick={()=>onTarget(run.enemies.indexOf(bossU))}/>}
@@ -242,7 +243,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           {phase==="loot_ready"&&(()=>{const boss=wave===tw-1;return <button onClick={onNext} className={`btn ctl go go2${boss?" boss":""}`}><span className="sk-key in" title="Space" aria-hidden="true">␣</span>
             <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M12.500 5l7 7-7 7"/></svg>
             <span className="sk-dmg">{boss?"Boss Wave":wave>=tw?"Next stage":"Next wave"}</span></button>})()}
-          {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go go2"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v5h-5"/></svg><span className="sk-dmg">Replay Hunt</span></button>}
+          {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go go2"><span className="sk-key in" title="Space" aria-hidden="true">␣</span><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v5h-5"/></svg><span className="sk-dmg">Replay Hunt</span></button>}
         </div>
       </div>
       <div className={`panel logpanel${logOpen?" open":""}`}>

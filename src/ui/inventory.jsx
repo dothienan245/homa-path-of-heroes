@@ -86,11 +86,14 @@ function ItemsList({run,onUse,locked}){
 }
 // v1.1.2: one clean-up bar for gear (type, set, rarity) and arts (school, tier, rarity). It counts what it will remove and always asks first.
 function CleanBar({run,arts,locked,init,onRun,onClose,onAutoDis}){
-  const[f,setF]=useState({type:"all",set:"",school:"",tier:"",max:"uncommon",...(init||{})});const[ask,setAsk]=useState(false);
-  const up=(k,v)=>{setF(o=>({...o,[k]:v}));setAsk(false)};const mr=RARITIES.indexOf(f.max);
+  const[f,setF]=useState({type:"all",sets:[],school:"",tier:"",max:"uncommon",...(init||{})});const[ask,setAsk]=useState(false);
+  const up=(k,v)=>{setF(o=>({...o,[k]:v}));setAsk(false)};const mr=RARITIES.indexOf(f.max),gear=it=>it.type==="equip"&&(f.type==="all"||it.slot===f.type);
   const ids=(run.inventory||[]).filter(it=>{if(it.locked)return false;if(RARITIES.indexOf(it.rarity)>mr)return false;
     if(arts)return it.type==="martial"&&(!f.school||it.schoolId===f.school||it.schoolIdA===f.school||it.schoolIdB===f.school)&&(!f.tier||String(it.tier||1)===f.tier);
-    return it.type==="equip"&&(f.type==="all"||it.slot===f.type)&&(!f.set||(f.set==="_none"?!it.setId:it.setId===f.set))}).map(it=>it.id);
+    return gear(it)&&(!f.sets.length||f.sets.includes(it.setId||"_none"))}).map(it=>it.id);
+  // v1.1.4d: tick as many sets as you like; the number says how many pieces of each would go
+  const nSet={};if(!arts)(run.inventory||[]).forEach(it=>{if(!it.locked&&RARITIES.indexOf(it.rarity)<=mr&&gear(it)){const k=it.setId||"_none";nSet[k]=(nSet[k]||0)+1}});
+  const setO=OPT.set("",{none:true,count:nSet}).slice(1),nameOf=v=>v==="_none"?"No set":SET_MAP[v]?.name;
   return(<div className="clean-bar inset">
     <div className="bag-f">
       {arts?<React.Fragment>
@@ -98,7 +101,7 @@ function CleanBar({run,arts,locked,init,onRun,onClose,onAutoDis}){
         <PickList value={f.tier} onPick={v=>up("tier",v)} label="Tier to dismantle" options={OPT.tier()}/>
       </React.Fragment>:<React.Fragment>
         <PickList value={f.type} onPick={v=>up("type",v)} label="Gear type to sell" options={OPT.slot()}/>
-        <PickList value={f.set} onPick={v=>up("set",v)} label="Set to sell" options={OPT.set("All sets",{none:true})}/>
+        <PickMulti values={f.sets} onChange={v=>up("sets",v)} label="Sets to sell" all="All sets" max={99} note="Pieces of any ticked set" names={v=>v.length<2?nameOf(v[0]):`${v.length} sets`} options={setO}/>
       </React.Fragment>}
       <span className="fs-xs c-2">Up to</span>
       <PickList value={f.max} onPick={v=>up("max",v)} label="Highest rarity to remove" options={OPT.rarity()}/>
@@ -189,7 +192,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
         <FilterTicks label="Substats" values={subF} onChange={setSubF} options={subOpts}/>
       <FilterChips label="Rarity" value={rarF} onPick={setRarF} options={OPT.rarity("All rarities",rarCount)}/>
       <FilterChips label="Sort by" value={sortMode} onPick={setSortMode} options={[["rarity","Rarity"],["set","Gear set"],["level","Level"],["gs","Gear score"]]}/>
-      <div className="ff ff-clean">{showSell?<CleanBar run={run} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>
+      <div className="ff ff-clean">{showSell?<CleanBar run={run} locked={locked} init={{type:tab,sets:setF?[setF]:[],max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>
         :<button className="btn btn--sm" onClick={()=>setShowSell(true)}>🗑 Clear bag</button>}</div>
     </FilterSheet>}
     {view==="gear"&&<React.Fragment>
@@ -204,7 +207,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
           {[["rarity","Sort: rarity"],["set","Sort: set"],["level","Sort: level"],["gs","Sort: gear score"]].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>
         {resetBtn}<button className={`btn btn--sm${showSell?" is-sel":""}`} onClick={()=>setShowSell(!showSell)}>🗑 Clear bag</button>
       </div>}
-      {!phone&&showSell&&<CleanBar run={run} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>}
+      {!phone&&showSell&&<CleanBar run={run} locked={locked} init={{type:tab,sets:setF?[setF]:[],max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>}
     </React.Fragment>}
     {view==="gear"&&(filtered.length===0?<div className="bag-empty">{(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>
     :<div className={`bag-grid ${locked?"dim45 no-pe":""}`}>
