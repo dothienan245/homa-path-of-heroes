@@ -39,3 +39,15 @@
 .cx-bonus{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 @media(max-width:720px){.cx{grid-template-columns:minmax(0,1fr)}.cx-side{border-right:0;padding-right:0}.cx--page .cx-side{display:none}.cx--list .cx-page{display:none}
   .cx-search{flex:1 1 100%;order:3}.cx-br{grid-template-columns:minmax(0,1fr)}.cx-cats .btn{font-size:var(--fs-xs)}}
+
+/* v1.1.4: the ? button and its window */
+.btn.hq{flex:none;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:50%;font-size:.8rem;font-weight:700;line-height:1;color:var(--text-2);margin-left:8px;position:relative;letter-spacing:0;text-transform:none}
+.btn.hq::after{content:"";position:absolute;inset:-11px}.btn.hq:hover{color:var(--gold);border-color:var(--gold)}
+.modal-h .hq{margin-right:auto;margin-left:4px}.gh-t .hq{margin-left:0}.ma-tabs .hq{align-self:center}.fd-id .hq{margin-left:auto;align-self:flex-start}
+.sect{position:relative}.sect>.hq{position:absolute;right:26px;top:4px}.upb>.hq{position:absolute;right:46px;top:10px;z-index:3}
+.hq-o{z-index:700}.hq-m{max-width:640px;max-height:min(86dvh,720px);display:flex;flex-direction:column;overflow:hidden;text-align:left;padding-bottom:0}
+.hq-h{display:flex;gap:8px;justify-content:flex-end;flex:none;margin-bottom:8px}.hq-h>:first-child{margin-right:auto}.hq-b{overflow:auto;min-height:0;padding:0 4px 16px 0}
+.cx-tb{margin-bottom:var(--sp-3)}.cx-tb td:first-child{font-weight:600}.cx-tb td:not(:first-child),.cx-tb th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.cx-bs .cx-card{min-height:72px;border-top:3px solid var(--gold)}
+@media (max-height:500px) and (orientation:landscape){.hq-m{max-height:94dvh;padding:8px 10px 0}.hq-m .cx-hi{width:36px;height:36px;font-size:1.3rem}.hq-m .cx-h{margin-bottom:8px;padding-bottom:4px}.hq-m .cx-sec{margin-bottom:8px}
+  .hq-m .cx-h{padding-right:150px}.hq-h{position:absolute;right:10px;top:8px;z-index:2}.upb>.hq{right:40px;top:8px}.cx-bs{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.cx-bs .cx-card{min-height:54px;font-size:var(--fs-xs)}}

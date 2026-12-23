@@ -4,9 +4,9 @@ function CsSteps({step}){const L=["Reach & faction","Martial art","Set out"];
     <span className={`cs-step${step===i+1?" on":step>i+1?" done":""}`}><b>{i+1}</b> {t}</span></React.Fragment>)}</div>}
 function FacBars({bars}){const K=["Attack","Endurance","Effects"];return <div className="fac-bars">{K.map((k,i)=><div key={k} className="fb-row">
   <span className="fs-xs c-2">{k}</span><span className="fb-pips" aria-label={`${bars[i]}/5`}>{[0,1,2,3,4].map(j=><i key={j} className={j<bars[i]?"on":""}/>)}</span></div>)}</div>}
-function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
+function CharSelectModal({onStart,keep,savedPlayer,onLoadSave,onRecover}){
   const[step,setStep]=useState(1);const[elem,setElem]=useState(null);const[pickedArt,setPickedArt]=useState(null);
-  const[hero]=useState(()=>heroNameFrom(newCharId()));
+  const[own]=useState(()=>heroNameFrom(newCharId()));const hero=keep?{name:keep.name,code:keep.code}:own;   // v1.1.4: a hero who begins again keeps the name
   if(step===3&&elem&&pickedArt){const fi=FACTION_INFO[elem];const e=ELEM_MAP[elem];return(<div className="ovl"><div className={`panel panel--main modal ev fade-in el--${elem} mw-520`}>
     <CsSteps step={3}/>
     <div className="fs-sm c-2 mt-2">Your hero</div>
@@ -16,53 +16,32 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
       <div className="row gap-2 ai-c"><span className="fs-lg">{e?.icon}</span><div className="ta-l"><b>{fi?.name}</b><div className="fs-xs c-2">{`${e?.name} · ${fi?.role}`}</div></div></div>
       <div className="row gap-2 ai-c mt-2"><span className="fs-lg">{pickedArt.moves?.[0]?.icon}</span><div className="ta-l"><b>{pickedArt.name}</b><div className="fs-xs c-2">{(pickedArt.moves||[]).map(m=>m.name).join(" · ")}</div></div></div>
     </div>
-    <div className="fs-xs c-2 mt-2">The name is given by the Five Reaches and stays with your hero. Your faction can be changed later with an Attunement Stone.</div>
+    <div className="fs-xs c-2 mt-2">Your faction can be changed later with an Attunement Stone.</div>
     <div className="row gap-2 mt-3 jc-c">
       <button onClick={()=>setStep(2)} className="btn btn--m">← Back</button>
       <button onClick={()=>onStart(elem,pickedArt,hero)} className="btn btn--primary btn-lg btn--l">Set out →</button>
     </div>
   </div></div>)}
-  if(step===2&&elem){return(<div className="ovl"><div className="panel panel--main modal ev fade-in mw-660">
-    <CsSteps step={2}/>
-    <div className="cs-h">Choose Martial Art</div>
-    <div className="c-1 fs-sm mb-3">Your first martial art. More arts drop on the road; switch them any time in the Martial Arts tab.</div>
-    <div className="g-art">{MARTIAL_SCHOOLS.map(sc=>{const sel=pickedArt?.schoolId===sc.id;return(
-      <div className={`cs-art${sel?" on":""}`} key={sc.id} onClick={()=>{const art={id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"common",
-        scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),
-        baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:R_CP.common*4};setPickedArt(art)}}
-        >
-        <span className="fs-lg">{sc.moves[0]?.icon||"📜"}</span>
-        <div className="fs-xs c-1 b ta-c cut">{sc.name}</div>
-      </div>)})}</div>
-    {pickedArt&&<div className="well mt-2 ta-l cat-b r--common">
-      <div className="fs-sm c-1 b mb-1">{pickedArt.moves?.[0]?.icon} {pickedArt.name} <RarTag r={pickedArt.rarity}/></div>
-      <div className="row gap-1 mb-1">{(pickedArt.tags||[]).map(t=><Tag key={t} cls={t}>{t.replace("tag-","").toUpperCase()}</Tag>)}</div>
-      <div className="fs-xs c-1 mb-1">{pickedArt.desc}</div>
-      {(pickedArt.moves||[]).map((m,mi)=><div className="line-in" key={m.id}>
-        <span className="c-1">S{mi+1}: {m.name}</span>
-        {m.power>0&&<span className="c-1"> x{m.power}</span>}
-        {m.cd>0&&<span className="c-g"> CD:{m.cd}</span>}
-        {m.eff&&<span className="c-1"> [{m.eff}]</span>}
-        {m.aoe&&<span className="c-g"> AoE</span>}
-      </div>)}
-    </div>}
-    <div className="row gap-2 mt-3 jc-c">
-      <button onClick={()=>setStep(1)} className="btn btn--m">← Back</button>
-      <button onClick={()=>pickedArt&&setStep(3)} disabled={!pickedArt} className="btn btn--primary btn-lg btn--l">Next →</button>
+  if(step===2&&elem){const a=pickedArt;return(<div className="ovl"><div className="panel panel--main modal fade-in cs-open">
+    <header className="cs-head"><h2 className="cs-title">Choose Martial Art</h2><CsSteps step={2}/></header>
+    <div className="cs-l g-art">{MARTIAL_SCHOOLS.map(sc=><button type="button" className={`btn cs-art${a?.schoolId===sc.id?" on":""}`} key={sc.id} aria-pressed={a?.schoolId===sc.id} onClick={()=>setPickedArt({id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"common",
+        scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:R_CP.common*4})}>
+        <span className="cs-ai">{sc.moves[0]?.icon||"📜"}</span><span>{sc.name}</span></button>)}</div>
+    <div className="cs-side">
+      {a?<div className="cs-fac cs-artd">
+        <div className="cs-fac-h"><span className="fs-lg">{a.moves[0]?.icon}</span><b className="f1">{a.name}</b><span className="fs-xs c-2">{(a.tags||[]).map(t=>t.replace("tag-","").toUpperCase()).join(" · ")}</span></div>
+        <p className="fs-xs c-2">{a.desc}</p>
+        {a.moves.map((m,i)=><div className="cs-sk" key={m.id}><div><b>{m.name}</b><span className="fs-xs c-2">{m.cd>0?`S${i+1} · cooldown ${m.cd}`:`S${i+1} · no cooldown`}</span></div><span>{skillText(m,MARTIAL_SCHOOLS.find(x=>x.id===a.schoolId))}</span></div>)}
+      </div>:<div className="fs-sm c-2 cs-pick">You find more arts on the road and can change at any time.</div>}
+      <div className="cs-go"><button onClick={()=>setStep(1)} className="btn">← Back</button>
+        <button onClick={()=>a&&setStep(3)} disabled={!a} className="btn btn--primary f1">Next →</button></div>
     </div>
   </div></div>)}
-  return(<div className="ovl"><div className="panel panel--main modal ev fade-in cs-open mw-620">
-    <div className="fs-xl c-g mb-1 cs-title">Path of Heroes</div>
-    <CsSteps step={1}/>
-    <div className="fs-xs c-2 mb-2 mt-1">Five currents meet in the Five Reaches. Choose the one you are born to — each element strengthens the next around the ring, and the dashed star shows which one beats which.</div>
-    <div className="cs-load">{savedPlayer&&<button onClick={onLoadSave} className="btn btn--m">
-      📂 Continue — Lv.{savedPlayer.cl} {REALMS[REALM_RANK(savedPlayer.cl)]}</button>}
-      <button onClick={onRecover} className="btn btn--m">Restore a hero with a code</button></div>
-    {/* v6.4.4.2: Wuxing Pentagon — aesthetic element selector */}
+  return(<div className="ovl"><div className="panel panel--main modal fade-in cs-open">
+    <header className="cs-head"><h2 className="cs-title">Path of Heroes</h2><CsSteps step={1}/></header>
+    {/* the ring is drawn on a 300-unit square and scales with its box */}
     {(()=>{
-      // Pentagon layout: 5 nodes in a circle, counter arrows between them
-      const short=typeof window!=="undefined"&&window.innerHeight<=500&&window.innerWidth>window.innerHeight;   // v1.1.2f: landscape phone
-      const S=short?Math.max(180,Math.min(300,window.innerHeight-150)):Math.max(280,Math.min(360,(typeof window!=="undefined"?window.innerWidth:400)-56));const R=Math.round(S*0.4);const cx=S/2;const cy=S/2;   // v1.1.1: fits a phone
+      const S=300,R=116,cx=S/2,cy=S/2;
       // Positions: Wood(top), Fire(top-right), Metal(bottom-right), Earth(bottom-left), Water(top-left)
       const nodes=[
         {e:ELEMENTS[2],angle:-90},  // Wood — top
@@ -82,7 +61,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
       // Check which edges to highlight
       const selIdx=elem?nodes.findIndex(n=>n.e.id===elem):-1;
       const selElem=selIdx>=0?nodes[selIdx].e:null;
-      return(<div className="cs-ring" style={{width:S,height:S,marginBottom:short?44:64}}>
+      return(<div className="cs-l cs-rb"><div className="cs-ring">
         {/* v1.1.1b: solid arcs = the generating ring (story only); dashed star = who beats whom (counts in battle) */}
         <svg className="fill-svg" viewBox={`0 0 ${S} ${S}`}>
           <defs>{["g","on","bad","off"].map(k=><marker key={k} id={`pa-${k}`} markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
@@ -101,36 +80,29 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
               <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={on?"var(--gold)":bad?"var(--danger)":"var(--line-strong)"} strokeWidth={on||bad?3:1.2}
                 strokeDasharray="7,5" opacity={selElem&&!on&&!bad?.25:.8} markerEnd={`url(#pa-${k})`}/>
               {(on||bad)&&<text x={mx} y={my-6} textAnchor="middle" fontSize="11" fontWeight="700" fill={on?"var(--text)":"var(--danger)"}
-                stroke="var(--panel)" strokeWidth="3" paintOrder="stroke">{on?"+28%":"−20%"}</text>}</g>})}
+                stroke="var(--panel)" strokeWidth="3" paintOrder="stroke">{elemPct(on?ELEM_UP:ELEM_DOWN)}</text>}</g>})}
         </svg>
         {/* Element nodes */}
         {nodes.map(({e,x,y})=>{
           const sel=elem===e.id;const isCountered=selElem?.counters===e.id;const isCounter=selElem?.weakTo===e.id;
-          return(<div className={`cs-el${sel?" sel":isCountered?" weak":isCounter?" strong":""}`} key={e.id} onClick={()=>setElem(e.id)}
-             style={{left:x-32,top:y-32,"--c":e.color}}>
-            <div className="fs-xl lh-1">{e.icon}</div>
-            <div className="fs-xs c-1 b">{e.name}</div>
-          </div>)
+          return(<button type="button" aria-pressed={sel} className={`cs-el${sel?" sel":isCountered?" weak":isCounter?" strong":""}`} key={e.id} onClick={()=>setElem(e.id)}
+             style={{left:`${x/S*100}%`,top:`${y/S*100}%`,"--c":e.color}}>
+            <span className="cs-ei">{e.icon}</span><span className="cs-en">{e.name}</span>
+          </button>)
         })}
-        {/* Center */}
-        <div className="mid-abs">
-          <div className="fs-xs c-g b ls-3">FIVE REACHES</div>
-        </div>
-        {/* Counter label */}
-        <div className="penta-legend penta-pos" style={{top:S+8}}>
-          <span><i className="pl-solid"/>Generates (story)</span><span><i className="pl-dash"/>Beats (in battle)</span>
-          {selElem&&<span className="c-1">{`${ELEM_MAP[selElem.counters]?.icon} ${ELEM_MAP[selElem.counters]?.name} +28%`}</span>}
-          {selElem&&<span className="c-d">{`${ELEM_MAP[selElem.weakTo]?.icon} ${ELEM_MAP[selElem.weakTo]?.name} −20%`}</span>}
-        </div>
+        <div className="mid-abs fs-xs c-g b ls-3">FIVE REACHES</div></div>
+        <div className="penta-legend"><span><i className="pl-solid"/>Generates (story)</span><span><i className="pl-dash"/>Beats (in battle)</span></div>
       </div>)})()}
     <div className="cs-side">
-    {elem&&<div className={`cs-fac cat-b55 el--${elem}`}>
-      <div className="cs-fac-h"><span className="fs-lg">{ELEM_MAP[elem]?.icon}</span><div className="ta-l f1"><b>{FACTION_INFO[elem]?.name}</b><div className="fs-xs c-2">{FACTION_INFO[elem]?.role}</div></div></div>
+    {elem?<div className={`cs-fac el--${elem}`}>
+      <div className="cs-fac-h"><span className="fs-lg">{ELEM_MAP[elem]?.icon}</span><div className="f1"><b>{FACTION_INFO[elem]?.name}</b><div className="fs-xs c-2">{FACTION_INFO[elem]?.role}</div></div></div>
       <FacBars bars={FACTION_INFO[elem]?.bars||[3,3,3]}/>
-      <div className="fs-xs c-2 mt-1">Strong vs element: +28% damage · Weak vs element: −20% crit rate, −20% damage</div>
-    </div>}
-    {!elem&&<div className="fs-sm c-2 cs-pick">Pick an element on the ring.</div>}
-    <button onClick={()=>elem&&setStep(2)} disabled={!elem} className="btn btn--primary btn-lg btn--l w-full">Next →</button>
+      <ElemHits elem={elem}/>
+      <p className="fs-sm c-1 cs-line">{FACTION_INFO[elem]?.line}</p>
+    </div>:<div className="fs-sm c-2 cs-pick">Pick an element on the ring.</div>}
+    <div className="cs-go"><button onClick={()=>elem&&setStep(2)} disabled={!elem} className="btn btn--primary f1">Next →</button></div>
+    <div className="cs-load">{savedPlayer&&<button onClick={onLoadSave} className="btn btn--sm">
+      📂 Continue — Lv.{savedPlayer.cl} {REALMS[REALM_RANK(savedPlayer.cl)]}</button>}
+      <button onClick={onRecover} className="btn btn--sm btn--ghost">Restore a hero with a code</button></div>
     </div>
   </div></div>)}
-

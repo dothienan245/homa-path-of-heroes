@@ -36,13 +36,6 @@
 /* unit pictures in battle */
 .an-idle{animation:idleFloat 2.5s ease-in-out infinite}.an-atk{animation:emojiAttack .4s ease-out}.an-cast{animation:emojiSkill .4s ease-out}.an-dead{animation:emojiDeath .5s ease-out forwards}
 /* new character: element ring and starter arts */
-.cs-h{font-size:var(--fs-xl);color:var(--gold);margin:6px 0 3px;text-transform:uppercase}
-.cs-ring{position:relative;margin:0 auto}
-.cs-art{background:var(--inset);border:1px solid var(--r-common);border-radius:4px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;min-height:0}.cs-art.on{background:var(--gold-wash);border:2px solid var(--gold)}
-.cs-el{position:absolute;width:64px;height:64px;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .25s ease-out;z-index:1;
-  --a1:7%;--a2:20%;background:radial-gradient(circle,color-mix(in srgb,var(--c) var(--a1),transparent),transparent 70%);border:2.5px solid color-mix(in srgb,var(--c) var(--a2),transparent)}
-.cs-el.strong{--a2:40%;transform:scale(1.06)}.cs-el.weak{--a1:20%;--a2:53%;transform:scale(1.06);z-index:3;box-shadow:0 0 12px color-mix(in srgb,var(--c) 20%,transparent)}
-.cs-el.sel{--a1:33%;--a2:80%;transform:scale(1.18);z-index:5;box-shadow:0 0 24px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 13%,transparent)}
 .fill-svg{position:absolute;inset:0;pointer-events:none;overflow:visible}.mid-abs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}.penta-pos{position:absolute;left:50%;transform:translateX(-50%)}
 /* windows beside the pointer: item details, path bonuses */
 .tip-layer{position:fixed;z-index:9999;left:0;top:0;visibility:hidden;pointer-events:none;max-height:calc(100vh - 12px);overflow:hidden}
@@ -57,6 +50,4 @@
 .c-hp{color:var(--hp)}.ta-r{text-align:right}.sheet-sk{padding:2px 0}
 .btn.c-d{color:var(--danger)}.btn.c-hp{color:var(--hp)}.btn.c-2{color:var(--text-2)}
 @media (max-height:500px) and (orientation:landscape){
-  .penta-pos{left:0;transform:none;white-space:nowrap}          /* the legend starts at the ring's left edge; its first words were cut off */
-  .cs-art{aspect-ratio:auto;min-height:56px}.cs-h{font-size:var(--fs-lg);margin:2px 0}
 }

@@ -1,8 +1,8 @@
 // v1.0.5: a titled group that folds (left column of the Character screen)
-function Section({title,open:open0=true,children}){
+function Section({title,open:open0=true,help,children}){
   const[open,setOpen]=useState(open0);
   return <div className={`sect${open?" open":""}`}>
-    <button className="sect-h" onClick={()=>setOpen(!open)} aria-expanded={open}><span>{title}</span><span className="chev"/></button>
+    <button className="sect-h" onClick={()=>setOpen(!open)} aria-expanded={open}><span>{title}</span><span className="chev"/></button>{help&&<HelpBtn k={help}/>}
     {open&&<div className="sect-b">{children}</div>}
   </div>;
 }
@@ -11,17 +11,21 @@ function Section({title,open:open0=true,children}){
 // The chosen slot opens its piece in full (substats included) beside the bag's detail box. v1.1.3f: the two boxes know nothing of each
 // other: a click on a slot only opens or closes that slot, a click in the bag only that piece. Wear and take off: a button, a drag or a quick double-click.
 const PD_L=["weapon","helmet","armor"],PD_R=["necklace","ring","boots"];
+// v1.1.4: the same head for the worn piece and the one in the bag: one line for the name, one for rarity, set and level. Long names are cut, never wrapped,
+// so both boxes keep one size whatever they hold
+function DetHead({it,worn}){const eq=it.type==="equip",st=eq&&it.setId?SET_MAP[it.setId]:null;
+  return <div className="wb-h">{eq?<span className={`up-pic r--${it.rarity}`}><GearPic it={it} size={52} glyph={it.icon||"?"}/></span>:<span className="fs-xl">{it.moves?.[0]?.icon||"📜"}</span>}
+    <div className="mw0 f1"><div className="wb-n"><b title={gearLabel(it)}>{eq?gearLabel(it).split(" · ")[0]:gearLabel(it)}</b>{worn&&<span className="wb-w">Worn</span>}{it.enhanced&&<span className="enh-m" title="Enhanced" aria-label="Enhanced">✦</span>}{eq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}</div>
+      <div className="wb-c"><span className={`chip cat-b r--${it.rarity}`}>{eq?R_NAME[it.rarity]:<span><span>{R_NAME[it.rarity]}</span> <span data-notr>{`×${RARITY_MULT[it.rarity]||1}`}</span></span>}</span>{eq&&<b data-notr>{`+${it.level||0}`}</b>}{st&&<span className="wb-set" title={st.name}><span data-notr>{st.icon}</span> <span>{st.name}</span></span>}</div></div></div>}
 function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose}){
   const it=run.equips[fi],slot=EQUIP_SLOTS[fi];
   if(!it)return null;
-  const cfg=RARITY_CONFIG[it.rarity],vis=getVisibleSubCount(it),st=it.setId?SET_MAP[it.setId]:null;
+  const vis=getVisibleSubCount(it);
   return <div className={`well worn-box cat-b r--${it.rarity}`} role="region" aria-label="Worn">
     <button className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close" onClick={onClose}>✕</button>
-    <div className="wb-h"><span className={`up-pic r--${it.rarity}`}><GearPic it={it} size={52} glyph={it.icon}/></span>
-      <div className="mw0"><div className="wb-t">Worn now</div><div className="fs-sm b">{gearLabel(it)} <span className="gear-score">GS:{calcGearScore(it)}</span></div>
-        <div className="row gap-1 ai-c wrap"><span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]}</span>{st&&<span className="fs-xs c-1">{st.icon} {st.name}</span>}<span className="fs-xs c-2">Level +{it.level} / {cfg?.maxLv||15}</span></div></div></div>
-    <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{String(mainStatValue(it))}</b></div>
-    <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{x.val}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
+    <DetHead it={it} worn/>
+    <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{r1(mainStatValue(it))}</b></div>
+    <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{r1(subStatValue(it,x))}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
     <div className="wb-a"><button className="btn btn--s" disabled={locked} onClick={()=>onSelectForUpgrade(it,fi)}>⚒ Upgrade</button>
       <button className={`btn btn--s ${it.locked?"c-hp":""}`} disabled={locked} onClick={()=>onToggleLock(fi)}>{it.locked?"🔓 Unlock":"🔒 Lock"}</button>
       <button className="btn btn--s btn--danger" disabled={locked} onClick={()=>onUneq(fi)}>✕ Unequip</button></div>
@@ -67,8 +71,8 @@ function ItemsList({run,onUse,locked}){
     rows.push({k:"sb"+t,icon:SKILLBOOK_ICONS[t-1],name:`Manual ${t}`,n,
       where:mv?`Raises ${mv.name} by +1 (now +${lv}/15)`:"Raises a skill of the equipped art by +1",
       act:n>0&&mv&&lv<15&&!locked?{l:"Read",f:()=>onUse(idxOf(x=>x.subtype==="skillbook"&&x.tier===t))}:null})});
-  rows.push({k:"enh",icon:"\uE05F",name:"Enhance Stone",n:invCount(inv,"enhance_stone"),where:"Upgrade box of a +15 item: raises all its stats once"});
-  rows.push({k:"rf",icon:"\uE060",name:"Reforge Stone",n:invCount(inv,"reforge_stone"),where:"Upgrade box of a +15 item: rerolls one substat"});
+  rows.push({k:"enh",icon:"\uE05F",name:"Enhance Stone",n:invCount(inv,"enhance_stone"),where:"Upgrade box of a +15 item: every line +8%, once"});
+  rows.push({k:"rf",icon:"\uE060",name:"Reforge Stone",n:invCount(inv,"reforge_stone"),where:"Upgrade box of a +15 item: changes one line"});
   PILL_NAMES.forEach((nm,r)=>{const n=pillCount(run,r);if(n>0||r===rr)rows.push({k:"pill"+r,icon:PILL_ICONS[r],name:nm,n,where:`Rank-up at Lv.${(r+1)*10} (Rank panel)`})});
   rows.push({k:"reset",icon:"🔮",name:"Attunement Stone",n:run.resetPills||0,where:"Changes your faction (Factions tab)"});
   return <div className="items-list">
@@ -81,7 +85,7 @@ function ItemsList({run,onUse,locked}){
   </div>;
 }
 // v1.1.2: one clean-up bar for gear (type, set, rarity) and arts (school, tier, rarity). It counts what it will remove and always asks first.
-function CleanBar({run,arts,locked,init,onRun,onClose}){
+function CleanBar({run,arts,locked,init,onRun,onClose,onAutoDis}){
   const[f,setF]=useState({type:"all",set:"",school:"",tier:"",max:"uncommon",...(init||{})});const[ask,setAsk]=useState(false);
   const up=(k,v)=>{setF(o=>({...o,[k]:v}));setAsk(false)};const mr=RARITIES.indexOf(f.max);
   const ids=(run.inventory||[]).filter(it=>{if(it.locked)return false;if(RARITIES.indexOf(it.rarity)>mr)return false;
@@ -105,11 +109,16 @@ function CleanBar({run,arts,locked,init,onRun,onClose}){
       :<div className="clean-ask"><span className="fs-xs c-2">{`Locked items are kept. ${ids.length} match.`}</span>
         <span className="row gap-1"><button className="btn btn--sm btn--danger" disabled={locked||!ids.length} onClick={()=>setAsk(true)}>{arts?`Dismantle ${ids.length}…`:`Sell ${ids.length}…`}</button>
         <button className="btn btn--sm" onClick={onClose}>Close</button></span></div>}
+    <div className="clean-ask auto-dis"><span className="fs-sm">{arts?"New arts: take apart at once":"New gear: take apart at once"}</span>
+      <PickList value={(run.autoDis||{})[arts?"martial":"equip"]||""} onPick={v=>onAutoDis(arts?"martial":"equip",v)} label="Take new finds apart" options={[{v:"",l:"Nothing"},...RARITIES.slice(0,5).map(r=>({v:r,l:r==="common"?"Only Common":`Up to ${R_NAME[r]}`,r}))]}/></div>
+    <div className="fs-xs c-2">{`Room for ${BAG_CAP[arts?"martial":"equip"]}. When it is full, the weakest unlocked piece is taken apart.`}</div>
   </div>)}
 // v1.1.3b: on phones every bag filter lives behind one button and opens in a sheet from the right, so the bag itself keeps the room
 function FilterChips({label,value,options,onPick}){return <div className="ff" role="group" aria-label={label}><div className="ff-l">{label}</div>
   <div className="ff-c">{options.map(o=>Array.isArray(o)?{v:o[0],l:o[1]}:o).map(o=><button key={o.v} className={`btn btn--sm${o.r?` cat-b r--${o.r}`:""}${value===o.v?" is-sel":""}`} aria-pressed={value===o.v} onClick={()=>onPick(o.v)}>
     {o.r?<i className={`pl-dot r--${o.r}`} aria-hidden="true"/>:o.i?<span className="pl-i" style={o.c?{"--c":o.c}:undefined} data-notr aria-hidden="true">{o.i}</span>:null}<span>{o.l}</span></button>)}</div></div>}
+function FilterTicks({label,values,options,onChange,max=4}){return <div className="ff" role="group" aria-label={label}><div className="ff-l"><span>{label}</span> <span className="c-2">{`(up to ${max})`}</span></div>
+  <div className="ff-c">{options.map(o=>{const on=values.includes(o.v);return <button key={o.v} className={`btn btn--sm${on?" is-sel":""}`} aria-pressed={on} disabled={!on&&(values.length>=max||!o.n)} onClick={()=>onChange(on?values.filter(x=>x!==o.v):[...values,o.v])}><span className={`tick${on?" on":""}`} aria-hidden="true"/><span>{o.l}</span></button>})}</div></div>}
 function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const ref=useRef(null);useEffect(()=>{ref.current&&ref.current.focus()},[]);
   return ReactDOM.createPortal(<div className="sheet-bg" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
     <aside className="sheet panel fsheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
@@ -117,13 +126,13 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
-function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,only,onUnequipSlot,onSelChange}){
+function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,onUnequipSlot,onSelChange,onAutoDis}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
-  const{inventory,selMergeSlot}=run;
-  const[filterStat,setFilterStat]=useState("");const[mainF,setMainF]=useState("");   // v1.1.3h: main stat and substat are two filters, both always there
+  const{inventory}=run;
+  const[subF,setSubF]=useState([]);const[mainF,setMainF]=useState("");   // v1.1.3h: main stat and substat are two filters, both always there
   // v1.1.2c: the chosen item is kept by id; an index pointed at another item (even gear in the art library) once the bag changed
-  const[selId,setSelId]=useState(null);const artsPage=only==="martial";
-  const selInvIdx=selId==null?-1:inventory.findIndex(it=>it&&it.id===selId&&(artsPage?it.type==="martial":it.type==="equip"));
+  const[selId,setSelId]=useState(null);
+  const selInvIdx=selId==null?-1:inventory.findIndex(it=>it&&it.id===selId&&it.type==="equip");
   const setSelInvIdx=i=>setSelId(i>=0&&inventory[i]?inventory[i].id:null);
   const selFirst=useRef(true);useEffect(()=>{if(selFirst.current){selFirst.current=false;return}if(selInvIdx>=0&&onSelChange)onSelChange()},[selInvIdx]);
   const bagRef=useRef(null);   // v1.1.3c: the details stay docked at the bottom of the view; the chosen piece is kept in sight above them
@@ -132,131 +141,89 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockIn
     for(let i=0;i<4;i++){const o=c.getBoundingClientRect().bottom-d.getBoundingClientRect().top+8;if(o<=4)break;const y=p.scrollTop;p.scrollTop+=o;if(p.scrollTop===y)break}});   // a docked box lets the page scroll farther only step by step
     return()=>cancelAnimationFrame(f)},[selInvIdx]);
   const[rarF,setRarF]=useState("");const[showSell,setShowSell]=useState(false);const[setF,setSetF]=useState("");   // v1.0.7 (A4): filter by set
-  const arts=only==="martial";   // v1.0.5: martial arts live in the Martial Arts tab, not in the gear bag
   const[view,setView]=useState("gear");   // v1.0.9: the bag has two pages — Gear and Items (books, stones, pills)
-  const[schoolF,setSchoolF]=useState("");const[tierF,setTierF]=useState("");   // v1.0.9: filters for the art library
   const tabs=["all","helmet","weapon","armor","ring","necklace","boots"];
   // v1.1.2b: one button puts every filter and the sort back to the start
-  const filtered0=tab!=="all"||rarF||setF||mainF||filterStat||schoolF||tierF||sortMode!=="rarity";
-  const resetF=()=>{setTab("all");setRarF("");setSetF("");setMainF("");setFilterStat("");setSchoolF("");setTierF("");setSortMode("rarity");setSelInvIdx(-1)};
+  const filtered0=tab!=="all"||rarF||setF||mainF||subF.length||sortMode!=="rarity";
+  const resetF=()=>{setTab("all");setRarF("");setSetF("");setMainF("");setSubF([]);setSortMode("rarity");setSelInvIdx(-1)};
   const resetBtn=<button className="btn btn--sm" disabled={!filtered0} onClick={resetF} title="Show everything again, sorted by rarity">↺ Reset filters</button>;
   const phone=useMedia(PHONE_Q);const[fOpen,setFOpen]=useState(false);
-  const nFilt=(arts?[schoolF,tierF,rarF]:[tab!=="all",mainF,filterStat,rarF,setF]).filter(Boolean).length;
+  const nFilt=[tab!=="all",mainF,...subF,rarF,setF].filter(Boolean).length;
   // a type whose pieces cannot have the chosen main stat clears that filter, so the list never goes empty by itself
   const mainsOf=t=>t==="all"?null:SLOT_MAIN[t]||[];const pickType=v=>{setTab(v);setSelInvIdx(-1);if(mainF&&v!=="all"&&!mainsOf(v).includes(mainF))setMainF("")};
-  let filtered=arts?inventory.filter(it=>it.type==="martial"):inventory.filter(it=>it.type==="equip"&&(tab==="all"||it.slot===tab));
-  if(arts&&schoolF)filtered=filtered.filter(it=>it.schoolId===schoolF||(it.schoolIdA===schoolF||it.schoolIdB===schoolF));
-  if(arts&&tierF)filtered=filtered.filter(it=>String(it.tier||1)===tierF);
-  if(rarF)filtered=filtered.filter(it=>it.rarity===rarF);
-  if(setF&&!arts)filtered=filtered.filter(it=>it.setId===setF);
-  const setCount={};if(!arts)inventory.forEach(it=>{if(it.type==="equip"&&it.setId)setCount[it.setId]=(setCount[it.setId]||0)+1});
+  // v1.1.4: every filter shows how many pieces each choice would leave, with the other filters as they are
+  const subsOf=it=>(it.allSubStats||[]).slice(0,getVisibleSubCount(it)).map(s=>s.key);   // a substat still hidden is not given away
+  const F={type:it=>tab==="all"||it.slot===tab,rar:it=>!rarF||it.rarity===rarF,set:it=>!setF||it.setId===setF,main:it=>!mainF||it.mainStat===mainF,sub:it=>{if(!subF.length)return true;const k=subsOf(it);return subF.every(x=>k.includes(x))}};
+  const pool=inventory.filter(it=>it.type==="equip"),pass=(it,but)=>Object.keys(F).every(k=>k===but||F[k](it));
+  const tally=(but,of)=>{const c={};pool.forEach(it=>{if(pass(it,but))[].concat(of(it)).forEach(k=>{if(k)c[k]=(c[k]||0)+1})});return c};
+  let filtered=pool.filter(it=>pass(it));
+  const rarCount=tally("rar",it=>it.rarity),typeCount=tally("type",it=>it.slot),setCount=tally("set",it=>it.setId),mainCount=tally("main",it=>it.mainStat),subCount=tally(null,subsOf);
   // v1.0.9: ▲ on bag gear that would raise your Gear Advisor score in its slot (priorities follow the advisor, by default your art)
-  const advCfg=arts?null:advSettings(run);const advCache={};
-  const mainCount={};if(!arts)filtered.forEach(it=>{mainCount[it.mainStat]=(mainCount[it.mainStat]||0)+1});
-  if(mainF&&!arts)filtered=filtered.filter(it=>it.mainStat===mainF);
-  if(filterStat&&!arts)filtered=filtered.filter(it=>(it.allSubStats||[]).slice(0,getVisibleSubCount(it)).some(s=>s.key===filterStat));   // a substat still hidden is not given away
-  const mainOpts=arts?null:OPT.stat("Any main stat",{keep:k=>tab==="all"?mainCount[k]||k===mainF:mainsOf(tab).includes(k),count:mainCount}),subOpts=arts?null:OPT.stat("Any substat");
+  const better=useMemo(()=>{const o=new Set();const cfg=advSettings(run),c={};inventory.forEach(it=>{if(it.type==="equip"&&advBetter(run,it,cfg,c))o.add(it.id)});return o},[inventory,run.equips,run.buffs,run.martial,run.cl,run.mastery]);
+  const mainOpts=OPT.stat("Any main stat",{keep:k=>tab==="all"?mainCount[k]||k===mainF:mainsOf(tab).includes(k),count:mainCount}),subOpts=OPT.stat("Any substat",{count:subCount}).slice(1);
   filtered=[...filtered].sort((a,b)=>{
     if(sortMode==="set"){const sa=a.setId||"zzz",sb=b.setId||"zzz";if(sa!==sb)return sa<sb?-1:1}
     if(sortMode==="level")return(b.level||0)-(a.level||0);
-    if(sortMode==="gs")return arts?(b.cp||0)-(a.cp||0):calcGearScore(b)-calcGearScore(a);
-    if(sortMode==="name")return String(a.name||"").localeCompare(String(b.name||""));
+    if(sortMode==="gs")return calcGearScore(b)-calcGearScore(a);
     return RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity)});
-  const setOpts=arts?null:OPT.set("All sets",{keep:st=>setCount[st.id]||st.id===setF,count:setCount});
+  const setOpts=OPT.set("All sets",{keep:st=>setCount[st.id]||st.id===setF,count:setCount});
   const nItems=inventory.filter(it=>it.type==="special").reduce((a,x)=>a+(x.count||1),0)+(run.pills||[]).length+(run.resetPills||0);
-  const nGear=inventory.filter(it=>it.type==="equip").length;const nArts=inventory.filter(it=>it.type==="martial").length;
+  const nGear=inventory.filter(it=>it.type==="equip").length;
   const filterBtn=phone&&<button className={`btn btn--sm bag-fb${filtered0?" is-sel":""}`} aria-haspopup="dialog" aria-expanded={fOpen} aria-label="Filter and sort" onClick={()=>setFOpen(true)}>
     <span>☰</span><span>Filter</span>{nFilt>0&&<b className="bag-fn">{nFilt}</b>}</button>;
   return(<div className="bag" ref={bagRef} onDragOver={ev=>{if(window.__homaDrag?.from==="equip"&&onUnequipSlot)ev.preventDefault()}}
     onDrop={ev=>{const d=window.__homaDrag;if(d?.from==="equip"&&onUnequipSlot){ev.preventDefault();onUnequipSlot(d.idx)}}}>
-    {!arts&&<div className="bag-head"><div className="seg bag-views" role="tablist">
-      <button role="tab" aria-selected={view==="gear"} className={`btn btn--sm${view==="gear"?" is-sel":""}`} onClick={()=>setView("gear")}>{`Gear · ${nGear}`}</button>
-      <button role="tab" aria-selected={view==="items"} className={`btn btn--sm${view==="items"?" is-sel":""}`} onClick={()=>{setView("items");setSelInvIdx(-1)}}>{`Items · ${nItems}`}</button></div>{view==="gear"&&filterBtn}</div>}
-    {!arts&&view==="items"&&<ItemsList run={run} onUse={onEquip} locked={locked}/>}
-    {arts&&filterBtn}
-    {phone&&fOpen&&<FilterSheet title={arts?"Art library":"Bag"} shown={filtered.length} total={arts?nArts:nGear} dirty={filtered0} onReset={resetF} onClose={()=>{setFOpen(false);setShowSell(false)}}>
-      {arts?<React.Fragment>
-        <FilterChips label="Tier" value={tierF} onPick={setTierF} options={[["","T1 + T2"],["1","T1"],["2","T2"]]}/>
-        <div className="ff"><div className="ff-l">School</div><PickList value={schoolF} onPick={setSchoolF} label="Filter by school" options={OPT.school()}/></div>
-      </React.Fragment>:<React.Fragment>
-        <FilterChips label="Type" value={tab} onPick={pickType} options={OPT.slot()}/>
+    <div className="bag-head"><div className="seg bag-views" role="tablist">
+      <button role="tab" aria-selected={view==="gear"} className={`btn btn--sm${view==="gear"?" is-sel":""}`} onClick={()=>setView("gear")}>{`Gear · ${nGear}/${BAG_CAP.equip}`}</button>
+      <button role="tab" aria-selected={view==="items"} className={`btn btn--sm${view==="items"?" is-sel":""}`} onClick={()=>{setView("items");setSelInvIdx(-1)}}>{`Items · ${nItems}`}</button></div>{view==="gear"&&filterBtn}</div>
+    {view==="items"&&<ItemsList run={run} onUse={onEquip} locked={locked}/>}
+    {phone&&fOpen&&<FilterSheet title="Bag" shown={filtered.length} total={nGear} dirty={filtered0} onReset={resetF} onClose={()=>{setFOpen(false);setShowSell(false)}}>
+        <FilterChips label="Type" value={tab} onPick={pickType} options={OPT.slot(typeCount)}/>
         <FilterChips label="Main stat" value={mainF} onPick={setMainF} options={mainOpts}/>
         <div className="ff"><div className="ff-l">Gear set</div><PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/></div>
-        <FilterChips label="Substat" value={filterStat} onPick={setFilterStat} options={subOpts}/>
-      </React.Fragment>}
-      <FilterChips label="Rarity" value={rarF} onPick={setRarF} options={OPT.rarity("All rarities")}/>
-      <FilterChips label="Sort by" value={sortMode} onPick={setSortMode} options={arts?[["rarity","Rarity"],["level","Level"],["gs","CP"],["name","Name"]]:[["rarity","Rarity"],["set","Gear set"],["level","Level"],["gs","Gear score"]]}/>
-      <div className="ff ff-clean">{showSell?<CleanBar run={run} arts={arts} locked={locked} init={arts?{school:schoolF,tier:tierF,max:"rare"}:{type:tab,set:setF,max:sellR}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>
-        :<button className="btn btn--sm" onClick={()=>setShowSell(true)}>{arts?"🗑 Bulk dismantle":"🗑 Clear bag"}</button>}</div>
+        <FilterTicks label="Substats" values={subF} onChange={setSubF} options={subOpts}/>
+      <FilterChips label="Rarity" value={rarF} onPick={setRarF} options={OPT.rarity("All rarities",rarCount)}/>
+      <FilterChips label="Sort by" value={sortMode} onPick={setSortMode} options={[["rarity","Rarity"],["set","Gear set"],["level","Level"],["gs","Gear score"]]}/>
+      <div className="ff ff-clean">{showSell?<CleanBar run={run} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>
+        :<button className="btn btn--sm" onClick={()=>setShowSell(true)}>🗑 Clear bag</button>}</div>
     </FilterSheet>}
-    {arts&&!phone&&<div className="bag-f">
-        <PickList value={schoolF} onPick={setSchoolF} label="Filter by school" options={OPT.school()}/>
-        <PickList value={tierF} onPick={setTierF} label="Filter by tier" options={OPT.tier()}/>
-        <PickList value={rarF} onPick={setRarF} label="Filter by rarity" options={OPT.rarity("All rarities")}/>
-        <select className="sel" value={sortMode} onChange={e=>setSortMode(e.target.value)}>
-          {[["rarity","Sort: rarity"],["level","Sort: level"],["gs","Sort: CP"],["name","Sort: name"]].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>
-        {resetBtn}<button className={`btn btn--sm${showSell?" is-sel":""}`} onClick={()=>setShowSell(!showSell)}>🗑 Bulk dismantle</button>
-      </div>}
-    {arts&&!phone&&showSell&&<CleanBar run={run} arts={true} locked={locked} init={{school:schoolF,tier:tierF,max:"rare"}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>}
-    {!arts&&view==="gear"&&<React.Fragment>
+    {view==="gear"&&<React.Fragment>
       <div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>
       {!phone&&<div className="bag-f">
-        <PickList value={tab} onPick={pickType} label="Filter by type" options={OPT.slot()}/>
+        <PickList value={tab} onPick={pickType} label="Filter by type" options={OPT.slot(typeCount)}/>
         <PickList value={mainF} onPick={setMainF} label="Filter by main stat" options={mainOpts}/>
-        <PickList value={filterStat} onPick={setFilterStat} label="Filter by substat" options={subOpts}/>
-        <PickList value={rarF} onPick={setRarF} label="Filter by rarity" options={OPT.rarity("All rarities")}/>
+        <PickMulti values={subF} onChange={setSubF} label="Filter by substat" all="Any substat" options={subOpts}/>
+        <PickList value={rarF} onPick={setRarF} label="Filter by rarity" options={OPT.rarity("All rarities",rarCount)}/>
         <PickList value={setF} onPick={setSetF} label="Filter by set" options={setOpts}/>
         <select className="sel" value={sortMode} onChange={e=>setSortMode(e.target.value)}>
           {[["rarity","Sort: rarity"],["set","Sort: set"],["level","Sort: level"],["gs","Sort: gear score"]].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>
         {resetBtn}<button className={`btn btn--sm${showSell?" is-sel":""}`} onClick={()=>setShowSell(!showSell)}>🗑 Clear bag</button>
       </div>}
-      {!phone&&showSell&&<CleanBar run={run} arts={false} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={ids=>onBulkSell("all","mythic",null,ids)} onClose={()=>setShowSell(false)}/>}
+      {!phone&&showSell&&<CleanBar run={run} locked={locked} init={{type:tab,set:setF,max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>}
     </React.Fragment>}
-    {(arts||view==="gear")&&(filtered.length===0?<div className="bag-empty">{arts?(inventory.some(it=>it.type==="martial")?"No art matches these filters.":"No spare martial arts. Arts you take off or find appear here.")
-      :(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>
+    {view==="gear"&&(filtered.length===0?<div className="bag-empty">{(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>
     :<div className={`bag-grid ${locked?"dim45 no-pe":""}`}>
-      {filtered.map(item=>{const idx=inventory.indexOf(item);const pick=selMergeSlot!==null&&item.type==="martial";
-        const up=!arts&&item.type==="equip"&&advBetter(run,item,advCfg,advCache);   // v1.0.9: ▲ = better for your Gear Advisor build
-        return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} pick={pick} up={up}
+      {filtered.map(item=>{const idx=inventory.indexOf(item);
+        const up=better.has(item.id);
+        return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} up={up}
           drag={!locked&&item.type==="equip"?{from:"inv",idx,slot:item.slot}:null}
-          onDouble={()=>{if(!locked&&(item.type==="equip"||item.type==="martial"))onEquip(idx)}}
+          onDouble={()=>{if(!locked)onEquip(idx)}}
           onContext={e=>{e.preventDefault();if(!locked)onDismantle(idx)}}
           hold={()=>{const eq=item.type==="equip"?run.equips[EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot)]:null;return itemSheet(item,eq&&eq.id!==item.id?eq:null)}}
-          onEnter={e=>{const si=item.type==="equip"?EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot):-1;const eq=si>=0?run.equips[si]:null;if(arts||selInvIdx!==idx)tip.show(e,item,eq&&eq.id!==item.id?eq:null);if(item.type==="equip"){setHoverEquip?.(item)}}}
+          onEnter={e=>{const si=item.type==="equip"?EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot):-1;const eq=si>=0?run.equips[si]:null;if(selInvIdx!==idx)tip.show(e,item,eq&&eq.id!==item.id?eq:null);if(item.type==="equip"){setHoverEquip?.(item)}}}
           onLeave={()=>{tip.hide();setHoverEquip?.(null)}}
-          onClick={()=>{if(locked)return;if(pick)return onPickMerge(idx);if(!arts)tip.hide();const it=run.inventory[idx];if(it&&(it.type==="equip"||it.type==="martial")){setSelInvIdx(selInvIdx===idx?-1:idx)}else{setSelInvIdx(-1)}}}/>})}</div>)}
+          onClick={()=>{if(locked)return;tip.hide();setSelInvIdx(selInvIdx===idx?-1:idx)}}/>})}</div>)}
 
         {selInvIdx>=0&&run.inventory[selInvIdx]&&(()=>{const si=selInvIdx;const it=run.inventory[si];
-      const isEq=it.type==="equip";const cfg=isEq?RARITY_CONFIG[it.rarity]:null;
+      const isEq=it.type==="equip";
       const vis=isEq?getVisibleSubCount(it):0;
-      const mainDisp=isEq?mainStatValue(it):it.mainVal;
-      const setInfo=isEq&&it.setId?SET_MAP[it.setId]:null;
+      const mainDisp=isEq?r1(mainStatValue(it)):it.mainVal;
       return(<div className={`well bag-det cat-b r--${it.rarity}`} role="region" aria-label="Item details">
         <button className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close" onClick={()=>setSelInvIdx(-1)}>✕</button>
-        <div className="row ai-c gap-2 mb-2">
-          <div className="fs-xl">{it.type==="martial"?(it.moves?.[0]?.icon||"📜"):<span className={`up-pic r--${it.rarity}`}><GearPic it={it} size={52} glyph={it.icon||"?"}/></span>}</div>
-          <div className="f1">
-            <div className="fs-sm c-1 b">{gearLabel(it)} {isEq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}{it.enhanced&&<span className="fs-xs c-1 ml-1">✦</span>}</div>
-            <div className="row gap-1 ai-c">
-              {isEq&&<span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]}</span>}
-              {it.type==="martial"&&<span className={`chip cat-b r--${it.rarity}`}>{R_NAME[it.rarity]} ×{RARITY_MULT[it.rarity]||1.0}</span>}
-              {setInfo&&<span className="fs-xs c-1">{setInfo.icon} {setInfo.name}</span>}
-              {isEq&&<span className="fs-xs c-2">Level +{it.level} / {cfg?.maxLv||15}</span>}
-            </div>
-          </div>
-        </div>
-        {/* Martial art skills */}
-        {it.type==="martial"&&<div className="mb-1">
-          <div className="fs-xs c-1 mb-1">{SCALE_DESC[it.scaleStat]} · {(it.tier||1)===2?"T2":"T1"}{it.locked?" · 🔒 Locked":""}</div>
-          {(it.moves||[]).map((m,mi)=><div className="line-in" key={m.id||mi}>
-            <span className="c-1">S{mi+1}: {m.name}</span>
-            {m.power>0&&<span className="c-1"> ×{m.power}</span>}
-            {m.cd>0&&<span className="c-g"> CD:{m.cd}</span>}
-          </div>)}
-        </div>}
+        <DetHead it={it}/>
         {isEq&&<React.Fragment>
           <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{String(mainDisp)}</b></div>
-          <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{x.val}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
+          <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{r1(subStatValue(it,x))}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
           <SwapDiff run={run} item={it}/>
         </React.Fragment>}
         <div className="row gap-1 mt-2">
@@ -264,11 +231,7 @@ function InvPanel({run,onEquip,onPickMerge,onDismantle,onBulkSell,onToggleLockIn
           {isEq&&<button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(it,si);setSelInvIdx(-1)}} className="btn btn--s f1">⚒ Upgrade</button>}
           {isEq&&<button onClick={()=>onToggleLockInv(si)} className={`btn btn--s f1 ${it.locked?"c-hp":"c-2"}`}>
             {it.locked?"🔓":"🔒"}</button>}
-          {/* v6.6.5: Martial art detail — Equip/Lock */}
-          {it.type==="martial"&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn btn--s f1">Equip</button>}
-          {it.type==="martial"&&<button onClick={()=>{onToggleLockInv(si);}} className={`btn btn--s f1 ${it.locked?"c-hp":"c-2"}`}>
-            {it.locked?"🔓 Unlock":"🔒 Lock"}</button>}
-          {(()=>{const ck=it.setId?"set:"+it.setId:it.type==="martial"&&it.schoolId?"art:"+it.schoolId:null;
+          {(()=>{const ck=it.setId?"set:"+it.setId:null;
             return ck&&codexIndex().map[ck]?<button onClick={()=>openCodex(ck)} className="btn btn--s" title="Encyclopedia" aria-label="Encyclopedia">📖</button>:null})()}
         </div>
       </div>)})()}

@@ -26,7 +26,7 @@ MAKE = r"""async ([school,elem,best])=>{
  TEL.consent(2,true,{best});await new Promise(r=>setTimeout(r,600));
  let p=newPlayer(elem);const sc=MARTIAL_SCHOOLS.find(x=>x.id===school);
  p.martial={id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"epic",scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0}))};
- p.cl=40;p.masteryLv=30;p.storyCleared=true;p.buffs=[BUFF_POOL.find(b=>b.id==="bf_burst"),BUFF_POOL.find(b=>b.id==="bf_all")];
+ p.cl=40;p.masteryLv=30;p.storyCleared=true;p.buffs=[{id:"b1.1"},{id:"b2.11"}];
  p.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(20,"endless",{slot:sl.id,rarity:"legend"});e.level=12;return e});
  const real=Date.now;let fake=real()-7200e3;Date.now=()=>fake;
  for(let st=1;st<=best;st++){fake+=20e3;p.boardChain=BOARD.clear(p,st)}
@@ -60,8 +60,8 @@ try:
         if os.environ.get("SHOT"): a.screenshot(path=os.environ["SHOT"] + "_mine.png")
         # refused: another hero's id, not agreed, broken save
         H = A[0]
-        def post(p, o): return json.loads(call(p, json.dumps({"v": "1.1.3c", **o}), "POST")[1])
-        good = a.evaluate("()=>JSON.stringify(window.__p)")
+        def post(p, o): return json.loads(call(p, json.dumps({"v": "1.1.3c", "era": 2, **o}), "POST")[1])
+        good = a.evaluate("()=>JSON.stringify({...window.__p,era:2})")
         check("a save that is not this hero is refused", post("/b/save", {"id": "testrestore0aaaa", "hid": H, "save": good.replace('"charId":"', '"charId":"x')}).get("error") == "save")
         check("no agreement, no copy", post("/b/save", {"id": "testrestore9aaaa", "hid": H, "save": good}).get("error") == "l2")
         # the new browser: from the first screen

@@ -1,7 +1,7 @@
 // v1.1.3c: one window for the recovery code — your own code and the copy on the server, and bringing a hero back with a code.
 const showCode=c=>c?`${c.slice(0,5)}-${c.slice(5)}`:"";
 const saveTime=t=>{const d=new Date(t),z=n=>String(n).padStart(2,"0");return`${z(d.getHours())}:${z(d.getMinutes())} ${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`};
-const RESTORE_ERR={code:"No hero matches this code. Check each letter.",nosave:"The code is right, but the server has no copy of this hero yet. Open the game once on the old device, then try again.",net:"The server cannot be reached. Try again later.",route:"The server is not ready for this yet. Try again later."};
+const RESTORE_ERR={era:"This code belongs to a hero from before v1.1.4. Every hero has begun again since.",code:"No hero matches this code. Check each letter.",nosave:"The code is right, but the server has no copy of this hero yet. Open the game once on the old device, then try again.",net:"The server cannot be reached. Try again later.",route:"The server is not ready for this yet. Try again later."};
 function RecoverModal({player,replaces,onRestored,onClose,onAskData,flash}){
   const[code,setCode]=useState("");const[busy,setBusy]=useState(false);const[hit,setHit]=useState(null);const[err,setErr]=useState(null);const[,bump]=useState(0);
   const cid=player?.charId;const l2=TEL.state(2)==="yes";const on=BOARD.cloudOn();const info=cid?BOARD.cloudInfo(cid):{t:0};const rc=cid?BOARD.rc(cid):null;

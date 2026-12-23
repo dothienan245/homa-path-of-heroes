@@ -12,6 +12,20 @@ const SAVE_KEY="homa_save";
   ls.removeItem("homa_slot")}catch(e){}})();
 const LEGACY_SAVE_KEYS=["homa_v640","homa_v630","homa_v626"]; // read-only fallbacks, never deleted
 const SAVE_VERSION=1;
+// v1.1.4 — the new start. Every hero begins again once, because the rules of battle changed. Saves carry the number of their era; one from an earlier era is
+// never loaded again: it is set aside untouched under homa_save_1_1_3, and the new hero keeps a memento of the old one.
+const OLD_KEY="homa_save_1_1_3",MEMENTO_KEY="homa_memento";
+const oldEra=p=>!!(p&&typeof p==="object"&&(p.era||1)<ERA);
+const readMemento=()=>{try{return JSON.parse(localStorage.getItem(MEMENTO_KEY)||"null")}catch(e){return null}};
+const writeMemento=m=>{try{localStorage.setItem(MEMENTO_KEY,JSON.stringify(m))}catch(e){}return m};
+function setAside(key,raw,p){const ls=localStorage;
+  try{ls.removeItem(SAVE_KEY+":backup");if(!ls.getItem(OLD_KEY)){ls.removeItem(key);try{ls.setItem(OLD_KEY,raw)}catch(e){ls.setItem(key,raw)}}else ls.removeItem(key)}catch(e){}
+  if(!p.elemId||!ELEM_MAP[p.elemId])return null;
+  const hn=p.heroName?{name:p.heroName,code:p.heroCode}:heroNameFrom(p.charId||"");
+  return writeMemento({name:hn.name,code:String(hn.code||"0000"),elem:p.elemId,cl:p.cl||1,ml:p.masteryLv||0,best:p.achievements?.endlessBest||0,story:!!p.storyCleared,art:p.martial?.name||null,kills:p.achievements?.kills||0,pw:null,ver:"1.1.3"})}
+// the Power it had, by the rules it had (the old formula is fetched for this alone)
+function mementoPower(done){const m=readMemento();if(!m||m.pw!=null)return;const s=document.createElement("script");s.src="assets/legacy/power-1.1.3.js";
+  s.onload=()=>{try{const p=JSON.parse(localStorage.getItem(OLD_KEY));const pw=Math.round(window.POH113.power(p));if(pw>0)done(writeMemento({...m,pw}))}catch(e){}};document.head.appendChild(s)}
 
 // v1.0.4: icons in saves follow the current tables (old saves stored emoji)
 function refreshIcons(p){
@@ -35,7 +49,8 @@ function refreshIcons(p){
   if(Array.isArray(p.inventory))p.inventory=p.inventory.map(item);
   if(Array.isArray(p.pills))p.pills=p.pills.map(item);
   if(p.martial)p.martial=art(p.martial);
-  if(Array.isArray(p.buffs))p.buffs=p.buffs.map(b=>{const f=BUFF_POOL.find(x=>x.id===b.id);return f?{...b,icon:f.icon}:{...b,icon:strip(b.icon)}});
+  // v1.1.4: blessings from before the tree are gone; the hero picks again for every rank it has reached
+  p.buffs=blessPicks(p.buffs).filter(Boolean).map(n=>({id:n.id}));delete p.breakPick;
   if(p.elemId&&ELEM_MAP[p.elemId])p.elem=ELEM_MAP[p.elemId];
   return p;
 }
@@ -68,25 +83,26 @@ function migrateSave(raw){
   p.saveVersion=SAVE_VERSION;
   return p;
 }
-function isPlayerSave(p){return !!(p&&typeof p==="object"&&p.elemId&&ELEM_MAP[p.elemId]&&!p._pvp)}
+function isPlayerSave(p){return !!(p&&typeof p==="object"&&!oldEra(p)&&p.elemId&&ELEM_MAP[p.elemId]&&!p._pvp)}
 // v1.0.9: every save keeps the previous good copy under homa_save:backup
 const backupKey=()=>SAVE_KEY+":backup",brokenKey=()=>SAVE_KEY+":broken";
-function saveToLS(p){try{const k=SAVE_KEY;const nv=JSON.stringify({...p,saveVersion:SAVE_VERSION,savedAt:Date.now()});const old=localStorage.getItem(k);
+function saveToLS(p){try{const k=SAVE_KEY;const nv=JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION,savedAt:Date.now()});const old=localStorage.getItem(k);
   if(old&&old!==nv){try{if(isPlayerSave(JSON.parse(old)))localStorage.setItem(backupKey(),old)}catch(e){}}
   localStorage.setItem(k,nv);return true}catch(e){return false}}
 function readBackupSave(){try{const b=localStorage.getItem(backupKey());if(!b)return null;const p=migrateSave(JSON.parse(b));return isPlayerSave(p)?p:null}catch(e){return null}}
 // v1.0.9: a save that exists but cannot be read is reported instead of silently opening character creation
 function readSave(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}
-  if(raw){try{const p=migrateSave(JSON.parse(raw));if(isPlayerSave(p))return{player:p}}catch(e){}
+  if(!raw)for(const k of LEGACY_SAVE_KEYS)try{const v=localStorage.getItem(k);if(v&&!localStorage.getItem(OLD_KEY))return{player:null,old:setAside(k,v,JSON.parse(v))}}catch(e){}
+  if(raw){try{const o=JSON.parse(raw);if(oldEra(o)&&o.elemId)return{player:null,old:setAside(SAVE_KEY,raw,o)};const p=migrateSave(o);if(isPlayerSave(p))return{player:p}}catch(e){}
     return{player:null,broken:raw,backup:readBackupSave()}}
   return{player:loadFromLS()}}
 function loadFromLS(){
-  for(const key of [SAVE_KEY,...LEGACY_SAVE_KEYS]){
-    try{const d=localStorage.getItem(key);if(!d)continue;const p=migrateSave(JSON.parse(d));if(isPlayerSave(p))return p}catch(e){}
+  {
+    try{const d=localStorage.getItem(SAVE_KEY);if(!d)return null;const p=migrateSave(JSON.parse(d));if(isPlayerSave(p))return p}catch(e){}
   }
   return null;
 }
-function exportJSON(p){const b=new Blob([JSON.stringify({...p,saveVersion:SAVE_VERSION},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
+function exportJSON(p){const b=new Blob([JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
 // v1.0.9: Auto and its speed carry over to the next run
 // v1.0.9b: Auto belongs to one character (cid); a new or imported character starts with Auto off at 1×
 // v1.1.3b: the battle speed you chose stays for the next fights (Auto itself still starts off)
@@ -96,7 +112,7 @@ function setSpeedPref(sp){_speed=sp===2?2:1;try{localStorage.setItem("homa_speed
 function startRun(p,mode,stage){const r=newRun(p,mode,stage);r.autoSpeed=getSpeedPref();return r}
 function newCharId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function newPlayer(elemId,hero){const cid=newCharId();const hn=hero||heroNameFrom(cid);
-  return{charId:cid,heroName:hn.name,heroCode:hn.code,elemId,elem:ELEM_MAP[elemId]||ELEMENTS[0],cl:1,exp:0,pills:[],buffs:[],storyCleared:false,
+  return{era:ERA,memento:readMemento()||undefined,charId:cid,heroName:hn.name,heroCode:hn.code,elemId,elem:ELEM_MAP[elemId]||ELEMENTS[0],cl:1,exp:0,pills:[],buffs:[],storyCleared:false,
     equips:Array(6).fill(null),martial:null,inventory:[],dustStore:{helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0},
     masteryLv:0,masteryExp:0,resetPills:0,factionLevels:{fire:0,water:0,wood:0,earth:0,metal:0},lockedGear:{},achievements:{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0},
     essence:0,huntClears:{},endlessMilestone:0};   // v1.0.7: Hunt Essence, best Hunt difficulty cleared per Hunt, last Endless milestone rewarded

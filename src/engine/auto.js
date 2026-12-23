@@ -1,177 +1,74 @@
 // v1.1.1: the Auto choice (skill plan + GOAP) as one function, so a PvP ghost plays its owner's plan exactly like Auto does
+// v1.1.4: rewritten. Every ready skill is worth what it will do in this very situation, counted in turns: the share of the enemies' remaining HP it takes away
+// (real damage with DEF, crit, effects over time, never more than the target has left), plus the enemy turns it lets the hero survive. How much surviving is worth
+// depends on the race: little while the enemies fall long before the hero does. Before, skills without damage of their own
+// (Poison Pile, Fortify, Spectral Infusion…) were never pressed and strong skills were kept back from a lone boss.
 function autoChoose(s){
   const aliveIdx=s.enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);if(!aliveIdx.length)return{mi:0,targetIdx:s.targetIdx||0};
-      const moves=s.martial?.moves||[DEFAULT_S1];
-      // v6.6.7: GOAP AI with Expected Value mechanism
-      const hpPct=s.maxHp>0?s.hp/s.maxHp:1;
-      const schoolId=s.martial?.schoolId||"";
-      const aliveEnemies=aliveIdx.map(i=>s.enemies[i]);
-      let chosenMi=0;
-      let goapTargetIdx=null; // v1.0.1: GOAP target kept outside the scoring block so it is actually used
-      // v1.0.5: skill plan — moves with a fixed rule fire first (in the player's order);
-      // moves set to "AI decides" are scored by GOAP; "never" moves are skipped (S1 always stays usable)
-      const plan=skillPlanOf(s.martial,moves.length);
-      const mvReady=i=>moves[i]&&(moves[i].currentCd||0)===0&&!(moves[i].type==="phantom_s2"&&(!s.clone||s.clone.hp<=0));
-      const ruleOk=f=>f==="always"||(f==="multi"&&aliveIdx.length>=2)||(f==="boss"&&aliveEnemies.some(e=>e.isBoss||e.isElite))||(f==="lowhp"&&hpPct<0.5);
-      const rulePick=plan.order.find(i=>mvReady(i)&&ruleOk(plan.freq[i]));
-      const goapAllowed=i=>plan.freq[i]==="ai"||(i===0&&plan.freq.every((f,j)=>j===0||!mvReady(j)||f==="never"||f!=="ai"));
-      if(rulePick!==undefined){chosenMi=rulePick}
-      else if(!plan.freq.some((f,i)=>f==="ai"&&mvReady(i))){chosenMi=mvReady(0)?0:Math.max(0,moves.findIndex((m,i)=>mvReady(i)&&plan.freq[i]!=="never"))}
-      else{
-        // v6.6.7: EV-based GOAP AI
-        // 1. Combat snapshot
-        const world={
-          self:{hpPct,shield:s.shield||0,maxHp:s.maxHp,buffs:s.buffs||[],
-            cooldowns:moves.map(m=>m?.currentCd||0),
-            stats:{atk:calcAtk(s.equips,s.stage,s.cl||1,s.buffs,s.mastery),
-              def:calcDef(s.equips,s.cl||1,s.buffs,s.mastery),
-              spd:playerSpdOf(s.equips,s.buffs,s.mastery,s.martial),
-              critR:calcCritR(s.equips,s.buffs,s.mastery),
-              critD:calcCritD(s.equips,s.buffs,s.mastery),
-              eff:calcEff(s.equips,s.buffs,s.mastery)},
-            clone:s.clone||null},
-          enemies:aliveIdx.map(i=>{const e=s.enemies[i];const effSpd=e.spdDown?Math.floor(e.spd*0.8):e.spd;
-            return{idx:i,hpPct:e.hp/e.maxHp,hp:e.hp,maxHp:e.maxHp,shield:e.shield||0,
-              alive:true,isBoss:e.isBoss||false,isElite:e.isElite||false,
-              stunned:e.stunned||false,enraged:e.enraged||false,
-              dotTurns:e.dotTurns||0,poisonStacks:e.poisonStacks||0,
-              afterimageStacks:e.afterimageStacks||0,defBreakTurns:e.defBreakTurns||0,
-              spdDown:e.spdDown||0,spd:effSpd,tier:spdTier(effSpd),res:e.res||0,atkDown:e.atkDown||0,healBlock:e.healBlock||0,defDown:e.defDown||0,stunImm:!!e.stunImm,hero:!!e.hero,
-              threat:(e.isBoss?1.5:e.isElite?1.2:1.0)*(e.enraged?1.4:1.0)}}),
-          context:{stage:s.stage,wave:s.wave,mode:s.mode}
-        };
-        // 2. Dynamic goals
-        const goals={survive:1.0,kill_threat:0.9,burst_setup:0.7,preserve_resources:0.4};
-        if(hpPct<0.35)goals.survive=2.0;
-        if(hpPct<0.2)goals.survive=3.0;
-        // v1.0.3: CR gauge — is a boss the next unit to act after this action?
-        const nextAfterMe=predictTurns({...s,pCR:0},1)[0];
-        const bossAboutToAct=s.enemies.some(e=>e.id===nextAfterMe&&e.isBoss);
-        if(bossAboutToAct&&(s.shield||0)<s.maxHp*0.1)goals.survive+=0.7;
-        const hasSetupTarget=world.enemies.some(e=>e.defBreakTurns>0||e.afterimageStacks>=2);
-        if(hasSetupTarget)goals.burst_setup+=0.8;
-        const lowHpEnemy=world.enemies.find(e=>e.hpPct<0.3);
-        if(lowHpEnemy)goals.kill_threat+=0.8;
-        if(world.enemies.length===1&&world.enemies[0].hpPct<0.25)goals.kill_threat+=1.0;
-
-        // 3. Score each available action — v6.6.7 FIXED
-        const available=moves.map((m,i)=>({m,i,ready:(m?.currentCd||0)===0})).filter(x=>x.ready&&goapAllowed(x.i));
-        if(available.length===0){chosenMi=0}
-        else{
-          let bestEV=-Infinity;let bestAction=available[0];
-          // FIX #1: Compute correct base stat for scaling type
-          const scaleStat=s.martial?.scaleStat||"atk";
-          const SMULT={atk:1.0,spd:1.15,def:1.6,hp:0.20,atk_elem:1.05};
-          const sm=SMULT[scaleStat]||1.0;
-          let effBaseStat;
-          if(scaleStat==="spd")effBaseStat=world.self.stats.spd*sm;
-          else if(scaleStat==="def")effBaseStat=world.self.stats.def*sm+world.self.stats.atk*0.3;
-          else if(scaleStat==="hp")effBaseStat=s.maxHp*sm;
-          else if(scaleStat==="atk_elem")effBaseStat=world.self.stats.atk*sm;
-          else effBaseStat=world.self.stats.atk;
-          // FIX #2: Normalization reference so all EV components are on same scale
-          const refDmg=Math.max(1,effBaseStat*(available[0].m.power||1));
-          const selfEff=world.self.stats.eff;
-          const fxBase=(id,en)=>id==="stun"?0.5+(en.isBoss?0.3:0)+(en.spd>=130?0.3:0):id==="cr_delay"?0.2:id==="def_break"?0.35*(en.isBoss?1.5:1):
-            id==="spd_down"?0.15+(en.spd>world.self.stats.spd?0.1:0):id==="atk_down"?0.2*(hpPct<0.5?2:1):id==="heal_block"?0.1+(en.hero?0.25:0):
-            id==="def_down"?0.25:id==="provoke"?0.15:id==="burn"||id==="poison"?0.15:0;
-          const hasFx=(id,en)=>id==="stun"?(en.stunned||en.stunImm):id==="spd_down"?en.spdDown>1:id==="atk_down"?en.atkDown>1:id==="burn"?en.dotTurns>1:
-            id==="heal_block"?en.healBlock>1:id==="def_break"?en.defBreakTurns>1:id==="poison"?en.poisonStacks>=5:false;
-          const land=(c,en)=>{const x=en.hero?clamp(c+selfEff-(en.res||0),PVP_RULES.effMin,PVP_RULES.effMax):Math.max(Math.min(c,15),c+selfEff-(en.res||0));return clamp(x,0,100)/100};
-          const fxVal=(m,en)=>{let v=0;const one=(id,c)=>{if(!id||!c)return;const b=fxBase(id,en);if(!b)return;v+=land(c,en)*b*(hasFx(id,en)?(id==="stun"?0:0.1):1)};
-            one(m.eff,(m.effChance||m.effChance2||0)+(m.bonusEff||0));one(m.eff2,m.eff2Chance);
-            if(m.multiDebuff)["spd_down","atk_down","def_break"].forEach(id=>{const b=fxBase(id,en);v+=land(35,en)*b/3*(hasFx(id,en)?0.1:1)});
-            if(m.defShred&&!(en.defDown>0))v+=0.2;if(m.atkDebuff&&!(en.atkDown>1))v+=0.15;if(m.crDelay)v+=land(60,en)*0.2;
-            return v*refDmg};
-          for(const act of available){
-            const m=act.m;const type=m.type||"";
-            // v1.1.2: a single-target effect skill looks for a target that does not have the effect yet (and resists it least)
-            let bestTargetIdx=s.targetIdx;let bestTargetScore=-Infinity;
-            for(const en of world.enemies){
-              const tVal=1.0+(en.threat*0.35)+(en.isBoss?0.4:0)+(en.hpPct<0.3?0.25:0)+(m.aoe?0:fxVal(m,en)/refDmg);
-              if(tVal>bestTargetScore){bestTargetScore=tVal;bestTargetIdx=en.idx}
-            }
-            const tgt=world.enemies.find(e=>e.idx===bestTargetIdx)||world.enemies[0];
-            // offenseEV — total damage dealt as strategic value
-            let offenseEV=0;
-            if(m.power>0){
-              const baseDmg=effBaseStat*m.power;
-              const critMult=1+(world.self.stats.critR/100)*((world.self.stats.critD/100)-1);
-              const targetValue=1.0+(tgt.threat*0.35)+(tgt.isBoss?0.4:0)+(tgt.hpPct<0.3?0.25:0);
-              if(m.aoe){
-                // AoE: total value = per-target DMG × number of enemies alive
-                const nAlive=world.enemies.length;
-                const avgThreat=world.enemies.reduce((s,e)=>s+1.0+(e.threat*0.35),0)/Math.max(1,nAlive);
-                offenseEV=baseDmg*critMult*avgThreat*nAlive;
-              }else if(m.semiAoe){
-                const hits=Math.min(world.enemies.length,m.semiAoe);
-                offenseEV=baseDmg*critMult*targetValue*hits;
-              }else{
-                offenseEV=baseDmg*critMult*targetValue;
-              }
-            }
-            // defenseEV
-            let defenseEV=0;
-            if(m.proactiveHeal)defenseEV+=s.maxHp*(m.proactiveHeal/100)*((1-hpPct)*2+0.5);
-            if(m.proactiveShield)defenseEV+=s.maxHp*(m.proactiveShield/100)*1.2;
-            if(type==="def_shield")defenseEV+=world.self.stats.def*2.5*((s.shield||0)>s.maxHp*0.25?0.5:1);
-            // v1.1.2: DEF Up / Reflect buffs and Regen were worth nothing to the AI, so Iron Skin and its kind were almost never cast
-            if(type.startsWith("buff")){defenseEV+=(s.defBuff||0)>0?-refDmg*0.2:s.maxHp*0.08*(1+(1-hpPct)*2)*(bossAboutToAct?1.4:1);
-              if(m.hpRegen&&!((s.pfx?.regenTurns||0)>0))defenseEV+=s.maxHp*m.hpRegen/100*3*((1-hpPct)+0.3)}
-            if(m.regen&&!((s.pfx?.regenTurns||0)>0))defenseEV+=s.maxHp*m.regen/100*3*((1-hpPct)+0.3);
-            if(type?.includes("drain"))defenseEV+=offenseEV*0.18;
-            if(type==="phantom_s3"&&(!s.clone||s.clone?.hp<=0))defenseEV+=s.maxHp*0.3;
-            // controlEV — FIX #4: scale relative to refDmg
-            // v1.1.2: effects are worth their landing chance (EFF against the target's RES), and little when the target already has them
-            let controlEV=m.aoe?world.enemies.reduce((a,en)=>a+fxVal(m,en),0):m.semiAoe?world.enemies.map(en=>fxVal(m,en)).sort((a,b)=>b-a).slice(0,m.semiAoe).reduce((a,x)=>a+x,0):fxVal(m,tgt);
-            // comboEV — Phantom + Poison (scaled to refDmg)
-            let comboEV=0;
-            if(schoolId==="phantom"){
-              const clone=s.clone;const aiStacks=tgt.afterimageStacks||0;
-              const lastWasS3=s._lastPhantomSkill==="s3";
-              if(type==="phantom_s1"){comboEV+=(aiStacks<3?refDmg*0.2:-refDmg*0.05);
-                if(m.fracturedEchoBonus&&aiStacks>=2)comboEV+=refDmg*0.15;
-                if(clone&&clone.hp>0)comboEV+=refDmg*0.1;if(lastWasS3)comboEV+=refDmg*0.25}
-              if(type==="phantom_s2"){comboEV+=clone&&clone.hp>0?refDmg*0.2:-refDmg*99;
-                comboEV+=aiStacks*refDmg*0.06;if(clone&&clone.hp<clone.maxHp*0.5)comboEV+=refDmg*0.15}
-              if(type==="phantom_s3"){if(!clone||clone.hp<=0){comboEV+=refDmg*0.3;if(lastWasS3)comboEV-=refDmg*99}
-                else{const missingPct=1-(clone.hp/clone.maxHp);comboEV+=missingPct*refDmg*0.5+aiStacks*refDmg*0.08;
-                  if(clone.turnsLeft<=1)comboEV+=refDmg*0.4;if(aiStacks<1)comboEV-=refDmg*0.6;
-                  if(clone.hp>clone.maxHp*0.8&&aiStacks<2)comboEV-=refDmg*0.5;if(lastWasS3)comboEV-=refDmg*99}}
-            }
-            if(schoolId==="poison"){
-              if(m.detonateAll){const debuffCount=(tgt.dotTurns>0?1:0)+(tgt.poisonStacks||0)+(tgt.spdDown>0?1:0)+(tgt.defBreakTurns>0?1:0);
-                comboEV+=debuffCount>0?debuffCount*refDmg*0.15:-refDmg*0.15}
-              if(m.stackable||m.eff==="poison")comboEV+=refDmg*0.08;
-            }
-            // tempoEV — FIX #5: removed cd=0 S1 bias, reward AoE wave-clear
-            let tempoEV=0;
-            if(m.aoe&&world.enemies.length>=2)tempoEV+=refDmg*0.1*world.enemies.length;
-            if(m.semiAoe&&world.enemies.length>=2)tempoEV+=refDmg*0.05*Math.min(world.enemies.length,m.semiAoe);
-            if(m.cd>=6&&world.enemies.length===1&&world.enemies[0].hpPct<0.3)tempoEV-=refDmg*0.1;
-            // riskEV
-            let riskEV=0;
-            if(hpPct<0.2&&!m.proactiveHeal&&!m.proactiveShield&&type!=="def_shield"&&type!=="phantom_s3")riskEV+=refDmg*0.15;
-            if(tgt.hpPct<0.1&&m.aoe)riskEV+=refDmg*0.03;
-            if(type==="phantom_s2"&&(!s.clone||s.clone.hp<=0))riskEV+=refDmg*99;
-            // wastePenalty
-            let wastePenalty=0;
-            if(m.cd>0&&world.enemies.length===1&&world.enemies[0].hpPct<0.15&&m.power<1)wastePenalty+=refDmg*0.1;
-            // Total EV
-            const rawEV=offenseEV*goals.kill_threat+defenseEV*goals.survive+controlEV*goals.burst_setup+comboEV*goals.burst_setup+tempoEV*goals.preserve_resources-riskEV-wastePenalty;
-            if(rawEV>bestEV){bestEV=rawEV;bestAction=act;bestAction._targetIdx=bestTargetIdx}
-          }
-          // v6.6.7 FIX: Assign GOAP result to chosenMi
-          chosenMi=bestAction.i;
-          if(bestAction._targetIdx!==undefined)goapTargetIdx=bestAction._targetIdx;
-        }
-      }
-      // v6.6.7: Use GOAP target selection or fallback to best target heuristic
-      const bestIdx=(goapTargetIdx!==null&&s.enemies[goapTargetIdx]?.hp>0)?goapTargetIdx:
-        aliveIdx.reduce((bi,i)=>{const a=s.enemies[i],b=s.enemies[bi];
-          if(a.isBoss&&!b.isBoss)return i;if(b.isBoss&&!a.isBoss)return bi;
-          return a.hp/a.maxHp<b.hp/b.maxHp?i:bi},aliveIdx[0]);
-  return{mi:chosenMi,targetIdx:bestIdx};
+  const moves=s.martial?.moves||[DEFAULT_S1],hpPct=s.maxHp>0?s.hp/s.maxHp:1,foes=aliveIdx.map(i=>s.enemies[i]);
+  // v1.0.5: skill plan — moves with a fixed rule fire first (in the player's order); "AI decides" moves are scored; "never" moves are skipped (S1 always stays usable)
+  const plan=skillPlanOf(s.martial,moves.length);
+  const ready=i=>moves[i]&&(moves[i].currentCd||0)===0&&!(moves[i].type==="phantom_s2"&&!(s.clone?.hp>0));
+  const ruleOk=f=>f==="always"||(f==="multi"&&foes.length>=2)||(f==="boss"&&foes.some(e=>e.isBoss||e.isElite))||(f==="lowhp"&&hpPct<0.5);
+  const fixed=plan.order.find(i=>ready(i)&&ruleOk(plan.freq[i]));
+  let cand=fixed!==undefined?[fixed]:moves.map((m,i)=>i).filter(i=>ready(i)&&plan.freq[i]==="ai");
+  if(!cand.length)cand=[ready(0)?0:Math.max(0,moves.findIndex((m,i)=>ready(i)&&plan.freq[i]!=="never"))];
+  const score=autoScorer(s,moves,aliveIdx);let best=null;
+  for(const i of cand)for(const t of aliveIdx){const v=score(i,t);if(!best||v>best.v+1e-9)best={v,mi:i,targetIdx:t};if(moves[i].aoe||cand.length===1&&aliveIdx.length===1)break}
+  return{mi:best.mi,targetIdx:moves[best.mi]?.aoe?aliveIdx.reduce((b,i)=>score(0,i)>score(0,b)?i:b,aliveIdx[0]):best.targetIdx};
+}
+const AUTO_U=[.6,.85,.2];   // HP lost before the last wave half comes back; against the season boss damage counts more than time
+function autoScorer(s,moves,aliveIdx){
+  const cl=s.cl||1,eq=s.equips,cs=combatStats(eq,s.buffs,s.mastery),mp=martialPassives(s.martial),maxHp=s.maxHp,hk=hpK(s),pfx=s.pfx||{};
+  const atk=calcAtk(eq,s.stage,cl,s.buffs,s.mastery),def0=calcDef(eq,cl,s.buffs,s.mastery),def=def0+((s.defBuff||0)>0?s.defBuffAmt||0:0),eff=calcEff(eq,s.buffs,s.mastery),spd=Math.max(1,playerSpdOf(eq,s.buffs,s.mastery,s.martial));
+  const dr=1-Math.min(50,cs.dmgReduce+mp.dmgReduce)/100,heals=(pfx.healBlock||0)>0?0:1+cs.healPow/100,pool=s.hp+(s.shield||0),E=s.enemies;
+  const memo={};const hit=(i,t)=>memo[i+"|"+t]??=(()=>{const m=moves[i],e=E[t];if(!(m.power>0))return 0;
+    return previewDmg(eq,s.stage,m,s.martial,e.elemId,s.elem?.id||s.elemId,maxHp/hk,cl,s.buffs,s.mastery,{tgt:e,cs,hpPct:s.hp/maxHp,atkDown:(pfx.atkDown||0)>0,atkUp:(pfx.atkUp||0)>0,bt:pfx.bt||0})
+      *(m.aoe?.7:1)*(e.hasAoeResist&&(m.aoe||m.semiAoe)?.5:1)*((e.defBreakTurns||0)>0?1.5:1)})();
+  // what each enemy takes from the hero between two of the hero's turns
+  const raw=e=>e.atk*1.15*furyMult(s)*(e.season?Math.max(.3,SEASON_SKILLS[seasonSkill(e)].mult):1)*(e.enraged?1.1:1)*((e.atkDown||0)>0?.88:1)*(e.spdDown?.8:1)*Math.min(2.5,e.spd/spd)*(e.stunned?.4:1)*(e.hasDualAtk?1.25:1)*dr;
+  const inc={};aliveIdx.forEach(i=>inc[i]=afterDef(raw(E[i]),E[i].season&&SEASON_SKILLS[seasonSkill(E[i])].pierce?0:def));const I=Math.max(1,aliveIdx.reduce((a,i)=>a+inc[i],0)),I0=aliveIdx.reduce((a,i)=>a+raw(E[i]),0);
+  const ref=Math.max(1,Math.max(...aliveIdx.map(i=>hit(0,i)))),left=i=>E[i].hp+(E[i].shield||0);
+  const need=aliveIdx.reduce((a,i)=>a+left(i)/ref,0),u=clamp(need/(pool/I),.08,1)*(s.mode==="season"?AUTO_U[2]:s.wave<s.tw?AUTO_U[0]:AUTO_U[1]);   // the race: turns the enemies need to fall ÷ turns the hero has. Never above 1: one turn of damage also brings every kill one turn closer
+  const save=x=>x/I*u,heal=x=>save(Math.min(x*heals,maxHp-s.hp+I*.5));
+  const chance=(c,e)=>clamp(Math.max(Math.min(c,15),c+eff-(e.res||0)),0,100)/100;
+  const ticks=(e,t)=>Math.min(t,Math.max(1,e.hp/ref));   // an effect over time counts only while its target lives
+  const fx=(id,p,t,d,st)=>{const e=E[t],k=inc[t]/I*u;if(!p||e.hp<=d)return 0;switch(id){
+    case"stun":return e.stunned?0:p*(k*1+.1);case"burn":return p*Math.max(0,d*.18*(1+(cs.dotDmg+cs.burnDmg)/100)*ticks(e,3)-(e.dotTurns||0)*(e.dotDmg||0))/ref;
+    case"poison":{const n=e.poisonStacks||0,add=st||1,q=Math.max(e.dotDmg||0,d*.18*(1+cs.dotDmg/100));return p*(q*Math.min(5,n+add)-(e.dotDmg||0)*n+(n>=5?q*.2:0))*ticks(e,4)/ref}
+    case"spd_down":return(e.spdDown||0)>1?0:p*k*.35;case"atk_down":return(e.atkDown||0)>1?0:p*k*.22;case"cr_delay":return p*k*.3;case"provoke":return p*k*.2;
+    case"def_break":return(e.defBreakTurns||0)>1?0:p*.45*Math.min(1,e.hp/ref/2);case"def_down":return(e.defDown||0)>0?0:p*.2;case"heal_block":return(e.healBlock||0)>1?0:p*(e.hero?.35:.05)}return 0};
+  return(i,t)=>{
+    const m=moves[i],type=m.type||"";let v=-(m.cd||0)*.01;
+    const tg=m.aoe||type==="detonate"?aliveIdx:m.semiAoe?[t,...aliveIdx.filter(x=>x!==t)].slice(0,m.semiAoe):[t];let dealt=0;
+    // damage; finishing an enemy also takes its attacks away
+    const strike=(x,d)=>{const L=left(x),got=Math.min(d,L);dealt+=got;v+=got/ref+(d>=L?u*inc[x]/I*Math.min(3,1+need*.3)+.15:u*inc[x]/I*.4*got/L)};
+    if(type==="phantom_s3"){const c=s.clone,md=phantomMods(s.martial,m),B=cloneBombMult(s.martial,m);
+      if(!(c?.hp>0)){if(s._lastPhantomSkill==="s3")return -9;const ch=.6*maxHp+1.2*atk*hk,taken=Math.min(ch,I*4);return save(taken)+Math.min(need,B*taken/hk*aliveIdx.length/ref)*.5}
+      const b=B*Math.max(c.maxHp*.5,c.maxHp-c.hp)/hk;aliveIdx.forEach(x=>strike(x,b*(1+(md.bonusCloneBombPct||0)*(E[x].afterimageStacks||0)/100)));
+      const more=c.turnsLeft>1?B*Math.min(c.hp,I)/hk*.8:0;return v-save(Math.min(c.hp,I*c.turnsLeft))*.6-aliveIdx.reduce((a,x)=>a+Math.min(more,Math.max(0,left(x)-b)),0)/ref*.9}
+    tg.forEach(x=>{const e=E[x];let d=hit(i,x);
+      if(type==="detonate")d=atk*m.power*(1+((e.dotTurns||0)+(e.poisonStacks||0)+(e.spdDown>0?1:0)+(e.stunned?1:0)+(e.defBreakTurns>0?1:0))*(m.debuffMult||.35));
+      if(m.detonates)d+=(e.dotDmg||5)*((e.dotTurns||0)+(e.poisonStacks||0))*2;
+      if(d>0)strike(x,d);
+      if(type==="detonate"){v-=((e.dotDmg||0)*((e.dotTurns||0)+(e.poisonStacks||0)*3)*.5)/ref*(e.hp>d?1:0);return}
+      if(type.includes("burn"))v+=fx("burn",1,x,d);if(type.includes("poison"))v+=fx("poison",1,x,d,type==="stack_poison"?STACK_POISON:1);
+      if(m.eff&&!(type.includes("burn")&&m.eff==="burn")&&!(type.includes("poison")&&m.eff==="poison"))v+=fx(m.eff,chance((m.effChance||m.effChance2||0)+(m.bonusEff||0),e)*((m.effChance||m.effChance2)?1:0),x,d);
+      if(m.eff2)v+=fx(m.eff2,chance(m.eff2Chance||0,e),x,d);if(m.multiDebuff)["spd_down","atk_down","def_break"].forEach(id=>v+=fx(id,chance(35,e)/3,x,d));
+      if(m.crDelay)v+=fx("cr_delay",chance(60,e)*m.crDelay/25,x,d);if(m.defShred)v+=fx("def_down",m.defShred/15,x,d);if(m.atkDebuff)v+=fx("atk_down",m.atkDebuff/12,x,d);if(m.provoke)v+=fx("provoke",m.provoke/100,x,d);if(cs.armorShred>0||m.taunt)v+=.02;
+      if(m.effChance===30&&type==="phantom_s1"&&(e.afterimageStacks||0)<3)v+=.04});
+    // what it gives back
+    const ls=cs.lifesteal+(m.lifestealBonus||0)+(type.includes("drain")?(m.drainPct||(m.aoe?12:18)):m.drainPct||0);if(ls)v+=heal(Math.min(dealt,maxHp*LS_CAP*(m.aoe?2:1))*ls/100);
+    if(m.proactiveHeal)v+=heal(maxHp*m.proactiveHeal/100);if(m.selfHeal||m.healPct)v+=heal(maxHp*((m.selfHeal||0)+(m.healPct||0))/100);if(m.proactiveShield)v+=save(Math.min(maxHp*m.proactiveShield/100,I*2));
+    const rg=m.regen||(type==="buff_def"?m.hpRegen:0);if(rg&&!(pfx.regenTurns>1))v+=heal(maxHp*rg/100*3);
+    if(type==="dodge_pierce"&&!s.dodge)v+=save(I/Math.max(1,aliveIdx.length))*(m.doubleDodge?1.7:1);
+    if(type==="sacrifice"){const c=maxHp*(.2-(m.hpCostReduce||0)/100);v-=save(c)+(s.hp-c<I*1.2?1.5:0)}
+    if(type.startsWith("buff")||type==="def_shield"){const amt=def0*(type==="buff_def"?1.3:type==="def_shield"?1.5:1.2)*(m.buffMult||1),n=Math.min(m.buffDur||(type==="def_shield"?2:3),need),on=(s.defBuff||0)>1;
+      if(!on)v+=save((I0-I0*(1000+def0)/(1000+def0+amt))*(1000/(1000+def0))*Math.min(n,3));
+      const sh=type==="def_shield"?def0*hk*(m.defShieldPct||80)/100:type==="buff_reflect_shield"?maxHp*.2:0;if(sh)v+=save(Math.min(sh,maxHp-(s.shield||0),I*3));
+      if((type.startsWith("buff_reflect")||m.reflectPct)&&!s.reflectActive)v+=(m.reflectPct||28)/100*(save(I)+I/ref)*.6}
+    if(type==="phantom_s2"&&s.clone){const g=CLONE_INFUSE*atk*hk*1.3*(m.cloneHpMult||1)+(s.clone.maxHp-s.clone.hp)*(m.cloneMissingHpBonus||0)/100;v+=save(Math.min(g,I*s.clone.turnsLeft))*.9+.1}
+    return v}
 }
 // what each skill slot may do in Auto (shown in Skill Settings)
 const SKILL_FREQ=[{k:"ai",l:"AI decides"},{k:"always",l:"Always"},{k:"multi",l:"2+ enemies"},{k:"boss",l:"Boss or elite present"},{k:"lowhp",l:"My HP below 50%"},{k:"never",l:"Never"}];

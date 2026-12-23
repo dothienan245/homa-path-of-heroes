@@ -27,7 +27,7 @@ GEN_PLAYER_JS = r"""
     if (!p.equips[si] && RARITIES.indexOf(e.rarity) >= want) { e.level = cfg.level; p.equips[si] = e; }
   }
   p.cl = cfg.cl; p.masteryLv = cfg.mastery;
-  if (cfg.buffs) p.buffs = BUFF_POOL.filter(b => cfg.buffs.includes(b.id));
+  if (cfg.buffs) p.buffs = cfg.buffs.map(id => ({id}));
   return JSON.parse(JSON.stringify(p));
 }
 """
@@ -99,7 +99,7 @@ SCENARIOS = [
     {"name": "Endless 22, legend gear (pierce skills)", "mode": "endless", "stage": 22, "player": dict(elem="metal", school="star", rarity="legend", stage=30, level=15, cl=60, mastery=60)},
     {"name": "Endless 22, legend gear (no pierce)", "mode": "endless", "stage": 22, "player": dict(elem="fire", school="thunder", rarity="legend", stage=30, level=15, cl=60, mastery=60)},
     {"name": "Endless 15, dodge/counter/regen buffs", "mode": "endless", "stage": 15,
-     "player": dict(elem="earth", school="iron", rarity="epic", stage=15, level=12, cl=35, mastery=35, buffs=["bf_dodge", "bf_counter", "bf_regen"])},
+     "player": dict(elem="earth", school="iron", rarity="epic", stage=15, level=12, cl=35, mastery=35, buffs=["b1.2", "b2.22", "b3.1"])},
 ]
 
 

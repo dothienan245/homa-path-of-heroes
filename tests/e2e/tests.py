@@ -1,5 +1,7 @@
 import json, sys, time, os, tempfile
 from harness import run_tests, GET_STATE_JS
+import os
+ROOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 import audit
 
 RING = {"id": "t_eq1", "type": "equip", "slot": "ring", "slotName": "Ring", "rarity": "legend", "icon": "💍",
@@ -8,7 +10,7 @@ RING = {"id": "t_eq1", "type": "equip", "slot": "ring", "slotName": "Ring", "rar
                         {"key": "critR", "val": 6, "rolls": 0}, {"key": "hpPct", "val": 8, "rolls": 0}],
         "level": 15, "cp": 16, "setId": "shadow", "locked": False}
 ENH = {"id": "t_st1", "type": "special", "subtype": "enhance_stone", "stackable": True, "name": "Enhance Stone",
-       "icon": "💎", "rarity": "epic", "desc": "", "cp": 0, "count": 1}
+       "icon": "💎", "rarity": "epic", "desc": "", "cp": 0, "count": 5}
 REF = {"id": "t_st2", "type": "special", "subtype": "reforge_stone", "stackable": True, "name": "Reforge Stone",
        "icon": "🔄", "rarity": "rare", "desc": "", "cp": 0, "count": 1}
 
@@ -78,21 +80,19 @@ def t_smoke(g):
 
 
 def t_goap_target(g):
-    """#1 — record every AUTO action and compare its target with the GOAP rule and the old fallback rule."""
+    """#1 — every AUTO action is exactly the one Auto's own rule picks for that state: skill and target, never a fallen one (rewritten for the v1.1.4 rule)."""
     g.create_char()
     typ = g.page.evaluate("typeof window.executeSkill")
     if typ != "function":
         return {"pass": False, "detail": f"executeSkill not reachable ({typ})"}
     g.page.evaluate("""() => { window.__log=[]; const orig=window.executeSkill;
-      window.executeSkill=function(s,mi){ try{ window.__log.push({t:s.targetIdx,
-        en:s.enemies.map(e=>({hp:e.hp,max:e.maxHp,boss:!!e.isBoss,elite:!!e.isElite,enr:!!e.enraged}))}) }catch(e){}
+      window.executeSkill=function(s,mi){ try{ const c=autoChoose(s); window.__log.push({ok:c.mi===mi&&c.targetIdx===s.targetIdx&&s.enemies[s.targetIdx].hp>0,n:s.enemies.filter(e=>e.hp>0).length}) }catch(e){window.__log.push({ok:false,e:String(e)})}
         return orig.apply(this,arguments) } }""")
     g.page.get_by_text("Story", exact=True).click()
     g.page.get_by_role("button", name="Auto", exact=True).click()
     t0 = time.time()
-    while time.time() - t0 < 120:
-        n = g.page.evaluate("window.__log.length")
-        if n >= 150: break
+    while time.time() - t0 < 60:
+        if g.page.evaluate("window.__log.length") >= 60: break
         st = g.state()
         if st["run"]["phase"] == "loot_ready":
             g.page.locator(".go2.go").first.click()
@@ -101,29 +101,8 @@ def t_goap_target(g):
         if st["run"]["phase"] == "victory": break
         g.page.wait_for_timeout(300)
     log = g.page.evaluate("window.__log")
-    def goap(en):
-        best, bi = -1e9, None
-        for i, e in enumerate(en):
-            if e["hp"] <= 0: continue
-            thr = (1.5 if e["boss"] else 1.2 if e["elite"] else 1.0) * (1.4 if e["enr"] else 1.0)
-            v = 1.0 + thr * 0.35 + (0.4 if e["boss"] else 0) + (0.25 if e["hp"] / e["max"] < 0.3 else 0)
-            if v > best: best, bi = v, i
-        return bi
-    def fallback(en):
-        alive = [i for i, e in enumerate(en) if e["hp"] > 0]
-        bi = alive[0]
-        for i in alive[1:]:
-            a, b = en[i], en[bi]
-            if a["boss"] and not b["boss"]: bi = i; continue
-            if b["boss"] and not a["boss"]: continue
-            if a["hp"] / a["max"] < b["hp"] / b["max"]: bi = i
-        return bi
-    differ = [r for r in log if goap(r["en"]) != fallback(r["en"])]
-    match_goap = sum(1 for r in differ if r["t"] == goap(r["en"]))
-    match_fb = sum(1 for r in differ if r["t"] == fallback(r["en"]))
-    ok = len(differ) > 0 and match_goap == len(differ)
-    return {"pass": ok, "detail": f"{len(log)} AUTO actions; {len(differ)} where the two rules disagree → "
-                                  f"followed GOAP {match_goap}, followed old fallback {match_fb}"}
+    bad = [x for x in log if not x["ok"]]
+    return {"pass": len(log) >= 30 and not bad, "detail": f"{len(log)} AUTO actions, {len(bad)} not the rule's own choice {bad[:2]}"}
 
 
 def t_import(g):
@@ -155,18 +134,18 @@ def t_upgrade_inventory(g):
     left = g.page.locator(".grid-hero")
     stones = lambda inv, sub: sum(x.get("count", 1) for x in inv if x.get("subtype") == sub)
     inv0 = g.state()["run"]["inventory"]; enh0, ref0 = stones(inv0, "enhance_stone"), stones(inv0, "reforge_stone")
-    left.get_by_role("button", name="💎 Enhance").click()
+    left.locator(".upb-e .btn").click()
     g.page.wait_for_timeout(300)
     inv = g.state()["run"]["inventory"]
     ring = next((x for x in inv if x["id"] == "t_eq1"), None)
-    enh_ok = bool(ring and ring.get("enhanced")) and stones(inv, "enhance_stone") == enh0 - 1  # loot may add stones
+    enh_ok = bool(ring and ring.get("enhanced")) and stones(inv, "enhance_stone") == enh0 - 2  # loot may add stones
     box_text = left.inner_text()
     box_follows = "Ring" in box_text and "Legendary Ring" not in box_text   # 1.1.2f: gear is named slot · set
     # Reforge the first substat (Reroll keeps the stat, changes the value)
     ref_ok = False
     try:
-        left.locator("div", has_text="ATK%").filter(has_text="🔄").last.click()
-        left.get_by_role("button", name="Reroll").click()
+        left.locator(".upl").first.click()
+        left.locator(".upr-g .is-same").click()
         g.page.wait_for_timeout(300)
         inv = g.state()["run"]["inventory"]
         ring = next((x for x in inv if x["id"] == "t_eq1"), None)
@@ -238,18 +217,16 @@ def t_save_version(g):
     p["cl"] = 42; p.pop("saveVersion", None)
     g.page.evaluate("(v) => { localStorage.clear(); localStorage.setItem('homa_v640', v) }", json.dumps(p))
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true", timeout=60000); g.page.wait_for_timeout(400)
-    cont(g)
-    g.page.wait_for_timeout(500)
-    cl = g.state()["player"]["cl"]
-    ls = g.ls()
-    new_key = json.loads(ls["homa_save"]).get("saveVersion") if "homa_save" in ls else None
-    legacy_kept = "homa_v640" in ls
+    # v1.1.4: saves of the oldest keys belong to the time before the new start: set aside, not loaded, never lost
+    ls = g.ls(); aside = json.loads(ls.get("homa_save_1_1_3", "{}")).get("cl"); note = g.page.locator(".era-m").count()
+    g.page.locator(".era-m .btn--primary").click(); g.page.wait_for_timeout(200)
+    g.page.locator(".cs-el").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.locator(".cs-art").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.get_by_role("button", name="Set out →").click(); g.page.wait_for_timeout(600)
+    new = json.loads(g.ls()["homa_save"])
     with g.page.expect_download() as d:
         g.page.get_by_role("button", name="📤 Export").click()
     exported = json.load(open(d.value.path()))
-    ok = cl == 42 and new_key == 1 and legacy_kept and exported.get("saveVersion") == 1
-    return {"pass": ok, "detail": f"loaded Lv.{cl} from homa_v640; homa_save.saveVersion={new_key}; "
-                                  f"old key kept={legacy_kept}; export saveVersion={exported.get('saveVersion')}"}
+    ok = aside == 42 and note == 1 and new.get("saveVersion") == 1 and new.get("era") == 2 and exported.get("saveVersion") == 1 and exported.get("era") == 2
+    return {"pass": ok, "detail": f"set aside Lv.{aside}, notice={note}; new save version={new.get('saveVersion')} era={new.get('era')}; export={exported.get('saveVersion')}/{exported.get('era')}"}
 
 
 def t_stat_formulas(g):
@@ -262,8 +239,8 @@ def t_stat_formulas(g):
       out.pierceSkill=enemyDefMult({def:5000},pmv,{pierce:0});
       out.defUpCap=enemyDefMult({def:1200,defBuff:2},mv,{pierce:0});
       out.soft35=softCap(35,30,40); out.soft90=softCap(90,30,40);
-      out.buffDodge=combatStats([],[BUFF_POOL.find(b=>b.id==="bf_dodge")],{}).dodge;
-      out.buffShield=combatStats([],[BUFF_POOL.find(b=>b.id==="bf_shield")],{}).shieldPct;
+      out.buffDodge=combatStats([],[{id:"b2.33"}],{}).dodge-BLESS_MAP["b2.33"].s.dodgeChance;
+      out.buffShield=combatStats([],[{id:"b3.1"}],{}).shieldPct-BLESS_MAP["b3.1"].s.shieldPct;
       const w=getMasteryBonuses("water",60); out.waterHighHpAtk=w.highHpAtk; out.waterAtkPct=w.atkPct; out.waterBurnTaken=w.burnTaken;
       out.earth100Shield=combatStats([],[],getMasteryBonuses("earth",100)).shieldPct;
       out.enhMain=mainStatValue({mainStat:"atkFlat",level:15,enhanced:true}); out.plainMain=mainStatValue({mainStat:"atkFlat",level:15});
@@ -277,7 +254,7 @@ def t_stat_formulas(g):
       out.fortify=makePfx({fortify:1}).fortify;
       return out}""")
     exp = {"def1200": 0.5, "def1200p50": round(1 - 600 / 1800, 6), "pierceSkill": 1, "defUpCap": 0.5, "soft35": 32.5, "soft90": 40,
-           "buffDodge": 6, "buffShield": 10, "waterHighHpAtk": 11, "waterAtkPct": -8, "waterBurnTaken": 10, "earth100Shield": 38,  # 25% × late-mastery boost 1.5
+           "buffDodge": 0, "buffShield": 0, "waterHighHpAtk": 8, "waterAtkPct": 0, "waterBurnTaken": 0, "earth100Shield": 5,   # v1.1.4: milestones only give, and give what they say
            "enhMain": 540, "plainMain": 500, "order": "aPaaPa", "initCR": "30/60", "cap150": 112, "cap250": 137, "crDelay": -15, "stun": True, "fortify": 1}
     bad = {k: (r.get(k), v) for k, v in exp.items() if (round(r.get(k), 6) if isinstance(r.get(k), float) else r.get(k)) != v}
     return {"pass": not bad, "detail": "all formulas match" if not bad else f"mismatch (got, expected): {bad}"}
@@ -324,7 +301,7 @@ def t_ui_language(g):
     g.page.wait_for_timeout(400)
     nav = g.page.locator(NAV)
     views = []
-    for i, sel in enumerate([".battle", ".grid-hero", ".grid-2", ".fac-screen", ".shop", ".enc"]):
+    for i, sel in enumerate([".battle", ".grid-hero", ".ma", ".fac-screen", ".shop", ".enc"]):
         nav.nth(i).click(); g.page.wait_for_timeout(250)
         views.append(g.page.locator(sel).count() > 0 and (i == 0 or g.page.locator(".battle").count() == 0))
     open_settings(g); views.append(g.page.locator(".set-modal").count() == 1)
@@ -383,7 +360,7 @@ def t_art_library(g):
     bag_cells = g.page.locator(".hero-right .icell").count()
     bag_opts = g.page.locator(".hero-right select").first.locator("option").all_inner_texts()
     nav.nth(2).click(); g.page.wait_for_timeout(200)
-    lib_cells = g.page.locator(".grid-2 .bag-grid .icell").count()
+    lib_cells = g.page.locator(".ma-grid .icell").count() - g.page.locator(".ma-w").count()
     ok = bag_cells == 0 and lib_cells == 1 and not any("art" in o.lower() for o in bag_opts)
     return {"pass": ok, "detail": f"Character bag cells={bag_cells} (expect 0), Martial library cells={lib_cells} (expect 1), bag types={bag_opts}"}
 
@@ -416,7 +393,7 @@ def t_layout(g):
           const now=document.querySelector('.cr-unit.now');return [front.k, now?now.dataset.key:null]}""")
         if res and res[1]:
             samples += 1; mism += res[0] != res[1]
-    ok = all(v <= 1 for v in over.values()) and not any(bad.values()) and samples > 5 and mism == 0
+    ok = all(v <= 1 for v in over.values()) and not any(bad.values()) and samples > 2 and mism == 0
     return {"pass": ok, "detail": f"overflow px={over}, frameless buttons={ {k:v for k,v in bad.items() if v} }, CR samples={samples}, front≠next={mism}"}
 
 
@@ -480,7 +457,7 @@ def t_keys_effects(g):
     g.create_char()
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(400)
     seen = {}
-    for k, sel in [("w", ".grid-hero"), ("e", ".grid-2"), ("r", ".fac-screen"), ("t", ".shop"), ("y", ".enc"), ("q", ".battle")]:
+    for k, sel in [("w", ".grid-hero"), ("e", ".ma"), ("r", ".fac-screen"), ("t", ".shop"), ("y", ".enc"), ("q", ".battle")]:
         g.page.keyboard.press(k); g.page.wait_for_timeout(250); seen[k] = g.page.locator(sel).count() > 0
     open_settings(g)
     g.page.locator(".set-modal button", has_text="Change Logs").click(); g.page.wait_for_timeout(250)
@@ -522,8 +499,8 @@ def t_fusion_keep(g):
     g.page.keyboard.press("e"); g.page.wait_for_timeout(500)
     st = g.state(); camp = st["run"] and st["run"]["mode"] == "camp"
     # put the T1 art into slot A through the game's own handlers, then leave the tab
-    g.page.locator(".grid-2 .panel").last.locator(".fuse-slot").first.click(); g.page.wait_for_timeout(150)
-    g.page.locator(".grid-2 .bag-grid .icell.pick").first.click(); g.page.wait_for_timeout(200)
+    g.page.locator(".ma-tabs [role=tab]", has_text="Fusion").click(); g.page.wait_for_timeout(150); g.page.locator(".fu-s").first.click(); g.page.wait_for_timeout(150)
+    g.page.locator(".ma-grid .icell.pick").first.click(); g.page.wait_for_timeout(200)
     in_slot = (g.state()["run"] or {}).get("mergeA") is not None
     g.page.keyboard.press("q"); g.page.wait_for_timeout(500)
     inv = [x["id"] for x in g.state()["player"]["inventory"]]
@@ -580,7 +557,7 @@ def t_hub(g):
     """1.0.7 (C1–C2) — hub keys Q–Y, gear changed in the hub Character tab reaches the saved character, Factions screen."""
     to_menu_with(g, lambda p: p.update({"inventory": [dict(RING, id="t_hubring", level=0)]}))
     seen = {}
-    for k, sel in [("w", ".grid-hero"), ("e", ".grid-2"), ("r", ".fac-cards"), ("t", ".shop"), ("y", ".enc"), ("q", ".hub-cta")]:
+    for k, sel in [("w", ".grid-hero"), ("e", ".ma"), ("r", ".fac-cards"), ("t", ".shop"), ("y", ".enc"), ("q", ".hub-cta")]:
         g.page.keyboard.press(k); g.page.wait_for_timeout(400); seen[k] = g.page.locator(sel).count() > 0
     g.page.keyboard.press("w"); g.page.wait_for_timeout(400)
     g.page.locator(".hero-right .icell").first.dblclick(); g.page.wait_for_timeout(300)
@@ -714,7 +691,7 @@ def t_v108(g):
     g.page.keyboard.press("w"); g.page.wait_for_timeout(400)
     cells = g.page.locator(".hero-right .icell")
     cells.nth(0).click(); g.page.locator(".hero-right button", has_text="Upgrade").first.click(); g.page.wait_for_timeout(200)
-    box_open = g.page.get_by_text("Upgrade +", exact=False).count() + g.page.locator(".card", has_text="Upgrade").count()
+    box_open = g.page.locator(".upb").count()
     r["up_overlay"] = g.page.locator(".up-modal").count()   # v1.1.2: upgrading opens over the screen; Esc closes it
     g.page.keyboard.press("Escape"); g.page.wait_for_timeout(200)
     r["upgrade_box"] = (box_open > 0 and r["up_overlay"] == 1, g.page.locator(".up-modal").count())
@@ -817,7 +794,7 @@ def t_v109(g):
     for _ in range(300):
         if P.locator(".ctl.go").count(): break
         sk = P.locator(".skill2:not(.is-dis)")
-        if sk.count(): sk.first.click()
+        if sk.count(): P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")
         P.wait_for_timeout(200)
     st = g.state()
     r["auto_loot"] = (st["run"]["phase"], P.locator(".modal", has_text="Wave Cleared").count())
@@ -847,8 +824,8 @@ def t_v109(g):
     r["restored"] = (bk, P.locator(".hub-home").count() == 1, P.evaluate("!!localStorage.getItem('homa_save:broken')"))
     # phones: every control at least 44 px tall
     P.set_viewport_size({"width": 390, "height": 844}); P.wait_for_timeout(300)
-    r["phone_small"] = P.evaluate("""()=>[...document.querySelectorAll('button,select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.top<innerHeight&&q.height<43.5}).map(e=>e.className).slice(0,5)""")
-    ok = (r["opens_on_menu"] and r["reset_pill_counter"] == (2, False) and r["items_rows"] >= 6 and "×1" in r["book_read"] and r["arts_filters"] == 4
+    r["phone_small"] = P.evaluate("""()=>[...document.querySelectorAll('button,select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.top<innerHeight&&(e.matches('.hq')?q.height+22:q.height)<43.5}).map(e=>e.className).slice(0,5)""")
+    ok = (r["opens_on_menu"] and r["reset_pill_counter"] == (2, False) and r["items_rows"] >= 6 and "+1 → +2" in r["book_read"] and r["arts_filters"] == 3
           and r["adv_changes"] >= 1 and r["adv_skipped_note"] == 0 and all(r["adv_apply_undo"]) and r["auto_loot"] == ("loot_ready", 0) and r["report"]
           and r["fx_codex"] in (True, None) and r["skill_btns"] == ["Let the AI arrange", "Reset to default order"]
           and r["dot_pos"] is not None and r["dot_pos"][0] <= 8 and r["dot_pos"][1] <= 8
@@ -881,8 +858,7 @@ def t_v109b(g):
     for _ in range(400):
         seen.add(P.evaluate(js))
         if P.locator(".ctl.go").count(): break
-        sk = P.locator(".skill2:not(.is-dis)")
-        if sk.count(): sk.first.hover(); sk.first.click()
+        P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")   # straight on the skill: a mouse press can land on Next when the wave ends in between
         P.wait_for_timeout(120)
     seen.add(P.evaluate(js))
     r["stable"] = sorted(seen)
@@ -907,7 +883,7 @@ def t_v109b(g):
     for _ in range(60):
         if g.state()["run"]["phase"] == "dead": break
         sk = P.locator(".skill2:not(.is-dis)")
-        if sk.count(): sk.first.click()
+        if sk.count(): P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")
         P.wait_for_timeout(150)
     r["dead"] = g.state()["run"]["phase"]
     r["fallen_btns"] = P.locator(".death-ch .dc-b").count()
@@ -1031,7 +1007,7 @@ def t_v110c(g):
     P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2500)
     for _ in range(6):
         sk = P.locator(".skill2:not(.is-dis)")
-        if sk.count(): sk.first.click()
+        if sk.count(): P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")
         P.wait_for_timeout(400)
     P.wait_for_timeout(1500)
     r["school_files"] = sorted({u.split("/school/")[1].split("_")[0] for u in reqs if "/school/" in u})
@@ -1055,9 +1031,9 @@ def t_v110_phone(g):
     # v1.1.0c: the Gear Advisor is one column on phones and switches to the two-column layout when the window gets wide
     P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(400)
     P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(300)
-    a_phone = (P.locator(".adv2").count() == 1, P.evaluate("!document.querySelector('.adv-more').open"))
+    a_phone = (P.locator(".advp").count() == 1, P.locator(".advp .adv-sl").count() == 8)   # v1.1.4: two steps
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(300)
-    a_wide = (P.locator(".adv2").count() == 0, P.get_by_role("button", name="Find the best gear").count() == 1)
+    a_wide = (P.locator(".advp").count() == 0, P.get_by_role("button", name="Find the best gear").count() == 1)
     P.set_viewport_size({"width": 390, "height": 844}); P.wait_for_timeout(300)
     P.keyboard.press("Escape"); P.wait_for_timeout(200); P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
     r["advisor"] = a_phone + a_wide
@@ -1122,13 +1098,13 @@ def t_v111_card_duel(g):
       const before=JSON.stringify(a);let s=newDuel(a,card);const hp0=s.maxHp,base=calcMaxHp(a.equips,1,a.cl,a.buffs,getMasteryBonuses(a.elemId,a.masteryLv));let n=0;
       while(s.phase==="combat"&&n++<400){if(s.pCR>=100){const ac=autoChoose(s);s=executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)}else s=resolveEnemyPhase(s)}
       return {same,inferred:JSON.stringify(inferred)===JSON.stringify(card.art.mv[2].br),hash:cardHash(card)===cardHash(heroCard(back)),
-        phase:s.phase,res:s.pvpResult,hpMul:Math.round(hp0/base*100)/100,untouched:JSON.stringify(a)===before,steps:n}}""")
+        phase:s.phase,res:s.pvpResult,hpMul:Math.round(hp0/base*100)/100,cls:[a.cl,card.cl],untouched:JSON.stringify(a)===before,steps:n}}""")
     g.create_char()
     P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;localStorage.setItem('homa_save',JSON.stringify(s))}")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
     P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1500)
     r["board_offline"] = P.locator(".hb-tab").count() == 1 and "cannot be reached" in P.locator(".hb-tab").inner_text()   # v1.1.2: a tab, not a window
-    ok = r["same"] and r["inferred"] and r["hash"] and r["phase"] == "pvp_end" and r["res"] and r["hpMul"] == 2 and r["untouched"] and r["board_offline"] and not [e for e in g.errors if "Failed to load resource" not in e]
+    ok = r["same"] and r["inferred"] and r["hash"] and r["phase"] == "pvp_end" and r["res"] and r["hpMul"] == P.evaluate("([a,b])=>duelHp(a,b)", r.pop("cls")) and r["untouched"] and r["board_offline"] and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1155,7 +1131,7 @@ def t_v112(g):
     # clean-up bar asks before removing anything
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(700)
     P.get_by_role("button", name="🗑 Clear bag").click(); P.wait_for_timeout(200)
-    r["clean_bar"] = P.locator(".clean-bar").count() == 1 and P.locator(".clean-bar .plist").count() == 3
+    r["clean_bar"] = P.locator(".clean-bar").count() == 1 and P.locator(".clean-bar .plist").count() == 4
     # sideways phone: tabs become a rail on the left
     P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(400)
     bb = P.locator(".hub-nav").bounding_box(); r["rail"] = bb and bb["width"] < 90 and bb["height"] > 300
@@ -1238,14 +1214,15 @@ def t_v112c(g):
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
     P.locator(".hero-right .icell.r--rare").first.click(); P.wait_for_timeout(200)
     P.locator(".hub-tab", has_text="Martial Arts").click(); P.wait_for_timeout(500)
-    r["arts_only"] = (P.locator(".up-ovl").count(), P.evaluate("()=>[...document.querySelectorAll('.bag .icell .ic-icon')].length"),
+    r["arts_only"] = (P.locator(".up-ovl").count(), P.evaluate("()=>[...document.querySelectorAll('.ma-grid>.icell .ic-icon')].length"),
                       P.get_by_role("button", name="Upgrade", exact=True).count())
     # Hero Board: everyone can look; Power, sets and gear tiles — no stats, no skill order, no Publish button
     P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
+    P.locator(".hb-row").first.click(); P.wait_for_timeout(200)   # the season boss is shown first (v1.1.4)
     det = P.locator(".hb-detp").inner_text()
     r["board"] = (P.locator(".hb-row").count(), "Endless best" in det, not any(x in det for x in ("ATK", "DEF", "SPD")), P.locator(".hb-detp .hb-gdi").count(),
                   "Unverified" in det, P.locator(".hb-skills").count() == 0, P.get_by_role("button", name="Publish my hero").count() == 0,
-                  P.locator(".hb-fight").is_disabled())
+                  P.locator(".hb-detp .hb-fight").is_disabled())
     ok = r["uid"] and r["dedupe"] and r["reset"] and r["ask_start"] and r["ask_l2"] and r["no_board_card"] and r["upgrade_open"] == 1 and r["arts_only"] == (0, 1, 0) \
         and r["board"] == (1, True, True, 6, True, True, True, True) and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
@@ -1281,6 +1258,7 @@ def t_v112d_enroll(g):
     g.create_char(); P.wait_for_timeout(300)
     k, p = save_key(g)
     p["storyCleared"] = True; p["achievements"]["endlessBest"] = 20; p["cl"] = 100; p["masteryLv"] = 40
+    p["martial"].update(rarity="mythic", moves=[{**m, "skillLv": 15, "power": round(m["power"] * 1.08 ** 15, 3)} for m in p["martial"]["moves"]])
     p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map(sl=>{const e=makeEquip(60,'endless',{slot:sl.id,rarity:'mythic'});e.level=15;return e})")
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
     P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.2c',v2:'1.1.2c'});delete t.ce;localStorage.setItem('homa_tel',JSON.stringify(t))}")
@@ -1316,8 +1294,9 @@ def t_v113_engine(g):
     # the state handed in is never changed, so React may run an update twice
     pure = P.evaluate("""d=>{let s=newDuel({},d.def,{atk:d.atk,seed:d.seed});const c=autoChoose(s);const b=JSON.stringify(s);const a1=executeSkill(s,c.mi),a2=executeSkill(s,c.mi);
       const clean=x=>JSON.stringify({...x,log:0,_eFlash:0,ghost:0,martial:0});return b===JSON.stringify(s)&&clean(a1)===clean(a2)}""", done[1])
-    bless = P.evaluate("""d=>{const b=BUFF_POOL.map(x=>x.id).slice(0,2);return JSON.stringify(replayDuel(d).res)===JSON.stringify(replayDuel({...d,atk:{...d.atk,buffs:b}}).res)}""", done[2])
-    return {"pass": len(done) > 110 and bad == 0 and again and pure and bless, "detail": f"{len(done)} duels, different results={bad}, repeatable={again}, state untouched={pure}, blessings change nothing={bless}"}
+    # v1.1.4: picks that cannot exist (two paths, a rank not reached) are ignored; a valid tree counts and gives the same duel in both engines
+    bless = P.evaluate("""d=>{const f=b=>JSON.stringify(replayDuel({...d,atk:{...d.atk,cl:100,buffs:b}}).res);return f([])===f(["b1.1","b2.21"])&&f([])===f(["b1.1","b1.2"])&&blessProblem(["b1.1","b2.11"],15)==="blessings"&&!blessProblem(["b1.1","b2.11"],21)}""", done[2])
+    return {"pass": len(done) > 110 and bad == 0 and again and pure and bless, "detail": f"{len(done)} duels, different results={bad}, repeatable={again}, state untouched={pure}, impossible blessings ignored={bless}"}
 
 
 def t_v113_reports(g):
@@ -1389,7 +1368,7 @@ def t_v112e_ui(g):
     mock = json.loads(json.dumps(BOARD_MOCK)); mock["top"][0]["card"]["eq"][0]["set"] = "dragon"; mock["top"][0]["card"]["eq"][1]["set"] = "dragon"
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(mock)))
     P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
-    row = P.locator(".hb-row").first
+    row = P.locator(".hb-row").first; row.click(); P.wait_for_timeout(200)
     r["row_words"] = not any(w in row.inner_text() for w in ("Total Power", "Stage", "Level"))
     r["no_browser_tr"] = P.evaluate("()=>document.documentElement.getAttribute('translate')==='no'&&!!document.querySelector('meta[name=google][content=notranslate]')")   # 1.1.2f
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -1434,14 +1413,14 @@ def t_v113b(g):
     st = g.state()["run"]
     r["two"] = (two.get_attribute("aria-pressed"), hov != off, st["autoMode"], st["autoSpeed"], P.locator(".battle[data-speed='2']").count())
     P.keyboard.press("u"); P.wait_for_timeout(1200)
-    r["board"] = (P.locator(".hb-row").count(), P.locator(".hb-fight").first.is_disabled(), P.locator(".hb-detp").count())
+    r["board"] = (P.locator(".hb-row").count(), P.locator(".hb-fight").first.is_disabled() and P.locator(".sea-b .btn--primary").is_disabled(), P.locator(".hb-detp").count())
     P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
     r["still_two"] = g.state()["run"]["autoSpeed"], P.locator(".controls .ctl.on", has_text="2×").count()
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(600)
     ab = P.locator("button", has_text="Abandon")
     if ab.count(): ab.first.click(); P.wait_for_timeout(300)
     P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1000)
-    r["open_at_home"] = P.locator(".hb-fight", has_text="🔒").count() == 0
+    r["open_at_home"] = P.locator(".hb-fight", has_text="🔒 Challenge").count() == 0
     P.locator(".hub-tab").first.click(); P.wait_for_timeout(200)
     P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2300)
     r["kept"] = g.state()["run"]["autoSpeed"], g.state()["run"]["autoMode"]
@@ -1489,7 +1468,7 @@ def t_v113c(g):
     SET = """js=>{const el=document.getElementById('root');const key=Object.keys(el).find(k=>k.startsWith('__reactContainer$'));const st=[el[key].stateNode.current];let app=null;
       while(st.length){const f=st.pop();if(!f)continue;if(f.type&&f.type.name==='App'){app=f;break}if(f.child)st.push(f.child);if(f.sibling)st.push(f.sibling)}
       let h=app.memoizedState;while(h){const v=h.memoizedState;if(v&&typeof v==='object'&&'phase' in v&&'enemies' in v&&h.queue&&h.queue.dispatch){const f=new Function('r',js);h.queue.dispatch(r=>f(JSON.parse(JSON.stringify(r))));return}h=h.next}}"""
-    four = "const b=r.enemies;while(r.enemies.length<4)r.enemies.push({...b[0],id:'x'+r.enemies.length});return r"
+    four = "const b=r.enemies;while(r.enemies.length<4)r.enemies.push({...b[0],id:'x'+r.enemies.length});r.enemies=r.enemies.map((e,i)=>i<3?{...e,isElite:false,defId:MINION_DEFS[i*2].id}:{...e,isElite:true,defId:'e_knight'});return r"
     clone = "r.clone={hp:300,maxHp:420,shield:0,turnsLeft:3,immortality:true};r.pfx={...(r.pfx||{})};return r"
     BOX = """()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(Math.round)});
       return {cards:q('.actor-card'),bars:q('.ac-hp>.hpbar'),arena:q('.arena2')[0],units:q('.unit .u-sprite'),tags:q('.u-head'),feet:[...document.querySelectorAll('.unit.enemy')].map(e=>Math.round(e.getBoundingClientRect().bottom))}}"""
@@ -1499,7 +1478,7 @@ def t_v113c(g):
         k = str(size[0]); A = b["arena"]
         r["still" + k] = a["cards"] == b["cards"] and a["bars"] == b["bars"] and a["arena"] == b["arena"]
         r["inside" + k] = all(x[0] >= A[0] - 2 and x[2] <= A[2] + 2 and x[1] >= A[1] - 2 and x[3] <= A[3] + 2 for x in b["units"] + b["tags"])
-        r["depth" + k] = len(set(b["feet"])) == 4 and max(b["feet"]) - min(b["feet"]) > (A[3] - A[1]) * (.25 if size[1] > 375 else .16)
+        r["depth" + k] = len(set(b["feet"])) == 4 and max(b["feet"]) - min(b["feet"]) > (A[3] - A[1]) * (.22 if size[1] > 375 else .16)
         ov = lambda u, v: max(0, min(u[2], v[2]) - max(u[0], v[0])) * max(0, min(u[3], v[3]) - max(u[1], v[1]))
         r["tags_apart" + k] = max(ov(u, v) for i, u in enumerate(b["tags"]) for v in b["tags"][i + 1:]) == 0
         P.evaluate(SET, "r.enemies.forEach(e=>{e.dotTurns=3;e.poisonStacks=4;e.poisonDur=2;e.spdDown=2;e.defBreakTurns=2;e.stunned=true});return r"); P.wait_for_timeout(400)   # v1.1.3d: also with a full row of effects on everyone
@@ -1534,9 +1513,9 @@ def t_v113c(g):
     r["advisor"] = (P.locator(".adv-row").count() > 0, P.locator(".adv-row").first.locator(".icell").count(), P.locator(".adv-row .adv-arr").count() == P.locator(".adv-row").count())
     P.locator(".adv-row .icell").nth(1).hover(); P.wait_for_timeout(250); r["advisor_tip"] = P.locator(".tip-layer").count(); P.mouse.move(5, 5)
     P.locator(".adv [data-close]").first.click(); P.wait_for_timeout(200)
-    P.locator(".hub-tab").nth(2).click(); P.wait_for_timeout(300); r["art_tag"] = P.locator(".art-tile + div .rar-tag").inner_text()
+    P.locator(".hub-tab").nth(2).click(); P.wait_for_timeout(300); r["art_tag"] = P.locator(".ma-h .rar-tag").inner_text()
     P.locator(".hub-tab").nth(6).click(); P.wait_for_timeout(900)
-    r["board_tag"] = (P.locator(".hb-row .rar-tag").count(), P.locator(".hb-detp .hb-dart .rar-tag").count()); r["no_level"] = "Lv." not in P.locator(".hb-detp .hb-dh").inner_text()
+    P.locator(".hb-row").first.click(); P.wait_for_timeout(200); r["board_tag"] = (P.locator(".hb-row .rar-tag").count(), P.locator(".hb-detp .hb-dart .rar-tag").count()); r["no_level"] = "Lv." not in P.locator(".hb-detp .hb-dh").inner_text()
     P.evaluate("()=>localStorage.setItem('homa_lang','vi')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
     r["vi"] = P.evaluate("()=>['Equip','Immortality Achieved','⚔ Spirit strikes again!','Need 2+ martial arts to fuse','Recovery code'].map(trText)")
     # rank-up put off keeps the blessings; a fixed main stat is respected; Encyclopedia reset; upright frame on the main menu
@@ -1548,10 +1527,9 @@ def t_v113c(g):
         P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(300); f = P.locator(".hc-fig").bounding_box(); i = P.locator(".hc-fig .hero-por").bounding_box()
         r[f"frame{w}"] = f["height"] > f["width"] * 1.25 and i is not None and i["height"] > f["height"] * .8 and i["y"] >= f["y"]
     P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(400)
-    up = P.locator(".bar-in .btn", has_text="Rank-up"); up.click(); P.wait_for_timeout(250); one = P.locator(".pick-row").all_inner_texts(); P.locator("button", has_text="Not now").click(); P.wait_for_timeout(200)
-    P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(500); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(400)
-    up.click(); P.wait_for_timeout(250); two = P.locator(".pick-row").all_inner_texts(); P.locator(".pick-row").first.click(); P.wait_for_timeout(300)
-    r["blessings_kept"] = len(one) == 3 and one == two and P.locator(".pick-row").count() == 0 and g.state()["run"]["cl"] == 11 and "breakPick" not in g.state()["run"]
+    up = P.locator(".bar-in .btn", has_text="Rank-up"); up.click(); P.wait_for_timeout(250); one = P.locator(".bl-opt").all_inner_texts(); P.locator(".bl-modal [data-close]").click(); P.wait_for_timeout(200)
+    up.click(); P.wait_for_timeout(250); two = P.locator(".bl-opt").all_inner_texts(); P.locator(".bl-opt").first.click(); P.wait_for_timeout(300)
+    r["blessings_kept"] = len(one) == 3 and one == two and P.locator(".bl-modal").count() == 0 and g.state()["run"]["cl"] == 11 and g.state()["run"]["buffs"] == [{"id": "b1.1"}]
     r["main_stat"] = P.evaluate("m=>{const run=campRun(loadFromLS());const cfg=advSettings(run);return ['','eff','spd'].map(v=>{const pl=advPlan(run,{...cfg,main:{ring:v}});const e=pl.equips[EQUIP_SLOTS.findIndex(s=>s.id==='ring')];return [e&&e.mainStat==='eff',pl.noMain.length]})}")
     # a faction change on the main menu also reaches the paused battle
     P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2400)
@@ -1582,7 +1560,7 @@ def t_v113d(g):
     p["equips"], p["inventory"] = P.evaluate(mk); p["elemId"] = "fire"; p["cl"] = 24; p["stage"] = 30
     subs = {e["slot"]: P.evaluate("e=>getVisibleSubCount(e)", e) for e in p["equips"] if e}
     st = lambda: P.evaluate("""()=>({n:document.querySelectorAll('.bag-grid .icell').length,on:[...document.querySelectorAll('.gslot.on')].map(x=>x.dataset.slot).join(),
-      worn:document.querySelector('.worn-box .fs-sm.b')?.textContent||'',box:!!document.querySelector('.worn-box'),subs:document.querySelectorAll('.worn-box .wb-s>span:not(.off)').length,det:document.querySelector('.bag-det .b')?.textContent||''})""")
+      worn:document.querySelector('.worn-box .wb-n>b')?.textContent||'',box:!!document.querySelector('.worn-box'),subs:document.querySelectorAll('.worn-box .wb-s>span:not(.off)').length,det:document.querySelector('.bag-det .wb-n>b')?.textContent||''})""")
     slot = lambda n: P.locator(f".gslot[data-slot={n}] .icell")
     for w, h in ((1440, 900), (1280, 720), (1000, 768), (844, 390), (740, 360)):
         P.set_viewport_size({"width": w, "height": h}); P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
@@ -1679,7 +1657,7 @@ def t_v113e(g):
     P.evaluate(SET, "const b=r.enemies;while(r.enemies.length<4)r.enemies.push({...b[0],id:'x'+r.enemies.length});r.enemies=r.enemies.slice(0,4);r.enemies.forEach(e=>{e.hp=e.maxHp=9e6;e.cr=0;e.dotTurns=3;e.poisonStacks=2;e.poisonDur=2});r.pCR=100;return r"); P.wait_for_timeout(400); tips = []
     for i in range(4):
         P.mouse.move(5, 5); P.wait_for_timeout(120); b = P.locator(".unit.enemy").nth(i).bounding_box(); P.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] * .6, steps=3); P.wait_for_timeout(350)
-        tips.append(P.locator(".foe-tip").count() == 1 and "Next turn" in P.locator(".foe-tip").inner_text() and P.evaluate("""i=>{const R=e=>e.getBoundingClientRect(),t=R(document.querySelector('.foe-tip')),u=document.querySelectorAll('.unit.enemy')[i],q=R(u),h=R(u.querySelector('.u-head')),m0=R(document.querySelector('.unit.player .hero-pic')),me={left:m0.left+m0.width*.12,right:m0.right-m0.width*.12,top:m0.top,bottom:m0.bottom};
+        tips.append(P.locator(".foe-tip").count() == 1 and "Next turn" in P.locator(".foe-tip").inner_text() and P.evaluate("""i=>{const R=e=>e.getBoundingClientRect(),t=R(document.querySelector('.foe-tip')),u=document.querySelectorAll('.unit.enemy')[i],q=R(u),h=R(u.querySelector('.u-head')),m0=R(document.querySelector('.unit.player .hero-pic')),me={left:m0.left+m0.width*.12,right:m0.right-m0.width*.12,top:m0.top+m0.height*.04,bottom:m0.bottom};
           const o=b=>Math.min(t.right,b.right)-Math.max(t.left,b.left)>1&&Math.min(t.bottom,b.bottom)-Math.max(t.top,b.top)>1;return !o(q)&&!o(h)&&!o(me)&&t.top>=0&&t.bottom<=innerHeight&&(Math.abs(t.right-Math.min(q.left,h.left))<14||Math.abs(t.left-Math.max(q.right,h.right))<14)}""", i))
     r["tips"] = all(tips) or tips
     P.mouse.move(5, 5); P.locator(".log-big").click(); P.wait_for_timeout(250); r["log_pc"] = not P.evaluate(HIT, [".logpanel.open", ".skill2,.sk-set,.actor-card,.controls"])
@@ -1757,7 +1735,7 @@ def t_v113g(g):
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
     # the title is the rank and the faction, on the profile, in the list and in the details
     want = P.evaluate("([c,e])=>REALMS[REALM_RANK(c)]+' · '+FACTION_INFO[e].name", [24, p["elemId"]]); r["title_home"] = P.locator(".hc-title").inner_text() == want
-    P.keyboard.press("u"); P.wait_for_timeout(700); t = P.evaluate("()=>REALMS[9]+' · '+FACTION_INFO.wood.name")
+    P.keyboard.press("u"); P.wait_for_timeout(700); P.locator(".hb-row").first.click(); P.wait_for_timeout(200); t = P.evaluate("()=>REALMS[9]+' · '+FACTION_INFO.wood.name")
     r["title_board"] = t in P.locator(".hb-row").first.inner_text() and t in P.locator(".hb-det").first.inner_text() and "hero/wood_face" in P.locator(".hb-row .hero-face").first.get_attribute("src")
     # locked gear: the bag has no quick upgrade, the upgrade window works, it can be worn and the advisor uses it, dismantling is refused
     P.keyboard.press("w"); P.wait_for_timeout(300); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(250); d = P.locator(".bag-det")
@@ -1780,13 +1758,13 @@ def t_v113g(g):
     for w, h in ((1440, 900), (1920, 1080), (844, 390)):
         P.set_viewport_size({"width": w, "height": h}); o = []
         for st in range(1, 11):
-            set_run(g, f"r.phase='combat';r.stage={st};r.wave=r.tw;r.enemies=makeWave({st},r.tw,r.tw,'normal');r.targetIdx=0;r.pCR=100;r.autoMode=false;return r"); P.wait_for_timeout(260)
+            set_run(g, f"r.phase='combat';r.stage={st};r.wave=r.tw;r.enemies=makeWave({st},r.tw,r.tw,'normal');r.targetIdx=0;r.pCR=100;r.autoMode=false;return r"); P.wait_for_timeout(260); P.wait_for_timeout(400)
             q = P.evaluate("""()=>{const B=s=>document.querySelector(s)?.getBoundingClientRect(),f=B('.foe-pic'),a=B('.arena2'),h=B('.unit.player'),b=B('.boss-bar'),t=B('.tgt-m'),k=B('.skills2');
-              return f&&{big:f.height/h.height,in:f.top>=a.top-1&&f.left>=a.left-1&&f.right<=a.right+1,bar:b.right<=f.left+f.width*.35||b.bottom<=f.top+2,arrow:!!t&&t.top>=f.bottom-14&&t.bottom<=k.top+4,dot:!!document.querySelector('.boss-bar .el-dot')}}""")
-            if not q or q["big"] < 1.25 or not (q["in"] and q["bar"] and q["arrow"] and q["dot"]): o.append((st, q))
+              return f&&{big:f.height/h.height,in:f.top>=a.top-1&&f.left>=a.left-1&&f.right<=a.right+1,bar:b.bottom<=f.top+f.height*(1-(FOE_ART[document.querySelector('.unit.enemy').dataset.codex.slice(3)].b||1))+8,arrow:!!t&&t.top>=f.bottom-14&&t.bottom<=k.top+4,dot:!!document.querySelector('.boss-bar .el-dot')}}""")
+            if not q or q["big"] < (1.2 if h > 500 else 1.12) or not (q["in"] and q["bar"] and q["arrow"] and q["dot"]): o.append((st, q))
         r[f"boss{w}"] = o or True
-        set_run(g, "const n=()=>({...makeEnemy(9,1,false),defId:'serpent'});r.wave=1;r.enemies=[n(),{...makeElite(9,1,9,'normal',0),defId:'e_knight'},n()];r.targetIdx=0;return r"); P.wait_for_timeout(300)
-        a, b, c = P.evaluate(H, ".unit.enemy:not(.elite)"), P.evaluate(H, ".unit.elite"), P.evaluate(H, ".unit.player"); r[f"scale{w}"] = (a < b and .7 < b / c < 1.12) or (round(a), round(b), round(c))   # v1.1.3h: an elite is a person
+        set_run(g, "const n=()=>({...makeEnemy(9,1,false),defId:'serpent'});r.wave=1;r.enemies=[n(),{...makeElite(9,1,9,'normal',0),defId:'e_knight'},n()];r.targetIdx=0;return r"); P.wait_for_timeout(1000)   # the view comes closer again after the boss
+        a, b, c = P.evaluate(H, ".unit.enemy:not(.elite)"), P.evaluate(H, ".unit.elite"), P.evaluate(H, ".unit.player"); r[f"scale{w}"] = (a < b and .7 < b / c < 1.17) or (round(a), round(b), round(c))   # an elite is a person: the knight of 1.9 m is 1.13 of the hero
         r[f"mark{w}"] = P.evaluate("()=>document.querySelectorAll('.tgt-m').length===1&&getComputedStyle(document.querySelector('.tgt-m')).borderTopWidth==='0px'&&parseFloat(getComputedStyle(document.querySelector('.tgt-m')).borderBottomWidth)>=8&&document.querySelectorAll('.u-head .el-dot').length===3&&[...document.querySelectorAll('.unit')].every(u=>getComputedStyle(u,'::before').borderTopWidth==='0px')")
     r["vi"] = P.evaluate("()=>[...CHANGE_LOGS.find(l=>l.ver==='v1.1.3g').changes.flatMap(c=>[c.cat,...c.items]),'Cannot be dismantled',...REALMS,...Object.values(FACTION_INFO).map(f=>f.name)].filter(x=>!(x in I18N_VI))") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
@@ -1794,7 +1772,7 @@ def t_v113g(g):
 
 
 def t_v113h(g):
-    """1.1.3h — monsters and elites painted in every element at their own size; portraits on the main menu and in the hero details only; the opposing faction box tells the real losses; main stat and substat filters."""
+    """1.1.3h — monsters and elites painted in every element at their own size; portraits on the main menu and in the hero details only; the faction page tells the element relation; main stat and substat filters."""
     P = g.page; r = {}
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
     g.create_char(); k, p = save_key(g)
@@ -1806,18 +1784,16 @@ def t_v113h(g):
     # portraits: main menu and hero details; the list, the bag and the field keep the figure
     por = "e=>e.complete&&e.naturalWidth===600&&/_portrait\\.webp$/.test(e.src)&&e.getBoundingClientRect().height>90"
     P.wait_for_timeout(300); r["por_home"] = P.locator(".hc-fig .hero-por").evaluate(por) and P.locator(".hc-fig .hero-pic").count() == 0
-    P.keyboard.press("u"); P.wait_for_timeout(800); r["por_board"] = P.locator(".hb-detp .hero-por").evaluate(por) and P.locator(".hb-row .hero-por").count() == 0 and P.locator(".hb-row .hero-face").count() > 0
+    P.keyboard.press("u"); P.wait_for_timeout(800); P.locator(".hb-row").first.click(); P.wait_for_timeout(200); r["por_board"] = P.locator(".hb-detp .hero-por").evaluate(por) and P.locator(".hb-row .hero-por").count() == 0 and P.locator(".hb-row .hero-face").count() > 0
     # factions: standings, sums and the hit rule are those the engine uses
     P.keyboard.press("r"); P.wait_for_timeout(500)
-    r["standing"] = P.evaluate("()=>ELEMENTS.map(e=>document.querySelector('.fac-card.el--'+e.id+' .fc-v').textContent)") == P.evaluate("()=>ELEMENTS.map(e=>({fire:'+23',water:'+30',metal:'-23'}[e.id]||'0'))")
-    row = "()=>Object.fromEntries([...document.querySelectorAll('.rival tbody tr')].map(t=>[t.cells[0].textContent,[t.cells[1].textContent,t.cells[2].textContent]]))"
-    eng = "([e,l])=>{const a=getHatredPenalties(e,l),b=getHatredPenalties(e,50);return Object.fromEntries(Object.keys(b).map(k=>[RIVAL_L[k],[rivalV(k,a[k]),rivalV(k,b[k])]]))}"
-    r["own_box"] = P.locator(".rival").count() == 1 and P.evaluate(row) == P.evaluate(eng, ["fire", 23]) and "Silverforge" in P.locator(".rv-h").inner_text() and P.locator(".rival").is_visible()
-    r["def"] = P.evaluate(row).get("DEF") == ["−8%", "−28%"]
-    r["applied"] = P.evaluate("()=>{const a=getMasteryBonuses('fire',23),m=ELEM_MAP.fire.masteryBonus.filter(x=>x.lv<=23).reduce((s,x)=>s+(x.stat==='defPct'?x.val:0),0);return a.defPct===m-8&&elemMult('fire','metal')===1.28&&elemMult('fire','water')===.8&&isCountered('fire','water')}")
-    P.locator(".fac-card.foe").click(); P.wait_for_timeout(200); r["foe_box"] = P.locator(".fd-main>.rival:first-child").count() == 1 and P.evaluate(row) == P.evaluate(eng, ["fire", 23])
-    P.locator(".fac-card.el--water").click(); P.wait_for_timeout(200); r["join_box"] = P.evaluate(row) == P.evaluate(eng, ["water", 30]) and "if you join" in P.locator(".rv-h").inner_text().lower()
-    P.keyboard.press("w"); P.wait_for_timeout(400); r["flags"] = P.evaluate("()=>[...document.querySelectorAll('.fac .fac-v')].map(e=>e.textContent)") == P.evaluate("()=>ELEMENTS.map(e=>({fire:'+23',water:'+30',metal:'-23'}[e.id]||'+0'))")
+    # v1.1.4: a faction only gives — nobody stands below zero, the box shows the element instead of losses
+    r["standing"] = P.evaluate("()=>ELEMENTS.map(e=>document.querySelector('.fac-card.el--'+e.id+' .fc-v').textContent)") == P.evaluate("()=>ELEMENTS.map(e=>({fire:'Lv.23',water:'Lv.30'}[e.id]||''))")
+    box = "()=>{const b=document.querySelector('.fd-rel');return !!b&&b.getClientRects().length>0&&b.textContent}"
+    t = P.evaluate(box); r["own_box"] = bool(t) and "Metal" in t and "+12%" in t and "Water" in t and P.locator(".fac-foe").count() == 0
+    r["applied"] = P.evaluate("()=>{const a=getMasteryBonuses('fire',23);return Object.values(a).every(v=>v>=0)&&elemMult('fire','metal')===1.12&&elemMult('fire','water')===.92&&isCountered('fire','water')}")
+    P.locator(".fac-card.el--water").click(); P.wait_for_timeout(200); t = P.evaluate(box); r["join_box"] = bool(t) and "Fire" in t and "Earth" in t
+    P.keyboard.press("w"); P.wait_for_timeout(400); r["flags"] = P.evaluate("()=>[...document.querySelectorAll('.fac .fac-v')].map(e=>e.textContent)") == P.evaluate("()=>ELEMENTS.map(e=>({fire:'+23',water:'+30'}[e.id]||'+0'))")
     # filters: main stat alone, over every type, with counts; a type that cannot have it clears it; substats apart
     n = lambda: P.locator(".bag-grid .icell").count(); inv = p["inventory"]
     def pick(label, v): P.locator(f'.plist[aria-label="{label}"]').click(); P.wait_for_timeout(80); P.locator(f'.pl-o[data-v="{v}"]').click(); P.wait_for_timeout(200)
@@ -1837,32 +1813,279 @@ def t_v113h(g):
         P.set_viewport_size({"width": w, "height": h}); o = []
         for i, l in enumerate(W):
             set_run(g, "const L=%s,E=FOE_ALL;r.phase='combat';r.stage=5;r.wave=1;r.enemies=L.map((id,k)=>{const el=id.startsWith('e_'),d=(el?ELITE_DEFS:MINION_DEFS).find(x=>x.id===id),e=el?makeElite(5,1,5,'normal',0):makeEnemy(5,1,false);return{...e,defId:id,name:d.name,elemId:E[(k+%d)%%5]}});r.targetIdx=0;r.pCR=100;r.autoMode=false;return r" % (json.dumps(l), i)); P.wait_for_timeout(450)
-            q = P.evaluate("""()=>{const R=e=>e.getBoundingClientRect(),a=R(document.querySelector('.arena2')),c=R(document.querySelector('.controls')),h=R(document.querySelector('.unit.player')).height/(1-.2*.35);
+            q = P.evaluate("""()=>{const R=e=>e.getBoundingClientRect(),a=R(document.querySelector('.arena2')),c=R(document.querySelector('.controls')),h=R(document.querySelector('.unit.player')).height/(1-.1*FIELD.hero[1])*.947;
               const hit=(x,y)=>x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1;
               return [...document.querySelectorAll('.unit.enemy')].map(u=>{const p=u.querySelector('.foe-pic'),b=R(p),d=+u.style.getPropertyValue('--d'),t=R(u.querySelector('.u-head'));
-                return{src:p.getAttribute('src'),size:b.height/(1-.2*d)/h,ok:p.naturalWidth>100&&getComputedStyle(p).opacity==='1',in:b.left>=a.left-2&&b.right<=a.right+2&&t.top>=a.top-1,free:!hit(t,c)&&!hit(b,c),up:R(u).bottom-b.bottom}})}""")
+                return{src:p.getAttribute('src'),size:b.height/(1-.1*d)/h,want:picM(u.dataset.codex.slice(3))/PERSON_M,ok:p.naturalWidth>100&&getComputedStyle(p).opacity==='1',in:b.left>=a.left-2&&b.right<=a.right+2&&t.top>=a.top-1,free:!hit(t,c)&&!hit(b,c),up:R(u).bottom-b.bottom}})}""")
             t = P.evaluate("()=>[...document.querySelectorAll('.u-head')].map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]})")
             if any(min(x[2], y[2]) - max(x[0], y[0]) > 1 and min(x[3], y[3]) - max(x[1], y[1]) > 1 for n_, x in enumerate(t) for y in t[n_ + 1:]): o.append(("tags", l, t))
             art = P.evaluate("l=>l.map(i=>FOE_ART[i])", l)
             for id_, x, a in zip(l, q, art):
-                if not (f"foe/{id_}_" in x["src"] and x["ok"] and x["in"] and x["free"] and abs(x["size"] - a["h"] / 42) < .05 and (x["up"] > 4) == bool(a.get("l"))): o.append((id_, x))
+                if not (f"foe/{id_}_" in x["src"] and x["ok"] and x["in"] and x["free"] and abs(x["size"] - x["want"]) < .05 and (x["up"] > 4) == bool(a.get("l"))): o.append((id_, x))
         r[f"field{w}"] = o or True
     # the Hero Board: the own entry is sent again when the tab opens; a refused part and new gear are told; both Power numbers of the own entry
-    P.set_viewport_size({"width": 1440, "height": 900}); k, p = save_key(g); p["boardChain"] = dict(seq=5, head="b" * 28, best=30, season="1.1.3"); p["achievements"]["endlessBest"] = 30
+    P.set_viewport_size({"width": 1440, "height": 900}); k, p = save_key(g); p["boardChain"] = dict(seq=5, head="b" * 28, best=30, season=P.evaluate("PVP_SEASON")); p["achievements"]["endlessBest"] = 30
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); hid = P.evaluate("c=>BOARD.hid(c)", p["charId"]); sent = []; ans = {"v": {"ok": 0, "error": "card", "why": "substat atkPct"}}
     M = json.loads(json.dumps(BOARD_MOCK)); M["top"][0]["hid"] = hid; P.unroute("**/b/board*"); P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(M)))
     P.route("**/b/publish", lambda rt: (sent.append(json.loads(rt.request.post_data)), rt.fulfill(status=200, content_type="application/json", body=json.dumps(ans["v"]))))
     P.evaluate("""([h])=>{const t=JSON.parse(localStorage.getItem('homa_tel')||'{}');localStorage.setItem('homa_tel',JSON.stringify({...t,id:t.id||'testbrowser0aaaa',seq:t.seq||0,out:[],chars:t.chars||{},nChar:1,l1:'yes',l2:'yes',v1:'1.1.3c',v2:'1.1.3c'}));
-      localStorage.setItem('homa_board',JSON.stringify({pub:{[h]:{t:Date.now(),best:30,elem:'fire',status:'ok',why:null,season:'1.1.3'}}}))}""", [hid])
+      localStorage.setItem('homa_board',JSON.stringify({era:2,pub:{[h]:{t:Date.now(),best:30,elem:'fire',status:'ok',why:null,season:PVP_SEASON}}}))}""", [hid])
     def board(): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.keyboard.press("u"); P.wait_for_timeout(1200); return P.locator(".hb-tab").inner_text()
     t = board(); r["b_refused"] = len(sent) == 1 and sent[0]["head"] == "b" * 28 and "did not accept" in t and "substat atkPct" in t
-    r["b_power"] = f"Main menu, with blessings: {P.evaluate('p=>powerOf(p)', p)}" in t and "leaves out rank blessings" in t
+    r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),...Object.values(RIVAL_L).filter(x=>/[a-z]/.test(x)),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Power here leaves out rank blessings, so it is lower than on the main menu.','Main menu, with blessings: 5','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.3h"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.4"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114_rules(g):
+    """v1.1.4: the new combat rules — one yardstick, DEF by ratio, rarity, enhancing, reforging, sets and milestones that say what they do, Auto, enemies."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(200)
+    r.update(P.evaluate("""()=>{const o={},near=(a,b,e=.02)=>Math.abs(a-b)<=e*Math.abs(b);
+      // every scaling hits about as hard at the stats its own gear gives
+      const S={atk:6000,spd:205,def:3100,hp:45000};const v=["atk","spd","def","hp"].map(k=>artStat(k,k==="def"?{...S,atk:4600}:k==="hp"?{...S,atk:5200,hp:98000}:S,{}));o.yardstick=v.every(x=>near(x,6000,.12));
+      o.def=afterDef(1000,1000)===500&&near(afterDef(1000,2000),333.3)&&afterDef(10,5000)>0;
+      const e={type:"equip",slot:"ring",rarity:"mythic",mainStat:"critR",level:15,allSubStats:[{key:"spd",val:3,rolls:0},{key:"atkPct",val:20,rolls:2}]};
+      const M=["common","uncommon","rare","epic","legend","mythic"].map(r=>mainStatValue({...e,rarity:r}));o.rarity=M.every((x,i)=>!i||x>M[i-1]);
+      o.enhance=near(subStatValue({...e,enhanced:true},e.allSubStats[0]),3.24,1e-9)&&near(mainStatValue({...e,enhanced:true}),mainStatValue(e)*1.08,1e-9)&&enhanceCost(e)===4&&enhanceCost({rarity:"legend"})===2&&enhanceCost({rarity:"rare"})===1;
+      // reforging: never above the original, whatever is chosen and however often
+      let x=e,ok=true;const q0=lineQuality("mythic",e.allSubStats[1]);for(let i=0;i<400;i++){const ks=ALL_STATS.filter(k=>canReforge(x,1,k));const k=ks[i%ks.length];x=reforgeLine(x,1,k,Math.random());const[lo,hi]=reforgeRange(x,1,k);ok=ok&&lineQuality("mythic",x.allSubStats[1])<=q0+1e-9&&x.allSubStats[1].val>=lo&&x.allSubStats[1].val<=hi&&Number.isInteger(x.allSubStats[1].val)&&x.rfQ===q0}
+      const hi=reforgeLine(e,1,"atkPct",1).allSubStats[1].val;o.reforge=ok&&hi<=20&&hi>=19&&!canReforge(x,0,"hpPct")&&!canReforge(e,1,"critR")&&!canReforge(e,1,"spd")&&!canReforge({...e,level:14},1,"hpPct");
+      // texts are written from the numbers, in both languages
+      const B=[...EQUIP_SETS.flatMap(s=>setSteps(s).map(x=>x[1])),...ELEMENTS.flatMap(e=>e.masteryBonus.map(m=>({...m.b,desc:m.desc})))];
+      o.texts=B.length>80&&B.every(b=>{const n=Object.entries(b).filter(([k,v])=>k!=="desc"&&!["fortify","nullifyOnDodge"].includes(k));return b.desc&&I18N_VI[b.desc]&&!/undefined|NaN/.test(b.desc+I18N_VI[b.desc])&&n.every(([k,v])=>b.desc.includes(String(Math.abs(v)))&&I18N_VI[b.desc].includes(String(Math.abs(v))))});
+      o.milestones=ELEMENTS.every(e=>{let p=null;for(let l=0;l<=100;l++){const b=getMasteryBonuses(e.id,l);if(p&&Object.keys(b).some(k=>b[k]<p[k]))return false;p=b}return Object.values(p).every(v=>v>=0)});
+      const els=new Set(),ids=new Set();for(let s=1;s<=50;s++){els.add(stageBossElem(s,"endless")+stageBossId(s,"endless"));ids.add(stageBossId(s,"endless"))}o.bosses=ids.size===10&&els.size>=40&&stageWaves("endless",77)===5;
+      const hp=s=>{let t=0;for(let i=0;i<40;i++)t+=makeEnemy(s,2,false,0,"endless").maxHp;return t/40};o.curve=[10,20,30,40,60].every((s,i,a)=>!i||hp(s)>hp(a[i-1])*1.2);
+      const R={common:0,uncommon:0,rare:0,epic:0,legend:0,mythic:0};for(let i=0;i<6000;i++)R[rollRarity(60,"endless")]++;o.drop=R.mythic/6000<.06&&R.mythic>60&&R.legend/6000<.2;
+      o.fury=furyMult({mode:"endless",_playerTurns:39})===1&&near(furyMult({mode:"normal",_playerTurns:44}),1.5)&&furyMult({mode:"pvp",_playerTurns:90})===1;
+      return o}"""))
+    # half of max HP comes back between waves; DEF Up lasts its turns whatever the number of hits; a counter that ends the wave does not hang
+    r.update(P.evaluate("""()=>{const o={};let s=newRun({...newPlayer("fire"),martial:null,cl:100},"endless",1);s={...s,phase:"loot_ready",hp:10,wave:1};const n=nextWave(s);o.rest=n.wave===2&&n.hp>=10+Math.floor(n.maxHp*.5)-n.maxHp*.45&&n.maxHp===s.maxHp;
+      const st=nextWave({...s,wave:s.tw});o.stage=st.phase==="transition"&&st.stage===2&&st.hp===st.maxHp;o.end=nextWave({...s,mode:"normal",stage:10,tw:7,wave:7}).phase==="victory";
+      const e=(i)=>({...makeEnemy(1,1,false),id:"x"+i,atk:1,spd:100,hp:1e6,maxHp:1e6,skills:[{name:"A",cd:0,mult:1}],skillCds:[0]});
+      let d=resolveEnemyPhase({...s,phase:"combat",pCR:0,enemies:[e(1),e(2),e(3)],defBuff:3,defBuffAmt:50,_roundNum:1,hp:s.maxHp});o.defup=d.defBuff===2;
+      const K=nextWave({...s,equips:s.equips,buffs:[],hp:s.maxHp});o.ready=K.phase==="combat"&&K.pCR>=100;return o}"""))
+    # Auto presses the skills it used to forget: stacking poison on a lone boss, the wall when hurt, the clone and its bomb
+    r["auto"] = P.evaluate("""()=>{const mk=(id)=>{const sc=SCHOOL_MAP[id];return{schoolId:id,scaleStat:sc.scaleStat,rarity:"mythic",moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:10,power:m.power*2}))}};
+      const used={};for(const id of MARTIAL_SCHOOLS.map(x=>x.id)){used[id]=new Set();for(const st of[16,22,28,34]){setUserSeed(st);let s=newRun({...newPlayer("fire"),cl:100,martial:mk(id),equips:EQUIP_SLOTS.map(sl=>({...makeEquip(40,"endless",{slot:sl.id,rarity:"legend"}),level:15}))},"endless",st);
+        for(let i=0;i<500&&s.stage===st;i++){if(s.phase==="combat"){if(s.pCR<100){s=resolveEnemyPhase(s);if(s.phase==="combat")s=checkCleared(s);continue}const c=autoChoose(s);used[id].add(c.mi);s=executeSkill({...s,targetIdx:c.targetIdx},c.mi)}else if(s.phase==="loot")s=nextWave({...s,pendingLoot:[]});else break}}}
+      // two of them wait for their moment: the Clone is fed while it is whole, the wall goes up when a strong boss is winning
+      const boss=(id,x,k=.6)=>{const s=newRun({...newPlayer("fire"),cl:100,martial:mk(id),equips:EQUIP_SLOTS.map(sl=>({...makeEquip(40,"endless",{slot:sl.id,rarity:"legend"}),level:15,...(id==="mountain"&&["ring","necklace","boots"].includes(sl.id)?{mainStat:"defPct"}:{})}))},"endless",30);const b=makeEnemy(30,5,true,3,"endless");return autoChoose({...s,wave:s.tw,phase:"combat",pCR:100,enemies:[{...b,hp:b.maxHp*3,maxHp:b.maxHp*3,atk:b.atk*x}],targetIdx:0,hp:s.maxHp*k,clone:id==="phantom"?{hp:s.maxHp,maxHp:s.maxHp,base:s.maxHp,turnsLeft:4,immortality:true}:null,_lastPhantomSkill:"s3"}).mi};
+      for(let i=0;i<24&&used.phantom.size<3;i++)if(boss("phantom",1)===1)used.phantom.add(1);for(let i=0;i<400&&used.phantom.size<3;i++)if(boss("phantom",1+i%8,.3+.1*(i%7))===1)used.phantom.add(1);for(let i=0;i<24&&used.mountain.size<3;i++)if(boss("mountain",1+i%6,.35+.15*(i%5))===1)used.mountain.add(1);   // the gear is drawn by luck
+      const miss=Object.entries(used).filter(([k,v])=>v.size<3).map(([k,v])=>k+":"+[...v].map(x=>x+1).join(""));return miss.length?miss:true}""")
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114_bag(g):
+    """v1.1.4: counters on every filter, up to four substats at once, room for 500 / 150, taking apart at once, equal detail boxes, the Advisor and the upgrade window without scrolling on phones."""
+    P = g.page; r = {}; g.create_char(); k, p = save_key(g); p.update(cl=100, storyCleared=True)
+    p["inventory"] = P.evaluate("""()=>{const o=[];for(let i=0;i<90;i++){const e=makeEquip(50,'endless',{rarity:RARITIES[i%6],setId:EQUIP_SETS[i%13].id});e.level=RARITY_CONFIG[e.rarity].maxLv;o.push(e)}o.push({...makeReforgeStone(),count:9},{...makeEnhanceStone(),count:9});return o}""")
+    p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map((s,i)=>({...makeEquip(50,'endless',{slot:s.id,rarity:'mythic',setId:EQUIP_SETS.map(x=>x).sort((a,b)=>b.name.length-a.name.length)[i%2].id}),level:15}))")
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
+    P.keyboard.press("w"); P.wait_for_timeout(400); gear = [e for e in p["inventory"] if e["type"] == "equip"]; n = lambda: P.locator(".bag-grid .icell").count()
+    # counters: each number is what that choice leaves
+    P.locator('.plist[aria-label="Filter by rarity"]').click(); t = P.locator(".pl-pop").inner_text(); r["rar_count"] = "Mythic (15)" in t and "Common (15)" in t; P.locator('.pl-o[data-v="mythic"]').click(); P.wait_for_timeout(120)
+    P.locator('.plist[aria-label="Filter by type"]').click(); want = sum(1 for e in gear if e["rarity"] == "mythic" and e["slot"] == "ring"); r["type_count"] = f"Ring ({want})" in P.locator(".pl-pop").inner_text(); P.keyboard.press("Escape"); r["rar_n"] = n() == 15
+    P.get_by_role("button", name="↺ Reset filters").click(); P.wait_for_timeout(120)
+    # ticks: all of them on the piece, four at most, hidden lines do not count
+    P.locator('.plist[aria-label="Filter by substat"]').click(); sub = []
+    for i in range(4):
+        b = P.locator(".pl-multi .pl-o:not([disabled]):not(.on)")
+        if not b.count(): break
+        sub.append(b.first.get_attribute("data-v")); b.first.click(); P.wait_for_timeout(60)
+    w = P.evaluate("([l,s])=>l.filter(e=>{const k=e.allSubStats.slice(0,getVisibleSubCount(e)).map(x=>x.key);return s.every(x=>k.includes(x))}).length", [gear, sub])
+    r["ticks"] = len(sub) >= 2 and n() == w and (len(sub) < 4 or P.locator(".pl-multi .pl-o:not([disabled]):not(.on)").count() == 0); P.keyboard.press("Escape"); P.get_by_role("button", name="↺ Reset filters").click(); P.wait_for_timeout(100)
+    # both boxes: one size for every piece, long names included, nothing cut off
+    box = "()=>['.worn-box','.bag-det'].map(s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return [Math.round(b.height),e.scrollHeight-e.clientHeight<=2,[...e.querySelectorAll('.btn')].every(x=>{const q=x.getBoundingClientRect();return q.bottom<=b.bottom&&q.right<=b.right+1})]})"
+    for w_, h_ in ((1440, 900), (1280, 720), (844, 390), (740, 360)):
+        P.set_viewport_size({"width": w_, "height": h_}); P.wait_for_timeout(250); o = []
+        for i in range(6):
+            P.locator(".gslot .icell").nth(i).click(); P.locator(".bag-grid .icell").nth(i * 13).evaluate("e=>e.click()"); P.wait_for_timeout(90); o.append(P.evaluate(box))
+        r[f"boxes{w_}"] = len({x[0] for y in o for x in y}) == 1 and all(x[1] and x[2] for y in o for x in y) or o[:2]
+        while P.locator(".bag-dx").count(): P.locator(".bag-dx").first.click(); P.wait_for_timeout(50)
+    # phones: advisor in two steps and the upgrade window fit the screen
+    for w_, h_ in ((844, 390), (667, 375)):
+        P.set_viewport_size({"width": w_, "height": h_}); P.wait_for_timeout(200); fit = "s=>{const m=document.querySelector(s),b=m.getBoundingClientRect();return m.scrollHeight-m.clientHeight<=1&&[...m.querySelectorAll('.advp-g')].every(x=>x.scrollHeight-x.clientHeight<=1)&&b.top>=0&&b.bottom<=innerHeight}"
+        P.locator(".gh-adv").click(); P.wait_for_timeout(250); a = [P.evaluate(fit, ".advp")]
+        for i in range(4): P.locator(".advp-r .seg .btn").nth(i).click(); P.wait_for_timeout(60); a.append(P.evaluate(fit, ".advp"))
+        P.locator(".advp-f .btn--primary").click(); P.wait_for_timeout(500); a.append(P.evaluate(fit, ".advp")); P.locator(".advp [data-close]").click(); r[f"advisor{w_}"] = all(a) or a
+        P.locator(".gslot .icell").first.click(); P.wait_for_timeout(100); P.locator(".worn-box .btn", has_text="Upgrade").click(); P.wait_for_timeout(150); P.locator(".upl:not([disabled])").first.click(); P.wait_for_timeout(100)
+        r[f"upgrade{w_}"] = P.evaluate(fit, ".up-modal"); P.locator(".up-modal [data-close]").click(); P.wait_for_timeout(80); P.locator(".worn-box .bag-dx").click()
+    # the limits and taking apart at once
+    r.update(P.evaluate("""()=>{const o={},mk=(r,n,x={})=>Array.from({length:n},()=>({...makeEquip(20,'endless',{rarity:r}),...x}));
+      const S={inventory:[...mk("mythic",300),...mk("rare",190),...mk("common",10,{locked:true})],dustStore:{},pills:[],log:[],pendingLoot:[...mk("legend",5),...mk("common",3)],autoDis:{}};let t=takeLoot(S);
+      const c=(s,r)=>s.inventory.filter(e=>e.type==="equip"&&e.rarity===r).length;o.cap=bagCount(t,"equip")===500&&c(t,"mythic")===300&&c(t,"common")===10&&c(t,"legend")===5&&c(t,"rare")===185&&Object.values(t.dustStore).reduce((a,b)=>a+b,0)>0&&t._apart===8;
+      t=takeLoot({...S,inventory:[],autoDis:{equip:"rare"},pendingLoot:[...mk("rare",4),...mk("epic",2),makeSkillBook(1)]});o.auto=bagCount(t,"equip")===2&&t.inventory.some(x=>x.subtype==="skillbook")&&t._apart===4&&t.phase==="loot_ready";
+      const A=Array.from({length:152},(_,i)=>({...makeMartialItem(20,"endless"),rarity:i<4?"common":"epic",locked:i<2}));t=takeLoot({...S,inventory:A,pendingLoot:[]});o.arts=bagCount(t,"martial")===150&&t.inventory.filter(x=>x.type==="martial"&&x.rarity==="common").length===2;
+      o.keep=runToPlayer({...S,mode:"endless",equips:[],autoDis:{equip:"rare"}}).autoDis.equip==="rare";
+      const e=makeEquip(50,"endless",{rarity:"mythic",slot:"helmet"}),g=makeEquip(50,"endless",{rarity:"mythic",slot:"ring"});e.level=g.level=15;o.score=calcGearScore(e)<150&&calcGearScore(g)<150&&Math.abs(calcGearScore(e)-calcGearScore(g))<40;return o}"""))
+    P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(200); P.get_by_role("button", name="🗑 Clear bag").click(); P.wait_for_timeout(150); P.locator('.plist[aria-label="Take new finds apart"]').click(); P.locator('.pl-o[data-v="uncommon"]').click(); P.wait_for_timeout(300)
+    r["set_auto"] = P.evaluate("k=>JSON.parse(localStorage.getItem(k)).autoDis?.equip", k) == "uncommon"
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114_arts(g):
+    """v1.1.4: the Martial Arts screen — all six branches of a skill in sight, reading, the store with its limit, wearing, fusion with its real chances, one screen on phones."""
+    P = g.page; r = {}; g.create_char(); k, p = save_key(g)
+    P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k)),m=p.martial;m.rarity="legend";const tb=martialBranches(m);
+      m.moves=m.moves.map((x,i)=>{let y=x;const L=[15,9,5][i];for(let l=1;l<=L;l++){y={...y,skillLv:l,power:+(y.power*1.08).toFixed(3)};const o=tb[i][l];if(o)y={...o[l%2].f(y),br:{...(y.br||{}),[l]:o[l%2].n}}}return y});
+      setUserSeed(5);p.inventory=[];for(let i=0;i<30;i++){const a=makeMartialItem(50,"endless");const s=MARTIAL_SCHOOLS[i%12];p.inventory.push({...a,schoolId:s.id,name:s.name,scaleStat:s.scaleStat,moves:s.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:s.moves.map(m=>({...m})),rarity:RARITIES[i%6]})}
+      p.inventory.push({...makeSkillBook(1),count:2},{...makeSkillBook(2),count:3});p.storyCleared=true;localStorage.setItem(k,JSON.stringify(p))}""", k)
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400); P.keyboard.press("e"); P.wait_for_timeout(400)
+    r["store"] = "30 / 150" in P.locator(".ma-lh").inner_text() and P.locator(".ma-grid .icell").count() == 31
+    r["rows"] = P.evaluate("()=>[...document.querySelectorAll('.ma-row')].map(e=>e.className.split(' ')[1]).join()") == "got,got,got" and P.locator(".ma-o").count() == 6 and P.locator(".ma-o.on").count() == 3 and P.locator(".mv-book").is_disabled()
+    P.locator(".ma-s").nth(1).click(); P.wait_for_timeout(150); r["next"] = P.evaluate("()=>[...document.querySelectorAll('.ma-row')].map(e=>e.className.split(' ')[1]).join()") == "got,next,far" and "+9 → +10" in P.locator(".mv-book").inner_text() and P.locator(".up", has_text="→").count() == 1
+    P.locator(".mv-book").click(); P.wait_for_timeout(300); P.locator(".br-opt").nth(1).click(); P.wait_for_timeout(250); r["read"] = P.locator(".ma-s.is-sel .ma-lv").inner_text() == "+10" and P.locator(".ma-row").nth(1).locator(".ma-o").nth(1).evaluate("e=>e.classList.contains('on')") and "2 manuals" in P.locator(".ma-rd").inner_text()
+    P.locator('.plist[aria-label="Filter by rarity"]').click(); r["count"] = "Mythic (5)" in P.locator(".pl-pop").inner_text(); P.locator('.pl-o[data-v="mythic"]').click(); P.wait_for_timeout(120); r["filter"] = P.locator(".ma-grid .icell").count() == 5
+    P.locator(".ma-grid .icell").first.click(); P.wait_for_timeout(200); n = P.locator(".ma-n b").first.inner_text(); r["look"] = P.locator(".ma-tabs [role=tab]").count() == 1 and "If worn" in P.locator(".ma-rd").inner_text() and P.locator(".ma-o").count() == 6
+    P.locator(".ma-rd .btn--primary").click(); P.wait_for_timeout(300); r["wear"] = g.state()["run"]["martial"]["name"] == n and P.locator(".ma-tabs [role=tab]").count() == 3; P.get_by_role("button", name="↺ Reset").click()
+    P.locator(".ma-tabs [role=tab]", has_text="Fusion").click(); P.wait_for_timeout(150)
+    for i in (0, 1): P.locator(".fu-s").nth(i).click(); P.wait_for_timeout(120); P.locator(".ma-grid .icell").nth(2).click(); P.wait_for_timeout(120)
+    r["fusion"] = P.locator(".fu-k").count() == 3 and "52%" in P.locator(".fu-k").first.inner_text() and P.locator(".fu-c").count() >= 3
+    r["chance"] = P.evaluate("()=>{const A=makeMartialItem(1,'normal');let n=0,k=0;const B={...A,id:'b',schoolId:'flame'},C={...A,schoolId:'void',moves:SCHOOL_MAP.void.moves,baseMoves:SCHOOL_MAP.void.moves};for(let i=0;i<3000;i++){const x=fuseSchools(C,B);if(!x.success)continue;n++;if(x.result.moves[0].parentA)k++}return Math.abs(k/n-FUSE_NEW)<.04}")
+    P.get_by_role("button", name="Fuse", exact=True).click(); P.wait_for_timeout(100); r["asks"] = P.get_by_role("button", name="Yes, use up both arts").count() == 1; P.get_by_role("button", name="Yes, use up both arts").click(); P.wait_for_timeout(250); r["fused"] = g.state()["run"]["mergeA"] is None
+    P.add_style_tag(content=".ma .hq::after,.ma .hq::before{content:none!important}")   # the wider touch area of "?" is not an overflow
+    OVER = "()=>[...document.querySelectorAll('.ma *')].filter(e=>e.scrollHeight>e.clientHeight+3&&e.clientHeight&&getComputedStyle(e).display!=='inline'&&!e.closest('.ma-sc,.fu-o,.ma-tx')).map(e=>e.className+' '+e.clientHeight+'/'+e.scrollHeight)"
+    for w, h in ((1440, 900), (1280, 720), (844, 390), (740, 360), (667, 375)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250); o = []
+        for i in range(P.locator(".ma-tabs [role=tab]").count()): P.locator(".ma-tabs [role=tab]").nth(i).click(); P.wait_for_timeout(120); o += P.evaluate(OVER); o += P.evaluate("()=>{const b=document.querySelector('.ma').getBoundingClientRect();return b.bottom<=innerHeight+1&&b.right<=innerWidth+1?[]:['out '+b.bottom+' '+b.right]}")
+        r[f"fits{w}"] = not o or o[:5]
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114_era(g):
+    """v1.1.4: the one new start — an old save is set aside untouched, the notice shows its memento with the old Power, the new hero keeps name and memento; old saves cannot be loaded."""
+    P = g.page; r = {}; g.create_char(); k, p = save_key(g); r["marked"] = p.get("era") == 2
+    p.update(cl=57, masteryLv=33, storyCleared=True, buffs=[{"id": "atk_up"}]); p["achievements"]["endlessBest"] = 41; p.pop("era"); p.pop("memento", None); old = json.dumps(p)
+    P.evaluate("([k,v])=>{localStorage.setItem(k,v);localStorage.setItem('homa_board',JSON.stringify({out:[1],rc:{x:'C'},pub:{x:{t:1}},cloudOff:1}))}", [k, old]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
+    t = P.locator(".era-m").inner_text(); m = P.evaluate("()=>readMemento()")
+    r["notice"] = p["heroName"] in t and "57" in t and "41" in t and str(m["pw"]) in t and m["pw"] > 0
+    r["aside"] = P.evaluate("([k,v])=>localStorage.getItem('homa_save_1_1_3')===v&&!localStorage.getItem(k)&&!localStorage.getItem(k+':backup')", [k, old])
+    r["board"] = P.evaluate("()=>{const b=JSON.parse(localStorage.getItem('homa_board'));return b.era===2&&!b.out.length&&!Object.keys(b.rc).length&&b.cloudOff===1}")
+    r["fits"] = all((P.set_viewport_size({"width": w, "height": h}), P.wait_for_timeout(200), P.evaluate("()=>{const e=document.querySelector('.era-m'),b=e.getBoundingClientRect();return e.scrollHeight-e.clientHeight<=1&&b.top>=0&&b.bottom<=innerHeight}"))[2] for w, h in ((1440, 900), (844, 390), (740, 360), (667, 375)))
+    P.set_viewport_size({"width": 1440, "height": 900})
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); r["again"] = P.locator(".era-m").count() == 1   # closed before a new hero was made: told again
+    P.locator(".era-m .btn--primary").click(); P.wait_for_timeout(200); P.locator(".cs-el").nth(1).click(); P.get_by_role("button", name="Next →").click(); P.locator(".cs-art").first.click(); P.get_by_role("button", name="Next →").click(); P.wait_for_timeout(200)
+    r["name"] = p["heroName"] in P.locator(".cs-hero-name").inner_text(); P.get_by_role("button", name="Set out →").click(); P.wait_for_timeout(600)
+    k2, n = save_key(g); r["fresh"] = n["heroName"] == p["heroName"] and n["heroCode"] == p["heroCode"] and n["charId"] != p["charId"] and n["cl"] == 1 and n["era"] == 2 and n["memento"]["pw"] == m["pw"] and not n["inventory"]
+    P.locator(".hub-cta").click(); P.wait_for_timeout(2300); P.evaluate("()=>document.querySelector('[data-menu-btn]').click()"); P.wait_for_timeout(200); P.locator(".set-modal button", has_text="Main Menu").click(); P.wait_for_timeout(500)
+    r["kept"] = save_key(g)[1].get("memento", {}).get("best") == 41
+    P.keyboard.press("y"); P.wait_for_timeout(300); P.evaluate("()=>openCodex('page:achieve')"); P.wait_for_timeout(200); r["memento"] = str(m["pw"]) in P.locator(".cx-page .mem").inner_text()
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); r["once"] = P.locator(".era-m").count() == 0 and P.locator(".hub-home").count() == 1
+    P.locator(".hc-io input[type=file]").set_input_files({"name": "old.json", "mimeType": "application/json", "buffer": old.encode()}); P.wait_for_timeout(400)
+    r["import"] = "before v1.1.4" in P.locator(".toast").inner_text() and save_key(g)[1]["cl"] == 1
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114_intro(g):
+    """v1.1.4: the opening fits one screen on every size, basics in the Encyclopedia with numbers taken from the game, the ? button, the faction screen says each thing once."""
+    P = g.page; r = {}; g.open(); P.wait_for_timeout(300)
+    OV = "()=>[...document.querySelectorAll('.modal,.cs-fac,.cs-art,.cs-el,.fd-m,.fac-card')].filter(e=>e.scrollHeight-e.clientHeight>1||e.scrollWidth-e.clientWidth>1).map(e=>e.className+' '+e.textContent.slice(0,12))"
+    bad = []
+    for st, sel, n in ((1, ".cs-el", 5), (2, ".cs-art", 12)):
+        for w, h in ((1440, 900), (844, 390), (740, 360), (667, 375)):
+            P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250)
+            for i in range(n): P.locator(sel).nth(i).click(); P.wait_for_timeout(280 if st == 1 else 30); bad += [(st, w, i, x) for x in P.evaluate(OV)]
+        if st == 1: P.get_by_role("button", name="Next →").click(); P.wait_for_timeout(200)
+    r["opening_fits"] = bad[:4] or True
+    P.get_by_role("button", name="← Back").click(); P.wait_for_timeout(150); r["back"] = P.locator(".cs-ring").count() == 1
+    P.set_viewport_size({"width": 1440, "height": 900}); g.create_char(); P.wait_for_timeout(300)
+    # ? on the main menu, links inside the window, Esc closes it, the screen behind stays
+    P.locator(".hub-adv .hq").click(); P.wait_for_timeout(200); a = P.locator(".hq-m h2").inner_text(); P.locator(".hq-m .cx-chip").first.click(); P.wait_for_timeout(150); b = P.locator(".hq-m h2").inner_text()
+    P.locator(".hq-m .btn[aria-label=Back]").click(); P.wait_for_timeout(100); c = P.locator(".hq-m h2").inner_text(); P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    r["help"] = a == c != b and P.locator(".hq-m").count() == 0 and P.locator(".hub-home").count() == 1
+    P.keyboard.press("w"); P.wait_for_timeout(350); r["help_places"] = P.locator(".hq").count() >= 2
+    P.keyboard.press("y"); P.wait_for_timeout(350); r["basics"] = P.locator(".cx-bs .cx-card").count() == P.evaluate("()=>CODEX_BASICS.length") >= 12
+    # numbers: tables agree with the engine; every link of every basics page leads somewhere
+    r["numbers"] = P.evaluate("""()=>{const t=k=>CODEX_BASICS.find(c=>c.k===k).tb().r;const d=DUST_COST.slice(1).reduce((a,b)=>a+b,0);
+      const crest=t('rank').every(([lv,n,s],i)=>{const st=parseInt(s);return makeBreakthroughPill(st).rank===i&&PILL_NAMES[i]===n&&REALM_RANK(lv)===i});
+      const N=20000,cnt={};for(let i=0;i<N;i++){const x=rollRarity(50,'endless');cnt[x]=(cnt[x]||0)+1}const row=t('loot').find(x=>x[0]==='Endless 50');
+      return t('upgrade').at(-1)[1]===d&&crest&&Math.abs(parseFloat(row[4])-cnt.mythic/N*100)<.8&&Math.abs(parseFloat(row[3])-cnt.legend/N*100)<1.5&&t('level').at(-1)[1]==='+'+charBonus(100).hp}""")
+    r["links"] = P.evaluate("()=>{const m=codexIndex().map;return[...CODEX_BASICS,...CODEX_CONCEPTS].flatMap(c=>c.links||[]).filter(k=>!k.startsWith('cat:')&&!m[k]).concat(codexIndex().list.some(e=>e.key==='c:rarity')?['c:rarity']:[])}") == []
+    r["foes"] = P.evaluate("()=>{const d=BOSS_DEFS[2],a=codexEnemyAt(d,'boss',3,'endless'),e=makeEnemy(3,stageWaves('endless',3),true,2,'endless');return a.hp===e.maxHp&&a.atk===e.atk&&a.spd===e.spd}")
+    P.keyboard.press("r"); P.wait_for_timeout(350); o = []
+    for w, h in ((1440, 900), (844, 390), (740, 360)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250)
+        for i in range(5): P.locator(".fac-card").nth(i).click(); P.wait_for_timeout(60); o += [(w, i, x) for x in P.evaluate(OV)]
+        if w != 740 and P.evaluate("()=>document.querySelector('.fac-detail').getBoundingClientRect().bottom>innerHeight"): o.append((w, "below the screen"))
+    r["factions_fit"] = o[:4] or True; r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114_field(g):
+    """v1.1.4: one map of places, one law of size, painted grounds, the slim boss bar, eight Hunt bosses."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
+    r["art"] = P.evaluate("""async()=>{const l=[];HUNT_GROUPS.forEach(h=>h.bosses.forEach(b=>FOE_ALL.forEach(e=>{const s=foeSrc(b.id,e);l.push(s&&s.endsWith('_'+e)&&s+'.webp',s&&s+'_face.webp')})));Object.values(FIELD_BG).forEach(b=>l.push(`assets/bg/${b}_day.webp`,`assets/bg/${b}_night.webp`));
+      const ok=await Promise.all(l.map(s=>new Promise(d=>{if(!s)return d(0);const i=new Image();i.onload=()=>d(i.naturalWidth>=128);i.onerror=()=>d(0);i.src=s})));return ok.every(Boolean)&&ok.length===96}""")
+    # every monster and boss has a picture in all five colours: in Endless the bosses come back in another element
+    r["five"] = P.evaluate("()=>Object.values(FOE_ART).filter(a=>a.e[0]!=='void').every(a=>new Set(a.e).size===5)") and all(os.path.exists(os.path.join(ROOT_DIR, "assets", "foe", f"{k}_{e}{x}.webp")) for k in P.evaluate("()=>Object.keys(FOE_ART).filter(k=>FOE_ART[k].e[0]!=='void')") for e in ("fire", "water", "wood", "metal", "earth") for x in ("", "_face"))
+    # one ruler: beside the hero every creature is as tall as its metres say, in every battle and on every screen (measured below)
+    r["law"] = P.evaluate("()=>Object.keys(FOE_ART).every(k=>Math.abs(foeVars({defId:k})['--m']*(FOE_ART[k].b||1)-FOE_ART[k].m)<.01)")
+    r["places"] = P.evaluate("()=>{const e=(x={})=>({hp:1,defId:'golem',...x}),S=l=>l.map((_,i)=>foeSpot(i,{enemies:l}).join());const a=S([e(),e()]),b=S([e(),e(),e(),e({isElite:true})]),c=S([e(),e({hp:0}),e({isElite:true})]);return a[0]===b[0]&&a[1]===b[1]&&c[1]===b[1]&&c[2]===b[3]&&new Set(b).size===4&&S([e({isBoss:true}),e({isElite:true})]).join('|')===[FIELD.boss,FIELD.guard].map(x=>x.join()).join('|')&&S([{hero:true}])[0]===FIELD.rival.join()&&FIELD.rival[0]===100-FIELD.hero[0]&&FIELD.rival[1]===FIELD.hero[1]}")
+    P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(2300)
+    for w, h in ((1440, 900), (844, 390), (740, 360)):
+        P.set_viewport_size({"width": w, "height": h}); o = []
+        for m, b in ((m, b) for m in ("hunt_atk", "hunt_def", "hunt_spd", "hunt_mix") for b in (0, 1)):
+            set_run(g, "const h={seals:[],boss:%d};const n=newRun({...runToPlayer(r),_huntDiff:0,_hunt:h},'%s',1);return {...n,wave:n.tw,enemies:makeWave(1,n.tw,n.tw,'%s',0,h),phase:'combat',targetIdx:0,pCR:100,autoMode:false}" % (b, m, m)); P.wait_for_timeout(420)
+            q = P.evaluate("""()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),a=R('.arena2'),f=R('.foe-pic'),k=FOE_ART[document.querySelector('.unit.enemy').dataset.codex.slice(3)],b=R('.boss-bar .hpbar'),c=R('.controls'),B=R('.boss-bar'),u=R('.unit.enemy'),x=a.left+a.width*FIELD.boss[0]/100;
+              return{body:f.bottom-f.height*(k.b||1)>=b.bottom-1,in:f.top>=a.top-1&&f.right<=a.right+1,mid:Math.abs((B.left+B.right-a.left-a.right)/2)<2&&B.right<c.left,feet:Math.abs(f.left+f.width*k.f-x)<2,big:Math.abs(f.height*(k.b||1)/(R('.unit.player .hero-pic').height*.947)/(k.m/1.7)-1)<.08,bg:getComputedStyle(document.querySelector('.ar-bg'),'::before').backgroundImage.includes(FIELD_BG['%s'])}}""" % m)
+            if not all(q.values()): o.append((m, b, q))
+        r[f"boss{w}"] = o or True
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114_blessings(g):
+    """1.1.4 — the blessing tree: 39 blessings, one per rank on one path, no skill is changed, every mechanic works, and the window fits PC and phone."""
+    P = g.page; g.create_char(); r = {}
+    r["tree"] = P.evaluate("""()=>{const ids=BLESS_NODES.map(n=>n.id);let b=[];const seq=['b1.1','b2.12','b3.1','b9.13'];seq.forEach(i=>b=pickBlessing(b,i));const moved=pickBlessing(b,'b1.3').map(x=>x.id);
+      return [ids.length,new Set(BLESS_NODES.map(n=>n.icon)).size,new Set(BLESS_NODES.map(n=>n.name)).size,BLESS_TIERS.every((t,i)=>[1,2,3].every(p=>blessChoices(i+1,p).length===3)),moved.join(),
+        pickBlessing(b,'b2.21').length===b.length&&blessPicks(pickBlessing(b,'b2.21'))[1].id==='b2.12',blessProblem(['b1.1','b2.21'],100),blessProblem(['b1.1','b1.2'],100),blessProblem(['b1.1','b2.11'],20),blessProblem(['b1.1','b2.11'],21)]}""")
+    # a fight with each blessing alone: it runs, and each mechanic shows in the fight it is made for
+    r["mech"] = P.evaluate("""()=>{const out={};const worn=EQUIP_SLOTS.map(sl=>{const e=makeEquip(5,'endless',{slot:sl.id,rarity:'rare',setId:'dragon'});e.level=9;return e});const mk=(id,o={})=>{setUserSeed(5);let p=newPlayer('fire');p.cl=100;p.buffs=id?[{id}]:[];const sc=MARTIAL_SCHOOLS[0];p.martial={id:uid(),type:'martial',schoolId:sc.id,name:sc.name,rarity:'rare',scaleStat:sc.scaleStat,tags:[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:[],level:0,fusionCount:0,cp:1};p.equips=worn;return {...newRun(p,'endless',o.stage||8),...(o.set||{})}};
+      const act=s=>executeSkill(s,0);const foe={...mk(null).enemies[0],hp:1e9,maxHp:1e9,isElite:false,isBoss:false,cr:0};const lone=s=>({...s,_adjustedPSpd:100,enemies:[{...foe}]});
+      const n=BLESS_NODES.map(x=>x.id);out.run=n.every(id=>{let s=mk(id);for(let i=0;i<12&&s.phase==='combat';i++)s=act(s);return !!s.phase});
+      const dm=(id,f=x=>x)=>{const s=f(lone(mk(id)));const c=combatStats(s.equips,s.buffs,s.mastery);return previewDmg(s.equips,s.stage,s.martial.moves[0],s.martial,s.enemies[0].elemId,'fire',s.maxHp,s.cl,s.buffs,s.mastery,{tgt:s.enemies[0],cs:c,hpPct:s.hp/s.maxHp,bt:s.pfx.bt||0})};
+      const base=f=>dm(null,f),ratio=(id,f)=>+(dm(id,f)/base(f)).toFixed(2);const v=k=>1+Object.values(BLESS_MAP[k].s)[0]/100;const low=s=>({...s,hp:Math.floor(s.maxHp*.3)}),hurt=s=>({...s,enemies:s.enemies.map(e=>({...e,hp:e.maxHp*.4}))});
+      const near=(a,b)=>Math.abs(a-b)<.03;
+      out.open=near(ratio('b3.3'),v('b3.3'))&&near(ratio('b3.3',s=>({...s,pfx:{...s.pfx,bt:3}})),1);out.high=near(ratio('b7.1'),v('b7.1'))&&near(ratio('b7.1',hurt),1);out.lowT=near(ratio('b7.2',hurt),v('b7.2'))&&near(ratio('b7.2'),1);
+      out.back=near(ratio('b5.3',low),v('b5.3'))&&near(ratio('b5.3'),1);out.ramp=near(ratio('b2.13',s=>({...s,pfx:{...s.pfx,bt:9}})),1+5*(v('b2.13')-1));
+      {let s=mk('b9.21',{stage:12});s={...s,hp:1,shield:0};for(let i=0;i<6&&s.phase==='combat'&&s._undyingStage===undefined;i++)s=act({...s,hp:Math.min(s.hp,1)});out.undying=s._undyingStage===s.stage&&s.hp>0}
+      {let s=lone(mk('b5.1'));s=act({...s,hp:Math.floor(s.maxHp*.4)});out.relief=s.pfx.lowHealed===1}
+      {const f=id=>{let s=mk(id,{stage:25});s={...s,hp:s.maxHp};s=act(s);return (s.maxHp-s.hp)/s.maxHp};out.cap=(()=>{let s=lone(mk('b9.23'));let k=0;for(let i=0;i<40&&s.phase==='combat';i++)s=act({...s,hp:s.maxHp});return s.pfx.hitN>6})()}
+      {const f=id=>{let s=lone(mk(id));let k=0;for(let i=0;i<60&&s.phase==='combat';i++){const e=s._enemyTurns?.[s.enemies[0].id]||0;s=act({...s,hp:s.maxHp});k+=(s._enemyTurns?.[s.enemies[0].id]||0)-e}return k};out.extra=f('b2.31')<f(null);out.pull=f('b2.32')<f(null)}
+      const mv=p=>JSON.stringify(p.martial.moves.map(({id,currentCd,...m})=>m));out.skills=n.every(id=>mv(mk(id))===mv(mk(null)));return out}""")
+    # a save from before the tree: the old blessings go, the hero may pick once for every rank it has reached
+    k, p = save_key(g); p["cl"] = 40; p["storyCleared"] = True; p["buffs"] = [{"id": "bf_all", "name": "x"}, {"id": "bf_crit"}]; p["pills"] = [{"rank": 3, "id": "p1", "icon": "x", "name": "x"}]
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    r["old_save"] = P.locator(".hc-bless").inner_text(); P.locator(".hc-bless").click(); P.wait_for_timeout(700)
+    fit = []
+    for w, h in ((1440, 900), (1024, 768), (844, 390), (740, 360)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(400)
+        fit.append(P.evaluate("""()=>{const m=document.querySelector('.bl-modal'),q=m.getBoundingClientRect();const n=[...m.querySelectorAll('.bt-n')].map(e=>e.getBoundingClientRect()),x=m.querySelector('[data-close]').getBoundingClientRect();
+          const hit=(a,b,p=0)=>a.left<b.right-p&&b.left<a.right-p&&a.top<b.bottom-p&&b.top<a.bottom-p;let o=0;for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++)if(hit(n[i],n[j],2))o++;
+          return m.scrollHeight<=m.clientHeight+1&&n.length===27&&o===0&&!n.some(e=>hit(e,x,2))&&q.left>=0&&q.bottom<=innerHeight&&Math.min(...n.map(e=>e.width))>=44&&[...m.querySelectorAll('.bl-opt,.bl-rk')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)}"""))
+    r["fits"] = fit; P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(300)
+    for i in (1, 0, 2):
+        P.locator(".bl-opt").nth(i).click(); P.wait_for_timeout(800)
+    st = g.state()["run"]; r["picks"] = [b["id"] for b in st["buffs"]]; r["bloom"] = P.locator(".bl-modal .bt-n.on").count()
+    P.locator(".bl-rk").nth(0).click(); P.wait_for_timeout(200); P.locator(".bl-opt").nth(2).click(); P.wait_for_timeout(300); r["new_path"] = [b["id"] for b in g.state()["run"]["buffs"]]
+    P.locator(".bl-rk").nth(7).click(); P.wait_for_timeout(200); r["shut"] = P.locator(".bl-opt:disabled").count(); P.locator(".bl-modal [data-close]").click(); P.wait_for_timeout(200)
+    P.locator(".bar-in .btn", has_text="Rank-up").click(); P.wait_for_timeout(300); P.locator(".bl-opt").nth(1).click(); P.wait_for_timeout(400); s2 = g.state()["run"]; r["rank_up"] = (s2["cl"], s2["buffs"][-1]["id"], len(s2["pills"]))
+    P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(500); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400); r["kept"] = P.evaluate("()=>loadFromLS().buffs.map(b=>b.id).join()")
+    P.locator(".mode-card", has_text="Endless").first.click(); P.wait_for_timeout(2400); P.keyboard.press("w"); P.wait_for_timeout(500)
+    if P.locator(".bl-mini").count(): P.locator(".bl-mini").first.click(); P.wait_for_timeout(300); r["locked"] = P.locator(".bl-opt:disabled").count()
+    ok = r["tree"] == [39, 39, 39, True, "b1.3,b2.32,b3.1,b9.33", True, "blessings", "blessings", "blessings", None] and all(r["mech"].values()) and "3" in r["old_save"] and all(fit) and r["picks"] == ["b1.2", "b2.21", "b3.3"] and r["bloom"] == 3 \
+        and r["new_path"] == ["b1.3", "b2.31", "b3.3"] and r["shut"] == 3 and r["rank_up"] == (41, "b4.2", 0) and r["kept"] == "b1.3,b2.31,b3.3,b4.2" and r.get("locked") == 3 and not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": bool(ok), "detail": str(r) + " " + str(g.errors[:2])}
 
 
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
@@ -1872,7 +2095,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

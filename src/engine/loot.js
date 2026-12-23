@@ -26,8 +26,8 @@ function genLoot(s){
   const loots=[];const lr=lootRNG(s.stage,s.wave);const itemCount=lr.chance(65)?1:2;
   for(let i=0;i<itemCount;i++){
     const roll=lr.next()*100;
-    if(roll<62)loots.push(makeEquip(s.stage,s.mode));
-    else if(roll<84)loots.push(makeMartialItem(s.stage,s.mode));
+    if(roll<65.5)loots.push(makeEquip(s.stage,s.mode));
+    else if(roll<87.5)loots.push(makeMartialItem(s.stage,s.mode));
     else if(roll<89)loots.push(makeEnhanceStone());
     else if(roll<94)loots.push(makeReforgeStone());
     else loots.push(makeSkillBook(rng(1,3)));

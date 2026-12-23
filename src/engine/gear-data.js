@@ -54,12 +54,19 @@ const MAINSTAT_TABLE={
   hpFlat:[540,684,828,972,1116,1260,1404,1548,1692,1836,1980,2124,2268,2412,2556,2700],
   defFlat:[60,76,92,108,124,140,156,172,188,204,220,236,252,268,284,300],
 };
-// v1.0.2: single source for an item's main stat. Enhanced (+15) gear gets +8% main stat, as the Enhance stone promises.
+// v1.1.4: rarity counts for the main stat too (a +15 Rare used to equal a +15 Mythic).
+const MAIN_RAR={common:.6,uncommon:.68,rare:.76,epic:.84,legend:.92,mythic:1};
+// v1.1.4: an enhanced piece has every line, the main stat included, exactly 8% higher. The rolled numbers stay as they are; the 8% is added when they are read,
+// with decimals, so small lines (SPD, CRT) gain too. Costs 4 stones for Mythic, 2 for Legendary, 1 for the rest.
+const ENHANCE_K=1.08,ENHANCE_COST={mythic:4,legend:2};
+const enhanceCost=e=>ENHANCE_COST[e?.rarity]||1;
+const r1=v=>Math.round(v*10)/10;
 function mainStatValue(e){
   if(!e)return 0;
-  const base=MAINSTAT_TABLE[e.mainStat]?MAINSTAT_TABLE[e.mainStat][Math.min(e.level||0,15)]:e.mainVal;
-  return e.enhanced?Math.floor(base*1.08):base;
+  const v=Math.max(1,Math.floor(MAINSTAT_TABLE[e.mainStat]?MAINSTAT_TABLE[e.mainStat][Math.min(e.level||0,15)]*(MAIN_RAR[e.rarity]||1):e.mainVal));
+  return e.enhanced?v*ENHANCE_K:v;
 }
+const subStatValue=(e,sub)=>e&&e.enhanced?sub.val*ENHANCE_K:sub.val;
 const STAT_INCREASE={hpFlat:[160,229],hpPct:[5,9],atkFlat:[34,53],atkPct:[5,9],defFlat:[28,40],defPct:[5,9],critR:[3,6],critD:[4,8],spd:[1,5],eff:[5,9],effRes:[5,9]};
 // Level 0 base ranges per rarity (initial roll when equipment is generated)
 const BASE_MAIN={
@@ -83,37 +90,46 @@ const MAIN_RANGE=BASE_MAIN;
 const SUB_RANGE=BASE_SUB;
 const EQUIP_SETS=[
   {id:"dragon",name:"Dragon",color:"#ff6633",icon:"\uE02C",tags:["tag-atk"],
-    b2:{desc:"+15% ATK",atkPct:15},b4:{desc:"+25% ATK, 8% pierce, DEF break 1t",atkPct:25,pierce:8,defBreak:1},b6:{desc:"+40% ATK, 15% CRT, DEF break 2t",atkPct:40,critR:15,defBreak:2}},
+    b2:{atkPct:15},b4:{atkPct:36,pierce:10,defBreak:1},b6:{atkPct:70,critR:12,pierce:18,defBreak:2}},
   // v6.6.5: Guardian = merged Turtle + Vitality
   {id:"guardian",name:"Guardian",color:"#44bbaa",icon:"\uE02D",tags:["tag-hp","tag-def"],
-    b2:{desc:"+15% HP, +3% Regen",hpPct:15,hpRegen:3},b4:{desc:"+28% HP, +12% DEF, 5% lifesteal, +5% Regen",hpPct:28,defPct:12,lifesteal:5,hpRegen:5},b6:{desc:"+40% HP, +18% DEF, 10% DMG reduce, 8% lifesteal, +8% Regen",hpPct:40,defPct:18,dmgReduce:10,lifesteal:8,hpRegen:8}},
+    b2:{hpPct:14,hpRegen:1},b4:{hpPct:24,defPct:10,hpRegen:2},b6:{hpPct:34,defPct:16,dmgReduce:6,hpRegen:3}},
   {id:"phoenix",name:"Phoenix",color:"#ffaa33",icon:"\uE02E",tags:["tag-spd"],
-    b2:{desc:"+12 SPD",spd:12},b4:{desc:"+24 SPD, 8% ATK",spd:24,atkPct:8},b6:{desc:"+36 SPD, 8% extra turn",spd:36,atkPct:15,extraTurn:8}},
+    b2:{spd:12},b4:{spd:26,atkPct:14},b6:{spd:42,atkPct:36,extraTurn:15}},
   {id:"immortal",name:"Indomitable",color:"#cc88ff",icon:"\uE02F",tags:["tag-hp","tag-atk"],
-    b2:{desc:"+10% HP+ATK",hpPct:10,atkPct:10},b4:{desc:"+18% HP+ATK, 8 SPD",hpPct:18,atkPct:18,spd:8},b6:{desc:"+28% all, 8% lifesteal, 15% dual atk",hpPct:28,atkPct:28,spd:12,defFlat:8,lifesteal:8,dualAtk:15}},
+    b2:{hpPct:10,atkPct:10},b4:{hpPct:18,atkPct:18,spd:6},b6:{hpPct:26,atkPct:26,defPct:26,spd:10,lifesteal:5,dualAtk:15}},
   {id:"shadow",name:"Shadow",color:"#8866cc",icon:"\uE030",tags:["tag-crt"],
-    b2:{desc:"+8% CRT",critR:8},b4:{desc:"+14% CRT, 20% CDM",critR:14,critD:20},b6:{desc:"+20% CRT, 40% CDM",critR:20,critD:40,atkPct:10}},
+    b2:{critR:8,critD:10},b4:{critR:14,critD:42},b6:{critR:22,critD:110,atkPct:42}},
   {id:"jade",name:"Jade",color:"#66ccaa",icon:"\uE031",tags:["tag-def","tag-hp"],
-    b2:{desc:"+15% DEF",defPct:15},b4:{desc:"+22% DEF, 15% HP, +12% RES",defPct:22,hpPct:15,effRes:12},b6:{desc:"+32% DEF, 22% HP, 15% reflect, +18% RES",defPct:32,hpPct:22,reflect:15,effRes:18}},
+    b2:{defPct:15},b4:{defPct:24,hpPct:15,effRes:12},b6:{defPct:36,hpPct:24,reflect:20,effRes:18,dmgReduce:6}},
   // v6.4.4.2: Berserker rebalanced — reduced HP penalty, added lifesteal
   {id:"berserker",name:"Berserker",color:"#ff2233",icon:"\uE032",tags:["tag-atk","tag-hp"],
-    b2:{desc:"+18% ATK, -5% HP",atkPct:18,hpPct:-5},b4:{desc:"+32% ATK, -8% HP, +12% CDM, 10% lifesteal",atkPct:32,hpPct:-8,critD:12,lifesteal:10},b6:{desc:"+45% ATK, -12% HP, +22% CDM, 16% lifesteal",atkPct:45,hpPct:-12,critD:22,lifesteal:16}},
+    b2:{atkPct:18,hpPct:-5},b4:{atkPct:34,hpPct:-8,critD:15,lifesteal:8},b6:{atkPct:52,hpPct:-12,critD:30,lifesteal:16}},
   {id:"gambler",name:"Gambler",color:"#ffdd00",icon:"\uE033",tags:["tag-crt","tag-eff"],
-    b2:{desc:"+10% CRT, +8% EFF",critR:10,eff:8},b4:{desc:"+16% CRT, -12% DEF, +15% CDM",critR:16,defPct:-12,critD:15},b6:{desc:"+22% CRT, -20% DEF, +30% CDM, 12% extra turn",critR:22,defPct:-20,critD:30,extraTurn:12}},
+    b2:{critR:10,eff:8},b4:{critR:16,defPct:-8,critD:25},b6:{critR:24,defPct:-10,critD:72,atkPct:32,extraTurn:20}},
   {id:"sage",name:"Sage",color:"#88ddff",icon:"\uE034",tags:["tag-eff"],
-    b2:{desc:"+15% EFF, +10% RES",eff:15,effRes:10},b4:{desc:"+24% EFF, +16% RES, +10 SPD",eff:24,effRes:16,spd:10},b6:{desc:"+32% EFF, +24% RES, +18 SPD, debuff immunity on your first turn of each wave",eff:32,effRes:24,spd:18,fortify:1}},
+    b2:{eff:15,effRes:10},b4:{eff:24,effRes:16,spd:14},b6:{eff:36,effRes:28,spd:32,atkPct:34,fortify:1}},
   // v6.4.4.2: Phantom rebalanced — reduced HP penalty, added pierce
   {id:"phantom",name:"Phantom",color:"#aa55ee",icon:"\uE035",tags:["tag-spd","tag-crt"],
-    b2:{desc:"+10 SPD, +8% CRT",spd:10,critR:8},b4:{desc:"+18 SPD, +12% CRT, +6% pierce",spd:18,critR:12,pierce:6},b6:{desc:"+30 SPD, +18% CRT, -8% HP, +28% CDM, 10% pierce",spd:30,critR:18,hpPct:-8,critD:28,pierce:10}},
+    b2:{spd:10,critR:8},b4:{spd:18,critR:12,pierce:8},b6:{spd:34,critR:18,critD:55,pierce:14,atkPct:10}},
   // v6.4.4.2: New Shield set — grants shield based on HP
   {id:"aegis",name:"Aegis",color:"#4488ff",icon:"\uE036",tags:["tag-def","tag-hp"],
-    b2:{desc:"+15% HP, shield 8%",hpPct:15,shieldPct:8},b4:{desc:"+25% HP, +12% DEF, shield 15%",hpPct:25,defPct:12,shieldPct:15},b6:{desc:"+35% HP, +20% DEF, shield 25%, +8% DMG reduce",hpPct:35,defPct:20,shieldPct:25,dmgReduce:8}},
+    b2:{hpPct:15,shieldPct:8},b4:{hpPct:25,defPct:12,shieldPct:16},b6:{hpPct:36,defPct:22,shieldPct:34,dmgReduce:8}},
   // v6.6.5: Vitality merged into Guardian
   {id:"warlord",name:"Warlord",color:"#dd8833",icon:"\uE037",tags:["tag-atk","tag-def"],
-    b3:{desc:"+15% ATK, +10% DEF, 8% counter",atkPct:15,defPct:10,counterChance:8},b6:{desc:"+30% ATK, +20% DEF, 15% counter, 5% dodge",atkPct:30,defPct:20,counterChance:15,dodgeChance:5}},
+    b3:{atkPct:15,defPct:12,counterChance:12},b6:{atkPct:32,defPct:24,counterChance:28,dodgeChance:6}},
   {id:"mirage",name:"Mirage",color:"#bb66ff",icon:"\uE038",tags:["tag-spd","tag-eff"],
-    b2:{desc:"+8% dodge, +10 SPD",dodgeChance:8,spd:10},b4:null,b6:{desc:"+15% dodge, +20 SPD, a dodge also evades the next hit",dodgeChance:15,spd:20,nullifyOnDodge:1}},
+    b2:{dodgeChance:8,spd:10},b4:null,b6:{dodgeChance:20,spd:26,atkPct:15,nullifyOnDodge:1}},
 ];
+// v1.1.4: every bonus is described from its numbers (gear sets and faction milestones), so a text can never say something else than the game does
+const REFLECT_DEF=25;   // Reflect from gear also returns 25 × DEF × its rate, so it keeps up with the monsters' HP
+const BONUS_L=[["atkPct","% ATK"],["hpPct","% HP"],["defPct","% DEF"],["spd"," SPD"],["critR","% CRT"],["critD","% CDM"],["eff","% EFF"],["effRes","% RES"],["pierce","% Pierce"],["lifesteal","% Lifesteal"],["dmgReduce","% Damage Reduction"],
+  ["hpRegen","% Regen"],["shieldPct","% Shield"],["hpShield","% Shield"],["counterChance","% Counter"],["dodgeChance","% Dodge"],["dualAtk","% Dual Attack"],["extraTurn","% Extra Turn"],
+  ["burnDmg","% Burn damage"],["dotDmg","% damage over time"],["elemDot","% damage over time"],["healPow","% healing"],["elemHeal","% healing"],["elemDmg","% damage"],["dmgPct","% damage"],["elemCrit","% CRT against the faction you counter"],["highHpAtk","% ATK above 80% HP"],["defAtk","% of DEF added to ATK"]];
+const BONUS_T={reflect:v=>`+${v}% Reflect (plus ${r1(REFLECT_DEF*v/100)} × your DEF)`,defBreak:v=>`hits cause DEF Break for ${v} turn${v>1?"s":""}`,fortify:()=>"debuff immunity on your first turn of each wave",nullifyOnDodge:()=>"a dodge also evades the next hit",armorShred:v=>`each hit lowers DEF by ${v}%, up to 5 times`,dotSlow:v=>`damage over time also slows by ${v}%`};
+function bonusText(b){const o=BONUS_L.filter(([k])=>b[k]).map(([k,l])=>`${b[k]>0?"+":"−"}${Math.abs(b[k])}${l}`);Object.entries(BONUS_T).forEach(([k,f])=>{if(b[k])o.push(f(b[k]))});return o.join(", ")}
+EQUIP_SETS.forEach(s=>["b2","b3","b4","b6"].forEach(k=>{if(s[k])s[k].desc=bonusText(s[k])}));
+const setSteps=st=>[2,3,4,6].filter(n=>st?.["b"+n]).map(n=>[n,st["b"+n]]);   // Warlord starts at 3 pieces; the screens used to leave that step out
 const SET_MAP=Object.fromEntries(EQUIP_SETS.map(s=>[s.id,s]));
 
 const DUST_COLOR={helmet:"#44cc88",weapon:"#ff8844",armor:"#55aaff",ring:"#cc66ff",necklace:"#ffcc33",boots:"#ffaa44"};

@@ -29,7 +29,7 @@ MAKE = r"""async ([school,elem,best])=>{
  TEL.consent(2,true,{best});await new Promise(r=>setTimeout(r,600));
  let p=newPlayer(elem);const sc=MARTIAL_SCHOOLS.find(x=>x.id===school);
  p.martial={id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"epic",scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0}))};
- p.cl=40;p.masteryLv=30;p.storyCleared=true;p.buffs=[BUFF_POOL.find(b=>b.id==="bf_burst"),BUFF_POOL.find(b=>b.id==="bf_all")];
+ p.cl=40;p.masteryLv=30;p.storyCleared=true;p.buffs=[{id:"b1.1"},{id:"b2.11"}];
  p.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(20,"endless",{slot:sl.id,rarity:"legend"});e.level=12;return e});
  const real=Date.now;let fake=real()-7200e3;Date.now=()=>fake;
  for(let st=1;st<=best;st++){fake+=20e3;p.boardChain=BOARD.clear(p,st)}
@@ -56,7 +56,7 @@ try:
         A = a.evaluate(MAKE, ["flame", "fire", 24]); B = b.evaluate(MAKE, ["iron", "metal", 22])
         check("both heroes entered", A[1] and B[1], (A, B))
         top = {x["hid"]: x["pw"] for x in a.evaluate("async()=>(await BOARD.board()).top")}
-        check("board Power is the server's, without blessings", top.get(A[0]) == A[3] and A[3] < A[2], (top, A))
+        check("board Power is the server's and equals the main menu", top.get(A[0]) == A[3] and A[3] == A[2], (top, A))
         for i in range(6):
             f = a.evaluate(FIGHT, B[0]); j = a.evaluate(SEND, [f["pvp"], f["win"]])
             check(f"duel {i + 1} accepted ({len(f['pvp']['acts'])} skills)", j.get("ok") == 1 and j.get("win") == f["win"], (j, f["res"]))
@@ -83,7 +83,7 @@ try:
         # through the screen: challenge, Auto, report, "checked by the server"
         a.reload(); a.wait_for_function("window.homaLoaded===true"); a.wait_for_timeout(600)
         a.locator(".hub-tab", has_text="Hero Board").click(); a.wait_for_timeout(1200)
-        a.locator(".hb-row:not(.mine)").first.click(); a.locator(".hb-detp .hb-fight").click(); a.wait_for_timeout(1200)
+        a.locator(".hb-listp [role=tab]", has_text="Endless").click(); a.wait_for_timeout(200); a.locator(".hb-row:not(.mine)").first.click(); a.locator(".hb-detp .hb-fight").click(); a.wait_for_timeout(1200)
         a.locator(".ctl.auto").click(); a.wait_for_selector(".pvp-rep", timeout=60000); a.wait_for_timeout(1200)
         check("the report says the server checked it", "Checked by the server" in a.locator(".pvp-rep").inner_text(), a.locator(".pvp-rep").inner_text()[:300])
         a.locator(".pvp-rep [role=tab]", has_text="Skills").click(); a.wait_for_timeout(150)

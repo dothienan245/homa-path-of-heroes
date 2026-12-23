@@ -1,19 +1,19 @@
 // v1.1.1: Hero Board client. Endless clears form a hash chain kept in the save (an older save has an older chain);
 // the server keeps its own receive time for each clear. Only players who share detailed play data (level 2) take part.
+const ERA=2;   // v1.1.4: which start of the game saves and server copies belong to (see src/state/save.js)
 const BOARD=(()=>{
   const load=()=>{try{return JSON.parse(localStorage.getItem("homa_board")||"null")||{}}catch(e){return{}}};
   let st=load();st.out=st.out||[];st.rc=st.rc||{};st.pub=st.pub||{};st.cl=st.cl||{};st.moved=st.moved||{};st.sent=st.sent||{};st.bad=st.bad||{};
   const save=()=>{try{localStorage.setItem("homa_board",JSON.stringify(st))}catch(e){}};
-  // v1.1.2d: the board was cleared for v1.1.2c (22/12/2026); entries made before that are forgotten here too, so heroes are entered again
-  const BOARD_RESET=Date.UTC(2026,11,21,20,20);   // moved to the second reset (22/12/2026 03:20, Hanoi time)
-  Object.keys(st.pub).forEach(h=>{if((st.pub[h].t||0)<BOARD_RESET){delete st.pub[h];delete st.rc[h]}});save();
+  // v1.1.4: a new era — codes, entries and clears of the heroes from before belong to the archive
+  if((st.era||1)<ERA){st.era=ERA;st.out=[];st.rc={};st.pub={};st.cl={};st.moved={};st.sent={};st.bad={};st.sea={};st.won={};save()}
   const hidOf=cid=>hash28("poh-hero:"+cid);
-  const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
+  const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,era:ERA,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
     .then(r=>r.json().catch(()=>({})).then(j=>({...j,_status:r.status}))).catch(()=>({ok:0,error:"net"}));
   const get=path=>fetch(TEL_URL+path).then(r=>r.json()).catch(()=>null);
   const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");let cloudBusy=false;
   // what the server last took for a hero: build, level and proficiency (all three count in Power)
-  const sig=p=>`${cardHash(heroCard(p)).slice(0,14)}:${p.cl||1}:${p.masteryLv||0}`;
+  const sig=p=>`${cardHash(heroCard(p)).slice(0,14)}:${p.cl||1}:${p.masteryLv||0}:${(p.buffs||[]).map(b=>b.id).join()}:${p.av||""}`;
   let busy=false;
   let inflightB=null;
   const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes")return Promise.resolve();busy=true;
@@ -40,12 +40,18 @@ const BOARD=(()=>{
       return TEL.flushAll().then(flushAll).then(()=>st.out.some(e=>e.hid===hid)?null:this.publish(p))},
     published:cid=>{const x=st.pub[hidOf(cid)];return x&&x.season===PVP_SEASON?x:null},rc:cid=>st.rc[hidOf(cid)]||null,
     lastPub:cid=>(st.pub[hidOf(cid)]||{}).t||0,
-    board:()=>get(`/b/board?season=${PVP_SEASON}`),near:(pw,cid)=>get(`/b/near?season=${PVP_SEASON}&pw=${pw|0}&hid=${cid?hidOf(cid):""}`),
+    board:by=>get(`/b/board?season=${PVP_SEASON}${by?"&by="+by:""}`),near:(pw,cid)=>get(`/b/near?season=${PVP_SEASON}&pw=${pw|0}&hid=${cid?hidOf(cid):""}`),
     hero:hid=>get(`/b/hero?hid=${hid}`),
     // v1.1.2c: lists carry a public card (no stats); the full card is fetched only to fight
     // v1.1.3: a duel starts on the server. While an older server is still running, the duel is practice only and is not recorded.
     duel:(atkCid,def)=>post("/b/duel",{atk:hidOf(atkCid),def,eng:ENGINE_VER}).then(j=>j&&j.error==="route"?post("/b/card",{hid:def}):j),
     battle:(v,win)=>post("/b/battle",{did:v.did,card:v.atk,acts:v.acts,win:win?1:0,eng:ENGINE_VER}),
+    // v1.1.4: the season boss. The server starts the battle (seed), then fights it again from the skills pressed and records its own damage
+    boss:p=>TEL.flushAll().then(flushAll).then(()=>post("/b/boss",{hid:hidOf(p.charId),card:heroCard(p),eng:ENGINE_VER})),
+    strike:(v,dmg)=>{const go=n=>post("/b/strike",{sid:v.sid,acts:v.acts,dmg,eng:ENGINE_VER}).then(j=>j&&j.error==="net"&&n>0?new Promise(d=>setTimeout(d,4000)).then(()=>go(n-1)):j);return go(3).then(j=>{if(j&&j.ok){const k=hidOf(v.cid);st.sea=st.sea||{};st.sea[k]={best:j.best,rank:j.rank};save()}return j})},   // a lost connection is tried again
+    run:hid=>post("/b/run",{hid}),   // the best battle of a hero: card, seed and skills pressed
+    sea:cid=>(st.sea||{})[hidOf(cid)]||null,
+    won:cid=>!!(st.won||{})[hidOf(cid)],setWon:hid=>{st.won=st.won||{};if(!st.won[hid]){st.won[hid]=1;save()}},
     report:(hid,why)=>post("/b/report",{hid,why}),
     // v1.1.3c: a copy of the save on the server, brought back with the recovery code alone. It is sent after stages and on the main menu,
     // at most every two minutes and only when something changed. It is on for everyone who shares play data; players whose agreement is older
@@ -56,7 +62,7 @@ const BOARD=(()=>{
       st.cloudOff=1;const hid=hidOf(cid);delete st.cl[hid];save();return post("/b/save",{hid,drop:1}).then(j=>!!(j&&j.ok))},
     cloudInfo:cid=>({t:(st.cl[hidOf(cid)]||{}).t||0,moved:!!st.moved[hidOf(cid)]}),
     cloud(p,force){if(!p||!p.charId||!this.cloudOn())return Promise.resolve(null);const hid=hidOf(p.charId);const c=st.cl[hid]||{};if(st.moved[hid]||cloudBusy)return Promise.resolve(null);
-      const body=JSON.stringify({...p,saveVersion:SAVE_VERSION});const h=hash28(body);if(!force&&(c.h===h&&st.rc[hid]||Date.now()-(c.tryT||0)<120e3))return Promise.resolve(null);
+      const body=JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION});const h=hash28(body);if(!force&&(c.h===h&&st.rc[hid]||Date.now()-(c.tryT||0)<120e3))return Promise.resolve(null);
       cloudBusy=true;st.cl[hid]={...c,tryT:Date.now()};save();
       return TEL.flushAll().then(()=>post("/b/save",{hid,save:body,need:st.rc[hid]?0:1})).then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.cl[hid]={t:j.t||Date.now(),h,tryT:Date.now()}}else if(j&&j.error==="owner")st.moved[hid]=1;save();return j}).finally(()=>{cloudBusy=false})},
     find:code=>post("/b/restore",{rc:normCode(code)}),

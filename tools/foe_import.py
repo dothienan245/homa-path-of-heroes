@@ -3,12 +3,12 @@
 The picture has a transparent background and is painted in greys plus cobalt blue; the blue becomes the colour of each element.
 It is cut to the figure (loose pieces around it go) and saved as assets/foe/<id>_<element>.webp, with <id>_<element>_face.webp
 for the round frames. --face: the square around the head, in thousandths of the source picture. --side: the longer side of the saved picture (860 for a
-boss, less for those that stand smaller on the field). "all" for the element makes all five. Prints the width/height ratio."""
+boss, less for those that stand smaller on the field). "all" for the element makes all five; "void" is the season boss. Prints the width/height ratio."""
 import sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
-EL = dict(fire="#B03A2A", water="#2F62A6", wood="#3F7A38", metal="#A9ACAE", earth="#C08F2C")
+EL = dict(fire="#B03A2A", water="#2F62A6", wood="#3F7A38", metal="#A9ACAE", earth="#C08F2C", void="#6B52B0")
 KEY, SIDE = "#3A69A4", 860
 OUT = Path(__file__).resolve().parent.parent / "assets" / "foe"
 def lab(h):
@@ -50,4 +50,4 @@ if __name__ == "__main__":
     if "--face" in a: i = a.index("--face"); face = tuple(float(v) for v in a[i + 1].split(",")); a = a[:i] + a[i + 2:]
     side = SIDE
     if "--side" in a: i = a.index("--side"); side = int(a[i + 1]); a = a[:i] + a[i + 2:]
-    main(a[0], a[1], list(EL) if a[2:] == ["all"] else a[2:], face, side)
+    main(a[0], a[1], list(EL)[:5] if a[2:] == ["all"] else a[2:], face, side)

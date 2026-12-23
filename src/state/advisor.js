@@ -1,13 +1,13 @@
 // v6.6.5: 7 presets covering all meta builds
 const STAT_PRESETS=[
-  // v6.6.7: SPD valued by tier breakpoints (T2:100, T3:130, T4:160)
-  {id:"speed_pierce",name:"Speed Pierce",icon:"⚡",color:"#ffaa33",desc:"Out-speed enemies for extra turns. SPD>CRT>CDM",priorities:{spd:5,critR:5,critD:4,atkPct:3,hpPct:1,defPct:0,eff:0,effRes:0}},
-  {id:"crit_burst",name:"Crit Burst",icon:"⚔",color:"#ff8844",desc:"Max crit with moderate SPD. CRT>CDM>ATK",priorities:{critR:5,critD:5,atkPct:4,spd:2,hpPct:1,defPct:0,eff:0,effRes:0}},
-  {id:"sustain_dps",name:"Sustain DPS",icon:"❤‍🔥",color:"#cc4444",desc:"Blood×Heaven. HP>ATK>DEF. Moderate SPD is enough.",priorities:{hpPct:5,atkPct:4,defPct:3,effRes:2,spd:2,critR:1,critD:1,eff:0}},
-  {id:"tank",name:"Fortress",icon:"🛡",color:"#55aaff",desc:"Iron×Mountain. DEF>HP>RES. Low SPD is fine.",priorities:{defPct:5,hpPct:5,effRes:4,spd:1,atkPct:1,critR:0,critD:0,eff:0}},
-  {id:"dot_cc",name:"DoT/Control",icon:"☠",color:"#88ff44",desc:"Poison/Chaos. EFF>SPD>ATK (more turns = more debuffs).",priorities:{eff:5,spd:4,atkPct:3,effRes:2,hpPct:2,critR:1,defPct:0,critD:0}},
-  {id:"counter",name:"Counter Tank",icon:"↩",color:"#dd8833",desc:"Warlord+Earth. DEF>HP>ATK. Low SPD fine.",priorities:{defPct:5,hpPct:4,atkPct:3,effRes:3,spd:1,critR:1,critD:0,eff:0}},
-  {id:"balanced",name:"Balanced",icon:"☯",color:"#cc88ff",desc:"All-rounder. Aim for SPD above the enemies'.",priorities:{atkPct:3,hpPct:3,spd:3,critR:3,critD:2,defPct:2,eff:1,effRes:1}},
+  // v1.1.4: measured — of several priorities, these built the hero that got furthest from the same bag of gear
+  {id:"speed_pierce",name:"Speed Pierce",icon:"⚡",color:"#ffaa33",desc:"Out-speed enemies: SPD, then CRT, CDM and ATK",priorities:{spd:5,critR:5,critD:4,atkPct:4,hpPct:2,defPct:0,eff:0,effRes:0}},
+  {id:"crit_burst",name:"Crit Burst",icon:"⚔",color:"#ff8844",desc:"CRT, then CDM and ATK, with some HP and SPD",priorities:{critR:5,critD:4,atkPct:4,hpPct:3,spd:3,defPct:1,eff:0,effRes:0}},
+  {id:"sustain_dps",name:"Sustain DPS",icon:"❤‍🔥",color:"#cc4444",desc:"For HP arts: HP, then CRT, CDM and ATK",priorities:{hpPct:5,critR:4,critD:4,atkPct:3,spd:3,defPct:1,effRes:0,eff:0}},
+  {id:"tank",name:"Fortress",icon:"🛡",color:"#55aaff",desc:"For DEF arts: DEF and HP, with CRT and CDM to finish fights",priorities:{defPct:4,hpPct:4,critR:4,critD:4,spd:3,atkPct:2,effRes:1,eff:0}},
+  {id:"dot_cc",name:"DoT/Control",icon:"☠",color:"#88ff44",desc:"Effects that land: CRT, CDM and ATK, then EFF",priorities:{critR:4,critD:4,atkPct:4,eff:3,spd:3,hpPct:2,effRes:0,defPct:0}},
+  {id:"counter",name:"Counter Tank",icon:"↩",color:"#dd8833",desc:"For counters: DEF and HP, then ATK and CRT",priorities:{defPct:5,hpPct:4,atkPct:3,critR:3,critD:2,spd:2,effRes:1,eff:0}},
+  {id:"balanced",name:"Balanced",icon:"☯",color:"#cc88ff",desc:"A bit of everything, CRT and CDM first",priorities:{critR:4,critD:4,atkPct:3,hpPct:3,spd:3,defPct:2,eff:0,effRes:0}},
 ];
 
 

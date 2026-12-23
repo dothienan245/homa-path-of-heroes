@@ -20,7 +20,7 @@ function ModeCard({m,locked,onClick,children,vt}){
     <span className="mc-go" aria-hidden="true">{locked?"🔒":"›"}</span>
   </button>;
 }
-function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,flash}){
+function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const ms=nextMilestone(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${Math.max(1,best)}`,f:e=>onMode("endless",e)};
@@ -32,7 +32,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
     <aside className="panel panel--main hub-char">
       <div className="panel-t">Character</div>
       <div className="hc-top">
-        <div className="hc-fig"><HeroPortrait elem={player.elemId}/></div>
+        <div className="hc-fig"><Avatar av={myAvatar(player)} elem={player.elemId}/><button className="btn btn--icon hc-av" onClick={onAvatar} aria-label="Change picture" title="Change picture"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V6.500A2.500 2.500 0 0 1 6.500 4H18M15 1l3 3-3 3M20 15v2.500a2.500 2.500 0 0 1-2.500 2.500H6M9 23l-3-3 3-3"/><circle cx="12" cy="10.500" r="2.200"/><path d="M8 16.200c.6-2 2-3 4-3s3.400 1 4 3"/></svg></button></div>
         <div className="hc-info">
           <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
           <div className="fs-sm c-1 hc-title"><HeroTitle cl={player.cl} elem={player.elemId}/></div>
@@ -43,6 +43,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
           {player.martial&&<div className="fs-sm c-1 mt-1 hc-artl">{player.martial.moves?.[0]?.icon} {player.martial.name} <RarTag r={player.martial.rarity}/></div>}
         </div>
       </div>
+      {blessMissing(player)>0&&!hasPausedRun&&<button className="btn btn--sm btn--primary hc-bless" onClick={onBless}>{`${blessMissing(player)} blessings to choose`}</button>}
       <CloudNote cid={player.charId} onOpen={onRecover} flash={flash}/>
       <StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/>
       <div className="hc-io">
@@ -58,7 +59,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
       </div>
     </aside>
     <main className="panel hub-adv">
-      <div className="panel-t">Adventure</div>
+      <div className="panel-t">Adventure<HelpBtn k="b:start"/></div>
       <button className="btn hub-cta" onClick={e=>cta.f(e)} data-vt="mode">{cta.t}</button>
       {hasPausedRun&&<div className="row gap-2 ai-c wrap"><span className="fs-xs c-2">An unfinished battle is waiting.</span>
         <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>}
@@ -85,11 +86,11 @@ const FIRST_FIND={
   equip:{icon:"⚔",t:"Gear",d:"Six slots: helmet, weapon, armour, ring, amulet and boots. Higher rarity means more substats. Double-click an item to wear it, right-click to dismantle it. ▲ marks gear that is better for your Gear Advisor build."},
   set:{icon:"◈",t:"Set gear",d:"Gear with a set icon. Wearing 2 or 4 pieces of the same set adds the set bonus. The Encyclopedia lists every set."},
   martial:{icon:"📜",t:"Martial art",d:"A spare martial art. Wear it in the Martial Arts tab, or fuse two T1 arts into a T2 art there."},
-  skillbook:{icon:"📗",t:"Manual",d:"Raises one skill of the martial art you wear by 1 level, up to 15 (the book's tier picks S1, S2 or S3). Levels 5, 10 and 15 let you choose an upgrade. Use it from Character → Items."},
+  skillbook:{icon:"📗",t:"Manual",d:"Raises one skill of the martial art you wear by 1 level, up to 15 (the book's tier picks S1, S2 or S3). Levels 5, 10 and 15 let you choose an upgrade. Use it in the Martial Arts tab."},
   pill:{icon:"🏅",t:"Rank crest",d:"Needed to rank up at Lv.10, 20, 30 and so on: at that level, use the crest of your current rank to rise one rank and choose a blessing. Crests for ranks you have passed no longer drop."},
   reset_pill:{icon:"🔮",t:"Attunement Stone",d:"Changes your element and faction. It is kept with your hero; use it with 🔮 Change on the Character tab."},
-  enhance_stone:{icon:"🔨",t:"Enhance Stone",d:"Raises a piece of gear by one level: the main stat grows, and every few levels a substat is added or rolls higher."},
-  reforge_stone:{icon:"🔁",t:"Reforge Stone",d:"Turns one substat of a piece of gear into another stat, keeping a similar strength."},
+  enhance_stone:{icon:"🔨",t:"Enhance Stone",d:"Makes every line of a +15 piece exactly 8% higher, once. Mythic takes 4 stones, Legendary 2, the rest 1."},
+  reforge_stone:{icon:"🔁",t:"Reforge Stone",d:"Turns one line of a +15 piece into the stat you choose. It is never worth more than the original line."},
 };
 function findKey(it){if(!it)return null;if(it.type==="equip")return it.setId?"set":"equip";if(it.type==="martial")return"martial";return FIRST_FIND[it.subtype]?it.subtype:null}
 function FirstFindModal({k,onClose}){const f=FIRST_FIND[k];if(!f)return null;

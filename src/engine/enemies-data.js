@@ -108,20 +108,20 @@ function makeHuntBoss(huntGroup,diffIdx,stage,hunt){
   const boss=huntBossOf(huntGroup,stage,hunt);
   // v6.6.5: Scale using equivalent endless stage formula
   const eqS=diff.eqStage;
-  const em=eqS<=20?1+eqS*.15:1+20*.15+(eqS-20)*.08;
-  const ss=1+Math.max(0,eqS-3)*0.06;
-  const hpB=100+eqS*30+8;const atkB=9+eqS*4.5+1.3;const rawSpd=62+eqS*5.5+1.2;
+  const em=enemyDefEm(eqS,"endless"),sc=enemyScale(eqS,"endless"),rawSpd=62+eqS*5.5+1.2;
+  const maxHp=Math.round((108+eqS*30)*ENEMY_CURVE.bossHp*boss.hpM*sc.hp);
   return{id:uid(),isBoss:true,isHuntBoss:true,defId:boss.id,name:boss.name,color:boss.color,
-    elemId:BOSS_ELEMS[stage%5],specials:boss.specials||[],
-    hp:Math.round(hpB*boss.hpM*em*ss),maxHp:Math.round(hpB*boss.hpM*em*ss),
-    atk:Math.round(atkB*boss.atkM*em*ss),spd:capEnemySpd(Math.round(rawSpd*boss.spdM)),
+    elemId:hunt?.el||BOSS_ELEMS[stage%5],   // v1.1.4: drawn anew for every hunt (it was always Water)
+    specials:boss.specials||[],
+    hp:maxHp,maxHp,
+    atk:Math.round((10.3+eqS*4.5)*ENEMY_CURVE.bossAtk*boss.atkM*sc.atk),spd:capEnemySpd(Math.round(rawSpd*boss.spdM)),
     def:Math.round((2+eqS*2.5)*em),skills:boss.skills,skillCds:boss.skills.map(()=>0),
     cr:0,dotTurns:0,dotDmg:0,poisonStacks:0,poisonDur:0,stunned:false,enraged:false,spdDown:0,shield:0,maxShield:0,defBreakTurns:0,
     // v6.4.4.2: Special abilities
     hasRevive:boss.specials?.includes("revive"),revived:false,
     hasShield:boss.specials?.includes("shield"),
     // v1.0.3: "shield" special — starts with a shield of 20% max HP
-    ...(boss.specials?.includes("shield")?{shield:Math.round(hpB*boss.hpM*em*ss*0.2),maxShield:Math.round(hpB*boss.hpM*em*ss*0.2)}:{}),
+    ...(boss.specials?.includes("shield")?{shield:Math.round(maxHp*0.2),maxShield:Math.round(maxHp*0.2)}:{}),
     hasDualAtk:boss.specials?.includes("dual_atk"),
     hasAoeResist:boss.specials?.includes("aoe_resist"),hasReflect:boss.specials?.includes("reflect")};
 }

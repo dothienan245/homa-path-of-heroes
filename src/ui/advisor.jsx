@@ -23,7 +23,7 @@ function ElemChangeModal({onSelect,onCancel,currentElem}){
   return(<div className="ovl"><div className="panel panel--main modal ev fade-in mw-400">
     <button className="btn btn--icon modal-x" data-close onClick={onCancel} aria-label="Close">✕</button>
     <div className="modal-t mb-2">🔮 Change Element Path</div>
-    <div className="c-1 fs-sm mb-2">Proficiency progress will reset. Choose wisely.</div>
+    <div className="c-1 fs-sm mb-2">Each faction keeps the level you reached in it.</div>
     <div className="g-5 mb-3">
       {ELEMENTS.filter(e=>e.id!==currentElem).map(e=>(
         <div className={`el-pick el--${e.id}${sel===e.id?" on":""}`} key={e.id} onClick={()=>setSel(e.id)}>
@@ -55,7 +55,7 @@ const AdvMain=({cfg,upd})=><React.Fragment><div className="panel-t mt-2">Main st
     <PickList value={(cfg.main||{})[k]||""} onPick={v=>upd({...cfg,main:{...(cfg.main||{}),[k]:v}})} label={`Main stat of ${sl.name}`} options={[{v:"",l:"Any"},...SLOT_MAIN[k].map(m=>({v:m,l:STAT_LABEL[m]}))]}/></div>})}</div></React.Fragment>;
 const AdvSets=({cfg,setSet})=><div className="adv-mins">{[0,1,2].map(i=><PickList key={i} value={(cfg.sets||[])[i]||""} onPick={v=>setSet(i,v)} label={`Set ${i+1}`} options={OPT.set("Any",{keep:st=>st.b2})}/>)}</div>;
 const AdvNoMain=({plan})=>plan.noMain.length?<div className="fs-xs dn mb-1">{plan.noMain.map(x=><div key={x.slot.id}>{`No ${x.slot.name} with ${STAT_LABEL[x.m]} in the bag`}</div>)}</div>:null;
-function EquipRecModal(props){return useNarrow()?<EquipRecModalPhone {...props}/>:<EquipRecModalDesk {...props}/>}
+function EquipRecModal(props){return useMedia(PHONE_Q)?<EquipRecModalPhone {...props}/>:<EquipRecModalDesk {...props}/>}
 // v1.0.9: Gear Advisor — priorities and minimums in, a preview of the best loadout out; nothing changes until Apply
 // v1.1.0c: this side-by-side layout is used again on wide screens (settings left, result right); phones keep the one-column layout below
 function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
@@ -88,7 +88,7 @@ function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
           <b>{cfg.prio[k]||0}</b></label>)}</div>
         <div className="panel-t mt-2">Minimums</div>
         <div className="adv-mins">
-          <label><span>SPD at least</span><select className="sel" value={cfg.mins?.spd||0} onChange={e=>setMin("spd",e.target.value)}>{[0,100,130,160,200].map(v=><option key={v} value={v}>{v?v:"—"}</option>)}</select></label>
+          <label><span>SPD at least</span><select className="sel" value={cfg.mins?.spd||0} onChange={e=>setMin("spd",e.target.value)}>{[0,120,140,160,180,200].map(v=><option key={v} value={v}>{v?v:"—"}</option>)}</select></label>
           <label><span>Crit rate at least</span><select className="sel" value={cfg.mins?.critR||0} onChange={e=>setMin("critR",e.target.value)}>{[0,50,70,100].map(v=><option key={v} value={v}>{v?`${v}%`:"—"}</option>)}</select></label>
         </div>
         <AdvMain cfg={cfg} upd={upd}/>
@@ -101,7 +101,6 @@ function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
       </section>
       <section className="adv-out">
         <div className="panel-t">Preview</div>
-        {!plan&&<div className="fs-sm c-2 mb-2">The advisor tries every mix of your worn gear and the unlocked gear in your bag, then shows what would change. Nothing moves until you press Apply.</div>}
         <button className="btn btn--primary w-full" onClick={()=>{setPlan(advPlan(run,cfg));setApplied(false)}}>Find the best gear</button>
         {plan&&<div className="adv-res">
           {plan.changes.length===0?<div className="inset fs-sm p-2">Your current gear is already the best for these priorities.</div>
@@ -127,65 +126,37 @@ function EquipRecModalDesk({onClose,tip,run,onApply,onUndo,locked}){
 
 // v6.6.5: Universal Upgrade Dropbox — fixed panel for upgrade/enhance/reforge
 
-// v1.1.0: one short layout — pick a build, see what changes, Apply. The finer controls fold away under "Fine-tune". Phones only since v1.1.0c.
+// v1.1.4: phones get two steps that fit the screen without scrolling: 1 choose what you want, 2 see what changes and apply it.
+const ADV_TABS=[["prio","Priorities"],["sets","Sets"],["main","Main stat"],["mine","Mine"]];
 function EquipRecModalPhone({onClose,tip,run,onApply,onUndo,locked}){
-  const STAT_ORDER=["atkPct","hpPct","defPct","critR","critD","spd","eff","effRes"];
-  const[cfg,setCfg]=useState(()=>advSettings(run));
-  const[customPresets,setCustomPresets]=useState(()=>{try{return JSON.parse(localStorage.getItem("homa_presets")||"[]")}catch(e){return[]}});
-  const[presetName,setPresetName]=useState("");const[applied,setApplied]=useState(false);
-  const plan=useMemo(()=>applied?null:advPlan(run,cfg),[cfg,run.equips,run.inventory,applied]);
-  const upd=c=>{setCfg(c);advSave(c,run.charId);setApplied(false)};
-  const usePreset=p=>upd({...cfg,preset:p.id,prio:{...p.priorities}});
-  const setPrio=(k,v)=>upd({...cfg,preset:"",prio:{...cfg.prio,[k]:v}});
-  const setMin=(k,v)=>upd({...cfg,mins:{...(cfg.mins||{}),[k]:+v||0}});
-  const setSet=(i,v)=>{const a=[...(cfg.sets||[])];a[i]=v;upd({...cfg,sets:a.filter((x,j)=>x||j<i)})};
-  const saveCustom=()=>{if(!presetName.trim())return;const np={id:Date.now(),name:presetName,priorities:{...cfg.prio}};const list=[...customPresets,np].slice(-5);setCustomPresets(list);localStorage.setItem("homa_presets",JSON.stringify(list));setPresetName("")};
-  const delCustom=id=>{const nl=customPresets.filter(x=>x.id!==id);setCustomPresets(nl);localStorage.setItem("homa_presets",JSON.stringify(nl))};
+  const STAT_ORDER=["atkPct","critR","hpPct","critD","defPct","spd","eff","effRes"];
+  const[cfg,setCfg]=useState(()=>advSettings(run));const[step,setStep]=useState(1);const[seg,setSeg]=useState("prio");const[plan,setPlan]=useState(null);const[applied,setApplied]=useState(false);
+  const[mine,setMine]=useState(()=>{try{return JSON.parse(localStorage.getItem("homa_presets")||"[]")}catch(e){return[]}});const[name,setName]=useState("");
+  const keep=l=>{setMine(l);try{localStorage.setItem("homa_presets",JSON.stringify(l))}catch(e){}};
+  const upd=c=>{setCfg(c);advSave(c,run.charId)};const usePreset=p=>upd({...cfg,preset:p.id,prio:{...p.priorities}});
+  const setMin=(k,v)=>upd({...cfg,mins:{...(cfg.mins||{}),[k]:+v||0}}),setSet=(i,v)=>{const a=[...(cfg.sets||[])];a[i]=v;upd({...cfg,sets:a.filter((x,j)=>x||j<i)})};
   const def=advDefaultPreset(run.martial);
-  const rows=plan?ADV_KEYS.map(k=>{const a=Math.round(plan.before[k]),b=Math.round(plan.after[k]);return{k,a,b,d:b-a}}).filter(r=>r.d!==0):[];
-  const dcp=plan?plan.cpAfter-plan.cpBefore:0;
-  return(<div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in adv adv2" role="dialog" aria-modal="true" aria-label="Gear Advisor" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">Gear Advisor</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
-    <div className="adv-presets" role="group" aria-label="Build">{STAT_PRESETS.map(p=><button key={p.id} onClick={()=>usePreset(p)} aria-pressed={cfg.preset===p.id} className={`btn btn--sm${cfg.preset===p.id?" is-sel":""}`} title={p.desc}>
-      <span>{p.icon||"?"}</span><span>{p.name}</span>{p.id===def&&<span className="adv-rec">★</span>}</button>)}
-      {customPresets.map(p=><button key={p.id} onClick={()=>usePreset({id:"c"+p.id,priorities:p.priorities})} aria-pressed={cfg.preset==="c"+p.id} className={`btn btn--sm${cfg.preset==="c"+p.id?" is-sel":""}`}>⭐ {p.name}</button>)}
-    </div>
-    <div className="fs-xs c-2 adv-hint">{`★ suits ${run.martial?.name||"your art"}. Nothing moves until you press Apply.`}</div>
-    {applied?<div className="inset adv-done"><span className="up" role="status">Applied ✓</span><button className="btn btn--sm" onClick={()=>{onUndo();setApplied(false)}}>Undo</button></div>
-    :plan&&<div className="adv-res">
-      {plan.changes.length===0?<div className="inset fs-sm adv-done">Your current gear is already the best for this build.</div>
-      :<div className="adv-ch">{plan.changes.map(ch=><AdvSwap key={ch.slot.id} ch={ch} tip={tip}/>)}</div>}
-      <AdvNoMain plan={plan}/>
-      {plan.changes.length>0&&<React.Fragment><div className="adv-sum">
-        <span>{`Power ${plan.cpBefore} → ${plan.cpAfter}`}{dcp!==0&&<b className={dcp>0?"up":"dn"}>{` (${dcp>0?"+":""}${dcp})`}</b>}</span>
-        {rows.map(r=><span key={r.k} className={r.d>0?"up":"dn"}>{`${ADV_LABEL[r.k]} ${r.d>0?"+":""}${r.d}${ADV_PCT[r.k]?"%":""}`}</span>)}
-        {plan.setsGained.length>0&&<span className="up">{`+ ${plan.setsGained.join(", ")}`}</span>}
-        {plan.setsLost.length>0&&<span className="dn">{`− ${plan.setsLost.join(", ")}`}</span>}
-      </div>
-      {plan.unmet.length>0&&<div className="fs-xs dn">{`Minimums not reached: ${plan.unmet.join(", ")}`}</div>}
-      <button className="btn btn--primary adv-apply" disabled={locked} onClick={()=>{onApply(plan.equips);setApplied(true)}}>{locked?"🔒 In combat":"Apply"}</button></React.Fragment>}
-    </div>}
-    <details className="adv-more">
-      <summary>Fine-tune</summary>
-      <div className="panel-t mt-2">Priorities <span className="c-2 fs-xs">0 – 5</span></div>
-      <div className="adv-sliders">{STAT_ORDER.map(k=><label className="adv-sl" key={k}>
-        <span>{STAT_LABEL[k]||k}</span>
-        <input type="range" min="0" max="5" value={cfg.prio[k]||0} onChange={ev=>setPrio(k,parseInt(ev.target.value))} aria-label={`Priority of ${STAT_LABEL[k]||k}`}/>
-        <b>{cfg.prio[k]||0}</b></label>)}</div>
-      <div className="panel-t mt-2">Minimums</div>
-      <div className="adv-mins">
-        <label><span>SPD at least</span><select className="sel" value={cfg.mins?.spd||0} onChange={e=>setMin("spd",e.target.value)}>{[0,100,130,160,200].map(v=><option key={v} value={v}>{v?v:"—"}</option>)}</select></label>
-        <label><span>Crit rate at least</span><select className="sel" value={cfg.mins?.critR||0} onChange={e=>setMin("critR",e.target.value)}>{[0,50,70,100].map(v=><option key={v} value={v}>{v?`${v}%`:"—"}</option>)}</select></label>
-      </div>
-      <AdvMain cfg={cfg} upd={upd}/>
-        <div className="panel-t mt-2">Sets to favour</div>
-      <AdvSets cfg={cfg} setSet={setSet}/>
-      <div className="panel-t mt-2">My presets</div>
-      <div className="row gap-1 ai-c wrap">
-        <input value={presetName} onChange={ev=>setPresetName(ev.target.value)} placeholder="Preset name" maxLength={12} className="adv-name" aria-label="Preset name"/>
-        <button onClick={saveCustom} className="btn btn--sm">Save preset</button>
-        {customPresets.map(p=><button key={p.id} className="btn btn--sm" aria-label={`Delete preset ${p.name}`} onClick={()=>delCustom(p.id)}>✕ {p.name}</button>)}
-      </div>
-    </details>
-  </div></div>)}
-
+  const rows=plan?ADV_KEYS.map(k=>({k,d:Math.round(plan.after[k])-Math.round(plan.before[k])})):[],dcp=plan?plan.cpAfter-plan.cpBefore:0;
+  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in adv advp" role="dialog" aria-modal="true" aria-label="Gear Advisor" onClick={e=>e.stopPropagation()}>
+    <div className="modal-h"><span className="modal-t">Gear Advisor</span><span className="advp-st"><b className={step===1?"on":""}>1 · Build</b><b className={step===2?"on":""}>2 · Result</b></span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
+    {step===1?<div className="advp-g">
+      <div className="advp-b" role="group" aria-label="Build">{STAT_PRESETS.map(p=><button key={p.id} onClick={()=>usePreset(p)} aria-pressed={cfg.preset===p.id} className={`btn btn--sm${cfg.preset===p.id?" is-sel":""}`} title={p.desc}><span>{p.icon||"?"}</span><span className="cut">{p.name}</span>{p.id===def&&<span className="adv-rec" title={`Suits ${run.martial?.name||""}`}>★</span>}</button>)}</div>
+      <div className="advp-r"><div className="seg">{ADV_TABS.map(([k,l])=><button key={k} className={`btn btn--sm${seg===k?" is-sel":""}`} aria-pressed={seg===k} onClick={()=>setSeg(k)}>{l}</button>)}</div>
+        {seg==="prio"&&<div className="adv-sliders">{STAT_ORDER.map(k=><label className="adv-sl" key={k}><span>{STAT_LABEL[k]}</span><input type="range" min="0" max="5" value={cfg.prio[k]||0} onChange={e=>upd({...cfg,preset:"",prio:{...cfg.prio,[k]:+e.target.value}})} aria-label={`Priority of ${STAT_LABEL[k]}`}/><b>{cfg.prio[k]||0}</b></label>)}</div>}
+        {seg==="sets"&&<div className="advp-c"><span className="fs-xs c-2">Sets to favour</span><AdvSets cfg={cfg} setSet={setSet}/></div>}
+        {seg==="main"&&<div className="advp-c"><AdvMain cfg={cfg} upd={upd}/><div className="adv-mins"><label><span>SPD at least</span><select className="sel" value={cfg.mins?.spd||0} onChange={e=>setMin("spd",e.target.value)}>{[0,120,140,160,180,200].map(v=><option key={v} value={v}>{v||"—"}</option>)}</select></label>
+          <label><span>Crit rate at least</span><select className="sel" value={cfg.mins?.critR||0} onChange={e=>setMin("critR",e.target.value)}>{[0,50,70,100].map(v=><option key={v} value={v}>{v?`${v}%`:"—"}</option>)}</select></label></div></div>}
+        {seg==="mine"&&<div className="advp-c"><div className="row gap-1"><input value={name} onChange={e=>setName(e.target.value)} placeholder="Preset name" maxLength={12} className="adv-name f1" aria-label="Preset name"/>
+          <button className="btn btn--sm" disabled={!name.trim()} onClick={()=>{keep([...mine,{id:Date.now(),name:name.trim(),priorities:{...cfg.prio}}].slice(-5));setName("")}}>Save preset</button></div>
+          {mine.length?mine.map(p=><div key={p.id} className="row gap-1"><button className={`btn btn--sm f1${cfg.preset==="c"+p.id?" is-sel":""}`} onClick={()=>usePreset({id:"c"+p.id,priorities:p.priorities})} data-notr>{p.name}</button><button className="btn btn--icon btn--sm" aria-label="Delete preset" onClick={()=>keep(mine.filter(x=>x.id!==p.id))}>✕</button></div>):<div className="fs-xs c-2">Keep the current priorities under a name.</div>}</div>}
+      </div></div>
+    :<div className="advp-g res">
+      {plan.changes.length===0?<div className="inset fs-sm adv-done">Your current gear is already the best for this build.</div>:<div className="adv-ch">{plan.changes.map(ch=><AdvSwap key={ch.slot.id} ch={ch} tip={tip}/>)}</div>}
+      <div className="advp-s"><div className="advp-p"><span>Power</span><b data-notr>{`${plan.cpBefore} → ${plan.cpAfter}`}</b><b className={dcp>0?"up":dcp<0?"dn":"c-2"} data-notr>{dcp?`${dcp>0?"+":"−"}${Math.abs(dcp)}`:"="}</b></div>
+        <div className="sw-g">{rows.map(r=><div key={r.k} className={r.d>0?"up":r.d<0?"dn":"eq"}><span>{ADV_LABEL[r.k]}</span><b data-notr>{r.d?`${r.d>0?"+":"−"}${Math.abs(r.d)}${ADV_PCT[r.k]?"%":""}`:"–"}</b></div>)}</div>
+        {plan.setsGained.length>0&&<div className="fs-xs up">{`Sets gained: ${plan.setsGained.join(", ")}`}</div>}{plan.setsLost.length>0&&<div className="fs-xs dn">{`Sets lost: ${plan.setsLost.join(", ")}`}</div>}
+        <AdvNoMain plan={plan}/>{plan.unmet.length>0&&<div className="fs-xs dn">{`Minimums not reached: ${plan.unmet.join(", ")}`}</div>}</div></div>}
+    <div className="advp-f">{step===1?<button className="btn btn--primary f1" onClick={()=>{setPlan(advPlan(run,cfg));setApplied(false);setStep(2)}}>Find the best gear</button>
+      :<React.Fragment><button className="btn" onClick={()=>setStep(1)}>← Back</button>{applied?<React.Fragment><span className="f1 fs-sm up ta-c" role="status">Applied ✓</span><button className="btn" onClick={()=>{onUndo();setApplied(false)}}>Undo</button></React.Fragment>
+        :<button className="btn btn--primary f1" disabled={locked||!plan.changes.length} onClick={()=>{onApply(plan.equips);setApplied(true)}}>{locked?"🔒 In combat":"Apply"}</button>}</React.Fragment>}</div>
+  </div></div>}

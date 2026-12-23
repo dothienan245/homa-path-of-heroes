@@ -11,8 +11,31 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const SEASON = "1.1.3";                 // the Hero Board resets with each balance update
+const SEASON = "1.1.4";                 // the Hero Board resets with each balance update
+// v1.1.4 — the new start: every hero begins again once. The first request after this code is pasted moves the tables of v1.1.3 aside as they are
+// (they are only renamed: heroes_1_1_3, saves_1_1_3, clears_1_1_3, reports_1_1_3, duels_1_1_3) and makes empty ones. All of it or nothing: D1 runs a batch as one transaction.
+// Games that have not been reloaded yet still send saves of the old era; they are refused, so they cannot get into the new tables.
+const ERA = 2, OLD = "_1_1_3", ERA_TABLES = ["heroes", "saves", "clears", "reports", "duels"];
+const SCHEMA = ["CREATE TABLE heroes ( hid TEXT PRIMARY KEY, pid TEXT NOT NULL, season TEXT NOT NULL, ver TEXT, name TEXT, code TEXT, elem TEXT, art TEXT, cl INTEGER, best INTEGER DEFAULT 0, sea INTEGER DEFAULT 0, seat INTEGER DEFAULT 0, pw INTEGER DEFAULT 0, card TEXT, gh TEXT, status TEXT DEFAULT 'ok', why TEXT, rc TEXT, head TEXT, imp INTEGER DEFAULT 0, reports INTEGER DEFAULT 0, pub INTEGER, upd INTEGER, created INTEGER, nxt TEXT )","CREATE INDEX heroes_board ON heroes (season, status, best DESC, pw DESC)","CREATE INDEX heroes_pid ON heroes (pid)","CREATE TABLE clears ( hid TEXT, seq INTEGER, season TEXT, ver TEXT, st INTEGER, t INTEGER, gh TEXT, gi TEXT, pw INTEGER, h TEXT, ph TEXT, brk INTEGER DEFAULT 0, fast INTEGER DEFAULT 0, rcv INTEGER, PRIMARY KEY (hid, h) )","CREATE INDEX clears_head ON clears (hid, rcv)","CREATE TABLE reports (hid TEXT, pid TEXT, why TEXT, rcv INTEGER, PRIMARY KEY (hid, pid))","CREATE TABLE duels ( did TEXT PRIMARY KEY, pid TEXT, atk TEXT, def TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, note TEXT )","CREATE INDEX duels_pid ON duels (pid, t)","CREATE TABLE saves (hid TEXT PRIMARY KEY, pid TEXT, rc TEXT, data TEXT, ver TEXT, t INTEGER)","CREATE INDEX saves_rc ON saves (rc)","CREATE INDEX saves_pid ON saves (pid, t)"];
+let eraMade = null;
+const eraReady = env => eraMade || (eraMade = (async () => {
+  const all = async () => new Set(((await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()).results || []).map(x => x.name));
+  for (let i = 0; i < 2; i++) {
+    const have = await all(); if (have.has("eras")) return true;
+    const idx = ((await env.DB.prepare("SELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL").all()).results || []).filter(x => ERA_TABLES.includes(x.tbl_name));
+    try {
+      await env.DB.batch([...idx.map(x => env.DB.prepare(`DROP INDEX "${x.name}"`)), ...ERA_TABLES.filter(t => have.has(t)).map(t => env.DB.prepare(`ALTER TABLE ${t} RENAME TO ${t}${OLD}`)),
+        ...SCHEMA.map(q => env.DB.prepare(q)), env.DB.prepare("CREATE TABLE eras (n INTEGER PRIMARY KEY, t INTEGER)"), env.DB.prepare("INSERT INTO eras (n, t) VALUES (?, ?)").bind(ERA, Date.now())]);
+      return true;
+    } catch (e) { if (i) throw e }   // another Worker was faster: look again
+  }
+})().catch(e => { eraMade = null; throw e }));
+const archived = async (env, h) => { for (const t of ["saves", "heroes"]) { try { if (await env.DB.prepare(`SELECT 1 FROM ${t}${OLD} WHERE rc = ?`).bind(h).first()) return true } catch { } } return false };
 const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, NEW_BEST_GAP = 3e3, MIN_SEC = 15, MAX_CLEARS_HOUR = 150, BACKFILL = 7 * 24 * HOUR;
+// season boss, what the server checks besides fighting the battle again: how many battles a browser starts, leaves and gets refused, and how long one took.
+// The game cannot press skills faster than one every 150 ms (2× speed), so less than 120 ms a skill was not played.
+const RUNS_HOUR = 40, LEFT_HOUR = 10, REFUSED_DAY = 5, ACT_MS = 120, RUN_LIFE = 3 * HOUR;
+const STAGE_SEC = 3;                        // Endless: no stage falls faster; a jump of n stages needs at least n times this
 const DUELS_HOUR = 60, DUEL_KEEP = 7 * 24 * HOUR;
 // The battle engine: the same files as the game (src/engine/), put here by tools/build_worker.js.
 const ENGINE=(()=>{
@@ -642,11 +665,27 @@ const MAINSTAT_TABLE = {
   hpFlat: [540, 684, 828, 972, 1116, 1260, 1404, 1548, 1692, 1836, 1980, 2124, 2268, 2412, 2556, 2700],
   defFlat: [60, 76, 92, 108, 124, 140, 156, 172, 188, 204, 220, 236, 252, 268, 284, 300]
 };
+const MAIN_RAR = {
+  common: .6,
+  uncommon: .68,
+  rare: .76,
+  epic: .84,
+  legend: .92,
+  mythic: 1
+};
+const ENHANCE_K = 1.08,
+  ENHANCE_COST = {
+    mythic: 4,
+    legend: 2
+  };
+const enhanceCost = e => ENHANCE_COST[e?.rarity] || 1;
+const r1 = v => Math.round(v * 10) / 10;
 function mainStatValue(e) {
   if (!e) return 0;
-  const base = MAINSTAT_TABLE[e.mainStat] ? MAINSTAT_TABLE[e.mainStat][Math.min(e.level || 0, 15)] : e.mainVal;
-  return e.enhanced ? Math.floor(base * 1.08) : base;
+  const v = Math.max(1, Math.floor(MAINSTAT_TABLE[e.mainStat] ? MAINSTAT_TABLE[e.mainStat][Math.min(e.level || 0, 15)] * (MAIN_RAR[e.rarity] || 1) : e.mainVal));
+  return e.enhanced ? v * ENHANCE_K : v;
 }
+const subStatValue = (e, sub) => e && e.enhanced ? sub.val * ENHANCE_K : sub.val;
 const STAT_INCREASE = {
   hpFlat: [160, 229],
   hpPct: [5, 9],
@@ -829,19 +868,17 @@ const EQUIP_SETS = [{
   icon: "\uE02C",
   tags: ["tag-atk"],
   b2: {
-    desc: "+15% ATK",
     atkPct: 15
   },
   b4: {
-    desc: "+25% ATK, 8% pierce, DEF break 1t",
-    atkPct: 25,
-    pierce: 8,
+    atkPct: 36,
+    pierce: 10,
     defBreak: 1
   },
   b6: {
-    desc: "+40% ATK, 15% CRT, DEF break 2t",
-    atkPct: 40,
-    critR: 15,
+    atkPct: 70,
+    critR: 12,
+    pierce: 18,
     defBreak: 2
   }
 }, {
@@ -851,24 +888,19 @@ const EQUIP_SETS = [{
   icon: "\uE02D",
   tags: ["tag-hp", "tag-def"],
   b2: {
-    desc: "+15% HP, +3% Regen",
-    hpPct: 15,
-    hpRegen: 3
+    hpPct: 14,
+    hpRegen: 1
   },
   b4: {
-    desc: "+28% HP, +12% DEF, 5% lifesteal, +5% Regen",
-    hpPct: 28,
-    defPct: 12,
-    lifesteal: 5,
-    hpRegen: 5
+    hpPct: 24,
+    defPct: 10,
+    hpRegen: 2
   },
   b6: {
-    desc: "+40% HP, +18% DEF, 10% DMG reduce, 8% lifesteal, +8% Regen",
-    hpPct: 40,
-    defPct: 18,
-    dmgReduce: 10,
-    lifesteal: 8,
-    hpRegen: 8
+    hpPct: 34,
+    defPct: 16,
+    dmgReduce: 6,
+    hpRegen: 3
   }
 }, {
   id: "phoenix",
@@ -877,19 +909,16 @@ const EQUIP_SETS = [{
   icon: "\uE02E",
   tags: ["tag-spd"],
   b2: {
-    desc: "+12 SPD",
     spd: 12
   },
   b4: {
-    desc: "+24 SPD, 8% ATK",
-    spd: 24,
-    atkPct: 8
+    spd: 26,
+    atkPct: 14
   },
   b6: {
-    desc: "+36 SPD, 8% extra turn",
-    spd: 36,
-    atkPct: 15,
-    extraTurn: 8
+    spd: 42,
+    atkPct: 36,
+    extraTurn: 15
   }
 }, {
   id: "immortal",
@@ -898,23 +927,20 @@ const EQUIP_SETS = [{
   icon: "\uE02F",
   tags: ["tag-hp", "tag-atk"],
   b2: {
-    desc: "+10% HP+ATK",
     hpPct: 10,
     atkPct: 10
   },
   b4: {
-    desc: "+18% HP+ATK, 8 SPD",
     hpPct: 18,
     atkPct: 18,
-    spd: 8
+    spd: 6
   },
   b6: {
-    desc: "+28% all, 8% lifesteal, 15% dual atk",
-    hpPct: 28,
-    atkPct: 28,
-    spd: 12,
-    defFlat: 8,
-    lifesteal: 8,
+    hpPct: 26,
+    atkPct: 26,
+    defPct: 26,
+    spd: 10,
+    lifesteal: 5,
     dualAtk: 15
   }
 }, {
@@ -924,19 +950,17 @@ const EQUIP_SETS = [{
   icon: "\uE030",
   tags: ["tag-crt"],
   b2: {
-    desc: "+8% CRT",
-    critR: 8
+    critR: 8,
+    critD: 10
   },
   b4: {
-    desc: "+14% CRT, 20% CDM",
     critR: 14,
-    critD: 20
+    critD: 42
   },
   b6: {
-    desc: "+20% CRT, 40% CDM",
-    critR: 20,
-    critD: 40,
-    atkPct: 10
+    critR: 22,
+    critD: 110,
+    atkPct: 42
   }
 }, {
   id: "jade",
@@ -945,21 +969,19 @@ const EQUIP_SETS = [{
   icon: "\uE031",
   tags: ["tag-def", "tag-hp"],
   b2: {
-    desc: "+15% DEF",
     defPct: 15
   },
   b4: {
-    desc: "+22% DEF, 15% HP, +12% RES",
-    defPct: 22,
+    defPct: 24,
     hpPct: 15,
     effRes: 12
   },
   b6: {
-    desc: "+32% DEF, 22% HP, 15% reflect, +18% RES",
-    defPct: 32,
-    hpPct: 22,
-    reflect: 15,
-    effRes: 18
+    defPct: 36,
+    hpPct: 24,
+    reflect: 20,
+    effRes: 18,
+    dmgReduce: 6
   }
 }, {
   id: "berserker",
@@ -968,22 +990,19 @@ const EQUIP_SETS = [{
   icon: "\uE032",
   tags: ["tag-atk", "tag-hp"],
   b2: {
-    desc: "+18% ATK, -5% HP",
     atkPct: 18,
     hpPct: -5
   },
   b4: {
-    desc: "+32% ATK, -8% HP, +12% CDM, 10% lifesteal",
-    atkPct: 32,
+    atkPct: 34,
     hpPct: -8,
-    critD: 12,
-    lifesteal: 10
+    critD: 15,
+    lifesteal: 8
   },
   b6: {
-    desc: "+45% ATK, -12% HP, +22% CDM, 16% lifesteal",
-    atkPct: 45,
+    atkPct: 52,
     hpPct: -12,
-    critD: 22,
+    critD: 30,
     lifesteal: 16
   }
 }, {
@@ -993,22 +1012,20 @@ const EQUIP_SETS = [{
   icon: "\uE033",
   tags: ["tag-crt", "tag-eff"],
   b2: {
-    desc: "+10% CRT, +8% EFF",
     critR: 10,
     eff: 8
   },
   b4: {
-    desc: "+16% CRT, -12% DEF, +15% CDM",
     critR: 16,
-    defPct: -12,
-    critD: 15
+    defPct: -8,
+    critD: 25
   },
   b6: {
-    desc: "+22% CRT, -20% DEF, +30% CDM, 12% extra turn",
-    critR: 22,
-    defPct: -20,
-    critD: 30,
-    extraTurn: 12
+    critR: 24,
+    defPct: -10,
+    critD: 72,
+    atkPct: 32,
+    extraTurn: 20
   }
 }, {
   id: "sage",
@@ -1017,21 +1034,19 @@ const EQUIP_SETS = [{
   icon: "\uE034",
   tags: ["tag-eff"],
   b2: {
-    desc: "+15% EFF, +10% RES",
     eff: 15,
     effRes: 10
   },
   b4: {
-    desc: "+24% EFF, +16% RES, +10 SPD",
     eff: 24,
     effRes: 16,
-    spd: 10
+    spd: 14
   },
   b6: {
-    desc: "+32% EFF, +24% RES, +18 SPD, debuff immunity on your first turn of each wave",
-    eff: 32,
-    effRes: 24,
-    spd: 18,
+    eff: 36,
+    effRes: 28,
+    spd: 32,
+    atkPct: 34,
     fortify: 1
   }
 }, {
@@ -1041,23 +1056,20 @@ const EQUIP_SETS = [{
   icon: "\uE035",
   tags: ["tag-spd", "tag-crt"],
   b2: {
-    desc: "+10 SPD, +8% CRT",
     spd: 10,
     critR: 8
   },
   b4: {
-    desc: "+18 SPD, +12% CRT, +6% pierce",
     spd: 18,
     critR: 12,
-    pierce: 6
+    pierce: 8
   },
   b6: {
-    desc: "+30 SPD, +18% CRT, -8% HP, +28% CDM, 10% pierce",
-    spd: 30,
+    spd: 34,
     critR: 18,
-    hpPct: -8,
-    critD: 28,
-    pierce: 10
+    critD: 55,
+    pierce: 14,
+    atkPct: 10
   }
 }, {
   id: "aegis",
@@ -1066,21 +1078,18 @@ const EQUIP_SETS = [{
   icon: "\uE036",
   tags: ["tag-def", "tag-hp"],
   b2: {
-    desc: "+15% HP, shield 8%",
     hpPct: 15,
     shieldPct: 8
   },
   b4: {
-    desc: "+25% HP, +12% DEF, shield 15%",
     hpPct: 25,
     defPct: 12,
-    shieldPct: 15
+    shieldPct: 16
   },
   b6: {
-    desc: "+35% HP, +20% DEF, shield 25%, +8% DMG reduce",
-    hpPct: 35,
-    defPct: 20,
-    shieldPct: 25,
+    hpPct: 36,
+    defPct: 22,
+    shieldPct: 34,
     dmgReduce: 8
   }
 }, {
@@ -1090,17 +1099,15 @@ const EQUIP_SETS = [{
   icon: "\uE037",
   tags: ["tag-atk", "tag-def"],
   b3: {
-    desc: "+15% ATK, +10% DEF, 8% counter",
     atkPct: 15,
-    defPct: 10,
-    counterChance: 8
+    defPct: 12,
+    counterChance: 12
   },
   b6: {
-    desc: "+30% ATK, +20% DEF, 15% counter, 5% dodge",
-    atkPct: 30,
-    defPct: 20,
-    counterChance: 15,
-    dodgeChance: 5
+    atkPct: 32,
+    defPct: 24,
+    counterChance: 28,
+    dodgeChance: 6
   }
 }, {
   id: "mirage",
@@ -1109,18 +1116,38 @@ const EQUIP_SETS = [{
   icon: "\uE038",
   tags: ["tag-spd", "tag-eff"],
   b2: {
-    desc: "+8% dodge, +10 SPD",
     dodgeChance: 8,
     spd: 10
   },
   b4: null,
   b6: {
-    desc: "+15% dodge, +20 SPD, a dodge also evades the next hit",
-    dodgeChance: 15,
-    spd: 20,
+    dodgeChance: 20,
+    spd: 26,
+    atkPct: 15,
     nullifyOnDodge: 1
   }
 }];
+const REFLECT_DEF = 25;
+const BONUS_L = [["atkPct", "% ATK"], ["hpPct", "% HP"], ["defPct", "% DEF"], ["spd", " SPD"], ["critR", "% CRT"], ["critD", "% CDM"], ["eff", "% EFF"], ["effRes", "% RES"], ["pierce", "% Pierce"], ["lifesteal", "% Lifesteal"], ["dmgReduce", "% Damage Reduction"], ["hpRegen", "% Regen"], ["shieldPct", "% Shield"], ["hpShield", "% Shield"], ["counterChance", "% Counter"], ["dodgeChance", "% Dodge"], ["dualAtk", "% Dual Attack"], ["extraTurn", "% Extra Turn"], ["burnDmg", "% Burn damage"], ["dotDmg", "% damage over time"], ["elemDot", "% damage over time"], ["healPow", "% healing"], ["elemHeal", "% healing"], ["elemDmg", "% damage"], ["dmgPct", "% damage"], ["elemCrit", "% CRT against the faction you counter"], ["highHpAtk", "% ATK above 80% HP"], ["defAtk", "% of DEF added to ATK"]];
+const BONUS_T = {
+  reflect: v => `+${v}% Reflect (plus ${r1(REFLECT_DEF * v / 100)} × your DEF)`,
+  defBreak: v => `hits cause DEF Break for ${v} turn${v > 1 ? "s" : ""}`,
+  fortify: () => "debuff immunity on your first turn of each wave",
+  nullifyOnDodge: () => "a dodge also evades the next hit",
+  armorShred: v => `each hit lowers DEF by ${v}%, up to 5 times`,
+  dotSlow: v => `damage over time also slows by ${v}%`
+};
+function bonusText(b) {
+  const o = BONUS_L.filter(([k]) => b[k]).map(([k, l]) => `${b[k] > 0 ? "+" : "−"}${Math.abs(b[k])}${l}`);
+  Object.entries(BONUS_T).forEach(([k, f]) => {
+    if (b[k]) o.push(f(b[k]));
+  });
+  return o.join(", ");
+}
+EQUIP_SETS.forEach(s => ["b2", "b3", "b4", "b6"].forEach(k => {
+  if (s[k]) s[k].desc = bonusText(s[k]);
+}));
+const setSteps = st => [2, 3, 4, 6].filter(n => st?.["b" + n]).map(n => [n, st["b" + n]]);
 const SET_MAP = Object.fromEntries(EQUIP_SETS.map(s => [s.id, s]));
 const DUST_COLOR = {
   helmet: "#44cc88",
@@ -1131,7 +1158,7 @@ const DUST_COLOR = {
   boots: "#ffaa44"
 };
 const MAX_CHAR_LV = 100;
-const EXP_FOR = lv => Math.floor(50 + lv * 42 + lv * lv * 1.6);
+const EXP_FOR = lv => Math.floor((50 + lv * 42 + lv * lv * 1.6) * (1 + 1.2 * lv / 100));
 const HP_PER_LV = lv => Math.floor(35 + Math.sqrt(Math.max(1, lv)) * 8);
 const ATK_PER_LV = lv => Math.floor(4 + Math.sqrt(Math.max(1, lv)) * .7);
 const DEF_PER_LV = lv => Math.floor(1.2 + Math.sqrt(Math.max(1, lv)) * .35);
@@ -1167,67 +1194,61 @@ const ELEMENTS = [{
   desc: "Counters Metal, weak to Water. +burn DMG.",
   masteryBonus: [{
     lv: 10,
-    desc: "+5% ATK",
-    stat: "atkPct",
-    val: 5
+    b: {
+      atkPct: 6
+    }
   }, {
     lv: 20,
-    desc: "+8% burn DMG",
-    stat: "burnDmg",
-    val: 8
+    b: {
+      burnDmg: 12,
+      atkPct: 4
+    }
   }, {
     lv: 30,
-    desc: "+8% ATK, +5% counter",
-    stat: "atkPct",
-    val: 8,
-    extra: {
-      counterChance: 5
+    b: {
+      atkPct: 10
     }
   }, {
     lv: 40,
-    desc: "+10% CRT vs countered",
-    stat: "elemCrit",
-    val: 10
+    b: {
+      elemCrit: 10,
+      critD: 8
+    }
   }, {
     lv: 50,
-    desc: "+10% ATK, +5% CDM",
-    stat: "atkPct",
-    val: 10,
-    extra: {
-      critD: 5
+    b: {
+      atkPct: 12,
+      critD: 10
     }
   }, {
     lv: 60,
-    desc: "+10% pierce, 3% Regen",
-    stat: "pierce",
-    val: 10,
-    extra: {
-      hpRegen: 3
+    b: {
+      pierce: 10,
+      hpRegen: 1
     }
   }, {
     lv: 70,
-    desc: "+18% burn DMG",
-    stat: "burnDmg",
-    val: 18
+    b: {
+      burnDmg: 25,
+      atkPct: 6
+    }
   }, {
     lv: 80,
-    desc: "+8% ATK, +8% CDM, 5% dodge",
-    stat: "atkPct",
-    val: 8,
-    extra: {
-      critD: 8,
-      dodgeChance: 5
+    b: {
+      atkPct: 10,
+      critD: 12,
+      dodgeChance: 3
     }
   }, {
     lv: 90,
-    desc: "+12% pierce",
-    stat: "pierce",
-    val: 12
+    b: {
+      pierce: 10
+    }
   }, {
     lv: 100,
-    desc: "Blaze Commander: +25% all fire DMG",
-    stat: "elemDmg",
-    val: 25
+    b: {
+      elemDmg: 25
+    }
   }]
 }, {
   id: "water",
@@ -1240,64 +1261,57 @@ const ELEMENTS = [{
   desc: "Counters Fire, weak to Earth. +heal.",
   masteryBonus: [{
     lv: 10,
-    desc: "+5% HP",
-    stat: "hpPct",
-    val: 5
+    b: {
+      hpPct: 5
+    }
   }, {
     lv: 20,
-    desc: "+8% heal power",
-    stat: "healPow",
-    val: 8
+    b: {
+      healPow: 8
+    }
   }, {
     lv: 30,
-    desc: "+10% HP",
-    stat: "hpPct",
-    val: 10
+    b: {
+      hpPct: 8
+    }
   }, {
     lv: 40,
-    desc: "+8% DMG reduce",
-    stat: "dmgReduce",
-    val: 8
+    b: {
+      dmgReduce: 3
+    }
   }, {
     lv: 50,
-    desc: "+12% HP, +5% DEF, 3% Regen",
-    stat: "hpPct",
-    val: 12,
-    extra: {
-      defPct: 5,
-      hpRegen: 3
+    b: {
+      hpPct: 8,
+      defPct: 5
     }
   }, {
     lv: 60,
-    desc: "+10% ATK when HP>80%",
-    stat: "highHpAtk",
-    val: 10
+    b: {
+      highHpAtk: 8
+    }
   }, {
     lv: 70,
-    desc: "+10 SPD, +5% dodge",
-    stat: "spd",
-    val: 10,
-    extra: {
-      dodgeChance: 5
+    b: {
+      spd: 6,
+      dodgeChance: 2
     }
   }, {
     lv: 80,
-    desc: "+10% HP, +10% DEF",
-    stat: "hpPct",
-    val: 10,
-    extra: {
-      defPct: 10
+    b: {
+      hpPct: 6,
+      defPct: 6
     }
   }, {
     lv: 90,
-    desc: "+12% DMG reduce",
-    stat: "dmgReduce",
-    val: 12
+    b: {
+      dmgReduce: 3
+    }
   }, {
     lv: 100,
-    desc: "Fleet Admiral: +25% all water heal",
-    stat: "elemHeal",
-    val: 25
+    b: {
+      elemHeal: 25
+    }
   }]
 }, {
   id: "wood",
@@ -1310,69 +1324,63 @@ const ELEMENTS = [{
   desc: "Counters Earth, weak to Metal. +DoT & debuffs.",
   masteryBonus: [{
     lv: 10,
-    desc: "+8% EFF",
-    stat: "eff",
-    val: 8
-  }, {
-    lv: 20,
-    desc: "+10% DoT DMG",
-    stat: "dotDmg",
-    val: 10
-  }, {
-    lv: 30,
-    desc: "+12% EFF, +5% ATK",
-    stat: "eff",
-    val: 12,
-    extra: {
-      atkPct: 5
+    b: {
+      eff: 8,
+      atkPct: 4
     }
   }, {
-    lv: 40,
-    desc: "+10% RES",
-    stat: "effRes",
-    val: 10
+    lv: 20,
+    b: {
+      dotDmg: 15
+    }
   }, {
-    lv: 50,
-    desc: "+15% EFF, +8% ATK",
-    stat: "eff",
-    val: 15,
-    extra: {
+    lv: 30,
+    b: {
+      eff: 12,
       atkPct: 8
     }
   }, {
+    lv: 40,
+    b: {
+      effRes: 10,
+      hpPct: 8
+    }
+  }, {
+    lv: 50,
+    b: {
+      eff: 15,
+      atkPct: 12
+    }
+  }, {
     lv: 60,
-    desc: "+16% DoT DMG",
-    stat: "dotDmg",
-    val: 16
+    b: {
+      dotDmg: 25,
+      atkPct: 6
+    }
   }, {
     lv: 70,
-    desc: "+10% RES, +5 SPD, DoTs slow 5%",
-    stat: "effRes",
-    val: 10,
-    extra: {
-      spd: 5,
+    b: {
+      effRes: 10,
+      spd: 8,
       dotSlow: 5
     }
   }, {
     lv: 80,
-    desc: "+12% EFF, +12% ATK",
-    stat: "eff",
-    val: 12,
-    extra: {
-      atkPct: 12
+    b: {
+      eff: 12,
+      atkPct: 14
     }
   }, {
     lv: 90,
-    desc: "+20% DoT DMG",
-    stat: "dotDmg",
-    val: 20
+    b: {
+      dotDmg: 30,
+      hpPct: 8
+    }
   }, {
     lv: 100,
-    desc: "High Warden: +30% all DoT DMG, +15% EFF",
-    stat: "elemDot",
-    val: 30,
-    extra: {
-      eff: 15
+    b: {
+      elemDot: 40,
+      elemDmg: 15
     }
   }]
 }, {
@@ -1386,66 +1394,59 @@ const ELEMENTS = [{
   desc: "Counters Wood, weak to Fire. +DEF penetration & DEF→ATK.",
   masteryBonus: [{
     lv: 10,
-    desc: "+8% DEF",
-    stat: "defPct",
-    val: 8
+    b: {
+      defPct: 8
+    }
   }, {
     lv: 20,
-    desc: "+8% pierce",
-    stat: "pierce",
-    val: 8
+    b: {
+      pierce: 8
+    }
   }, {
     lv: 30,
-    desc: "+12% DEF, +5% ATK",
-    stat: "defPct",
-    val: 12,
-    extra: {
-      atkPct: 5
+    b: {
+      defPct: 10,
+      atkPct: 6
     }
   }, {
     lv: 40,
-    desc: "+10% CRT",
-    stat: "critR",
-    val: 10
+    b: {
+      critD: 14
+    }
   }, {
     lv: 50,
-    desc: "+15% DEF, +10% ATK",
-    stat: "defPct",
-    val: 15,
-    extra: {
-      atkPct: 10
+    b: {
+      defPct: 12,
+      atkPct: 12
     }
   }, {
     lv: 60,
-    desc: "+14% pierce",
-    stat: "pierce",
-    val: 14
+    b: {
+      pierce: 12
+    }
   }, {
     lv: 70,
-    desc: "+12% CDM, shred 3%DEF/hit (5x)",
-    stat: "critD",
-    val: 12,
-    extra: {
+    b: {
+      critD: 16,
       armorShred: 3
     }
   }, {
     lv: 80,
-    desc: "+12% DEF, +12% CRT",
-    stat: "defPct",
-    val: 12,
-    extra: {
-      critR: 12
+    b: {
+      defPct: 12,
+      atkPct: 12
     }
   }, {
     lv: 90,
-    desc: "+18% pierce",
-    stat: "pierce",
-    val: 18
+    b: {
+      pierce: 14
+    }
   }, {
     lv: 100,
-    desc: "Forgemaster: +30% DEF scaling ATK",
-    stat: "defAtk",
-    val: 30
+    b: {
+      defAtk: 30,
+      elemDmg: 8
+    }
   }]
 }, {
   id: "earth",
@@ -1458,66 +1459,61 @@ const ELEMENTS = [{
   desc: "Counters Water, weak to Wood. +HP and sustain.",
   masteryBonus: [{
     lv: 10,
-    desc: "+5% HP",
-    stat: "hpPct",
-    val: 5
+    b: {
+      hpPct: 5
+    }
   }, {
     lv: 20,
-    desc: "+5% DEF",
-    stat: "defPct",
-    val: 5
+    b: {
+      defPct: 6
+    }
   }, {
     lv: 30,
-    desc: "+10% HP",
-    stat: "hpPct",
-    val: 10
+    b: {
+      hpPct: 7
+    }
   }, {
     lv: 40,
-    desc: "+5% lifesteal",
-    stat: "lifesteal",
-    val: 5
+    b: {
+      lifesteal: 2
+    }
   }, {
     lv: 50,
-    desc: "+12% HP, +8% DEF, 5% counter",
-    stat: "hpPct",
-    val: 12,
-    extra: {
-      defPct: 8,
-      counterChance: 5
+    b: {
+      hpPct: 7,
+      defPct: 7
     }
   }, {
     lv: 60,
-    desc: "+8% DEF→ATK conversion",
-    stat: "defAtk",
-    val: 8
+    b: {
+      defAtk: 6
+    }
   }, {
     lv: 70,
-    desc: "+8% lifesteal, 3% Regen",
-    stat: "lifesteal",
-    val: 8,
-    extra: {
-      hpRegen: 3
+    b: {
+      counterChance: 5
     }
   }, {
     lv: 80,
-    desc: "+10% HP, +10% DEF",
-    stat: "hpPct",
-    val: 10,
-    extra: {
-      defPct: 10
+    b: {
+      hpPct: 6,
+      defPct: 6
     }
   }, {
     lv: 90,
-    desc: "+12% DMG reduce",
-    stat: "dmgReduce",
-    val: 12
+    b: {
+      dmgReduce: 3
+    }
   }, {
     lv: 100,
-    desc: "Mountain Chief: +25% max HP shield",
-    stat: "hpShield",
-    val: 25
+    b: {
+      hpShield: 5
+    }
   }]
 }];
+ELEMENTS.forEach(e => e.masteryBonus.forEach(m => {
+  m.desc = bonusText(m.b);
+}));
 const ELEM_MAP = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
 const ELEM_TITLES = {
   fire: ["Ember Novice", "Flamekeeper", "Pyre Knight", "Blaze Commander", "Sacred Flame"],
@@ -1544,12 +1540,14 @@ const ELEM_ICON = {
   earth: "🏔"
 };
 const CE = {};
+const ELEM_UP = 1.12,
+  ELEM_DOWN = 0.92;
 function elemMult(p, b) {
   if (!p || !b || p === b) return 1;
   const pe = ELEM_MAP[p];
   if (!pe) return 1;
-  if (pe.counters === b) return 1.28;
-  if (pe.weakTo === b) return 0.80;
+  if (pe.counters === b) return ELEM_UP;
+  if (pe.weakTo === b) return ELEM_DOWN;
   return 1;
 }
 function isCountered(p, b) {
@@ -1594,21 +1592,9 @@ function getMasteryBonuses(elemId, masteryLv) {
     debuffDur: 0
   };
   (el.masteryBonus || []).forEach(mb => {
-    if (masteryLv >= mb.lv) {
-      if (b[mb.stat] !== undefined) b[mb.stat] += mb.val;
-      if (mb.extra) Object.entries(mb.extra).forEach(([k, v]) => {
-        if (b[k] !== undefined) b[k] += v;
-      });
-    }
-  });
-  if (masteryLv > 50) {
-    const boost = 1 + (masteryLv - 50) * 0.01;
-    Object.keys(b).forEach(k => {
-      if (typeof b[k] === "number" && b[k] > 0) b[k] = Math.round(b[k] * boost);
+    if (masteryLv >= mb.lv) Object.entries(mb.b).forEach(([k, v]) => {
+      if (b[k] !== undefined) b[k] += v;
     });
-  }
-  Object.entries(getHatredPenalties(elemId, masteryLv)).forEach(([k, v]) => {
-    b[k] = (b[k] || 0) + v;
   });
   return b;
 }
@@ -1619,178 +1605,6 @@ const ELEM_COUNTER_MAP = {
   earth: "water",
   water: "fire"
 };
-const FACTION_HATRED = {
-  fire: {
-    10: "ATK -3%, burn resist -10%",
-    20: "SPD -3, CRT -3%",
-    30: "CDM -8%, EFF -5%",
-    40: "ATK -5%, pierce -5%",
-    50: "All DMG -8%, SPD -5"
-  },
-  water: {
-    10: "HP Regen -3%, heal -5%",
-    20: "HP -3%, DEF -2%",
-    30: "DMG reduce -4%, RES -5%",
-    40: "HP -5%, lifesteal -3%",
-    50: "Heal power -12%, SPD -3"
-  },
-  wood: {
-    10: "EFF -4%, DoT DMG -5%",
-    20: "ATK -3%, RES -3%",
-    30: "EFF -8%, SPD -2",
-    40: "DoT DMG -10%, CRT -3%",
-    50: "EFF -12%, ATK -5%, debuff dur -1t"
-  },
-  metal: {
-    10: "DEF -3%, pierce -3%",
-    20: "DEF -5%, CRT -3%",
-    30: "DEF→ATK -5%, RES -4%",
-    40: "DEF -8%",
-    50: "DEF -12%, pierce -8%, SPD -3"
-  },
-  earth: {
-    10: "HP -3%, lifesteal -2%",
-    20: "DEF -3%, counter -3%",
-    30: "HP -5%, DMG reduce -3%",
-    40: "HP -8%, lifesteal -5%",
-    50: "HP -10%, DEF -6%, Regen -5%"
-  }
-};
-const HATRED_STATS = {
-  fire: {
-    10: {
-      atkPct: -3,
-      burnTaken: 10
-    },
-    20: {
-      spd: -3,
-      critR: -3
-    },
-    30: {
-      critD: -8,
-      eff: -5
-    },
-    40: {
-      atkPct: -5,
-      pierce: -5
-    },
-    50: {
-      dmgPct: -8,
-      spd: -5
-    }
-  },
-  water: {
-    10: {
-      hpRegen: -3,
-      healPow: -5
-    },
-    20: {
-      hpPct: -3,
-      defPct: -2
-    },
-    30: {
-      dmgReduce: -4,
-      effRes: -5
-    },
-    40: {
-      hpPct: -5,
-      lifesteal: -3
-    },
-    50: {
-      healPow: -12,
-      spd: -3
-    }
-  },
-  wood: {
-    10: {
-      eff: -4,
-      dotDmg: -5
-    },
-    20: {
-      atkPct: -3,
-      effRes: -3
-    },
-    30: {
-      eff: -8,
-      spd: -2
-    },
-    40: {
-      dotDmg: -10,
-      critR: -3
-    },
-    50: {
-      eff: -12,
-      atkPct: -5,
-      debuffDur: -1
-    }
-  },
-  metal: {
-    10: {
-      defPct: -3,
-      pierce: -3
-    },
-    20: {
-      defPct: -5,
-      critR: -3
-    },
-    30: {
-      defAtk: -5,
-      effRes: -4
-    },
-    40: {
-      defPct: -8
-    },
-    50: {
-      defPct: -12,
-      pierce: -8,
-      spd: -3
-    }
-  },
-  earth: {
-    10: {
-      hpPct: -3,
-      lifesteal: -2
-    },
-    20: {
-      defPct: -3,
-      counterChance: -3
-    },
-    30: {
-      hpPct: -5,
-      dmgReduce: -3
-    },
-    40: {
-      hpPct: -8,
-      lifesteal: -5
-    },
-    50: {
-      hpPct: -10,
-      defPct: -6,
-      hpRegen: -5
-    }
-  }
-};
-function getHatredPenalties(elemId, masteryLv) {
-  const hated = ELEM_COUNTER_MAP[elemId];
-  const lv = Math.min(50, Math.max(0, masteryLv || 0));
-  const out = {};
-  Object.entries(HATRED_STATS[hated] || {}).forEach(([m, st]) => {
-    if (lv >= +m) Object.entries(st).forEach(([k, v]) => {
-      out[k] = (out[k] || 0) + v;
-    });
-  });
-  return out;
-}
-const FACTION_HATRED_FALLBACK = {
-  10: "ATK -3%, DEF -2%",
-  20: "HP -3%, SPD -2",
-  30: "EFF -5%, RES -3%",
-  40: "CRT -3%, ATK -4%",
-  50: "HP -5%, DEF -4%, SPD -3"
-};
-function getNegativeElemLevel(elemId, masteryLv) {
-  return Math.min(50, Math.floor((masteryLv || 0) / 1) * 1);
-}
 const BOSS_ELEMS = ["fire", "water", "wood", "metal", "earth", "fire", "water", "wood", "metal", "earth"];
 function makeResetPill() {
   return {
@@ -1833,7 +1647,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Thunder Slash",
     icon: "\uE001",
     type: "atk",
-    power: 1.55,
+    power: 2.44,
     cd: 0,
     aoe: false,
     desc: "Quick slash (ATK)",
@@ -1843,7 +1657,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Storm Wave",
     icon: "\uE002",
     type: "aoe_chain",
-    power: 0.72,
+    power: 0.76,
     cd: 4,
     aoe: true,
     desc: "Chain AoE (ATK). 30% SPD Down. Pre-heal 5%",
@@ -1855,7 +1669,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Thunder Wrath",
     icon: "\uE003",
     type: "aoe_stun",
-    power: 1.1,
+    power: 1.18,
     cd: 7,
     aoe: true,
     desc: "AoE + 40% Stun (ATK)",
@@ -1873,10 +1687,11 @@ const MARTIAL_SCHOOLS = [{
         })
       }, {
         n: "Chain",
-        d: "+15% EFF",
+        d: "20% SPD Down",
         f: m => ({
           ...m,
-          bonusEff: (m.bonusEff || 0) + 15
+          eff: "spd_down",
+          effChance: 20
         })
       }],
       10: [{
@@ -2020,7 +1835,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Flame Strike",
     icon: "\uE004",
     type: "burn",
-    power: 1.55,
+    power: 1.17,
     cd: 0,
     aoe: false,
     desc: "Ignite 3t burn (ATK+Elem). Pre-heal 3%",
@@ -2032,7 +1847,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Meteor Palm",
     icon: "\uE005",
     type: "heavy",
-    power: 2.7,
+    power: 2.03,
     cd: 4,
     aoe: false,
     desc: "Heavy single hit (ATK+Elem)",
@@ -2042,7 +1857,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Inferno Rain",
     icon: "\uE006",
     type: "semi_aoe_burn",
-    power: 1.3,
+    power: 1.92,
     cd: 7,
     aoe: false,
     semiAoe: 2,
@@ -2208,7 +2023,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Blink Strike",
     icon: "\uE007",
     type: "pierce",
-    power: 1.45,
+    power: 0.73,
     cd: 0,
     aoe: false,
     desc: "Pierce all DEF (SPD)",
@@ -2218,18 +2033,18 @@ const MARTIAL_SCHOOLS = [{
     name: "Void Clone",
     icon: "\uE008",
     type: "dodge_pierce",
-    power: 1.55,
-    cd: 4,
+    power: 0.79,
+    cd: 5,
     aoe: false,
-    desc: "Dodge next + pierce (SPD). Shield 8%HP",
+    desc: "Dodge next + pierce (SPD). Shield 6%HP",
     eff: null,
-    proactiveShield: 8
+    proactiveShield: 6
   }, {
     id: "v3",
     name: "Space Rift",
     icon: "\uE009",
     type: "aoe_pierce",
-    power: 0.9,
+    power: 2.1,
     cd: 7,
     aoe: true,
     desc: "AoE pierce (SPD). CR delay",
@@ -2359,8 +2174,8 @@ const MARTIAL_SCHOOLS = [{
         d: "25% Stun",
         f: m => ({
           ...m,
-          eff: "stun",
-          effChance2: 25
+          eff2: "stun",
+          eff2Chance: 25
         })
       }],
       15: [{
@@ -2392,7 +2207,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Iron Fist",
     icon: "\uE00A",
     type: "def_atk",
-    power: 1.5,
+    power: 3.44,
     cd: 0,
     aoe: false,
     desc: "DEF punch (DEF+ATK)",
@@ -2405,16 +2220,16 @@ const MARTIAL_SCHOOLS = [{
     power: 0,
     cd: 4,
     aoe: false,
-    desc: "DEF Up 3t + Regen 4%HP/t",
+    desc: "DEF Up 3t + Regen 2%HP/t",
     eff: "def_up",
     effChance: 100,
-    hpRegen: 4
+    hpRegen: 2
   }, {
     id: "i3",
     name: "Quake Fist",
     icon: "\uE00C",
     type: "aoe_def",
-    power: 0.8,
+    power: 1.7,
     cd: 8,
     aoe: true,
     desc: "AoE (DEF+ATK). 25% Stun",
@@ -2577,7 +2392,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Soul Drain",
     icon: "\uE00D",
     type: "drain",
-    power: 0.13,
+    power: 1.89,
     cd: 0,
     aoe: false,
     desc: "Drain 15% DMG as HP (maxHP)",
@@ -2587,7 +2402,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Death Coil",
     icon: "\uE00E",
     type: "aoe_dot",
-    power: 0.07,
+    power: 0.94,
     cd: 4,
     aoe: true,
     desc: "AoE DoT (maxHP)",
@@ -2598,7 +2413,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Heaven Maw",
     icon: "\uE00F",
     type: "true_drain",
-    power: 0.14,
+    power: 1.37,
     cd: 8,
     aoe: true,
     desc: "AoE drain all (maxHP)",
@@ -2725,10 +2540,11 @@ const MARTIAL_SCHOOLS = [{
         })
       }, {
         n: "Soul Rip",
-        d: "+20% EFF",
+        d: "40% Heal Block",
         f: m => ({
           ...m,
-          bonusEff: (m.bonusEff || 0) + 20
+          eff2: "heal_block",
+          eff2Chance: 40
         })
       }],
       15: [{
@@ -2760,7 +2576,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Venom Strike",
     icon: "\uE010",
     type: "poison",
-    power: 1.4,
+    power: 1.28,
     cd: 0,
     aoe: false,
     desc: "Poison 4t (ATK+Elem)",
@@ -2771,7 +2587,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Toxic Injection",
     icon: "\uE011",
     type: "stack_poison",
-    power: 0.5,
+    power: 0.45,
     cd: 3,
     aoe: false,
     desc: "Apply stacking poison (can stack 5x). 100% chance.",
@@ -2784,7 +2600,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Plague Detonate",
     icon: "\uE012",
     type: "detonate",
-    power: 0.8,
+    power: 2.41,
     cd: 6,
     aoe: true,
     desc: "Detonate ALL debuffs on all enemies. TRUE DMG scales with debuff count. Ignores DEF.",
@@ -2818,10 +2634,10 @@ const MARTIAL_SCHOOLS = [{
         })
       }, {
         n: "Corrode",
-        d: "+20% EFF",
+        d: "DEF -15%",
         f: m => ({
           ...m,
-          bonusEff: (m.bonusEff || 0) + 20
+          defShred: 15
         })
       }],
       15: [{
@@ -2850,10 +2666,10 @@ const MARTIAL_SCHOOLS = [{
         })
       }, {
         n: "Miasma",
-        d: "+15% chance",
+        d: "+1 poison dur",
         f: m => ({
           ...m,
-          effChance: (m.effChance || 85) + 15
+          poisonDur: (m.poisonDur || 3) + 1
         })
       }],
       10: [{
@@ -2897,10 +2713,10 @@ const MARTIAL_SCHOOLS = [{
         })
       }, {
         n: "Decay",
-        d: "+1 poison dur",
+        d: "+15% per debuff",
         f: m => ({
           ...m,
-          poisonDur: (m.poisonDur || 4) + 1
+          debuffMult: .5
         })
       }],
       10: [{
@@ -2912,10 +2728,10 @@ const MARTIAL_SCHOOLS = [{
         })
       }, {
         n: "Necrosis",
-        d: "Detonate poisons",
+        d: "Keeps half the Poison",
         f: m => ({
           ...m,
-          detonates: true
+          keepPoison: true
         })
       }],
       15: [{
@@ -2947,7 +2763,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Stone Slam",
     icon: "\uE013",
     type: "def_atk",
-    power: 1.85,
+    power: 2.94,
     cd: 0,
     aoe: false,
     desc: "Heavy DEF hit (DEF+ATK)",
@@ -2969,7 +2785,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Earthshatter",
     icon: "\uE015",
     type: "semi_aoe_stun",
-    power: 1.4,
+    power: 1.18,
     cd: 6,
     aoe: false,
     semiAoe: 2,
@@ -3019,10 +2835,10 @@ const MARTIAL_SCHOOLS = [{
         })
       }, {
         n: "Colossus",
-        d: "+20% HP scale",
+        d: "+4% max HP",
         f: m => ({
           ...m,
-          hpScale: 20
+          hpScale: 4
         })
       }]
     },
@@ -3134,7 +2950,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Star Fall",
     icon: "\uE016",
     type: "pierce",
-    power: 1.5,
+    power: 1.05,
     cd: 0,
     aoe: false,
     desc: "Pierce DEF (SPD). Shield 4%HP",
@@ -3145,7 +2961,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Galaxy",
     icon: "\uE017",
     type: "aoe_pierce",
-    power: 0.88,
+    power: 1.16,
     cd: 4,
     aoe: true,
     desc: "AoE pierce (SPD)",
@@ -3155,7 +2971,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Supernova",
     icon: "\uE018",
     type: "aoe_nuke",
-    power: 1.85,
+    power: 2.43,
     cd: 9,
     aoe: true,
     desc: "Massive AoE nuke (SPD)",
@@ -3317,7 +3133,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Blood Bite",
     icon: "\uE019",
     type: "drain",
-    power: 0.14,
+    power: 1.65,
     cd: 0,
     aoe: false,
     desc: "Drain 18% DMG (HP). Pre-heal 3%",
@@ -3328,7 +3144,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Blood Wave",
     icon: "\uE01A",
     type: "aoe_drain",
-    power: 0.08,
+    power: 1.16,
     cd: 5,
     aoe: true,
     desc: "AoE drain (maxHP)",
@@ -3338,7 +3154,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Sacrifice",
     icon: "\uE01B",
     type: "sacrifice",
-    power: 3.5,
+    power: 4.2,
     cd: 8,
     aoe: false,
     desc: "Sacrifice 20% HP → big DMG",
@@ -3499,7 +3315,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Chaos Bolt",
     icon: "\uE01C",
     type: "chaos",
-    power: 1.7,
+    power: 1.58,
     cd: 0,
     aoe: false,
     desc: "Random (ATK). 20% Stun/Burn",
@@ -3510,7 +3326,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Entropy",
     icon: "\uE01D",
     type: "aoe_chaos",
-    power: 0.92,
+    power: 1.5,
     cd: 5,
     aoe: true,
     desc: "AoE random (ATK). CR delay",
@@ -3521,7 +3337,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Singularity",
     icon: "\uE01E",
     type: "true_drain",
-    power: 0.16,
+    power: 2.05,
     cd: 9,
     aoe: true,
     desc: "AoE drain (ATK). 30% Stun",
@@ -3684,7 +3500,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Nightmare",
     icon: "\uE01F",
     type: "chaos",
-    power: 1.45,
+    power: 1.98,
     cd: 0,
     aoe: false,
     desc: "Psychic strike (ATK+EFF). 25% SPD Down",
@@ -3695,7 +3511,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Dream Weave",
     icon: "\uE020",
     type: "aoe_chaos",
-    power: 0.75,
+    power: 1.09,
     cd: 4,
     aoe: true,
     desc: "AoE psychic (ATK+EFF). 35% ATK Down. Shield 5%HP",
@@ -3707,7 +3523,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Mind Shatter",
     icon: "\uE021",
     type: "aoe_stun",
-    power: 1.2,
+    power: 1.74,
     cd: 7,
     aoe: true,
     desc: "AoE burst. 35% Stun + Heal Block",
@@ -3872,7 +3688,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Phantom Slash",
     icon: "\uE022",
     type: "phantom_s1",
-    power: 1.1,
+    power: 1.55,
     cd: 0,
     aoe: false,
     desc: "110% ATK single. 30% Afterimage (45% if target has stacks).",
@@ -3883,7 +3699,7 @@ const MARTIAL_SCHOOLS = [{
     name: "Spectral Infusion",
     icon: "\uE023",
     type: "phantom_s2",
-    power: 0.9,
+    power: 2.3,
     cd: 2,
     aoe: false,
     desc: "Req: Clone active. 90% ATK single. Charges Clone HP.",
@@ -5279,11 +5095,10 @@ function makeHuntBoss(huntGroup, diffIdx, stage, hunt) {
   const diff = HUNT_DIFF[diffIdx] || HUNT_DIFF[0];
   const boss = huntBossOf(huntGroup, stage, hunt);
   const eqS = diff.eqStage;
-  const em = eqS <= 20 ? 1 + eqS * .15 : 1 + 20 * .15 + (eqS - 20) * .08;
-  const ss = 1 + Math.max(0, eqS - 3) * 0.06;
-  const hpB = 100 + eqS * 30 + 8;
-  const atkB = 9 + eqS * 4.5 + 1.3;
-  const rawSpd = 62 + eqS * 5.5 + 1.2;
+  const em = enemyDefEm(eqS, "endless"),
+    sc = enemyScale(eqS, "endless"),
+    rawSpd = 62 + eqS * 5.5 + 1.2;
+  const maxHp = Math.round((108 + eqS * 30) * ENEMY_CURVE.bossHp * boss.hpM * sc.hp);
   return {
     id: uid(),
     isBoss: true,
@@ -5291,11 +5106,11 @@ function makeHuntBoss(huntGroup, diffIdx, stage, hunt) {
     defId: boss.id,
     name: boss.name,
     color: boss.color,
-    elemId: BOSS_ELEMS[stage % 5],
+    elemId: hunt?.el || BOSS_ELEMS[stage % 5],
     specials: boss.specials || [],
-    hp: Math.round(hpB * boss.hpM * em * ss),
-    maxHp: Math.round(hpB * boss.hpM * em * ss),
-    atk: Math.round(atkB * boss.atkM * em * ss),
+    hp: maxHp,
+    maxHp,
+    atk: Math.round((10.3 + eqS * 4.5) * ENEMY_CURVE.bossAtk * boss.atkM * sc.atk),
     spd: capEnemySpd(Math.round(rawSpd * boss.spdM)),
     def: Math.round((2 + eqS * 2.5) * em),
     skills: boss.skills,
@@ -5315,8 +5130,8 @@ function makeHuntBoss(huntGroup, diffIdx, stage, hunt) {
     revived: false,
     hasShield: boss.specials?.includes("shield"),
     ...(boss.specials?.includes("shield") ? {
-      shield: Math.round(hpB * boss.hpM * em * ss * 0.2),
-      maxShield: Math.round(hpB * boss.hpM * em * ss * 0.2)
+      shield: Math.round(maxHp * 0.2),
+      maxShield: Math.round(maxHp * 0.2)
     } : {}),
     hasDualAtk: boss.specials?.includes("dual_atk"),
     hasAoeResist: boss.specials?.includes("aoe_resist"),
@@ -5446,280 +5261,212 @@ const MODES = {
   }
 };
 const STAGE_BG = ["radial-gradient(ellipse at 30% 70%,rgba(60,120,50,.12),transparent 50%)", "radial-gradient(ellipse at 20% 80%,rgba(50,90,160,.12),transparent 50%)", "radial-gradient(ellipse at 50% 50%,rgba(160,90,40,.1),transparent 55%)", "radial-gradient(ellipse at 35% 45%,rgba(90,50,140,.12),transparent 50%)", "radial-gradient(ellipse at 40% 60%,rgba(140,45,45,.1),transparent 50%)", "radial-gradient(ellipse at 25% 75%,rgba(35,110,150,.12),transparent 50%)", "radial-gradient(ellipse at 50% 30%,rgba(180,160,55,.08),transparent 50%)", "radial-gradient(ellipse at 70% 40%,rgba(110,35,110,.1),transparent 50%)", "radial-gradient(ellipse at 30% 50%,rgba(55,55,110,.12),transparent 50%)", "radial-gradient(ellipse at 50% 50%,rgba(200,165,55,.08),transparent 40%)"];
-const BUFF_POOL = [{
-  id: "bf_atk1",
-  name: "Fierce Qi",
-  icon: "\uE039",
-  desc: "+5% ATK",
-  rarity: "common",
-  stat: "atkPct",
-  val: 5
+const BLESS_KEYS = ["atkPct", "hpPct", "spd", "defFlat", "defPct", "critR", "critD", "eff", "effRes", "lifesteal", "pierce", "dmgReduce", "shieldPct", "hpRegen", "counterChance", "dodgeChance", "healPow", "dmgPct", "extraTurn", "reflect", "fortify", "ramp", "opener", "crStart", "lowHeal", "lowGuard", "lowPower", "foeHigh", "foeLow", "foeStrong", "crHit", "crCrit", "firstCrit", "fury", "leech", "undying", "nthHit", "perSpd", "crPull", "dodgeFirst"];
+const BLESS_TIERS = [{
+  lv: 10,
+  q: "Path"
 }, {
-  id: "bf_hp1",
-  name: "Iron Body",
-  icon: "\uE03A",
-  desc: "+8% HP, +3% DEF",
-  rarity: "common",
-  stat: "hpPct",
-  val: 8,
-  extra: {
-    defPct: 3
-  }
+  lv: 20,
+  q: "School"
 }, {
-  id: "bf_spd1",
-  name: "Swift Step",
-  icon: "\uE03B",
-  desc: "+8 SPD",
-  rarity: "common",
-  stat: "spd",
-  val: 8
+  lv: 30,
+  q: "When a battle starts"
 }, {
-  id: "bf_def1",
-  name: "Stone Shell",
-  icon: "\uE03C",
-  desc: "+5% DEF, +3 DEF",
-  rarity: "common",
-  stat: "defPct",
-  val: 5,
-  extra: {
-    defFlat: 3
-  }
+  lv: 40,
+  q: "Foundation"
 }, {
-  id: "bf_atk2",
-  name: "War Spirit",
-  icon: "\uE03D",
-  desc: "+12% ATK, +5% CRT",
-  rarity: "uncommon",
-  stat: "atkPct",
-  val: 12,
-  extra: {
-    critR: 5
-  }
+  lv: 50,
+  q: "When you are below half HP"
 }, {
-  id: "bf_hp2",
-  name: "Jade Skin",
-  icon: "\uE03E",
-  desc: "+12% HP, +4% RES",
-  rarity: "uncommon",
-  stat: "hpPct",
-  val: 12,
-  extra: {
-    effRes: 4
-  }
+  lv: 60,
+  q: "Effects"
 }, {
-  id: "bf_spd2",
-  name: "Wind Walk",
-  icon: "\uE03F",
-  desc: "+15 SPD, +5% CRT",
-  rarity: "uncommon",
-  stat: "spd",
-  val: 15,
-  extra: {
-    critR: 5
-  }
+  lv: 70,
+  q: "Against which enemy"
 }, {
-  id: "bf_def2",
-  name: "Turtle Guard",
-  icon: "\uE040",
-  desc: "+10% DEF, +5% HP",
-  rarity: "uncommon",
-  stat: "defPct",
-  val: 10,
-  extra: {
-    hpPct: 5
-  }
+  lv: 80,
+  q: "Tempo"
 }, {
-  id: "bf_crit",
-  name: "Eagle Eye",
-  icon: "\uE041",
-  desc: "+8% CRT, +12% CDM",
-  rarity: "rare",
-  stat: "critR",
-  val: 8,
-  extra: {
-    critD: 12
-  }
-}, {
-  id: "bf_pierce",
-  name: "Armor Break",
-  icon: "\uE042",
-  desc: "+8% pierce, +5% ATK",
-  rarity: "rare",
-  stat: "pierce",
-  val: 8,
-  extra: {
-    atkPct: 5
-  }
-}, {
-  id: "bf_drain",
-  name: "Blood Pact",
-  icon: "\uE043",
-  desc: "+5% lifesteal, +8% HP",
-  rarity: "rare",
-  stat: "lifesteal",
-  val: 5,
-  extra: {
-    hpPct: 8
-  }
-}, {
-  id: "bf_eff",
-  name: "Sage Mind",
-  icon: "\uE044",
-  desc: "+12% EFF, +5% RES",
-  rarity: "rare",
-  stat: "eff",
-  val: 12,
-  extra: {
-    effRes: 5
-  }
-}, {
-  id: "bf_shield",
-  name: "Aegis Ward",
-  icon: "\uE045",
-  desc: "+10% max shield, +8% DEF",
-  rarity: "rare",
-  stat: "defPct",
-  val: 8,
-  extra: {
-    shieldPct: 10
-  }
-}, {
-  id: "bf_burst",
-  name: "Killing Intent",
-  icon: "\uE046",
-  desc: "+18% ATK, +10% CDM, +5% pierce",
-  rarity: "epic",
-  stat: "atkPct",
-  val: 18,
-  extra: {
-    critD: 10,
-    pierce: 5
-  }
-}, {
-  id: "bf_tank",
-  name: "Immortal Body",
-  icon: "\uE047",
-  desc: "+15% HP, +12% DEF, +5% DMG reduce",
-  rarity: "epic",
-  stat: "hpPct",
-  val: 15,
-  extra: {
-    defPct: 12,
-    dmgReduce: 5
-  }
-}, {
-  id: "bf_all",
-  name: "Heavenly Dao",
-  icon: "\uE048",
-  desc: "+10% ATK+HP, +8 SPD, +5% CRT",
-  rarity: "legend",
-  stat: "all",
-  val: 10,
-  extra: {
-    spd: 8,
-    critR: 5
-  }
-}, {
-  id: "bf_regen",
-  name: "Living Qi",
-  icon: "\uE049",
-  desc: "+3% HP Regen/turn, +8% HP",
-  rarity: "rare",
-  stat: "hpPct",
-  val: 8,
-  extra: {
-    hpRegen: 3
-  }
-}, {
-  id: "bf_counter",
-  name: "Iron Will",
-  icon: "\uE04A",
-  desc: "+8% counter chance, +5% DEF",
-  rarity: "rare",
-  stat: "defPct",
-  val: 5,
-  extra: {
-    counterChance: 8
-  }
-}, {
-  id: "bf_dodge",
-  name: "Ghost Step",
-  icon: "\uE04B",
-  desc: "+6% dodge, +8 SPD",
-  rarity: "epic",
-  stat: "spd",
-  val: 8,
-  extra: {
-    dodgeChance: 6
-  }
+  lv: 90,
+  q: "Peak"
 }];
-function rollBuffChoices() {
-  const pool = [...BUFF_POOL];
-  const picks = [];
-  for (let i = 0; i < 3 && pool.length > 0; i++) {
-    const w = pool.map(b => {
-      const ri = RARITIES.indexOf(b.rarity);
-      return Math.max(1, 8 - ri * 1.5);
-    });
-    const tot = w.reduce((a, b) => a + b, 0);
-    let r = _globalRng.next() * tot;
-    for (let j = 0; j < pool.length; j++) {
-      r -= w[j];
-      if (r <= 0) {
-        picks.push(pool.splice(j, 1)[0]);
-        break;
-      }
-    }
-  }
-  return picks;
+const BLESS_PATHS = ["Offense", "Defense", "Speed"];
+const _b = (id, name, icon, s, t, mech) => ({
+  id,
+  name,
+  icon,
+  tier: +id[1],
+  path: id.length === 5 ? +id[3] : 0,
+  n: +id[id.length - 1],
+  s,
+  t,
+  mech: !!mech
+});
+const BLESS_NODES = [_b("b1.1", "Assault", "\uE027", {
+  dmgPct: 16
+}, v => `+${v.dmgPct}% DMG`), _b("b1.2", "Guard", "\uE02C", {
+  dmgReduce: 8
+}, v => `-${v.dmgReduce}% DMG taken`), _b("b1.3", "Haste", "\uE03B", {
+  spd: 12
+}, v => `+${v.spd} SPD`), _b("b2.11", "Keen Edge", "\uE041", {
+  critR: 12,
+  critD: 30
+}, v => `+${v.critR}% CRT, +${v.critD}% CDM`), _b("b2.12", "Armor Breaker", "\uE042", {
+  pierce: 25,
+  dmgPct: 15
+}, v => `+${v.pierce}% pierce, +${v.dmgPct}% DMG`), _b("b2.13", "Battle Trance", "\uE039", {
+  ramp: 8
+}, v => `Each turn you take adds +${v.ramp}% DMG, up to 5 times per battle`, 1), _b("b2.21", "Rampart", "\uE045", {
+  shieldPct: 7,
+  hpPct: 5
+}, v => `Start each battle with a shield of ${v.shieldPct}% max HP, +${v.hpPct}% HP`), _b("b2.22", "Riposte", "\uE04A", {
+  counterChance: 12,
+  defPct: 6
+}, v => `+${v.counterChance}% counter chance, +${v.defPct}% DEF`), _b("b2.23", "Evergreen", "\uE00C", {
+  hpRegen: .7,
+  hpPct: 6
+}, v => `Recover ${v.hpRegen}% max HP each turn, +${v.hpPct}% HP`), _b("b2.31", "Second Wind", "\uE03F", {
+  extraTurn: 12
+}, v => `${v.extraTurn}% chance to act again after your turn`, 1), _b("b2.32", "Pressure", "\uE022", {
+  crPull: 16
+}, v => `Your hits push the target back ${v.crPull}% CR`, 1), _b("b2.33", "Mist Step", "\uE007", {
+  dodgeChance: 12
+}, v => `+${v.dodgeChance}% dodge`), _b("b3.1", "First Guard", "\uE036", {
+  shieldPct: 5
+}, v => `Shield of ${v.shieldPct}% max HP`), _b("b3.2", "Quick Start", "\uE057", {
+  crStart: 45
+}, v => `+${v.crStart}% CR after your first turn`, 1), _b("b3.3", "Opening Force", "\uE016", {
+  opener: 32
+}, v => `+${v.opener}% DMG in your first 3 turns`, 1), _b("b4.1", "Strength", "\uE03A", {
+  atkPct: 35
+}, v => `+${v.atkPct}% ATK`), _b("b4.2", "Vitality", "\uE043", {
+  hpPct: 18
+}, v => `+${v.hpPct}% HP`), _b("b4.3", "Toughness", "\uE03C", {
+  defPct: 36
+}, v => `+${v.defPct}% DEF`), _b("b5.1", "Relief", "\uE08B", {
+  lowHeal: 10
+}, v => `Once per battle, heal ${v.lowHeal}% max HP at the start of your turn`, 1), _b("b5.2", "Hold Firm", "\uE02D", {
+  lowGuard: 18
+}, v => `-${v.lowGuard}% DMG taken`, 1), _b("b5.3", "Backlash", "\uE00A", {
+  lowPower: 42
+}, v => `+${v.lowPower}% DMG`, 1), _b("b6.1", "Insight", "\uE06D", {
+  eff: 35,
+  dmgPct: 8
+}, v => `+${v.eff}% EFF, +${v.dmgPct}% DMG`), _b("b6.2", "Composure", "\uE062", {
+  effRes: 35,
+  dmgReduce: 6
+}, v => `+${v.effRes}% RES, -${v.dmgReduce}% DMG taken`), _b("b6.3", "Clear Mind", "\uE044", {
+  fortify: 3,
+  spd: 6
+}, v => `Debuffs cannot land on you in the first ${v.fortify} turns of a battle, +${v.spd} SPD`, 1), _b("b7.1", "Breakthrough", "\uE005", {
+  foeHigh: 50
+}, v => `+${v.foeHigh}% DMG to enemies above 70% HP`, 1), _b("b7.2", "Finisher", "\uE082", {
+  foeLow: 55
+}, v => `+${v.foeLow}% DMG to enemies below 70% HP`, 1), _b("b7.3", "Giant Slayer", "\uE07B", {
+  foeStrong: 38
+}, v => `+${v.foeStrong}% DMG to elites, bosses and other heroes`, 1), _b("b8.1", "Fleetness", "\uE06B", {
+  spd: 12
+}, v => `+${v.spd} SPD`), _b("b8.2", "Reaction", "\uE01C", {
+  crHit: 5
+}, v => `+${v.crHit}% CR each time you are hit`, 1), _b("b8.3", "Momentum", "\uE017", {
+  crCrit: 12
+}, v => `+${v.crCrit}% CR after a turn with a critical hit`, 1), _b("b9.11", "First Blood", "\uE05E", {
+  firstCrit: 120
+}, v => `Your first attack in each battle always crits and deals +${v.firstCrit}% DMG`, 1), _b("b9.12", "Frenzy", "\uE065", {
+  fury: 90
+}, v => `The less HP you have, the harder you hit: up to +${v.fury}% DMG`, 1), _b("b9.13", "Life Drinker", "\uE070", {
+  leech: 1.5
+}, v => `Heal ${v.leech}% max HP after every turn in which you deal damage`, 1), _b("b9.21", "Undying", "\uE072", {
+  undying: 40
+}, v => `Once per stage or duel, a killing blow leaves you with ${v.undying}% HP instead`, 1), _b("b9.22", "Thornmail", "\uE01B", {
+  reflect: 25,
+  dmgReduce: 11
+}, v => `Reflect ${v.reflect}% of the damage you take, -${v.dmgReduce}% DMG taken`), _b("b9.23", "Golden Body", "\uE047", {
+  nthHit: 5
+}, v => `Every ${v.nthHit}th hit you take does nothing`, 1), _b("b9.31", "Godspeed", "\uE003", {
+  perSpd: 7
+}, v => `+${v.perSpd}% DMG for every 10 SPD above 100`, 1), _b("b9.32", "Steal the Beat", "\uE049", {
+  crPull: 18,
+  spd: 6
+}, v => `Your hits push the target back ${v.crPull}% CR, +${v.spd} SPD`, 1), _b("b9.33", "Shadow Self", "\uE063", {
+  dodgeFirst: 1,
+  dodgeChance: 12
+}, v => `Dodge the first hit of each battle, +${v.dodgeChance}% dodge`, 1)];
+const BLESS_MAP = Object.fromEntries(BLESS_NODES.map(n => [n.id, n]));
+const blessText = n => n.t(n.s);
+function blessPicks(buffs) {
+  const out = Array(9).fill(null);
+  (buffs || []).forEach(b => {
+    const n = b && BLESS_MAP[b.id];
+    if (n) out[n.tier - 1] = n;
+  });
+  return out;
 }
-function applyBuff(s, buff) {
-  return {
-    ...s,
-    buffs: [...(s.buffs || []), {
-      ...buff
-    }]
-  };
+const blessPath = picks => picks[0] ? picks[0].n : 0;
+function blessChoices(tier, path) {
+  return BLESS_NODES.filter(n => n.tier === tier && (!n.path || n.path === path));
+}
+const blessOpen = cl => REALM_RANK(cl || 1);
+const blessMissing = p => Math.max(0, blessOpen(p.cl) - blessPicks(p.buffs).slice(0, blessOpen(p.cl)).filter(Boolean).length);
+function pickBlessing(buffs, id) {
+  const n = BLESS_MAP[id];
+  if (!n) return buffs || [];
+  const picks = blessPicks(buffs);
+  if (n.path && n.path !== blessPath(picks)) return buffs || [];
+  picks[n.tier - 1] = n;
+  if (n.tier === 1) [2, 9].forEach(t => {
+    const o = picks[t - 1];
+    if (o && o.path !== n.n) picks[t - 1] = BLESS_MAP[`b${t}.${n.n}${o.n}`];
+  });
+  return picks.filter(Boolean).map(x => ({
+    id: x.id
+  }));
+}
+function blessProblem(ids, cl) {
+  if (!Array.isArray(ids) || ids.length > 9) return "blessings";
+  const ns = ids.map(id => BLESS_MAP[id]);
+  if (ns.some(n => !n)) return "blessings";
+  if (new Set(ns.map(n => n.tier)).size !== ns.length || ns.some(n => n.tier > blessOpen(cl))) return "blessings";
+  const root = ns.find(n => n.tier === 1);
+  return ns.some(n => n.path && (!root || n.path !== root.n)) ? "blessings" : null;
 }
 function getBuffBonuses(buffs) {
   return inBattle(2, buffs, _buffBonuses);
 }
 function _buffBonuses(buffs) {
-  const b = {
-    atkPct: 0,
-    hpPct: 0,
-    spd: 0,
-    defFlat: 0,
-    defPct: 0,
-    critR: 0,
-    critD: 0,
-    eff: 0,
-    effRes: 0,
-    lifesteal: 0,
-    pierce: 0,
-    dmgReduce: 0,
-    shieldPct: 0,
-    hpRegen: 0,
-    counterChance: 0,
-    dodgeChance: 0,
-    healPow: 0
-  };
+  const b = {};
+  BLESS_KEYS.forEach(k => b[k] = 0);
   (buffs || []).forEach(bf => {
-    if (bf.stat === "all") {
-      b.atkPct += bf.val;
-      b.hpPct += bf.val;
-      b.spd += 5;
-    } else if (b[bf.stat] !== undefined) b[bf.stat] += bf.val;
-    if (bf.extra) Object.entries(bf.extra).forEach(([k, v]) => {
-      if (b[k] !== undefined) b[k] += v;
-    });
+    const n = BLESS_MAP[bf.id];
+    if (n) Object.entries(n.s).forEach(([k, v]) => b[k] += v);
   });
   return b;
 }
+function blessDmgMult(cs, opts, spd) {
+  let p = 0;
+  const t = opts.tgt,
+    hp = opts.hpPct ?? 1,
+    bt = opts.bt ?? cs.bt;
+  if (bt !== undefined) {
+    if (cs.ramp) p += cs.ramp * Math.min(5, bt);
+    if (cs.opener && bt < 3) p += cs.opener;
+    if (cs.firstCrit && bt === 0) p += cs.firstCrit;
+  }
+  if (cs.lowPower && hp < .5) p += cs.lowPower;
+  if (cs.fury) p += cs.fury * (1 - Math.min(1, Math.max(0, hp)));
+  if (cs.perSpd) p += cs.perSpd * Math.max(0, spd - 100) / 10;
+  if (t && t.maxHp) {
+    const r = t.hp / t.maxHp;
+    if (cs.foeHigh && r > .7) p += cs.foeHigh;
+    if (cs.foeLow && r <= .7) p += cs.foeLow;
+    if (cs.foeStrong && (t.isBoss || t.isElite || t.hero)) p += cs.foeStrong;
+  }
+  return 1 + p / 100;
+}
 function rollRarity(stage = 1, mode = "normal") {
   const boost = (mode === "endless" ? 3 : 0) + Math.floor((stage - 1) / 3);
-  const w = [40, 24, 18, 11, 5, 2].map((v, i) => i === 0 ? v : Math.min(v + boost, 45));
-  w[0] = Math.max(6, 100 - w.slice(1).reduce((a, b) => a + b, 0));
+  const w = [0, 24 + boost, 18 + boost, 11 + boost, 5 + boost * .5, 2 + boost * .1].map(v => Math.min(v, 45));
+  w[0] = Math.max(6, 100 - w.reduce((a, b) => a + b, 0));
   const tot = w.reduce((a, b) => a + b, 0);
   let r = _globalRng.next() * tot;
   for (let i = 0; i < RARITIES.length; i++) {
@@ -5776,19 +5523,12 @@ function getVisibleSubCount(e) {
 }
 function calcGearScore(e) {
   if (!e || e.type !== "equip") return 0;
-  const mainV = mainStatValue(e);
-  const spdMult = e.mainStat === "spd" ? 1.5 : 1;
-  const mainScore = ["critR", "critD"].includes(e.mainStat) ? mainV * 1.5 : e.mainStat === "spd" ? mainV * spdMult : mainV;
-  const vis = getVisibleSubCount(e);
-  let score = mainScore * 1.2;
-  (e.allSubStats || []).slice(0, vis).forEach(s => {
-    const mult = s.key === "spd" ? 1.8 : s.key.includes("Pct") ? 1.5 : 1;
-    score += s.val * mult;
+  const T = MAINSTAT_TABLE[e.mainStat];
+  let sc = (T ? mainStatValue(e) / T[15] : .5) * 40;
+  (e.allSubStats || []).slice(0, getVisibleSubCount(e)).forEach(s => {
+    sc += subStatValue(e, s) / (STAT_INCREASE[s.key]?.[1] || 9) * 10;
   });
-  const ri = RARITIES.indexOf(e.rarity);
-  score *= 1 + ri * 0.15;
-  if (e.setId) score *= 1.1;
-  return Math.round(score);
+  return Math.round(sc);
 }
 function makeMartialItem(stage = 1, mode = "normal") {
   const pool = MARTIAL_SCHOOLS;
@@ -5840,7 +5580,7 @@ function makeEnhanceStone() {
     name: "Enhance Stone",
     icon: "\uE05F",
     rarity: "epic",
-    desc: "Enhance +15 gear: boost all stats",
+    desc: "Every line of a +15 piece +8%, once",
     cp: 0
   };
 }
@@ -5873,6 +5613,38 @@ function addToInv(inv, item) {
     ...item,
     count: item.count || 1
   }];
+}
+function lineRange(rarity, key, rolls) {
+  const b = BASE_SUB[rarity]?.[key],
+    i = STAT_INCREASE[key];
+  if (!b || !i) return [1, 1];
+  return [b[0] + rolls * i[0], b[1] + rolls * i[1]];
+}
+function lineQuality(rarity, sub) {
+  const [lo, hi] = lineRange(rarity, sub.key, sub.rolls || 0);
+  return hi > lo ? clamp((sub.val - lo) / (hi - lo), 0, 1) : 1;
+}
+const reforgeCeil = (e, i) => e.reforgedSub === i && typeof e.rfQ === "number" ? e.rfQ : lineQuality(e.rarity, e.allSubStats[i]);
+function reforgeRange(e, i, key) {
+  const [lo, hi] = lineRange(e.rarity, key, e.allSubStats[i].rolls || 0);
+  return [lo, Math.floor(lo + (hi - lo) * reforgeCeil(e, i))];
+}
+function canReforge(e, i, key) {
+  return !!(e && e.type === "equip" && e.level >= 15 && e.allSubStats?.[i] && (e.reforgedSub == null || e.reforgedSub === i) && key !== e.mainStat && STAT_INCREASE[key] && !e.allSubStats.some((s, j) => j !== i && s.key === key));
+}
+function reforgeLine(e, i, key, rnd) {
+  const q = reforgeCeil(e, i),
+    [lo, hi] = lineRange(e.rarity, key, e.allSubStats[i].rolls || 0);
+  return {
+    ...e,
+    reforgedSub: i,
+    rfQ: q,
+    allSubStats: e.allSubStats.map((s, j) => j === i ? {
+      ...s,
+      key,
+      val: Math.floor(lo + (hi - lo) * q * rnd)
+    } : s)
+  };
 }
 function makeBreakthroughPill(stage) {
   const rank = clamp(Math.floor((stage - 1) / 2), 0, 8);
@@ -5993,7 +5765,7 @@ function _equipStats(equips) {
     const mainAtLv = mainStatValue(e);
     add(e.mainStat, mainAtLv);
     const vis = getVisibleSubCount(e);
-    (e.allSubStats || []).slice(0, vis).forEach(sub => add(sub.key, sub.val));
+    (e.allSubStats || []).slice(0, vis).forEach(sub => add(sub.key, subStatValue(e, sub)));
   });
   const {
     bonuses
@@ -6054,25 +5826,25 @@ function calcSpd(equips, buffs, mastery) {
   const es = getEquipStats(equips);
   const bb = getBuffBonuses(buffs);
   const mb = mastery || {};
-  return 100 + es.spd + bb.spd + (mb.spd || 0);
+  return r1(100 + es.spd + bb.spd + (mb.spd || 0));
 }
 function calcEff(equips, buffs, mastery) {
   const es = getEquipStats(equips);
   const bb = getBuffBonuses(buffs);
   const mb = mastery || {};
-  return es.eff + (bb.eff || 0) + (mb.eff || 0);
+  return r1(es.eff + (bb.eff || 0) + (mb.eff || 0));
 }
 function calcEffRes(equips, buffs, mastery) {
   const es = getEquipStats(equips);
   const bb = getBuffBonuses(buffs);
   const mb = mastery || {};
-  return es.effRes + (bb.effRes || 0) + (mb.effRes || 0);
+  return r1(es.effRes + (bb.effRes || 0) + (mb.effRes || 0));
 }
 function calcCritR(equips, buffs, mastery) {
   const es = getEquipStats(equips);
   const bb = getBuffBonuses(buffs);
   const mb = mastery || {};
-  return 5 + es.critR + (bb.critR || 0) + (mb.critR || 0);
+  return r1(5 + es.critR + (bb.critR || 0) + (mb.critR || 0));
 }
 function calcCritD(equips, buffs, mastery) {
   const es = getEquipStats(equips);
@@ -6080,8 +5852,8 @@ function calcCritD(equips, buffs, mastery) {
   const mb = mastery || {};
   let cr = calcCritR(equips, buffs, mastery);
   let cd = 150 + es.critD + (bb.critD || 0) + (mb.critD || 0);
-  if (cr > 100) cd += Math.floor((cr - 100) * 2);
-  return cd;
+  if (cr > 100) cd += (cr - 100) * 2;
+  return r1(cd);
 }
 function softCap(v, soft, hard) {
   v = Math.max(0, v);
@@ -6114,6 +5886,7 @@ function combatStats(equips, buffs, mastery) {
     burnTaken: t("burnTaken"),
     debuffDur: t("debuffDur"),
     fortify: Math.max(0, t("fortify")),
+    ...Object.fromEntries(["ramp", "opener", "crStart", "lowHeal", "lowGuard", "lowPower", "foeHigh", "foeLow", "foeStrong", "crHit", "crCrit", "firstCrit", "fury", "leech", "undying", "nthHit", "perSpd", "crPull", "dodgeFirst"].map(k => [k, bb[k] || 0])),
     nullifyOnDodge: Math.max(0, t("nullifyOnDodge")),
     defBreak: Math.max(0, t("defBreak")),
     dualAtk: Math.max(0, t("dualAtk")),
@@ -6249,13 +6022,29 @@ function freshCounts(enemies) {
     _fx: null
   };
 }
-const SCALE_MULT = {
-  atk: 1.0,
-  spd: 1.15,
-  def: 1.6,
-  hp: 0.20,
-  atk_elem: 1.05
+const ART_K = {
+  spd0: .28,
+  spdPer: 285,
+  def: 1.35,
+  defAtk: .35,
+  hpAtk: .36,
+  hp: .042,
+  elem: 1.05
 };
+function artStat(ss, st, move) {
+  const {
+    atk,
+    spd,
+    def,
+    hp
+  } = st;
+  if (ss === "spd") return atk * (ART_K.spd0 + spd / ART_K.spdPer);
+  if (ss === "def") return def * ART_K.def * (move?.defScale || 1) + atk * ART_K.defAtk + (move?.hpScale ? hp * move.hpScale / 100 : 0);
+  if (ss === "hp") return atk * ART_K.hpAtk + hp * ART_K.hp;
+  return ss === "atk_elem" ? atk * ART_K.elem : atk;
+}
+const HERO_DEF_K = 1000;
+const afterDef = (raw, def) => raw * HERO_DEF_K / (HERO_DEF_K + Math.max(0, def));
 const DEF_K = 1200;
 function enemyDefMult(tgt, move, cs) {
   if (!tgt || !tgt.def) return 1;
@@ -6273,20 +6062,13 @@ function moveBaseDmg(equips, stage, move, school, tElem, pElem, maxHp, cl, buffs
   const def = calcDef(equips, cl, buffs, mastery);
   if (cs.defAtk > 0) atk = Math.floor(atk + def * cs.defAtk / 100);
   if (cs.highHpAtk > 0 && (hpPct ?? 1) > 0.8) atk = Math.floor(atk * (1 + cs.highHpAtk / 100));
-  const ss = school?.scaleStat || "atk";
-  const sm = SCALE_MULT[ss] || 1.0;
   const rm = RARITY_MULT[school?.rarity] || 1.0;
-  if (ss === "spd") return Math.floor(spd * move.power * sm * rm);
-  if (ss === "def") return Math.floor((def * sm * (move.defScale || 1) + atk * 0.3 + (move.hpScale ? maxHp * SCALE_MULT.hp * move.hpScale / 100 : 0)) * move.power * rm);
-  if (ss === "hp") {
-    const convRate = Math.min(1.0, 1.0 - Math.max(0, (maxHp - 1000) / 6000) * 0.25);
-    return Math.floor(maxHp * move.power * sm * convRate * rm);
-  }
-  if (ss === "atk_elem") {
-    const em = elemMult(pElem, tElem);
-    return Math.floor(atk * move.power * Math.max(em * sm, 1.05) * rm);
-  }
-  return Math.floor(atk * move.power * sm * rm);
+  return Math.floor(artStat(school?.scaleStat || "atk", {
+    atk,
+    spd,
+    def,
+    hp: calcMaxHp(equips, stage, cl, buffs, mastery)
+  }, move) * move.power * rm);
 }
 function branchCritBonus(move, tgt) {
   return (move.bonusCrit || 0) + (move.echoCritBonus && (tgt?.afterimageStacks || 0) >= 2 ? move.echoCritBonus : 0);
@@ -6300,16 +6082,16 @@ function calcMoveDmg(equips, stage, move, school, tElem, pElem, maxHp, cl = 1, b
   const critR = Math.min(calcCritR(equips, buffs, mastery), 100);
   const critD = calcCritD(equips, buffs, mastery);
   let effCritR = critR;
-  if (isCountered(pElem, tElem)) effCritR = Math.max(0, effCritR - 20);
   if (elemMult(pElem, tElem) > 1) effCritR += cs.elemCrit;
   effCritR += branchCritBonus(move, opts.tgt);
-  const isCrit = combatChance(effCritR);
+  const rolled = combatChance(effCritR);
+  const isCrit = rolled || cs.firstCrit > 0 && (opts.bt ?? cs.bt) === 0;
   fxAdd(true, "hit");
   if (isCrit) fxAdd(true, "crit");
   if (isCrit) base = Math.floor(base * (critD + (move.bonusCritD || 0)) / 100);
   const em2 = elemMult(pElem, tElem);
   base = Math.floor(base * em2);
-  base = Math.floor(base * (1 + cs.dmgPct / 100) * (opts.atkDown ? 0.88 : 1) * (opts.atkUp ? 1.1 : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs));
+  base = Math.floor(base * (1 + cs.dmgPct / 100) * (opts.atkDown ? 0.88 : 1) * (opts.atkUp ? 1.1 : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs) * blessDmgMult(cs, opts, calcSpd(equips, buffs, mastery) + martialPassives(school).spdBonus));
   return {
     dmg: Math.max(1, base + combatInt(-2, 3)),
     isCrit
@@ -6319,13 +6101,13 @@ function previewDmg(equips, stage, move, school, tElem, pElem, maxHp, cl = 1, bu
   const cs = opts.cs || combatStats(equips, buffs, mastery);
   let base = moveBaseDmg(equips, stage, move, school, tElem, pElem, maxHp, cl, buffs, mastery, cs, opts.hpPct);
   let critR = Math.min(calcCritR(equips, buffs, mastery), 100);
-  if (isCountered(pElem, tElem)) critR = Math.max(0, critR - 20);
   if (elemMult(pElem, tElem) > 1) critR += cs.elemCrit;
   critR += branchCritBonus(move, opts.tgt);
+  if (cs.firstCrit > 0 && (opts.bt ?? cs.bt) === 0) critR = 100;
   critR = Math.min(critR, 100) / 100;
   const critD = (calcCritD(equips, buffs, mastery) + (move.bonusCritD || 0)) / 100;
   base = Math.floor(base * (1 + critR * (critD - 1)));
-  base = Math.floor(base * elemMult(pElem, tElem) * (1 + cs.dmgPct / 100) * (opts.atkDown ? 0.88 : 1) * (opts.atkUp ? 1.1 : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs));
+  base = Math.floor(base * elemMult(pElem, tElem) * (1 + cs.dmgPct / 100) * (opts.atkDown ? 0.88 : 1) * (opts.atkUp ? 1.1 : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs) * blessDmgMult(cs, opts, calcSpd(equips, buffs, mastery) + martialPassives(school).spdBonus));
   return Math.max(1, base);
 }
 const ENEMY_SPD_SOFT = 100,
@@ -6508,6 +6290,17 @@ function reviveBosses(enemies, log) {
   });
   return changed ? out : enemies;
 }
+function heroDebTick(v) {
+  const r = {
+    ...v
+  };
+  if (r.defBreakTurns) r.defBreakTurns--;
+  if (r.defDownTurns) {
+    r.defDownTurns--;
+    if (!r.defDownTurns) r.defDown = 0;
+  }
+  return r;
+}
 function retarget(s) {
   if (!s || !s.enemies?.length) return s;
   if (s.enemies[s.targetIdx]?.hp > 0) return s;
@@ -6528,14 +6321,6 @@ function resolveEnemyPhase(state) {
 function _enemyPhase(state) {
   if (state.mode === "pvp") {
     if (state.phase !== "combat") return state;
-    const p = state.pvp || {};
-    if (p.pActed && !p.gActed && state.enemies[0]?.hp > 0) state = {
-      ...state,
-      enemies: [{
-        ...state.enemies[0],
-        cr: Math.max(100, state.enemies[0].cr || 0)
-      }]
-    };
     const r = retarget(_resolveEnemyPhase(retarget(state)));
     return r.phase === "dead" ? duelOver({
       ...r,
@@ -6643,6 +6428,30 @@ function _resolveEnemyPhase(state) {
     });
     return true;
   };
+  const saved = () => {
+    if (hp <= 0 && cs.undying > 0 && state._undyingStage !== state.stage) {
+      hp = Math.max(1, Math.floor(maxHp * cs.undying / 100));
+      state = {
+        ...state,
+        _undyingStage: state.stage
+      };
+      fxAdd(true, "revive");
+      log.push({
+        id: uid(),
+        msg: `✦ Undying: you stay up with ${hp} HP`,
+        cls: "merge"
+      });
+      return true;
+    }
+    return tryRevive();
+  };
+  if (roundNum === 0 && !pfx.begun) {
+    pfx = {
+      ...pfx,
+      begun: 1
+    };
+    if (cs.dodgeFirst > 0) dg += cs.dodgeFirst;
+  }
   function doEnemyTurn(eidx) {
     const e = enemies[eidx];
     if (!e || e.hp <= 0) return;
@@ -6652,6 +6461,11 @@ function _resolveEnemyPhase(state) {
       stunned: false,
       cr: 0
     };
+    if (ne.season) {
+      ne.turnN = (ne.turnN || 0) + 1;
+      ne.rise = (ne.rise || 1) * SEASON.grow;
+      if (ne.turnN % SEASON_ORDER.length === 0) ne.held = {};
+    }
     if (ne.spdDown) ne.spdDown = Math.max(0, ne.spdDown - 1);
     if (ne.defBreakTurns > 0) ne.defBreakTurns = Math.max(0, ne.defBreakTurns - 1);
     if (ne.defBuff > 0) ne.defBuff--;
@@ -6708,8 +6522,7 @@ function _resolveEnemyPhase(state) {
       fxAdd(false, "skip");
       ne = {
         ...ne,
-        stunned: false,
-        stunImm: !!ne.hero
+        stunned: false
       };
       enemies = enemies.map((en, j) => j === eidx ? ne : en);
       log.push({
@@ -6738,6 +6551,10 @@ function _resolveEnemyPhase(state) {
       const ga = ghostAct(state, curP, ne);
       hp = ga.cur.hp;
       pShield = ga.cur.shield;
+      if (ga.cur.clone !== state.clone) state = {
+        ...state,
+        clone: ga.cur.clone
+      };
       pfx = ga.cur.pfx;
       dg = ga.cur.dodge;
       ref = ga.cur.reflectActive;
@@ -6747,7 +6564,6 @@ function _resolveEnemyPhase(state) {
         ghost: ga.ghost,
         pvp: {
           ...(state.pvp || {}),
-          gActed: true,
           first: state.pvp?.first || "def"
         }
       };
@@ -6763,8 +6579,7 @@ function _resolveEnemyPhase(state) {
         k: uid()
       };
       state._statDmgReceived = (state._statDmgReceived || 0) + ga.dealt;
-      if (hp <= 0 && !tryRevive()) return "dead";
-      if (!state.pvp.pActed) pcr = Math.max(pcr, 100);
+      if (hp <= 0 && !saved()) return "dead";
       return;
     }
     if (ne.isBoss && !ne.enraged && ne.hp / ne.maxHp < 0.30) {
@@ -6789,7 +6604,7 @@ function _resolveEnemyPhase(state) {
       aoe: false
     }];
     const cds = ne.skillCds || skills.map(() => 0);
-    const si = provoked ? 0 : chooseEnemySkill(ne, skills, cds);
+    const si = ne.season ? SEASON_ORDER[(ne.turnN - 1) % SEASON_ORDER.length] : provoked ? 0 : chooseEnemySkill(ne, skills, cds);
     if (provoked) log.push({
       id: uid(),
       msg: `❗ ${ne.name} is provoked — basic attack only`,
@@ -6804,6 +6619,17 @@ function _resolveEnemyPhase(state) {
       name: skName,
       k: uid()
     };
+    if (sk.open) {
+      ne.defBreakTurns = Math.max(ne.defBreakTurns || 0, 1);
+      ne.skillCds = newCds;
+      log.push({
+        id: uid(),
+        msg: `◯ ${ne.name} opens its ring: it takes 50% more damage until its next turn`,
+        cls: "merge"
+      });
+      enemies = enemies.map((en, j) => j === eidx ? ne : en);
+      return;
+    }
     if (sk.buff === "def_up") {
       ne.defBuff = 3;
       ne.skillCds = newCds;
@@ -6869,14 +6695,15 @@ function _resolveEnemyPhase(state) {
     }
     const attackOnce = scale => {
       const baseDef = calcDef(equips, cl, buffs, mastery);
-      const totalDef = baseDef + (defLeft > 0 ? defAmt : 0);
-      let rawA = Math.floor(ne.atk * (sk.mult || 1.0) * scale);
-      if (ne.enraged) rawA = Math.floor(rawA * 1.1);
+      const totalDef = sk.pierce ? 0 : baseDef + (defLeft > 0 ? defAmt : 0);
+      let rawA = Math.floor(ne.atk * (sk.mult || 1.0) * scale * (ne.season ? ne.rise : furyMult(state)));
+      if (ne.enraged && !ne.season) rawA = Math.floor(rawA * 1.1);
       if ((ne.atkUp || 0) > 0) rawA = Math.floor(rawA * 1.1);
       if ((ne.atkDown || 0) > 0) rawA = Math.floor(rawA * (1 - (ne.atkDownPct || 12) / 100));
       if (mp.afterimageDmgReduce && (ne.afterimageStacks || 0) > 0) rawA = Math.floor(rawA * (1 - Math.min(15, ne.afterimageStacks * mp.afterimageDmgReduce) / 100));
       const raw = Math.max(1, rawA + combatInt(-2, 3));
-      const dmg = Math.max(1, Math.floor((raw - Math.floor(totalDef * 0.45)) * (1 - dmgReduce)));
+      let dmg = Math.max(1, Math.floor(afterDef(raw, totalDef) * (1 - dmgReduce)));
+      if (cs.lowGuard > 0 && hp < maxHp * .5) dmg = Math.max(1, Math.floor(dmg * (1 - cs.lowGuard / 100)));
       if (dg > 0) {
         dg--;
         fxAdd(true, "dodge");
@@ -6903,6 +6730,21 @@ function _resolveEnemyPhase(state) {
           });
         }
         return;
+      }
+      if (cs.nthHit > 0 && !(state.clone?.hp > 0)) {
+        pfx = {
+          ...pfx,
+          hitN: (pfx.hitN || 0) + 1
+        };
+        if (pfx.hitN % cs.nthHit === 0) {
+          fxAdd(true, "dodge");
+          log.push({
+            id: uid(),
+            msg: `🔷 Golden Body stops ${skName}`,
+            cls: "skill"
+          });
+          return;
+        }
       }
       let fd = dmg;
       let cloneHit = false;
@@ -6953,7 +6795,7 @@ function _resolveEnemyPhase(state) {
             cls: "boss"
           });
           if (cloneState.deathBombPct) {
-            const bombDmg = Math.floor((cloneState.maxHp - 0) * cloneState.deathBombPct / 100 * 1.6);
+            const bombDmg = Math.floor((cloneState.maxHp - 0) * cloneState.deathBombPct / 100 * (cloneState.bombMult || 1.6));
             enemies = enemies.map(en => en.hp > 0 ? {
               ...en,
               hp: Math.max(0, en.hp - bombDmg)
@@ -6995,8 +6837,8 @@ function _resolveEnemyPhase(state) {
           cls: "skill"
         });
       }
-      if (bonuses.reflect > 0) {
-        const rr = Math.floor(dmg * bonuses.reflect / 100);
+      if (cs.reflect > 0) {
+        const rr = Math.floor((dmg + baseDef * REFLECT_DEF) * cs.reflect / 100);
         fxAdd(true, "reflect", rr);
         ne = {
           ...ne,
@@ -7015,7 +6857,7 @@ function _resolveEnemyPhase(state) {
         });
       }
       hp = Math.max(0, hp - fd);
-      defLeft = Math.max(0, defLeft - 1);
+      if (cs.crHit > 0 && !cloneHit) pcr = Math.min(100, pcr + cs.crHit);
       const es0 = state._entityStats[e.id] || {
         dmg: 0,
         name: e.name,
@@ -7065,7 +6907,7 @@ function _resolveEnemyPhase(state) {
           hp: Math.min(ne.maxHp, ne.hp + h)
         };
       }
-      if (hp <= 0 && !tryRevive()) return "dead";
+      if (hp <= 0 && !saved()) return "dead";
       if (!cloneHit && cs.counter > 0 && ne.hp > 0 && combatChance(cs.counter)) {
         const s1 = martial?.moves?.[0] || DEFAULT_S1;
         const {
@@ -7073,6 +6915,7 @@ function _resolveEnemyPhase(state) {
         } = calcMoveDmg(equips, state.stage, s1, martial, ne.elemId, elem?.id, maxHp, cl, buffs, mastery, {
           tgt: ne,
           cs,
+          bt: Math.max(1, pfx.bt || 0),
           hpPct: hp / maxHp,
           atkDown: (pfx.atkDown || 0) > 0
         });
@@ -7165,6 +7008,7 @@ function _resolveEnemyPhase(state) {
           currentCd: Math.max(0, (m.currentCd || 0) - 1)
         }))
       };
+      defLeft = Math.max(0, defLeft - 1);
       let cl2 = state.clone || null;
       if (cl2 && cl2.hp > 0) {
         cl2 = {
@@ -7211,6 +7055,23 @@ function _resolveEnemyPhase(state) {
           });
         }
       }
+      if (cs.lowHeal > 0 && !pfx.lowHealed && hp < maxHp * .5) {
+        const h = Math.min(maxHp - hp, healAmt(maxHp * cs.lowHeal / 100));
+        pfx = {
+          ...pfx,
+          lowHealed: 1
+        };
+        if (h > 0) {
+          hp += h;
+          statHealed += h;
+          fxAdd(true, "regen", h);
+          log.push({
+            id: uid(),
+            msg: `💚 Relief +${h}`,
+            cls: "skill"
+          });
+        }
+      }
       if ((pfx.burnTurns || 0) > 0) {
         const d = Math.max(1, Math.floor(pfx.burnDmg * (1 + cs.burnTaken / 100)));
         fxAdd(false, "burn", Math.min(hp, d));
@@ -7247,6 +7108,10 @@ function _resolveEnemyPhase(state) {
         });
       }
       const dec = k => Math.max(0, (pfx[k] || 0) - 1);
+      if (pfx.v) pfx = {
+        ...pfx,
+        v: heroDebTick(pfx.v)
+      };
       pfx = {
         ...pfx,
         spdDown: dec("spdDown"),
@@ -7256,14 +7121,18 @@ function _resolveEnemyPhase(state) {
         regenTurns: dec("regenTurns"),
         atkUp: dec("atkUp")
       };
-      if (hp <= 0 && !tryRevive()) return deadState();
+      if (hp <= 0 && !saved()) return deadState();
     }
     roundNum++;
+    if ((state._playerTurns || 0) === FURY_FROM - 1) log.push({
+      id: uid(),
+      msg: state.mode === "pvp" ? "🔥 Both heroes grow furious: damage +10% every turn" : "🔥 The enemies grow furious: ATK +10% every turn",
+      cls: "boss"
+    });
     if (pfx.stun) {
       pfx = {
         ...pfx,
-        stun: false,
-        stunImm: state.mode === "pvp"
+        stun: false
       };
       pcr = 0;
       fxAdd(true, "skip");
@@ -7299,12 +7168,36 @@ function _resolveEnemyPhase(state) {
     _statHealed: statHealed
   };
 }
+const ENEMY_CURVE = {
+  hp: [900, 66],
+  atk: [110, 22, .33],
+  bossHp: .75,
+  bossAtk: .8,
+  storyHp: .9,
+  storyAtk: .08
+};
+function enemyScale(S, mode) {
+  const C = ENEMY_CURVE;
+  if (mode === "normal") {
+    const k = (1 + S * .05) * (1 + Math.max(0, S - 3) * .06);
+    return {
+      hp: k * (1 + C.storyHp * (S - 1)),
+      atk: k * (1 + C.storyAtk * (S - 1))
+    };
+  }
+  return {
+    hp: (C.hp[0] * S + C.hp[1] * S * S) / ((62 + S * 14) * .573),
+    atk: (C.atk[0] + C.atk[1] * S + C.atk[2] * S * S) / ((9.5 + S * 3.2) * .951)
+  };
+}
+const enemyDefEm = (S, mode) => mode === "normal" ? 1 + S * .05 : S <= 20 ? 1 + S * .15 : 4 + (S - 20) * .08;
 function makeEnemy(stage, wave, isBoss, defIdx = 0, mode = "normal") {
-  const em = mode === "endless" ? stage <= 20 ? 1 + stage * .15 : 1 + 20 * .15 + (stage - 20) * .08 : 1.0 + stage * 0.05;
-  const ss = 1 + Math.max(0, stage - 3) * 0.06;
-  const def = isBoss ? BOSS_DEFS[Math.min(defIdx, 9)] : _globalRng.pick(MINION_DEFS);
-  const hpB = isBoss ? 100 + stage * 30 + wave * 8 : 42 + stage * 14 + wave * 4;
-  const atkB = isBoss ? 9 + stage * 4.5 + wave * 1.3 : 5 + stage * 3.2 + wave * .9;
+  const em = enemyDefEm(stage, mode),
+    sc = enemyScale(stage, mode);
+  const def = isBoss ? BOSS_DEFS[mode === "endless" ? defIdx % 10 : Math.min(defIdx, 9)] : _globalRng.pick(MINION_DEFS);
+  const maxHp = Math.round((isBoss ? (100 + stage * 30 + wave * 8) * ENEMY_CURVE.bossHp : 42 + stage * 14 + wave * 4) * def.hpM * sc.hp);
+  const atk = Math.round((isBoss ? (9 + stage * 4.5 + wave * 1.3) * ENEMY_CURVE.bossAtk : 5 + stage * 3.2 + wave * .9) * def.atkM * sc.atk);
+  const shield = isBoss && mode === "endless" && stage >= 30 ? Math.round(maxHp * .15) : 0;
   const baseSpdRaw = isBoss ? 88 + stage * 4.5 + wave * 1.0 : 75 + stage * 3.2 + wave * 0.5;
   const finalSpd = capEnemySpd(Math.floor(baseSpdRaw * def.spdM));
   return {
@@ -7313,10 +7206,10 @@ function makeEnemy(stage, wave, isBoss, defIdx = 0, mode = "normal") {
     defId: def.id,
     name: def.name,
     color: def.color,
-    elemId: BOSS_ELEMS[Math.min(isBoss ? defIdx : _globalRng.int(0, 4), 9)],
-    hp: Math.round(hpB * def.hpM * em * ss),
-    maxHp: Math.round(hpB * def.hpM * em * ss),
-    atk: Math.round(atkB * def.atkM * em * ss),
+    elemId: isBoss ? stageBossElem(stage, mode) : BOSS_ELEMS[_globalRng.int(0, 4)],
+    hp: maxHp,
+    maxHp,
+    atk,
     spd: finalSpd,
     def: Math.round((isBoss ? 2 + stage * 2.5 : 1 + stage * 1.4) * em),
     skills: def.skills || [{
@@ -7336,18 +7229,23 @@ function makeEnemy(stage, wave, isBoss, defIdx = 0, mode = "normal") {
     stunned: false,
     enraged: false,
     spdDown: 0,
-    shield: isBoss && mode === "endless" && stage >= 30 ? Math.round(hpB * def.hpM * em * ss * 0.15) : 0,
-    maxShield: isBoss && mode === "endless" && stage >= 30 ? Math.round(hpB * def.hpM * em * ss * 0.15) : 0,
-    regenShield: isBoss && mode === "endless" && stage >= 30,
+    shield,
+    maxShield: shield,
+    regenShield: shield > 0,
     defBreakTurns: 0
   };
 }
+function stageBossElem(stage, mode) {
+  const i = stage - 1;
+  return mode === "endless" ? BOSS_ELEMS[(i + Math.floor(i / 10) * 2) % 5] : BOSS_ELEMS[Math.min(i, 9)];
+}
+const stageBossId = (stage, mode) => BOSS_DEFS[mode === "endless" ? (stage - 1) % 10 : Math.min(stage - 1, 9)].id;
+const FURY_FROM = 40,
+  FURY_STEP = .1;
+const furyMult = s => s && s.mode === "season" ? s.enemies?.[0]?.rise || 1 : s && s.mode !== "pvp" && (s._playerTurns || 0) >= FURY_FROM ? 1 + FURY_STEP * (s._playerTurns - FURY_FROM + 1) : 1;
 function stageWaves(mode, stage) {
   if (mode?.startsWith?.("hunt_")) return 5;
-  if (mode === "endless") {
-    if (stage <= 20) return Math.min(6 + Math.floor(stage / 2), 10);
-    return Math.min(8 + Math.floor((stage - 20) / 5), 10);
-  }
+  if (mode === "endless") return 5;
   return Math.min(4 + Math.floor((stage - 1) / 2), 7);
 }
 function isMilestoneStage(mode, stage) {
@@ -7392,10 +7290,10 @@ function makeElite(effStage, wave, stage, mode, huntEqStage) {
   {
     const ed = _globalRng.pick(ELITE_DEFS);
     const eqS = huntEqStage || stage;
-    const em = mode === "endless" || huntEqStage > 0 ? eqS <= 20 ? 1 + eqS * .15 : 1 + 20 * .15 + (eqS - 20) * .08 : 1.0 + stage * 0.05;
-    const ss = 1 + Math.max(0, eqS - 3) * 0.06;
-    const hpB = 70 + eqS * 22 + wave * 6;
-    const atkB = 7 + eqS * 4 + wave * 1.1;
+    const m2 = huntEqStage > 0 ? "endless" : mode,
+      em = enemyDefEm(eqS, m2),
+      sc = enemyScale(eqS, m2);
+    const maxHp = Math.round((70 + eqS * 22 + wave * 6) * ed.hpM * sc.hp);
     const baseSpdRaw = 82 + effStage * 3.5;
     const rawSpd = capEnemySpd(Math.floor(baseSpdRaw * ed.spdM));
     const spdB = rawSpd;
@@ -7407,9 +7305,9 @@ function makeElite(effStage, wave, stage, mode, huntEqStage) {
       name: ed.name,
       color: ed.color,
       elemId: BOSS_ELEMS[_globalRng.int(0, 4)],
-      hp: Math.round(hpB * ed.hpM * em * ss),
-      maxHp: Math.round(hpB * ed.hpM * em * ss),
-      atk: Math.round(atkB * ed.atkM * em * ss),
+      hp: maxHp,
+      maxHp,
+      atk: Math.round((7 + eqS * 4 + wave * 1.1) * ed.atkM * sc.atk),
       spd: spdB,
       def: Math.round((1.5 + stage * 2) * em),
       skills: ed.skills,
@@ -7629,16 +7527,22 @@ function powerOf(p) {
     eff = calcEff(eq, p.buffs, m),
     res = calcEffRes(eq, p.buffs, m);
   const cs = combatStats(eq, p.buffs, m);
-  const off = atk * (1 + cr * Math.max(0, cd - 1)) * (1 + (cs.dmgPct || 0) / 100) * (1 + (cs.pierce || 0) / 200) * (spd / 100);
-  const ehp = hp * (1 + def / 400) / (1 - Math.min(0.5, (cs.dmgReduce || 0) / 100));
+  const off = artStat(p.martial?.scaleStat || "atk", {
+    atk,
+    spd,
+    def,
+    hp
+  }, null) * (1 + cr * Math.max(0, cd - 1)) * (1 + (cs.dmgPct || 0) / 100) * (1 + (cs.pierce || 0) / 200) * (spd / 100);
+  const ehp = hp * (1 + def / HERO_DEF_K) / (1 - Math.min(0.5, (cs.dmgReduce || 0) / 100));
   const util = (eff + res) * 8 + (cs.lifesteal || 0) * 20 + (cs.dodge || 0) * 25 + (p.martial?.level || 0) * 40;
-  return Math.max(1, Math.round(off * 2 + ehp * 0.2 + util));
+  const mech = 1 + blessPicks(p.buffs).filter(n => n && n.mech).length * 0.02;
+  return Math.max(1, Math.round((off * 2 + ehp * 0.2 + util) * mech));
 }
-const STORY_REC = [100, 430, 790, 1240, 1550, 1870, 2360, 2690, 2970, 3060];
+const STORY_REC = [120, 450, 710, 920, 1180, 1520, 1870, 2120, 2330, 2970];
 function recPower(mode, stage) {
   const s = Math.max(1, stage | 0);
   if (mode === "normal") return STORY_REC[Math.min(9, s - 1)];
-  const v = s <= 20 ? 3200 + 260 * s : 8400 * Math.pow(1.055, s - 20);
+  const v = 3000 + 55 * s + 9.7 * s * s;
   return Math.round(v / 50) * 50;
 }
 function runToPlayer(run0) {
@@ -7688,7 +7592,9 @@ function runToPlayer(run0) {
     essence: run.essence || 0,
     huntClears: run.huntClears || {},
     endlessMilestone: run.endlessMilestone || 0,
-    breakPick: run.breakPick || undefined
+    autoDis: run.autoDis || {},
+    memento: run.memento || undefined,
+    av: run.av || undefined
   };
 }
 function campRun(p) {
@@ -7721,10 +7627,16 @@ function campRun(p) {
 }
 function newRun(player, mode = "normal", startStage = 1) {
   seedBattle(hash32(`HOMA:${_userDefinedSeed}:${player.elemId || "x"}:${mode}:${startStage}:${player.cl || 1}:${(player.equips || []).filter(Boolean).length}`));
+  const hunt = mode.startsWith("hunt_") ? {
+    ...(player._hunt || {
+      seals: []
+    }),
+    el: _globalRng.pick(BOSS_ELEMS)
+  } : player._hunt || null;
   const stage = startStage,
     wave = 1,
     tw = stageWaves(mode, stage);
-  const enemies = makeWave(stage, wave, tw, mode, player._huntDiff || 0, player._hunt || null);
+  const enemies = makeWave(stage, wave, tw, mode, player._huntDiff || 0, hunt);
   const mastery = getMasteryBonuses(player.elemId, player.masteryLv || 0);
   const pSpd = playerSpdOf(player.equips, player.buffs, mastery, player.martial);
   const {
@@ -7770,7 +7682,7 @@ function newRun(player, mode = "normal", startStage = 1) {
     shield: shieldAmt,
     maxShield: shieldAmt,
     huntDiff: player._huntDiff || 0,
-    hunt: player._hunt || null,
+    hunt,
     combatSeq: 0,
     _roundNum: 0,
     _lastActor: null,
@@ -7786,6 +7698,84 @@ function newRun(player, mode = "normal", startStage = 1) {
     ...freshCounts(crE)
   };
   return resolveEnemyPhase(run);
+}
+const WAVE_REST = 0.5;
+function nextWave(s) {
+  let {
+    stage,
+    wave,
+    tw,
+    mode
+  } = s;
+  const cl = s.cl || 1;
+  wave++;
+  const newStage = wave > tw;
+  if (newStage && mode?.startsWith?.("hunt_")) return {
+    ...s,
+    phase: "hunt_complete",
+    wave: tw,
+    log: [...s.log.slice(-60), {
+      id: uid(),
+      msg: `🏆 Hunt Complete! Tap Replay to run again.`,
+      cls: "merge"
+    }]
+  };
+  if (newStage && mode === "normal" && stage >= 10) return {
+    ...s,
+    phase: "victory",
+    storyCleared: true
+  };
+  if (newStage) {
+    stage++;
+    wave = 1;
+    tw = stageWaves(mode, stage);
+  }
+  const cs = combatStats(s.equips, s.buffs, s.mastery),
+    maxHp = calcMaxHp(s.equips, stage, cl, s.buffs, s.mastery);
+  const v = applyWaveSpdVariance(makeWave(stage, wave, tw, mode, s.huntDiff || 0, s.hunt || null), playerSpdOf(s.equips, s.buffs, s.mastery, s.martial));
+  const c = initCR(v.adjustedPSpd, v.enemies),
+    sh = cs.shieldPct ? Math.floor(maxHp * cs.shieldPct / 100) : 0;
+  const ns = {
+    ...s,
+    stage,
+    wave,
+    tw,
+    maxHp,
+    hp: newStage ? maxHp : Math.min(maxHp, s.hp + Math.floor(maxHp * WAVE_REST)),
+    enemies: c.enemies,
+    pCR: c.pCR,
+    phase: newStage ? "transition" : "combat",
+    martial: s.martial ? {
+      ...s.martial,
+      moves: s.martial.moves.map(m => ({
+        ...m,
+        currentCd: 0
+      }))
+    } : null,
+    shield: sh,
+    maxShield: sh,
+    defBuff: 0,
+    defBuffAmt: 0,
+    reflectActive: false,
+    dodge: 0,
+    targetIdx: 0,
+    _roundNum: 0,
+    _lastActor: null,
+    pfx: makePfx(cs),
+    combatSeq: 0,
+    clone: null,
+    _adjustedPSpd: v.adjustedPSpd,
+    ...freshCounts(c.enemies),
+    pendingLoot: [],
+    log: [...s.log.slice(-60), {
+      id: uid(),
+      msg: newStage ? "--- Stage " + stage + " ---" : `⚔ Wave ${wave}`,
+      cls: "sys"
+    }]
+  };
+  if (newStage) return ns;
+  const r = resolveEnemyPhase(ns);
+  return r.phase === "combat" ? checkCleared(r) : r;
 }
 function applyExp(s, gain) {
   if (s.cl >= MAX_CHAR_LV) return s;
@@ -7857,8 +7847,6 @@ function applyMasteryExp(s, gain) {
     })
   };
   fl[s.elemId] = mlv;
-  const ct2 = ELEM_COUNTER_MAP[s.elemId];
-  if (ct2) fl[ct2] = Math.max(-50, -mlv);
   return {
     ...s,
     masteryLv: mlv,
@@ -7890,18 +7878,30 @@ function dotDur(base, cs) {
 }
 function applyEnemyEffect(ne, eff, chance, hitDmg, cs) {
   if (ne && ne.hero && eff) {
-    if (eff === "stun" && ne.stunImm) {
-      fxAdd(true, "res:stun");
+    if (ne.cHit) return ne;
+    if (ne.fort) {
+      fxAdd(false, "fortify");
       return ne;
     }
-    chance = clamp(chance - (ne.res || 0), PVP_RULES.effMin, PVP_RULES.effMax);
+    chance = Math.max(Math.min(chance, 15), chance - (ne.res || 0));
   }
   if (!eff) return ne;
+  if (ne.season && SHACKLED.includes(eff) && ne.held?.[eff]) {
+    fxAdd(true, "res:" + eff);
+    return ne;
+  }
   if (!combatChance(chance)) {
     fxAdd(true, "res:" + eff);
     return ne;
   }
   fxAdd(true, "land:" + eff);
+  if (ne.season && SHACKLED.includes(eff)) ne = {
+    ...ne,
+    held: {
+      ...ne.held,
+      [eff]: 1
+    }
+  };
   const dotMul = k => 1 + ((cs?.dotDmg || 0) + (k === "burn" ? cs?.burnDmg || 0 : 0)) / 100;
   switch (eff) {
     case "stun":
@@ -7950,24 +7950,47 @@ function applyEnemyEffect(ne, eff, chance, hitDmg, cs) {
   }
   return ne;
 }
+const LS_CAP = 0.35;
+const CLONE_BOMB_LV = 1.1;
+const STACK_POISON = 3;
+const CLONE_INFUSE = 1.2;
+const phantomMods = (mart, s3) => ({
+  ...s3,
+  bonusCloneBombPct: mart?.moves?.[0]?.bonusCloneBombPct,
+  overloadBombBonus: mart?.moves?.[1]?.overloadBombBonus,
+  bonusCloneDur: mart?.moves?.[1]?.bonusCloneDur,
+  immortalHealPct: mart?.moves?.[1]?.immortalHealPct
+});
+const cloneBombMult = (mart, s3) => (s3.bombMult || 1.6) * (1 + CLONE_BOMB_LV * (s3.skillLv || 0)) * (RARITY_MULT[mart?.rarity] || 1);
 function martialBranches(martial) {
   if (!martial) return null;
   return (martial.tier || 1) >= 2 ? T2_SKILL_LIB._branches(martial) : SCHOOL_MAP[martial.schoolId]?.branches || null;
 }
 function executeSkill(s, mi) {
+  if (s.mode === "season") {
+    if (s.phase !== "combat") return s;
+    _battleSeed = s.sea.seed;
+    const r = withFx(s, s0 => {
+      const y = retarget(s0),
+        z = _executeSkill(y, mi);
+      return z === y ? s0 : retarget(z);
+    });
+    return r === s ? s : seasonStep({
+      ...r,
+      sea: {
+        ...r.sea,
+        acts: (s.sea.acts || "") + mi
+      }
+    });
+  }
   if (s.mode !== "pvp") return withFx(s, x => retarget(_executeSkill(retarget(x), mi)));
   if (s.phase !== "combat") return s;
   _battleSeed = s.pvp.seed;
   const r = withFx(s, s0 => {
     const x = {
       ...s0,
-      pfx: {
-        ...(s0.pfx || {}),
-        stunImm: false
-      },
       pvp: {
         ...s0.pvp,
-        pActed: true,
         first: s0.pvp?.first || "atk"
       }
     };
@@ -7996,13 +8019,14 @@ function _executeSkill(s, mi) {
   const seq = s.combatSeq || 0;
   freezeCombatRng(seq);
   const {
-    equips,
-    maxHp,
-    targetIdx,
-    elem,
-    buffs,
-    mastery
-  } = s;
+      equips,
+      maxHp,
+      targetIdx,
+      elem,
+      buffs,
+      mastery
+    } = s,
+    hk = hpK(s);
   const cl = s.cl || 1;
   const pElem = elem?.id;
   let enemies = [...s.enemies],
@@ -8024,34 +8048,49 @@ function _executeSkill(s, mi) {
     bonuses
   } = getSetBonuses(equips);
   const cs0 = combatStats(equips, buffs, mastery);
+  let pfx = {
+    ...(s.pfx || makePfx(cs0))
+  };
+  let critted = false;
+  const dmg0 = statDmg;
   const cs = {
     ...cs0,
     burnDurBase: move.burnDur || 3,
-    poisonDurBase: move.poisonDur || 3
+    poisonDurBase: move.poisonDur || 3,
+    bt: pfx.bt || 0
   };
-  let pfx = {
-    ...(s.pfx || makePfx(cs))
+  const getDmg = tgt => {
+    const r = calcMoveDmg(equips, s.stage, move, mart, tgt?.elemId, pElem, maxHp / hk, cl, buffs, mastery, {
+      tgt,
+      cs,
+      hpPct: hp / maxHp,
+      atkDown: (pfx.atkDown || 0) > 0,
+      atkUp: (pfx.atkUp || 0) > 0
+    });
+    if (r.isCrit) critted = true;
+    return r;
   };
-  const getDmg = tgt => calcMoveDmg(equips, s.stage, move, mart, tgt?.elemId, pElem, maxHp, cl, buffs, mastery, {
-    tgt,
-    cs,
-    hpPct: hp / maxHp,
-    atkDown: (pfx.atkDown || 0) > 0,
-    atkUp: (pfx.atkUp || 0) > 0
-  });
   const healAmt = a => (pfx.healBlock || 0) > 0 ? 0 : Math.max(0, Math.floor(a * (1 + cs.healPow / 100)));
   const eff = calcEff(equips, buffs, mastery);
   let kills = 0,
-    reflected = 0;
+    reflected = 0,
+    boom = false;
   const branchOnHit = ne => {
     if (ne.hp <= 0) {
       if (move.healOnKill) kills++;
       return ne;
     }
     const chance = c => combatChance(Math.max(Math.min(c, 15), c + eff - (ne.res || 0)));
-    const crHit = move.crDelay ? chance(60) : false;
+    const crHit = move.crDelay && !ne.held?.cr_delay ? chance(60) : false;
     if (move.crDelay) fxAdd(true, (crHit ? "land:" : "res:") + "cr_delay");
     if (crHit) {
+      if (ne.season) ne = {
+        ...ne,
+        held: {
+          ...ne.held,
+          cr_delay: 1
+        }
+      };
       ne = {
         ...ne,
         cr: Math.max(-50, (ne.cr || 0) - move.crDelay)
@@ -8067,7 +8106,15 @@ function _executeSkill(s, mi) {
       defDown: Math.max(ne.defDown || 0, move.defShred),
       defDownTurns: 2
     };
-    if (move.atkDebuff) ne = {
+    if (move.atkDebuff && !ne.held?.atk_down) ne = ne.season ? {
+      ...ne,
+      held: {
+        ...ne.held,
+        atk_down: 1
+      },
+      atkDown: 2,
+      atkDownPct: Math.max(ne.atkDownPct || 12, move.atkDebuff)
+    } : {
       ...ne,
       atkDown: 2,
       atkDownPct: Math.max(ne.atkDownPct || 12, move.atkDebuff)
@@ -8079,7 +8126,7 @@ function _executeSkill(s, mi) {
       const pick = pool[combatInt(0, pool.length - 1)];
       ne = applyEnemyEffect(ne, pick, 35 + eff, 0, cs);
     }
-    if (move.provoke && combatChance(move.provoke)) {
+    if (move.provoke && !ne.season && combatChance(move.provoke)) {
       ne = {
         ...ne,
         provoked: 1
@@ -8127,11 +8174,9 @@ function _executeSkill(s, mi) {
     return ne;
   };
   const hitEnemy = (ne, d) => {
-    if (s.mode === "pvp") {
-      const t = Math.max(s._pvpTurn || 0, s._playerTurns || 0, s.ghost?._playerTurns || 0);
-      if (t >= PVP_RULES.suddenFrom) d = Math.floor(d * (1 + PVP_RULES.suddenStep * (t - PVP_RULES.suddenFrom + 1)));
-    }
     if (ne.hero) {
+      const t = Math.max(s._pvpTurn || 0, s._playerTurns || 0, s.ghost?._playerTurns || 0);
+      if (t >= FURY_FROM) d = Math.floor(d * (1 + FURY_STEP * (t - FURY_FROM + 1)));
       if ((ne.dg || 0) > 0) {
         fxAdd(false, "dodge");
         log = [...log.slice(-60), {
@@ -8153,7 +8198,42 @@ function _executeSkill(s, mi) {
         }];
         return ne;
       }
+      if (ne.nthHit > 0) {
+        ne = {
+          ...ne,
+          hitN: (ne.hitN || 0) + 1
+        };
+        if (ne.hitN % ne.nthHit === 0) {
+          fxAdd(false, "dodge");
+          log = [...log.slice(-60), {
+            id: uid(),
+            msg: `🔷 Golden Body stops ${move.name}`,
+            cls: "skill"
+          }];
+          return ne;
+        }
+      }
       d = Math.floor(d * (1 - (ne.dr || 0) / 100));
+      if (ne.lowGuard > 0 && ne.hp < ne.maxHp * .5) d = Math.floor(d * (1 - ne.lowGuard / 100));
+      if (ne.crHit > 0) ne = {
+        ...ne,
+        cr: Math.min(100, (ne.cr || 0) + ne.crHit)
+      };
+      if (ne.cOn) {
+        fxAdd(false, "clone", d);
+        statDmg += d;
+        fxDmg(d);
+        log = [...log.slice(-60), {
+          id: uid(),
+          msg: `👻 The Clone of ${ne.name} takes ${d}`,
+          cls: "skill"
+        }];
+        return {
+          ...ne,
+          cT: (ne.cT || 0) + d,
+          cHit: 1
+        };
+      }
       if (ne.reflAct) {
         const r0 = Math.floor(d * (ne.reflPct || 28) / 100);
         reflected += r0;
@@ -8172,7 +8252,7 @@ function _executeSkill(s, mi) {
       const D = ne.id === "ghost" ? s.ghost : s._defender;
       if (D && ne.ctr > 0 && ne.hp - d > 0 && combatChance(ne.ctr)) {
         const s1 = D.martial?.moves?.[0] || DEFAULT_S1;
-        const c0 = previewDmg(D.equips, 1, s1, D.martial, elem?.id, D.elemId, D.maxHp, D.cl || 1, D.buffs, D.mastery, {
+        const c0 = previewDmg(D.equips, 1, s1, D.martial, elem?.id, D.elemId, D.maxHp / hk, D.cl || 1, D.buffs, D.mastery, {
           tgt: {
             def: calcDef(equips, cl, buffs, mastery)
           }
@@ -8190,7 +8270,7 @@ function _executeSkill(s, mi) {
     }
     if (ne.hasAoeResist && (move.aoe || move.semiAoe)) d = Math.floor(d * 0.5);
     if (ne.hasReflect && d > 0) {
-      const r2 = Math.floor(d * 0.15);
+      const r2 = Math.min(Math.floor(d * 0.15), Math.floor(maxHp * 0.05));
       reflected += r2;
       fxAdd(false, "reflect", r2);
     }
@@ -8204,6 +8284,10 @@ function _executeSkill(s, mi) {
       fxAdd(false, "shield", ab);
     }
     if ((ne.defBreakTurns || 0) > 0) d = Math.floor(d * 1.5);
+    if (cs.crPull > 0 && d > 0) ne = {
+      ...ne,
+      cr: Math.max(-50, (ne.cr || 0) - cs.crPull)
+    };
     if (cs.armorShred > 0) ne = {
       ...ne,
       shred: Math.min(5, (ne.shred || 0) + 1)
@@ -8233,6 +8317,20 @@ function _executeSkill(s, mi) {
       fxHeal(g);
       return g;
     };
+    p = {
+      ...p,
+      bt: (p.bt || 0) + 1
+    };
+    const lsp = cs.lifesteal + (move.lifestealBonus || 0);
+    if (lsp > 0 && statDmg > dmg0) heal(Math.min(statDmg - dmg0, maxHp * LS_CAP) * lsp / 100);
+    if (cs.leech > 0 && statDmg > dmg0) {
+      const g = heal(maxHp * cs.leech / 100);
+      if (g > 0) lg = [...lg.slice(-60), {
+        id: uid(),
+        msg: `🩸 Life Drinker +${g}`,
+        cls: "skill"
+      }];
+    }
     if (move.selfHeal) {
       const g = heal(maxHp * move.selfHeal / 100);
       lg = [...lg.slice(-60), {
@@ -8288,12 +8386,12 @@ function _executeSkill(s, mi) {
         cls: "skill"
       }];
     }
-    if (move.detonateAtkUp && (move.type || "") === "detonate") p = {
+    if (move.detonateAtkUp && boom) p = {
       ...p,
       atkUp: 3
     };
     if (move.taunt) {
-      es = es.map(e => e.hp > 0 ? {
+      es = es.map(e => e.hp > 0 && !e.season ? {
         ...e,
         provoked: 1
       } : e);
@@ -8301,6 +8399,16 @@ function _executeSkill(s, mi) {
         id: uid(),
         msg: `❗ Taunt: enemies may only basic attack`,
         cls: "skill"
+      }];
+    }
+    let cr = Math.max(ns.pCR || 0, move.crPush || 0) + (critted ? cs.crCrit : 0) + ((pfx.bt || 0) === 0 ? cs.crStart : 0);
+    if (cs.extraTurn > 0 && combatChance(cs.extraTurn)) {
+      cr = 100;
+      fxAdd(true, "extra");
+      lg = [...lg.slice(-60), {
+        id: uid(),
+        msg: "⚡ Extra Turn!",
+        cls: "merge"
       }];
     }
     let db = ns.defBuff,
@@ -8318,7 +8426,7 @@ function _executeSkill(s, mi) {
       shield: sh,
       defBuff: db,
       defBuffAmt: dba,
-      pCR: Math.max(ns.pCR || 0, move.crPush || 0),
+      pCR: Math.min(100, cr),
       reflectPct: move.reflectPct || ns.reflectPct || 28,
       dodge: move.doubleDodge && ns.dodge ? 2 : ns.dodge,
       _statHealed: statHeal
@@ -8464,7 +8572,7 @@ function _executeSkill(s, mi) {
     enemies = enemies.map((e, i) => i === targetIdx ? ne : e);
     const atk = calcAtk(equips, s.stage, cl, buffs, mastery);
     const aiStacks = ne.afterimageStacks || 0;
-    let hpGain = Math.floor(0.18 * atk * (1 + 0.25 * aiStacks));
+    let hpGain = Math.floor(CLONE_INFUSE * atk * hk * (1 + 0.25 * aiStacks));
     if (aiStacks >= 1) hpGain = Math.floor(hpGain * 1.35);
     if (move.cloneHpMult) hpGain = Math.floor(hpGain * move.cloneHpMult);
     if (move.cloneMissingHpBonus) {
@@ -8478,7 +8586,7 @@ function _executeSkill(s, mi) {
     };
     if (move.cloneShieldPct) newClone.shield = (newClone.shield || 0) + Math.floor(newClone.maxHp * move.cloneShieldPct / 100);
     if (move.cloneHealPct) {
-      const healAmt = Math.floor(d * move.cloneHealPct / 100);
+      const healAmt = Math.floor(d * hk * move.cloneHealPct / 100);
       newClone.hp = Math.min(newClone.maxHp, newClone.hp + healAmt);
     }
     log = [...log.slice(-60), {
@@ -8518,19 +8626,23 @@ function _executeSkill(s, mi) {
   }
   if (type === "phantom_s3") {
     const clone = s.clone;
+    const all = phantomMods(mart, move),
+      bombMult = cloneBombMult(mart, move);
     if (!clone || clone.hp <= 0) {
       const atk = calcAtk(equips, s.stage, cl, buffs, mastery);
-      const cloneMaxHp = Math.floor(0.7 * maxHp + 1.2 * atk);
-      const dur = 4 + (move.bonusCloneDur || 0);
+      const cloneMaxHp = Math.floor(0.6 * maxHp + 1.2 * atk * hk);
+      const dur = 4 + (all.bonusCloneDur || 0);
       const newClone = {
         hp: cloneMaxHp,
         maxHp: cloneMaxHp,
+        base: cloneMaxHp,
         immortality: true,
         turnsLeft: dur,
         dmgReduce: move.cloneDmgReduce || 0,
         deathBombPct: move.deathBombPct || 0,
+        bombMult,
         cloneAtkDown: move.cloneAtkDown || false,
-        immortalHealPct: move.immortalHealPct || 0
+        immortalHealPct: all.immortalHealPct || 0
       };
       log = [...log.slice(-60), {
         id: uid(),
@@ -8556,10 +8668,10 @@ function _executeSkill(s, mi) {
       ns = resolveEnemyPhase(selfBranch(ns));
       return ns;
     } else {
-      const bombMult = move.bombMult || 1.6;
+      boom = true;
       const missingHp = Math.max(0, clone.maxHp - clone.hp);
-      let baseBomb = Math.max(Math.floor(clone.maxHp * 0.2), Math.floor(bombMult * missingHp));
-      if (move.overloadBombBonus && clone.hp >= clone.maxHp * 1.5) baseBomb = Math.floor(baseBomb * (1 + move.overloadBombBonus / 100));
+      let baseBomb = Math.floor(bombMult * Math.max(clone.maxHp * 0.5, missingHp) / hk);
+      if (all.overloadBombBonus && clone.maxHp >= (clone.base || clone.maxHp) * 1.5) baseBomb = Math.floor(baseBomb * (1 + all.overloadBombBonus / 100));
       if (move.chainSplashBonus && enemies.filter(e => e.hp > 0).length >= 3) baseBomb = Math.floor(baseBomb * (1 + move.chainSplashBonus / 100));
       const aliveEnemies = enemies.map((e, i) => ({
         e,
@@ -8572,7 +8684,7 @@ function _executeSkill(s, mi) {
         if (idx === targetIdx) {
           d = Math.floor(d * (1 + 0.08 * aiStacks));
         }
-        if (move.bonusCloneBombPct) d = Math.floor(d * (1 + move.bonusCloneBombPct * aiStacks / 100));
+        if (all.bonusCloneBombPct) d = Math.floor(d * (1 + all.bonusCloneBombPct * aiStacks / 100));
         statDmg += d;
         fxDmg(d);
         eRecv[e.id] = (eRecv[e.id] || 0) + d;
@@ -8590,7 +8702,7 @@ function _executeSkill(s, mi) {
       }];
       let postShield = pShield;
       if (move.detonateShieldPct) {
-        const sh = Math.floor(baseBomb * move.detonateShieldPct / 100);
+        const sh = Math.floor(baseBomb * hk * move.detonateShieldPct / 100);
         postShield = Math.min(maxHp, postShield + sh);
         log = [...log.slice(-60), {
           id: uid(),
@@ -8631,8 +8743,9 @@ function _executeSkill(s, mi) {
   }
   if (type === "def_shield" && move.defShieldPct) {
     const defVal = calcDef(equips, cl, buffs, mastery);
-    const shAmt = Math.floor(defVal * move.defShieldPct / 100);
+    const shAmt = Math.floor(defVal * hk * move.defShieldPct / 100);
     pShield = Math.min(maxHp, pShield + shAmt);
+    if (move.reflectPct) reflectActive = true;
     defBuff = 2;
     defBuffAmt = Math.floor(defVal * 1.5);
     log = [...log.slice(-60), {
@@ -8697,7 +8810,7 @@ function _executeSkill(s, mi) {
     });
     if (stunLanded && move.stunShieldPct) {
       const defVal = calcDef(equips, cl, buffs, mastery);
-      const shAmt = Math.floor(defVal * move.stunShieldPct / 100);
+      const shAmt = Math.floor(defVal * hk * move.stunShieldPct / 100);
       pShield = Math.min(maxHp, pShield + shAmt);
       log = [...log.slice(-60), {
         id: uid(),
@@ -8801,7 +8914,7 @@ function _executeSkill(s, mi) {
       if (e.stunned) debuffCount++;
       if (e.defBreakTurns > 0) debuffCount++;
       const baseDmg = calcAtk(equips, s.stage, cl, buffs, mastery) * move.power;
-      const trueDmg = Math.floor(baseDmg * (1 + debuffCount * 0.35));
+      const trueDmg = Math.floor(baseDmg * (1 + debuffCount * (move.debuffMult || 0.35)));
       statDmg += trueDmg;
       fxDmg(trueDmg);
       eRecv[e.id] = (eRecv[e.id] || 0) + trueDmg;
@@ -8809,9 +8922,13 @@ function _executeSkill(s, mi) {
         ...e,
         hp: Math.max(0, e.hp - trueDmg),
         dotTurns: 0,
-        dotDmg: 0,
-        poisonStacks: 0,
-        poisonDur: 0
+        ...(move.keepPoison && (e.poisonStacks || 0) > 1 ? {
+          poisonStacks: Math.floor(e.poisonStacks / 2)
+        } : {
+          dotDmg: 0,
+          poisonStacks: 0,
+          poisonDur: 0
+        })
       };
       totalDet += trueDmg;
       log = [...log.slice(-60), {
@@ -8853,6 +8970,34 @@ function _executeSkill(s, mi) {
     if (ns.phase === "combat") ns = checkCleared(ns);
     return ns;
   }
+  const selfBuff = () => {
+    if (type === "buff_def") {
+      defBuff = 3;
+      if (move.reflectPct) reflectActive = true;
+      defBuffAmt = Math.floor(calcDef(equips, cl, buffs, mastery) * 1.3);
+      if (move.hpRegen) pfx = {
+        ...pfx,
+        regenTurns: 3,
+        regenPct: move.hpRegen
+      };
+    }
+    if (type === "buff_reflect_shield") {
+      defBuff = 3;
+      reflectActive = true;
+      defBuffAmt = Math.floor(calcDef(equips, cl, buffs, mastery) * 1.2);
+      const shAmt = Math.floor(maxHp * 0.20);
+      pShield = Math.min(maxHp, pShield + shAmt);
+      log = [...log.slice(-60), {
+        id: uid(),
+        msg: `🔷 Shield +${shAmt}`,
+        cls: "skill"
+      }];
+    } else if (type === "buff_reflect") {
+      defBuff = 3;
+      reflectActive = true;
+      defBuffAmt = Math.floor(calcDef(equips, cl, buffs, mastery) * 1.2);
+    }
+  };
   if (move.aoe) {
     let tot = 0;
     enemies = enemies.map(e => {
@@ -8867,19 +9012,27 @@ function _executeSkill(s, mi) {
       }, d);
       tot += d;
       if (move.eff && move.effChance) ne = applyEnemyEffect(ne, move.eff, move.effChance + (move.bonusEff || 0) + eff, d, cs);
-      if (bonuses.defBreak > 0) ne = {
+      if (bonuses.defBreak > 0 && !ne.held?.def_break) ne = {
         ...ne,
+        ...(ne.season ? {
+          held: {
+            ...ne.held,
+            def_break: 1
+          }
+        } : null),
         defBreakTurns: Math.max(ne.defBreakTurns || 0, bonuses.defBreak)
       };
       return ne;
     });
+    selfBuff();
+    if (type === "dodge_pierce") dodge = true;
     log = [...log.slice(-60), {
       id: uid(),
       msg: `⊕ ${move.name} ALL ~${Math.floor(tot / (enemies.filter(e => e.hp > 0).length || 1))}`,
       cls: "aoe"
     }];
     if (type.includes("drain") || type.includes("true_drain")) {
-      const h = healAmt(tot * .12);
+      const h = healAmt(Math.min(tot, maxHp * LS_CAP * 2) * (move.drainPct || 12) / 100);
       statHeal += h;
       fxHeal(h);
       hp = Math.min(maxHp, hp + h);
@@ -8931,7 +9084,7 @@ function _executeSkill(s, mi) {
       cls: "sys"
     }];
     if (type.includes("burn")) ne = applyEnemyEffect(ne, "burn", 100, d, cs);
-    if (type.includes("poison")) ne = applyEnemyEffect(ne, "poison", 100, d, cs);
+    if (type.includes("poison")) for (let k = type === "stack_poison" ? STACK_POISON : 1; k > 0; k--) ne = applyEnemyEffect(ne, "poison", 100, d, cs);
     if (move.spreadPoison && (ne.poisonStacks || 0) > 0) {
       const o = enemies.findIndex((e, i) => i !== targetIdx && e.hp > 0);
       if (o >= 0) {
@@ -8953,7 +9106,7 @@ function _executeSkill(s, mi) {
       }];
     }
     if (type.includes("drain")) {
-      const h = healAmt(d * (move.drainPct || 18) / 100);
+      const h = healAmt(Math.min(d, maxHp * LS_CAP) * (move.drainPct || 18) / 100);
       statHeal += h;
       fxHeal(h);
       const overflow = Math.max(0, hp + h - maxHp);
@@ -8965,31 +9118,7 @@ function _executeSkill(s, mi) {
         cls: "skill"
       }];
     }
-    if (type === "buff_def") {
-      defBuff = 3;
-      defBuffAmt = Math.floor(calcDef(equips, cl, buffs, mastery) * 1.6);
-      if (move.hpRegen) pfx = {
-        ...pfx,
-        regenTurns: 3,
-        regenPct: move.hpRegen
-      };
-    }
-    if (type === "buff_reflect_shield") {
-      defBuff = 3;
-      reflectActive = true;
-      defBuffAmt = Math.floor(calcDef(equips, cl, buffs, mastery) * 1.2);
-      const shAmt = Math.floor(maxHp * 0.20);
-      pShield = Math.min(maxHp, pShield + shAmt);
-      log = [...log.slice(-60), {
-        id: uid(),
-        msg: `🔷 Shield +${shAmt}`,
-        cls: "skill"
-      }];
-    } else if (type === "buff_reflect") {
-      defBuff = 3;
-      reflectActive = true;
-      defBuffAmt = Math.floor(calcDef(equips, cl, buffs, mastery) * 1.2);
-    }
+    selfBuff();
     if (type === "dodge_pierce") {
       dodge = true;
       log = [...log.slice(-60), {
@@ -8998,18 +9127,18 @@ function _executeSkill(s, mi) {
         cls: "skill"
       }];
     }
-    if (bonuses.defBreak > 0) ne = {
+    if (bonuses.defBreak > 0 && !ne.held?.def_break) ne = {
       ...ne,
+      ...(ne.season ? {
+        held: {
+          ...ne.held,
+          def_break: 1
+        }
+      } : null),
       defBreakTurns: Math.max(ne.defBreakTurns || 0, bonuses.defBreak)
     };
     enemies = enemies.map((e, i) => i === targetIdx ? ne : e);
     if (isCrit) sfx("crit");else sfx("hit");
-    if (cs.lifesteal + (move.lifestealBonus || 0) > 0) {
-      const ls = healAmt(d * (cs.lifesteal + (move.lifestealBonus || 0)) / 100);
-      statHeal += ls;
-      fxHeal(ls);
-      hp = Math.min(maxHp, hp + ls);
-    }
   }
   const newMart = mart ? {
     ...mart,
@@ -9077,18 +9206,6 @@ function _executeSkill(s, mi) {
       if (ns.phase === "loot") return ns;
     }
   }
-  if (bonuses.extraTurn > 0 && combatChance(bonuses.extraTurn) && ns.phase === "combat") {
-    fxAdd(true, "extra");
-    ns = {
-      ...ns,
-      pCR: 100
-    };
-    ns.log = [...ns.log.slice(-60), {
-      id: uid(),
-      msg: "⚡ Extra Turn!",
-      cls: "merge"
-    }];
-  }
   return ns;
 }
 function genLoot(s) {
@@ -9127,7 +9244,7 @@ function genLoot(s) {
   const itemCount = lr.chance(65) ? 1 : 2;
   for (let i = 0; i < itemCount; i++) {
     const roll = lr.next() * 100;
-    if (roll < 62) loots.push(makeEquip(s.stage, s.mode));else if (roll < 84) loots.push(makeMartialItem(s.stage, s.mode));else if (roll < 89) loots.push(makeEnhanceStone());else if (roll < 94) loots.push(makeReforgeStone());else loots.push(makeSkillBook(rng(1, 3)));
+    if (roll < 65.5) loots.push(makeEquip(s.stage, s.mode));else if (roll < 87.5) loots.push(makeMartialItem(s.stage, s.mode));else if (roll < 89) loots.push(makeEnhanceStone());else if (roll < 94) loots.push(makeReforgeStone());else loots.push(makeSkillBook(rng(1, 3)));
   }
   if (boss) {
     const crest = makeBreakthroughPill(s.stage);
@@ -9250,19 +9367,18 @@ function checkCleared(s) {
   if (s.mode === "pvp") return pvpCheckEnd(s);
   return s.enemies.every(e => e.hp <= 0) ? waveCleared(s) : s;
 }
-const PVP_SEASON = "1.1.3";
-const ENGINE_VER = "1.1.3";
+const PVP_SEASON = "1.1.4";
+const ENGINE_VER = "1.1.4";
 const PVP_RULES = {
-  hpMul: 2,
-  healCut: 30,
-  headStartMax: 30,
-  suddenFrom: 20,
-  suddenStep: 0.10,
-  maxTurns: 30,
-  effMin: 15,
-  effMax: 85,
+  hpMul: 16,
+  maxTurns: 100,
   boardFrom: 20
 };
+const duelHp = (a, b) => {
+  const l = (a + b) / 200;
+  return Math.max(3, Math.round(PVP_RULES.hpMul * l * Math.sqrt(l) * 2) / 2);
+};
+const hpK = s => s && s.mode === "pvp" ? s.hk || 1 : 1;
 function cyrb53(str, seed = 0) {
   let h1 = 0xdeadbeef ^ seed,
     h2 = 0x41c6ce57 ^ seed;
@@ -9332,7 +9448,7 @@ function levelMove(base, i, lv, picks, tbl) {
   }
   return m;
 }
-const MOVE_CMP = ["power", "cd", "aoe", "spdBonus", "bonusCrit", "bonusCritD", "bonusEff", "crDelay", "multiDebuff", "dualAtkBonus", "lifestealBonus", "counterChance", "dmgReduce", "selfHeal", "healPct", "regen", "defShred", "atkDebuff", "provoke", "taunt", "cleanse", "burnDur", "poisonDur", "defIgnore", "crPush", "revive", "detonates", "healOnKill"];
+const MOVE_CMP = ["power", "cd", "aoe", "spdBonus", "bonusCrit", "bonusCritD", "bonusEff", "crDelay", "multiDebuff", "dualAtkBonus", "lifestealBonus", "counterChance", "dmgReduce", "selfHeal", "healPct", "regen", "defShred", "atkDebuff", "provoke", "taunt", "cleanse", "burnDur", "poisonDur", "defIgnore", "crPush", "revive", "detonates", "healOnKill", "eff2", "eff2Chance", "keepPoison", "debuffMult", "hpScale", "defScale"];
 function inferPicks(base, i, lv, tbl, saved) {
   const levels = Object.keys(tbl?.[i] || {}).map(Number).filter(L => L <= lv).sort((a, b) => a - b);
   if (!levels.length) return {};
@@ -9390,12 +9506,15 @@ function heroCard(p) {
   return {
     v: 1,
     season: PVP_SEASON,
+    ...(p.av ? {
+      av: p.av
+    } : null),
     name: p.heroName || "",
     code: p.heroCode || "",
     elem: p.elemId,
     cl: p.cl || 1,
     ml: p.masteryLv || 0,
-    buffs: (p.buffs || []).map(b => b && b.id).filter(Boolean),
+    buffs: blessPicks(p.buffs).filter(Boolean).map(n => n.id),
     art,
     eq: (p.equips || []).map(e => e ? {
       sl: e.slot,
@@ -9411,7 +9530,6 @@ function heroCard(p) {
 function cardHash(c) {
   const {
     elem,
-    buffs,
     art,
     eq
   } = c;
@@ -9421,7 +9539,6 @@ function cardHash(c) {
   } : null;
   return hash28(JSON.stringify({
     elem,
-    buffs,
     art: a,
     eq
   }));
@@ -9514,8 +9631,8 @@ function heroFromCard(c) {
   });
   while (equips.length < 6) equips.push(null);
   const martial = artFromCard(c.art);
-  const buffs = (c.buffs || []).map(id => BUFF_POOL.find(b => b.id === id)).filter(Boolean).map(b => ({
-    ...b
+  const buffs = blessProblem(c.buffs || [], c.cl) ? [] : (c.buffs || []).map(id => ({
+    id
   }));
   return {
     charId: "card",
@@ -9532,21 +9649,6 @@ function heroFromCard(c) {
     achievements: {},
     pills: [],
     inventory: []
-  };
-}
-function pvpRuleBuff(p, m) {
-  const cs = combatStats(p.equips, p.buffs, m);
-  return {
-    id: "pvp_rules",
-    name: "PvP rules",
-    icon: "⚖",
-    desc: "PvP: healing and lifesteal −30%",
-    stat: "healPow",
-    val: -PVP_RULES.healCut,
-    extra: {
-      lifesteal: -Math.round((cs.lifesteal || 0) * PVP_RULES.healCut / 100)
-    },
-    hidden: true
   };
 }
 function heroView(P, prev) {
@@ -9569,18 +9671,28 @@ function heroView(P, prev) {
     maxHp: P.maxHp,
     atk: calcAtk(P.equips, 1, cl, P.buffs, m),
     def: calcDef(P.equips, cl, P.buffs, m) + ((P.defBuff || 0) > 0 ? P.defBuffAmt || 0 : 0),
-    spd: playerSpdOf(P.equips, P.buffs, m, P.martial),
+    spd: Math.floor(playerSpdOf(P.equips, P.buffs, m, P.martial) * (P.spdVar || 1)),
     res: calcEffRes(P.equips, P.buffs, m),
     shield: P.shield || 0,
     dr: Math.min(50, cs.dmgReduce + mp.dmgReduce),
     dodgeP: cs.dodge,
     dg: typeof P.dodge === "number" ? P.dodge : P.dodge ? 1 : 0,
-    refl: getSetBonuses(P.equips).bonuses.reflect || 0,
+    refl: cs.reflect || 0,
+    lowGuard: cs.lowGuard,
+    nthHit: cs.nthHit,
+    hitN: pfx.hitN || 0,
+    crHit: cs.crHit,
+    fort: (pfx.fortify || 0) > 0,
     reflAct: !!P.reflectActive,
     reflPct: P.reflectPct || 28,
     ctr: clamp(cs.counter + mp.counterChance, 0, 100),
     stunned: !!pfx.stun,
-    stunImm: !!pfx.stunImm,
+    cT: 0,
+    cHit: 0,
+    cOn: (P.clone?.hp || 0) > 0,
+    afterimageStacks: pfx.aiS || 0,
+    afterimageDur: pfx.aiD || 0,
+    ...(pfx.v || {}),
     dotTurns: pfx.burnTurns || 0,
     poisonStacks: pfx.poisonStacks || 0,
     poisonDur: pfx.poisonDur || 0,
@@ -9590,11 +9702,31 @@ function heroView(P, prev) {
     healBlock: pfx.healBlock || 0
   };
 }
+const HERO_DEB = ["defDown", "defDownTurns", "defBreakTurns", "shred"];
+function cloneTakes(c, d) {
+  d = Math.max(1, Math.floor(d * (1 - (c.dmgReduce || 0) / 100)));
+  if (c.immortality && d >= c.hp) return {
+    ...c,
+    hp: Math.max(1, Math.floor(c.maxHp * (c.immortalHealPct || 0) / 100)),
+    immortality: false
+  };
+  return d >= c.hp ? null : {
+    ...c,
+    hp: c.hp - d
+  };
+}
 function mergeView(P, v, before) {
   const pfx = {
     ...(P.pfx || {})
   };
-  if (v.stunned && !pfx.stunImm) pfx.stun = true;
+  if (v.stunned) pfx.stun = true;
+  if (v.hitN) pfx.hitN = v.hitN;
+  pfx.aiS = v.afterimageStacks || 0;
+  pfx.aiD = v.afterimageDur || 0;
+  pfx.v = {};
+  HERO_DEB.forEach(k => {
+    if (v[k]) pfx.v[k] = v[k];
+  });
   if ((v.dotTurns || 0) > (before.dotTurns || 0) || v.dotDmg > (before.dotDmg || 0) && v.dotTurns > 0) {
     pfx.burnTurns = v.dotTurns;
     pfx.burnDmg = Math.max(pfx.burnDmg || 0, v.dotDmg || 0);
@@ -9609,6 +9741,9 @@ function mergeView(P, v, before) {
   });
   return {
     ...P,
+    ...(v.cT > 0 && P.clone ? {
+      clone: cloneTakes(P.clone, v.cT)
+    } : null),
     hp: v.hp,
     shield: v.shield || 0,
     pfx,
@@ -9618,24 +9753,27 @@ function mergeView(P, v, before) {
   };
 }
 function pvpStartCR(a, b) {
-  const f = Math.max(a, b),
-    sl = Math.min(a, b);
-  const head = f > 0 ? Math.min(PVP_RULES.headStartMax, 100 * (f - sl) / f) : 0;
-  return a >= b ? [head, 0] : [0, head];
+  const f = Math.max(1, a, b);
+  return [Math.floor(60 * a / f), Math.floor(60 * b / f)];
 }
 function newDuel(player, card, opt = {}) {
   const g0 = heroFromCard(card);
   if (!g0 || !g0.martial) return null;
   const seed = opt.seed >>> 0 || 1;
   seedBattle(seed);
+  const atk = opt.atk || heroCard(player),
+    a0 = heroFromCard(atk);
+  if (!a0) return null;
+  const hk = duelHp(a0.cl, g0.cl);
   const prep = P0 => {
     const P = {
       ...P0,
-      buffs: []
+      hk,
+      buffs: P0.buffs || []
     };
     const m = getMasteryBonuses(P.elemId, P.masteryLv || 0);
-    const buffs = [pvpRuleBuff(P, m)];
-    const maxHp = calcMaxHp(P.equips, 1, P.cl || 1, buffs, m) * PVP_RULES.hpMul;
+    const buffs = P.buffs;
+    const maxHp = calcMaxHp(P.equips, 1, P.cl || 1, buffs, m) * hk;
     const cs = combatStats(P.equips, buffs, m);
     return {
       ...P,
@@ -9643,7 +9781,7 @@ function newDuel(player, card, opt = {}) {
       mastery: m,
       maxHp,
       hp: maxHp,
-      shield: cs.shieldPct ? Math.floor(maxHp * cs.shieldPct / 100 / PVP_RULES.hpMul) : 0,
+      shield: cs.shieldPct ? Math.floor(maxHp * cs.shieldPct / 100) : 0,
       pfx: makePfx(cs),
       defBuff: 0,
       defBuffAmt: 0,
@@ -9659,16 +9797,14 @@ function newDuel(player, card, opt = {}) {
       } : P.martial
     };
   };
-  const atk = opt.atk || heroCard(player),
-    a0 = heroFromCard(atk);
-  if (!a0) return null;
   const {
     elemId,
     elem,
     cl,
     masteryLv,
     equips,
-    martial
+    martial,
+    buffs
   } = a0;
   const me = prep({
     ...player,
@@ -9677,12 +9813,25 @@ function newDuel(player, card, opt = {}) {
     cl,
     masteryLv,
     equips,
-    martial
+    martial,
+    buffs
   });
   const gh = prep(g0);
   const pSpd = playerSpdOf(me.equips, me.buffs, me.mastery, me.martial),
     gSpd = playerSpdOf(gh.equips, gh.buffs, gh.mastery, gh.martial);
-  const [pc, gc] = pvpStartCR(pSpd, gSpd);
+  const va = 1 + combatInt(0, 50) / 1000,
+    vb = 1 + combatInt(0, 50) / 1000,
+    aSpd = Math.floor(pSpd * va);
+  gh.spdVar = vb;
+  const [pc, gc] = pvpStartCR(aSpd, Math.floor(gSpd * vb));
+  {
+    const cs = combatStats(gh.equips, gh.buffs, gh.mastery);
+    gh.dodge = cs.dodgeFirst || 0;
+    gh.pfx = {
+      ...gh.pfx,
+      begun: 1
+    };
+  }
   const gv = {
     ...heroView(gh),
     id: "ghost",
@@ -9711,7 +9860,7 @@ function newDuel(player, card, opt = {}) {
     combatSeq: 0,
     _roundNum: 0,
     _lastActor: null,
-    _adjustedPSpd: pSpd,
+    _adjustedPSpd: aSpd,
     autoMode: false,
     autoSpeed: 1,
     pvp: {
@@ -9724,13 +9873,11 @@ function newDuel(player, card, opt = {}) {
       season: PVP_SEASON,
       startCR: [pc, gc],
       t0: opt.now || 0,
-      pActed: false,
-      gActed: false,
       first: null
     },
     log: [{
       id: uid(),
-      msg: `⚔ Duel with ${gh.heroName} #${gh.heroCode} — HP ×${PVP_RULES.hpMul}, healing −${PVP_RULES.healCut}%, no blessings`,
+      msg: `⚔ Duel with ${gh.heroName} #${gh.heroCode} — HP ×${hk}`,
       cls: "sys"
     }],
     ...freshCounts([]),
@@ -9740,17 +9887,41 @@ function newDuel(player, card, opt = {}) {
   return resolveEnemyPhase(run);
 }
 function ghostAct(state, cur, gv) {
-  const pvpS = state.pvp || {};
   let g = {
     ...state.ghost
   };
-  const before = heroView(cur);
   g = mergeView(g, gv, heroView(g));
   g.pfx = {
     ...g.pfx,
     stun: false,
-    stunImm: false
+    burnTurns: gv.dotTurns || 0,
+    poisonStacks: gv.poisonStacks || 0,
+    poisonDur: gv.poisonDur || 0,
+    spdDown: gv.spdDown || 0,
+    atkDown: gv.atkDown || 0,
+    healBlock: gv.healBlock || 0
   };
+  if (g.clone) {
+    const tl = (g.clone.turnsLeft || 0) - 1;
+    g = {
+      ...g,
+      clone: tl > 0 && g.clone.hp > 0 && (g._playerTurns || 0) > 0 ? {
+        ...g.clone,
+        turnsLeft: tl
+      } : null
+    };
+  }
+  if ((cur.pfx?.aiD || 0) > 0) {
+    const n = cur.pfx.aiD - 1;
+    cur = {
+      ...cur,
+      pfx: {
+        ...cur.pfx,
+        aiD: n,
+        aiS: n > 0 ? cur.pfx.aiS : 0
+      }
+    };
+  }
   if (g.martial) g = {
     ...g,
     martial: {
@@ -9765,9 +9936,20 @@ function ghostAct(state, cur, gv) {
   const gcs = combatStats(g.equips, g.buffs, g.mastery);
   const regen = gcs.hpRegen + ((g.pfx?.regenTurns || 0) > 0 ? g.pfx.regenPct || 0 : 0);
   if (regen > 0 && g.hp < g.maxHp && !((g.pfx?.healBlock || 0) > 0)) {
-    const h = Math.min(g.maxHp - g.hp, Math.floor(g.maxHp * regen / 100 * (1 - PVP_RULES.healCut / 100)));
+    const h = Math.min(g.maxHp - g.hp, Math.floor(g.maxHp * regen / 100 * (1 + gcs.healPow / 100)));
     g.hp += h;
     fxAdd(false, "regen", h);
+  }
+  if (gcs.lowHeal > 0 && !g.pfx?.lowHealed && g.hp < g.maxHp * .5) {
+    const h = (g.pfx?.healBlock || 0) > 0 ? 0 : Math.min(g.maxHp - g.hp, Math.floor(g.maxHp * gcs.lowHeal / 100 * (1 + gcs.healPow / 100)));
+    g.pfx = {
+      ...g.pfx,
+      lowHealed: 1
+    };
+    if (h > 0) {
+      g.hp += h;
+      fxAdd(false, "regen", h);
+    }
   }
   if (g.pfx) g.pfx = {
     ...g.pfx,
@@ -9775,10 +9957,11 @@ function ghostAct(state, cur, gv) {
     fortify: Math.max(0, (g.pfx.fortify || 0) - 1),
     atkUp: Math.max(0, (g.pfx.atkUp || 0) - 1)
   };
-  const pv = {
-    ...before,
-    id: "you"
-  };
+  const before = heroView(cur),
+    pv = {
+      ...before,
+      id: "you"
+    };
   const M = {
     ...g,
     mode: "pvp",
@@ -9815,8 +9998,7 @@ function ghostAct(state, cur, gv) {
   const nv = {
     ...heroView(ng, gv),
     name: gv.name,
-    cr: Math.max(0, r.pCR || 0),
-    stunImm: false
+    cr: Math.max(0, r.pCR || 0)
   };
   return {
     cur: nextCur,
@@ -9851,8 +10033,49 @@ function duelOver(s, win, why) {
     }]
   };
 }
-function pvpCheckEnd(s) {
-  if (s.mode !== "pvp" || s.phase !== "combat") return s;
+function ghostRevive(s) {
+  const gv = s.enemies[0],
+    g = s.ghost;
+  if (!gv || !g || gv.hp > 0) return s;
+  const cs = combatStats(g.equips, g.buffs, g.mastery);
+  let hp = 0,
+    mark = {},
+    name = "";
+  if (cs.undying > 0 && !g._undy) {
+    hp = Math.max(1, Math.floor(g.maxHp * cs.undying / 100));
+    mark = {
+      _undy: 1
+    };
+    name = "Undying";
+  } else if (martialPassives(g.martial).revive && !g._reb) {
+    hp = Math.floor(g.maxHp * 0.3);
+    mark = {
+      _reb: 1
+    };
+    name = "Rebirth";
+  }
+  if (!hp) return s;
+  return {
+    ...s,
+    ghost: {
+      ...g,
+      ...mark,
+      hp
+    },
+    enemies: [{
+      ...gv,
+      hp
+    }],
+    log: [...s.log.slice(-60), {
+      id: uid(),
+      msg: `🔥 ${gv.name}: ${name}! ${hp} HP`,
+      cls: "boss"
+    }]
+  };
+}
+function pvpCheckEnd(s0) {
+  if (s0.mode !== "pvp" || s0.phase !== "combat") return s0;
+  const s = ghostRevive(s0);
   const gv = s.enemies[0];
   if (!gv || gv.hp <= 0) return duelOver(s, true, "the ghost falls");
   if (s.hp <= 0) return duelOver(s, false, "you fall");
@@ -9860,15 +10083,12 @@ function pvpCheckEnd(s) {
   if ((s._playerTurns || 0) >= mt && (s.ghost?._playerTurns || 0) >= mt) {
     const pp = s.hp / s.maxHp,
       gp = gv.hp / gv.maxHp;
-    return duelOver(s, pp > gp, pp > gp ? "more HP left after 30 turns" : "turn limit: the defender keeps the tie");
+    return duelOver(s, pp > gp, pp > gp ? "more HP left at the turn limit" : "turn limit: the defender keeps the tie");
   }
   return s;
 }
 function pvpPower(p) {
-  return p ? powerOf({
-    ...p,
-    buffs: []
-  }) : 0;
+  return p ? powerOf(p) : 0;
 }
 function replayDuel({
   atk,
@@ -9905,257 +10125,399 @@ function replayDuel({
     error: "unfinished"
   };
 }
+const SEASON = {
+  id: "s1",
+  boss: "boss_season",
+  name: "Primal Hollow",
+  end: 1800032400000,
+  hp: 1e12,
+  atk: 600,
+  def: 500,
+  spd: 130,
+  grow: 1.12,
+  maxTurns: 80,
+  from: 20
+};
+const SEASON_SKILLS = [{
+  name: "Shattering Hoof",
+  cd: 0,
+  mult: 1,
+  aoe: false
+}, {
+  name: "Night Mane",
+  cd: 0,
+  mult: .8,
+  aoe: false,
+  eff: "spd_down",
+  effC: 60
+}, {
+  name: "Open Ring",
+  cd: 0,
+  mult: 0,
+  open: true,
+  aoe: false
+}, {
+  name: "All Returns to Nothing",
+  cd: 0,
+  mult: 1.5,
+  pierce: true,
+  aoe: false
+}];
+const SEASON_ORDER = [0, 1, 0, 2, 3];
+const SHACKLED = ["stun", "spd_down", "atk_down", "cr_delay", "def_break"];
+const seasonSkill = e => SEASON_ORDER[(e.turnN || 0) % SEASON_ORDER.length];
+function seasonBoss() {
+  return {
+    id: "season",
+    defId: SEASON.boss,
+    name: SEASON.name,
+    color: "#7a5fc0",
+    elemId: "void",
+    isBoss: true,
+    season: true,
+    hp: SEASON.hp,
+    maxHp: SEASON.hp,
+    atk: SEASON.atk,
+    spd: SEASON.spd,
+    def: SEASON.def,
+    skills: SEASON_SKILLS,
+    skillCds: SEASON_SKILLS.map(() => 0),
+    cr: 0,
+    dotTurns: 0,
+    dotDmg: 0,
+    poisonStacks: 0,
+    poisonDur: 0,
+    stunned: false,
+    enraged: false,
+    spdDown: 0,
+    shield: 0,
+    maxShield: 0,
+    defBreakTurns: 0,
+    turnN: 0,
+    rise: 1,
+    held: {}
+  };
+}
+function newSeason(player, opt = {}) {
+  const seed = opt.seed >>> 0 || 1;
+  seedBattle(seed);
+  const card = opt.card || heroCard(player),
+    P = heroFromCard(card);
+  if (!P || !P.martial) return null;
+  const {
+      elemId,
+      elem,
+      cl,
+      masteryLv,
+      equips,
+      martial,
+      buffs
+    } = P,
+    m = getMasteryBonuses(P.elemId, P.masteryLv || 0),
+    maxHp = calcMaxHp(P.equips, 1, P.cl, P.buffs, m),
+    cs = combatStats(P.equips, P.buffs, m),
+    sh = cs.shieldPct ? Math.floor(maxHp * cs.shieldPct / 100) : 0;
+  const pSpd = playerSpdOf(P.equips, P.buffs, m, P.martial),
+    b = seasonBoss(),
+    c = initCR(pSpd, [b]);
+  return resolveEnemyPhase({
+    ...player,
+    elemId,
+    elem,
+    cl,
+    masteryLv,
+    equips,
+    martial,
+    buffs,
+    mastery: m,
+    mode: "season",
+    stage: 1,
+    wave: 1,
+    tw: 1,
+    hp: maxHp,
+    maxHp,
+    shield: sh,
+    maxShield: sh,
+    pfx: makePfx(cs),
+    enemies: c.enemies,
+    pCR: c.pCR,
+    phase: "combat",
+    defBuff: 0,
+    defBuffAmt: 0,
+    reflectActive: false,
+    dodge: 0,
+    clone: null,
+    targetIdx: 0,
+    pendingLoot: [],
+    mergeA: null,
+    mergeB: null,
+    selMergeSlot: null,
+    combatSeq: 0,
+    _roundNum: 0,
+    _lastActor: null,
+    _adjustedPSpd: pSpd,
+    _undyingStage: null,
+    _reviveStage: null,
+    martial: {
+      ...P.martial,
+      moves: P.martial.moves.map(x => x && {
+        ...x,
+        currentCd: 0
+      })
+    },
+    autoMode: false,
+    autoSpeed: 1,
+    reports: [],
+    sea: {
+      card,
+      seed,
+      sid: opt.sid || null,
+      acts: ""
+    },
+    log: [{
+      id: uid(),
+      msg: `✦ ${SEASON.name} cannot fall. Deal as much damage as you can`,
+      cls: "sys"
+    }],
+    ...freshCounts(c.enemies)
+  });
+}
+const seasonDmg = s => {
+  const e = s.enemies && s.enemies[0];
+  return e ? e.maxHp - e.hp : 0;
+};
+function seasonOver(s) {
+  return {
+    ...s,
+    phase: "season_end",
+    autoMode: false,
+    seaResult: {
+      dmg: seasonDmg(s),
+      turns: s._playerTurns || 0
+    }
+  };
+}
+function seasonStep(s) {
+  return s.phase === "dead" || s.phase === "combat" && (s.enemies[0].turnN || 0) >= SEASON.maxTurns ? seasonOver(s) : s;
+}
+function replaySeason({
+  card,
+  seed,
+  acts
+}) {
+  if (typeof acts !== "string" || !/^[0-2]{0,400}$/.test(acts)) return {
+    error: "acts"
+  };
+  let s = newSeason({}, {
+    card,
+    seed
+  });
+  if (!s) return {
+    error: "card"
+  };
+  s = seasonStep(s);
+  for (let i = 0; i < acts.length; i++) {
+    if (s.phase !== "combat") return {
+      error: "extra"
+    };
+    const r = executeSkill(s, +acts[i]);
+    if (r === s) return {
+      error: "skill",
+      at: i
+    };
+    s = r;
+  }
+  return s.phase === "season_end" ? {
+    ok: true,
+    res: s.seaResult
+  } : {
+    error: "unfinished"
+  };
+}
 function autoChoose(s) {
   const aliveIdx = s.enemies.map((e, i) => e.hp > 0 ? i : -1).filter(i => i >= 0);
   if (!aliveIdx.length) return {
     mi: 0,
     targetIdx: s.targetIdx || 0
   };
-  const moves = s.martial?.moves || [DEFAULT_S1];
-  const hpPct = s.maxHp > 0 ? s.hp / s.maxHp : 1;
-  const schoolId = s.martial?.schoolId || "";
-  const aliveEnemies = aliveIdx.map(i => s.enemies[i]);
-  let chosenMi = 0;
-  let goapTargetIdx = null;
+  const moves = s.martial?.moves || [DEFAULT_S1],
+    hpPct = s.maxHp > 0 ? s.hp / s.maxHp : 1,
+    foes = aliveIdx.map(i => s.enemies[i]);
   const plan = skillPlanOf(s.martial, moves.length);
-  const mvReady = i => moves[i] && (moves[i].currentCd || 0) === 0 && !(moves[i].type === "phantom_s2" && (!s.clone || s.clone.hp <= 0));
-  const ruleOk = f => f === "always" || f === "multi" && aliveIdx.length >= 2 || f === "boss" && aliveEnemies.some(e => e.isBoss || e.isElite) || f === "lowhp" && hpPct < 0.5;
-  const rulePick = plan.order.find(i => mvReady(i) && ruleOk(plan.freq[i]));
-  const goapAllowed = i => plan.freq[i] === "ai" || i === 0 && plan.freq.every((f, j) => j === 0 || !mvReady(j) || f === "never" || f !== "ai");
-  if (rulePick !== undefined) {
-    chosenMi = rulePick;
-  } else if (!plan.freq.some((f, i) => f === "ai" && mvReady(i))) {
-    chosenMi = mvReady(0) ? 0 : Math.max(0, moves.findIndex((m, i) => mvReady(i) && plan.freq[i] !== "never"));
-  } else {
-    const world = {
-      self: {
-        hpPct,
-        shield: s.shield || 0,
-        maxHp: s.maxHp,
-        buffs: s.buffs || [],
-        cooldowns: moves.map(m => m?.currentCd || 0),
-        stats: {
-          atk: calcAtk(s.equips, s.stage, s.cl || 1, s.buffs, s.mastery),
-          def: calcDef(s.equips, s.cl || 1, s.buffs, s.mastery),
-          spd: playerSpdOf(s.equips, s.buffs, s.mastery, s.martial),
-          critR: calcCritR(s.equips, s.buffs, s.mastery),
-          critD: calcCritD(s.equips, s.buffs, s.mastery),
-          eff: calcEff(s.equips, s.buffs, s.mastery)
-        },
-        clone: s.clone || null
-      },
-      enemies: aliveIdx.map(i => {
-        const e = s.enemies[i];
-        const effSpd = e.spdDown ? Math.floor(e.spd * 0.8) : e.spd;
-        return {
-          idx: i,
-          hpPct: e.hp / e.maxHp,
-          hp: e.hp,
-          maxHp: e.maxHp,
-          shield: e.shield || 0,
-          alive: true,
-          isBoss: e.isBoss || false,
-          isElite: e.isElite || false,
-          stunned: e.stunned || false,
-          enraged: e.enraged || false,
-          dotTurns: e.dotTurns || 0,
-          poisonStacks: e.poisonStacks || 0,
-          afterimageStacks: e.afterimageStacks || 0,
-          defBreakTurns: e.defBreakTurns || 0,
-          spdDown: e.spdDown || 0,
-          spd: effSpd,
-          tier: spdTier(effSpd),
-          res: e.res || 0,
-          atkDown: e.atkDown || 0,
-          healBlock: e.healBlock || 0,
-          defDown: e.defDown || 0,
-          stunImm: !!e.stunImm,
-          hero: !!e.hero,
-          threat: (e.isBoss ? 1.5 : e.isElite ? 1.2 : 1.0) * (e.enraged ? 1.4 : 1.0)
-        };
-      }),
-      context: {
-        stage: s.stage,
-        wave: s.wave,
-        mode: s.mode
-      }
+  const ready = i => moves[i] && (moves[i].currentCd || 0) === 0 && !(moves[i].type === "phantom_s2" && !(s.clone?.hp > 0));
+  const ruleOk = f => f === "always" || f === "multi" && foes.length >= 2 || f === "boss" && foes.some(e => e.isBoss || e.isElite) || f === "lowhp" && hpPct < 0.5;
+  const fixed = plan.order.find(i => ready(i) && ruleOk(plan.freq[i]));
+  let cand = fixed !== undefined ? [fixed] : moves.map((m, i) => i).filter(i => ready(i) && plan.freq[i] === "ai");
+  if (!cand.length) cand = [ready(0) ? 0 : Math.max(0, moves.findIndex((m, i) => ready(i) && plan.freq[i] !== "never"))];
+  const score = autoScorer(s, moves, aliveIdx);
+  let best = null;
+  for (const i of cand) for (const t of aliveIdx) {
+    const v = score(i, t);
+    if (!best || v > best.v + 1e-9) best = {
+      v,
+      mi: i,
+      targetIdx: t
     };
-    const goals = {
-      survive: 1.0,
-      kill_threat: 0.9,
-      burst_setup: 0.7,
-      preserve_resources: 0.4
-    };
-    if (hpPct < 0.35) goals.survive = 2.0;
-    if (hpPct < 0.2) goals.survive = 3.0;
-    const nextAfterMe = predictTurns({
-      ...s,
-      pCR: 0
-    }, 1)[0];
-    const bossAboutToAct = s.enemies.some(e => e.id === nextAfterMe && e.isBoss);
-    if (bossAboutToAct && (s.shield || 0) < s.maxHp * 0.1) goals.survive += 0.7;
-    const hasSetupTarget = world.enemies.some(e => e.defBreakTurns > 0 || e.afterimageStacks >= 2);
-    if (hasSetupTarget) goals.burst_setup += 0.8;
-    const lowHpEnemy = world.enemies.find(e => e.hpPct < 0.3);
-    if (lowHpEnemy) goals.kill_threat += 0.8;
-    if (world.enemies.length === 1 && world.enemies[0].hpPct < 0.25) goals.kill_threat += 1.0;
-    const available = moves.map((m, i) => ({
-      m,
-      i,
-      ready: (m?.currentCd || 0) === 0
-    })).filter(x => x.ready && goapAllowed(x.i));
-    if (available.length === 0) {
-      chosenMi = 0;
-    } else {
-      let bestEV = -Infinity;
-      let bestAction = available[0];
-      const scaleStat = s.martial?.scaleStat || "atk";
-      const SMULT = {
-        atk: 1.0,
-        spd: 1.15,
-        def: 1.6,
-        hp: 0.20,
-        atk_elem: 1.05
-      };
-      const sm = SMULT[scaleStat] || 1.0;
-      let effBaseStat;
-      if (scaleStat === "spd") effBaseStat = world.self.stats.spd * sm;else if (scaleStat === "def") effBaseStat = world.self.stats.def * sm + world.self.stats.atk * 0.3;else if (scaleStat === "hp") effBaseStat = s.maxHp * sm;else if (scaleStat === "atk_elem") effBaseStat = world.self.stats.atk * sm;else effBaseStat = world.self.stats.atk;
-      const refDmg = Math.max(1, effBaseStat * (available[0].m.power || 1));
-      const selfEff = world.self.stats.eff;
-      const fxBase = (id, en) => id === "stun" ? 0.5 + (en.isBoss ? 0.3 : 0) + (en.spd >= 130 ? 0.3 : 0) : id === "cr_delay" ? 0.2 : id === "def_break" ? 0.35 * (en.isBoss ? 1.5 : 1) : id === "spd_down" ? 0.15 + (en.spd > world.self.stats.spd ? 0.1 : 0) : id === "atk_down" ? 0.2 * (hpPct < 0.5 ? 2 : 1) : id === "heal_block" ? 0.1 + (en.hero ? 0.25 : 0) : id === "def_down" ? 0.25 : id === "provoke" ? 0.15 : id === "burn" || id === "poison" ? 0.15 : 0;
-      const hasFx = (id, en) => id === "stun" ? en.stunned || en.stunImm : id === "spd_down" ? en.spdDown > 1 : id === "atk_down" ? en.atkDown > 1 : id === "burn" ? en.dotTurns > 1 : id === "heal_block" ? en.healBlock > 1 : id === "def_break" ? en.defBreakTurns > 1 : id === "poison" ? en.poisonStacks >= 5 : false;
-      const land = (c, en) => {
-        const x = en.hero ? clamp(c + selfEff - (en.res || 0), PVP_RULES.effMin, PVP_RULES.effMax) : Math.max(Math.min(c, 15), c + selfEff - (en.res || 0));
-        return clamp(x, 0, 100) / 100;
-      };
-      const fxVal = (m, en) => {
-        let v = 0;
-        const one = (id, c) => {
-          if (!id || !c) return;
-          const b = fxBase(id, en);
-          if (!b) return;
-          v += land(c, en) * b * (hasFx(id, en) ? id === "stun" ? 0 : 0.1 : 1);
-        };
-        one(m.eff, (m.effChance || m.effChance2 || 0) + (m.bonusEff || 0));
-        one(m.eff2, m.eff2Chance);
-        if (m.multiDebuff) ["spd_down", "atk_down", "def_break"].forEach(id => {
-          const b = fxBase(id, en);
-          v += land(35, en) * b / 3 * (hasFx(id, en) ? 0.1 : 1);
-        });
-        if (m.defShred && !(en.defDown > 0)) v += 0.2;
-        if (m.atkDebuff && !(en.atkDown > 1)) v += 0.15;
-        if (m.crDelay) v += land(60, en) * 0.2;
-        return v * refDmg;
-      };
-      for (const act of available) {
-        const m = act.m;
-        const type = m.type || "";
-        let bestTargetIdx = s.targetIdx;
-        let bestTargetScore = -Infinity;
-        for (const en of world.enemies) {
-          const tVal = 1.0 + en.threat * 0.35 + (en.isBoss ? 0.4 : 0) + (en.hpPct < 0.3 ? 0.25 : 0) + (m.aoe ? 0 : fxVal(m, en) / refDmg);
-          if (tVal > bestTargetScore) {
-            bestTargetScore = tVal;
-            bestTargetIdx = en.idx;
-          }
-        }
-        const tgt = world.enemies.find(e => e.idx === bestTargetIdx) || world.enemies[0];
-        let offenseEV = 0;
-        if (m.power > 0) {
-          const baseDmg = effBaseStat * m.power;
-          const critMult = 1 + world.self.stats.critR / 100 * (world.self.stats.critD / 100 - 1);
-          const targetValue = 1.0 + tgt.threat * 0.35 + (tgt.isBoss ? 0.4 : 0) + (tgt.hpPct < 0.3 ? 0.25 : 0);
-          if (m.aoe) {
-            const nAlive = world.enemies.length;
-            const avgThreat = world.enemies.reduce((s, e) => s + 1.0 + e.threat * 0.35, 0) / Math.max(1, nAlive);
-            offenseEV = baseDmg * critMult * avgThreat * nAlive;
-          } else if (m.semiAoe) {
-            const hits = Math.min(world.enemies.length, m.semiAoe);
-            offenseEV = baseDmg * critMult * targetValue * hits;
-          } else {
-            offenseEV = baseDmg * critMult * targetValue;
-          }
-        }
-        let defenseEV = 0;
-        if (m.proactiveHeal) defenseEV += s.maxHp * (m.proactiveHeal / 100) * ((1 - hpPct) * 2 + 0.5);
-        if (m.proactiveShield) defenseEV += s.maxHp * (m.proactiveShield / 100) * 1.2;
-        if (type === "def_shield") defenseEV += world.self.stats.def * 2.5 * ((s.shield || 0) > s.maxHp * 0.25 ? 0.5 : 1);
-        if (type.startsWith("buff")) {
-          defenseEV += (s.defBuff || 0) > 0 ? -refDmg * 0.2 : s.maxHp * 0.08 * (1 + (1 - hpPct) * 2) * (bossAboutToAct ? 1.4 : 1);
-          if (m.hpRegen && !((s.pfx?.regenTurns || 0) > 0)) defenseEV += s.maxHp * m.hpRegen / 100 * 3 * (1 - hpPct + 0.3);
-        }
-        if (m.regen && !((s.pfx?.regenTurns || 0) > 0)) defenseEV += s.maxHp * m.regen / 100 * 3 * (1 - hpPct + 0.3);
-        if (type?.includes("drain")) defenseEV += offenseEV * 0.18;
-        if (type === "phantom_s3" && (!s.clone || s.clone?.hp <= 0)) defenseEV += s.maxHp * 0.3;
-        let controlEV = m.aoe ? world.enemies.reduce((a, en) => a + fxVal(m, en), 0) : m.semiAoe ? world.enemies.map(en => fxVal(m, en)).sort((a, b) => b - a).slice(0, m.semiAoe).reduce((a, x) => a + x, 0) : fxVal(m, tgt);
-        let comboEV = 0;
-        if (schoolId === "phantom") {
-          const clone = s.clone;
-          const aiStacks = tgt.afterimageStacks || 0;
-          const lastWasS3 = s._lastPhantomSkill === "s3";
-          if (type === "phantom_s1") {
-            comboEV += aiStacks < 3 ? refDmg * 0.2 : -refDmg * 0.05;
-            if (m.fracturedEchoBonus && aiStacks >= 2) comboEV += refDmg * 0.15;
-            if (clone && clone.hp > 0) comboEV += refDmg * 0.1;
-            if (lastWasS3) comboEV += refDmg * 0.25;
-          }
-          if (type === "phantom_s2") {
-            comboEV += clone && clone.hp > 0 ? refDmg * 0.2 : -refDmg * 99;
-            comboEV += aiStacks * refDmg * 0.06;
-            if (clone && clone.hp < clone.maxHp * 0.5) comboEV += refDmg * 0.15;
-          }
-          if (type === "phantom_s3") {
-            if (!clone || clone.hp <= 0) {
-              comboEV += refDmg * 0.3;
-              if (lastWasS3) comboEV -= refDmg * 99;
-            } else {
-              const missingPct = 1 - clone.hp / clone.maxHp;
-              comboEV += missingPct * refDmg * 0.5 + aiStacks * refDmg * 0.08;
-              if (clone.turnsLeft <= 1) comboEV += refDmg * 0.4;
-              if (aiStacks < 1) comboEV -= refDmg * 0.6;
-              if (clone.hp > clone.maxHp * 0.8 && aiStacks < 2) comboEV -= refDmg * 0.5;
-              if (lastWasS3) comboEV -= refDmg * 99;
-            }
-          }
-        }
-        if (schoolId === "poison") {
-          if (m.detonateAll) {
-            const debuffCount = (tgt.dotTurns > 0 ? 1 : 0) + (tgt.poisonStacks || 0) + (tgt.spdDown > 0 ? 1 : 0) + (tgt.defBreakTurns > 0 ? 1 : 0);
-            comboEV += debuffCount > 0 ? debuffCount * refDmg * 0.15 : -refDmg * 0.15;
-          }
-          if (m.stackable || m.eff === "poison") comboEV += refDmg * 0.08;
-        }
-        let tempoEV = 0;
-        if (m.aoe && world.enemies.length >= 2) tempoEV += refDmg * 0.1 * world.enemies.length;
-        if (m.semiAoe && world.enemies.length >= 2) tempoEV += refDmg * 0.05 * Math.min(world.enemies.length, m.semiAoe);
-        if (m.cd >= 6 && world.enemies.length === 1 && world.enemies[0].hpPct < 0.3) tempoEV -= refDmg * 0.1;
-        let riskEV = 0;
-        if (hpPct < 0.2 && !m.proactiveHeal && !m.proactiveShield && type !== "def_shield" && type !== "phantom_s3") riskEV += refDmg * 0.15;
-        if (tgt.hpPct < 0.1 && m.aoe) riskEV += refDmg * 0.03;
-        if (type === "phantom_s2" && (!s.clone || s.clone.hp <= 0)) riskEV += refDmg * 99;
-        let wastePenalty = 0;
-        if (m.cd > 0 && world.enemies.length === 1 && world.enemies[0].hpPct < 0.15 && m.power < 1) wastePenalty += refDmg * 0.1;
-        const rawEV = offenseEV * goals.kill_threat + defenseEV * goals.survive + controlEV * goals.burst_setup + comboEV * goals.burst_setup + tempoEV * goals.preserve_resources - riskEV - wastePenalty;
-        if (rawEV > bestEV) {
-          bestEV = rawEV;
-          bestAction = act;
-          bestAction._targetIdx = bestTargetIdx;
-        }
-      }
-      chosenMi = bestAction.i;
-      if (bestAction._targetIdx !== undefined) goapTargetIdx = bestAction._targetIdx;
-    }
+    if (moves[i].aoe || cand.length === 1 && aliveIdx.length === 1) break;
   }
-  const bestIdx = goapTargetIdx !== null && s.enemies[goapTargetIdx]?.hp > 0 ? goapTargetIdx : aliveIdx.reduce((bi, i) => {
-    const a = s.enemies[i],
-      b = s.enemies[bi];
-    if (a.isBoss && !b.isBoss) return i;
-    if (b.isBoss && !a.isBoss) return bi;
-    return a.hp / a.maxHp < b.hp / b.maxHp ? i : bi;
-  }, aliveIdx[0]);
   return {
-    mi: chosenMi,
-    targetIdx: bestIdx
+    mi: best.mi,
+    targetIdx: moves[best.mi]?.aoe ? aliveIdx.reduce((b, i) => score(0, i) > score(0, b) ? i : b, aliveIdx[0]) : best.targetIdx
+  };
+}
+const AUTO_U = [.6, .85, .2];
+function autoScorer(s, moves, aliveIdx) {
+  const cl = s.cl || 1,
+    eq = s.equips,
+    cs = combatStats(eq, s.buffs, s.mastery),
+    mp = martialPassives(s.martial),
+    maxHp = s.maxHp,
+    hk = hpK(s),
+    pfx = s.pfx || {};
+  const atk = calcAtk(eq, s.stage, cl, s.buffs, s.mastery),
+    def0 = calcDef(eq, cl, s.buffs, s.mastery),
+    def = def0 + ((s.defBuff || 0) > 0 ? s.defBuffAmt || 0 : 0),
+    eff = calcEff(eq, s.buffs, s.mastery),
+    spd = Math.max(1, playerSpdOf(eq, s.buffs, s.mastery, s.martial));
+  const dr = 1 - Math.min(50, cs.dmgReduce + mp.dmgReduce) / 100,
+    heals = (pfx.healBlock || 0) > 0 ? 0 : 1 + cs.healPow / 100,
+    pool = s.hp + (s.shield || 0),
+    E = s.enemies;
+  const memo = {};
+  const hit = (i, t) => memo[i + "|" + t] ??= (() => {
+    const m = moves[i],
+      e = E[t];
+    if (!(m.power > 0)) return 0;
+    return previewDmg(eq, s.stage, m, s.martial, e.elemId, s.elem?.id || s.elemId, maxHp / hk, cl, s.buffs, s.mastery, {
+      tgt: e,
+      cs,
+      hpPct: s.hp / maxHp,
+      atkDown: (pfx.atkDown || 0) > 0,
+      atkUp: (pfx.atkUp || 0) > 0,
+      bt: pfx.bt || 0
+    }) * (m.aoe ? .7 : 1) * (e.hasAoeResist && (m.aoe || m.semiAoe) ? .5 : 1) * ((e.defBreakTurns || 0) > 0 ? 1.5 : 1);
+  })();
+  const raw = e => e.atk * 1.15 * furyMult(s) * (e.season ? Math.max(.3, SEASON_SKILLS[seasonSkill(e)].mult) : 1) * (e.enraged ? 1.1 : 1) * ((e.atkDown || 0) > 0 ? .88 : 1) * (e.spdDown ? .8 : 1) * Math.min(2.5, e.spd / spd) * (e.stunned ? .4 : 1) * (e.hasDualAtk ? 1.25 : 1) * dr;
+  const inc = {};
+  aliveIdx.forEach(i => inc[i] = afterDef(raw(E[i]), E[i].season && SEASON_SKILLS[seasonSkill(E[i])].pierce ? 0 : def));
+  const I = Math.max(1, aliveIdx.reduce((a, i) => a + inc[i], 0)),
+    I0 = aliveIdx.reduce((a, i) => a + raw(E[i]), 0);
+  const ref = Math.max(1, Math.max(...aliveIdx.map(i => hit(0, i)))),
+    left = i => E[i].hp + (E[i].shield || 0);
+  const need = aliveIdx.reduce((a, i) => a + left(i) / ref, 0),
+    u = clamp(need / (pool / I), .08, 1) * (s.mode === "season" ? AUTO_U[2] : s.wave < s.tw ? AUTO_U[0] : AUTO_U[1]);
+  const save = x => x / I * u,
+    heal = x => save(Math.min(x * heals, maxHp - s.hp + I * .5));
+  const chance = (c, e) => clamp(Math.max(Math.min(c, 15), c + eff - (e.res || 0)), 0, 100) / 100;
+  const ticks = (e, t) => Math.min(t, Math.max(1, e.hp / ref));
+  const fx = (id, p, t, d, st) => {
+    const e = E[t],
+      k = inc[t] / I * u;
+    if (!p || e.hp <= d) return 0;
+    switch (id) {
+      case "stun":
+        return e.stunned ? 0 : p * (k * 1 + .1);
+      case "burn":
+        return p * Math.max(0, d * .18 * (1 + (cs.dotDmg + cs.burnDmg) / 100) * ticks(e, 3) - (e.dotTurns || 0) * (e.dotDmg || 0)) / ref;
+      case "poison":
+        {
+          const n = e.poisonStacks || 0,
+            add = st || 1,
+            q = Math.max(e.dotDmg || 0, d * .18 * (1 + cs.dotDmg / 100));
+          return p * (q * Math.min(5, n + add) - (e.dotDmg || 0) * n + (n >= 5 ? q * .2 : 0)) * ticks(e, 4) / ref;
+        }
+      case "spd_down":
+        return (e.spdDown || 0) > 1 ? 0 : p * k * .35;
+      case "atk_down":
+        return (e.atkDown || 0) > 1 ? 0 : p * k * .22;
+      case "cr_delay":
+        return p * k * .3;
+      case "provoke":
+        return p * k * .2;
+      case "def_break":
+        return (e.defBreakTurns || 0) > 1 ? 0 : p * .45 * Math.min(1, e.hp / ref / 2);
+      case "def_down":
+        return (e.defDown || 0) > 0 ? 0 : p * .2;
+      case "heal_block":
+        return (e.healBlock || 0) > 1 ? 0 : p * (e.hero ? .35 : .05);
+    }
+    return 0;
+  };
+  return (i, t) => {
+    const m = moves[i],
+      type = m.type || "";
+    let v = -(m.cd || 0) * .01;
+    const tg = m.aoe || type === "detonate" ? aliveIdx : m.semiAoe ? [t, ...aliveIdx.filter(x => x !== t)].slice(0, m.semiAoe) : [t];
+    let dealt = 0;
+    const strike = (x, d) => {
+      const L = left(x),
+        got = Math.min(d, L);
+      dealt += got;
+      v += got / ref + (d >= L ? u * inc[x] / I * Math.min(3, 1 + need * .3) + .15 : u * inc[x] / I * .4 * got / L);
+    };
+    if (type === "phantom_s3") {
+      const c = s.clone,
+        md = phantomMods(s.martial, m),
+        B = cloneBombMult(s.martial, m);
+      if (!(c?.hp > 0)) {
+        if (s._lastPhantomSkill === "s3") return -9;
+        const ch = .6 * maxHp + 1.2 * atk * hk,
+          taken = Math.min(ch, I * 4);
+        return save(taken) + Math.min(need, B * taken / hk * aliveIdx.length / ref) * .5;
+      }
+      const b = B * Math.max(c.maxHp * .5, c.maxHp - c.hp) / hk;
+      aliveIdx.forEach(x => strike(x, b * (1 + (md.bonusCloneBombPct || 0) * (E[x].afterimageStacks || 0) / 100)));
+      const more = c.turnsLeft > 1 ? B * Math.min(c.hp, I) / hk * .8 : 0;
+      return v - save(Math.min(c.hp, I * c.turnsLeft)) * .6 - aliveIdx.reduce((a, x) => a + Math.min(more, Math.max(0, left(x) - b)), 0) / ref * .9;
+    }
+    tg.forEach(x => {
+      const e = E[x];
+      let d = hit(i, x);
+      if (type === "detonate") d = atk * m.power * (1 + ((e.dotTurns || 0) + (e.poisonStacks || 0) + (e.spdDown > 0 ? 1 : 0) + (e.stunned ? 1 : 0) + (e.defBreakTurns > 0 ? 1 : 0)) * (m.debuffMult || .35));
+      if (m.detonates) d += (e.dotDmg || 5) * ((e.dotTurns || 0) + (e.poisonStacks || 0)) * 2;
+      if (d > 0) strike(x, d);
+      if (type === "detonate") {
+        v -= (e.dotDmg || 0) * ((e.dotTurns || 0) + (e.poisonStacks || 0) * 3) * .5 / ref * (e.hp > d ? 1 : 0);
+        return;
+      }
+      if (type.includes("burn")) v += fx("burn", 1, x, d);
+      if (type.includes("poison")) v += fx("poison", 1, x, d, type === "stack_poison" ? STACK_POISON : 1);
+      if (m.eff && !(type.includes("burn") && m.eff === "burn") && !(type.includes("poison") && m.eff === "poison")) v += fx(m.eff, chance((m.effChance || m.effChance2 || 0) + (m.bonusEff || 0), e) * (m.effChance || m.effChance2 ? 1 : 0), x, d);
+      if (m.eff2) v += fx(m.eff2, chance(m.eff2Chance || 0, e), x, d);
+      if (m.multiDebuff) ["spd_down", "atk_down", "def_break"].forEach(id => v += fx(id, chance(35, e) / 3, x, d));
+      if (m.crDelay) v += fx("cr_delay", chance(60, e) * m.crDelay / 25, x, d);
+      if (m.defShred) v += fx("def_down", m.defShred / 15, x, d);
+      if (m.atkDebuff) v += fx("atk_down", m.atkDebuff / 12, x, d);
+      if (m.provoke) v += fx("provoke", m.provoke / 100, x, d);
+      if (cs.armorShred > 0 || m.taunt) v += .02;
+      if (m.effChance === 30 && type === "phantom_s1" && (e.afterimageStacks || 0) < 3) v += .04;
+    });
+    const ls = cs.lifesteal + (m.lifestealBonus || 0) + (type.includes("drain") ? m.drainPct || (m.aoe ? 12 : 18) : m.drainPct || 0);
+    if (ls) v += heal(Math.min(dealt, maxHp * LS_CAP * (m.aoe ? 2 : 1)) * ls / 100);
+    if (m.proactiveHeal) v += heal(maxHp * m.proactiveHeal / 100);
+    if (m.selfHeal || m.healPct) v += heal(maxHp * ((m.selfHeal || 0) + (m.healPct || 0)) / 100);
+    if (m.proactiveShield) v += save(Math.min(maxHp * m.proactiveShield / 100, I * 2));
+    const rg = m.regen || (type === "buff_def" ? m.hpRegen : 0);
+    if (rg && !(pfx.regenTurns > 1)) v += heal(maxHp * rg / 100 * 3);
+    if (type === "dodge_pierce" && !s.dodge) v += save(I / Math.max(1, aliveIdx.length)) * (m.doubleDodge ? 1.7 : 1);
+    if (type === "sacrifice") {
+      const c = maxHp * (.2 - (m.hpCostReduce || 0) / 100);
+      v -= save(c) + (s.hp - c < I * 1.2 ? 1.5 : 0);
+    }
+    if (type.startsWith("buff") || type === "def_shield") {
+      const amt = def0 * (type === "buff_def" ? 1.3 : type === "def_shield" ? 1.5 : 1.2) * (m.buffMult || 1),
+        n = Math.min(m.buffDur || (type === "def_shield" ? 2 : 3), need),
+        on = (s.defBuff || 0) > 1;
+      if (!on) v += save((I0 - I0 * (1000 + def0) / (1000 + def0 + amt)) * (1000 / (1000 + def0)) * Math.min(n, 3));
+      const sh = type === "def_shield" ? def0 * hk * (m.defShieldPct || 80) / 100 : type === "buff_reflect_shield" ? maxHp * .2 : 0;
+      if (sh) v += save(Math.min(sh, maxHp - (s.shield || 0), I * 3));
+      if ((type.startsWith("buff_reflect") || m.reflectPct) && !s.reflectActive) v += (m.reflectPct || 28) / 100 * (save(I) + I / ref) * .6;
+    }
+    if (type === "phantom_s2" && s.clone) {
+      const g = CLONE_INFUSE * atk * hk * 1.3 * (m.cloneHpMult || 1) + (s.clone.maxHp - s.clone.hp) * (m.cloneMissingHpBonus || 0) / 100;
+      v += save(Math.min(g, I * s.clone.turnsLeft)) * .9 + .1;
+    }
+    return v;
   };
 }
 const SKILL_FREQ = [{
@@ -10197,14 +10559,14 @@ function skillPlanOf(art, n) {
     })
   };
 }
-return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BUFF_POOL,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
+return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,SEASON,newSeason,replaySeason,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BLESS_NODES,blessProblem,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
 })();
 // what a card may hold, read from the engine's own tables
 const RULES = { RARITY_CONFIG: ENGINE.RARITY_CONFIG, BASE_SUB: ENGINE.BASE_SUB, STAT_INCREASE: ENGINE.STAT_INCREASE, SLOT_MAIN: ENGINE.SLOT_MAIN, SLOT_SUBS: ENGINE.SLOT_SUBS,
-  SETS: ENGINE.EQUIP_SETS.map(x => x.id).filter(x => x !== "vitality"), SCHOOLS: ENGINE.MARTIAL_SCHOOLS.map(x => x.id), BUFFS: ENGINE.BUFF_POOL.map(x => x.id),
+  SETS: ENGINE.EQUIP_SETS.map(x => x.id).filter(x => x !== "vitality"), SCHOOLS: ENGINE.MARTIAL_SCHOOLS.map(x => x.id), blessProblem: ENGINE.blessProblem,
   ELEMS: ENGINE.ELEMENTS.map(x => x.id), MAX_CL: ENGINE.MAX_CHAR_LV, MAX_ML: ENGINE.MAX_MASTERY };
 // One duel fought while the Worker starts (start-up has its own time budget): the first real check is then as fast as the next ones.
-const WARM = {"atk":{"v":1,"season":"1.1.3","name":"Test 15","code":"1015","elem":"water","cl":30,"ml":30,"buffs":[],"art":{"s":"phantom","a":null,"b":null,"t":1,"f":0,"r":"legend","lv":8,"plan":null,"mv":[{"k":"t1:0","lv":6,"br":{"5":"Phantom Mark"}},{"k":"t1:1","lv":1,"br":{}},{"k":"t1:2","lv":9,"br":{"5":"Violent Detonation"}}]},"eq":[{"sl":"helmet","r":"epic","ms":"hpFlat","lv":10,"en":0,"set":"jade","sub":[["critR",4,0],["atkPct",5,0],["hpPct",5,0],["defPct",4,0]]},{"sl":"weapon","r":"epic","ms":"atkFlat","lv":6,"en":0,"set":"jade","sub":[["effRes",4,0],["critD",5,0],["atkPct",4,0],["spd",2,0]]},{"sl":"armor","r":"mythic","ms":"defFlat","lv":10,"en":0,"set":"jade","sub":[["critD",7,0],["eff",8,0],["critR",3,0],["defPct",5,0]]},{"sl":"ring","r":"epic","ms":"hpPct","lv":15,"en":0,"set":"jade","sub":[["defFlat",29,0],["defPct",7,0],["eff",5,0],["atkFlat",39,0]]},{"sl":"necklace","r":"epic","ms":"critR","lv":10,"en":0,"set":"phantom","sub":[["effRes",5,0],["critD",7,0],["atkPct",8,0],["eff",6,0]]},{"sl":"boots","r":"legend","ms":"spd","lv":11,"en":0,"set":"phantom","sub":[["defPct",7,0],["hpFlat",193,0],["eff",8,0],["hpPct",7,0]]}]},"def":{"v":1,"season":"1.1.3","name":"Test 16","code":"1016","elem":"metal","cl":85,"ml":85,"buffs":[],"art":{"s":"blood","a":null,"b":null,"t":1,"f":0,"r":"legend","lv":6,"plan":null,"mv":[{"k":"t1:0","lv":15,"br":{"5":"Bleed","10":"Hunger","15":"Vampiric"}},{"k":"t1:1","lv":1,"br":{}},{"k":"t1:2","lv":6,"br":{"5":"Blood Price"}}]},"eq":[{"sl":"helmet","r":"epic","ms":"hpFlat","lv":7,"en":0,"set":"aegis","sub":[["critR",5,0],["defPct",6,0],["eff",4,0],["defFlat",25,0]]},{"sl":"weapon","r":"legend","ms":"atkFlat","lv":12,"en":0,"set":"aegis","sub":[["eff",6,0],["hpPct",8,0],["hpFlat",192,0],["spd",3,0]]},{"sl":"armor","r":"legend","ms":"defFlat","lv":13,"en":0,"set":"aegis","sub":[["defPct",8,0],["hpPct",8,0],["critR",4,0],["spd",3,0]]},{"sl":"ring","r":"mythic","ms":"eff","lv":11,"en":0,"set":"aegis","sub":[["spd",5,0],["hpPct",5,0],["critD",5,0],["hpFlat",178,0]]},{"sl":"necklace","r":"mythic","ms":"critR","lv":14,"en":0,"set":"mirage","sub":[["eff",6,0],["critD",4,0],["defPct",6,0],["atkPct",5,0]]},{"sl":"boots","r":"mythic","ms":"defPct","lv":15,"en":0,"set":"mirage","sub":[["critR",6,0],["spd",2,0],["hpFlat",187,0],["atkFlat",42,0]]}]},"seed":95938111,"acts":"2000200020002000200020002000000000"};
+const WARM = {"atk":{"v":1,"season":"1.1.4","name":"Test 9","code":"1009","elem":"metal","cl":58,"ml":58,"buffs":["b1.3","b2.32","b3.2","b4.3","b5.2"],"art":{"s":"blood","a":null,"b":null,"t":1,"f":0,"r":"rare","lv":17,"plan":null,"mv":[{"k":"t1:0","lv":1,"br":{}},{"k":"t1:1","lv":6,"br":{"5":"Tide"}},{"k":"t1:2","lv":1,"br":{}}]},"eq":[{"sl":"helmet","r":"mythic","ms":"hpFlat","lv":8,"en":0,"set":"phantom","sub":[["critD",7,0],["hpPct",8,0],["atkPct",7,0],["eff",6,0]]},{"sl":"weapon","r":"epic","ms":"atkFlat","lv":14,"en":0,"set":"phantom","sub":[["hpFlat",153,0],["critR",5,0],["effRes",4,0],["eff",7,0]]},{"sl":"armor","r":"mythic","ms":"defFlat","lv":8,"en":0,"set":"phantom","sub":[["critR",5,0],["spd",1,0],["eff",5,0],["critD",6,0]]},{"sl":"ring","r":"epic","ms":"critD","lv":10,"en":0,"set":"phantom","sub":[["atkPct",7,0],["hpPct",6,0],["critR",4,0],["effRes",6,0]]},{"sl":"necklace","r":"mythic","ms":"eff","lv":6,"en":0,"set":"dragon","sub":[["hpFlat",161,0],["critD",7,0],["atkPct",5,0],["spd",4,0]]},{"sl":"boots","r":"mythic","ms":"defPct","lv":15,"en":0,"set":"dragon","sub":[["defFlat",36,0],["effRes",8,0],["hpFlat",184,0],["atkPct",8,0]]}]},"def":{"v":1,"season":"1.1.4","name":"Test 10","code":"1010","elem":"wood","cl":44,"ml":44,"buffs":["b1.2","b2.22","b3.1","b4.2"],"art":{"s":"void","a":null,"b":null,"t":1,"f":0,"r":"epic","lv":18,"plan":null,"mv":[{"k":"t1:0","lv":5,"br":{"5":"Flicker"}},{"k":"t1:1","lv":10,"br":{"5":"Blur","10":"Vanish"}},{"k":"t1:2","lv":0,"br":{}}]},"eq":[{"sl":"helmet","r":"epic","ms":"hpFlat","lv":10,"en":0,"set":"jade","sub":[["atkFlat",42,0],["defPct",8,0],["defFlat",23,0],["hpPct",5,0]]},{"sl":"weapon","r":"mythic","ms":"atkFlat","lv":8,"en":0,"set":"jade","sub":[["critD",7,0],["atkPct",7,0],["hpFlat",193,0],["eff",6,0]]},{"sl":"armor","r":"epic","ms":"defFlat","lv":14,"en":0,"set":"jade","sub":[["hpPct",4,0],["critR",3,0],["effRes",4,0],["critD",6,0]]},{"sl":"ring","r":"epic","ms":"effRes","lv":12,"en":0,"set":"jade","sub":[["defPct",4,0],["critR",4,0],["critD",7,0],["hpFlat",161,0]]},{"sl":"necklace","r":"epic","ms":"atkPct","lv":6,"en":0,"set":"mirage","sub":[["effRes",5,0],["hpFlat",140,0],["defFlat",22,0],["eff",8,0]]},{"sl":"boots","r":"legend","ms":"defPct","lv":6,"en":0,"set":"mirage","sub":[["effRes",9,0],["critR",6,0],["atkFlat",39,0],["hpFlat",144,0]]}]},"seed":95938108,"acts":"0000000000000000000000000000000000000000000000000000000020"};
 if (WARM) for (let i = 0; i < 6; i++) ENGINE.replayDuel(WARM);
 // v1.1.3: the table for running duels is made here on first use, so a new version only needs its code pasted
 let duelsMade = null;
@@ -10217,6 +10579,12 @@ const savesReady = env => savesMade || (savesMade = env.DB.batch([
   env.DB.prepare("CREATE TABLE IF NOT EXISTS saves (hid TEXT PRIMARY KEY, pid TEXT, rc TEXT, data TEXT, ver TEXT, t INTEGER)"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS saves_rc ON saves (rc)"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS saves_pid ON saves (pid, t)")]).catch(e => { savesMade = null; throw e }));
+// v1.1.4: battles against the season boss. The server gives the seed, keeps the hero card, fights the battle again and records its own damage.
+let runsMade = null;
+const runsReady = env => runsMade || (runsMade = env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS bossruns (sid TEXT PRIMARY KEY, pid TEXT, hid TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, dmg INTEGER, turns INTEGER, note TEXT, acts TEXT)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS bossruns_pid ON bossruns (pid, t)")]).catch(e => { runsMade = null; throw e }));
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
 const codeHash = c => sha256(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""));
 const json = (o, origin, status = 200) => new Response(JSON.stringify(o), { status,
@@ -10243,13 +10611,17 @@ function cyrb53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ s
 const hash28 = s => cyrb53(s, 1) + cyrb53(s, 7);
 const okHid = h => typeof h === "string" && /^[0-9a-f]{28}$/.test(h);
 // v1.1.2: level and proficiency are left out, so levelling after a clear does not change the build
-const cardHash = c => { const { elem, buffs, art, eq } = c; const a = art ? { ...art, plan: undefined } : null; return hash28(JSON.stringify({ elem, buffs, art: a, eq })) };
+const cardHash = c => { const { elem, art, eq } = c; const a = art ? { ...art, plan: undefined } : null; return hash28(JSON.stringify({ elem, art: a, eq })) };
 // v1.1.2: one fingerprint per gear piece and one for the art (the same as cardFps in the game)
 const cardFps = c => [...(c.eq || []).map(e => e ? hash28(JSON.stringify(e)).slice(0, 12) : "-"), c.art ? hash28(JSON.stringify({ ...c.art, plan: undefined })).slice(0, 12) : "-"];
 const okGi = g => Array.isArray(g) && g.length === 7 && g.every(x => typeof x === "string" && /^([0-9a-f]{12}|-)$/.test(x));
 async function seenFps(env, hid) { const r = await env.DB.prepare("SELECT gi FROM clears WHERE hid = ? AND season = ? AND brk = 0 AND gi IS NOT NULL").bind(hid, SEASON).all();
   const set = new Set(); (r.results || []).forEach(x => String(x.gi || "").split(",").forEach(f => { if (f && f !== "-") set.add(f) })); return set }
 const unseen = (c, set) => cardFps(c).filter(f => f !== "-" && !set.has(f)).length;
+// v1.1.4: every question to D1 is a trip over the network, so questions that do not wait for each other go together
+const ask = async (env, ...q) => (await env.DB.batch(q)).map(r => r.results || []);
+const GI = (env, hid) => env.DB.prepare("SELECT gi FROM clears WHERE hid = ? AND season = ? AND brk = 0 AND gi IS NOT NULL").bind(hid, SEASON);
+const fpSet = rows => { const set = new Set(); rows.forEach(x => String(x.gi || "").split(",").forEach(f => { if (f && f !== "-") set.add(f) })); return set };
 async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("") }
 async function hasL2(env, pid) { return !!(await env.DB.prepare("SELECT 1 FROM events WHERE pid = ? AND k = 'consent' AND lvl = 2 LIMIT 1").bind(pid).first()) }
 // layer 4: every number on a card must be one the game can roll. Returns the first problem, or null.
@@ -10258,7 +10630,8 @@ function cardProblem(c) {
   if (!R.ELEMS.includes(c.elem)) return "element";
   if (!Number.isInteger(c.cl) || c.cl < 1 || c.cl > R.MAX_CL) return "level";
   if (!Number.isInteger(c.ml) || c.ml < 0 || c.ml > R.MAX_ML) return "proficiency";
-  if (!Array.isArray(c.buffs) || c.buffs.length > Math.floor((c.cl - 1) / 10) + 1 || c.buffs.some(b => !R.BUFFS.includes(b))) return "rank blessings";
+  { const b = R.blessProblem(c.buffs, c.cl); if (b) return b }
+  if (c.av != null && !(typeof c.av === "string" && /^(f:(fire|water|wood|metal|earth)|s:s1)$/.test(c.av))) return "picture";
   if (typeof c.name !== "string" || c.name.length > 40 || !/^\d{4}$/.test(String(c.code))) return "name";
   const a = c.art; if (!a || !R.SCHOOLS.includes(a.s)) return "martial art";
   if (![1, 2].includes(a.t) || !Number.isInteger(a.lv) || a.lv < 0 || a.lv > 100 || !Array.isArray(a.mv) || a.mv.length !== 3) return "martial art";
@@ -10287,7 +10660,7 @@ function cardProblem(c) {
       if (!R.SLOT_SUBS[e.sl].includes(k) && (e.lv < 15 || ++odd > 1)) return "substat";
       const base = (R.BASE_SUB[e.r] || {})[k], inc = R.STAT_INCREASE[k]; if (!base || !inc) return "substat";
       const ms = cfg.milestones.filter(L => L <= e.lv).length; if (!Number.isInteger(r) || r < 0 || r > ms) return "substat rolls"; rolls += r;
-      const cap = Math.floor((base[1] + r * inc[1]) * (e.en ? 1.1 : 1) * 1.02) + 1;
+      const cap = Math.floor((base[1] + r * inc[1]) * 1.02) + 1;   // v1.1.4: the +8% of an enhanced piece is not part of the stored value
       if (typeof v !== "number" || !isFinite(v) || v < 0 || v > cap) return `substat ${k}`;
     }
     if (rolls > cfg.milestones.filter(L => L <= e.lv).length) return "substat rolls";
@@ -10295,40 +10668,50 @@ function cardProblem(c) {
   return null;
 }
 // layer 5 (a stand-in for a fight on the server): Power far below what the bot needed for that stage is looked at by hand
-function recPower(stage) { return stage <= 20 ? 3200 + 260 * stage : 8400 * Math.pow(1.055, stage - 20) }
+function recPower(stage) { return 3000 + 55 * stage + 9.7 * stage * stage }
 
 // v1.1.2c: lists show a public card — name, level, art and skill levels, gear set / rarity / enhancement — never stats or skill order.
 // The full card goes only to a player who shares play data and asks for it to fight a duel (POST /b/card).
 function publicCard(c) {
   if (!c) return null;
   const a = c.art ? { ...c.art, plan: undefined, mv: (c.art.mv || []).map(x => x ? { k: x.k, lv: x.lv } : null) } : null;
-  return { v: c.v, season: c.season, name: c.name, code: c.code, elem: c.elem, cl: c.cl, art: a, eq: (c.eq || []).map(e => e ? { sl: e.sl, r: e.r, lv: e.lv, set: e.set || null } : null) };
+  return { v: c.v, season: c.season, av: c.av || null, name: c.name, code: c.code, elem: c.elem, cl: c.cl, art: a, eq: (c.eq || []).map(e => e ? { sl: e.sl, r: e.r, lv: e.lv, set: e.set || null } : null) };
 }
-const pubRow = x => ({ ...x, card: publicCard(JSON.parse(x.card || "null")) });
+// the reward picture shows only with the hero who won it
+const pubRow = (x, first) => { const card = publicCard(JSON.parse(x.card || "null")); if (card && /^s:/.test(card.av || "") && x.hid !== first) card.av = null; return { ...x, card } };
+// the hero with the most damage; from the end of the season on, the owner of the reward picture. A tie goes to whoever dealt it first
+const SEA_ORDER = "sea DESC, seat ASC";
+const seaFirst = env => env.DB.prepare(`SELECT hid, sea FROM heroes WHERE season = ? AND status = 'ok' AND sea > 0 ORDER BY ${SEA_ORDER} LIMIT 1`).bind(SEASON).first();
+const seaOver = () => Date.now() >= ENGINE.SEASON.end;
 async function boardGet(url, env, origin) {
-  const season = url.searchParams.get("season") || SEASON;
-  const cols = "hid, name, code, elem, art, cl, best, pw, card, status, why, upd";
+  await eraReady(env); const season = url.searchParams.get("season") || SEASON;
+  const cols = "hid, name, code, elem, art, cl, best, pw, sea, card, status, why, upd";
   if (url.pathname === "/b/board") {
-    const r = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE season = ? AND status = 'ok' ORDER BY best DESC, pw DESC LIMIT 10`).bind(season).all();
+    const by = url.searchParams.get("by") === "sea" ? "sea" : "best";
+    const r = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE season = ? AND status = 'ok'${by === "sea" ? " AND sea > 0" : ""} ORDER BY ${by === "sea" ? SEA_ORDER : "best DESC, pw DESC"} LIMIT 10`).bind(season).all();
+    const over = seaOver(), first = over ? await seaFirst(env) : null;
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM heroes WHERE season = ? AND status = 'ok'").bind(season).first();
-    return json({ season, total: n ? n.n : 0, top: (r.results || []).map(pubRow) }, origin);
+    return json({ season, total: n ? n.n : 0, by, over, first: first ? first.hid : null, top: (r.results || []).map(x => pubRow(x, first && first.hid)) }, origin);
   }
   if (url.pathname === "/b/near") {
     const pw = Math.max(1, +url.searchParams.get("pw") || 0), hid = url.searchParams.get("hid") || "";
     const r = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE season = ? AND status = 'ok' AND hid != ? AND pw BETWEEN ? AND ? ORDER BY RANDOM() LIMIT 3`)
       .bind(season, hid, Math.floor(pw * 0.85), Math.ceil(pw * 1.15)).all();
-    return json({ season, near: (r.results || []).map(pubRow) }, origin);
+    const first = seaOver() ? await seaFirst(env) : null;
+    return json({ season, near: (r.results || []).map(x => pubRow(x, first && first.hid)) }, origin);
   }
   if (url.pathname === "/b/hero") {
     const hid = url.searchParams.get("hid"); if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     const x = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE hid = ?`).bind(hid).first();
     if (!x) return json({ error: "none" }, origin, 404);
-    return json(pubRow(x), origin);
+    const first = seaOver() ? await seaFirst(env) : null;
+    return json(pubRow(x, first && first.hid), origin);
   }
   return json({ error: "route" }, origin, 404);
 }
 async function boardPost(path, d, env, origin, now, ver) {
-  const hid = d.hid;
+  const hid = d.hid; await eraReady(env);
+  if (d.era !== ERA && path !== "/b/restore") return json({ ok: 0, error: "version" }, origin, 409);
   if (path === "/b/report") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     await env.DB.prepare("INSERT OR IGNORE INTO reports (hid, pid, why, rcv) VALUES (?, ?, ?, ?)").bind(hid, d.id, String(d.why || "").slice(0, 200), now).run();
@@ -10352,7 +10735,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     await savesReady(env);
     const h = await codeHash(d.rc);
     const s = await env.DB.prepare("SELECT hid, data, t FROM saves WHERE rc = ?").bind(h).first();
-    if (!s) return json({ ok: 0, error: await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() ? "nosave" : "code" }, origin, 404);
+    if (!s) return json({ ok: 0, error: await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() ? "nosave" : await archived(env, h) ? "era" : "code" }, origin, 404);
     if (d.take) await env.DB.batch([env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, s.hid),
       env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, s.hid)]);
     return json({ ok: 1, hid: s.hid, t: s.t, save: s.data }, origin);
@@ -10366,7 +10749,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (!okHid(hid) || typeof d.save !== "string") return json({ error: "input" }, origin, 400);
     if (d.save.length > MAX_CLOUD) return json({ ok: 0, error: "size" }, origin, 413);
     let p = null; try { p = JSON.parse(d.save) } catch { }
-    if (!p || typeof p !== "object" || typeof p.charId !== "string" || !RULES.ELEMS.includes(p.elemId) || hash28("poh-hero:" + p.charId) !== hid) return json({ ok: 0, error: "save" }, origin, 400);
+    if (!p || typeof p !== "object" || p.era !== ERA || typeof p.charId !== "string" || !RULES.ELEMS.includes(p.elemId) || hash28("poh-hero:" + p.charId) !== hid) return json({ ok: 0, error: "save" }, origin, 400);
     await savesReady(env);
     const old = await env.DB.prepare("SELECT pid, rc, t FROM saves WHERE hid = ?").bind(hid).first();
     const hero = await env.DB.prepare("SELECT pid, rc FROM heroes WHERE hid = ?").bind(hid).first();
@@ -10389,18 +10772,24 @@ async function boardPost(path, d, env, origin, now, ver) {
   }
   if (path === "/b/log") {
     if (!okHid(hid) || !Array.isArray(d.ev)) return json({ error: "input" }, origin, 400);
-    const hour = await env.DB.prepare("SELECT COUNT(*) AS n FROM clears WHERE hid = ? AND rcv > ?").bind(hid, now - HOUR).first();
+    const [[hour], [last0], [got], old, [hero]] = await ask(env, env.DB.prepare("SELECT COUNT(*) AS n FROM clears WHERE hid = ? AND rcv > ?").bind(hid, now - HOUR),
+      env.DB.prepare("SELECT seq, h, t, st FROM clears WHERE hid = ? ORDER BY rcv DESC, rowid DESC LIMIT 1").bind(hid),
+      env.DB.prepare("SELECT MAX(st) AS st, MAX(rcv) AS t FROM clears WHERE hid = ? AND season = ? AND brk = 0").bind(hid, SEASON),
+      env.DB.prepare("SELECT h FROM clears WHERE hid = ? AND h IN (SELECT value FROM json_each(?))").bind(hid, JSON.stringify(d.ev.slice(0, 10).map(e => String(e && e.h || "")))),
+      env.DB.prepare("SELECT best, status, why, season, nxt FROM heroes WHERE hid = ?").bind(hid));
     if (hour && hour.n >= MAX_CLEARS_HOUR) return json({ ok: 0, error: "rate" }, origin, 429);
-    let last = await env.DB.prepare("SELECT seq, h, t, st FROM clears WHERE hid = ? ORDER BY rcv DESC, rowid DESC LIMIT 1").bind(hid).first();
-    const seen = new Set();
+    let last = last0 || null, high = got && got.st || 0; const since = got && got.t || 0;
+    const seen = new Set(old.map(x => x.h));
     const rows = []; let broke = 0, top = 0;
     for (const e of d.ev.slice(0, 10)) {
       if (!e || !Number.isInteger(e.seq) || !Number.isInteger(e.st) || e.st < 1 || e.st > 100000 || typeof e.gh !== "string" || !Number.isInteger(e.pw) || !okGi(e.gi)) continue;
       if (typeof e.t !== "number" || e.t > now + 5 * 60e3 || e.t < now - BACKFILL) continue;
       if (e.h !== hash28(`${e.ph || ""}|${hid}|${e.seq}|endless|${e.st}|${e.t}|${e.gh}|${e.pw}|${e.gi.join(",")}`)) continue;
-      if (seen.has(e.h) || await env.DB.prepare("SELECT 1 FROM clears WHERE hid = ? AND h = ?").bind(hid, e.h).first()) continue; seen.add(e.h);
+      if (seen.has(e.h)) continue; seen.add(e.h);
       // a chain that does not continue from the server's last clear (an older save, another device) is flagged
-      const brk = last && (e.ph !== last.h) ? 1 : 0;
+      // so is a jump of many stages in less time than they take (after a first clear; sharing may have been off in between)
+      const jump = high && e.st - high > 1 && now - since < (e.st - high) * STAGE_SEC * 1000;
+      const brk = last && (e.ph !== last.h) || jump ? 1 : 0; if (!brk) high = Math.max(high, e.st);
       // v1.1.2b: a fast clear still counts (strong heroes clear early stages in 5–9 s); it is only marked for reading in D1
       const fast = last && e.ph === last.h && e.t - last.t < MIN_SEC * 1000 ? 1 : 0;
       broke = Math.max(broke, brk);
@@ -10408,16 +10797,16 @@ async function boardPost(path, d, env, origin, now, ver) {
         .bind(hid, e.seq, SEASON, ver, e.st, e.t, e.gh, e.gi.join(","), e.pw, e.h, e.ph || "", brk, fast, now));
       last = { seq: e.seq, h: e.h, t: e.t, st: e.st }; if (!brk) top = Math.max(top, e.st);
     }
-    if (rows.length) await env.DB.batch(rows);
-    // an entry on the board follows its logged season best; a broken chain sends it to review until the next clean clear
-    const hero = await env.DB.prepare("SELECT best, status, why, season, nxt FROM heroes WHERE hid = ?").bind(hid).first();
     // v1.1.2c: clears off the chain are simply not counted; the entry stays on the board with its counted best
-    if (hero && hero.season === SEASON && hero.status !== "removed") {
+    const listed = hero && hero.season === SEASON && hero.status !== "removed";
+    // an entry on the board follows its logged season best
+    if (listed) rows.push(env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN ? AND why = 'older save' THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?").bind(top, broke ? 0 : 1, last ? last.h : null, now, hid));
+    const added = rows.length - (listed ? 1 : 0);
+    if (rows.length) await env.DB.batch(rows);
+    if (listed) {
       {
-        await env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN ? AND why = 'older save' THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?")
-          .bind(top, broke ? 0 : 1, last ? last.h : null, now, hid).run();
         // v1.1.2: a published card waiting for its new pieces goes up once every piece has been seen in a clean clear
-        if (hero.nxt && rows.length) {
+        if (hero.nxt && added) {
           let n = null; try { n = JSON.parse(hero.nxt) } catch { }
           if (n && n.card && unseen(n.card, await seenFps(env, hid)) === 0) {
             const c = n.card;
@@ -10427,17 +10816,18 @@ async function boardPost(path, d, env, origin, now, ver) {
         }
       }
     }
-    return json({ ok: rows.length, head: last ? last.h : null }, origin);
+    return json({ ok: added, head: last ? last.h : null }, origin);
   }
   if (path === "/b/publish") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     const c = d.card; const bad = cardProblem(c);
     if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
     const gh = cardHash(c);
-    const old = await env.DB.prepare("SELECT pid, pub, rc, status, season, best, elem FROM heroes WHERE hid = ?").bind(hid).first();
+    const [[old], [best], gi, [lastC]] = await ask(env, env.DB.prepare("SELECT pid, pub, rc, status, season, best, elem FROM heroes WHERE hid = ?").bind(hid),
+      // logged clears this season: the score and the "this build has fought" check
+      env.DB.prepare("SELECT st AS b, rcv FROM clears WHERE hid = ? AND season = ? AND brk = 0 ORDER BY st DESC, rcv ASC LIMIT 1").bind(hid, SEASON), GI(env, hid),
+      env.DB.prepare("SELECT h FROM clears WHERE hid = ? ORDER BY rcv DESC, rowid DESC LIMIT 1").bind(hid));
     if (old && old.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);               // another browser owns it: use the recovery code
-    // logged clears this season: the score and the "this build has fought" check
-    const best = await env.DB.prepare("SELECT st AS b, rcv FROM clears WHERE hid = ? AND season = ? AND brk = 0 ORDER BY st DESC, rcv ASC LIMIT 1").bind(hid, SEASON).first();
     const score = best && best.b ? best.b : 0;
     // v1.1.2e: a new best always updates the entry (its Power, level and gear are those of the clear that set it);
     // other updates stay at one every 10 minutes, and two new bests at least 3 seconds apart.
@@ -10448,8 +10838,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (old && old.pub && now - old.pub < gap) return json({ ok: 0, error: "rate", wait: gap - (now - old.pub) }, origin, 429);
     if (score < BOARD_FROM) return json({ ok: 0, error: "stage", best: score }, origin, 400);
     // v1.1.2: checked piece by piece — a piece seen in a clean logged clear this season is accepted; unseen pieces wait for the next clear
-    const nNew = unseen(c, await seenFps(env, hid));
-    const lastC = await env.DB.prepare("SELECT h FROM clears WHERE hid = ? ORDER BY rcv DESC, rowid DESC LIMIT 1").bind(hid).first();
+    const nNew = unseen(c, fpSet(gi));
     const pw = ENGINE.pvpPower(ENGINE.heroFromCard(c)) | 0;   // v1.1.3: worked out here from the card (without rank blessings), not taken from the browser
     // v1.1.2c: nothing waits for review. The best stage comes from counted clears only; gear must be legal (cardProblem) and seen in a
     // clear. An older or imported save is only marked "unverified" on the board. (The recommended-Power check flagged strong real heroes.)
@@ -10470,11 +10859,62 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (!rcHash) { rc = newCode(); rcHash = await codeHash(rc) }
     await env.DB.prepare(`INSERT INTO heroes (hid, pid, season, ver, name, code, elem, art, cl, best, pw, card, gh, status, why, rc, head, imp, pub, upd, created, nxt)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(hid) DO UPDATE SET pid = excluded.pid, season = excluded.season, ver = excluded.ver, name = excluded.name, code = excluded.code, elem = excluded.elem,
+      ON CONFLICT(hid) DO UPDATE SET sea = CASE WHEN heroes.season = excluded.season THEN heroes.sea ELSE 0 END, pid = excluded.pid, season = excluded.season, ver = excluded.ver, name = excluded.name, code = excluded.code, elem = excluded.elem,
         art = excluded.art, cl = excluded.cl, best = excluded.best, pw = excluded.pw, card = excluded.card, gh = excluded.gh,
         status = CASE WHEN heroes.status = 'removed' AND heroes.why != 'replaced' THEN 'removed' ELSE excluded.status END, why = excluded.why, head = excluded.head, imp = excluded.imp, pub = excluded.pub, upd = excluded.upd, nxt = excluded.nxt`)
       .bind(hid, d.id, SEASON, ver, c.name, String(c.code), c.elem, c.art.s, c.cl, score, pw, JSON.stringify(c), gh, status, why, rcHash, lastC ? lastC.h : null, d.imp ? 1 : 0, now, now, now, nxt).run();
     return json({ ok: 1, status, why, wait: nNew, best: score, rc }, origin);
+  }
+  // v1.1.4: the season boss. A battle counts for a hero who stands on the board, with gear and an art that a logged clear has shown
+  if (path === "/b/boss") {
+    if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
+    if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
+    if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
+    await runsReady(env);
+    const bad = cardProblem(d.card);
+    const [[h], gi, , [n]] = await ask(env, env.DB.prepare("SELECT pid, status, season FROM heroes WHERE hid = ?").bind(hid), GI(env, hid),
+      // a new battle closes the one left open: it can no longer be sent. Leaving battles until the dice look good stops after ten in an hour
+      env.DB.prepare("UPDATE bossruns SET st = 3, note = 'left', card = NULL WHERE pid = ? AND st = 0").bind(d.id),
+      env.DB.prepare("SELECT COUNT(CASE WHEN t > ?1 THEN 1 END) AS n, COUNT(CASE WHEN st = 3 AND t > ?1 THEN 1 END) AS l, COUNT(CASE WHEN st = 2 THEN 1 END) AS no FROM bossruns WHERE pid = ?2 AND t > ?3").bind(now - HOUR, d.id, now - 24 * HOUR));
+    if (!h || h.season !== SEASON || h.status !== "ok") return json({ ok: 0, error: "entry" }, origin, 404);
+    if (h.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);
+    if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
+    if (unseen(d.card, fpSet(gi))) return json({ ok: 0, error: "gear" }, origin, 409);
+    if (n && n.n >= RUNS_HOUR) return json({ ok: 0, error: "rate" }, origin, 429);
+    if (n && n.l >= LEFT_HOUR) return json({ ok: 0, error: "left" }, origin, 429);
+    if (n && n.no >= REFUSED_DAY) return json({ ok: 0, error: "held" }, origin, 429);
+    const sid = [...crypto.getRandomValues(new Uint8Array(12))].map(v => v.toString(16).padStart(2, "0")).join(""), seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+    await env.DB.prepare("INSERT INTO bossruns (sid, pid, hid, card, seed, t, st) VALUES (?,?,?,?,?,?,0)").bind(sid, d.id, hid, JSON.stringify(d.card), seed, now).run();
+    return json({ ok: 1, sid, seed }, origin);
+  }
+  if (path === "/b/strike") {
+    if (typeof d.sid !== "string" || !/^[0-9a-f]{24}$/.test(d.sid)) return json({ ok: 0, error: "input" }, origin, 400);
+    if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
+    await runsReady(env);
+    const q = await env.DB.prepare("SELECT b.hid, b.card, b.seed, b.st, b.t, h.sea FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ? WHERE b.sid = ? AND b.pid = ?").bind(SEASON, d.sid, d.id).first();
+    if (!q) return json({ ok: 0, error: "none" }, origin, 404);
+    if (q.st) return json({ ok: 0, error: q.st === 3 ? "closed" : "dup" }, origin, 409);
+    if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
+    const close = (st, dmg, turns, note) => env.DB.prepare("UPDATE bossruns SET st = ?, dmg = ?, turns = ?, note = ?, card = NULL WHERE sid = ? AND st = 0").bind(st, dmg, turns, note, d.sid);
+    if (now - q.t > RUN_LIFE) { await close(3, null, null, "late").run(); return json({ ok: 0, error: "late" }, origin) }
+    if (now - q.t < String(d.acts || "").length * ACT_MS) { await close(2, null, null, "fast").run(); return json({ ok: 0, error: "mismatch", why: "fast" }, origin) }
+    const out = ENGINE.replaySeason({ card: JSON.parse(q.card), seed: q.seed, acts: d.acts });
+    if (!out.ok || out.res.dmg !== d.dmg) { await close(2, null, null, out.error || "damage").run(); return json({ ok: 0, error: "mismatch", why: out.error || "damage" }, origin) }
+    // the best battle of a hero is kept whole (card, seed, skills pressed): everyone can fight it again with /b/run and find the same number
+    const top = q.sea != null && out.res.dmg > q.sea;
+    const [h] = (await ask(env, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(q.hid),
+      env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 0").bind(out.res.dmg, out.res.turns, d.acts, d.sid)] : [close(1, out.res.dmg, out.res.turns, null)]),
+      env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND sea < ?").bind(out.res.dmg, now, q.hid, SEASON, out.res.dmg),
+      env.DB.prepare("SELECT a.sea, (SELECT COUNT(*) + 1 FROM heroes b WHERE b.season = ?1 AND b.status = 'ok' AND (b.sea > a.sea OR (b.sea = a.sea AND b.seat < a.seat))) AS rank FROM heroes a WHERE a.hid = ?2").bind(SEASON, q.hid))).pop();
+    return json({ ok: 1, dmg: out.res.dmg, best: h ? h.sea : out.res.dmg, rank: h ? h.rank : null }, origin);
+  }
+  // the best battle of a hero on the board, to be watched and checked
+  if (path === "/b/run") {
+    if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
+    await runsReady(env);
+    const q = await env.DB.prepare("SELECT b.card, b.seed, b.acts, b.dmg, b.turns, b.t FROM bossruns b JOIN heroes h ON h.hid = b.hid WHERE b.hid = ? AND b.st = 1 AND b.acts IS NOT NULL AND h.status = 'ok' ORDER BY b.dmg DESC LIMIT 1").bind(hid).first();
+    if (!q) return json({ ok: 0, error: "none" }, origin, 404);
+    return json({ ok: 1, eng: ENGINE.ENGINE_VER, card: JSON.parse(q.card), seed: q.seed, acts: q.acts, dmg: q.dmg, turns: q.turns, t: q.t }, origin);
   }
   // v1.1.3: the server hands out the seed and keeps the opponent's card, so neither can be chosen to win
   if (path === "/b/duel") {
@@ -10560,11 +11000,14 @@ export default {
     }
     if (url.pathname === "/forget") {
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
-      await duelsReady(env); await savesReady(env);
+      await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env);
+      // the archive of v1.1.3 forgets the browser too
+      try { await env.DB.batch([env.DB.prepare(`DELETE FROM clears${OLD} WHERE hid IN (SELECT hid FROM heroes${OLD} WHERE pid = ?)`).bind(d.id), ...["duels", "saves", "reports", "heroes"].map(t => env.DB.prepare(`DELETE FROM ${t}${OLD} WHERE pid = ?`).bind(d.id))]) } catch { }
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
       await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM feedback WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM duels WHERE pid = ?").bind(d.id),
+        env.DB.prepare("DELETE FROM bossruns WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM saves WHERE pid = ?").bind(d.id),
         ...(hs.results || []).map(r => env.DB.prepare("DELETE FROM clears WHERE hid = ?").bind(r.hid)),
         env.DB.prepare("DELETE FROM heroes WHERE pid = ?").bind(d.id)]);
@@ -10575,13 +11018,14 @@ export default {
   },
   // daily clean-up (add a Cron Trigger such as "17 3 * * *"): data older than 12 months is removed
   async scheduled(evt, env) {
-    await duelsReady(env); await savesReady(env);
+    await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env);
     const cut = Date.now() - 365 * 24 * HOUR;
     await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM feedback WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM clears WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM saves WHERE t < ?").bind(cut),
-      env.DB.prepare("DELETE FROM duels WHERE t < ?").bind(Date.now() - DUEL_KEEP)]);
+      env.DB.prepare("DELETE FROM duels WHERE t < ?").bind(Date.now() - DUEL_KEEP),
+      env.DB.prepare("DELETE FROM bossruns WHERE t < ?").bind(Date.now() - 60 * 24 * HOUR)]);
     // PvP battles are kept by season and version for balance work (they hold no browser id)
   },
 };

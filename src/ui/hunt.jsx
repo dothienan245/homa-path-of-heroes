@@ -7,21 +7,20 @@ function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
   const b=g.bosses[boss];const w=HUNT_RARITY[diff];const tot=w.reduce((a,x)=>a+x,0);
   const ess=HUNT_ESSENCE[diff]+seals.length;const cnt=diff>=2?"2–3":"1–2";
   return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in hunt-prep mw-860" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">{`${m.name} · Preparation`}</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
+    <div className="modal-h"><span className="modal-t">{`${m.name} · Preparation`}</span><HelpBtn k="c:hunt"/><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     <div className="hp-grid">
       <section>
         <div className="panel-t">1 · Set to hunt</div>
         <div className="hp-sets">{g.sets.map(sid=>{const st=SET_MAP[sid];return <button key={sid} className={`btn hp-set${set===sid?" is-sel":""}`} onClick={()=>setSet(sid)}>
-          <span className="fs-lg">{st.icon}</span><span className="ta-l"><b>{st.name}</b><span className="fs-xs c-2 hp-sd">{`2: ${st.b2?.desc||"—"}`}</span><span className="fs-xs c-2 hp-sd">{`4: ${st.b4?.desc||"—"}`}</span></span></button>})}</div>
+          <span className="fs-lg">{st.icon}</span><span className="ta-l"><b>{st.name}</b>{setSteps(st).slice(0,2).map(([n,b])=><span key={n} className="fs-xs c-2 hp-sd">{`${n}: ${b.desc}`}</span>)}</span></button>})}</div>
         <div className="panel-t mt-3">2 · Difficulty</div>
         <div className="seg wrap">{HUNT_DIFF.map((d,i)=><button key={d.id} className={`btn${diff===i?" is-sel":""}`} onClick={()=>setDiff(i)}>{d.name}</button>)}</div>
         <div className="fs-xs c-2 mt-1">{`Enemies ${HUNT_DIFF[diff].desc}`}</div>
         <div className="hp-rar mt-2">{RARITIES.map((r,i)=>w[i]>0&&<span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b>{`${Math.round(w[i]/tot*100)}%`}</b></span>)}</div>
-        {diff<2&&<div className="fs-xs c-2 mt-1">Legendary and Mythic drop only from Hard.</div>}
       </section>
       <section>
         <div className="panel-t">3 · Boss</div>
-        <div className="seg wrap mb-2">{g.bosses.map((x,i)=><button key={x.id} className={`btn${boss===i?" is-sel":""}`} onClick={()=>setBoss(i)}>{x.name}</button>)}</div>
+        <div className="seg wrap mb-2">{g.bosses.map((x,i)=><button key={x.id} className={`btn${boss===i?" is-sel":""}`} onClick={()=>setBoss(i)}><span className="hp-bf">{foeIcon({defId:x.id})}</span><span>{x.name}</span></button>)}</div>
         <div className="inset hp-boss">{(b.specials||[]).map(sp=>{const d=BOSS_SPECIALS[sp];return <div key={sp} className="hp-sp">
           <EffectChip fx={{id:d.fx,turns:0,desc:d.desc}}/><div><b>{d.name}</b><div className="fs-xs c-2">{d.desc}</div><div className="fs-xs"><span className="c-g">Prepare: </span>{d.prep}</div></div></div>})}</div>
         <div className="panel-t mt-3">4 · Trial seals (optional)</div>

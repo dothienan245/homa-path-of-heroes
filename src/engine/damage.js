@@ -1,5 +1,14 @@
-// v6.6.5: Universal EffPower formula — HP scale buffed (0.12→0.20) to fix Heaven Canon DMG loss
-const SCALE_MULT={atk:1.0,spd:1.15,def:1.6,hp:0.20,atk_elem:1.05};
+// v1.1.4: one yardstick for every art. What an art scales from is a mix of ATK and its own stat, so each kind of hero hits about equally hard for the same
+// effort in gear (SPD, DEF and HP arts used to be far off). HP is the hero's own max HP, not the doubled HP of a duel.
+const ART_K={spd0:.28,spdPer:285,def:1.35,defAtk:.35,hpAtk:.36,hp:.042,elem:1.05};
+function artStat(ss,st,move){const{atk,spd,def,hp}=st;
+  if(ss==="spd")return atk*(ART_K.spd0+spd/ART_K.spdPer);
+  if(ss==="def")return def*ART_K.def*(move?.defScale||1)+atk*ART_K.defAtk+(move?.hpScale?hp*move.hpScale/100:0);
+  if(ss==="hp")return atk*ART_K.hpAtk+hp*ART_K.hp;
+  return ss==="atk_elem"?atk*ART_K.elem:atk}
+// v1.1.4: DEF works the same way for both sides: the damage that passes is K / (K + DEF). It used to be taken off as a flat number, so weak hits did nothing.
+const HERO_DEF_K=1000;
+const afterDef=(raw,def)=>raw*HERO_DEF_K/(HERO_DEF_K+Math.max(0,def));
 // v1.0.2: enemy DEF now reduces player damage: DMG × (1 − DEF/(DEF+DEF_K)), at most −50%.
 // Pierce ignores part of DEF (max 50%). Skills whose type contains "pierce" ignore all of it.
 const DEF_K=1200;
@@ -18,14 +27,8 @@ function moveBaseDmg(equips,stage,move,school,tElem,pElem,maxHp,cl,buffs,mastery
   let atk=calcAtk(equips,stage,cl,buffs,mastery);const spd=calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus;const def=calcDef(equips,cl,buffs,mastery);
   if(cs.defAtk>0)atk=Math.floor(atk+def*cs.defAtk/100);                          // v1.0.2: DEF→ATK conversion
   if(cs.highHpAtk>0&&(hpPct??1)>0.8)atk=Math.floor(atk*(1+cs.highHpAtk/100));    // v1.0.2: Water 60
-  const ss=school?.scaleStat||"atk";const sm=SCALE_MULT[ss]||1.0;
-  // v6.6.7: Rarity multiplier applied to all damage
   const rm=RARITY_MULT[school?.rarity]||1.0;
-  if(ss==="spd")return Math.floor(spd*move.power*sm*rm);
-  if(ss==="def")return Math.floor((def*sm*(move.defScale||1)+atk*0.3+(move.hpScale?maxHp*SCALE_MULT.hp*move.hpScale/100:0))*move.power*rm);  // v1.0.3: Fortify / Colossus
-  if(ss==="hp"){const convRate=Math.min(1.0,1.0-Math.max(0,(maxHp-1000)/6000)*0.25);return Math.floor(maxHp*move.power*sm*convRate*rm)}
-  if(ss==="atk_elem"){const em=elemMult(pElem,tElem);return Math.floor(atk*move.power*Math.max(em*sm,1.05)*rm)}
-  return Math.floor(atk*move.power*sm*rm);
+  return Math.floor(artStat(school?.scaleStat||"atk",{atk,spd,def,hp:calcMaxHp(equips,stage,cl,buffs,mastery)},move)*move.power*rm);
 }
 // v1.0.3: per-skill crit from branches (+CRT; Echo Accumulation when the target has 2+ Afterimage)
 function branchCritBonus(move,tgt){return(move.bonusCrit||0)+((move.echoCritBonus&&(tgt?.afterimageStacks||0)>=2)?move.echoCritBonus:0)}
@@ -36,13 +39,14 @@ function calcMoveDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,maste
   const cs=opts.cs||combatStats(equips,buffs,mastery);
   let base=moveBaseDmg(equips,stage,move,school,tElem,pElem,maxHp,cl,buffs,mastery,cs,opts.hpPct);
   const critR=Math.min(calcCritR(equips,buffs,mastery),100);const critD=calcCritD(equips,buffs,mastery);
-  let effCritR=critR;if(isCountered(pElem,tElem))effCritR=Math.max(0,effCritR-20);
+  let effCritR=critR;
   if(elemMult(pElem,tElem)>1)effCritR+=cs.elemCrit;                               // v1.0.2: Fire 40
   effCritR+=branchCritBonus(move,opts.tgt);                                        // v1.0.3: +CRT branches, Echo Accumulation
   // v6.6.7: Use combat-frozen RNG for crit
-  const isCrit=combatChance(effCritR);fxAdd(true,"hit");if(isCrit)fxAdd(true,"crit");if(isCrit)base=Math.floor(base*(critD+(move.bonusCritD||0))/100);
+  const rolled=combatChance(effCritR);const isCrit=rolled||(cs.firstCrit>0&&(opts.bt??cs.bt)===0);   // v1.1.4: First Blood
+  fxAdd(true,"hit");if(isCrit)fxAdd(true,"crit");if(isCrit)base=Math.floor(base*(critD+(move.bonusCritD||0))/100);
   const em2=elemMult(pElem,tElem);base=Math.floor(base*em2);
-  base=Math.floor(base*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs));
+  base=Math.floor(base*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs)*blessDmgMult(cs,opts,calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus));
   return{dmg:Math.max(1,base+combatInt(-2,3)),isCrit};
 }
 
@@ -51,12 +55,12 @@ function previewDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,master
   const cs=opts.cs||combatStats(equips,buffs,mastery);
   let base=moveBaseDmg(equips,stage,move,school,tElem,pElem,maxHp,cl,buffs,mastery,cs,opts.hpPct);
   let critR=Math.min(calcCritR(equips,buffs,mastery),100);
-  if(isCountered(pElem,tElem))critR=Math.max(0,critR-20);
   if(elemMult(pElem,tElem)>1)critR+=cs.elemCrit;
   critR+=branchCritBonus(move,opts.tgt);
+  if(cs.firstCrit>0&&(opts.bt??cs.bt)===0)critR=100;
   critR=Math.min(critR,100)/100;const critD=(calcCritD(equips,buffs,mastery)+(move.bonusCritD||0))/100;
   base=Math.floor(base*(1+critR*(critD-1)));
-  base=Math.floor(base*elemMult(pElem,tElem)*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs));
+  base=Math.floor(base*elemMult(pElem,tElem)*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs)*blessDmgMult(cs,opts,calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus));
   return Math.max(1,base);
 }
 

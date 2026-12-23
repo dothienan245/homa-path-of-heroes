@@ -1,5 +1,16 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.4",date:"23/12/2026",changes:[
+    {cat:"A new start",items:["Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Your name stays, and a memento keeps the level, stage and Power you reached"]},
+    {cat:"Season boss",items:["The Primal Hollow waits on the Hero Board until the end of 15 January 2027. It cannot fall: what counts is the damage you deal before you do. It is Void, so no faction is strong or weak against it","First place wins a profile picture made for them","The server fights every battle again and records its own result. Open a hero on the board to watch their best battle"]},
+    {cat:"Hero Board",items:["A column for the damage dealt to the season boss, and a ranking of its own beside Endless","Duels follow the ordinary battle rules: no cut healing, no limits on effects, no sudden death. Only HP is larger, for both, so the first hit does not decide","The Clone now stands in front of its hero in duels too"]},
+    {cat:"Profile",items:["Change your picture on the main menu, at the corner of the portrait. A locked picture says what opens it"]},
+    {cat:"Martial Arts",items:["The power of every skill is set anew, one set of numbers for Endless, the season boss and duels. The twelve arts now stand close together in all three","A new Martial Arts screen: skills, fusion and your library in one place"]},
+    {cat:"Combat",items:["Factions weigh less: +12% against the one you counter, −8% against the one that counters you (it was +28% and −20%, with less crit chance)","DEF works by ratio, one yardstick for ATK, SPD, DEF and HP arts, and Endless has 5 heavier waves a stage","Auto is rewritten: it weighs what each skill does in the situation at hand"]},
+    {cat:"Blessings",items:["A tree instead of luck: every rank-up offers one blessing out of three, and the picks can be changed for free"]},
+    {cat:"Equipment",items:["Rarity decides the main stat, enhancing adds 8% to every line, and reforging lets you choose the new stat","The bag holds 500 pieces of gear and 150 martial arts"]},
+    {cat:"Battle",items:["Painted grounds for every mode, a slim boss bar, and bosses of the Story in all five colours","One ruler for everyone on the field: beside your hero, every creature is as tall as it really is. The view steps back for a giant"]},
+    {cat:"Encyclopedia",items:["A Basics section with tables worked out from the game itself. The ? buttons open the page you need"]}]},
   {ver:"v1.1.3h",date:"23/12/2026",changes:[
     {cat:"Battle",items:["Common monsters and elites are painted too, each in the colour of its element: 13 pictures in five colours, with round icons in the turn bar, the reports and the Encyclopedia","Every enemy has the size of its kind. Elites are people and stand as tall as your hero; bats, hawks, sprites and nightmares hover above their shadow","Pictures of the coming waves load ahead while you fight"]},
     {cat:"Hero",items:["Each faction has a painted portrait, ink on paper: on the main menu and in the hero details of the Hero Board. Battle, gear and icons keep the coloured figure"]},

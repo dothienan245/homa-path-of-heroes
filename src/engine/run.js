@@ -7,8 +7,7 @@ function runToPlayer(run0){
     buffs:run.buffs,storyCleared:run.storyCleared||run.phase==="victory",equips:run.equips,martial:run.martial,
     inventory:run.inventory,dustStore:run.dustStore,masteryLv:run.masteryLv||0,masteryExp:run.masteryExp||0,
     resetPills:run.resetPills||0,lockedGear:run.lockedGear||{},factionLevels:run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0},
-    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,
-    breakPick:run.breakPick||undefined};   // v1.1.3c: blessings offered for a rank-up that was put off
+    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
 }
 // v1.0.7: the hub's Character and Martial Arts tabs work on a "camp" run (no enemies) built from the character
 function campRun(p){
@@ -20,7 +19,8 @@ function newRun(player,mode="normal",startStage=1){
   // v6.6.7: Deterministic seed — same player+mode+stage+userSeed = same RNG sequence
   seedBattle(hash32(`HOMA:${_userDefinedSeed}:${player.elemId||"x"}:${mode}:${startStage}:${player.cl||1}:${(player.equips||[]).filter(Boolean).length}`));
   // v6.6.5: Allow starting from a specific stage (endless continue)
-  const stage=startStage,wave=1,tw=stageWaves(mode,stage);const enemies=makeWave(stage,wave,tw,mode,player._huntDiff||0,player._hunt||null);
+  const hunt=mode.startsWith("hunt_")?{...(player._hunt||{seals:[]}),el:_globalRng.pick(BOSS_ELEMS)}:player._hunt||null;   // the boss of a hunt comes in a random element
+  const stage=startStage,wave=1,tw=stageWaves(mode,stage);const enemies=makeWave(stage,wave,tw,mode,player._huntDiff||0,hunt);
   const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
   const pSpd=playerSpdOf(player.equips,player.buffs,mastery,player.martial);
   const{adjustedPSpd,enemies:spdEnemies}=applyWaveSpdVariance(enemies,pSpd);
@@ -32,11 +32,29 @@ function newRun(player,mode="normal",startStage=1){
     martial:player.martial?{...player.martial,moves:player.martial.moves.map(m=>m&&{...m,currentCd:0})}:player.martial,   // v1.1.1b: every new run (and Try again) starts with all skills ready
     pendingLoot:[],mergeA:null,mergeB:null,selMergeSlot:null,
     defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,targetIdx:0,
-    shield:shieldAmt,maxShield:shieldAmt,huntDiff:player._huntDiff||0,hunt:player._hunt||null,combatSeq:0,_roundNum:0,_lastActor:null,pfx:makePfx(cs0),_adjustedPSpd:adjustedPSpd,
+    shield:shieldAmt,maxShield:shieldAmt,huntDiff:player._huntDiff||0,hunt,combatSeq:0,_roundNum:0,_lastActor:null,pfx:makePfx(cs0),_adjustedPSpd:adjustedPSpd,
     log:[{id:uid(),msg:`✦ ${MODES[mode]?.name} begins — Stage ${stage}`,cls:"sys"}],autoMode:false,autoSpeed:1, // v1.1.0: each new run starts with Auto off at 1×
     ...freshCounts(crE)};
   // v1.0.3: CR gauge decides who acts first
   return resolveEnemyPhase(run);
+}
+// v1.1.4: the step to the next wave or stage, moved here from the screen so the game, the tests and the simulations share it.
+// Between two waves the hero rests: half of max HP comes back.
+const WAVE_REST=0.5;
+function nextWave(s){
+  let{stage,wave,tw,mode}=s;const cl=s.cl||1;wave++;const newStage=wave>tw;
+  if(newStage&&mode?.startsWith?.("hunt_"))return{...s,phase:"hunt_complete",wave:tw,log:[...s.log.slice(-60),{id:uid(),msg:`🏆 Hunt Complete! Tap Replay to run again.`,cls:"merge"}]};   // v6.6.5: one repeatable stage
+  if(newStage&&mode==="normal"&&stage>=10)return{...s,phase:"victory",storyCleared:true};
+  if(newStage){stage++;wave=1;tw=stageWaves(mode,stage)}
+  const cs=combatStats(s.equips,s.buffs,s.mastery),maxHp=calcMaxHp(s.equips,stage,cl,s.buffs,s.mastery);
+  const v=applyWaveSpdVariance(makeWave(stage,wave,tw,mode,s.huntDiff||0,s.hunt||null),playerSpdOf(s.equips,s.buffs,s.mastery,s.martial));
+  const c=initCR(v.adjustedPSpd,v.enemies),sh=cs.shieldPct?Math.floor(maxHp*cs.shieldPct/100):0;
+  const ns={...s,stage,wave,tw,maxHp,hp:newStage?maxHp:Math.min(maxHp,s.hp+Math.floor(maxHp*WAVE_REST)),enemies:c.enemies,pCR:c.pCR,phase:newStage?"transition":"combat",
+    martial:s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:null,   // v6.3: skills are ready at the start of every wave
+    shield:sh,maxShield:sh,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:0,targetIdx:0,_roundNum:0,_lastActor:null,pfx:makePfx(cs),combatSeq:0,clone:null,_adjustedPSpd:v.adjustedPSpd,...freshCounts(c.enemies),
+    pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:newStage?"--- Stage "+stage+" ---":`⚔ Wave ${wave}`,cls:"sys"}]};
+  if(newStage)return ns;
+  const r=resolveEnemyPhase(ns);return r.phase==="combat"?checkCleared(r):r;   // v1.1.4: a counter or a reflected hit can end the wave before your first turn; it used to hang there
 }
 function applyExp(s,gain){
   if(s.cl>=MAX_CHAR_LV)return s;let exp=s.exp+gain,cl=s.cl,log=[...s.log],maxHp=s.maxHp,hp=s.hp;
@@ -65,6 +83,6 @@ function applyMasteryExp(s,gain){
     }
   }
   const mastery=getMasteryBonuses(s.elemId,mlv);
-  const fl={...(s.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};fl[s.elemId]=mlv;const ct2=ELEM_COUNTER_MAP[s.elemId];if(ct2)fl[ct2]=Math.max(-50,-mlv);return{...s,masteryLv:mlv,masteryExp:mexp,mastery,factionLevels:fl,log};
+  const fl={...(s.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};fl[s.elemId]=mlv;return{...s,masteryLv:mlv,masteryExp:mexp,mastery,factionLevels:fl,log};
 }
 

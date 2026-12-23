@@ -1,16 +1,21 @@
-/* ===== v1.1.3g: sizes tell who is who =====
-   One scale for the field (percent of its height): a monster by its kind 17-41, a person 42, a boss 58-82 (FOE_ART in hero-pic.jsx).
-   The hero is an ordinary person; a boss towers over everyone. */
-.unit.enemy{--h:24}.unit.enemy.elite:not(.pic){--h:33}.unit.enemy.boss{--h:66}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:39}
+/* ===== v1.1.4: one ruler =====
+   --mt is one metre in pixels: a person of 1.7 m is 37% of the field's height. --m is the height of a picture in metres, from field.jsx.
+   Before a boss (.giant) a metre gets shorter for everyone, until the boss's body (--bm) stands under its bar and its whole picture (--bp) inside the field.
+   The hero's picture has a margin (its body is 94.7% of it, the feet 2.2% above its lower edge), so it is drawn a little larger and lower to match. */
+.unit.player,.unit.rival,.unit.rival.boss,.unit.clone{--m:1.795}
+.giant .unit{--room:100cqh - var(--base,60px) - .08*var(--rise,36)*1cqh;
+  --mt:min(21.765*min(1cqh,8.6px,.5cqw),(var(--room) - var(--bar,80px))/(var(--bm)*.992),(var(--room) - 4px)/(var(--bp)*.992))}
+.unit.player .hero-pic,.unit.rival .hero-pic,.unit.clone .hero-pic{margin-bottom:calc(var(--u)*-.022)}
 /* v1.1.3h: common monsters and elites are painted too. They use the hero's own scale, so a person is as tall as a person; those that fly keep their
    shadow on the ground (--lf = how far up, in heights of the picture) */
-.unit.enemy.pic{--h:var(--fh);width:calc(var(--u)*var(--ar));height:calc(var(--u)*(1 + var(--lf,0)));align-items:flex-start}
+.unit.enemy.pic{width:calc(var(--u)*var(--ar));height:calc(var(--u)*(1 + var(--lf,0)));align-items:flex-start}
 .unit.enemy.pic .u-sprite{height:var(--u)}
-.unit.enemy.pic::before{width:84%;height:calc(var(--u)*var(--ar)*.15);bottom:calc(var(--u)*-.035)}
+.unit.enemy.pic::before{left:calc(var(--fx,.5)*100%);width:84%;height:calc(var(--u)*var(--ar)*.15);bottom:calc(var(--u)*-.035)}
 .unit.enemy.pic.fly::before{width:58%;height:calc(var(--u)*var(--ar)*.1);opacity:.7}
 .unit.pic.fly .an-idle{animation:foeHover 3.4s ease-in-out infinite}@keyframes foeHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
 .foe-pic{transition:opacity .18s}.foe-pic.wait{opacity:0}
-.unit.enemy.pic.boss{--u:calc(min(var(--h)*1cqh,var(--h)*9px,var(--h)*.62cqw,100cqh - var(--base,60px) - var(--d,0)*var(--rise,36)*1cqh - 12px))}
+/* a creature smaller than a fingertip can still be tapped */
+.unit.enemy.pic::after{content:"";position:absolute;inset:min(0px,(100% - 46px)/2)}
 .unit.enemy.pic.boss::before{width:92%;height:calc(var(--u)*.11);bottom:calc(var(--u)*-.03)}
 .foe-pic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
 .unit.pic:not(.fly) .an-idle{animation:heroBreath 4.6s ease-in-out infinite}
@@ -20,22 +25,26 @@
 [data-theme="kim-da"] .el-dot{color:#10121f}
 .uh-b{display:flex;align-items:center;gap:3px;width:100%}.uh-b>.el-dot{margin:0;font-size:.72rem}.uh-b>.hpbar{flex:1;min-width:0}
 .uh-w{display:inline-flex;align-items:center;min-width:0}.uh-w>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uh-w>.el-dot{margin-right:.35em;vertical-align:0}
-.unit.enemy.pic .u-head{width:clamp(78px,calc(var(--u)*var(--ar)*.7),9cqw)}.unit.enemy.pic .u-head.is-t{width:clamp(148px,calc(var(--u)*var(--ar)*1.1),240px)}
+.unit.enemy.pic .u-head{left:calc(var(--hx,.5)*100%);width:clamp(76px,7.2cqw,104px)}.unit.enemy.pic.elite .u-head{width:clamp(92px,9.4cqw,136px)}   /* v1.1.4: three lengths only — monster, elite, boss (its own bar) — so the length tells the rank, not the picture */
+.unit.enemy.pic .u-head.is-t{width:clamp(148px,14cqw,200px)}.unit.enemy.pic.elite .u-head.is-t{width:clamp(160px,16cqw,232px)}
 .battle-main{--base:146px}   /* room for the arrow above the cards and the skills */.bb-n .el-dot{font-size:.82em}
+/* a tag hangs over the head, but never above the field, and on the right side never on the buttons: there it slides down over the head instead.
+   --th = its height, --cap = how far below the top edge it must stay */
+.uh-n{text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 6px var(--panel)}
+.unit .u-head{--th:16px;bottom:min(100% + 4px,100cqh - var(--base,60px) - var(--d,0)*var(--rise,36)*1cqh - var(--th) - var(--cap,3px))}
+.unit .u-head:has(.fxc){--th:44px}.unit .u-head.is-t{--th:26px}.unit .u-head.is-t:has(.fxc){--th:56px}.unit.at-r{--cap:50px}
 /* the arrow of the chosen target: at its feet, pointing up at it */
 .unit.boss.pic .tgt-m{bottom:-17px}
-.tgt-m{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-bottom:12px solid var(--gold);border-top:0;filter:drop-shadow(0 1px 0 rgba(40,28,6,.55))}
-/* the boss bar stands on the hero's side, so it never covers the head of a boss */
-.boss-bar{left:12px;transform:none;width:min(520px,46%)}
+.tgt-m{position:absolute;left:calc(var(--fx,.5)*100%);bottom:-20px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-bottom:12px solid var(--gold);border-top:0;filter:drop-shadow(0 1px 0 rgba(40,28,6,.55))}
 .hb-old{border-left:2px solid var(--line-strong);padding-left:8px}
 @media (max-width:720px) and (min-height:501px){.battle-main{--base:250px}}
 @media (max-height:500px) and (orientation:landscape){
-  .battle-main{--base:88px}.unit.left{--rise:7}   /* the hero stays below the boss bar */
-  .unit.enemy{--h:23}.unit.enemy.elite:not(.pic){--h:31}.unit.enemy.boss{--h:60}.unit.player,.unit.rival,.unit.rival.boss{--h:42}.unit.clone{--h:38}
-  .unit.enemy.pic.boss{--h:calc(var(--fh)*.92)}.el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
-  .unit.enemy.pic .u-head{width:clamp(62px,calc(var(--u)*var(--ar)*.8),76px)}.unit.enemy.pic .u-head.is-t{width:128px}
+  .battle-main{--base:88px}
+  .el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
+  .uh-mx{display:none}   /* a phone keeps the name whole; the bar shows the rest */
+  .unit.enemy.pic .u-head{width:62px}.unit.enemy.pic.elite .u-head{width:74px}.unit.enemy.pic .u-head.is-t{width:128px}.unit.enemy.pic.elite .u-head.is-t{width:132px}.u-head.is-t .uh-fx{flex-wrap:nowrap}
+  .unit{--bar:56px}.unit .u-head:has(.fxc){--th:36px}.unit .u-head.is-t:has(.fxc){--th:46px}.unit.at-r{--cap:45px}
   .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:0 6px 8px}
-  .boss-bar{left:6px;right:auto;width:min(380px,48%)}
 }
 /* v1.1.3h: painted portraits. The paper keeps its colour in both themes; in Kim Dạ it is a little darker, like a picture in a dim room */
 .hero-por{display:block;object-fit:cover;object-position:50% 30%;pointer-events:none}[data-theme="kim-da"] .hero-por{filter:brightness(.86)}
@@ -43,6 +52,8 @@
 .hb-dh .hb-por{flex:none;width:min(148px,36%);aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:2px solid var(--cat,var(--line-strong))}.hb-por .hero-por{width:100%;height:100%}
 .hb-dh:has(.hb-por){align-items:stretch}.hb-dm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center}.hb-dm .hb-stats{display:flex;flex-direction:column;gap:0;padding:0;text-align:left}.hb-dm .hb-stats>span{flex-direction:row;justify-content:space-between;align-items:center;gap:8px;min-height:27px;font-size:var(--fs-sm);border-bottom:1px solid var(--line)}
 @media (max-height:500px) and (orientation:landscape){.hb-dh .hb-por{width:88px}}
-@media (max-height:375px) and (orientation:landscape){.unit.enemy.pic .u-head{width:56px}.unit.enemy.pic .u-head.is-t{width:116px}}
+@media (max-height:375px) and (orientation:landscape){.unit.enemy.pic .u-head{width:54px}.unit.enemy.pic.elite .u-head{width:64px}.unit.enemy.pic .u-head.is-t{width:114px}.unit.enemy.pic.elite .u-head.is-t{width:120px}
+  .u-head.is-t .uh-fx{flex-wrap:nowrap;gap:4px}.u-head.is-t .uh-fx .fxc{width:18px;height:18px;flex:0 1 18px;min-width:12px}
+  .u-head:not(.is-t) .uh-fx{gap:4px;padding-bottom:1px}.u-head:not(.is-t) .uh-fx .fxc.sm{width:15px;height:15px}.unit .u-head:has(.fxc){--th:31px}.unit .u-head.is-t{--th:24px}.unit .u-head.is-t:has(.fxc){--th:46px}.unit.at-r{--cap:47px}}
 /* round pictures in the Encyclopedia lists and links */
 .cx-ci .hero-face{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--inset);border:1px solid var(--line-strong)}.cx-card .cx-ci .hero-face{width:48px;height:48px}.cx-hi .hero-face{width:100%;height:100%;border-radius:inherit}

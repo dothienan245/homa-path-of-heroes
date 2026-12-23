@@ -20,4 +20,4 @@ window.homaLoaded=true;
 function LangGate(){const[l,setL]=useState(_lang);
   if(l)return null;
   return <LangPickModal onPick={k=>{applyLang(k);setL(k);window.dispatchEvent(new Event("homa-lang"))}}/>}
-ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(ErrorBoundary,null,React.createElement(React.Fragment,null,React.createElement("div",{className:"world"}),React.createElement(App),React.createElement(SheetHost),React.createElement(LangGate))));
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(ErrorBoundary,null,React.createElement(React.Fragment,null,React.createElement("div",{className:"world"}),React.createElement(App),React.createElement(SheetHost),React.createElement(HelpHost),React.createElement(LangGate))));

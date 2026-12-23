@@ -1,8 +1,9 @@
 // EQUIPMENT CREATION
 function rollRarity(stage=1,mode="normal"){
+  // v1.1.4: Legendary and Mythic grow much more slowly with the stage (about 25 Mythic pieces an hour late in Endless, it was about 100)
   const boost=(mode==="endless"?3:0)+Math.floor((stage-1)/3);
-  const w=[40,24,18,11,5,2].map((v,i)=>i===0?v:Math.min(v+boost,45));
-  w[0]=Math.max(6,100-w.slice(1).reduce((a,b)=>a+b,0));
+  const w=[0,24+boost,18+boost,11+boost,5+boost*.5,2+boost*.1].map(v=>Math.min(v,45));
+  w[0]=Math.max(6,100-w.reduce((a,b)=>a+b,0));
   const tot=w.reduce((a,b)=>a+b,0);let r=_globalRng.next()*tot;
   for(let i=0;i<RARITIES.length;i++){r-=w[i];if(r<=0)return RARITIES[i]}
   return RARITIES[0];
@@ -32,22 +33,13 @@ function getVisibleSubCount(e){
   return cfg.subCount;
 }
 // v6.3: Gear Score for quick comparison
-// v6.6.5: Gear score based on actual stat value contribution
+// v1.1.4: Gear score counts every line in one unit — 10 points for a full upgrade roll of its stat, up to 40 for the main stat. A good Mythic +15 reaches about 120.
+// (It used to add HP points to percentages, so a helmet scored six times a ring.)
 function calcGearScore(e){
   if(!e||e.type!=="equip")return 0;
-  const mainV=mainStatValue(e);
-  // v6.6.7: SPD valued by tier breakpoint contribution instead of linear
-  const spdMult=e.mainStat==="spd"?1.5:1; // SPD less extreme than before (was 2x)
-  const mainScore=["critR","critD"].includes(e.mainStat)?mainV*1.5:e.mainStat==="spd"?mainV*spdMult:mainV;
-  const vis=getVisibleSubCount(e);
-  let score=mainScore*1.2;
-  (e.allSubStats||[]).slice(0,vis).forEach(s=>{
-    // v6.6.7: SPD substats valued by tier threshold proximity
-    const mult=s.key==="spd"?1.8:s.key.includes("Pct")?1.5:1;
-    score+=s.val*mult});
-  const ri=RARITIES.indexOf(e.rarity);score*=(1+ri*0.15);
-  if(e.setId)score*=1.1;
-  return Math.round(score);
+  const T=MAINSTAT_TABLE[e.mainStat];let sc=(T?mainStatValue(e)/T[15]:.5)*40;
+  (e.allSubStats||[]).slice(0,getVisibleSubCount(e)).forEach(s=>{sc+=subStatValue(e,s)/(STAT_INCREASE[s.key]?.[1]||9)*10});
+  return Math.round(sc);
 }
 
 function makeMartialItem(stage=1,mode="normal"){
@@ -57,7 +49,7 @@ function makeMartialItem(stage=1,mode="normal"){
     moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:R_CP[rarity]*4};
 }
 function makeSkillBook(tier){return{id:uid(),type:"special",subtype:"skillbook",tier,stackable:true,name:`Manual ${tier}`,icon:SKILLBOOK_ICONS[tier-1],rarity:["uncommon","rare","epic"][tier-1],desc:`Upgrade S${tier} of equipped art`,cp:0}}
-function makeEnhanceStone(){return{id:uid(),type:"special",subtype:"enhance_stone",stackable:true,name:"Enhance Stone",icon:"\uE05F",rarity:"epic",desc:"Enhance +15 gear: boost all stats",cp:0}}
+function makeEnhanceStone(){return{id:uid(),type:"special",subtype:"enhance_stone",stackable:true,name:"Enhance Stone",icon:"\uE05F",rarity:"epic",desc:"Every line of a +15 piece +8%, once",cp:0}}
 function makeReforgeStone(){return{id:uid(),type:"special",subtype:"reforge_stone",stackable:true,name:"Reforge Stone",icon:"\uE060",rarity:"rare",desc:"Reroll 1 sub on +15 gear",cp:0}}
 function addToInv(inv,item){
   if(item.stackable){
@@ -67,6 +59,16 @@ function addToInv(inv,item){
   }
   return[...inv,{...item,count:item.count||1}];
 }
+// v1.1.4 — reforging. A line has a quality: where its value lies between the least and the most it could have rolled (start roll + its upgrades).
+// The quality the line had before its first reforge is the ceiling for ever; each reforge draws a new quality from 0 to that ceiling and writes it in the
+// scale of the chosen stat, rounded down. So the first reforge onwards the line can never be worth more than the original.
+function lineRange(rarity,key,rolls){const b=BASE_SUB[rarity]?.[key],i=STAT_INCREASE[key];if(!b||!i)return[1,1];return[b[0]+rolls*i[0],b[1]+rolls*i[1]]}
+function lineQuality(rarity,sub){const[lo,hi]=lineRange(rarity,sub.key,sub.rolls||0);return hi>lo?clamp((sub.val-lo)/(hi-lo),0,1):1}
+const reforgeCeil=(e,i)=>e.reforgedSub===i&&typeof e.rfQ==="number"?e.rfQ:lineQuality(e.rarity,e.allSubStats[i]);
+function reforgeRange(e,i,key){const[lo,hi]=lineRange(e.rarity,key,e.allSubStats[i].rolls||0);return[lo,Math.floor(lo+(hi-lo)*reforgeCeil(e,i))]}
+function canReforge(e,i,key){return!!(e&&e.type==="equip"&&e.level>=15&&e.allSubStats?.[i]&&(e.reforgedSub==null||e.reforgedSub===i)&&key!==e.mainStat&&STAT_INCREASE[key]&&!e.allSubStats.some((s,j)=>j!==i&&s.key===key))}
+function reforgeLine(e,i,key,rnd){const q=reforgeCeil(e,i),[lo,hi]=lineRange(e.rarity,key,e.allSubStats[i].rolls||0);
+  return{...e,reforgedSub:i,rfQ:q,allSubStats:e.allSubStats.map((s,j)=>j===i?{...s,key,val:Math.floor(lo+(hi-lo)*q*rnd)}:s)}}
 function makeBreakthroughPill(stage){
   const rank=clamp(Math.floor((stage-1)/2),0,8);
   return{id:uid(),type:"special",subtype:"pill",name:PILL_NAMES[rank],icon:PILL_ICONS[rank],rarity:RARITIES[Math.min(rank+1,5)],rank,desc:`Rank-up: ${REALMS[rank]} → ${REALMS[rank+1]||"???"}`,cp:0};

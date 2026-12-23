@@ -1,67 +1,37 @@
-// v6.6.5: Universal Upgrade Dropbox — fixed panel for upgrade/enhance/reforge
+// v1.1.4: one window for everything that is done to a piece of gear. Left: the piece, its level and the stones. Right: its lines.
+// A +15 piece shows how good each line is; Reforge turns one of them into a stat of your choice and says beforehand what it can become.
 function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,onClose,locked}){
-  const[reforgeSubIdx,setReforgeSubIdx]=useState(-1);
-  if(!item||item.type!=="equip")return null;
-  const cfg=RARITY_CONFIG[item.rarity];if(!cfg)return null;
-  const canUp=!locked&&item.level<(cfg.maxLv||15)&&(run.dustStore[item.slot]||0)>=DUST_COST[item.level+1];
-  const vis=getVisibleSubCount(item);
-  const mainDisp=mainStatValue(item);
-  const setInfo=item.setId?SET_MAP[item.setId]:null;
-  const is15=item.level>=15;
-  const hasEnh=(run.inventory||[]).some(x=>x.subtype==="enhance_stone");
-  const canEnh=is15&&!item.enhanced&&hasEnh;
-  const hasRf=(run.inventory||[]).some(x=>x.subtype==="reforge_stone");
-  return(<div className="card p-2">
-    <div className="row jc-sb ai-c mb-1">
-      <span className="fs-xs c-g b ls-1">⚒ UPGRADE</span>
-      <button onClick={onClose} className="btn btn--icon btn--sm" data-close aria-label="Close">✕</button>
+  const[line,setLine]=useState(-1);const[last,setLast]=useState(null);   // last = what the line was before the latest reforge
+  const cfg=item?.type==="equip"?RARITY_CONFIG[item.rarity]:null;
+  useEffect(()=>{setLine(-1);setLast(null)},[item?.id]);
+  if(!cfg)return null;
+  const max=cfg.maxLv||15,lv=item.level||0,dust=run.dustStore[item.slot]||0,eq=source==="equip"?idx:null,inv=source==="inv"?idx:null;
+  const vis=getVisibleSubCount(item),is15=lv>=15,nE=invCount(run.inventory,"enhance_stone"),nR=invCount(run.inventory,"reforge_stone"),cost=enhanceCost(item);
+  const costTo=to=>{let c=0;for(let l=lv+1;l<=to;l++)c+=DUST_COST[l];return c};
+  const steps=[lv+1,[3,6,9,12,15].find(m=>m>lv+1&&m<=max),max>lv+1?max:null].filter((x,i,a)=>x&&x<=max&&a.indexOf(x)===i);
+  const goTo=to=>{for(let i=lv;i<to;i++)onUpgrade(eq,inv)};
+  const taken=item.reforgedSub!=null,rf=i=>is15&&!locked&&i<vis&&(!taken||item.reforgedSub===i);
+  const reforge=k=>{const s=item.allSubStats[line];setLast({i:line,key:s.key,val:subStatValue(item,s)});onReforge(eq,line,k,inv)};
+  const pct=v=>Math.round(v*100);
+  return <div className="upb">
+    <HelpBtn k={is15?(line>=0||item.enhanced?"b:reforge":"b:enhance"):"b:upgrade"}/>
+    <button onClick={onClose} className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close">✕</button>
+    <div className="upb-l"><DetHead it={item} worn={source==="equip"}/>
+      <div className="upb-lv"><span className="fs-sm">{`Level ${lv} / ${max}`}</span><span className="bar"><i style={{width:`${lv/max*100}%`}}/></span><span className="fs-xs c-2"><span>Dust</span> <b data-notr>{dust}</b></span></div>
+      {lv<max?<div className="upb-b">{steps.map(to=>{const c=costTo(to);return <button key={to} className="btn btn--sm" disabled={locked||dust<c} onClick={()=>goTo(to)}><b data-notr>{`+${to}`}</b><span className="fs-xs c-2" data-notr>{` ${c}💠`}</span></button>})}</div>
+        :<div className="upb-e"><div className="mw0"><b className="fs-sm">{item.enhanced?"Enhanced ✦":"Enhance"}</b><span className="fs-xs c-2">{item.enhanced?"Every line is 8% higher":"Every line +8%, once"}</span></div>
+          {!item.enhanced&&is15&&<button className="btn btn--sm" disabled={locked||nE<cost} onClick={()=>onEnhance(eq,inv)}><span className="item-ic">{"\uE05F"}</span> <span>Enhance</span> <b data-notr>{`${nE}/${cost}`}</b></button>}</div>}
+      {is15&&<div className="upb-r fs-xs c-2">{taken?"Only the line you already reforged can change again.":"Pick a line on the right to reforge it. One line per piece."}</div>}
     </div>
-    <div className="row gap-2 ai-c mb-2">
-      <div className={`fs-xl up-pic r--${item.rarity}`}><GearPic it={item} size={56} glyph={item.icon}/></div>
-      <div className="f1 mw0">
-        <div className="fs-xs c-1 b cut">{gearLabel(item)}{item.level>0&&<span className="c-1"> +{item.level}</span>}{item.enhanced&&<span className="c-1"> ✦</span>}</div>
-        <div className="fs-xs c-1">{source==="equip"?"Equipped":"Inventory"} · GS:{calcGearScore(item)}{setInfo&&<span className="c-1 ml-1">{setInfo.icon}{setInfo.name}</span>}</div>
-      </div>
-    </div>
-    <div className="main-l">✦ {STAT_LABEL[item.mainStat]} {mainDisp}</div>
-    {(item.allSubStats||[]).map((sub,i)=>{const visible=i<vis;
-      const canRf=hasRf&&is15&&(item.reforgedSub===undefined||item.reforgedSub===null||item.reforgedSub===i);
-      const isRf=reforgeSubIdx===i;
-      return(<div key={i}>
-        <div className={`sub-l${visible?"":" off"}${visible&&is15&&canRf?" can":""}${isRf?" on":""}`} onClick={()=>{if(visible&&is15&&canRf&&!locked)setReforgeSubIdx(isRf?-1:i)}}
-          >
-          {visible?`· ${STAT_LABEL[sub.key]} ${sub.val}`:"· ???"}
-          {visible&&sub.rolls>0&&<span className="c-g fs-xs"> ({sub.rolls})</span>}
-          {visible&&is15&&canRf&&<span className="fr fs-xs c-1">🔄</span>}
-        </div>
-        {isRf&&<div className="line-in">
-          <div className="fs-xs c-1 mb-1">Reforge to:</div>
-          <div className="g-4">
-            {ALL_STATS.filter(st=>st!==item.mainStat&&st!==sub.key&&!(item.allSubStats||[]).some((s,j)=>j!==i&&s.key===st)).map(st=>
-              <button key={st} onClick={()=>{onReforge(source==="equip"?idx:null,i,st,source==="inv"?idx:null);setReforgeSubIdx(-1)}} className="btn btn--s"
-                >{STAT_LABEL[st]}</button>)}
-            <button onClick={()=>{onReforge(source==="equip"?idx:null,i,sub.key,source==="inv"?idx:null);setReforgeSubIdx(-1)}} className="btn btn--s"
-              >Reroll</button>
-          </div>
-        </div>}
-      </div>)})}
-    <div className="row gap-1 mt-2 wrap">
-      {canUp&&<button onClick={()=>onUpgrade(source==="equip"?idx:null,source==="inv"?idx:null)} className="btn btn--s f1"
-        >
-        ▲ +{item.level+1} ({DUST_COST[item.level+1]}💠)</button>}
-      {canUp&&(()=>{const ms=[3,6,9,12,15].find(m=>m>item.level);if(!ms)return null;
-        let totalCost=0;for(let lv=item.level+1;lv<=ms;lv++)totalCost+=DUST_COST[lv];
-        const canAfford=(run.dustStore[item.slot]||0)>=totalCost;
-        return canAfford?<button onClick={()=>{for(let i=0;i<ms-item.level;i++)setTimeout(()=>onUpgrade(source==="equip"?idx:null,source==="inv"?idx:null),i*50)}} className="btn btn--s"
-          >
-          ⚡→+{ms} ({totalCost})</button>:null})()}
-      {canEnh&&<button onClick={()=>onEnhance(source==="equip"?idx:null,source==="inv"?idx:null)} className="btn btn--s f1"
-        >
-        💎 Enhance</button>}
-    </div>
-    <div className="fs-xs c-1 mt-1">+{item.level}/{cfg.maxLv} · Dust: {run.dustStore[item.slot]||0}</div>
-    {/* v1.0.9: the stones this box uses, counted where they are used */}
-    <div className="fs-xs c-2 mt-1 row gap-2"><span><span className="item-ic">{"\uE05F"}</span>{` Enhance Stone ×${invCount(run.inventory,"enhance_stone")}`}</span>
-      <span><span className="item-ic">{"\uE060"}</span>{` Reforge Stone ×${invCount(run.inventory,"reforge_stone")}`}</span></div>
-  </div>)}
-
+    <div className="upb-s">
+      <div className="wb-m"><span>{STAT_LABEL[item.mainStat]}</span><b data-notr>{r1(mainStatValue(item))}</b></div>
+      {(item.allSubStats||[]).map((s,i)=>{const q=is15?lineQuality(item.rarity,s):null,can=rf(i);
+        return <button key={i} className={`upl${line===i?" on":""}${i>=vis?" off":""}`} disabled={!can} aria-pressed={line===i} onClick={()=>{setLine(line===i?-1:i);setLast(null)}}>
+          {i<vis?<React.Fragment><span className="upl-n">{STAT_LABEL[s.key]}</span><b className="upl-v" data-notr>{r1(subStatValue(item,s))}</b><span className="upl-r" data-notr aria-label={`${s.rolls||0} upgrades`}>{"•".repeat(s.rolls||0)}</span>
+            {q!=null&&<span className="upl-q" title="How good the line is, between the least and the most it could be"><i style={{width:`${pct(q)}%`}}/><b data-notr>{`${pct(q)}%`}</b></span>}{can&&<span className="upl-i ico" aria-hidden="true">{"\uE060"}</span>}</React.Fragment>
+            :<span className="c-2">Shows at +12</span>}</button>})}
+      {line>=0&&item.allSubStats[line]&&(()=>{const s=item.allSubStats[line],c=reforgeCeil(item,line);return <div className="upr inset">
+        <div className="fs-sm row jc-sb gap-2 wrap"><span><b>Turn it into</b> <span className="c-2">{`Quality 0–${pct(c)}%`}</span></span><span><span className="item-ic">{"\uE060"}</span> <b data-notr>{nR}</b></span></div>
+        {last&&last.i===line&&<div className="fs-sm" role="status"><span data-notr>{`${STAT_LABEL[last.key]} ${r1(last.val)} → `}</span><b data-notr>{`${STAT_LABEL[s.key]} ${r1(subStatValue(item,s))}`}</b></div>}
+        <div className="upr-g">{ALL_STATS.filter(k=>canReforge(item,line,k)).map(k=>{const[lo,hi]=reforgeRange(item,line,k),e=item.enhanced?ENHANCE_K:1;return <button key={k} className={`btn btn--sm${k===s.key?" is-same":""}`} disabled={locked||nR<1} onClick={()=>reforge(k)}><span data-notr>{STAT_LABEL[k]}</span><span className="fs-xs c-2" data-notr>{lo===hi?r1(lo*e):`${r1(lo*e)}–${r1(hi*e)}`}</span></button>})}</div></div>})()}
+    </div></div>}

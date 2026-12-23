@@ -77,13 +77,14 @@ function reviveBosses(enemies,log){
 // Runs everything between two player turns. Returns the state at the start of the player's next turn (pCR 100),
 // or phase "dead". Called after the player acts (pCR 0) and at wave start (pCR from initCR).
 // v1.0.8: keep the target on a living enemy (manual play kept hitting a dead slot)
+// weakening effects on a hero run down at the start of his turn, like those on a monster
+function heroDebTick(v){const r={...v};if(r.defBreakTurns)r.defBreakTurns--;if(r.defDownTurns){r.defDownTurns--;if(!r.defDownTurns)r.defDown=0}return r}
 function retarget(s){if(!s||!s.enemies?.length)return s;if(s.enemies[s.targetIdx]?.hp>0)return s;const i=s.enemies.findIndex(e=>e.hp>0);return i>=0&&i!==s.targetIdx?{...s,targetIdx:i}:s}
 function resolveEnemyPhase(state){if(state._mirror)return state;
   if(!_fx){if(state.pvp?.seed)_battleSeed=state.pvp.seed;freezeCombatRng(`${state.combatSeq||0}:e`)}   // called on its own (start of a wave): its rolls depend on the state only
   return withFx(state,_enemyPhase)}
 function _enemyPhase(state){
-  if(state.mode==="pvp"){if(state.phase!=="combat")return state;const p=state.pvp||{};
-    if(p.pActed&&!p.gActed&&state.enemies[0]?.hp>0)state={...state,enemies:[{...state.enemies[0],cr:Math.max(100,state.enemies[0].cr||0)}]};   // no double turn before the opponent's first
+  if(state.mode==="pvp"){if(state.phase!=="combat")return state;
     const r=retarget(_resolveEnemyPhase(retarget(state)));return r.phase==="dead"?duelOver({...r,phase:"combat",hp:0},false,"you fall"):pvpCheckEnd(r)}
   return retarget(_resolveEnemyPhase(retarget(state)))}
 function _resolveEnemyPhase(state){
@@ -113,12 +114,18 @@ function _resolveEnemyPhase(state){
   // v1.0.3: Rebirth / Phoenix Blood — revive once per stage at 30% HP
   const tryRevive=()=>{if(hp>0||!mp.revive||reviveStage===state.stage)return false;
     hp=Math.floor(maxHp*0.3);reviveStage=state.stage;fxAdd(true,"revive");log.push({id:uid(),msg:`🔥 Rebirth! You revive with ${hp} HP`,cls:"merge"});return true};
+  // v1.1.4: Undying (blessing) — once per stage or duel, before the art's own revive
+  const saved=()=>{if(hp<=0&&cs.undying>0&&state._undyingStage!==state.stage){hp=Math.max(1,Math.floor(maxHp*cs.undying/100));state={...state,_undyingStage:state.stage};fxAdd(true,"revive");
+    log.push({id:uid(),msg:`✦ Undying: you stay up with ${hp} HP`,cls:"merge"});return true}return tryRevive()};
+  // v1.1.4: what blessings do when a battle starts
+  if(roundNum===0&&!pfx.begun){pfx={...pfx,begun:1};if(cs.dodgeFirst>0)dg+=cs.dodgeFirst}
 
   // Helper: execute one enemy turn (extracted from old loop body)
   function doEnemyTurn(eidx){
     const e=enemies[eidx];if(!e||e.hp<=0)return;
     lastActor=e.id;
     let ne={...e,stunned:false,cr:0};
+    if(ne.season){ne.turnN=(ne.turnN||0)+1;ne.rise=(ne.rise||1)*SEASON.grow;if(ne.turnN%SEASON_ORDER.length===0)ne.held={}}   // it grows with every turn, also when stunned
     if(ne.spdDown)ne.spdDown=Math.max(0,ne.spdDown-1);
     if(ne.defBreakTurns>0)ne.defBreakTurns=Math.max(0,ne.defBreakTurns-1);
     if(ne.defBuff>0)ne.defBuff--;                                   // v1.0.2: enemy DEF Up lasts 3 of its turns
@@ -135,20 +142,20 @@ function _resolveEnemyPhase(state){
       else if(ne.poisonDur<=0){ne={...ne,poisonStacks:0}}
       log.push({id:uid(),msg:`☠ ${e.name} poison ${pd} (${ne.poisonStacks}x)`,cls:"dot"})}
     // Stunned units skip their action
-    if(e.stunned){fxAdd(false,"skip");ne={...ne,stunned:false,stunImm:!!ne.hero};enemies=enemies.map((en,j)=>j===eidx?ne:en);
+    if(e.stunned){fxAdd(false,"skip");ne={...ne,stunned:false};enemies=enemies.map((en,j)=>j===eidx?ne:en);
       log.push({id:uid(),msg:`💫 ${e.name} is stunned — skip!`,cls:"boss"});return}
     if(ne.hp<=0){enemies=enemies.map((en,j)=>j===eidx?ne:en);return}
     // v1.1.1: a PvP ghost plays its owner's skills through the mirrored state
     if(ne.hero&&state.mode==="pvp"&&state.ghost){
       const curP={...state,hp,pfx,shield:pShield,defBuff:defLeft,defBuffAmt:defAmt,dodge:dg,reflectActive:ref,martial};
       const ga=ghostAct(state,curP,ne);
-      hp=ga.cur.hp;pShield=ga.cur.shield;pfx=ga.cur.pfx;dg=ga.cur.dodge;ref=ga.cur.reflectActive;pcr=Math.max(-50,pcr+(ga.cur._crShift||0));
-      state={...state,ghost:ga.ghost,pvp:{...(state.pvp||{}),gActed:true,first:state.pvp?.first||"def"}};
+      hp=ga.cur.hp;pShield=ga.cur.shield;if(ga.cur.clone!==state.clone)state={...state,clone:ga.cur.clone};pfx=ga.cur.pfx;dg=ga.cur.dodge;ref=ga.cur.reflectActive;pcr=Math.max(-50,pcr+(ga.cur._crShift||0));
+      
+      state={...state,ghost:ga.ghost,pvp:{...(state.pvp||{}),first:state.pvp?.first||"def"}};
       enemies=enemies.map((en,j)=>j===eidx?ga.gv:en);
       ga.log.forEach((l,i)=>log.push(i===0?{...l,msg:`${ne.name}: ${l.msg}`}:l));eFlash={id:e.id,by:e.name,name:ga.name,k:uid()};
       state._statDmgReceived=(state._statDmgReceived||0)+ga.dealt;
-      if(hp<=0&&!tryRevive())return"dead";
-      if(!state.pvp.pActed)pcr=Math.max(pcr,100);   // no double turn before the opponent's first
+      if(hp<=0&&!saved())return"dead";
       return}
     // Enrage check
     if(ne.isBoss&&!ne.enraged&&ne.hp/ne.maxHp<0.30){
@@ -161,10 +168,12 @@ function _resolveEnemyPhase(state){
     // Enemy AI: pick skill (v1.0.3: provoked enemies may only use their basic attack)
     const skills=ne.skills||[{name:"Action",cd:0,mult:1.0,aoe:false}];
     const cds=ne.skillCds||skills.map(()=>0);
-    const si=provoked?0:chooseEnemySkill(ne,skills,cds);
+    const si=ne.season?SEASON_ORDER[(ne.turnN-1)%SEASON_ORDER.length]:provoked?0:chooseEnemySkill(ne,skills,cds);
     if(provoked)log.push({id:uid(),msg:`❗ ${ne.name} is provoked — basic attack only`,cls:"skill"});
     const sk=skills[si];const newCds=cds.map((c,j)=>j===si?(sk.cd||0):Math.max(0,c-1));
     const skName=sk.name||"Action";eFlash={id:e.id,by:e.name,name:skName,k:uid()};
+    if(sk.open){ne.defBreakTurns=Math.max(ne.defBreakTurns||0,1);ne.skillCds=newCds;log.push({id:uid(),msg:`◯ ${ne.name} opens its ring: it takes 50% more damage until its next turn`,cls:"merge"});
+      enemies=enemies.map((en,j)=>j===eidx?ne:en);return}
     // Buff skills
     if(sk.buff==="def_up"){ne.defBuff=3;ne.skillCds=newCds;
       log.push({id:uid(),msg:`🛡 ${ne.name} uses ${skName}! (DEF Up)`,cls:"boss"});
@@ -185,18 +194,20 @@ function _resolveEnemyPhase(state){
     // Attack the player
     const attackOnce=scale=>{
       const baseDef=calcDef(equips,cl,buffs,mastery);
-      const totalDef=baseDef+(defLeft>0?defAmt:0);
-      let rawA=Math.floor(ne.atk*(sk.mult||1.0)*scale);if(ne.enraged)rawA=Math.floor(rawA*1.1);
+      const totalDef=sk.pierce?0:baseDef+(defLeft>0?defAmt:0);
+      let rawA=Math.floor(ne.atk*(sk.mult||1.0)*scale*(ne.season?ne.rise:furyMult(state)));if(ne.enraged&&!ne.season)rawA=Math.floor(rawA*1.1);
       if((ne.atkUp||0)>0)rawA=Math.floor(rawA*1.1);
       if((ne.atkDown||0)>0)rawA=Math.floor(rawA*(1-(ne.atkDownPct||12)/100));          // ATK Down (branches can raise it)
       if(mp.afterimageDmgReduce&&(ne.afterimageStacks||0)>0)                          // Phantom: Residual Pressure
         rawA=Math.floor(rawA*(1-Math.min(15,ne.afterimageStacks*mp.afterimageDmgReduce)/100));
       const raw=Math.max(1,rawA+combatInt(-2,3));
-      const dmg=Math.max(1,Math.floor((raw-Math.floor(totalDef*0.45))*(1-dmgReduce)));
+      let dmg=Math.max(1,Math.floor(afterDef(raw,totalDef)*(1-dmgReduce)));
+      if(cs.lowGuard>0&&hp<maxHp*.5)dmg=Math.max(1,Math.floor(dmg*(1-cs.lowGuard/100)));
       // v1.0.2: passive dodge chance (sets, mastery, buffs); Mirage 6pc: a dodge also evades the next hit
       if(dg>0){dg--;fxAdd(true,"dodge");log.push({id:uid(),msg:"💨 Dodged!",cls:"skill"});return}
       if(cs.dodge>0&&combatChance(cs.dodge)){fxAdd(true,"dodge");log.push({id:uid(),msg:`💨 Evaded ${skName}!`,cls:"skill"});
         if(cs.nullifyOnDodge>0){dg=Math.max(dg,1);log.push({id:uid(),msg:"🌀 Mirage: the next hit will also miss",cls:"skill"})}return}
+      if(cs.nthHit>0&&!(state.clone?.hp>0)){pfx={...pfx,hitN:(pfx.hitN||0)+1};if(pfx.hitN%cs.nthHit===0){fxAdd(true,"dodge");log.push({id:uid(),msg:`🔷 Golden Body stops ${skName}`,cls:"skill"});return}}   // v1.1.4
       let fd=dmg;let cloneHit=false;
       let cloneState=state.clone||null;
       if(cloneState&&cloneState.hp>0){cloneHit=true;
@@ -209,7 +220,7 @@ function _resolveEnemyPhase(state){
         if(cloneState.cloneAtkDown){log.push({id:uid(),msg:`⬇ ${ne.name} ATK Down from Clone`,cls:"skill"});ne={...ne,atkDown:2}}
         log.push({id:uid(),msg:`${e.name} [${skName}] → 👻 Clone: ${cloneDmg} absorbed (${cloneState.hp}HP left)`,cls:"boss"});
         if(cloneState.hp<=0){log.push({id:uid(),msg:`💀 Clone destroyed!`,cls:"boss"});
-          if(cloneState.deathBombPct){const bombDmg=Math.floor((cloneState.maxHp-0)*cloneState.deathBombPct/100*1.6);
+          if(cloneState.deathBombPct){const bombDmg=Math.floor((cloneState.maxHp-0)*cloneState.deathBombPct/100*(cloneState.bombMult||1.6));
             enemies=enemies.map(en=>en.hp>0?{...en,hp:Math.max(0,en.hp-bombDmg)}:en);
             ne={...ne,hp:Math.max(0,ne.hp-bombDmg)};
             log.push({id:uid(),msg:`💥 Auto-bomb ${bombDmg} AoE!`,cls:"aoe"})}
@@ -218,10 +229,10 @@ function _resolveEnemyPhase(state){
       else state={...state,_pfocus:"player"};
       if(ref){const r=Math.floor(dmg*(state.reflectPct||28)/100);ne={...ne,hp:Math.max(0,ne.hp-r)};fd=Math.max(0,fd-r);ref=false;fxAdd(true,"reflect",r);
         log.push({id:uid(),msg:`🔄 Reflect ${r}`,cls:"skill"})}
-      if(bonuses.reflect>0){const rr=Math.floor(dmg*bonuses.reflect/100);fxAdd(true,"reflect",rr);ne={...ne,hp:Math.max(0,ne.hp-rr)}}
+      if(cs.reflect>0){const rr=Math.floor((dmg+baseDef*REFLECT_DEF)*cs.reflect/100);fxAdd(true,"reflect",rr);ne={...ne,hp:Math.max(0,ne.hp-rr)}}
       if(pShield>0){const absorbed=Math.min(pShield,fd);pShield-=absorbed;fd-=absorbed;fxAdd(true,"shield",absorbed);
         if(absorbed>0)log.push({id:uid(),msg:`${e.name} → 🔷 Shield: -${absorbed}`,cls:"skill"})}
-      hp=Math.max(0,hp-fd);defLeft=Math.max(0,defLeft-1);
+      hp=Math.max(0,hp-fd);if(cs.crHit>0&&!cloneHit)pcr=Math.min(100,pcr+cs.crHit);
       const es0=state._entityStats[e.id]||{dmg:0,name:e.name,defId:e.defId,spd:e.spd};
       state._entityStats[e.id]={...es0,dmg:es0.dmg+fd};
       state._statDmgReceived=(state._statDmgReceived||0)+fd;
@@ -235,11 +246,11 @@ function _resolveEnemyPhase(state){
           else{pfx=applyPlayerEffect(pfx,sk.eff,raw);
             log.push({id:uid(),msg:`${EFFECTS[sk.eff]?.icon||"✦"} ${EFFECTS[sk.eff]?.name||sk.eff} from ${skName}!`,cls:"boss"})}}}
       if(sk.drain&&!((ne.healBlock||0)>0)){const h=Math.floor(fd*0.15);ne={...ne,hp:Math.min(ne.maxHp,ne.hp+h)}}
-      if(hp<=0&&!tryRevive())return"dead";
+      if(hp<=0&&!saved())return"dead";
       // v1.0.2: counter-attack with the player's S1 (DMG × (1 − rate×0.2))
       if(!cloneHit&&cs.counter>0&&ne.hp>0&&combatChance(cs.counter)){
         const s1=(martial?.moves?.[0])||DEFAULT_S1;
-        const{dmg:cd0}=calcMoveDmg(equips,state.stage,s1,martial,ne.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt:ne,cs,hpPct:hp/maxHp,atkDown:(pfx.atkDown||0)>0});
+        const{dmg:cd0}=calcMoveDmg(equips,state.stage,s1,martial,ne.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt:ne,cs,bt:Math.max(1,pfx.bt||0),hpPct:hp/maxHp,atkDown:(pfx.atkDown||0)>0});
         let cd=Math.max(1,Math.floor(cd0*(1-cs.counter/100*0.2)));
         if((ne.shield||0)>0){const ab=Math.min(ne.shield,cd);ne={...ne,shield:ne.shield-ab};cd-=ab}
         ne={...ne,hp:Math.max(0,ne.hp-cd)};statDmgDealt+=cd;fxAdd(true,"counterN");fxAdd(true,"counter",cd);
@@ -275,6 +286,7 @@ function _resolveEnemyPhase(state){
     // ---- the player's turn begins: start-of-turn effects (not on the first turn of a wave)
     if(roundNum>0){
       if(martial)martial={...martial,moves:martial.moves.map(m=>({...m,currentCd:Math.max(0,(m.currentCd||0)-1)}))};
+      defLeft=Math.max(0,defLeft-1);   // v1.1.4: DEF Up lasts its number of turns, as written. It used to lose one with every hit, so three enemies ended it at once
       let cl2=state.clone||null;
       if(cl2&&cl2.hp>0){cl2={...cl2,turnsLeft:(cl2.turnsLeft||0)-1};
         if(cl2.turnsLeft<=0){log.push({id:uid(),msg:`👻 Clone expired`,cls:"sys"});cl2=null}}
@@ -285,18 +297,22 @@ function _resolveEnemyPhase(state){
       const regenPct=cs.hpRegen+((pfx.regenTurns||0)>0?(pfx.regenPct||0):0);
       if(regenPct>0&&hp<maxHp){const h=Math.min(maxHp-hp,healAmt(maxHp*regenPct/100));
         if(h>0){hp+=h;statHealed+=h;fxAdd(true,"regen",h);log.push({id:uid(),msg:`💚 Regen +${h}`,cls:"skill"})}}
+      if(cs.lowHeal>0&&!pfx.lowHealed&&hp<maxHp*.5){const h=Math.min(maxHp-hp,healAmt(maxHp*cs.lowHeal/100));pfx={...pfx,lowHealed:1};
+        if(h>0){hp+=h;statHealed+=h;fxAdd(true,"regen",h);log.push({id:uid(),msg:`💚 Relief +${h}`,cls:"skill"})}}
       if((pfx.burnTurns||0)>0){const d=Math.max(1,Math.floor(pfx.burnDmg*(1+cs.burnTaken/100)));fxAdd(false,"burn",Math.min(hp,d));hp=Math.max(0,hp-d);
         pfx={...pfx,burnTurns:pfx.burnTurns-1};log.push({id:uid(),msg:`🔥 You burn for ${d}`,cls:"dot"})}
       if((pfx.poisonStacks||0)>0&&(pfx.poisonDur||0)>0){const d=Math.max(1,pfx.poisonDmg*pfx.poisonStacks);fxAdd(false,"poison",Math.min(hp,d));hp=Math.max(0,hp-d);
         let st=pfx.poisonStacks,du=pfx.poisonDur-1;if(du<=0){st--;du=st>0?3:0}
         pfx={...pfx,poisonStacks:st,poisonDur:du};log.push({id:uid(),msg:`☠ Poison ${d} (${st}x)`,cls:"dot"})}
       const dec=k=>Math.max(0,(pfx[k]||0)-1);
+      if(pfx.v)pfx={...pfx,v:heroDebTick(pfx.v)};
       pfx={...pfx,spdDown:dec("spdDown"),atkDown:dec("atkDown"),healBlock:dec("healBlock"),fortify:dec("fortify"),regenTurns:dec("regenTurns"),atkUp:dec("atkUp")};
-      if(hp<=0&&!tryRevive())return deadState();
+      if(hp<=0&&!saved())return deadState();
     }
     roundNum++;
+    if((state._playerTurns||0)===FURY_FROM-1)log.push({id:uid(),msg:state.mode==="pvp"?"🔥 Both heroes grow furious: damage +10% every turn":"🔥 The enemies grow furious: ATK +10% every turn",cls:"boss"});
     // v1.0.2: a stunned player loses this turn
-    if(pfx.stun){pfx={...pfx,stun:false,stunImm:state.mode==="pvp"};pcr=0;fxAdd(true,"skip");log.push({id:uid(),msg:"💫 You are stunned — turn skipped",cls:"boss"});continue}
+    if(pfx.stun){pfx={...pfx,stun:false};pcr=0;fxAdd(true,"skip");log.push({id:uid(),msg:"💫 You are stunned — turn skipped",cls:"boss"});continue}
     break;
   }
   log=log.slice(-80);

@@ -4,15 +4,11 @@
 .arena2{grid-area:arena;position:relative;min-height:0;border-radius:var(--rad-m);border:1px solid var(--line);overflow:hidden;container-type:size;
   --sky-1:#1a1d33;--sky-2:#2a2f52;--hill-1:#20243f;--hill-2:#181b30;--gr-1:#2c3050;--gr-2:#15172a;--gr-line:rgba(220,180,80,.13);--sh:rgba(0,0,0,.5)}
 [data-theme="giay-do"] .arena2{--sky-1:#e9dfc7;--sky-2:#ded1b2;--hill-1:#c9ba98;--hill-2:#b9a884;--gr-1:#cbbb97;--gr-2:#e0d4b8;--gr-line:rgba(94,72,30,.2);--sh:rgba(50,34,8,.32)}
-.ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 34%)}
-.ar-hills{position:absolute;left:0;right:0;bottom:65.5%;height:25%;background:var(--hill-1);opacity:.75;
-  clip-path:polygon(0 70%,6% 52%,11% 60%,19% 22%,25% 48%,31% 38%,38% 66%,46% 58%,55% 74%,63% 50%,69% 56%,78% 14%,84% 44%,90% 34%,96% 56%,100% 48%,100% 100%,0 100%)}
-.ar-hills::after{content:"";position:absolute;inset:0;background:var(--hill-2);clip-path:polygon(0 92%,12% 76%,22% 84%,34% 70%,48% 90%,60% 80%,74% 88%,86% 72%,100% 86%,100% 100%,0 100%)}
-.ar-floor{position:absolute;left:0;right:0;bottom:0;height:66%;overflow:hidden;background:linear-gradient(var(--gr-1),var(--gr-2));border-top:1px solid var(--gr-line)}
-.ar-floor svg{display:block;width:100%;height:100%}.ar-floor path{stroke:var(--gr-line);stroke-width:1}
-.unit{--h:36;--k:calc(1 - .2*var(--d,0));--u:calc(min(var(--h)*1cqh,var(--h)*7.4px,var(--h)*.8cqw)*var(--k));position:absolute;bottom:calc(var(--base,60px) + var(--d,0)*var(--rise,36)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,right .35s,bottom .35s}
-.unit.left{left:calc(var(--x)*1%);transform:translateX(-50%)}.unit.right{right:calc(var(--x)*var(--xs,1)*1%);transform:translateX(50%)}
-.unit.enemy{--h:25}.unit.enemy.boss{--h:46}.unit.player,.unit.rival,.unit.rival.boss{--h:60}.unit.clone{--h:50}
+/* v1.1.4: the painted ground (field.jsx). Its horizon lies 34% below the top edge, and object-position keeps it there on every shape of screen */
+.ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 34%,var(--gr-1) 34%,var(--gr-2))}
+.ar-bg::before{content:"";position:absolute;inset:0;background:var(--night) 50% 34%/cover no-repeat}[data-theme="giay-do"] .ar-bg::before{background-image:var(--day)}
+.unit{--m:1.7;--k:calc(1 - .1*var(--d,0));--mt:calc(21.765*min(1cqh,8.6px,.5cqw));--u:calc(var(--m)*var(--mt)*var(--k));position:absolute;bottom:calc(var(--base,60px) + var(--d,0)*var(--rise,36)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,bottom .35s,width .5s,height .5s}
+.unit{left:calc(var(--x)*1%);transform:translateX(calc(var(--fx,.5)*-100%))}   /* the feet stand on the vector */
 .unit.can{cursor:pointer}
 /* v1.1.3g: no ring on the ground. A soft shadow keeps the figure standing; the element shows in the picture and beside the name, the target by the small arrow */
 .unit::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-.05);width:calc(var(--u)*.86);height:calc(var(--u)*.17);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,var(--sh),transparent)}
@@ -73,9 +69,14 @@
 .uh-fx .fxc{background:var(--panel-raised)}.uh-fx .fxc.sm{width:22px;height:22px}.uh-m{font-size:var(--fs-xs);font-weight:600;white-space:nowrap}
 .uh-fx .fxc-t{right:-7px;bottom:-7px}.uh-fx .fxc:has(.fxc-s) .fxc-t{display:none}.uh-fx .fxc-s{left:auto;top:auto;right:-8px;bottom:-6px;background:var(--text);color:var(--world-0);border-radius:7px;line-height:14px;padding:0 3px}
 .u-warn{position:absolute;right:calc(100% + 5px);bottom:-3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#b3261a;color:#fff;font-weight:700;font-size:var(--fs-md);line-height:1;border:2px solid var(--panel-raised)}
-.boss-bar{position:absolute;z-index:26;top:10px;left:50%;transform:translateX(-50%);width:min(560px,52%);padding:6px 10px;border-radius:var(--rad-m);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line-strong);cursor:pointer;display:flex;flex-direction:column;gap:5px}
-.boss-bar.is-t{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.bb-h{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm)}.bb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bb-h .medal{width:28px;height:28px;flex:0 0 28px;font-size:1rem}.bb-f{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}.bb-f .uh-fx{justify-content:flex-start;flex-wrap:nowrap;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:3px 9px 6px 0}.bb-f .uh-fx>*{flex:0 0 auto}.bb-i .intent.full{flex-wrap:nowrap;white-space:nowrap}
+/* v1.1.4: the boss bar hangs in the middle of the top edge and has no box; a halo of paper keeps its words readable on any picture */
+.boss-bar{--halo:var(--panel);position:absolute;z-index:26;top:8px;left:50%;transform:translateX(-50%);width:min(660px,50%);display:flex;align-items:center;gap:0;cursor:pointer}
+.bb-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.bb-seal.medal{width:52px;height:52px;flex:0 0 52px;margin-right:-7px;z-index:1;font-size:1.7rem;border:2px solid var(--line-strong);background-color:var(--panel);box-shadow:0 1px 4px rgba(20,12,2,.35)}
+.boss-bar.is-t .bb-seal{border-color:var(--gold)}.boss-bar.is-t .hpbar{border-color:var(--gold)}
+.bb-h{display:flex;align-items:baseline;gap:8px;padding:0 4px 0 14px;font-size:var(--fs-md);line-height:1.15}.bb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bb-s{font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums}
+.bb-n,.bb-s,.bb-i>span:first-child{text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo),0 0 10px var(--halo)}
+.boss-bar .hpbar{border-radius:2px 8px 8px 2px;border:1.5px solid color-mix(in srgb,var(--text) 72%,transparent);background:color-mix(in srgb,var(--text) 38%,var(--panel))}
+.bb-f{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px;padding-left:12px}.bb-f .uh-fx{justify-content:flex-start;flex-wrap:nowrap;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:3px 9px 6px 0}.bb-f .uh-fx>*{flex:0 0 auto}.bb-i .intent.full{flex-wrap:nowrap;white-space:nowrap}
 .bb-i{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);white-space:nowrap}
 /* what an enemy is about: beside it while the pointer rests on it, or in the sheet when it is held */
 .foe-tip{position:fixed;left:0;top:0;visibility:hidden;z-index:900;width:252px;box-sizing:border-box;padding:9px 12px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-xs);line-height:1.3;pointer-events:none;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:var(--rad-m);box-shadow:var(--shadow-lg)}
@@ -106,7 +107,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-width:720px) and (min-height:501px){.battle-main{--base:236px}.cards{justify-self:stretch;width:auto;margin:0 8px 8px}.skills2{height:auto;margin:0 10px 126px 0;gap:10px}.logpanel.panel:not(.open){justify-self:start;margin:0 0 212px 10px}.unit{--rise:30}
   .skill2{flex-basis:76px;width:76px;height:76px}.boss-bar{top:58px;width:94%}}
 @media (max-height:500px) and (orientation:landscape){
-  .battle-main{--base:74px}.unit{--rise:26;--xs:1.14}.unit.enemy{--h:24}.unit.enemy.boss{--h:40}.unit.player,.unit.rival,.unit.rival.boss{--h:56}.unit.clone{--h:46}
+  .battle-main{--base:74px}.unit{--rise:26}
   .cards{width:244px;margin:0 0 5px 5px}.actor-card.panel{padding:3px 7px;gap:2px}.actor-card .ac-head{min-height:28px}.actor-card .ac-name,.actor-card .ac-sub{line-height:1.2}
   .ac-hp>.hpbar{height:8px!important}.ac-foot{height:26px}.ac-foot>.fxrow .fxc{width:20px;height:20px}.ac-foot>.fxrow .fxc-i{font-size:.75rem}
   .skills2{gap:11px;height:78px;margin:0 10px 8px 0}.skill2{flex-basis:66px;width:66px;height:66px}.skill2 .sk-icon{font-size:2.1rem}.sk-cdn{font-size:1.7rem}.skill2 .sk-fx .fxc.sm{width:18px;height:18px}.sk-dmg{bottom:-10px}
@@ -116,11 +117,11 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .u-head{width:62px;gap:2px}.u-head.clone-h{width:92px}.u-head.is-t{width:128px}.u-head .hpbar{height:6px!important}
   .uh-fx{gap:7px;padding-bottom:4px}.uh-fx .fxc.sm{width:18px;height:18px}.u-head.is-t .uh-fx .fxc{width:20px;height:20px}.uh-fx .fxc-i{font-size:.75rem}
   .u-warn{right:calc(100% + 4px);bottom:0;width:18px;height:18px;font-size:var(--fs-xs)}
-  .boss-bar{top:4px;left:auto;right:142px;transform:none;width:min(410px,54%);padding:3px 7px;gap:3px}.bb-h .medal{width:20px;height:20px;flex-basis:20px;font-size:.75rem}.boss-bar>.hpbar{height:8px!important}.bb-f{min-height:20px}.bb-f .fxc{width:20px;height:20px}.bb-i>span:first-child{display:none}
+  .boss-bar{top:2px;width:min(430px,54%)}.bb-m{gap:1px}.bb-seal.medal{width:38px;height:38px;flex-basis:38px;font-size:1.25rem;margin-right:-6px}.bb-h{font-size:var(--fs-sm);line-height:1.05;padding-left:11px}.bb-s{font-size:var(--fs-xs)}.boss-bar .hpbar{height:9px!important}.bb-f{min-height:20px;padding-left:9px}.flash.small{top:26%}.bb-f .fxc{width:20px;height:20px}.bb-i>span:first-child{display:none}
   .logpanel.panel.open{left:0;right:auto;bottom:86px;width:41%}
   .controls{top:4px;right:4px;gap:4px}.controls .ctl{min-width:34px;min-height:32px;padding:0 6px}.controls .ctl.auto{min-width:34px}
 }
-@media (max-height:375px) and (orientation:landscape){.unit{--rise:20}.unit.enemy{--h:21}.u-head{width:56px}.u-head.is-t{width:116px}}
+@media (max-height:375px) and (orientation:landscape){.unit{--rise:22}.u-head{width:56px}.u-head.is-t{width:116px}}
 /* v1.1.3c: a chosen bag item opens docked at the bottom of the view, however long the bag is */
 .bag-det{position:sticky;bottom:4px;flex:0 0 auto;z-index:6;margin:0;max-height:min(62vh,420px);overflow:auto;background:var(--panel-raised);box-shadow:0 -6px 18px var(--shadow,rgba(0,0,0,.35))}
 .bag-dx{position:absolute;top:6px;right:6px}.bag-det>.row:nth-child(2){padding-right:36px}
@@ -140,7 +141,6 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .rcv-m{display:flex;flex-direction:column;gap:var(--sp-3)}.rcv-s{padding:10px 12px}.rcv-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rcv-v{font-size:1.5rem;letter-spacing:.12em;font-variant-numeric:tabular-nums}.rcv-in{letter-spacing:.1em;font-size:var(--fs-md)!important;min-height:var(--h-ctl);min-width:0}
 .rcv-hit{display:flex;align-items:center;gap:10px}.rcv-face{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);display:grid;place-items:center;overflow:hidden}
-.cs-load{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-3)}.cs-load .btn{flex:1 1 200px}
 @media (max-height:500px) and (orientation:landscape){.rcv-m{gap:6px;max-width:min(720px,94vw)!important}}
 /* v1.1.3c: the main menu shows the hero in an upright frame, name and rank beside it */
 .hub-char .hc-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--sp-3);align-items:center;text-align:left;flex:1 0 auto;min-height:0}

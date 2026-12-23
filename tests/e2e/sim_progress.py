@@ -68,7 +68,7 @@ PROGRESS_JS = r"""
     pl={...pl,equips:eq,inventory:inv,dustStore:dust,martial:mart};
     // 5) breakthrough with the right pill
     for(let g=0;g<3;g++){const cl=pl.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)break;const rank=REALM_RANK(cl);const pi=(pl.pills||[]).findIndex(x=>x.rank===rank);if(pi<0)break;
-      const pills=[...pl.pills];pills.splice(pi,1);const ch=rollBuffChoices();pl={...applyBuff(pl,ch[0]),cl:cl+1,exp:0,pills};M.breakthroughs++}
+      const pills=[...pl.pills];pills.splice(pi,1);const ch=blessChoices(REALM_RANK(cl)+1,blessPath(blessPicks(pl.buffs)));pl={...pl,buffs:pickBlessing(pl.buffs,ch[rng(0,2)].id),cl:cl+1,exp:0,pills};M.breakthroughs++}
     return pl}
   function next(s){let{stage,wave,tw,mode,cl}=s;wave++;
     const maxHp=calcMaxHp(s.equips,stage,cl||1,s.buffs,s.mastery);const enemies=makeWave(stage,wave,tw,mode,0);
