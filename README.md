@@ -10,12 +10,13 @@
 
 Path of Heroes (earlier called HoMa) is a turn-based RPG that runs in the browser. Join one of the five factions, learn a martial art, then fight through waves of enemies while you gather gear, fuse martial arts, climb the ranks and pick blessings on the way.
 
-Current version: **1.1.4** (23 December 2026).
+Current version: **1.1.4b** (23 December 2026).
 
 ### Features
 - **Modes:** Story (10 stages), Endless, 4 Hunt zones with 4 difficulties each, duels against heroes from the Hero Board, and the season boss.
 - **Season boss:** the Primal Hollow, until the end of 15 January 2027 (Vietnam time). It cannot fall; the damage you deal before you do is your score. First place wins a profile picture made for them.
-- **Hero Board:** one ranking for Endless, one for the season boss. Open a hero to see their build in outline and watch their best boss battle.
+- **Hero Board:** one ranking, by damage to the season boss; Endless progress stands beside it. Open a hero to see their build in outline and watch their best boss battle.
+- **Opens at Endless stage 20:** the Hero Board, duels and the season boss. A place on the board and duels also need shared play data; without it, battles with the season boss are only practice.
 - **Five factions:** Fire, Water, Wood, Metal and Earth. You deal 12% more to the one you counter and 8% less to the one that counters you.
 - **Martial arts:** 12 arts with upgrade branches, and fusion into Tier 2 skills.
 - **Equipment:** 6 slots, 6 rarities, 13 sets, enhancing, reforging to a stat you choose, and a Gear Advisor.
@@ -60,12 +61,13 @@ python3 -m http.server 8765    # then open http://localhost:8765
 
 Con đường Anh Hùng (tên cũ: HoMa) là game nhập vai đánh theo lượt, chơi ngay trên trình duyệt. Bạn gia nhập một trong năm phe, học một môn công pháp, rồi vượt qua từng đợt quái; trên đường đi bạn nhặt trang bị, dung hợp công pháp, thăng bậc và chọn phúc lành.
 
-Phiên bản hiện tại: **1.1.4** (23/12/2026).
+Phiên bản hiện tại: **1.1.4b** (23/12/2026).
 
 ### Tính năng
 - **Chế độ chơi:** Cốt truyện (10 ải), Vô Tận, 4 vùng Săn với 4 độ khó mỗi vùng, song đấu với anh hùng trên Bảng Anh Hùng, và boss mùa.
 - **Boss mùa:** Thái Hư, tới hết ngày 15/01/2027 (giờ Việt Nam). Nó bất tử; điểm của bạn là sát thương gây ra trước khi ngã. Người đứng đầu nhận một ảnh hồ sơ vẽ riêng.
-- **Bảng Anh Hùng:** một bảng cho Vô Tận, một bảng cho boss mùa. Mở một anh hùng để xem sơ lược cách họ xây dựng nhân vật và xem lại trận đánh boss tốt nhất.
+- **Bảng Anh Hùng:** một bảng duy nhất, xếp theo sát thương lên boss mùa, có ghi kèm ải Vô Tận. Mở một anh hùng để xem sơ lược cách họ xây dựng nhân vật và xem lại trận đánh boss tốt nhất.
+- **Mở ở ải Vô Tận 20:** Bảng Anh Hùng, song đấu và boss mùa. Riêng ghi danh và song đấu cần chia sẻ dữ liệu chơi; nếu không, trận boss mùa chỉ là đánh tập.
 - **Năm phe:** Hỏa, Thủy, Mộc, Kim, Thổ. Bạn gây thêm 12% sát thương lên phe mình khắc và giảm 8% với phe khắc mình.
 - **Công pháp:** 12 môn có nhánh nâng cấp, dung hợp được thành chiêu bậc 2.
 - **Trang bị:** 6 ô, 6 phẩm, 13 bộ, cường hóa, tẩy luyện ra chỉ số bạn chọn, và Cố vấn trang bị.

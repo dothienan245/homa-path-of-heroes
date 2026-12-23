@@ -29,7 +29,7 @@ python season.py           # the season boss: seeds, replays, limits, ranking
 ```
 
 ## What is covered
-57 tests, each named after the version that brought the feature; `python tests.py "1.1.4"` runs those of one version.
+58 tests, each named after the version that brought the feature; `python tests.py "1.1.4"` runs those of one version.
 
 | Tests | Checks |
 |---|---|
@@ -38,6 +38,7 @@ python season.py           # the season boss: seeds, replays, limits, ranking
 | 1.1.0 – 1.1.2e | Sound, play data, hero names, Power, Hero Board, painted gear |
 | 1.1.3 – 1.1.3h | One engine for browser and server, reports, touch, recovery, battle screen, portraits, filters |
 | 1.1.4 | Blessing tree, battlefield sizes, opening, new start, combat rules, bag and gear, Martial Arts screen |
+| 1.1.4b | One size in every battle, one Hero Board table, the season boss locked beside an unfinished battle, the next milestone previewed as it really becomes |
 
 The tests run in Chromium only; Safari and Firefox have to be checked by hand.
 

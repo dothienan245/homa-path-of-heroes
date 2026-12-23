@@ -5,6 +5,17 @@ Thay đổi người chơi thấy được, mới nhất ở trên. **Danh sách
 
 Development notes / ghi chú phát triển: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md)
 
+## [1.1.4b] — 2026-12-23
+
+Fixes and clearer screens. Heroes, the season and its scores stay as they are.
+Sửa lỗi và màn hình rõ hơn. Nhân vật, mùa giải và điểm giữ nguyên.
+
+- **Battle / Chiến đấu:** the hero and every creature keep one size in all stages and modes; the bar of a boss stands on the left. / Nhân vật và quái giữ một kích thước ở mọi ải và chế độ; thanh máu trùm nằm bên trái.
+- **Hero Board / Bảng Anh Hùng:** one table instead of three, ranked by damage to the season boss. The season boss and duels are locked while another battle is unfinished. The texts say what opens at Endless stage 20. Columns are in place again on small phones. / Một bảng thay cho ba, xếp theo sát thương lên boss mùa. Boss mùa và song đấu tạm khóa khi còn trận dở. Mô tả ghi rõ những gì mở ở ải Vô Tận 20. Các cột đúng chỗ trở lại trên điện thoại nhỏ.
+- **Martial Arts / Công pháp:** only the two branches of the next milestone are shown, each with the skill as it would be then. The ? button is round again. / Chỉ hiện hai nhánh của mốc kế tiếp, kèm chiêu sẽ ra sao khi chọn. Nút ? tròn trở lại.
+- **Encyclopedia / Bách khoa:** the page of the blessing tree is laid out anew; index buttons have one size. / Trang Cây phúc tinh sắp xếp lại; các nút chỉ mục cùng kích thước.
+- **Equipment / Trang bị:** set bonuses have name and pieces on the left, effect on the right. The item window closes when you change tabs with a key. / Hiệu ứng bộ: tên và số món bên trái, hiệu ứng bên phải. Khung thông tin trang bị tự đóng khi chuyển thẻ bằng phím.
+
 ## [1.1.4] — 2026-12-23
 
 A new start for everyone, a season boss, rebuilt combat, and a new address. Saves from before 1.1.4 cannot be continued.
