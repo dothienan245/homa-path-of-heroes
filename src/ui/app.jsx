@@ -3,8 +3,7 @@ function App(){
   const[boot]=useState(()=>readSave());
   const[screen,setScreen]=useState(()=>boot.player?"menu":boot.broken!=null?"save_error":"char_select");
   const[player,setPlayer]=useState(()=>boot.player||null);const[run,setRun]=useState(null);
-  const[memento,setMemento]=useState(()=>boot.old||(boot.player?null:readMemento()));const[eraNote,setEraNote]=useState(()=>!!boot.old||(!boot.player&&!!readMemento()));   // v1.1.4: the new start
-  useEffect(()=>{if(memento)mementoPower(setMemento)},[]);
+  const[eraNote,setEraNote]=useState(()=>!boot.player&&eraNoteDue());   // v1.1.4: the new start
   const[saveIssue,setSaveIssue]=useState(()=>boot.broken!=null?{broken:boot.broken,backup:boot.backup}:null);
   const[askNewChar,setAskNewChar]=useState(false);
   const[showBoard,setShowBoard]=useState(false);
@@ -65,7 +64,7 @@ function App(){
   const tip=useTip();
 
   const flash=useCallback((msg,ms=1800)=>{setToast(msg);setTimeout(()=>setToast(t=>t===msg?null:t),ms)},[]);
-  useEffect(()=>{try{if(!window.homaMoving&&sessionStorage.getItem("homa_moved_in")){sessionStorage.removeItem("homa_moved_in");flash("📌 The game has a new address. Your hero came along; save this page",7000)}}catch(e){}},[]);
+  useEffect(()=>{try{if(!window.homaMoving&&sessionStorage.getItem("homa_moved_in")){sessionStorage.removeItem("homa_moved_in");flash(boot.player?"📌 The game has a new address. Your hero came along; save this page":"📌 The game has a new address. Save this page",7000)}}catch(e){}},[]);
   // v1.1.3: told once, on the first touch of a screen that has something to hold
   useEffect(()=>{const f=e=>{if(e.pointerType!=="touch"||!e.target.closest(".icell,.skill2,.unit,.actor-card"))return;document.removeEventListener("pointerdown",f);
     try{if(localStorage.getItem("homa_hold"))return;localStorage.setItem("homa_hold","1")}catch(e){return}flash("👆 Press and hold gear, a skill, an effect or an enemy to read about it",4200)};
@@ -566,7 +565,7 @@ function App(){
       try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
     onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
   const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}}/>;
-  if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} keep={memento} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&memento&&<EraModal m={memento} onClose={()=>setEraNote(false)}/>}{toast&&<div className="toast">{toast}</div>}</>;
+  if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&<EraModal onClose={()=>{eraNoteDone();setEraNote(false)}}/>}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
   const heroView=run&&(<div className={`grid-hero gh2${heroPane==="stat"?" pane-stat":""}`}>
             <div className="panel hero-left">

@@ -46,11 +46,14 @@ with sync_playwright() as pw:
         p.evaluate("()=>{const p=JSON.parse(localStorage.getItem('homa_save'));p.cl=44;localStorage.setItem('homa_save',JSON.stringify(p))}"); p.goto(OLD); p.wait_for_url(NEW + "**"); ready(p)
         check("an old bookmark does not overwrite the hero on the new page", json.loads(p.evaluate(LS)["homa_save"])["cl"] == 44 and p.url == NEW)
         c.live = False; p.goto(OLD); ready(p); check("the old page still has its own copy", json.loads(p.evaluate(LS)["homa_save"])["cl"] == 33); check("no page errors", not c.err, c.err); c.close()
-        # a hero from before 1.1.4 with a full bag: it arrives as it was, and the new start is told there
+        # a hero from before 1.1.4: it is deleted on both pages, the settings come along, and the new start is told on the new page
         c, p = ctx(b, up=False); p.goto(OLD); ready(p)
         p.evaluate("""()=>{const p=newPlayer('fire');p.cl=70;p.achievements={...p.achievements,endlessBest:52};p.inventory=Array.from({length:500},(_,i)=>makeEquip(40,'endless',{slot:EQUIP_SLOTS[i%6].id,rarity:'legend'}));delete p.era;delete p.memento;const s=JSON.stringify(p);localStorage.setItem('homa_save',s);localStorage.setItem('homa_save:backup',s);localStorage.setItem('homa_lang','vi');window.n=s.length}"""); size = p.evaluate("n")
-        c.live = True; p.goto(OLD); p.wait_for_url(NEW + "**"); p.wait_for_selector(".era-m", timeout=20000); p.wait_for_timeout(1200); t = p.locator(".era-m").inner_text()
-        check(f"an old save of {size // 1024} KB arrives and its memento is shown", "70" in t and "52" in t and "Lực chiến" in t, t); c.close()
+        c.live = True; p.goto(OLD); p.wait_for_url(NEW + "**"); p.wait_for_selector(".era-m", timeout=20000); p.wait_for_timeout(1200); t = p.locator(".era-m").inner_text(); n = p.evaluate(LS)
+        check(f"an old save of {size // 1024} KB does not arrive; the new start is told, the settings are there", "đã được xóa" in t and not [k for k in n if k.startswith("homa_save") or k == "homa_memento"] and "homa_tel" in n and n.get("homa_era_note") == "1", (t, list(n)))
+        if OUT: p.screenshot(path=os.path.join(OUT, f"{kind}_new_start.png"))
+        p.locator(".era-m .btn--primary").click(); p.goto(OLD); p.wait_for_url(NEW + "**"); ready(p); check("it is told once, also after another visit of the old page", p.locator(".era-m").count() == 0)
+        c.live = False; p.goto(OLD); ready(p); n = p.evaluate(LS); check("nothing of the old hero is left on the old page", not [k for k in n if k.startswith("homa_save") or k == "homa_memento"], list(n)); c.close()
         # a link made by somebody else, and a new player
         c, p = ctx(b); said = []; p.on("dialog", lambda d: (said.append(d.message), d.dismiss())); p.goto(NEW + "#from-github=p" + "eyJob21hX3NhdmUiOiJ7fSJ9"); ready(p)
         check("a link from elsewhere asks first and changes nothing without a yes", len(said) == 1 and "homa_save" not in p.evaluate(LS) and p.url == NEW, (said, p.url)); c.close()

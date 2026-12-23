@@ -217,16 +217,16 @@ def t_save_version(g):
     p["cl"] = 42; p.pop("saveVersion", None)
     g.page.evaluate("(v) => { localStorage.clear(); localStorage.setItem('homa_v640', v) }", json.dumps(p))
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true", timeout=60000); g.page.wait_for_timeout(400)
-    # v1.1.4: saves of the oldest keys belong to the time before the new start: set aside, not loaded, never lost
-    ls = g.ls(); aside = json.loads(ls.get("homa_save_1_1_3", "{}")).get("cl"); note = g.page.locator(".era-m").count()
+    # v1.1.4: saves of the oldest keys belong to the time before the new start: deleted, not loaded
+    ls = g.ls(); gone = "homa_v640" not in ls and "homa_save_1_1_3" not in ls and "homa_save" not in ls; note = g.page.locator(".era-m").count()
     g.page.locator(".era-m .btn--primary").click(); g.page.wait_for_timeout(200)
     g.page.locator(".cs-el").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.locator(".cs-art").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.get_by_role("button", name="Set out →").click(); g.page.wait_for_timeout(600)
     new = json.loads(g.ls()["homa_save"])
     with g.page.expect_download() as d:
         g.page.get_by_role("button", name="📤 Export").click()
     exported = json.load(open(d.value.path()))
-    ok = aside == 42 and note == 1 and new.get("saveVersion") == 1 and new.get("era") == 2 and exported.get("saveVersion") == 1 and exported.get("era") == 2
-    return {"pass": ok, "detail": f"set aside Lv.{aside}, notice={note}; new save version={new.get('saveVersion')} era={new.get('era')}; export={exported.get('saveVersion')}/{exported.get('era')}"}
+    ok = gone and note == 1 and new.get("saveVersion") == 1 and new.get("era") == 2 and exported.get("saveVersion") == 1 and exported.get("era") == 2
+    return {"pass": ok, "detail": f"old save gone={gone}, notice={note}; new save version={new.get('saveVersion')} era={new.get('era')}; export={exported.get('saveVersion')}/{exported.get('era')}"}
 
 
 def t_stat_formulas(g):
@@ -948,12 +948,12 @@ def t_v110(g):
     cid2 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId")
     dots2 = P.locator(".hub-tab .dot-new").count()
     r["slots"] = (r["no_slots_ui"], *confirm_ok, cid1 != cid2, dots2 == 0, P.evaluate("Object.keys(localStorage).filter(k=>/^homa_save_|homa_slot/.test(k)).length") == 0)
-    # a v1.1.0 player who was playing in slot 2 keeps that character; slot 1 is kept as a hidden copy
+    # v1.1.4: what the slots of v1.1.0 left behind is from before the new start and goes; the hero of this era stays
     P.evaluate("""()=>{const a=localStorage.getItem('homa_save');const b=JSON.parse(a);b.charId='slot2char';b.cl=7;
         localStorage.setItem('homa_save_2',JSON.stringify(b));localStorage.setItem('homa_slot','2')}""")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600)
-    r["migrate"] = P.evaluate("""()=>[JSON.parse(localStorage.getItem('homa_save')).charId==='slot2char',
-        JSON.parse(localStorage.getItem('homa_old_slot_1')||'{}').charId===%r, localStorage.getItem('homa_slot')===null,
+    r["migrate"] = P.evaluate("""()=>[JSON.parse(localStorage.getItem('homa_save')).charId===%r,
+        localStorage.getItem('homa_old_slot_1')===null, localStorage.getItem('homa_slot')===null,
         localStorage.getItem('homa_save_2')===null]""" % cid2)
     r["migrate"].append(P.locator(".hc-slots").count() == 0)
     # sound settings
@@ -1961,26 +1961,32 @@ def t_v114_arts(g):
 
 
 def t_v114_era(g):
-    """v1.1.4: the one new start — an old save is set aside untouched, the notice shows its memento with the old Power, the new hero keeps name and memento; old saves cannot be loaded."""
-    P = g.page; r = {}; g.create_char(); k, p = save_key(g); r["marked"] = p.get("era") == 2
-    p.update(cl=57, masteryLv=33, storyCleared=True, buffs=[{"id": "atk_up"}]); p["achievements"]["endlessBest"] = 41; p.pop("era"); p.pop("memento", None); old = json.dumps(p)
-    P.evaluate("([k,v])=>{localStorage.setItem(k,v);localStorage.setItem('homa_board',JSON.stringify({out:[1],rc:{x:'C'},pub:{x:{t:1}},cloudOff:1}))}", [k, old]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
-    t = P.locator(".era-m").inner_text(); m = P.evaluate("()=>readMemento()")
-    r["notice"] = p["heroName"] in t and "57" in t and "41" in t and str(m["pw"]) in t and m["pw"] > 0
-    r["aside"] = P.evaluate("([k,v])=>localStorage.getItem('homa_save_1_1_3')===v&&!localStorage.getItem(k)&&!localStorage.getItem(k+':backup')", [k, old])
-    r["board"] = P.evaluate("()=>{const b=JSON.parse(localStorage.getItem('homa_board'));return b.era===2&&!b.out.length&&!Object.keys(b.rc).length&&b.cloudOff===1}")
+    """v1.1.4: the one new start — nothing of a hero from before stays in the browser, it is told once, settings stay; a hero of this era and a damaged save are never touched; old files cannot be loaded."""
+    P = g.page; r = {}; g.create_char(); k, p = save_key(g); r["marked"] = p.get("era") == 2; cur = json.dumps(p); cid = p["charId"]
+    up = lambda: (P.reload(), P.wait_for_function("window.homaLoaded===true"), P.wait_for_timeout(700))
+    put = lambda o, clear=False: P.evaluate("([o,c])=>{if(c){const l=localStorage.homa_lang,t=localStorage.homa_tel;localStorage.clear();localStorage.homa_lang=l;localStorage.homa_tel=t}for(const k in o)localStorage.setItem(k,o[k])}", [o, clear])
+    o = json.loads(cur); o.update(cl=57, masteryLv=33, storyCleared=True, heroName="Tên Cũ Thử", heroCode="7777", charId="oldhero1"); o["achievements"]["endlessBest"] = 41; o.pop("era"); old = json.dumps(o)
+    # everything an old browser can hold, in every place it was ever kept
+    put({"homa_save": old, "homa_save:backup": old, "homa_v640": old, "homa_v630": old, "homa_save_1_1_3": old, "homa_save_2": old, "homa_old_slot_3": old, "homa_slot": "1", "homa_memento": json.dumps({"name": "Tên Cũ Thử", "best": 41}),
+         "homa_board": json.dumps({"out": [1], "rc": {"x": "C"}, "pub": {"x": {"t": 1}}, "cloudOff": 1}), "homa_seen": json.dumps({"c": {"oldhero1": {}}}), "homa_advisor": '{"cid":"oldhero1"}', "homa_theme": "kim-da", "homa_presets": "[]"}, True)
+    P.evaluate("()=>{const t=JSON.parse(localStorage.homa_tel);t.chars={oldhero1:{n:1,play:9,deaths:2,c:'q'}};t.nChar=1;localStorage.homa_tel=JSON.stringify(t);sessionStorage.telid=t.id}")
+    P.wait_for_timeout(50); up(); ls = g.ls(); blob = json.dumps(ls, ensure_ascii=False)
+    r["gone"] = not [x for x in ls if x in ("homa_save", "homa_save:backup", "homa_v640", "homa_v630", "homa_save_1_1_3", "homa_save_2", "homa_old_slot_3", "homa_slot", "homa_memento", "homa_advisor")] and "oldhero1" not in blob and "Tên Cũ" not in blob and "7777" not in blob
+    r["settings"] = ls["homa_theme"] == "kim-da" and ls["homa_presets"] == "[]" and json.loads(ls["homa_tel"])["id"] == P.evaluate("()=>sessionStorage.telid") and json.loads(ls["homa_board"])["cloudOff"] == 1 and "C" not in json.loads(ls["homa_board"])["rc"].values()
+    t = P.locator(".era-m").inner_text(); r["notice"] = "deleted from this browser" in t and "Tên Cũ" not in t
     r["fits"] = all((P.set_viewport_size({"width": w, "height": h}), P.wait_for_timeout(200), P.evaluate("()=>{const e=document.querySelector('.era-m'),b=e.getBoundingClientRect();return e.scrollHeight-e.clientHeight<=1&&b.top>=0&&b.bottom<=innerHeight}"))[2] for w, h in ((1440, 900), (844, 390), (740, 360), (667, 375)))
-    P.set_viewport_size({"width": 1440, "height": 900})
-    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); r["again"] = P.locator(".era-m").count() == 1   # closed before a new hero was made: told again
-    P.locator(".era-m .btn--primary").click(); P.wait_for_timeout(200); P.locator(".cs-el").nth(1).click(); P.get_by_role("button", name="Next →").click(); P.locator(".cs-art").first.click(); P.get_by_role("button", name="Next →").click(); P.wait_for_timeout(200)
-    r["name"] = p["heroName"] in P.locator(".cs-hero-name").inner_text(); P.get_by_role("button", name="Set out →").click(); P.wait_for_timeout(600)
-    k2, n = save_key(g); r["fresh"] = n["heroName"] == p["heroName"] and n["heroCode"] == p["heroCode"] and n["charId"] != p["charId"] and n["cl"] == 1 and n["era"] == 2 and n["memento"]["pw"] == m["pw"] and not n["inventory"]
-    P.locator(".hub-cta").click(); P.wait_for_timeout(2300); P.evaluate("()=>document.querySelector('[data-menu-btn]').click()"); P.wait_for_timeout(200); P.locator(".set-modal button", has_text="Main Menu").click(); P.wait_for_timeout(500)
-    r["kept"] = save_key(g)[1].get("memento", {}).get("best") == 41
-    P.keyboard.press("y"); P.wait_for_timeout(300); P.evaluate("()=>openCodex('page:achieve')"); P.wait_for_timeout(200); r["memento"] = str(m["pw"]) in P.locator(".cx-page .mem").inner_text()
-    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); r["once"] = P.locator(".era-m").count() == 0 and P.locator(".hub-home").count() == 1
+    P.set_viewport_size({"width": 1440, "height": 900}); P.locator(".era-m .btn--primary").click(); P.wait_for_timeout(200); up(); r["once"] = P.locator(".era-m").count() == 0
+    P.locator(".cs-el").nth(1).click(); P.get_by_role("button", name="Next →").click(); P.locator(".cs-art").first.click(); P.get_by_role("button", name="Next →").click(); P.get_by_role("button", name="Set out →").click(); P.wait_for_timeout(600)
+    n = save_key(g)[1]; r["fresh"] = n["heroName"] != "Tên Cũ Thử" and n["cl"] == 1 and n["era"] == 2 and "memento" not in n and not n["inventory"]
+    # a hero of this era who began while the old copy was still kept: only the old copy and its memento go
+    me = json.loads(cur); me["cl"] = 12; me["memento"] = {"name": "Tên Cũ Thử", "best": 41}
+    put({"homa_save": json.dumps(me), "homa_save:backup": cur, "homa_save_1_1_3": old, "homa_memento": '{"name":"Tên Cũ Thử"}', "homa_seen": '{"c":{"%s":{"a":1}}}' % cid, "homa_found": '{"set":1}'}, True); up(); ls = g.ls()
+    r["mine"] = json.loads(ls["homa_save"])["cl"] == 12 and "homa_save:backup" in ls and "homa_save_1_1_3" not in ls and "homa_memento" not in ls and cid in ls["homa_seen"] and '"set":1' in ls["homa_found"] and P.locator(".hub-home").count() == 1 and P.locator(".era-m").count() == 0
+    P.locator(".hc-io button", has_text="Save").click(); P.wait_for_timeout(300); r["no memento"] = "memento" not in save_key(g)[1]
     P.locator(".hc-io input[type=file]").set_input_files({"name": "old.json", "mimeType": "application/json", "buffer": old.encode()}); P.wait_for_timeout(400)
-    r["import"] = "before v1.1.4" in P.locator(".toast").inner_text() and save_key(g)[1]["cl"] == 1
+    r["import"] = "before v1.1.4" in P.locator(".toast").inner_text() and save_key(g)[1]["cl"] == 12
+    # a damaged save is not judged: it stays, with its backup, for the rescue window
+    put({"homa_save": cur[:400], "homa_save:backup": cur}, True); up(); ls = g.ls(); r["damaged"] = ls.get("homa_save") == cur[:400] and ls.get("homa_save:backup") == cur
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 

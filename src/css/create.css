@@ -35,8 +35,6 @@
 }
 @media (max-width:720px) and (orientation:portrait){.modal.cs-open{--ring:min(300px,76vw);display:flex;flex-direction:column;align-items:stretch}.cs-head{flex-direction:column}.cs-l.g-art{width:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}}
 @media (max-height:500px) and (max-width:780px){.cs-artd>p{display:none}.cs-l.g-art{width:40vw}.cs-side{gap:4px}.cs-go .btn{min-height:34px}.cs-fac{gap:3px;padding:5px 8px}.cs-sk{padding-top:2px;line-height:1.22}.cs-fac-h .fs-xs{font-size:var(--fs-2xs)}}
-/* the new start and its memento */
+/* the new start */
 .era-o{z-index:600}.era-m{max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left}.era-m .modal-t{font-size:var(--fs-xl);color:var(--gold);font-weight:600}.era-m p{margin:0;line-height:1.5}
-.mem{display:flex;gap:16px;align-items:center;padding:12px;background:var(--inset);border:1px solid var(--line-strong);border-top:4px solid var(--cat);border-radius:var(--rad-s)}.mem .hero-por{width:96px;height:auto;flex:none;border-radius:var(--rad-s)}
-.mem-t{min-width:0;display:flex;flex-direction:column;gap:4px}.mem-n{font-size:var(--fs-lg)}.mem-s{display:flex;gap:20px;flex-wrap:wrap;margin-top:4px}.mem-s>span{display:flex;flex-direction:column}.mem-s b{font-size:var(--fs-lg);color:var(--gold)}
-@media (max-height:500px) and (orientation:landscape){.era-m{max-width:620px;gap:7px;padding:10px 14px}.era-m p{font-size:var(--fs-sm);line-height:1.35}.mem{padding:7px 10px}.mem .hero-por{width:68px}.mem-s{margin:0}}
+@media (max-height:500px) and (orientation:landscape){.era-m{max-width:620px;gap:7px;padding:10px 14px}.era-m p{font-size:var(--fs-sm);line-height:1.35}}

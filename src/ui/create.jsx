@@ -4,9 +4,9 @@ function CsSteps({step}){const L=["Reach & faction","Martial art","Set out"];
     <span className={`cs-step${step===i+1?" on":step>i+1?" done":""}`}><b>{i+1}</b> {t}</span></React.Fragment>)}</div>}
 function FacBars({bars}){const K=["Attack","Endurance","Effects"];return <div className="fac-bars">{K.map((k,i)=><div key={k} className="fb-row">
   <span className="fs-xs c-2">{k}</span><span className="fb-pips" aria-label={`${bars[i]}/5`}>{[0,1,2,3,4].map(j=><i key={j} className={j<bars[i]?"on":""}/>)}</span></div>)}</div>}
-function CharSelectModal({onStart,keep,savedPlayer,onLoadSave,onRecover}){
+function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
   const[step,setStep]=useState(1);const[elem,setElem]=useState(null);const[pickedArt,setPickedArt]=useState(null);
-  const[own]=useState(()=>heroNameFrom(newCharId()));const hero=keep?{name:keep.name,code:keep.code}:own;   // v1.1.4: a hero who begins again keeps the name
+  const[hero]=useState(()=>heroNameFrom(newCharId()));
   if(step===3&&elem&&pickedArt){const fi=FACTION_INFO[elem];const e=ELEM_MAP[elem];return(<div className="ovl"><div className={`panel panel--main modal ev fade-in el--${elem} mw-520`}>
     <CsSteps step={3}/>
     <div className="fs-sm c-2 mt-2">Your hero</div>
