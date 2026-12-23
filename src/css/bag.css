@@ -1,7 +1,7 @@
 /* v1.1.4 — the bag: one size for both detail boxes, ticks, counters, the upgrade window */
 .tick{flex:none;width:16px;height:16px;border:1.5px solid var(--line-strong);border-radius:4px;background:var(--panel);display:inline-grid;place-items:center}
 .tick.on{background:var(--gold-fill);border-color:var(--gold-fill)}.tick.on::after{content:"";width:8px;height:4px;border:solid var(--on-gold-fill);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
-.pl-multi .pl-o{gap:8px}.pl-multi .pl-o:disabled{opacity:.45;cursor:default}.pl-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;font-size:var(--fs-xs);color:var(--text-2);border-bottom:1px solid var(--line);position:sticky;top:0;background:inherit;z-index:1}
+.pl-multi .pl-o{gap:8px}.pl-multi .pl-o:disabled{opacity:.45;cursor:default}.pl-h .btn{white-space:nowrap;flex:none}.pl-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;font-size:var(--fs-xs);color:var(--text-2);border-bottom:1px solid var(--line);position:sticky;top:0;background:inherit;z-index:1}
 .ff-c .btn>.tick{width:14px;height:14px}
 .auto-dis{border-top:1px solid var(--line);padding-top:6px}.auto-dis .plist{flex:0 1 190px}
 .wb-h{display:flex;align-items:center;gap:10px;padding-right:40px;min-width:0}

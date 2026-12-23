@@ -20,7 +20,7 @@ function ModeCard({m,locked,onClick,children,vt}){
     <span className="mc-go" aria-hidden="true">{locked?"🔒":"›"}</span>
   </button>;
 }
-function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
+function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const ms=nextMilestone(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${Math.max(1,best)}`,f:e=>onMode("endless",e)};
@@ -61,7 +61,7 @@ function HubHome({player,hasPausedRun,onResume,onAbandon,onMode,onHunt,onSave,on
     <main className="panel hub-adv">
       <div className="panel-t">Adventure<HelpBtn k="b:start"/></div>
       <button className="btn hub-cta" onClick={e=>cta.f(e)} data-vt="mode">{cta.t}</button>
-      {hasPausedRun&&<div className="row gap-2 ai-c wrap"><span className="fs-xs c-2">An unfinished battle is waiting.</span>
+      {hasPausedRun&&<div className="row gap-2 ai-c wrap"><span className="fs-sm"><span className="c-2">An unfinished battle is waiting.</span>{at&&<React.Fragment> <b>{`Stage ${at.stage}`}</b> <span>·</span> <b>{MODES[at.mode]?.name}</b></React.Fragment>}</span>
         <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>}
       <div className="hub-modes">
         <ModeCard m={MODES.normal} onClick={e=>onMode("normal",e)} vt="mode">

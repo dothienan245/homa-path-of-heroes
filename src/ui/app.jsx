@@ -45,7 +45,7 @@ function App(){
         return resolveEnemyPhase(ns)})},run?.autoSpeed===2?750:1500);return()=>clearTimeout(t)},[showTransition]);
   const[savedPlayer,setSavedPlayer]=useState(()=>boot.player||null);
   const[toast,setToast]=useState(null);const[bless,setBless]=useState(null);
-  const[pausedRun,setPausedRun]=useState(null);const[skillBranch,setSkillBranch]=useState(null);
+  const[pausedRun,setPausedRun]=useState(()=>boot.run||null);const[skillBranch,setSkillBranch]=useState(null);
   const[showEncyclopedia,setShowEncyclopedia]=useState(false);
   const[showEquipRec,setShowEquipRec]=useState(false);const[showElemChange,setShowElemChange]=useState(false);
   const[aud,setAudState]=useState(()=>SFX.prefs());
@@ -75,7 +75,7 @@ function App(){
 
   const onCreateChar=useCallback((elemId,art,hero)=>{
     const p=newPlayer(elemId,hero);p.martial=art;// v6.4.2: No pre-existing equipment
-    setPlayer(p);setScreen("menu");SFX.levelUp()},[]);
+    setPausedRun(null);setPlayer(p);setScreen("menu");SFX.levelUp()},[]);
   const onLoadSave=useCallback(()=>{const p=loadFromLS(); // v1.0.1: legacy keys handled inside loadFromLS
       if(p){setPlayer(p);setSavedPlayer(p);setScreen("menu")}},[]);
   // v1.0.7: the character as the hub sees it (the camp run holds the newest gear while Character / Martial Arts is open)
@@ -161,11 +161,15 @@ function App(){
     if(!run.pvp?.did)setDuelCheck("off");
     else{setDuelCheck("wait");BOARD.battle(run.pvp,r.win).then(j=>setDuelCheck(j?.ok?"ok":"no"))}
     r.win?SFX.levelUp():SFX.die()},[run]);
-  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"||run?.mode==="season"){leaveDuel(false);return}if(run){const isResumable=run.phase==="combat"||run.phase==="loot_ready"||run.phase==="transition";   // v1.1.3e: a finished hunt has nothing left to resume
+  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"||run?.mode==="season"){leaveDuel(false);return}if(run){
+    // v1.1.4d: loot still on the table comes along, and a stage whose last wave has fallen is finished: the next one waits, and after the last stage of Story the other modes open
+    let r=run.phase==="loot"?takeLoot(run):run;if(r.phase==="loot_ready"&&r.wave>=r.tw)r=nextWave(r);
+    const isResumable=r.phase==="combat"||r.phase==="loot_ready"||r.phase==="transition";   // v1.1.3e: a finished hunt has nothing left to resume
     
-    const p=runToPlayer(run);
-    withTransition("back",()=>{setPausedRun(isResumable?returnMergeSlots(run):null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
-  const onResumeGame=useCallback(ev=>{if(pausedRun){withTransition("zoom",()=>{setRun(pausedRun);setPausedRun(null);setScreen("run");setTab("battle");setHubTab("home")},ev?.currentTarget)}},[pausedRun]);
+    const p=runToPlayer(r);
+    withTransition("back",()=>{setPausedRun(isResumable?{...returnMergeSlots(r),_seed:_battleSeed}:null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
+  const onResumeGame=useCallback(ev=>{if(pausedRun){const{_seed,...r}=pausedRun;if(_seed!=null)seedBattle(_seed);
+    withTransition("zoom",()=>{setRun(r);setPausedRun(null);if(r.phase==="transition")setShowTransition({stage:r.stage,mode:r.mode});setScreen("run");setTab("battle");setHubTab("home")},ev?.currentTarget)}},[pausedRun]);
   // v1.0.9b: starting again from Stage 1 keeps everything this run earned (it used to fall back to the character as it was when the run began)
   const onRetry=useCallback(()=>{if(run){
     const cur=runToPlayer(run);setPlayer(cur);
@@ -185,10 +189,10 @@ function App(){
       pendingLoot:[],defBuff:0,reflectActive:false,dodge:0,targetIdx:0,
       log:[{id:uid(),msg:`🔄 Retry Stage ${run.stage}`,cls:"sys"}]}))},[run]);
   // v6.6.5: Reset skill CDs when transitioning to endless
-  const onVictoryEndless=useCallback(()=>{if(!run)return;const p={...run,storyCleared:true};
+  const onVictoryEndless=useCallback(()=>{if(!run)return;const p=runToPlayer({...run,storyCleared:true});
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
     setPlayer(p);const r=startRun(p,"endless");setRun(r)},[run]);
-  const doSave=useCallback(()=>{if(player){saveToLS(player);flash("💾 Saved!");SFX.save()}},[player,flash]);
+  const doSave=useCallback(()=>{if(player){saveGame(player,pausedRun);flash("💾 Saved!");SFX.save()}},[player,pausedRun,flash]);
   // v1.0.1: one entry point for save files (Load button and Import button)
   const applyLoadedSave=useCallback(raw=>{if(oldEra(raw)&&raw.elemId){flash("❌ This save is from before v1.1.4 and can no longer be loaded",3600);return false}const p=migrateSave(raw);
     if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
@@ -224,7 +228,12 @@ function App(){
   // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
   const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
   // the camp run is saved like the character
-  useEffect(()=>{if(run?.mode==="camp")saveToLS(runToPlayer(run))},[run]);
+  // v1.1.4d: and so is every battle, all the time: at most 0.4 s after a change, and at once when the page is hidden or closed
+  const snap=useRef({t:0,run:null});
+  const snapNow=useCallback(()=>{const s=snap.current;clearTimeout(s.t);s.t=0;const r=s.run;s.run=null;if(r&&!window.homaMoving)saveRun(r)},[]);
+  useEffect(()=>{if(!run||run.mode!=="camp"&&!ownRun(run))return;const s=snap.current;s.run=run;if(run.mode==="camp")snapNow();else if(!s.t)s.t=setTimeout(snapNow,400)},[run]);   // between battles every change is a click of yours: written at once
+  useEffect(()=>{const f=()=>{if(document.hidden)snapNow()};document.addEventListener("visibilitychange",f);window.addEventListener("pagehide",snapNow);window.addEventListener("beforeunload",snapNow);
+    return()=>{document.removeEventListener("visibilitychange",f);window.removeEventListener("pagehide",snapNow);window.removeEventListener("beforeunload",snapNow)}},[]);
 
     const doEquip=useCallback(idx=>setRun(s=>{
     if(s.phase==="combat")return s;let{inventory,equips,martial,hp}=s;const item=inventory[idx];if(!item)return s;
@@ -406,9 +415,9 @@ function App(){
 
   const doTarget=useCallback(idx=>setRun(s=>({...s,targetIdx:idx})),[]);
   // v1.1.4: the blessing tree. bless = null | {rankUp: the rank being reached, if any}
-  const doBreakthrough=useCallback(()=>{if(!run)return;const cl=run.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)return;const rank=REALM_RANK(cl);
+  const doBreakthrough=useCallback(()=>{if(!run||run.mode==="season"||run.mode==="pvp")return;const cl=run.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)return;const rank=REALM_RANK(cl);
     if(!(run.pills||[]).some(p=>p.rank===rank))return;TEL.l2("break",run.charId,{cl});setBless({rankUp:rank+1})},[run]);
-  const doPickBless=useCallback((id,rankUp)=>{setRun(s=>{if(!s||(s.phase==="combat"&&!rankUp))return s;let cl=s.cl||1,pills=s.pills,log=s.log,exp=s.exp;const n=BLESS_MAP[id];if(!n)return s;
+  const doPickBless=useCallback((id,rankUp)=>{setRun(s=>{if(!s||(s.phase==="combat"&&!rankUp)||s.mode==="season"||s.mode==="pvp")return s;let cl=s.cl||1,pills=s.pills,log=s.log,exp=s.exp;const n=BLESS_MAP[id];if(!n)return s;
       if(rankUp){const rank=REALM_RANK(cl);const i=(s.pills||[]).findIndex(p=>p.rank===rank);if(i<0||cl%10!==0||n.tier!==rank+1)return s;
         pills=[...s.pills];pills.splice(i,1);cl++;exp=0;SFX.levelUp();
         log=[...log.slice(-60),{id:uid(),msg:`🌟 BREAKTHROUGH! → ${REALMS[REALM_RANK(cl)]}`,cls:"merge"},{id:uid(),msg:`✦ ${n.name}`,cls:"merge"}]}
@@ -547,11 +556,12 @@ function App(){
     setTelAsk(false)};
   const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
     save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
-  useEffect(()=>{if(screen==="menu"&&player){saveToLS(player);setSavedPlayer({...player});BOARD.cloud(player)}},[screen,player]);
+  useEffect(()=>{if(screen==="menu"&&player){clearTimeout(snap.current.t);snap.current.t=0;snap.current.run=null;saveGame(run?.mode==="camp"?runToPlayer(run):player,pausedRun);if(savedPlayer!==player)setSavedPlayer(player)}},[screen,player,pausedRun]);
+  useEffect(()=>{if(screen==="menu"&&player)BOARD.cloud(player)},[screen,player]);
 
   const inCombat=run?.phase==="combat";
   // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
-  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,setTab:goTab,showMenu,setShowMenu,goHub};codexRef.current={screen,run,goTab,goHub};
+  const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,doHuntReplay,doAutoToggle,setTab:goTab,showMenu,setShowMenu,goHub};codexRef.current={screen,run,goTab,goHub};
   // v1.0.6: Esc closes the top dialog / the ⚙ menu anywhere; Q W E R switch the main tabs during a run
   useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
     if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
@@ -560,13 +570,16 @@ function App(){
     if(k.screen==="menu"){if(document.querySelector("[data-close]:not(.bag-dx)"))return;const i=TAB_ROW.indexOf(tabKey(ev));if(i>=0&&HUB_TABS[i]){ev.preventDefault();k.goHub(HUB_TABS[i].k)}return}
     if(k.screen!=="run"||!k.run||k.run.mode==="camp")return;
     if(document.querySelector("[data-close]:not(.bag-dx)"))return;   // a dialog is open: tab keys wait
-    const t=TAB_KEYS[tabKey(ev)];if(t){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
+    const t=TAB_KEYS[tabKey(ev)];if(t&&tabIn(k.run,t)){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
   useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
     if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
     if(["1","2","3"].includes(ev.key)&&k.run.phase==="combat"&&k.run.pCR>=100){const mi=+ev.key-1;const m=k.run.martial?.moves?.[mi]||(mi===0?DEFAULT_S1:null);
       if(m&&!(m.currentCd>0)){ev.preventDefault();k.doSkill(mi)}}
-    else if(ev.key===" "&&k.run.phase==="loot_ready"){ev.preventDefault();k.doNext()}};
+    // v1.1.4d: A is Auto, Space is the way on (next wave, next stage, the same Hunt again). Space never presses the Auto or speed button that was clicked last
+    else if(ev.key===" "){const go=k.run.phase==="loot_ready"?k.doNext:k.run.phase==="hunt_complete"?k.doHuntReplay:null;
+      if(go||ev.target?.closest?.(".controls")){ev.preventDefault();if(go&&!ev.repeat)go()}}
+    else if(ev.code==="KeyA"&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!document.querySelector("[data-close]")){ev.preventDefault();k.doAutoToggle()}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
 
   if(screen==="save_error"&&saveIssue)return<><SaveErrorScreen broken={saveIssue.broken} backup={saveIssue.backup}
@@ -581,7 +594,7 @@ function App(){
             <div className="panel hero-left">
               <Section title="Rank & Factions" help="b:rank"><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
               <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
-              <Section title="Blessings"><BlessSummary run={run} onOpen={()=>setBless({})}/></Section>
+              <Section title="Blessing tree"><BlessSummary run={run} onOpen={()=>setBless({})}/></Section>
             </div>
             <div className="hero-mid">
               <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
@@ -615,7 +628,7 @@ function App(){
   const sharedModals=<React.Fragment>
     {findQ.length>0&&(!run||run.phase!=="combat"||!run.autoMode)&&<FirstFindModal k={findQ[0]} onClose={()=>setFindQ(q=>q.slice(1))}/>}
       {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
-      {run&&bless&&<BlessModal run={run} rankUp={bless.rankUp} locked={inCombat&&!bless.rankUp} onPick={doPickBless} onClose={()=>setBless(null)}/>}
+      {run&&bless&&<BlessModal run={run} rankUp={bless.rankUp} locked={inCombat} onPick={doPickBless} onClose={()=>setBless(null)}/>}
       {run&&skillBranch&&<SkillBranchModal skillName={skillBranch.skillName} level={skillBranch.level} branches={skillBranch.branches} base={skillBranch.base} art={skillBranch.art} onPick={doPickSkillBranch}/>}
       {run&&showEquipRec&&<EquipRecModal tip={tip} onClose={()=>setShowEquipRec(false)} run={run} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={run.phase==="combat"}/>}
       {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
@@ -645,20 +658,20 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.4c</span>
+        <span className="c-2 fs-sm ls-2">v1.1.4d</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
         </div>
       </header>
       <div className={`hub-view hv-${hubTab}`} key={hubTab}>
-        {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
+        {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} at={pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onHunt={id=>setHuntPrep(id)}
 
           onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} onBless={()=>{goHub("hero");setBless({})}} onAvatar={()=>setShowAv(true)} flash={flash}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
-          <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>setPausedRun(null)}>Abandon it</button></div></div>}
+          <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>{setPausedRun(null);setRun(campRun(player))}}>Abandon it</button></div></div>}
         {campTab&&!pausedRun&&run?.mode==="camp"&&(hubTab==="hero"?<Still key="hero" on={!!bless}>{heroView}</Still>:<React.Fragment key="arts">{artsView}</React.Fragment>)}
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
@@ -691,7 +704,7 @@ function App(){
         </div>
       </header>
       <nav className="hub-nav" aria-label="Battle menu">
-        {NAV_TABS.filter(tb=>run.mode!=="pvp"&&run.mode!=="season"||tb.k==="battle"||tb.k==="board"||tb.k==="book").map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+        {NAV_TABS.filter(tb=>tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
           <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
           {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
