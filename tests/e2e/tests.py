@@ -2235,7 +2235,7 @@ def t_v114e(g):
     def abandon(): P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(400)
     sv = lambda: json.loads(g.ls()[k])
     g.create_char(); P.wait_for_timeout(300); k, p = save_key(g); p["storyCleared"] = True; p["achievements"]["endlessBest"] = 34; p.pop("endlessAt", None)
-    P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(p)]); up(); r["older save"] = "Stage 34" in cta()
+    P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(p)]); up(); r["older save"] = "Stage 34" in cta() and P.locator(".mc-best").count() == 0
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1800); r["starts at 34"] = run()["stage"] == 34
     # fall, start again from Stage 1, climb to 3, leave, abandon: the button follows the new run
     set_run(g, "r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(500); P.get_by_text("Start from Stage 1").first.click(); P.wait_for_timeout(300); r["told"] = P.get_by_text("Endless then goes on from the new run").count() == 1
@@ -2246,9 +2246,12 @@ def t_v114e(g):
     P.locator(".mode-card").nth(0).click(); P.wait_for_timeout(1500); home(); abandon(); P.keyboard.press("w"); P.wait_for_timeout(500); P.keyboard.press("q"); P.wait_for_timeout(500); r["other modes"] = cta().strip().endswith("Stage 3")
     # Story cleared once more, then on to Endless
     P.locator(".mode-card").nth(0).click(); P.wait_for_timeout(1500); set_run(g, "return {...r,stage:10,phase:'victory'}"); P.wait_for_timeout(500); P.get_by_role("button", name="♾ Endless").click(); P.wait_for_timeout(1200); r["from story"] = (run()["mode"], run()["stage"]) == ("endless", 3)
+    # the second button goes back to the best stage; at the best stage it is not there
+    home(); abandon(); b = P.locator(".mc-best"); r["best button"] = b.count() == 1 and "Stage 34" in b.inner_text() and cta().strip().endswith("Stage 3")
+    b.click(); P.wait_for_timeout(1800); r["from best"] = run()["stage"] == 34; set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400); home(); abandon(); r["one again"] = P.locator(".mc-best").count() == 0 and cta().strip().endswith("Stage 34"); P.locator(".mode-card").nth(1).click(); P.wait_for_timeout(1500); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400)
     # past the old best the two are one again
     set_run(g, "return {...r,stage:35}"); P.wait_for_timeout(300); home(); abandon(); r["new best"] = cta().strip().endswith("Stage 35") and sv()["achievements"]["endlessBest"] == 35
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Endless then goes on from the new run. Your best stage stays on record.'].filter(x=>!(x in I18N_VI))") == []
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Endless then goes on from the new run. You can still go back to your best stage from the Endless card.'].filter(x=>!(x in I18N_VI))") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 

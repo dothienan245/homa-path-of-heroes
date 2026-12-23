@@ -574,6 +574,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .mc-n{font-size:var(--fs-lg);font-weight:600;color:var(--text)}.mc-d{font-size:var(--fs-sm);color:var(--text-2)}
 .mc-x{font-size:var(--fs-xs);color:var(--text-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mc-sets{display:inline-flex;gap:4px;font-size:0.9375rem;color:var(--text)}
+.mc-w{display:flex;flex-direction:column;gap:4px;min-width:0}.mc-w>.mode-card{flex:1;width:100%}.mc-best{justify-content:center;flex:none}
 .mc-go{font-size:1.375rem;color:var(--text-2)}
 @media(max-width:720px){.hub-view>.menu-body{flex:none;overflow:visible}.hub .menu-modes{order:-1}.hub .menu-top{gap:var(--sp-2)}.hub .menu-top .nav-end{margin-left:auto;order:2}.hub .cur-bar{order:3}
   .hub .menu-title{font-size:var(--fs-md)}}
@@ -15943,7 +15944,11 @@ Object.assign(I18N_VI_NUM, {
 Object.assign(I18N_VI, {
   "After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record": "Sau khi chơi lại từ ải 1, nút Tiếp tục Vô Tận đi theo lần chơi mới thay vì quay về ải cao nhất cũ. Kỷ lục ải cao nhất vẫn được giữ",
   "Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1": "Vượt lại Cốt truyện rồi vào Vô Tận thì bắt đầu ở ải đang chơi dở, không phải ải 1",
-  "Endless then goes on from the new run. Your best stage stays on record.": "Sau đó Vô Tận tiếp tục theo lần chơi mới. Kỷ lục ải cao nhất vẫn được giữ."
+  "The Endless card has a second button to continue from the best stage while the current run stands below it": "Thẻ Vô Tận có thêm nút tiếp tục từ ải cao nhất khi lần chơi hiện tại đang ở ải thấp hơn",
+  "Endless then goes on from the new run. You can still go back to your best stage from the Endless card.": "Sau đó Vô Tận tiếp tục theo lần chơi mới. Bạn vẫn quay lại được ải cao nhất từ thẻ Vô Tận."
+});
+Object.assign(I18N_VI_NUM, {
+  "Continue from the best stage · Stage #": "Tiếp tục từ ải cao nhất · Ải #"
 });
 const LANG_PICK_TXT = {
   en: {
@@ -25078,7 +25083,7 @@ const CHANGE_LOGS = [{
   date: "24/12/2026",
   changes: [{
     cat: "Endless",
-    items: ["After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record", "Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1"]
+    items: ["After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record", "Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1", "The Endless card has a second button to continue from the best stage while the current run stands below it"]
   }]
 }, {
   ver: "v1.1.4d",
@@ -29463,7 +29468,9 @@ function HubHome({
     className: "mc-x"
   }, "Cleared") : React.createElement("span", {
     className: "mc-rec near"
-  }, `Recommended ~${recPower("normal", 1)} at stage 1 → ~${recPower("normal", 10)} at stage 10`)), React.createElement(ModeCard, {
+  }, `Recommended ~${recPower("normal", 1)} at stage 1 → ~${recPower("normal", 10)} at stage 10`)), React.createElement("div", {
+    className: "mc-w"
+  }, React.createElement(ModeCard, {
     m: MODES.endless,
     locked: !player.storyCleared,
     onClick: e => onMode("endless", e),
@@ -29475,7 +29482,12 @@ function HubHome({
   }, `Best Stage ${Math.max(1, best)} · Milestone boss at Stage ${ms}`), React.createElement(RecPw, {
     pw: pw,
     rec: recPower("endless", from < best ? from : best + 1)
-  }))), HUNT_GROUPS.map(g => {
+  }))), player.storyCleared && from < best && React.createElement("button", {
+    className: "btn btn--sm mc-best",
+    onClick: e => onMode("endless", e, {
+      best: true
+    })
+  }, `Continue from the best stage · Stage ${best}`)), HUNT_GROUPS.map(g => {
     const m = MODES[g.id];
     const c = player.huntClears?.[g.id];
     return React.createElement(ModeCard, {
@@ -31008,7 +31020,7 @@ function App() {
         seals: opt.seals || []
       } : null
     } : cur;
-    const startStage = mode === "endless" ? endlessFrom(p) : 1;
+    const startStage = mode === "endless" ? opt?.best ? Math.max(1, p.achievements?.endlessBest || 1) : endlessFrom(p) : 1;
     const r = startRun(p, mode, startStage);
     withTransition("zoom", () => {
       setPlayer(cur);
@@ -33291,7 +33303,7 @@ function App() {
       className: "mb-2"
     }, `You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`), React.createElement("p", null, "Your level, gear, items and martial arts stay as they are now."), run.mode === "endless" && React.createElement("p", {
       className: "mt-2"
-    }, "Endless then goes on from the new run. Your best stage stays on record.")));
+    }, "Endless then goes on from the new run. You can still go back to your best stage from the Endless card.")));
   }
   return null;
 }

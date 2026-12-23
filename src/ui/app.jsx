@@ -108,7 +108,7 @@ function App(){
   useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
   const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
     const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
-    const startStage=mode==="endless"?endlessFrom(p):1;
+    const startStage=mode==="endless"?(opt?.best?Math.max(1,p.achievements?.endlessBest||1):endlessFrom(p)):1;
     const r=startRun(p,mode,startStage);
     withTransition("zoom",()=>{setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer]);
   // v6.6.5: Hunt replay — restart same hunt with same difficulty
@@ -734,7 +734,7 @@ function App(){
       {askRestart&&<ConfirmModal title={`Start ${MODES[run.mode]?.name||""} again from Stage 1?`} danger={false} confirmLabel="Start from Stage 1"
         onCancel={()=>setAskRestart(false)} onConfirm={()=>{setAskRestart(false);TEL.l2("choice",run.charId,{c:"restart",mode:run.mode,stage:run.stage});onRetry()}}>
         <p className="mb-2">{`You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`}</p>
-        <p>Your level, gear, items and martial arts stay as they are now.</p>{run.mode==="endless"&&<p className="mt-2">Endless then goes on from the new run. Your best stage stays on record.</p>}</ConfirmModal>}
+        <p>Your level, gear, items and martial arts stay as they are now.</p>{run.mode==="endless"&&<p className="mt-2">Endless then goes on from the new run. You can still go back to your best stage from the Endless card.</p>}</ConfirmModal>}
     </div>)}
   return null;
 }
