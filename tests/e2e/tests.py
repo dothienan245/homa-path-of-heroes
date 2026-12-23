@@ -2217,6 +2217,7 @@ def t_v114d(g):
     # the clean-up: several sets at once; locked and rarer pieces stay
     P.keyboard.press("w"); P.wait_for_timeout(700); P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(500); r["abandoned"] = P.evaluate("()=>!localStorage.getItem('homa_run')") is True; r["camp opens"] = P.locator(".bag").count() == 1
     if not r["camp opens"]: P.keyboard.press("q"); P.wait_for_timeout(500); P.keyboard.press("w"); P.wait_for_timeout(900)
+    set_run(g, "return {...r,inventory:r.inventory.filter(e=>/^g\\d$/.test(e.id))}"); P.wait_for_timeout(300)   # what fell in the battles above is random
     P.get_by_role("button", name="🗑 Clear bag").click(); P.wait_for_timeout(200); c = P.locator(".clean-bar"); c.get_by_role("combobox", name="Highest rarity to remove").click(); P.locator(".pl-pop [data-v=rare]").click()
     c.get_by_role("button", name="Sets to sell").click(); P.wait_for_timeout(150); r["ticks"] = P.locator(".pl-multi [data-v=dragon]").inner_text().strip().endswith("(1)") and P.locator(".pl-multi [data-v=jade]").is_disabled()
     for x in ("dragon", "phoenix", "_none"): P.locator(f".pl-multi [data-v={x}]").click()
