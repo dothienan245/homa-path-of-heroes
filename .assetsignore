@@ -1,0 +1,17 @@
+# what Cloudflare does not publish: everything that is not the game itself (wrangler.jsonc publishes this folder)
+.git
+.github
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+/src
+/tests
+/tools
+/server
+/docs
+/dist
+*.md
+/package.json
+/package-lock.json
+/wrangler.jsonc

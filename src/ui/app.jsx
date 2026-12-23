@@ -65,6 +65,7 @@ function App(){
   const tip=useTip();
 
   const flash=useCallback((msg,ms=1800)=>{setToast(msg);setTimeout(()=>setToast(t=>t===msg?null:t),ms)},[]);
+  useEffect(()=>{try{if(!window.homaMoving&&sessionStorage.getItem("homa_moved_in")){sessionStorage.removeItem("homa_moved_in");flash("📌 The game has a new address. Your hero came along; save this page",7000)}}catch(e){}},[]);
   // v1.1.3: told once, on the first touch of a screen that has something to hold
   useEffect(()=>{const f=e=>{if(e.pointerType!=="touch"||!e.target.closest(".icell,.skill2,.unit,.actor-card"))return;document.removeEventListener("pointerdown",f);
     try{if(localStorage.getItem("homa_hold"))return;localStorage.setItem("homa_hold","1")}catch(e){return}flash("👆 Press and hold gear, a skill, an effect or an enemy to read about it",4200)};

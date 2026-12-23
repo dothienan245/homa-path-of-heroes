@@ -1,0 +1,8 @@
+{
+  // The game's own page on Cloudflare: https://con-duong-anh-hung.do-thienan-contact.workers.dev
+  // Cloudflare builds it from the branch "main" by itself (Workers & Pages → con-duong-anh-hung → Settings → Build).
+  // It only holds files. The server of the Hero Board is another Worker, homa-telemetry (server/worker.js), pasted by hand.
+  "name": "con-duong-anh-hung",
+  "compatibility_date": "2026-12-22",
+  "assets": { "directory": "." }
+}
