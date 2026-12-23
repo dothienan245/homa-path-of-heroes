@@ -6,7 +6,7 @@ labels: bug
 ---
 
 **Game version / Phiên bản game**
-(shown in the main menu, e.g. v1.0.0 / xem ở menu chính, ví dụ v1.0.0)
+(shown in the main menu, e.g. v1.1.4 / xem ở menu chính, ví dụ v1.1.4)
 
 **Device and browser / Thiết bị và trình duyệt**
 (e.g. Windows 11 + Chrome 131, iPhone 13 + Safari / ví dụ Windows 11 + Chrome 131, iPhone 13 + Safari)
@@ -23,4 +23,4 @@ labels: bug
 **Screenshot or console error / Ảnh chụp hoặc lỗi trong console (F12)**
 
 **Save file / File save**
-(optional: attach the JSON from Export / không bắt buộc: đính kèm file JSON từ Export)
+(optional: attach the file from Export on the main menu / không bắt buộc: đính kèm file từ nút Xuất ở menu chính)

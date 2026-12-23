@@ -1,9 +1,51 @@
 # Changelog
 
-All notable player-facing changes are listed here. Versions follow [Semantic Versioning](https://semver.org/).
-Mọi thay đổi người chơi thấy được đều ghi ở đây. Phiên bản theo chuẩn Semantic Versioning.
+Player-facing changes, newest first. **The full list of every version, in English and Vietnamese, is in the game: Settings → 📋 Change Logs.** This file has the large versions in detail and a short line for the rest.
+Thay đổi người chơi thấy được, mới nhất ở trên. **Danh sách đầy đủ của mọi phiên bản, bằng tiếng Anh và tiếng Việt, nằm trong game: Cài đặt → 📋 Nhật ký cập nhật.** File này ghi chi tiết các bản lớn và tóm tắt các bản còn lại.
 
-Detailed development notes / ghi chú phát triển chi tiết: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md)
+Development notes / ghi chú phát triển: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md)
+
+## [1.1.4] — 2026-12-23
+
+A new start for everyone, a season boss, rebuilt combat, and a new address. Saves from before 1.1.4 cannot be continued.
+Khởi đầu mới cho mọi người, boss mùa, luật chiến đấu làm lại và địa chỉ mới. Bản lưu từ trước 1.1.4 không chơi tiếp được.
+
+### New address / Địa chỉ mới
+- The game moved to https://con-duong-anh-hung.do-thienan-contact.workers.dev. The old address opens it by itself and takes your hero along, in the browser you already play in. / Game chuyển sang địa chỉ trên. Địa chỉ cũ tự mở trang mới và mang nhân vật theo, trong đúng trình duyệt bạn vẫn chơi.
+
+### A new start / Khởi đầu mới
+- Every hero begins again, this one time. Your name stays, and a memento keeps the level, stage and Power you reached. / Mọi nhân vật bắt đầu lại, chỉ một lần này. Tên được giữ, và kỷ vật ghi lại cấp, ải và Lực chiến đã đạt.
+
+### Season boss / Boss mùa
+- The Primal Hollow waits on the Hero Board until the end of 15 January 2027 (Vietnam time). It cannot fall: what counts is the damage you deal before you do. / Thái Hư chờ trên Bảng Anh Hùng tới hết ngày 15/01/2027. Nó bất tử: điều được tính là sát thương gây ra trước khi bạn ngã.
+- First place wins a profile picture made for them, given when the season ends. / Người đứng đầu nhận một ảnh hồ sơ vẽ riêng, trao khi mùa kết thúc.
+- The server fights every battle again and records its own result. Anyone can watch a hero's best battle. / Máy chủ tự đánh lại mọi trận và chỉ ghi kết quả của chính nó. Ai cũng xem lại được trận tốt nhất của một anh hùng.
+
+### Combat / Chiến đấu
+- Factions weigh less: +12% against the one you counter, −8% against the one that counters you (was +28% and −20%). / Khắc hệ nhẹ đi: +12% và −8% (trước là +28% và −20%).
+- DEF works by ratio; ATK, SPD, DEF and HP arts share one yardstick; Endless has 5 heavier waves a stage. / DEF tính theo tỉ lệ; công pháp theo ATK, SPD, DEF và HP dùng chung một thước đo; Vô Tận còn 5 đợt nặng hơn mỗi ải.
+- One set of skill numbers for Endless, the season boss and duels. Auto is rewritten. / Một bộ số chiêu dùng chung cho Vô Tận, boss mùa và song đấu. Tự động được viết lại.
+- Duels follow the ordinary rules; only HP is larger, for both. / Song đấu theo luật thường; chỉ có HP hai bên tăng lên.
+
+### Growth and gear / Phát triển và trang bị
+- Blessings are a tree: one of three at every rank-up, changed for free. / Phúc lành là một cây: chọn một trong ba mỗi lần thăng bậc, đổi lại miễn phí.
+- Rarity decides the main stat, enhancing adds 8% to every line, reforging lets you choose the new stat. / Phẩm quyết định chỉ số chính, cường hóa cộng 8% mọi dòng, tẩy luyện cho chọn chỉ số mới.
+- The bag holds 500 pieces of gear and 150 martial arts. / Túi chứa 500 trang bị và 150 công pháp.
+
+### Interface / Giao diện
+- Painted grounds for every mode, and one ruler for every size on the field. / Nền tranh mực cho từng chế độ, và một thước đo chung cho mọi kích thước trên sân.
+- A new Martial Arts screen, a Basics section in the Encyclopedia, and a choice of profile pictures. / Màn Công pháp mới, mục Cơ bản trong Bách khoa, và ảnh hồ sơ chọn được.
+
+## 1.0.4 – 1.1.3h — 2026-12-14 to 2026-12-23
+
+| Version | In short | Tóm tắt |
+|---|---|---|
+| 1.1.3, b–h | Duels fought again by the server; painted gear, monsters and bosses; new battle screen; recovery code | Máy chủ đánh lại mọi trận song đấu; tranh vẽ cho trang bị, quái và boss; màn chiến đấu mới; mã khôi phục |
+| 1.1.2, b–f | The Hero Board gets its own tab; first painted sets; play in landscape on phones | Bảng Anh Hùng có thẻ riêng; những bộ trang bị vẽ đầu tiên; chơi màn hình ngang trên điện thoại |
+| 1.1.1, b | New name and world (the Five Reaches), hero names, Power, Hero Board and duels | Tên game và thế giới mới (Ngũ Vực), tên anh hùng, Lực chiến, Bảng Anh Hùng và song đấu |
+| 1.1.0, b–d | Music and sounds on Vietnamese instruments; optional play data and feedback | Nhạc và âm thanh trên nhạc cụ Việt Nam; dữ liệu chơi tự nguyện và góp ý |
+| 1.0.7 – 1.0.9b | Main menu, factions, shop, Hunt systems, enemy intent | Menu chính, các phe, cửa hàng, hệ thống Săn, ý định của quái |
+| 1.0.4 – 1.0.6 | One look for the whole game, one Character screen, one table of effects | Một phong cách chung, một màn Nhân vật, một bảng hiệu ứng |
 
 ## [1.0.3] — 2026-12-14
 
