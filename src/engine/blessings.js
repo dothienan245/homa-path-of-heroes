@@ -59,11 +59,11 @@ const blessPath=picks=>picks[0]?picks[0].n:0;
 function blessChoices(tier,path){return BLESS_NODES.filter(n=>n.tier===tier&&(!n.path||n.path===path))}
 const blessOpen=cl=>REALM_RANK(cl||1);                                      // picks a hero of this level may have
 const blessMissing=p=>Math.max(0,blessOpen(p.cl)-blessPicks(p.buffs).slice(0,blessOpen(p.cl)).filter(Boolean).length);
-// picks a blessing. A new path moves the two path-bound picks to the same place on that path, so nothing is lost
+// picks a blessing. A new path at Lv.10 clears the picks bound to the old one (Lv.20 and Lv.90); picking is free, so they are chosen again (v1.1.4c)
 function pickBlessing(buffs,id){const n=BLESS_MAP[id];if(!n)return buffs||[];const picks=blessPicks(buffs);
   if(n.path&&n.path!==blessPath(picks))return buffs||[];
   picks[n.tier-1]=n;
-  if(n.tier===1)[2,9].forEach(t=>{const o=picks[t-1];if(o&&o.path!==n.n)picks[t-1]=BLESS_MAP[`b${t}.${n.n}${o.n}`]});
+  if(n.tier===1)[2,9].forEach(t=>{const o=picks[t-1];if(o&&o.path!==n.n)picks[t-1]=null});
   return picks.filter(Boolean).map(x=>({id:x.id}))}
 // the picks of a hero card are only valid as a whole: one per rank, no higher than the level allows, on one path (also checked by the server)
 function blessProblem(ids,cl){if(!Array.isArray(ids)||ids.length>9)return"blessings";const ns=ids.map(id=>BLESS_MAP[id]);if(ns.some(n=>!n))return"blessings";

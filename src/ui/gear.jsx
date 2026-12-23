@@ -7,7 +7,7 @@ function gearArtOf(set,slot){const k=set||"plain";return GEAR_ART.has(k)&&slot?`
 function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.setId,it.slot)}
 // a small painted icon where a glyph used to stand (tooltips, loot, the upgrade window, the Hero Board)
 function GearPic({it,set,slot,size,glyph}){const src=it?gearArt(it):gearArtOf(set,slot);
-  return src?<img className="gear-pic" src={src} alt="" draggable={false} loading="lazy" style={size?{width:size,height:size}:undefined}/>:<span data-notr>{glyph}</span>}
+  return src?<img className="gear-pic" src={src} alt="" draggable={false} decoding="sync" style={size?{width:size,height:size}:undefined}/>:<span data-notr>{glyph}</span>}
 // v1.1.3c: the rarity tag gear always had, now on martial arts too
 function RarTag({r}){return r&&R_NAME[r]?<span className={`chip cat-b rar-tag r--${r}`}>{R_NAME[r]}</span>:null}
 function itemIcon(it){return it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(it.icon||SLOT_ICON[it.slot]||"?")}
@@ -28,7 +28,7 @@ function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onConte
     onDragLeave={onDrop?()=>setOver(false):undefined}
     onDrop={onDrop?ev=>{ev.preventDefault();setOver(false);let d=null;try{d=JSON.parse(ev.dataTransfer.getData("text/plain"))}catch(e){d=window.__homaDrag}if(d)onDrop(d)}:undefined}>
     {item?<React.Fragment>
-      {art?<img className="ic-art" src={art} alt="" draggable={false} loading="lazy"/>:<span className="ic-icon">{itemIcon(item)}</span>}
+      {art?<img className="ic-art" src={art} alt="" draggable={false} decoding="sync"/>:<span className="ic-icon">{itemIcon(item)}</span>}
       {(item.level||0)>0&&<span className="ic-lv">+{item.level}</span>}
       {(item.count||0)>1&&<span className="ic-n">×{item.count}</span>}
       {(item.tier||1)>=2&&item.type==="martial"&&<span className="ic-t2" data-notr>T2</span>}

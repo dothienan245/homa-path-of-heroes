@@ -583,9 +583,9 @@ def t_theme_motion(g):
     cont(g); g.page.wait_for_timeout(300)
     vt = g.page.evaluate("""()=>{window.__vt=[];const o=document.startViewTransition.bind(document);document.startViewTransition=f=>{window.__vt.push(document.documentElement.dataset.vt);return o(f)};return typeof o}""")
     g.page.get_by_text("Story", exact=True).click(); g.page.wait_for_timeout(600)
-    g.page.keyboard.press("w"); g.page.wait_for_timeout(400)
+    slide = g.page.evaluate("()=>{dispatchEvent(new KeyboardEvent('keydown',{key:'w',code:'KeyW',bubbles:true}));return document.documentElement.dataset.slide}"); g.page.wait_for_timeout(400)   # v1.1.4c: tabs slide by CSS
     kinds = g.page.evaluate("window.__vt")
-    ok = t0 == "giay-do" and t1 == "kim-da" and t2 == "kim-da" and bg == "rgb(22, 24, 42)" and m1 == "off" and "zoom" in kinds and "push-l" in kinds and not g.errors
+    ok = t0 == "giay-do" and t1 == "kim-da" and t2 == "kim-da" and bg == "rgb(22, 24, 42)" and m1 == "off" and "zoom" in kinds and slide == "push-l" and not g.errors
     return {"pass": ok, "detail": f"default={t0}, after switch={t1} (body {bg}), after reload={t2}, motion Off={m1}, transitions={kinds}"}
 
 
@@ -1412,7 +1412,7 @@ def t_v113b(g):
     hov = two.evaluate("e=>getComputedStyle(e).backgroundColor"); off = P.locator(".controls .ctl", has_text="1×").evaluate("e=>getComputedStyle(e).backgroundColor")
     st = g.state()["run"]
     r["two"] = (two.get_attribute("aria-pressed"), hov != off, st["autoMode"], st["autoSpeed"], P.locator(".battle[data-speed='2']").count())
-    P.keyboard.press("u"); P.wait_for_timeout(1200)
+    P.keyboard.press("u"); P.wait_for_timeout(1200); P.locator(".hb-row").first.click(); P.wait_for_timeout(200)
     r["board"] = (P.locator(".hb-row").count(), P.locator(".hb-fight").first.is_disabled() and P.locator(".sea-b .btn--primary").is_disabled(), P.locator(".hb-detp").count())
     P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
     r["still_two"] = g.state()["run"]["autoSpeed"], P.locator(".controls .ctl.on", has_text="2×").count()
@@ -1835,7 +1835,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.4b"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.4c"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2050,7 +2050,7 @@ def t_v114_field(g):
 
 
 def t_v114b(g):
-    """v1.1.4b: one size in every battle, one Hero Board table by boss damage, the season boss locked beside an unfinished battle, the next milestone previewed, the blessing page, index buttons, set bonuses."""
+    """v1.1.4b: one size in every battle, one Hero Board table by boss damage, the season boss locked beside an unfinished battle, only the next milestone shown, the blessing page, index buttons, set bonuses."""
     P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
     top = [dict(json.loads(json.dumps(BOARD_MOCK["top"][0])), hid=f"{i:028x}", name=f"Hero {i}", best=b, sea=s) for i, (b, s) in enumerate(((50, 0), (22, 900000), (30, 4000000), (41, 0)))]
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"season": "1.1.4", "total": 4, "over": False, "first": None, "top": sorted([x for x in top if x["sea"]], key=lambda x: -x["sea"]) if "by=sea" in rt.request.url else sorted(top, key=lambda x: -x["best"])})))
@@ -2074,10 +2074,10 @@ def t_v114b(g):
     r["locked"] = P.locator(".sea-b .btn--primary").is_disabled() and P.locator(".hb-detp .hb-fight").is_disabled() and "unfinished battle" in P.locator(".hb-tab").inner_text()
     P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(300); r["unlocked"] = P.locator(".sea-b .btn--primary").is_enabled() and P.locator(".hb-detp .hb-fight").is_enabled()
     # texts for a hero who has not reached Endless 20
-    r["texts"] = P.evaluate("()=>['The Hero Board, duels and the season boss open when you clear Endless stage 20 (your best: 3).','Opens when you clear Endless stage 20.','The skill at +5','Shown once the skill reaches +10','4 pieces','Endless 34'].filter(x=>T(x)===x)") == []
-    # martial arts: before +5 only its two branches, each with the skill as it really becomes
-    P.keyboard.press("e"); P.wait_for_timeout(500); r["preview"] = P.locator(".ma-o").count() == 2 and P.locator(".ma-far").count() == 2; says = P.locator(".ma-o").nth(1).locator(".ma-pv > span").nth(1).inner_text()
-    P.locator(".mv-book").click(); P.wait_for_timeout(300); P.locator(".br-opt").nth(1).click(); P.wait_for_timeout(300); r["as shown"] = P.locator(".ma-tx").inner_text() == says or (says, P.locator(".ma-tx").inner_text())
+    r["texts"] = P.evaluate("()=>['The Hero Board, duels and the season boss open when you clear Endless stage 20 (your best: 3).','Opens when you clear Endless stage 20.','Shown once the skill reaches +10','4 pieces','Endless 34'].filter(x=>T(x)===x)") == []
+    # martial arts: before +5 only its two branches
+    P.keyboard.press("e"); P.wait_for_timeout(500); r["preview"] = P.locator(".ma-o").count() == 2 and P.locator(".ma-far").count() == 2
+    P.locator(".mv-book").click(); P.wait_for_timeout(300); P.locator(".br-opt").nth(1).click(); P.wait_for_timeout(300);
     r["then +10"] = P.evaluate("()=>[...document.querySelectorAll('.ma-row')].map(e=>e.className.split(' ')[1]+e.querySelectorAll('.ma-o').length).join()") == "got1,next2,far0"
     ROUND = "()=>[...document.querySelectorAll('.hq')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&Math.abs(b.width-b.height)>.6}).length"; r["round"] = []
     # gear sets: the effect stands at the right edge; the item window goes with its tab
@@ -2102,6 +2102,66 @@ def t_v114b(g):
                 "const h={seals:[],boss:0};const n=newRun({...runToPlayer(r),_huntDiff:0,_hunt:h},'%s',%d);const v=%s;return {...n,wave:v,enemies:makeWave(%d,v,n.tw,'%s',0,h),phase:'combat',targetIdx:0,pCR:100,autoMode:false}" % (m, s, "n.tw" if b else "2", s, m)
             set_run(g, js); P.wait_for_timeout(650); H.append(P.evaluate("()=>document.querySelector('.unit.player').offsetHeight"))
         r[f"size{w}"] = max(H) - min(H) <= 1 or H
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114c(g):
+    """v1.1.4c: the season boss opens and closes inside the window, sets shown whole, tabs without a wait, all set steps in Hunt, gear off and on in one click, branch texts without repeats, the blessing tree."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
+    k, p = save_key(g); p["achievements"]["endlessBest"] = 34; p["storyCleared"] = True; p["cl"] = 95
+    P.evaluate("([k,v]) => { localStorage.setItem(k, v); const t=JSON.parse(localStorage.homa_tel); Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.3c',v2:'1.1.3c'}); localStorage.homa_tel=JSON.stringify(t) }", [k, json.dumps(p)])
+    P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k)),m=p.martial,tb=martialBranches(m),b=SCHOOL_MAP[m.schoolId].moves;m.moves=b.map((x,i)=>levelMove(x,i,4,{},tb));p.buffs=[{id:'b1.1'},{id:'b2.12'},{id:'b3.1'},{id:'b9.13'}];
+      p.equips=EQUIP_SLOTS.map((s,i)=>{const e=makeEquip(20,'endless',{slot:s.id,rarity:'mythic',setId:'dragon'});e.id='w'+i;e.level=15;return e});p.inventory=Array.from({length:150},(_,i)=>{const e=makeEquip(20,'endless',{rarity:'rare'});e.id='g'+i;return e});localStorage.setItem(k,JSON.stringify(p))}""", k)
+    # a card with a different set in every slot, the widest a row can get
+    card = P.evaluate("k=>{const p=JSON.parse(localStorage.getItem(k));['dragon','sage','jade','shadow','phoenix','aegis'].forEach((x,i)=>p.equips[i].setId=x);return heroCard({...p,charId:'x'})}", k)
+    top = [dict(json.loads(json.dumps(BOARD_MOCK["top"][0])), hid=f"{i:028x}", name=f"Nguyễn Hoàng Minh Khang {i}", best=30, sea=9000 - i, card=card) for i in range(8)]
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"season": "1.1.4", "total": 8, "over": False, "first": None, "top": top})))
+    P.route("**/b/near*", lambda rt: rt.fulfill(status=200, content_type="application/json", body='{"near":[]}'))
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.keyboard.press("u"); P.wait_for_timeout(800)
+    INSIDE = "s=>{const e=document.querySelector(s);if(!e)return 'none';const b=e.getBoundingClientRect();return b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1}"
+    for w, h in ((1440, 900), (1366, 650), (1280, 600), (1024, 768), (844, 390), (667, 375)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250); o = []; narrow = h <= 500 or w <= 700; box = ".hb-sheetp" if narrow else ".sea-dock"
+        o.append(P.locator(".sea-d").count() == 0); P.locator(".sea-tg").click(); P.wait_for_timeout(250); o.append(P.locator(".sea-d").count() == 1 and P.evaluate(INSIDE, box))
+        (P.locator(".hb-sheetp [data-close]") if narrow else P.locator(".sea-tg")).first.click(); P.wait_for_timeout(200); o.append(P.locator(".sea-d").count() == 0)
+        o.append(P.evaluate("()=>[...document.querySelectorAll('.hb-row .hb-sets')].every(e=>e.children.length===6&&e.scrollWidth<=e.clientWidth+1&&[...e.children].every(c=>c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1))&&[...document.querySelectorAll('.hb-row')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)"))
+        P.locator(".hb-row").nth(1).click(); P.wait_for_timeout(250); o.append(P.evaluate(INSIDE, ".hb-sheetp" if narrow else ".hb-detp"))
+        (P.locator(".hb-sheetp [data-close]") if narrow else P.locator(".hb-row").nth(1)).first.click(); P.wait_for_timeout(200); o.append(P.locator(".hb-detp,.hb-sheetp").count() == 0)
+        r[f"board{w}"] = all(x is True for x in o) or o
+        # Hunt: every step of every set, the Start button in sight
+        P.keyboard.press("q"); P.wait_for_timeout(350); o = []
+        for i in range(4):
+            P.locator(".mode-card").nth(2 + i).click(); P.wait_for_timeout(250)
+            for j in range(P.locator(".hp-set").count()):
+                P.locator(".hp-set").nth(j).click(); o.append(P.evaluate("()=>{const n=document.querySelector('.hp-set.is-sel b').textContent,s=EQUIP_SETS.find(x=>T(x.name)===n||x.name===n);return document.querySelectorAll('.hp-steps .ss-r').length===setSteps(s).length&&/6/.test(document.querySelector('.hp-steps').innerText)}"))
+            o.append(P.evaluate(INSIDE, ".hp-foot .btn--primary")); P.locator(".hunt-prep [data-close]").click(); P.wait_for_timeout(120)
+        r[f"hunt{w}"] = all(x is True for x in o) or o
+        # the ? of the upgrade window lies over nothing
+        P.keyboard.press("w"); P.wait_for_timeout(600); P.locator(".gslot .icell").first.click(); P.wait_for_timeout(200); P.locator(".worn-box .wb-a .btn").first.click(); P.wait_for_timeout(300)
+        r[f"help{w}"] = P.evaluate("()=>{const q=document.querySelector('.upb .hq').getBoundingClientRect(),x=document.querySelector('.upb [data-close]').getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;return [...document.querySelectorAll('.upb b,.upb .chip,.upb .gear-score,.upb .wb-w')].every(e=>{const b=e.getBoundingClientRect();return !b.width||!hit(q,b)&&!hit(x,b)})&&!hit(q,x)}")
+        P.locator(".upb [data-close]").click(); P.wait_for_timeout(150); P.locator(".gslot .icell").first.click(); P.wait_for_timeout(120)
+        r[f"head{w}"] = P.evaluate("()=>{const p=document.querySelector('.gh-t').getBoundingClientRect(),a=[...document.querySelectorAll('.gh-t .btn')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());return a.every((b,i)=>b.right<=p.right+1&&(!i||b.left>=a[i-1].right-1))}")
+        P.keyboard.press("u"); P.wait_for_timeout(500)
+    P.set_viewport_size({"width": 1440, "height": 900}); P.keyboard.press("w"); P.wait_for_timeout(900)
+    # a large bag is there in full a moment later, its pictures at once when the tab opens again
+    r["bag"] = P.locator(".bag-grid .icell").count() == 150; P.keyboard.press("e"); P.wait_for_timeout(1200)
+    r["no wait"] = P.evaluate("async()=>{let vt=0;const o=document.startViewTransition;document.startViewTransition=f=>{vt++;return o.call(document,f)};dispatchEvent(new KeyboardEvent('keydown',{key:'w',code:'KeyW',bubbles:true}));for(let i=0;i<40&&!document.querySelector('.hv-hero .icell');i++)await new Promise(r=>requestAnimationFrame(r));const a=[...document.querySelectorAll('.hv-hero img')];document.startViewTransition=o;return a.length>40&&a.every(i=>i.complete&&i.naturalWidth>0)&&vt===0}")
+    # all gear off and on again
+    worn = lambda: [e and e["id"] for e in g.state()["run"]["equips"]]; n = lambda: len(g.state()["run"]["inventory"]); a, b = worn(), n()
+    P.locator(".gh-off").click(); P.wait_for_timeout(250); r["off"] = worn() == [None] * 6 and n() == b + 6; P.locator(".gh-off").click(); P.wait_for_timeout(250); r["on"] = worn() == a and n() == b
+    P.locator(".gh-off").click(); P.wait_for_timeout(200); P.locator(".bag-grid .icell").first.dblclick(); P.wait_for_timeout(300); r["off once more"] = sum(x is not None for x in worn()) == 1 and P.locator(".gh-off").inner_text() == "Take all off"
+    # blessings: the tree picks on the second click; a new path starts Lv.20 and Lv.90 again; the hero tab behind catches up when the window closes
+    ids = lambda: [x["id"] for x in g.state()["run"]["buffs"]]
+    P.locator(".bl-mini").first.click(); P.wait_for_timeout(500); nodes = P.locator(".bl-modal .bt-n"); el = nodes.nth(4).element_handle()
+    P.locator(".bl-rk").nth(1).click(); P.wait_for_timeout(200); nodes.nth(3).click(); P.wait_for_timeout(150); mid = ids(); nodes.nth(3).click(); P.wait_for_timeout(500)
+    r["tree picks"] = mid == ["b1.1", "b2.12", "b3.1", "b9.13"] and ids() == ["b1.1", "b2.11", "b3.1", "b9.13"] and el.is_visible()
+    P.locator(".bl-rk").nth(0).click(); P.wait_for_timeout(200); r["says so"] = "starts its own two branches again" in P.locator(".bl-q").inner_text(); P.locator(".bl-opt").nth(2).click(); P.wait_for_timeout(700)
+    r["new path"] = ids() == ["b1.3", "b3.1"] and P.locator(".bl-rk.is-sel .bl-lv").inner_text() == "Lv.20" and P.locator(".bl-opt").count() == 3
+    P.locator(".bl-rk").nth(4).click(); P.locator(".bl-opt").nth(0).click(); P.locator(".bl-rk").nth(6).click(); P.wait_for_timeout(800); r["my click wins"] = P.locator(".bl-rk.is-sel .bl-lv").inner_text() == "Lv.70"
+    P.locator(".bl-modal [data-close]").click(); P.wait_for_timeout(300); r["behind"] = P.locator(".bl-mini .bt-n.on").count() == 3; r["no undefined"] = "undefined" not in P.locator(".hv-hero").inner_text()
+    # branches say what the milestone gives, nothing twice
+    P.keyboard.press("e"); P.wait_for_timeout(500); r["branch"] = P.locator(".ma-o").count() == 2 and P.evaluate("()=>[...document.querySelectorAll('.ma-o')].every(e=>e.children.length===2&&!e.innerText.includes('Hits one enemy'))")
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Take all off','Wear again','Take off all six pieces','Wear the same pieces again','Another path starts its own two branches again'].filter(x=>!(x in I18N_VI))") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -2146,8 +2206,8 @@ def t_v114_blessings(g):
     P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(500); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400); r["kept"] = P.evaluate("()=>loadFromLS().buffs.map(b=>b.id).join()")
     P.locator(".mode-card", has_text="Endless").first.click(); P.wait_for_timeout(2400); P.keyboard.press("w"); P.wait_for_timeout(500)
     if P.locator(".bl-mini").count(): P.locator(".bl-mini").first.click(); P.wait_for_timeout(300); r["locked"] = P.locator(".bl-opt:disabled").count()
-    ok = r["tree"] == [39, 39, 39, True, "b1.3,b2.32,b3.1,b9.33", True, "blessings", "blessings", "blessings", None] and all(r["mech"].values()) and "3" in r["old_save"] and all(fit) and r["picks"] == ["b1.2", "b2.21", "b3.3"] and r["bloom"] == 3 \
-        and r["new_path"] == ["b1.3", "b2.31", "b3.3"] and r["shut"] == 3 and r["rank_up"] == (41, "b4.2", 0) and r["kept"] == "b1.3,b2.31,b3.3,b4.2" and r.get("locked") == 3 and not [e for e in g.errors if "Failed to load resource" not in e]
+    ok = r["tree"] == [39, 39, 39, True, "b1.3,b3.1", True, "blessings", "blessings", "blessings", None] and all(r["mech"].values()) and "3" in r["old_save"] and all(fit) and r["picks"] == ["b1.2", "b2.21", "b3.3"] and r["bloom"] == 3 \
+        and r["new_path"] == ["b1.3", "b3.3"] and r["shut"] == 3 and r["rank_up"] == (41, "b4.2", 0) and r["kept"] == "b1.3,b3.3,b4.2" and r.get("locked") == 3 and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r) + " " + str(g.errors[:2])}
 
 
@@ -2158,7 +2218,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

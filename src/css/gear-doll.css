@@ -7,7 +7,7 @@
 .ic-lv,.ic-set{color:#fff;background:rgba(24,18,8,.82);font-size:var(--fs-2xs);padding:2px 4px}.ic-lv{top:0;right:0;font-weight:700;border-radius:0 0 0 6px}.ic-set{left:0;bottom:0;font-size:.875rem;border-radius:0 6px 0 0;border:0}
 .bag-up{position:absolute;top:1px;left:2px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:#1f6b2e;color:#fff;font-size:.5625rem;line-height:1;font-weight:700;font-family:sans-serif}
 /* ===== the Character screen: rank and stats | the figure with its six slots | the bag ===== */
-.gh-t{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-seg{display:none}.gh-fac{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:var(--fs-xs);letter-spacing:0;text-transform:none;color:var(--text)}.gh-fac .medal{width:26px;height:26px;font-size:.9375rem}.gh-adv{letter-spacing:0;text-transform:none;white-space:nowrap}
+.gh-t{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-seg{display:none}.gh-fac{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:var(--fs-xs);letter-spacing:0;text-transform:none;color:var(--text)}.gh-fac .medal{width:26px;height:26px;font-size:.9375rem}.gh-adv,.gh-off{letter-spacing:0;text-transform:none;white-space:nowrap}
 .hero-mid>.panel:first-child{flex:1 0 auto;display:flex;flex-direction:column}
 .gear-doll{position:relative;flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .gd-main{--gc:104px;flex:1 1 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;min-height:0;padding:0 14px}
@@ -56,3 +56,12 @@
   .gh2 .bag-det{gap:3px;max-height:68dvh;padding:5px 8px}.gh2 .bag-det>.row:last-child .btn{padding:0 4px;white-space:nowrap}.gh2 .bag-det .wb-s{gap:0 16px}.gh2 .bag-det>.row:nth-child(2){padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 10px}}
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}
+
+/* v1.1.4c: the head of the gear panel on small screens: the figure already shows the faction, the buttons need the room */
+@media (max-width:1400px){.gh-fl{display:none}}
+@media (max-height:500px) and (orientation:landscape){.gh-t{gap:5px}.gh-seg .btn{white-space:nowrap;padding:0 8px}.gh-adv,.gh-off{padding:0 8px}.wb-a .btn{font-size:var(--fs-xs);letter-spacing:0}}
+@media (max-height:500px) and (max-width:860px){.gh-fac{display:none}.gh-off{margin-left:auto}}
+@media (max-height:500px) and (max-width:720px){.gh-t>.hq{display:none}.gh-t{gap:3px}.gh-t .btn{font-size:var(--fs-2xs);padding:0 5px}}
+/* a low window on a computer: the six slots got under the list of sets */
+@media (min-width:1101px) and (max-height:700px){.gd-main{--gc:62px;gap:6px}.gs-l{display:none}.gh2 .hero-mid>.panel{overflow:auto}.gh2 .gear-doll{flex:1 0 auto;min-height:452px}}
+@media (max-height:500px) and (max-width:720px){.gh2 .worn-box{padding-left:4px;padding-right:4px}.gh2 .worn-box .wb-a .btn{padding:0;gap:1px}.worn-box .wb-w{display:none}.worn-box .wb-a{display:flex}.worn-box .wb-a .btn{flex:1 1 auto;font-size:var(--fs-2xs);padding:0 3px;gap:2px;letter-spacing:0}}

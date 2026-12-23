@@ -126,6 +126,9 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
+let _better=null;
+// v1.1.4c: a long bag is drawn in portions. The first one fills the view in the frame the tab opens, the rest follows in the next moments
+function usePortions(n,first=42,step=36){const[k,setK]=useState(first);useEffect(()=>{if(k>=n)return;const t=setTimeout(()=>setK(k+step),k===first?200:24);return()=>clearTimeout(t)},[k,n]);return Math.max(k,first)}
 function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,onUnequipSlot,onSelChange,onAutoDis}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory}=run;
@@ -159,13 +162,15 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
   let filtered=pool.filter(it=>pass(it));
   const rarCount=tally("rar",it=>it.rarity),typeCount=tally("type",it=>it.slot),setCount=tally("set",it=>it.setId),mainCount=tally("main",it=>it.mainStat),subCount=tally(null,subsOf);
   // v1.0.9: ▲ on bag gear that would raise your Gear Advisor score in its slot (priorities follow the advisor, by default your art)
-  const better=useMemo(()=>{const o=new Set();const cfg=advSettings(run),c={};inventory.forEach(it=>{if(it.type==="equip"&&advBetter(run,it,cfg,c))o.add(it.id)});return o},[inventory,run.equips,run.buffs,run.martial,run.cl,run.mastery]);
+  const better=useMemo(()=>{const dep=[inventory,run.equips,run.buffs,run.martial,run.cl,run.mastery],pre=advSettings(run),key=JSON.stringify(pre);if(_better&&_better.key===key&&dep.every((x,i)=>x===_better.dep[i]))return _better.o;
+    const o=new Set();const cfg=advSettings(run),c={};inventory.forEach(it=>{if(it.type==="equip"&&advBetter(run,it,cfg,c))o.add(it.id)});_better={key,dep,o};return o},[inventory,run.equips,run.buffs,run.martial,run.cl,run.mastery]);
   const mainOpts=OPT.stat("Any main stat",{keep:k=>tab==="all"?mainCount[k]||k===mainF:mainsOf(tab).includes(k),count:mainCount}),subOpts=OPT.stat("Any substat",{count:subCount}).slice(1);
   filtered=[...filtered].sort((a,b)=>{
     if(sortMode==="set"){const sa=a.setId||"zzz",sb=b.setId||"zzz";if(sa!==sb)return sa<sb?-1:1}
     if(sortMode==="level")return(b.level||0)-(a.level||0);
     if(sortMode==="gs")return calcGearScore(b)-calcGearScore(a);
     return RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity)});
+  const seen=usePortions(filtered.length);
   const setOpts=OPT.set("All sets",{keep:st=>setCount[st.id]||st.id===setF,count:setCount});
   const nItems=inventory.filter(it=>it.type==="special").reduce((a,x)=>a+(x.count||1),0)+(run.pills||[]).length+(run.resetPills||0);
   const nGear=inventory.filter(it=>it.type==="equip").length;
@@ -203,7 +208,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
     </React.Fragment>}
     {view==="gear"&&(filtered.length===0?<div className="bag-empty">{(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>
     :<div className={`bag-grid ${locked?"dim45 no-pe":""}`}>
-      {filtered.map(item=>{const idx=inventory.indexOf(item);
+      {filtered.slice(0,seen).map(item=>{const idx=inventory.indexOf(item);
         const up=better.has(item.id);
         return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} up={up}
           drag={!locked&&item.type==="equip"?{from:"inv",idx,slot:item.slot}:null}

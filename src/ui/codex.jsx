@@ -51,7 +51,7 @@ const CODEX_CONCEPTS=[
     ["How it works","Each rank-up, from Lv.10 to Lv.90, gives one blessing out of three. Everybody gets the same choices; nothing is drawn by luck."],
     ["Path","Lv.10 picks a path. Lv.20 and Lv.90 belong to that path; the ranks between are the same for all paths."],
     ["What they do","Blessings change stats or add a mechanic of their own. They never change a skill."],
-    ["Changing","Free, at any time outside a battle."],["New path","A new path moves the Lv.20 and Lv.90 picks to the same place on that path."]],table:"bless",links:["st:spd","st:shieldpct"]},
+    ["Changing","Free, at any time outside a battle."],["New path","A new path clears the picks of Lv.20 and Lv.90; choose them again on that path."]],table:"bless",links:["st:spd","st:shieldpct"]},
   {k:"hunt",n:"Hunts, trial seals and Trophies",i:"\uE053",body:[
     ["Hunts","Five waves ending in a Hunt boss. Each Hunt drops the sets of its group. Legendary and Mythic gear only drop from Hard and Insane."],
     ["Trial seals","Optional: Fury (boss ATK +25%), Bulwark (HP +30%), Swiftness (SPD +15%), Escort (an elite joins). Each seal gives +1 Trophies and +4% for every drop to roll one rarity higher."],

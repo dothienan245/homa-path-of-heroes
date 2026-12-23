@@ -8,15 +8,12 @@ html[data-vt="zoom"] .crbar{view-transition-name:vt-mode}
 ::view-transition-group(vt-mode){animation-duration:.35s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 html[data-vt="back"]::view-transition-old(root){animation:.2s ease-in both vtOutFade}
 html[data-vt="back"]::view-transition-new(root){animation:.3s ease-out both vtInRise}
-html[data-vt="push-l"]::view-transition-old(root){animation:.18s ease-in both vtOutL}
-html[data-vt="push-l"]::view-transition-new(root){animation:.18s ease-out both vtInR}
-html[data-vt="push-r"]::view-transition-old(root){animation:.18s ease-in both vtOutR}
-html[data-vt="push-r"]::view-transition-new(root){animation:.18s ease-out both vtInL}
+html[data-slide="push-l"] .hub-view>*{animation:tabL .16s ease-out}html[data-slide="push-r"] .hub-view>*{animation:tabR .16s ease-out}
+@keyframes tabL{from{opacity:.35;transform:translateX(16px)}}@keyframes tabR{from{opacity:.35;transform:translateX(-16px)}}
+html[data-motion="reduced"][data-slide] .hub-view>*{animation-name:tabF}@keyframes tabF{from{opacity:.35}}
 html[data-vt="fade"]::view-transition-old(root),html[data-vt="fade"]::view-transition-new(root){animation-duration:.15s}
 @keyframes vtOutZoom{to{opacity:0;transform:scale(1.05)}}@keyframes vtInZoom{from{opacity:0;transform:scale(.96)}}
 @keyframes vtOutFade{to{opacity:0}}@keyframes vtInRise{from{opacity:0;transform:translateY(12px)}}
-@keyframes vtOutL{to{opacity:0;transform:translateX(-40px)}}@keyframes vtInR{from{opacity:0;transform:translateX(40px)}}
-@keyframes vtOutR{to{opacity:0;transform:translateX(40px)}}@keyframes vtInL{from{opacity:0;transform:translateX(-40px)}}
 html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important}
 html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation-duration:.12s!important;animation-iteration-count:1!important;transition-duration:.12s!important}
 html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}

@@ -26,7 +26,7 @@ function BoardRow({x,rank,sel,onOpen,mine}){
       <span className={`hb-el el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><AvatarFace av={x.card?.av} elem={x.elem}/></span>
       <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/>{mine&&<span>{" · You"}</span>}{x.why?<span className="hb-unv" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span></span>
       <span className="hb-num hb-lv"><b>{x.cl||1}</b></span>
-      <span className="hb-art"><span className="fs-xs c-1 hb-artn">{m?.name}</span><span className="hb-arts"><RarTag r={m?.rarity}/><SetChips eq={x.card?.eq} limit={4}/></span></span>
+      <span className="hb-art"><span className="hb-arts"><span className="fs-xs c-1 hb-artn">{m?.name}</span><RarTag r={m?.rarity}/></span><span className="hb-arts"><SetChips eq={x.card?.eq}/></span></span>
       <span className="hb-num"><b>{x.best}</b></span>
       <span className="hb-num hb-sea"><b data-notr>{x.sea?fmtDmg(x.sea):"—"}</b></span>
       <span className="hb-num"><b className="c-g">{pw}</b></span>
@@ -56,8 +56,9 @@ const badPart=w=>/skill|martial/.test(w)?"Martial Art":/gear|stat|enhance/.test(
 const BOARD_WHY={"older save":"an older save","imported save":"an imported save","reports":"reports from players","power mismatch":"Power does not match its build"};
 function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,locked,paused,onRecover}){
   const shut=locked||!!paused;   // v1.1.4b: one battle at a time — also when it waits on the main menu
-  const[data,setData]=useState(null);const[seaT,setSeaT]=useState(null);const[near,setNear]=useState(null);const[sel,setSel]=useState(null);const[sheet,setSheet0]=useState(false);const setSheet=v=>setSheet0(v&&getComputedStyle(document.querySelector(".hb-detp")).display==="none");   // where the panel stands beside the list it shows the choice; a hidden window would swallow the keys
- 
+  const[data,setData]=useState(null);const[seaT,setSeaT]=useState(null);const[near,setNear]=useState(null);const[sel,setSel]=useState(null);
+  // v1.1.4c: one thing is open at a time, the boss or a hero, and a second click closes it. Beside the list where there is room, over the screen on a phone
+  const narrow=useMedia("(max-width:700px),(max-height:500px)"),toggle=id=>setSel(s=>s===id?null:id),close=()=>setSel(null);
   const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));const[bad,setBad]=useState(()=>BOARD.bad(player.charId));const[waits,setWaits]=useState(false);
   const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
   const canFight=l2&&best>=PVP_RULES.boardFrom;const auto=TEL.agreedVer(2)>="1.1.2c";
@@ -72,10 +73,9 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
   const ready=seaT&&data,down=ready&&seaT.error&&data.error,seaTop=(seaT?.top||[]).filter(x=>x.sea>0);
   const rows=useMemo(()=>{const m=new Map();[...seaTop,...(data?.top||[]),...(near||[])].forEach(x=>m.has(x.hid)||m.set(x.hid,x));return[...m.values()].sort((a,b)=>(b.sea||0)-(a.sea||0)||((b.sea||0)?0:(b.best||0)-(a.best||0)))},[seaT,data,near]);
   const rankOf=x=>{const i=seaTop.findIndex(y=>y.hid===x.hid);return i<0?null:i+1};
-  // the season boss itself is shown until a hero is chosen
-  const cur=sel&&sel!=="boss"?rows.find(x=>x.hid===sel)||null:null,showBoss=!cur;
+  const cur=sel&&sel!=="boss"?rows.find(x=>x.hid===sel)||null:null,showBoss=sel==="boss",why=shut?"Locked during another battle.":best<SEASON.from?`Opens when you clear Endless stage ${SEASON.from}.`:!player.martial?"Wear a martial art first.":null;
   const seaRow=seaTop.findIndex(x=>x.hid===myHid);const seaMe=seaRow>=0?{best:seaTop[seaRow].sea,rank:seaRow+1}:BOARD.sea(player.charId);const seaOpen=best>=SEASON.from&&!!player.martial;
-  const bossCard=onClose=><SeasonDetail player={player} onFight={onSeason} canFight={seaOpen} locked={shut} why={shut?"Locked during another battle.":best<SEASON.from?`Opens when you clear Endless stage ${SEASON.from}.`:!player.martial?"Wear a martial art first.":null} me={seaMe} over={!!seaT?.over} firstName={seaT?.top?.[0]?.name} onClose={onClose}/>;
+  const bossCard=onClose=><SeasonDetail player={player} onFight={onSeason} canFight={seaOpen} locked={shut} why={why} me={seaMe} over={!!seaT?.over} firstName={seaT?.top?.[0]?.name} onClose={onClose}/>;
   const status=mine?(seaRow>=0?`rank ${seaRow+1}`:mine.status==="wait"?"appears after your next logged clear":"on the board"):null;
   const detail=cur&&<HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={shut} onChallenge={()=>onChallenge(cur)} onWatch={onWatch}
     onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))}/>;
@@ -101,29 +101,27 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
       <button className="btn btn--sm btn--primary" onClick={paused.resume}>⚔ Resume Battle</button><button className="btn btn--sm" onClick={paused.abandon}>Abandon it</button></div>}
     <div className="sea-b"><span className="sea-f"><img src={`${foeSrc(SEASON.boss,"void")}_face.webp`} alt="" draggable={false}/></span>
       <p><b>{SEASON.name}</b> <span className="c-2 fs-sm"><span>Season boss</span> · <SeasonLeft/></span></p>
-      <span className="fs-sm sea-me">{seaMe?<React.Fragment><span>Your best:</span> <b data-notr>{fmtDmg(seaMe.best)}</b>{seaMe.rank?<span>{` · rank ${seaMe.rank}`}</span>:null}</React.Fragment>:null}</span>
-      <span className="row gap-2"><button className={`btn${showBoss?" is-sel":""}`} onClick={()=>{setSel("boss");setSheet(true)}}>Details</button>
+      <span className="fs-sm sea-me">{seaMe?<React.Fragment><span>Your best:</span> <b data-notr>{fmtDmg(seaMe.best)}</b>{seaMe.rank?<span>{` · rank ${seaMe.rank}`}</span>:null}</React.Fragment>:why&&!paused&&!locked?<span className="c-2">{why}</span>:null}</span>
+      <span className="row gap-2"><button className={`btn sea-tg${showBoss?" is-sel":""}`} aria-expanded={showBoss} onClick={()=>toggle("boss")}><span>Details</span><span className="chev" aria-hidden="true"/></button>
         <button className="btn btn--primary" disabled={!seaOpen||shut} onClick={onSeason}>{!seaOpen||shut?"🔒 Fight":"⚔ Fight"}</button></span></div>
-    <div className="hb-grid">
+    {showBoss&&!narrow&&<div className="panel sea-dock">{bossCard()}</div>}
+    <div className={`hb-grid${cur&&!narrow?" two":""}`}>
       <div className="panel hb-listp">
         <div className="hb-colh fs-xs c-2" aria-hidden="true"><span className="ta-c">Rank</span><span/><span>Hero</span><span className="ta-c">Level</span><span>Martial Art · sets</span><span className="ta-c">Endless</span><span className="ta-c">Boss damage</span><span className="ta-c">Total Power</span></div>
         <div className="hb-list">
           {!ready&&<div className="c-2 fs-sm ta-c hb-empty">Loading…</div>}
           {down&&<div className="c-2 fs-sm ta-c hb-empty">The Hero Board cannot be reached right now.</div>}
           {ready&&!down&&!rows.length&&<div className="c-2 fs-sm ta-c hb-empty">No hero has been entered this season yet.</div>}
-          {rows.map(x=><BoardRow key={x.hid} x={x} rank={rankOf(x)||"—"} sel={cur&&cur.hid===x.hid} mine={x.hid===myHid} onOpen={()=>{setSel(x.hid);setSheet(true)}}/>)}
+          {rows.map(x=><BoardRow key={x.hid} x={x} rank={rankOf(x)||"—"} sel={cur&&cur.hid===x.hid} mine={x.hid===myHid} onOpen={()=>toggle(x.hid)}/>)}
         </div>
         {locked?<div className="fs-xs c-2 mt-2">🔒 A battle is in progress: you can look, but duels and the season boss are locked.</div>
           :best<PVP_RULES.boardFrom&&<div className="fs-xs c-2 mt-2">The Hero Board, duels and the season boss open at Endless stage 20.</div>}
       </div>
-      <div className="panel hb-detp">{showBoss?bossCard():detail||<div className="c-2 fs-sm ta-c hb-empty">Choose a hero to see the build.</div>}</div>
+      {cur&&!narrow&&<div className="panel hb-detp">{detail}</div>}
     </div>
-    {sheet&&showBoss&&<div className="hb-sheet" role="dialog" aria-modal="true" aria-label={SEASON.name} onClick={e=>{if(e.target===e.currentTarget)setSheet(false)}}>
-      <div className="panel hb-sheetp"><div className="hb-grip" aria-hidden="true"/>{bossCard(()=>setSheet(false))}</div></div>}
-    {sheet&&cur&&<div className="hb-sheet" role="dialog" aria-modal="true" aria-label={cur.name} onClick={e=>{if(e.target===e.currentTarget)setSheet(false)}}>
-      <div className="panel hb-sheetp"><div className="hb-grip" aria-hidden="true"/>
-        <HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={shut} onChallenge={()=>{setSheet(false);onChallenge(cur)}} onWatch={onWatch&&((x,ev)=>{setSheet(false);onWatch(x,ev)})} onClose={()=>setSheet(false)}
-          onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))}/></div></div>}
+    {sel&&narrow&&(showBoss||cur)&&<div className="hb-sheet" role="dialog" aria-modal="true" aria-label={showBoss?SEASON.name:cur.name} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+      <div className="panel hb-sheetp">{showBoss?bossCard(close):<HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={shut} onChallenge={()=>{close();onChallenge(cur)}} onWatch={onWatch&&((x,ev)=>{close();onWatch(x,ev)})} onClose={close}
+          onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))}/>}</div></div>}
   </div>}
 // v1.1.3b: during a battle the board is drawn from the hero as it was when the tab opened, so a running Auto fight does not reload it
 const HeroBoardInRun=React.memo(HeroBoardView);

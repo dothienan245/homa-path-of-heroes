@@ -181,6 +181,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
   const[tipFoe,setTipFoe]=useState(null);const tf=tipFoe&&run.enemies.find(e=>e.id===tipFoe.id&&e.hp>0);const tipT=useRef(null);
   const foeIn=(e,el)=>{if(byTouch())return;clearTimeout(tipT.current);tipT.current=setTimeout(()=>setTipFoe({id:e.id,el}),180)},foeOut=()=>{clearTimeout(tipT.current);setTipFoe(null)};useEffect(()=>()=>clearTimeout(tipT.current),[]);
   useEffect(()=>warmFoes(run),[run.mode,run.stage]);
+  useEffect(()=>{const b=FIELD_BG[run.mode]||"story",t=getTheme()==="kim-da"?"night":"day";keepBattlePics([`assets/bg/${b}_${t}.webp`,...run.enemies.filter(e=>FOE_ART[e.defId]).flatMap(e=>[".webp","_face.webp"].map(x=>foeSrc(e.defId,e.elemId)+x))])},[run.mode,run.stage,run.wave]);
   const pw=useMemo(()=>powerOf(run),[run.equips,run.cl,run.buffs,run.martial,run.masteryLv,run.elemId]);
   return(<div className="battle" data-speed={autoSpeed===2?2:1}>
     <CrBar run={run}/>

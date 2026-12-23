@@ -1,12 +1,19 @@
 /* v1.1.2: Hero Board tab — list | detail; a bottom sheet on narrow screens */
-.hb-tab{display:flex;flex-direction:column;gap:.5rem;min-height:0;text-align:left;width:100%;max-width:1320px;margin:0 auto;padding:var(--sp-3) var(--sp-4)}
+.hb-tab{display:flex;flex-direction:column;gap:.5rem;min-height:0;flex:1;box-sizing:border-box;text-align:left;width:100%;max-width:1320px;margin:0 auto;padding:var(--sp-3) var(--sp-4)}
 .hb-top{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem}.hb-mine{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
 .hb-rules{border:1px solid var(--gold);border-radius:8px;background:var(--gold-wash);padding:.35rem .6rem;font-size:var(--fs-xs)}
 .hb-rules>summary{cursor:pointer;display:flex;gap:.5rem;align-items:center;list-style:none;min-height:28px}.hb-rules>summary::-webkit-details-marker{display:none}
 .hb-rules[open] .hb-rsum{display:none}.hb-rchips{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:.3rem}
-.hb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:.75rem;align-items:start;min-height:0}
-.hb-listp,.hb-detp{padding:.6rem;min-width:0}.hb-detp{position:sticky;top:0}
-.hb-colh,.hb-row{display:grid;grid-template-columns:2rem 2.4rem minmax(7rem,1.5fr) 3rem minmax(7rem,1.2fr) 3.2rem 4.4rem;gap:.5rem;align-items:center}
+/* v1.1.4c: the list has the whole width until a hero is opened. List and details each scroll inside the window, so nothing runs out of it */
+.hb-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto);gap:.75rem;align-items:start;min-height:0;flex:0 1 auto}.hb-grid.two{grid-template-columns:minmax(0,1fr) clamp(300px,34%,440px)}
+.hb-listp,.hb-detp{padding:.6rem;min-width:0;max-height:100%;box-sizing:border-box}.hb-listp{display:flex;flex-direction:column;container-type:inline-size}.hb-detp{overflow:auto;container-type:inline-size}.sea-dock+.hb-grid{flex:1 1 0}.hb-listp>.hb-list{min-height:0}.hb-list>.hb-row{flex:none}
+@container (max-width:350px){.hb-gd{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.hb-colh,.hb-row{display:grid;grid-template-columns:2rem 2.4rem minmax(0,1.2fr) 3rem minmax(0,1.5fr) 3.4rem 4.6rem 4.4rem;gap:.6rem;align-items:center}
+.hb-art{gap:3px}.hb-arts .rar-tag{flex:none}.hb-row .hb-sets{flex-wrap:wrap;white-space:normal;overflow:visible;gap:3px 4px}
+/* the columns follow the width of the list itself: first the level goes (the rank says it), then the gaps shrink; the sets are always shown whole */
+@container (max-width:760px){.hb-colh,.hb-row{grid-template-columns:1.6rem 2.3rem minmax(0,1fr) minmax(8.6rem,1.15fr) 2.9rem 4.1rem 4rem;gap:.4rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
+@container (max-width:560px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) minmax(6.6rem,1fr) 2.5rem 3.4rem 3.2rem;gap:.3rem}.hb-row{padding:.35rem .4rem}.hb-colh{padding-left:.4rem;padding-right:.4rem}.hb-row .hb-who b{white-space:normal;line-height:1.2}}
+@container (max-width:460px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) minmax(5.2rem,.9fr) 3.4rem 3.2rem}.hb-colh>span:nth-child(6),.hb-row>.hb-num:nth-child(6){display:none}}
 .hb-colh{padding:0 .6rem .25rem}.hb-colh>span:nth-child(6){white-space:nowrap}.hb-list{display:flex;flex-direction:column;gap:4px;overflow:auto}
 .hb-row{width:100%;text-align:left;padding:.4rem .6rem;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--inset)}
 .hb-row.sel{border-color:var(--gold);background:var(--gold-wash)}.hb-row.mine{box-shadow:inset 3px 0 0 var(--gold)}
@@ -21,15 +28,15 @@
 .hb-gdic{grid-area:i;font-family:HoMaIcons,serif;font-size:1.5rem;line-height:1}
 .hb-gds{grid-area:s;line-height:1.3}.hb-gdx{opacity:.5;border-style:dashed}
 .hb-stats{grid-template-columns:1fr 1fr 2fr!important}.hb-unv{color:#d9a441}.hb-unvb{padding:.3rem .5rem;border-radius:6px;background:color-mix(in srgb,#d9a441 12%,transparent)}
-.hb-sets{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-setl{font-weight:500;line-height:1.5}
+.hb-setl{font-weight:500;line-height:1.5}
 .hb-gdi{background:var(--panel)!important;border-left-width:1px!important}
-.hb-sheet{display:none}
-@media(max-width:700px){.hb-grid{grid-template-columns:1fr}.hb-detp{display:none}
-  .hb-sheet{display:flex;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);align-items:flex-end}
-  .hb-sheetp{width:100%;max-height:80vh;overflow:auto;border-radius:14px 14px 0 0;padding:.6rem .75rem 1rem}
-  .hb-grip{width:40px;height:4px;border-radius:2px;background:var(--line-strong);margin:0 auto .5rem}
-  .hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 2.4rem 2.6rem 3.6rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art{display:none}}
-@media(min-width:701px){.hb-sheet{display:none!important}}
+.hb-sheet{display:flex;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center}
+.hb-sheetp{width:100%;max-width:920px;max-height:86dvh;overflow:auto;border-radius:14px 14px 0 0;padding:.75rem;box-sizing:border-box}
+@media(max-height:500px) and (orientation:landscape){.hb-sheet{align-items:center}.hb-sheetp{max-height:calc(100dvh - 12px);width:calc(100% - 16px);border-radius:12px;padding:8px 12px}}
+/* on a phone the page scrolls as one, the list has no scroll of its own */
+@media(max-height:500px),(max-width:700px){.hb-tab{flex:none}.hb-grid{display:block}.hb-listp{max-height:none}.hb-top .hb-mine>.fs-sm:has(+.btn){display:none}}
+/* a low window: the open boss stands in place of the list */
+@media(min-width:701px) and (max-height:780px){.sea-dock+.hb-grid{display:none}}
 .pvp-rep{max-width:640px;width:94%;text-align:left}.pvp-rh{display:flex;gap:.6rem;align-items:center;margin-bottom:.5rem}
 .pvp-sum td:nth-child(n+2),.pvp-sum th:nth-child(n+2){text-align:right}.pvp-hp{margin:.5rem 0 0}.pvp-k{display:inline-block;width:14px;height:3px;margin:0 4px 2px 8px;vertical-align:middle}
 .pvp-sk td:first-child,.pvp-sk th:first-child,.pvp-sum td:first-child{text-align:left}

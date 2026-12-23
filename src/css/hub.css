@@ -45,8 +45,10 @@
 /* ---- hunt preparation */
 .hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);text-align:left}
 .hp-sets,.hp-seals{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1)}
-.hp-set,.hp-seal{justify-content:flex-start;gap:8px;min-height:52px;padding:4px 8px;text-align:left}
-.hp-set>span>b,.hp-seal b{display:block;font-size:var(--fs-sm)}.hp-set .ss-r{padding:0;gap:8px}
+.hp-set,.hp-seal{justify-content:flex-start;gap:8px;min-height:52px;padding:4px 8px;text-align:left}.hp-set{min-height:42px;font-size:var(--fs-sm)}
+/* v1.1.4c: the chosen set with all its steps, 6 pieces included, in a box that keeps its height from set to set */
+.hp-steps{margin-top:6px;padding:8px 12px;font-size:var(--fs-sm);line-height:1.4;min-height:8.6em;box-sizing:border-box}.hp-steps .ss-r{padding:3px 0;gap:14px}
+.hp-seal b{display:block;font-size:var(--fs-sm)}
 .hp-rar{display:flex;flex-wrap:wrap;gap:4px}
 .hp-r{display:inline-flex;gap:6px;align-items:center;font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--rad-s);background:var(--inset);border:1px solid var(--cat);color:var(--text)}
 .btn:has(>.hp-bf){min-height:44px;padding-left:6px}.hp-bf{display:inline-block;flex:none;width:36px;height:36px;margin-right:2px;vertical-align:middle;border-radius:50%;overflow:hidden;background:var(--inset);border:1px solid var(--line-strong)}
@@ -54,7 +56,10 @@
 .hp-sp{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:var(--fs-sm)}
 .hp-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--line)}
 .hp-rew{font-size:var(--fs-sm);color:var(--text)}
-@media(max-width:720px){.hp-grid,.hp-sets,.hp-seals{grid-template-columns:1fr}}
+.hunt-prep{display:flex;flex-direction:column;overflow:hidden}.hunt-prep>.modal-h,.hp-foot{flex:none}.hunt-prep>.hp-grid{overflow:auto;min-height:0}   /* v1.1.4c: the Start button is always in sight, the choices scroll above it */
+@media(max-width:720px) and (orientation:portrait){.hp-grid{grid-template-columns:1fr}}
+@media(max-height:660px){.hp-foot{margin-top:8px;padding-top:8px}}
+@media(max-height:500px) and (orientation:landscape){.hunt-prep{padding:8px 12px}.hunt-prep>.modal-h{margin-bottom:2px}.hp-steps{font-size:var(--fs-xs);padding:4px 10px}.hp-foot{flex-wrap:nowrap;margin-top:4px;padding-top:5px}.hp-foot>.row{flex:none}.hp-rew{font-size:var(--fs-xs)}.hp-foot .btn-lg{min-height:40px;padding:0 14px}}
 /* ---- factions (Warframe Syndicates-style) */
 /* ---- shop */
 .shop{display:flex;flex-direction:column;gap:var(--sp-3)}

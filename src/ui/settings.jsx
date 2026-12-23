@@ -37,9 +37,11 @@ function applyMotion(m){document.documentElement.dataset.motion=m;try{localStora
 // v1.0.7: screen changes go through the browser's View Transitions (like PowerPoint transitions):
 // "zoom" = the clicked card grows into the battle (Morph), "back" = fade back to the hub, "push-l/-r" = tabs slide.
 // Without the API (or with motion Off) the change is instant; Reduced turns every kind into a short cross-fade.
-let _vtBusy=false;
+let _vtBusy=false,_slideT=0;
 function withTransition(kind,fn,srcEl){
   const root=document.documentElement;const m=root.dataset.motion||"full";
+  // v1.1.4c: a tab changes at once and slides in by CSS. A View Transition took two pictures of the whole screen and let no click through until it was over
+  if(kind==="push-l"||kind==="push-r"){clearTimeout(_slideT);if(m!=="off"){root.dataset.slide=kind;_slideT=setTimeout(()=>delete root.dataset.slide,240)}fn();return}
   if(m==="off"||!document.startViewTransition||_vtBusy){fn();return}
   root.dataset.vt=m==="reduced"?"fade":kind;
   if(srcEl&&kind==="zoom"&&m!=="reduced")srcEl.style.viewTransitionName="vt-mode";
@@ -77,7 +79,7 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
     <TabModeRow/>
     {setLootPop&&<div className="set-row"><span>Loot window</span>
       <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.1.4b</span></div>
+    <div className="set-row"><span>Version</span><span className="c-2">v1.1.4c</span></div>
     <div className="set-row"><span>Copyright</span><span className="c-2" data-notr>© 2026 Đỗ Thiên Ân</span></div>
     {TEL.ready()&&<div className="set-row"><span>Play data</span><button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>{"Manage…"}</button></div>}
     {TEL.ready()&&<div className="set-row"><span>Feedback</span><button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>{"💬 Send feedback"}</button></div>}

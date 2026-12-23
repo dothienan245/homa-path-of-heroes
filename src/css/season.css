@@ -14,15 +14,16 @@
 /* over the field: damage in place of an HP bar, and the five steps of its round */
 .bb-round{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:2px 0 0 10px}.bb-round i{height:9px;border-radius:2px;background:color-mix(in srgb,var(--text) 30%,var(--panel));border:1px solid color-mix(in srgb,var(--text) 55%,transparent)}
 .bb-round i.open{background:var(--gold)}.bb-round i.big{background:#a8321f}.bb-round i.on{outline:2px solid var(--text);outline-offset:1px}.bb-n .el-dot.el--void{display:none}
-/* Hero Board with one more column */
-@media(min-width:1000px){.hb-colh,.hb-row{grid-template-columns:2rem 2.4rem minmax(7rem,1.5fr) 2.8rem minmax(6.5rem,1.1fr) 2.8rem 4.6rem 4.2rem}}
 .hb-row .hb-sea{color:var(--el-void);font-variant-numeric:tabular-nums}.hb-el .hero-face{width:100%;height:100%}
-@media(max-width:700px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 3rem 4rem 3.2rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
-  .sea-b{grid-template-columns:auto minmax(0,1fr) auto;padding:6px 10px}.sea-b .sea-me{grid-column:2/-1;text-align:left}}
-@media(max-height:500px) and (orientation:landscape){.sea-b .sea-f{width:38px;height:38px}.sea-b{padding:4px 10px}}
-@media(min-width:701px) and (max-width:999px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.2rem minmax(0,1fr) 3rem 4rem 3.2rem;gap:.35rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
-@media(max-height:500px) and (orientation:landscape){.sea-b{grid-template-columns:auto minmax(0,1fr) auto auto}.sea-b .sea-me{grid-column:auto;text-align:right}}
-@media(max-height:500px) and (max-width:780px) and (orientation:landscape){.hb-colh,.hb-row{grid-template-columns:2rem minmax(0,1fr) 2.8rem 3.6rem;gap:.35rem}.hb-colh>span:nth-child(2),.hb-row>.hb-el,.hb-colh>span:nth-child(8),.hb-row>.hb-sea+.hb-num{display:none}.hb-who b{white-space:normal;line-height:1.2}.hb-row .hb-code{display:none}}
+.sea-tg .chev{margin-left:6px}.sea-tg[aria-expanded="true"] .chev{transform:rotate(45deg)}
+@media(max-width:700px){.sea-b{grid-template-columns:auto minmax(0,1fr) auto;padding:6px 10px}.sea-b .sea-me{grid-column:2/-1;text-align:left}}
+@media(max-height:500px) and (orientation:landscape){.sea-b{padding:4px 10px;grid-template-columns:auto minmax(0,1fr) auto auto}.sea-b .sea-me{grid-column:auto;text-align:right}.sea-b .sea-f{width:38px;height:38px}}
+/* v1.1.4c: the boss in two columns under its bar: who it is, then what it does. It takes the place of the list where the window is low, and scrolls inside itself at worst */
+.sea-dock{padding:12px 14px;flex:0 1 auto;min-height:0;overflow:auto}.sea-1,.sea-2{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.sea-d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 26px;align-items:start}.sea-2{position:relative}.sea-2>.panel-t{margin:0}.sea-2>[data-close]{position:absolute;right:0;top:-4px}
+.sea-dock .sea-pic{width:128px}
+@media(max-width:700px) and (orientation:portrait){.sea-d{grid-template-columns:minmax(0,1fr)}.sea-2{position:static}}
+@media(max-height:500px) and (orientation:landscape){.sea-2>.panel-t{min-height:38px;display:flex;align-items:center;padding-right:52px}.sea-d{gap:8px 18px}.sea-d .sea-pic{width:84px}.sea-r,.so-l,.sea-h p,.sea-w{font-size:var(--fs-xs);line-height:1.3}.sea-r{gap:3px 10px}.so-l li{padding:3px 8px}.sea-w{padding:4px 8px}.sea-w .fs-sm{font-size:var(--fs-xs)}.sea-wp{width:36px}.sea-2 .hb-fight{min-height:36px}}
 /* profile pictures */
 .hub-char .hc-fig .hc-av.btn{position:absolute;right:8px;bottom:8px;z-index:2;width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--text);background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .hc-av::after{content:"";position:absolute;inset:-7px}

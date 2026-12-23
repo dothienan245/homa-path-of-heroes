@@ -1,5 +1,12 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.4c",date:"23/12/2026",changes:[
+    {cat:"Speed",items:["Tabs open without a wait: pictures stay loaded once seen, a large bag is drawn in portions, and nothing blocks your clicks while a tab slides in"]},
+    {cat:"Hero Board",items:["Details of the season boss open and close with one button, and always fit the window","The list uses the whole width, and every set a hero wears is shown. A second click on a hero closes its details"]},
+    {cat:"Hunt",items:["The set you hunt for shows all its steps, 6 pieces included, and the Start button is always in sight"]},
+    {cat:"Equipment",items:["Take off all six pieces with one button, and put them back on with a second click","The ? button of the upgrade window no longer covers the main stat","In a low window the six slots no longer lie over the list of sets"]},
+    {cat:"Martial Arts",items:["An upgrade branch says only what it gives at +5, +10 or +15"]},
+    {cat:"Blessings",items:["The tree answers at once: flowers open and close, the branch bends to its new place, and a second click on the tree picks what you point at","A new path at Lv.10 starts its own branches at Lv.20 and Lv.90 again"]}]},
   {ver:"v1.1.4b",date:"23/12/2026",changes:[
     {cat:"Battle",items:["Your hero and every creature keep one size in all stages and modes; before, the view stepped back by a different amount for each boss. The bar of a boss stands on the left, so tall bosses have room"]},
     {cat:"Hero Board",items:["One table instead of three, ranked by the damage dealt to the season boss. Who has not fought it yet follows by Endless stage","The season boss and duels are locked while another battle waits to be finished","The texts say what opens at Endless stage 20: the Hero Board, duels and the season boss","On small phones every value stands under its heading again"]},
