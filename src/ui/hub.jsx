@@ -66,9 +66,11 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave
       <div className="hub-modes">
         <ModeCard m={MODES.normal} onClick={e=>onMode("normal",e)} vt="mode">
           {player.storyCleared?<span className="mc-x">Cleared</span>:<span className="mc-rec near">{`Recommended ~${recPower("normal",1)} at stage 1 → ~${recPower("normal",10)} at stage 10`}</span>}</ModeCard>
-        <ModeCard m={MODES.endless} locked={!player.storyCleared} onClick={e=>onMode("endless",e)} vt="mode">
+        {/* v1.1.4e: after a new start from Stage 1 the best stage is one click away */}
+        <div className="mc-w"><ModeCard m={MODES.endless} locked={!player.storyCleared} onClick={e=>onMode("endless",e)} vt="mode">
           {!player.storyCleared?<span className="mc-x">Clear Story first</span>:
             <React.Fragment><span className="mc-x">{`Best Stage ${Math.max(1,best)} · Milestone boss at Stage ${ms}`}</span><RecPw pw={pw} rec={recPower("endless",from<best?from:best+1)}/></React.Fragment>}</ModeCard>
+          {player.storyCleared&&from<best&&<button className="btn btn--sm mc-best" onClick={e=>onMode("endless",e,{best:true})}>{`Continue from the best stage · Stage ${best}`}</button>}</div>
         {HUNT_GROUPS.map(g=>{const m=MODES[g.id];const c=player.huntClears?.[g.id];
           return <ModeCard key={g.id} m={m} locked={!player.storyCleared} onClick={()=>onHunt(g.id)}>
             {!player.storyCleared?<span className="mc-x">Clear Story first</span>:
