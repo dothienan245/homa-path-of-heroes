@@ -174,9 +174,10 @@ Object.assign(I18N_VI_NUM,{
 _R(/^Hunt, (Easy|Medium|Hard|Insane)$/,m=>`Săn, ${T(m[1])}`);
 // ---- The new start
 Object.assign(I18N_VI,{
-  "A new start":"Khởi đầu mới","Begin":"Bắt đầu","Download the old save":"Tải bản lưu cũ","Memento of v1.1.3":"Kỷ vật v1.1.3",
+  "A new start":"Khởi đầu mới","Begin":"Bắt đầu",
   "Version 1.1.4 rebuilds combat, gear and growth. So that everybody stands on the same line, all heroes begin again, this one time.":"Bản 1.1.4 làm lại luật chiến đấu, trang bị và cách mạnh lên. Để mọi người cùng một vạch xuất phát, tất cả nhân vật bắt đầu lại, chỉ một lần này.",
-  "Your name stays, and this record stays with your new hero (Encyclopedia → Achievements). The old save is kept in this browser but can no longer be played.":"Tên của bạn được giữ, và kỷ vật này đi theo nhân vật mới (Bách khoa → Thành tựu). Bản lưu cũ vẫn nằm trong trình duyệt nhưng không chơi tiếp được.",
+  "Heroes from earlier versions, with their names and achievements, have been deleted from this browser. Your settings stay.":"Nhân vật từ các bản trước, cùng tên và thành tựu, đã được xóa khỏi trình duyệt này. Cài đặt của bạn được giữ nguyên.",
+  "If you shared play data, the server keeps it to balance the game. You can delete it in Settings → Play data.":"Nếu bạn từng chia sẻ dữ liệu chơi, máy chủ vẫn giữ để cân bằng game. Bạn có thể xóa trong Cài đặt → Dữ liệu chơi.",
   "❌ This save is from before v1.1.4 and can no longer be loaded":"❌ Bản lưu này có từ trước v1.1.4, không còn nạp được",
   "This code belongs to a hero from before v1.1.4. Every hero has begun again since.":"Mã này thuộc về nhân vật có từ trước v1.1.4. Từ bản đó mọi nhân vật đã bắt đầu lại."
 });
@@ -200,6 +201,7 @@ Object.assign(I18N_VI,{
   "⏳ Too many battles this hour — try again later":"⏳ Đã đánh quá nhiều trận trong giờ này, hãy thử lại sau","❌ Wear a martial art first":"❌ Hãy mang một công pháp trước","(takes 50% more damage)":"(nhận thêm 50% sát thương)",
   "Change picture":"Đổi ảnh hồ sơ","Profile picture":"Ảnh hồ sơ","First place":"Hạng nhất","First place against the season boss":"Hạng nhất đánh boss mùa","First place, season boss":"Hạng nhất boss mùa",
   "Others can watch your best battle.":"Người khác có thể xem lại trận tốt nhất của bạn.","Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats":"Boss mùa: các trận bạn đánh. Người chơi khác có thể xem lại trận tốt nhất; game của họ nhận bộ trang bị của bạn để đánh lại trận đó và không hiện chỉ số",
+  "📌 The game has a new address. Save this page":"📌 Game có địa chỉ mới, hãy lưu lại trang này",
   "📌 The game has a new address. Your hero came along; save this page":"📌 Game có địa chỉ mới. Nhân vật của bạn đã được mang theo, hãy lưu lại trang này",
   "Replay":"Xem lại","▶ Watch boss battle":"▶ Xem trận boss mùa","Watch again":"Xem lại lần nữa",
   "✓ Fought again on this device: the same damage as on the board":"✓ Đã đánh lại trên máy này: sát thương khớp với bảng","⚠ Fought again on this device: the damage is not the one on the board":"⚠ Đã đánh lại trên máy này: sát thương không khớp với bảng",
@@ -218,7 +220,7 @@ _R(/^Duel · turn (\d+)$/,([,n])=>`Song đấu · lượt ${n}`);_R(/^Season bos
 // ---- change log
 Object.assign(I18N_VI,{
   "Profile":"Hồ sơ",
-  "Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Your name stays, and a memento keeps the level, stage and Power you reached":"Mọi nhân vật bắt đầu lại, chỉ một lần này: luật chiến đấu, trang bị và cách mạnh lên đều làm lại, để ai cũng cùng vạch xuất phát. Tên của bạn được giữ, và kỷ vật ghi lại cấp, ải và Lực chiến đã đạt",
+  "Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Heroes from earlier versions, with their names and achievements, are deleted from your browser":"Mọi nhân vật bắt đầu lại, chỉ một lần này: luật chiến đấu, trang bị và cách mạnh lên đều làm lại, để ai cũng cùng vạch xuất phát. Nhân vật từ các bản trước, cùng tên và thành tựu, được xóa khỏi trình duyệt của bạn",
   "The Primal Hollow waits on the Hero Board until the end of 15 January 2027. It cannot fall: what counts is the damage you deal before you do. It is Void, so no faction is strong or weak against it":"Thái Hư chờ trên Bảng Anh Hùng tới hết ngày 15/01/2027. Nó bất tử: điều được tính là sát thương bạn gây ra trước khi ngã. Nó thuộc hệ Hư Không, không phe nào khắc hay bị khắc",
   "First place wins a profile picture made for them":"Người đứng đầu nhận một ảnh hồ sơ vẽ riêng",
   "A column for the damage dealt to the season boss, and a ranking of its own beside Endless":"Thêm cột sát thương gây ra cho boss mùa, và một bảng xếp hạng riêng bên cạnh Vô Tận",

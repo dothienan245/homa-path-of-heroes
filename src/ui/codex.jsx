@@ -193,7 +193,7 @@ function CodexPage({k,run}){
         <p className="fs-xs c-2">{kind==="boss"?"Last wave of the stage. Milestone bosses have +30% HP.":"Before trial seals and faction effects."}</p></CxSec>
       <CxRel keys={[...fx.map(f=>"fx:"+f),kind==="hunt"?"c:hunt":kind==="boss"?"c:endless":"c:received"]}/></article>}
   if(k==="page:achieve")return <article className="cx-art">{head("🏆","Achievements","Your records")}
-    <div className="cx-list">{CODEX_ACH.map(a=><div key={a.k} className="cx-row static"><span className="cx-ci">{a.icon}</span><span className="f1">{a.label}</span><b className="c-g">{(run?.achievements||{})[a.k]||0}</b></div>)}</div>{run?.memento&&<CxSec t="Memento of v1.1.3"><Memento m={run.memento}/></CxSec>}</article>;
+    <div className="cx-list">{CODEX_ACH.map(a=><div key={a.k} className="cx-row static"><span className="cx-ci">{a.icon}</span><span className="f1">{a.label}</span><b className="c-g">{(run?.achievements||{})[a.k]||0}</b></div>)}</div></article>;
   return null;
 }
 // ---- the frame: top bar (back, path, search), list column, page column

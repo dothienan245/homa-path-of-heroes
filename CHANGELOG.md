@@ -11,10 +11,10 @@ A new start for everyone, a season boss, rebuilt combat, and a new address. Save
 Khởi đầu mới cho mọi người, boss mùa, luật chiến đấu làm lại và địa chỉ mới. Bản lưu từ trước 1.1.4 không chơi tiếp được.
 
 ### New address / Địa chỉ mới
-- The game moved to https://con-duong-anh-hung.do-thienan-contact.workers.dev. The old address opens it by itself and takes your hero along, in the browser you already play in. / Game chuyển sang địa chỉ trên. Địa chỉ cũ tự mở trang mới và mang nhân vật theo, trong đúng trình duyệt bạn vẫn chơi.
+- The game moved to https://con-duong-anh-hung.do-thienan-contact.workers.dev. The old address opens it by itself and takes your 1.1.4 hero and settings along, in the browser you already play in. / Game chuyển sang địa chỉ trên. Địa chỉ cũ tự mở trang mới và mang nhân vật 1.1.4 cùng cài đặt theo, trong đúng trình duyệt bạn vẫn chơi.
 
 ### A new start / Khởi đầu mới
-- Every hero begins again, this one time. Your name stays, and a memento keeps the level, stage and Power you reached. / Mọi nhân vật bắt đầu lại, chỉ một lần này. Tên được giữ, và kỷ vật ghi lại cấp, ải và Lực chiến đã đạt.
+- Every hero begins again, this one time. Heroes from earlier versions, with their names and achievements, are deleted from your browser; settings stay. / Mọi nhân vật bắt đầu lại, chỉ một lần này. Nhân vật từ các bản trước, cùng tên và thành tựu, được xóa khỏi trình duyệt; cài đặt giữ nguyên.
 
 ### Season boss / Boss mùa
 - The Primal Hollow waits on the Hero Board until the end of 15 January 2027 (Vietnam time). It cannot fall: what counts is the damage you deal before you do. / Thái Hư chờ trên Bảng Anh Hùng tới hết ngày 15/01/2027. Nó bất tử: điều được tính là sát thương gây ra trước khi bạn ngã.

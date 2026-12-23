@@ -1014,7 +1014,7 @@ Bước 1–2 làm trước vì mọi bước sau dùng token. Màn chiến đ�
 | Máy chủ (Bảng Anh Hùng, song đấu, boss mùa, mã khôi phục, dữ liệu chơi) | https://homa-telemetry.do-thienan-contact.workers.dev | **Dán tay** `server/worker.js` vào Cloudflare |
 | Cơ sở dữ liệu | D1 `homa-telemetry` | Máy chủ tự tạo bảng còn thiếu |
 
-- **Không tắt GitHub Pages.** Trang cũ là nơi duy nhất đọc được bản lưu của người chơi cũ. Nó đóng gói các khoá `homa_*`, mở trang mới và để dữ liệu sau dấu `#` (phần này không gửi lên máy chủ nào). Bản gốc ở trang cũ vẫn còn nguyên.
+- **Không tắt GitHub Pages.** Người chơi cũ vẫn mở địa chỉ đó, và cài đặt cùng nhân vật 1.1.4 của họ nằm ở đó. Trang cũ đóng gói các khoá `homa_*`, mở trang mới và để dữ liệu sau dấu `#` (phần này không gửi lên máy chủ nào). Nhân vật 1.1.4 ở trang cũ vẫn còn nguyên.
 - Trang cũ chỉ chuyển người chơi đi khi `here.json` của trang mới trả lời. Nếu trang mới hỏng, trang cũ vẫn chơi được như thường.
 - Trang mới không ghi đè nhân vật đã có. Nếu người chơi không tới từ trang cũ, game hỏi trước khi nhận.
 - Mã chuyển nhà nằm ở đầu `src/page.html`. Đổi địa chỉ lần nữa thì sửa: `NEW` ở đó, `ORIGINS` trong `server/worker.src.js` (rồi dán lại máy chủ), `_headers`, `tests/e2e/move.py` và README.
@@ -1030,7 +1030,8 @@ Bước 1–2 làm trước vì mọi bước sau dùng token. Màn chiến đ�
 
 ### 11.3 Khởi đầu mới
 
-- Bản lưu mang số kỷ nguyên (`era` = 2). Bản lưu không có số này không chơi tiếp được; game giữ tên, tạo kỷ vật và cất bản cũ ở khoá `homa_save_1_1_3`.
+- Bản lưu mang số kỷ nguyên (`era` = 2). Dữ liệu cũ chỉ còn **một nơi**: kho lưu trữ trên máy chủ, dùng để cân bằng game.
+- Trong trình duyệt, đoạn mã đầu tiên của `src/page.html` xóa mọi bản lưu, tên, thành tựu và kỷ vật từ trước 1.1.4, trên cả địa chỉ cũ lẫn mới. Chỉ thứ đọc được và chắc chắn thuộc kỷ nguyên trước mới bị xóa. Nhân vật 1.1.4, bản lưu hỏng và cài đặt không bị đụng tới. Mã trình duyệt (`homa_tel.id`) được giữ để người chơi vẫn xóa được dữ liệu của mình trên máy chủ.
 - Máy chủ chuyển các bảng cũ sang `heroes_1_1_3`, `saves_1_1_3`, `clears_1_1_3`, `reports_1_1_3`, `duels_1_1_3` đúng một lần, ghi mốc vào bảng `eras`. Không có gì bị xóa. Bảng `pvp` và `events` dùng tiếp. Bảng `bossruns` được tạo khi có trận boss mùa đầu tiên.
 
 ### 11.4 Boss mùa và chống gian lận

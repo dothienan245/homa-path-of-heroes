@@ -31,8 +31,8 @@ Current version: **1.1.4** (23 December 2026).
 ### Your hero and your save
 - Your progress is kept in your browser, for this address only. **Export** and **Import** on the main menu save it to a file and bring it back.
 - If you share play data, the server also keeps a copy of your save, and your **recovery code** brings the hero back on another device. Nothing is sent unless you agree; you can stop, or delete everything you sent, in **Settings → Play data**.
-- **The game has moved.** The old address (`dothienan245.github.io/homa-path-of-heroes`) opens the new one by itself and takes your hero along. Use the same browser as before.
-- **1.1.4 is a new start.** Saves from before 1.1.4 cannot be continued. Your name stays, and a memento records the level, stage and Power you reached.
+- **The game has moved.** The old address (`dothienan245.github.io/homa-path-of-heroes`) opens the new one by itself and takes your 1.1.4 hero and settings along. Use the same browser as before.
+- **1.1.4 is a new start.** Heroes from before 1.1.4, with their names and achievements, are deleted from your browser; your settings stay. If you shared play data, the server keeps it to balance the game, and you can delete it in **Settings → Play data**.
 
 ### Report a bug
 Use **Feedback** in the game, or open an [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/choose) with the game version, your device and browser, and the steps to see the problem again.
@@ -81,8 +81,8 @@ Phiên bản hiện tại: **1.1.4** (23/12/2026).
 ### Nhân vật và bản lưu
 - Tiến trình nằm trong trình duyệt của bạn, riêng cho địa chỉ này. **Xuất** và **Nhập** ở menu chính để lưu ra file và lấy lại.
 - Nếu bạn chia sẻ dữ liệu chơi, máy chủ giữ thêm một bản lưu, và **mã khôi phục** đưa nhân vật về trên máy khác. Không có gì được gửi khi bạn chưa đồng ý; muốn dừng hoặc xóa hết dữ liệu đã gửi thì vào **Cài đặt → Dữ liệu chơi**.
-- **Game đã chuyển nhà.** Địa chỉ cũ (`dothienan245.github.io/homa-path-of-heroes`) tự mở địa chỉ mới và mang nhân vật của bạn theo. Hãy dùng đúng trình duyệt bạn vẫn chơi.
-- **Bản 1.1.4 là một khởi đầu mới.** Bản lưu từ trước 1.1.4 không chơi tiếp được. Tên của bạn được giữ, và một kỷ vật ghi lại cấp, ải và Lực chiến đã đạt.
+- **Game đã chuyển nhà.** Địa chỉ cũ (`dothienan245.github.io/homa-path-of-heroes`) tự mở địa chỉ mới và mang nhân vật 1.1.4 cùng cài đặt của bạn theo. Hãy dùng đúng trình duyệt bạn vẫn chơi.
+- **Bản 1.1.4 là một khởi đầu mới.** Nhân vật từ trước 1.1.4, cùng tên và thành tựu, được xóa khỏi trình duyệt của bạn; cài đặt được giữ nguyên. Nếu bạn từng chia sẻ dữ liệu chơi, máy chủ giữ lại để cân bằng game, và bạn xóa được trong **Cài đặt → Dữ liệu chơi**.
 
 ### Báo lỗi
 Dùng mục **Góp ý** trong game, hoặc tạo một [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/choose), ghi rõ phiên bản game, thiết bị, trình duyệt và các bước để gặp lại lỗi.

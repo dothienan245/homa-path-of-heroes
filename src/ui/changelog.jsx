@@ -1,7 +1,7 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
   {ver:"v1.1.4",date:"23/12/2026",changes:[
-    {cat:"A new start",items:["Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Your name stays, and a memento keeps the level, stage and Power you reached"]},
+    {cat:"A new start",items:["Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Heroes from earlier versions, with their names and achievements, are deleted from your browser"]},
     {cat:"Season boss",items:["The Primal Hollow waits on the Hero Board until the end of 15 January 2027. It cannot fall: what counts is the damage you deal before you do. It is Void, so no faction is strong or weak against it","First place wins a profile picture made for them","The server fights every battle again and records its own result. Open a hero on the board to watch their best battle"]},
     {cat:"Hero Board",items:["A column for the damage dealt to the season boss, and a ranking of its own beside Endless","Duels follow the ordinary battle rules: no cut healing, no limits on effects, no sudden death. Only HP is larger, for both, so the first hit does not decide","The Clone now stands in front of its hero in duels too"]},
     {cat:"Profile",items:["Change your picture on the main menu, at the corner of the portrait. A locked picture says what opens it"]},

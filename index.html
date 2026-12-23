@@ -18,6 +18,18 @@
 (function(){
   var OLD="https://dothienan245.github.io",NEW="https://con-duong-anh-hung.do-thienan-contact.workers.dev",here=location.origin,LS;
   try{LS=localStorage}catch(e){return}
+  // v1.1.4: nothing of a hero from before stays in the browser — saves, names, achievements, records; the archive for balance work is on the server alone.
+  // Only what can be read and is surely of an earlier era goes: a hero of this era, a damaged save and the settings are left as they are.
+  (function(){try{
+    var J=function(k){try{return JSON.parse(LS.getItem(k)||"null")}catch(e){return null}},old=function(o){return!!o&&typeof o==="object"&&(o.era||1)<2},hit=false,i,k,ks=[];
+    for(i=0;i<LS.length;i++)ks.push(LS.key(i));
+    ks.forEach(function(k){if(/^homa_(v6\d+|save_\d.*|old_slot_\d+.*|slot|memento)$/.test(k)||/^homa_save(:backup|:broken)?$/.test(k)&&old(J(k))){if(k!=="homa_slot")hit=true;LS.removeItem(k)}});
+    var b=J("homa_board");if(old(b))LS.setItem("homa_board",JSON.stringify({cloudOff:b.cloudOff}));
+    if(!hit)return;
+    var now=J("homa_save"),t=J("homa_tel"),id=now&&now.charId;
+    if(t&&t.chars){var c={};if(id&&t.chars[id])c[id]=t.chars[id];t.chars=c;if(!id)t.nChar=0;LS.setItem("homa_tel",JSON.stringify(t))}
+    if(!LS.getItem("homa_save")){["homa_seen","homa_found","homa_advisor","homa_auto"].forEach(function(k){LS.removeItem(k)});if(!LS.getItem("homa_era_note"))LS.setItem("homa_era_note","1")}
+  }catch(e){}})();
   var vi=function(){try{var l=LS.getItem("homa_lang");return l?/vi/.test(l):/^vi/i.test(navigator.language||"")}catch(e){return true}};
   var veil=function(){var d=document.createElement("div");d.id="move-veil";d.setAttribute("role","status");d.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#e6dcc4;color:#2a2114;font:600 18px Georgia,serif;text-align:center;padding:24px";
     d.textContent=vi()?"Đang mở địa chỉ mới của game…":"Opening the game's new address…";(document.body||document.documentElement).appendChild(d);return d};
@@ -26,12 +38,12 @@
   var un64=function(t){var s=atob(t.replace(/-/g,"+").replace(/_/g,"/")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
   if(here===OLD){
     // read before the game starts, so the new page finds everything as it was left
-    var all={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(/^homa_/.test(k)&&!/^homa_old_slot|:broken|^homa_moved/.test(k))all[k]=LS.getItem(k)}
+    var all={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(/^homa_/.test(k)&&!/:broken|^homa_moved/.test(k))all[k]=LS.getItem(k)}
     var v=veil(),off=false,stop=function(){off=true;v.remove()},t=setTimeout(stop,4000);
     fetch(NEW+"/here.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){if(j.game!=="path-of-heroes")throw 0;
       var pack=function(o){var s=JSON.stringify(o);if(!window.CompressionStream)return Promise.resolve("p"+b64(new TextEncoder().encode(s)));
         return pipe(new TextEncoder().encode(s),new CompressionStream("gzip")).arrayBuffer().then(function(b){return"z"+b64(new Uint8Array(b))})};
-      return pack(all).then(function(p){if(p.length<1e6)return p;var o={};for(var k in all)if(!/:backup$|_1_1_3$/.test(k))o[k]=all[k];return pack(o)})})
+      return pack(all).then(function(p){if(p.length<1e6)return p;var o={};for(var k in all)if(!/:backup$/.test(k))o[k]=all[k];return pack(o)})})
     .then(function(p){if(off)return;clearTimeout(t);location.replace(NEW+"/"+(Object.keys(all).length&&p.length<15e5?"#from-github="+p:""))}).catch(function(){clearTimeout(t);stop()});
     return}
   var m=/^#from-github=([pz])([\w-]+)$/.exec(location.hash);if(!m)return;
@@ -40,7 +52,7 @@
   if(document.referrer.indexOf(OLD)!==0&&!confirm(vi()?"Nhận nhân vật từ địa chỉ cũ của game?":"Take over the hero from the game's old address?"))return;
   var w=veil();window.homaMoving=true;                                      // this page is only passed through: it loads again with the hero
   Promise.resolve(m[1]==="p"?new TextDecoder().decode(un64(m[2])):pipe(un64(m[2]),new DecompressionStream("gzip")).text()).then(function(s){var o=JSON.parse(s);
-    for(var k in o)if(/^homa_[\w:.-]+$/.test(k)&&typeof o[k]==="string")LS.setItem(k,o[k]);
+    for(var k in o)if(/^homa_[\w:.-]+$/.test(k)&&typeof o[k]==="string"&&(k!=="homa_era_note"||!LS.getItem(k)))LS.setItem(k,o[k]);
     sessionStorage.setItem("homa_moved_in","1");location.reload()}).catch(function(){window.homaMoving=false;w.remove()});
 })();
 </script>
@@ -1483,11 +1495,9 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 }
 @media (max-width:720px) and (orientation:portrait){.modal.cs-open{--ring:min(300px,76vw);display:flex;flex-direction:column;align-items:stretch}.cs-head{flex-direction:column}.cs-l.g-art{width:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}}
 @media (max-height:500px) and (max-width:780px){.cs-artd>p{display:none}.cs-l.g-art{width:40vw}.cs-side{gap:4px}.cs-go .btn{min-height:34px}.cs-fac{gap:3px;padding:5px 8px}.cs-sk{padding-top:2px;line-height:1.22}.cs-fac-h .fs-xs{font-size:var(--fs-2xs)}}
-/* the new start and its memento */
+/* the new start */
 .era-o{z-index:600}.era-m{max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left}.era-m .modal-t{font-size:var(--fs-xl);color:var(--gold);font-weight:600}.era-m p{margin:0;line-height:1.5}
-.mem{display:flex;gap:16px;align-items:center;padding:12px;background:var(--inset);border:1px solid var(--line-strong);border-top:4px solid var(--cat);border-radius:var(--rad-s)}.mem .hero-por{width:96px;height:auto;flex:none;border-radius:var(--rad-s)}
-.mem-t{min-width:0;display:flex;flex-direction:column;gap:4px}.mem-n{font-size:var(--fs-lg)}.mem-s{display:flex;gap:20px;flex-wrap:wrap;margin-top:4px}.mem-s>span{display:flex;flex-direction:column}.mem-s b{font-size:var(--fs-lg);color:var(--gold)}
-@media (max-height:500px) and (orientation:landscape){.era-m{max-width:620px;gap:7px;padding:10px 14px}.era-m p{font-size:var(--fs-sm);line-height:1.35}.mem{padding:7px 10px}.mem .hero-por{width:68px}.mem-s{margin:0}}
+@media (max-height:500px) and (orientation:landscape){.era-m{max-width:620px;gap:7px;padding:10px 14px}.era-m p{font-size:var(--fs-sm);line-height:1.35}}
 /* v1.1.4 factions: five cards, then one panel — who they are on the left, the ten steps on the right */
 .fac-screen{display:flex;flex-direction:column;gap:var(--sp-3)}
 .fac-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}
@@ -15702,10 +15712,9 @@ _R(/^Hunt, (Easy|Medium|Hard|Insane)$/, m => `Săn, ${T(m[1])}`);
 Object.assign(I18N_VI, {
   "A new start": "Khởi đầu mới",
   "Begin": "Bắt đầu",
-  "Download the old save": "Tải bản lưu cũ",
-  "Memento of v1.1.3": "Kỷ vật v1.1.3",
   "Version 1.1.4 rebuilds combat, gear and growth. So that everybody stands on the same line, all heroes begin again, this one time.": "Bản 1.1.4 làm lại luật chiến đấu, trang bị và cách mạnh lên. Để mọi người cùng một vạch xuất phát, tất cả nhân vật bắt đầu lại, chỉ một lần này.",
-  "Your name stays, and this record stays with your new hero (Encyclopedia → Achievements). The old save is kept in this browser but can no longer be played.": "Tên của bạn được giữ, và kỷ vật này đi theo nhân vật mới (Bách khoa → Thành tựu). Bản lưu cũ vẫn nằm trong trình duyệt nhưng không chơi tiếp được.",
+  "Heroes from earlier versions, with their names and achievements, have been deleted from this browser. Your settings stay.": "Nhân vật từ các bản trước, cùng tên và thành tựu, đã được xóa khỏi trình duyệt này. Cài đặt của bạn được giữ nguyên.",
+  "If you shared play data, the server keeps it to balance the game. You can delete it in Settings → Play data.": "Nếu bạn từng chia sẻ dữ liệu chơi, máy chủ vẫn giữ để cân bằng game. Bạn có thể xóa trong Cài đặt → Dữ liệu chơi.",
   "❌ This save is from before v1.1.4 and can no longer be loaded": "❌ Bản lưu này có từ trước v1.1.4, không còn nạp được",
   "This code belongs to a hero from before v1.1.4. Every hero has begun again since.": "Mã này thuộc về nhân vật có từ trước v1.1.4. Từ bản đó mọi nhân vật đã bắt đầu lại."
 });
@@ -15764,6 +15773,7 @@ Object.assign(I18N_VI, {
   "First place, season boss": "Hạng nhất boss mùa",
   "Others can watch your best battle.": "Người khác có thể xem lại trận tốt nhất của bạn.",
   "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats": "Boss mùa: các trận bạn đánh. Người chơi khác có thể xem lại trận tốt nhất; game của họ nhận bộ trang bị của bạn để đánh lại trận đó và không hiện chỉ số",
+  "📌 The game has a new address. Save this page": "📌 Game có địa chỉ mới, hãy lưu lại trang này",
   "📌 The game has a new address. Your hero came along; save this page": "📌 Game có địa chỉ mới. Nhân vật của bạn đã được mang theo, hãy lưu lại trang này",
   "Replay": "Xem lại",
   "▶ Watch boss battle": "▶ Xem trận boss mùa",
@@ -15797,7 +15807,7 @@ _R(/^Duel · turn (\d+)$/, ([, n]) => `Song đấu · lượt ${n}`);
 _R(/^Season boss · turn (\d+)$/, ([, n]) => `Boss mùa · lượt ${n}`);
 Object.assign(I18N_VI, {
   "Profile": "Hồ sơ",
-  "Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Your name stays, and a memento keeps the level, stage and Power you reached": "Mọi nhân vật bắt đầu lại, chỉ một lần này: luật chiến đấu, trang bị và cách mạnh lên đều làm lại, để ai cũng cùng vạch xuất phát. Tên của bạn được giữ, và kỷ vật ghi lại cấp, ải và Lực chiến đã đạt",
+  "Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Heroes from earlier versions, with their names and achievements, are deleted from your browser": "Mọi nhân vật bắt đầu lại, chỉ một lần này: luật chiến đấu, trang bị và cách mạnh lên đều làm lại, để ai cũng cùng vạch xuất phát. Nhân vật từ các bản trước, cùng tên và thành tựu, được xóa khỏi trình duyệt của bạn",
   "The Primal Hollow waits on the Hero Board until the end of 15 January 2027. It cannot fall: what counts is the damage you deal before you do. It is Void, so no faction is strong or weak against it": "Thái Hư chờ trên Bảng Anh Hùng tới hết ngày 15/01/2027. Nó bất tử: điều được tính là sát thương bạn gây ra trước khi ngã. Nó thuộc hệ Hư Không, không phe nào khắc hay bị khắc",
   "First place wins a profile picture made for them": "Người đứng đầu nhận một ảnh hồ sơ vẽ riêng",
   "A column for the damage dealt to the season boss, and a ranking of its own beside Endless": "Thêm cột sát thương gây ra cho boss mùa, và một bảng xếp hạng riêng bên cạnh Vô Tận",
@@ -18339,100 +18349,20 @@ function advBetter(run, item, cfg, cache) {
   return advScore(advStats(t, cache.c), cache.u, cache.w, cfg.mins) + advSetBonus(t, cfg.sets) > cache.base + 0.05;
 }
 const SAVE_KEY = "homa_save";
-(function dropSlots() {
-  try {
-    const ls = localStorage;
-    const raw = ls.getItem("homa_slot");
-    if (raw === null) return;
-    const cur = +raw >= 1 && +raw <= 3 ? +raw : 1;
-    const key = n => n === 1 ? "homa_save" : "homa_save_" + n;
-    for (let n = 1; n <= 3; n++) {
-      if (n === cur) continue;
-      const v = ls.getItem(key(n));
-      if (v) ls.setItem("homa_old_slot_" + n, v);
-    }
-    if (cur !== 1) {
-      const v = ls.getItem(key(cur));
-      if (v) {
-        ls.setItem("homa_save", v);
-        const b = ls.getItem(key(cur) + ":backup");
-        if (b) ls.setItem("homa_save:backup", b);else ls.removeItem("homa_save:backup");
-      } else {
-        ls.removeItem("homa_save");
-        ls.removeItem("homa_save:backup");
-      }
-    }
-    for (let n = 2; n <= 3; n++) [":backup", ":broken", ""].forEach(x => ls.removeItem(key(n) + x));
-    ls.removeItem("homa_slot");
-  } catch (e) {}
-})();
-const LEGACY_SAVE_KEYS = ["homa_v640", "homa_v630", "homa_v626"];
 const SAVE_VERSION = 1;
-const OLD_KEY = "homa_save_1_1_3",
-  MEMENTO_KEY = "homa_memento";
 const oldEra = p => !!(p && typeof p === "object" && (p.era || 1) < ERA);
-const readMemento = () => {
-  try {
-    return JSON.parse(localStorage.getItem(MEMENTO_KEY) || "null");
-  } catch (e) {
-    return null;
-  }
-};
-const writeMemento = m => {
-  try {
-    localStorage.setItem(MEMENTO_KEY, JSON.stringify(m));
-  } catch (e) {}
-  return m;
-};
-function setAside(key, raw, p) {
-  const ls = localStorage;
-  try {
-    ls.removeItem(SAVE_KEY + ":backup");
-    if (!ls.getItem(OLD_KEY)) {
-      ls.removeItem(key);
-      try {
-        ls.setItem(OLD_KEY, raw);
-      } catch (e) {
-        ls.setItem(key, raw);
-      }
-    } else ls.removeItem(key);
-  } catch (e) {}
-  if (!p.elemId || !ELEM_MAP[p.elemId]) return null;
-  const hn = p.heroName ? {
-    name: p.heroName,
-    code: p.heroCode
-  } : heroNameFrom(p.charId || "");
-  return writeMemento({
-    name: hn.name,
-    code: String(hn.code || "0000"),
-    elem: p.elemId,
-    cl: p.cl || 1,
-    ml: p.masteryLv || 0,
-    best: p.achievements?.endlessBest || 0,
-    story: !!p.storyCleared,
-    art: p.martial?.name || null,
-    kills: p.achievements?.kills || 0,
-    pw: null,
-    ver: "1.1.3"
-  });
-}
-function mementoPower(done) {
-  const m = readMemento();
-  if (!m || m.pw != null) return;
-  const s = document.createElement("script");
-  s.src = "assets/legacy/power-1.1.3.js";
-  s.onload = () => {
+const eraNoteDue = () => {
     try {
-      const p = JSON.parse(localStorage.getItem(OLD_KEY));
-      const pw = Math.round(window.POH113.power(p));
-      if (pw > 0) done(writeMemento({
-        ...m,
-        pw
-      }));
+      return localStorage.getItem("homa_era_note") === "1";
+    } catch (e) {
+      return false;
+    }
+  },
+  eraNoteDone = () => {
+    try {
+      localStorage.setItem("homa_era_note", "0");
     } catch (e) {}
   };
-  document.head.appendChild(s);
-}
 function refreshIcons(p) {
   const strip = v => typeof v === "string" ? v.replace(/️/g, "") : v;
   const findMove = id => {
@@ -18578,6 +18508,7 @@ function migrateSave(raw) {
     p.resetPills = (p.resetPills || 0) + invCount(p.inventory, "reset_pill");
     p.inventory = p.inventory.filter(x => !x || x.subtype !== "reset_pill");
   }
+  delete p.memento;
   p.saveVersion = SAVE_VERSION;
   return p;
 }
@@ -18622,19 +18553,11 @@ function readSave() {
   try {
     raw = localStorage.getItem(SAVE_KEY);
   } catch (e) {}
-  if (!raw) for (const k of LEGACY_SAVE_KEYS) try {
-    const v = localStorage.getItem(k);
-    if (v && !localStorage.getItem(OLD_KEY)) return {
-      player: null,
-      old: setAside(k, v, JSON.parse(v))
-    };
-  } catch (e) {}
   if (raw) {
     try {
       const o = JSON.parse(raw);
-      if (oldEra(o) && o.elemId) return {
-        player: null,
-        old: setAside(SAVE_KEY, raw, o)
+      if (oldEra(o)) return {
+        player: null
       };
       const p = migrateSave(o);
       if (isPlayerSave(p)) return {
@@ -18705,7 +18628,6 @@ function newPlayer(elemId, hero) {
   const hn = hero || heroNameFrom(cid);
   return {
     era: ERA,
-    memento: readMemento() || undefined,
     charId: cid,
     heroName: hn.name,
     heroCode: hn.code,
@@ -24427,52 +24349,9 @@ function CloudNote({
     }
   }, "Turn off")));
 }
-function Memento({
-  m
-}) {
-  return React.createElement("div", {
-    className: `mem el--${m.elem}`
-  }, React.createElement(HeroPortrait, {
-    elem: m.elem
-  }), React.createElement("div", {
-    className: "mem-t"
-  }, React.createElement("b", {
-    className: "mem-n",
-    "data-notr": true
-  }, m.name, " ", React.createElement("span", {
-    className: "c-2"
-  }, `#${m.code}`)), React.createElement("div", {
-    className: "fs-sm c-2"
-  }, React.createElement(HeroTitle, {
-    cl: m.cl,
-    elem: m.elem
-  })), React.createElement("div", {
-    className: "mem-s"
-  }, [["Power", m.pw != null ? m.pw : null], ["Level", m.cl], ["Endless best", m.best || null]].filter(x => x[1] != null).map(([l, v]) => React.createElement("span", {
-    key: l
-  }, React.createElement("span", {
-    className: "fs-xs c-2"
-  }, l === "Power" ? "Total Power" : l), React.createElement("b", {
-    "data-notr": true
-  }, v))))));
-}
 function EraModal({
-  m,
   onClose
 }) {
-  const save = () => {
-    try {
-      const b = new Blob([localStorage.getItem(OLD_KEY) || ""], {
-          type: "application/json"
-        }),
-        u = URL.createObjectURL(b),
-        a = document.createElement("a");
-      a.href = u;
-      a.download = "path-of-heroes_1.1.3.json";
-      a.click();
-      URL.revokeObjectURL(u);
-    } catch (e) {}
-  };
   return React.createElement("div", {
     className: "ovl era-o"
   }, React.createElement("div", {
@@ -24482,16 +24361,11 @@ function EraModal({
     "aria-label": "A new start"
   }, React.createElement("div", {
     className: "modal-t"
-  }, "A new start"), React.createElement("p", null, "Version 1.1.4 rebuilds combat, gear and growth. So that everybody stands on the same line, all heroes begin again, this one time."), React.createElement(Memento, {
-    m: m
-  }), React.createElement("p", {
+  }, "A new start"), React.createElement("p", null, "Version 1.1.4 rebuilds combat, gear and growth. So that everybody stands on the same line, all heroes begin again, this one time."), React.createElement("p", null, "Heroes from earlier versions, with their names and achievements, have been deleted from this browser. Your settings stay."), React.createElement("p", {
     className: "fs-sm c-2"
-  }, "Your name stays, and this record stays with your new hero (Encyclopedia \u2192 Achievements). The old save is kept in this browser but can no longer be played."), React.createElement("div", {
+  }, "If you shared play data, the server keeps it to balance the game. You can delete it in Settings \u2192 Play data."), React.createElement("div", {
     className: "cs-go"
   }, React.createElement("button", {
-    className: "btn",
-    onClick: save
-  }, "Download the old save"), React.createElement("button", {
     className: "btn btn--primary f1",
     "data-close": true,
     onClick: onClose,
@@ -24535,7 +24409,6 @@ function FacBars({
 }
 function CharSelectModal({
   onStart,
-  keep,
   savedPlayer,
   onLoadSave,
   onRecover
@@ -24543,11 +24416,7 @@ function CharSelectModal({
   const [step, setStep] = useState(1);
   const [elem, setElem] = useState(null);
   const [pickedArt, setPickedArt] = useState(null);
-  const [own] = useState(() => heroNameFrom(newCharId()));
-  const hero = keep ? {
-    name: keep.name,
-    code: keep.code
-  } : own;
+  const [hero] = useState(() => heroNameFrom(newCharId()));
   if (step === 3 && elem && pickedArt) {
     const fi = FACTION_INFO[elem];
     const e = ELEM_MAP[elem];
@@ -24885,7 +24754,7 @@ const CHANGE_LOGS = [{
   date: "23/12/2026",
   changes: [{
     cat: "A new start",
-    items: ["Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Your name stays, and a memento keeps the level, stage and Power you reached"]
+    items: ["Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Heroes from earlier versions, with their names and achievements, are deleted from your browser"]
   }, {
     cat: "Season boss",
     items: ["The Primal Hollow waits on the Hero Board until the end of 15 January 2027. It cannot fall: what counts is the damage you deal before you do. It is Void, so no faction is strong or weak against it", "First place wins a profile picture made for them", "The server fights every battle again and records its own result. Open a hero on the board to watch their best battle"]
@@ -26960,11 +26829,7 @@ function CodexPage({
     className: "f1"
   }, a.label), React.createElement("b", {
     className: "c-g"
-  }, (run?.achievements || {})[a.k] || 0)))), run?.memento && React.createElement(CxSec, {
-    t: "Memento of v1.1.3"
-  }, React.createElement(Memento, {
-    m: run.memento
-  })));
+  }, (run?.achievements || {})[a.k] || 0)))));
   return null;
 }
 function EncyclopediaModal({
@@ -30406,11 +30271,7 @@ function App() {
   const [screen, setScreen] = useState(() => boot.player ? "menu" : boot.broken != null ? "save_error" : "char_select");
   const [player, setPlayer] = useState(() => boot.player || null);
   const [run, setRun] = useState(null);
-  const [memento, setMemento] = useState(() => boot.old || (boot.player ? null : readMemento()));
-  const [eraNote, setEraNote] = useState(() => !!boot.old || !boot.player && !!readMemento());
-  useEffect(() => {
-    if (memento) mementoPower(setMemento);
-  }, []);
+  const [eraNote, setEraNote] = useState(() => !boot.player && eraNoteDue());
   const [saveIssue, setSaveIssue] = useState(() => boot.broken != null ? {
     broken: boot.broken,
     backup: boot.backup
@@ -30557,7 +30418,7 @@ function App() {
     try {
       if (!window.homaMoving && sessionStorage.getItem("homa_moved_in")) {
         sessionStorage.removeItem("homa_moved_in");
-        flash("📌 The game has a new address. Your hero came along; save this page", 7000);
+        flash(boot.player ? "📌 The game has a new address. Your hero came along; save this page" : "📌 The game has a new address. Save this page", 7000);
       }
     } catch (e) {}
   }, []);
@@ -32289,13 +32150,14 @@ function App() {
   });
   if (screen === "char_select") return React.createElement(React.Fragment, null, React.createElement(CharSelectModal, {
     onStart: onCreateChar,
-    keep: memento,
     savedPlayer: savedPlayer,
     onLoadSave: onLoadSave,
     onRecover: () => setShowRcv(true)
-  }), rcvModal, eraNote && memento && React.createElement(EraModal, {
-    m: memento,
-    onClose: () => setEraNote(false)
+  }), rcvModal, eraNote && React.createElement(EraModal, {
+    onClose: () => {
+      eraNoteDone();
+      setEraNote(false);
+    }
   }), toast && React.createElement("div", {
     className: "toast"
   }, toast));
