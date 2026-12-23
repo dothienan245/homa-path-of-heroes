@@ -24,3 +24,4 @@ Object.assign(I18N_VI,{
   "The character was deleted here. It leaves the Hero Board as soon as the server can be reached":"Đã xóa nhân vật ở đây. Nhân vật sẽ rời Bảng Anh Hùng ngay khi kết nối được máy chủ"
 });
 I18N_VI["If you delete a character: one copy of its data without its name, for balance work"]="Nếu bạn xóa nhân vật: một bản dữ liệu của nhân vật đó, không kèm tên, để cân bằng game";
+I18N_VI["When the server is busy or full, play data and logged stages wait in the browser and are sent later. Fast clears of many stages in an hour are all counted"]="Khi máy chủ bận hoặc hết hạn mức, dữ liệu chơi và các ải đã vượt chờ trong trình duyệt rồi gửi sau. Vượt nhiều ải liên tiếp trong một giờ đều được tính";

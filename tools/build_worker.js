@@ -11,7 +11,7 @@ const put=(t,mark,body)=>{const i=t.indexOf(mark);if(i<0)throw new Error("worker
 let out=put(w,"/*{{engine}}*/",code);out=put(out,"/*{{warm}}*/null",JSON.stringify({atk:d.atk,def:d.def,seed:d.seed,acts:d.acts}));
 // the tables that a new era starts empty, taken from schema.sql
 const sql=fs.readFileSync(path.join(root,"server/schema.sql"),"utf8").replace(/--.*$/gm,"").split(";").map(x=>x.replace(/\s+/g," ").trim()).filter(x=>/^CREATE (TABLE|INDEX) IF NOT EXISTS (heroes|saves|clears|reports|duels)/.test(x)).map(x=>x.replace(" IF NOT EXISTS",""));
-if(sql.length!==11)throw new Error("schema.sql: expected 11 statements, found "+sql.length);
+if(sql.length!==12)throw new Error("schema.sql: expected 12 statements, found "+sql.length);
 out=put(out,"/*{{schema}}*/[]",JSON.stringify(sql));
 fs.writeFileSync(path.join(root,"server/worker.js"),"// Built by tools/build_worker.js — edit server/worker.src.js and src/engine/, not this file.\n"+out);
 console.log(`built server/worker.js: ${(out.length/1024).toFixed(0)} KB, engine ${E.ENGINE_VER}`);

@@ -15,11 +15,13 @@ const TEL=(()=>{
   const on=l=>st["l"+l]==="yes"&&!!TEL_URL;
   const charOf=cid=>{let c=st.chars[cid];if(!c){st.nChar=(st.nChar||0)+1;c=st.chars[cid]={n:st.nChar,play:0,deaths:0,c:hash8(cid)};save()}return c};
   let inflight=null;
-  const send=(beacon)=>{if(!TEL_URL||paused||!st.out.length)return Promise.resolve(false);if(busy)return inflight||Promise.resolve(false);const batch=st.out.slice(0,50);
+  // v1.1.4e: a server that says no is left alone for a while (30 s, then longer, at most 15 minutes, or as long as it asks for). Before, every new event sent the whole waiting parcel again
+  let hold=0,miss=0;const wait=ms=>{miss++;hold=Date.now()+Math.min(15*60e3,Math.max(ms||0,30e3*2**Math.min(5,miss-1)))};
+  const send=(beacon)=>{if(!TEL_URL||paused||!st.out.length||Date.now()<hold)return Promise.resolve(false);if(busy)return inflight||Promise.resolve(false);const batch=st.out.slice(0,50);
     const body=JSON.stringify({v:TEL_VER,id:st.id,ev:batch});const drop=()=>{const ss=new Set(batch.map(e=>e.s));st.out=st.out.filter(e=>!ss.has(e.s));save()};
     if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(TEL_URL+"/e",new Blob([body],{type:"text/plain"})))drop()}catch(e){}return Promise.resolve(true)}
     busy=true;inflight=fetch(TEL_URL+"/e",{method:"POST",body,headers:{"content-type":"text/plain"},keepalive:true}).then(r=>r.json().catch(()=>({}))
-      .then(j=>{if(j&&j.pause)paused=true;if(r.ok||r.status===400)drop();return r.ok})).catch(()=>false).finally(()=>{busy=false;inflight=null});return inflight};
+      .then(j=>{if(j&&j.pause)paused=true;if(r.ok||r.status===400){drop();miss=0}else wait(j&&j.wait);return r.ok})).catch(()=>{wait();return false}).finally(()=>{busy=false;inflight=null});return inflight};
   const flushAll=async()=>{for(let i=0;i<8&&st.out.length&&!paused;i++){const ok=await send();if(!ok)break}};
   const push=(lvl,k,data,force)=>{if(!force&&!on(lvl))return;st.seq=(st.seq||0)+1;st.out.push({s:st.seq,t:Date.now(),lvl,k,...data});
     if(st.out.length>300)st.out=st.out.slice(-300);save();if(st.out.length>=20)send()};
@@ -48,6 +50,6 @@ const TEL=(()=>{
     l2:(k,cid,data)=>{if(!on(2))return;const c=charOf(cid);push(2,k,{c:c.c,n:c.n,...data})},
     feedback:(o)=>{if(!TEL_URL)return Promise.resolve(false);return fetch(TEL_URL+"/f",{method:"POST",body:JSON.stringify({v:TEL_VER,id:st.id,...o}),headers:{"content-type":"text/plain"}})
       .then(r=>r.ok).catch(()=>false)},
-    flush:()=>send(),flushAll,
+    flush:()=>send(),flushAll,held:()=>Date.now()<hold,
   };
 })();

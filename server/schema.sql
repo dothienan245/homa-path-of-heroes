@@ -67,3 +67,11 @@ CREATE TABLE IF NOT EXISTS eras (n INTEGER PRIMARY KEY, t INTEGER);
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0);
 -- v1.1.4e: heroes deleted by their players; one copy without a name for balance work (made by the Worker on first use)
 CREATE TABLE IF NOT EXISTS retired (hid TEXT PRIMARY KEY, pid TEXT, ver TEXT, t INTEGER, elem TEXT, cl INTEGER, best INTEGER, sea INTEGER, card TEXT, data TEXT);
+-- v1.1.4e: one row for what is asked often (made by the Worker on first use). New events are in evb, one row per parcel; read them with the view events_all
+CREATE TABLE IF NOT EXISTS meter (pid TEXT PRIMARY KEY, hr INTEGER, n INTEGER, l2 INTEGER DEFAULT 0) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS heads (hid TEXT PRIMARY KEY, season TEXT, seq INTEGER, h TEXT, t INTEGER, st INTEGER, hi INTEGER DEFAULT 0, hiat INTEGER, good INTEGER, gi TEXT, hr INTEGER, n INTEGER) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS evb (pid TEXT NOT NULL, s0 INTEGER NOT NULL, s1 INTEGER, ver TEXT, n INTEGER, data TEXT, rcv INTEGER, PRIMARY KEY (pid, s0)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS evb_rcv ON evb (rcv);
+CREATE INDEX IF NOT EXISTS heroes_sea ON heroes (season, status, sea DESC, seat);
+CREATE INDEX IF NOT EXISTS feedback_pid ON feedback (pid, rcv);
+CREATE VIEW IF NOT EXISTS events_all AS SELECT pid, seq, ver, lvl, t, k, data, rcv FROM events UNION ALL SELECT b.pid, json_extract(e.value, '$.s'), b.ver, json_extract(e.value, '$.lvl'), json_extract(e.value, '$.t'), json_extract(e.value, '$.k'), e.value, b.rcv FROM evb b, json_each(b.data) e;

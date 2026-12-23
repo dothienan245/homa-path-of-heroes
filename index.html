@@ -15976,6 +15976,7 @@ Object.assign(I18N_VI, {
   "The character was deleted here. It leaves the Hero Board as soon as the server can be reached": "Đã xóa nhân vật ở đây. Nhân vật sẽ rời Bảng Anh Hùng ngay khi kết nối được máy chủ"
 });
 I18N_VI["If you delete a character: one copy of its data without its name, for balance work"] = "Nếu bạn xóa nhân vật: một bản dữ liệu của nhân vật đó, không kèm tên, để cân bằng game";
+I18N_VI["When the server is busy or full, play data and logged stages wait in the browser and are sent later. Fast clears of many stages in an hour are all counted"] = "Khi máy chủ bận hoặc hết hạn mức, dữ liệu chơi và các ải đã vượt chờ trong trình duyệt rồi gửi sau. Vượt nhiều ải liên tiếp trong một giờ đều được tính";
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -17576,8 +17577,14 @@ const TEL = (() => {
     return c;
   };
   let inflight = null;
+  let hold = 0,
+    miss = 0;
+  const wait = ms => {
+    miss++;
+    hold = Date.now() + Math.min(15 * 60e3, Math.max(ms || 0, 30e3 * 2 ** Math.min(5, miss - 1)));
+  };
   const send = beacon => {
-    if (!TEL_URL || paused || !st.out.length) return Promise.resolve(false);
+    if (!TEL_URL || paused || !st.out.length || Date.now() < hold) return Promise.resolve(false);
     if (busy) return inflight || Promise.resolve(false);
     const batch = st.out.slice(0, 50);
     const body = JSON.stringify({
@@ -17608,9 +17615,15 @@ const TEL = (() => {
       keepalive: true
     }).then(r => r.json().catch(() => ({})).then(j => {
       if (j && j.pause) paused = true;
-      if (r.ok || r.status === 400) drop();
+      if (r.ok || r.status === 400) {
+        drop();
+        miss = 0;
+      } else wait(j && j.wait);
       return r.ok;
-    })).catch(() => false).finally(() => {
+    })).catch(() => {
+      wait();
+      return false;
+    }).finally(() => {
       busy = false;
       inflight = null;
     });
@@ -17764,7 +17777,8 @@ const TEL = (() => {
       }).then(r => r.ok).catch(() => false);
     },
     flush: () => send(),
-    flushAll
+    flushAll,
+    held: () => Date.now() < hold
   };
 })();
 const ERA = 2;
@@ -17827,9 +17841,11 @@ const BOARD = (() => {
   const sig = p => `${cardHash(heroCard(p)).slice(0, 14)}:${p.cl || 1}:${p.masteryLv || 0}:${(p.buffs || []).map(b => b.id).join()}:${p.av || ""}`;
   let busy = false;
   let inflightB = null;
+  let holdB = 0,
+    missB = 0;
   const flush = () => {
     if (busy) return inflightB || Promise.resolve();
-    if (!st.out.length || TEL.state(2) !== "yes") return Promise.resolve();
+    if (!st.out.length || TEL.state(2) !== "yes" || Date.now() < holdB) return Promise.resolve();
     busy = true;
     const by = {};
     st.out.forEach(e => {
@@ -17846,7 +17862,11 @@ const BOARD = (() => {
       if (j && j.error !== "l2" && (j.ok !== undefined || j._status === 400)) {
         const ss = new Set(ev.slice(0, 10).map(e => e.seq));
         st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
+        missB = 0;
         save();
+      } else if (!j || j.error !== "l2") {
+        missB++;
+        holdB = Date.now() + Math.min(15 * 60e3, Math.max(j && j.wait || 0, 30e3 * 2 ** Math.min(5, missB - 1)));
       }
     }).finally(() => {
       busy = false;
@@ -25252,6 +25272,9 @@ const CHANGE_LOGS = [{
   }, {
     cat: "Settings",
     items: ["A character can be deleted: it leaves this browser, the Hero Board and the season boss ranking"]
+  }, {
+    cat: "Hero Board",
+    items: ["When the server is busy or full, play data and logged stages wait in the browser and are sent later. Fast clears of many stages in an hour are all counted"]
   }, {
     cat: "Story",
     items: ["Leaving Story no longer sends you back to Stage 1: it goes on at the stage you stood at, also after a fall or an abandoned battle"]
