@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.4d</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.4e</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -9220,11 +9220,13 @@ function runToPlayer(run0) {
     essence: run.essence || 0,
     huntClears: run.huntClears || {},
     endlessMilestone: run.endlessMilestone || 0,
+    endlessAt: run.mode === "endless" ? run.stage : run.endlessAt,
     autoDis: run.autoDis || {},
     memento: run.memento || undefined,
     av: run.av || undefined
   };
 }
+const endlessFrom = p => Math.max(1, p.endlessAt || p.achievements?.endlessBest || 1);
 function campRun(p) {
   const mastery = getMasteryBonuses(p.elemId, p.masteryLv || 0);
   const maxHp = calcMaxHp(p.equips, 1, p.cl || 1, p.buffs, mastery);
@@ -15938,6 +15940,11 @@ Object.assign(I18N_VI_NUM, {
   "# sets": "# bộ",
   "No set (#)": "Không thuộc bộ (#)"
 });
+Object.assign(I18N_VI, {
+  "After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record": "Sau khi chơi lại từ ải 1, nút Tiếp tục Vô Tận đi theo lần chơi mới thay vì quay về ải cao nhất cũ. Kỷ lục ải cao nhất vẫn được giữ",
+  "Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1": "Vượt lại Cốt truyện rồi vào Vô Tận thì bắt đầu ở ải đang chơi dở, không phải ải 1",
+  "Endless then goes on from the new run. Your best stage stays on record.": "Sau đó Vô Tận tiếp tục theo lần chơi mới. Kỷ lục ải cao nhất vẫn được giữ."
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16328,7 +16335,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.4d")), React.createElement("div", {
+  }, "v1.1.4e")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -25067,6 +25074,13 @@ function CharSelectModal({
   }, "Restore a hero with a code")))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.4e",
+  date: "24/12/2026",
+  changes: [{
+    cat: "Endless",
+    items: ["After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record", "Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1"]
+  }]
+}, {
   ver: "v1.1.4d",
   date: "24/12/2026",
   changes: [{
@@ -29295,7 +29309,8 @@ function HubHome({
   flash
 }) {
   const best = player.achievements?.endlessBest || 0;
-  const ms = nextMilestone(player);
+  const from = endlessFrom(player),
+    ms = nextMilestone(player);
   const cta = hasPausedRun ? {
     t: "⚔ Resume Battle",
     f: onResume
@@ -29303,7 +29318,7 @@ function HubHome({
     t: "Start Story",
     f: e => onMode("normal", e)
   } : {
-    t: `Continue Endless · Stage ${Math.max(1, best)}`,
+    t: `Continue Endless · Stage ${from}`,
     f: e => onMode("endless", e)
   };
   const mastery = getMasteryBonuses(player.elemId, player.masteryLv || 0);
@@ -29459,7 +29474,7 @@ function HubHome({
     className: "mc-x"
   }, `Best Stage ${Math.max(1, best)} · Milestone boss at Stage ${ms}`), React.createElement(RecPw, {
     pw: pw,
-    rec: recPower("endless", best + 1)
+    rec: recPower("endless", from < best ? from : best + 1)
   }))), HUNT_GROUPS.map(g => {
     const m = MODES[g.id];
     const c = player.huntClears?.[g.id];
@@ -30993,7 +31008,7 @@ function App() {
         seals: opt.seals || []
       } : null
     } : cur;
-    const startStage = mode === "endless" ? Math.max(1, p.achievements?.endlessBest || 1) : 1;
+    const startStage = mode === "endless" ? endlessFrom(p) : 1;
     const r = startRun(p, mode, startStage);
     withTransition("zoom", () => {
       setPlayer(cur);
@@ -31345,7 +31360,7 @@ function App() {
       }))
     };
     setPlayer(p);
-    const r = startRun(p, "endless");
+    const r = startRun(p, "endless", endlessFrom(p));
     setRun(r);
   }, [run]);
   const doSave = useCallback(() => {
@@ -32993,7 +33008,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.4d"), React.createElement(CurrencyBar, {
+    }, "v1.1.4e"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -33274,7 +33289,9 @@ function App() {
       }
     }, React.createElement("p", {
       className: "mb-2"
-    }, `You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`), React.createElement("p", null, "Your level, gear, items and martial arts stay as they are now.")));
+    }, `You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`), React.createElement("p", null, "Your level, gear, items and martial arts stay as they are now."), run.mode === "endless" && React.createElement("p", {
+      className: "mt-2"
+    }, "Endless then goes on from the new run. Your best stage stays on record.")));
   }
   return null;
 }

@@ -22,8 +22,8 @@ function ModeCard({m,locked,onClick,children,vt}){
 }
 function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
-  const best=player.achievements?.endlessBest||0;const ms=nextMilestone(player);
-  const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${Math.max(1,best)}`,f:e=>onMode("endless",e)};
+  const best=player.achievements?.endlessBest||0;const from=endlessFrom(player),ms=nextMilestone(player);
+  const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,f:e=>onMode("endless",e)};
   const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
   const stats=[["HP",calcMaxHp(player.equips,1,player.cl||1,player.buffs,mastery)],["ATK",calcAtk(player.equips,1,player.cl||1,player.buffs,mastery)],
     ["DEF",calcDef(player.equips,player.cl||1,player.buffs,mastery)],["SPD",playerSpdOf(player.equips,player.buffs,mastery,player.martial)]];
@@ -68,7 +68,7 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave
           {player.storyCleared?<span className="mc-x">Cleared</span>:<span className="mc-rec near">{`Recommended ~${recPower("normal",1)} at stage 1 → ~${recPower("normal",10)} at stage 10`}</span>}</ModeCard>
         <ModeCard m={MODES.endless} locked={!player.storyCleared} onClick={e=>onMode("endless",e)} vt="mode">
           {!player.storyCleared?<span className="mc-x">Clear Story first</span>:
-            <React.Fragment><span className="mc-x">{`Best Stage ${Math.max(1,best)} · Milestone boss at Stage ${ms}`}</span><RecPw pw={pw} rec={recPower("endless",best+1)}/></React.Fragment>}</ModeCard>
+            <React.Fragment><span className="mc-x">{`Best Stage ${Math.max(1,best)} · Milestone boss at Stage ${ms}`}</span><RecPw pw={pw} rec={recPower("endless",from<best?from:best+1)}/></React.Fragment>}</ModeCard>
         {HUNT_GROUPS.map(g=>{const m=MODES[g.id];const c=player.huntClears?.[g.id];
           return <ModeCard key={g.id} m={m} locked={!player.storyCleared} onClick={()=>onHunt(g.id)}>
             {!player.storyCleared?<span className="mc-x">Clear Story first</span>:
