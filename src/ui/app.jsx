@@ -7,7 +7,7 @@ function App(){
   const[player,setPlayer]=useState(()=>boot.player||null);const[run,setRun]=useState(null);
   const[eraNote,setEraNote]=useState(()=>!boot.player&&eraNoteDue());   // v1.1.4: the new start
   const[saveIssue,setSaveIssue]=useState(()=>boot.broken!=null?{broken:boot.broken,backup:boot.backup}:null);
-  const[askNewChar,setAskNewChar]=useState(false);
+  const[askNewChar,setAskNewChar]=useState(false);const[askDel,setAskDel]=useState(false);
   const[showBoard,setShowBoard]=useState(false);
   const[findQ,setFindQ]=useState([]);
   // v1.1.2: first-find marks live in their own key — the hub's "seen" state rewrote homa_seen and wiped them, so the cards came back
@@ -83,8 +83,8 @@ function App(){
   // v1.0.8: open an Encyclopedia page from anywhere (info pop-ups, right-click on marked things)
   const[codexReq,setCodexReq]=useState(null);
   const codexRef=useRef({});
-  useEffect(()=>{const h=ev=>{const k=codexRef.current;const key=ev.detail;if(!key)return;setCodexReq({key,n:Date.now()});
-      if(k.screen==="run"&&k.run&&k.run.mode!=="camp")k.goTab("book");else if(k.screen==="menu")k.goHub("book")};
+  useEffect(()=>{const h=ev=>{const k=codexRef.current;const key=ev.detail;if(!key||k.screen==="run"&&k.run?.replay)return;setCodexReq({key,n:Date.now()});
+      if(k.screen==="run"&&k.run?.replay)return;if(k.screen==="run"&&k.run&&k.run.mode!=="camp")k.goTab("book");else if(k.screen==="menu")k.goHub("book")};
     const ctx=ev=>{const el=ev.target.closest?.("[data-codex]");if(!el)return;ev.preventDefault();openCodex(el.dataset.codex)};
     window.addEventListener("homa:codex",h);document.addEventListener("contextmenu",ctx);
     return()=>{window.removeEventListener("homa:codex",h);document.removeEventListener("contextmenu",ctx)}},[]);
@@ -108,7 +108,7 @@ function App(){
   useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
   const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
     const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
-    const startStage=mode==="endless"?(opt?.best?Math.max(1,p.achievements?.endlessBest||1):endlessFrom(p)):1;
+    const startStage=mode==="endless"?(opt?.best?Math.max(1,p.achievements?.endlessBest||1):endlessFrom(p)):mode==="normal"?storyFrom(p):1;
     const r=startRun(p,mode,startStage);
     withTransition("zoom",()=>{setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer]);
   // v6.6.5: Hunt replay — restart same hunt with same difficulty
@@ -195,6 +195,7 @@ function App(){
   // v1.0.1: one entry point for save files (Load button and Import button)
   const applyLoadedSave=useCallback(raw=>{if(oldEra(raw)&&raw.elemId){flash("❌ This save is from before v1.1.4 and can no longer be loaded",3600);return false}const p=migrateSave(raw);
     if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
+    if(BOARD.gone(p.charId)){p.charId=newCharId();p.boardChain=null}   // v1.1.4e: a deleted hero brought back from a file is a new hero to the board
     p._imported=true;   // v1.1.1: an imported save is checked by hand before it can stand on the Hero Board
     setPausedRun(null);setPlayer(p);setScreen("menu");flash("📂 Loaded!");return true},[flash]);
   // v1.1.3c: a hero brought back with its recovery code (not an imported file: it is the server's own copy)
@@ -210,8 +211,8 @@ function App(){
       setHubTab(k)})},[hubTab,run,player,pausedRun]);
   // v1.1.4c: the pictures of this hero, fetched while the game is idle
   const own=run||hubPlayer||player;useEffect(()=>{if(!own)return;const t=setTimeout(()=>keepPics([...["idle","face","portrait"].map(x=>`assets/hero/${own.elemId}_${x}.webp`),`${foeSrc(SEASON.boss,"void")}_face.webp`,`${foeSrc(SEASON.boss,"void")}.webp`,...[...(own.equips||[]),...(own.inventory||[])].filter(x=>x&&x.type==="equip").map(gearArt)]),700);return()=>clearTimeout(t)},[own?.elemId,own?.equips,own?.inventory]);
-  const goTab=useCallback(k=>{if(k===tab)return;tip.hide();const order=NAV_TABS.map(t=>t.k);
-    withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab]);
+  const goTab=useCallback(k=>{if(k===tab)return;if(run?.replay){if(k==="board")leaveDuel(true);return}tip.hide();const order=NAV_TABS.map(t=>t.k);
+    withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab,run,leaveDuel]);
   // v1.1.3c: a paused battle changes faction too; it used to bring the old one back when it was resumed
   const changeFactionHub=useCallback(newElemId=>{const turn=p=>{if(!p||(p.resetPills||0)<=0||newElemId===p.elemId)return p;
     const fl={...(p.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};const lv=Math.max(0,fl[newElemId]||0);
@@ -412,7 +413,7 @@ function App(){
     const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};ach.fusions=(ach.fusions||0)+1;
     return{...s,martial,inventory,mergeA:null,mergeB:null,selMergeSlot:null,achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`⚗ ${r.log}`,cls:"merge"}]}}),[]);
 
-  const doTarget=useCallback(idx=>setRun(s=>({...s,targetIdx:idx})),[]);
+  const doTarget=useCallback(idx=>setRun(s=>s.replay?s:{...s,targetIdx:idx}),[]);
   // v1.1.4: the blessing tree. bless = null | {rankUp: the rank being reached, if any}
   const doBreakthrough=useCallback(()=>{if(!run||run.mode==="season"||run.mode==="pvp")return;const cl=run.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)return;const rank=REALM_RANK(cl);
     if(!(run.pills||[]).some(p=>p.rank===rank))return;TEL.l2("break",run.charId,{cl});setBless({rankUp:rank+1})},[run]);
@@ -428,7 +429,7 @@ function App(){
       return{...s,martial:{...s.martial,moves:nm},log:[...s.log.slice(-60),{id:uid(),msg:`⚡ ${mv.name} → ${branch.n}: ${branchText(branch,mv)}`,cls:"merge"}]}});
     setSkillBranch(null);SFX.levelUp()},[skillBranch]);
 
-  const doAutoToggle=useCallback(()=>setRun(s=>({...s,autoMode:!s.autoMode})),[]);
+  const doAutoToggle=useCallback(()=>setRun(s=>s.replay?s:{...s,autoMode:!s.autoMode}),[]);
   const doAutoSpeed=useCallback(sp=>{setSpeedPref(sp);setRun(s=>({...s,autoSpeed:sp}))},[]);
   // v1.0.5: one Skill Settings panel replaces the GOAP / Manual switch (the plan is stored on the equipped art)
   const[showSkillPlan,setShowSkillPlan]=useState(false);
@@ -558,11 +559,16 @@ function App(){
   useEffect(()=>{if(screen==="menu"&&player){clearTimeout(snap.current.t);snap.current.t=0;snap.current.run=null;saveGame(run?.mode==="camp"?runToPlayer(run):player,pausedRun);if(savedPlayer!==player)setSavedPlayer(player)}},[screen,player,pausedRun]);
   useEffect(()=>{if(screen==="menu"&&player)BOARD.cloud(player)},[screen,player]);
 
+  // v1.1.4e: the hero goes from this browser with its copy, its battle and its achievements, and leaves the Hero Board. Whoever shares play data leaves one nameless copy for the balance
+  const doDeleteChar=()=>{const p=hubPlayer||player;if(!p)return;setAskDel(false);clearTimeout(snap.current.t);snap.current={t:0,run:null};
+    TEL.l2("choice",p.charId,{c:"delete",stage:p.achievements?.endlessBest||0,cl:p.cl||1});TEL.l1(p);const sent=BOARD.retire(p);wipeHero(p.charId);
+    pvpHome.current=null;setPausedRun(null);setRun(null);setPlayer(null);setSavedPlayer(null);setSeen(loadSeen());setBless(null);setUpgradeTarget(null);setHubTab("home");setShowMenu(false);setScreen("char_select");
+    flash("The character was deleted",2600);sent.then(j=>{if(j&&!j.ok)flash("The character was deleted here. It leaves the Hero Board as soon as the server can be reached",5000)})};
   const inCombat=run?.phase==="combat";
   // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
   const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,doHuntReplay,doAutoToggle,setTab:goTab,showMenu,setShowMenu,goHub};codexRef.current={screen,run,goTab,goHub};
   // v1.0.6: Esc closes the top dialog / the ⚙ menu anywhere; Q W E R switch the main tabs during a run
-  useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  useEffect(()=>{const h=ev=>{if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)&&!(ev.key==="Escape"&&ev.target.type==="checkbox"))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
     if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
       if(x){ev.preventDefault();x.click()}else if(keyRef.current.showMenu){ev.preventDefault();keyRef.current.setShowMenu(false)}return}
     const k=keyRef.current;
@@ -573,6 +579,7 @@ function App(){
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
   useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
     if(ev.target&&/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
+    if(k.run.replay){if(ev.key===" "&&ev.target?.closest?.(".controls"))ev.preventDefault();return}
     if(["1","2","3"].includes(ev.key)&&k.run.phase==="combat"&&k.run.pCR>=100){const mi=+ev.key-1;const m=k.run.martial?.moves?.[mi]||(mi===0?DEFAULT_S1:null);
       if(m&&!(m.currentCd>0)){ev.preventDefault();k.doSkill(mi)}}
     // v1.1.4d: A is Auto, Space is the way on (next wave, next stage, the same Hunt again). Space never presses the Auto or speed button that was clicked last
@@ -686,8 +693,9 @@ function App(){
         onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}}/>}
       {sharedModals}
       {showAv&&<AvatarModal player={hp} flash={flash} onPick={pickAvatar} onClose={()=>setShowAv(false)}/>}
-      {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)}/>}
+      {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)} onDelChar={()=>setAskDel(true)}/>}
       {newCharConfirm}
+      {askDel&&<DeleteCharModal p={hp} shares={TEL.state(2)==="yes"} onExport={doExport} onCancel={()=>setAskDel(false)} onConfirm={doDeleteChar}/>}
     </div>);
   }
 

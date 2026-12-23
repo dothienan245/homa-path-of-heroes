@@ -91,6 +91,10 @@ function saveGame(p,r,live){
     localStorage.setItem(RUN_KEY,JSON.stringify({at:_disk.at,cid:p.charId,eng:ENGINE_VER,seed:r._seed??_battleSeed,cds:(r.martial?.moves||[]).map(m=>m?.currentCd||0),run:rest}))}
   catch(e){try{localStorage.removeItem(RUN_KEY)}catch(x){}}
   return true}
+// v1.1.4e: nothing of a deleted hero stays in the browser
+function wipeHero(cid){try{[SAVE_KEY,backupKey(),brokenKey(),RUN_KEY].forEach(k=>localStorage.removeItem(k));_disk=null;_copied=0;
+  ["homa_auto","homa_advisor"].forEach(k=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");if(v&&v.cid===cid)localStorage.removeItem(k)}catch(e){}});
+  const s=JSON.parse(localStorage.getItem("homa_seen")||"null");if(s&&s.c&&s.c[cid]){delete s.c[cid];localStorage.setItem("homa_seen",JSON.stringify(s))}}catch(e){}TEL.dropChar(cid)}
 const saveRun=run=>{const{hero,r}=heroOfRun(run);return saveGame(hero,r,true)};
 // the battle that belongs to this hero, ready to go on; null when there is none or it does not fit
 function readRun(p){try{const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");if(!d||!p)return null;const r=d.run;

@@ -5,7 +5,8 @@ const TEL_TXT={t:"Share your play data?",
     "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off","Each fall: stage, wave, whether it was a boss, and what you chose next","Rank-ups and Gear Advisor use",
     "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results",
     "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats",
-    "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device"],
+    "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device",
+    "If you delete a character: one copy of its data without its name, for balance work"],
   why:"It shows where players stop and which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."};
 function TelInfo(){return <React.Fragment>
   <div className="fs-sm mb-1"><b>What is sent</b></div><ul className="tel-ul">{TEL_TXT.what.map(w=><li key={w}>{w}</li>)}</ul>

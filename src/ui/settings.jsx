@@ -60,7 +60,7 @@ function VolNum({v,label,onSet}){const[d,setD]=useState(String(v));const focused
     onFocus={()=>{focused.current=true}} onChange={e=>{const t=e.target.value.replace(/[^0-9]/g,"").slice(0,3);setD(t);if(t!==""&&+t<=100)commit(t)}}
     onBlur={()=>{focused.current=false;if(!commit(d))setD(String(v));else setD(String(Math.max(0,Math.min(100,Math.round(+d)))))}}
     onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}}/><span aria-hidden="true">%</span></span>}
-function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onReturnMenu,onChangelog,onCredits,onClose,logNew,onNewChar}){
+function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onReturnMenu,onChangelog,onCredits,onClose,logNew,onNewChar,onDelChar}){
   return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in set-modal mw-480 ta-l" role="dialog" aria-modal="true" aria-label="Settings" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">⚙ Settings</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     <div className="set-row"><span>Language</span>
@@ -89,6 +89,8 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
     {onReturnMenu&&<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>☰ Back to the main menu</button>}
     {onNewChar&&<div className="set-danger"><span className="fs-xs c-2">Replaces the character saved in this browser.</span>
       <button className="btn btn--danger" onClick={()=>{onClose();onNewChar()}}>New character…</button></div>}
+    {onDelChar&&<div className="set-danger"><span className="fs-xs c-2">Erases this character and takes it off the Hero Board.</span>
+      <button className="btn btn--danger" onClick={()=>{onClose();onDelChar()}}>Delete character…</button></div>}
   </div></div>;
 }
 // v1.0.8: Credits as a dialog built like Change Logs (folding sections)

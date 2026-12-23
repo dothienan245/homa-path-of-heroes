@@ -1221,6 +1221,8 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* v1.1.4d: the key of Auto, only where there is a keyboard */
 .controls .ctl.auto{position:relative}.ctl-k{position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:600;line-height:1;background:var(--panel-raised);color:var(--text);border:1px solid var(--line-strong)}
 @media(hover:none),(max-height:500px){.ctl-k{display:none}}
+/* v1.1.4e: a battle being watched: the skills only show what is used and what is cooling down */
+.is-watch .skill2{pointer-events:none;cursor:default}.is-watch .unit.enemy,.is-watch .boss-bar{cursor:default}
 /* ===== v1.1.3d gear cells: the whole cell carries the rarity colour, set badge bottom left, level top right ===== */
 .r--common{--rf:#8f887a}.r--uncommon{--rf:#4f9a4a}.r--rare{--rf:#2f77c8}.r--epic{--rf:#8a49cc}.r--legend{--rf:#e39a14}.r--mythic{--rf:#d12b48}
 .icell[class*="r--"]:not(.empty),.icell.has-art,.up-pic[class*="r--"],.art-tile[class*="r--"]{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rf) 34%,#fbf3df) 0,color-mix(in srgb,var(--rf) 62%,#fbf3df) 58%,var(--rf) 100%)!important;border:2px solid color-mix(in srgb,var(--rf) 78%,#000)!important}
@@ -9222,11 +9224,14 @@ function runToPlayer(run0) {
     huntClears: run.huntClears || {},
     endlessMilestone: run.endlessMilestone || 0,
     endlessAt: run.mode === "endless" ? run.stage : run.endlessAt,
+    storyAt: run.mode === "normal" ? storyNow(run) : run.storyAt,
     autoDis: run.autoDis || {},
     memento: run.memento || undefined,
     av: run.av || undefined
   };
 }
+const storyNow = r => r.phase === "victory" || r.stage >= 10 && r.wave >= r.tw && (r.phase === "loot" || r.phase === "loot_ready") ? 1 : r.stage;
+const storyFrom = p => Math.min(10, Math.max(1, p.storyAt || 1));
 const endlessFrom = p => Math.max(1, p.endlessAt || p.achievements?.endlessBest || 1);
 function campRun(p) {
   const mastery = getMasteryBonuses(p.elemId, p.masteryLv || 0);
@@ -15950,6 +15955,27 @@ Object.assign(I18N_VI, {
 Object.assign(I18N_VI_NUM, {
   "Continue from the best stage · Stage #": "Tiếp tục từ ải cao nhất · Ải #"
 });
+I18N_VI["Leaving Story no longer sends you back to Stage 1: it goes on at the stage you stood at, also after a fall or an abandoned battle"] = "Rời Cốt truyện không còn bị đưa về ải 1: lần sau chơi tiếp ở ải đang đứng, kể cả sau khi tử trận hoặc bỏ trận";
+Object.assign(I18N_VI_NUM, {
+  "Continue Story · Stage #": "Tiếp tục Cốt truyện · Ải #",
+  "Goes on at Stage #": "Đang ở ải #"
+});
+Object.assign(I18N_VI, {
+  "Watching a battle again is only watching: skills, targets, Auto and the other tabs are gone, 1× and 2× stay": "Xem lại trận chỉ còn là xem: không bấm được chiêu, mục tiêu, Tự động hay tab khác, chỉ còn tốc độ 1× và 2×",
+  "A character can be deleted: it leaves this browser, the Hero Board and the season boss ranking": "Có thể xóa nhân vật: nhân vật rời khỏi trình duyệt này, Bảng Anh Hùng và bảng xếp hạng Boss mùa",
+  "Erases this character and takes it off the Hero Board.": "Xóa nhân vật này và gỡ khỏi Bảng Anh Hùng.",
+  "Delete character…": "Xóa nhân vật…",
+  "Delete this character?": "Xóa nhân vật này?",
+  "Gear, arts, progress and achievements are erased from this browser, with the backup.": "Trang bị, công pháp, tiến trình và thành tựu bị xóa khỏi trình duyệt này, kể cả bản sao lưu.",
+  "It leaves the Hero Board and the season boss ranking. Its recovery code stops working.": "Nhân vật rời Bảng Anh Hùng và bảng xếp hạng Boss mùa. Mã khôi phục hết hiệu lực.",
+  "One copy of its play data, without its name, stays on the server for balance work, for at most 12 months. Settings → Play data deletes that too.": "Một bản dữ liệu chơi, không kèm tên, được giữ trên máy chủ để cân bằng game, tối đa 12 tháng. Vào Cài đặt → Dữ liệu chơi để xóa luôn bản này.",
+  "I understand that this cannot be undone": "Tôi hiểu rằng không thể hoàn tác",
+  "Export the save first": "Xuất bản lưu trước",
+  "Delete for good": "Xóa vĩnh viễn",
+  "The character was deleted": "Đã xóa nhân vật",
+  "The character was deleted here. It leaves the Hero Board as soon as the server can be reached": "Đã xóa nhân vật ở đây. Nhân vật sẽ rời Bảng Anh Hùng ngay khi kết nối được máy chủ"
+});
+I18N_VI["If you delete a character: one copy of its data without its name, for balance work"] = "Nếu bạn xóa nhân vật: một bản dữ liệu của nhân vật đó, không kèm tên, để cân bằng game";
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16252,7 +16278,8 @@ function SettingsMenu({
   onCredits,
   onClose,
   logNew,
-  onNewChar
+  onNewChar,
+  onDelChar
 }) {
   return React.createElement("div", {
     className: "ovl",
@@ -16396,7 +16423,17 @@ function SettingsMenu({
       onClose();
       onNewChar();
     }
-  }, "New character\u2026"))));
+  }, "New character\u2026")), onDelChar && React.createElement("div", {
+    className: "set-danger"
+  }, React.createElement("span", {
+    className: "fs-xs c-2"
+  }, "Erases this character and takes it off the Hero Board."), React.createElement("button", {
+    className: "btn btn--danger",
+    onClick: () => {
+      onClose();
+      onDelChar();
+    }
+  }, "Delete character\u2026"))));
 }
 function CreditsModal({
   onClose
@@ -17673,6 +17710,10 @@ const TEL = (() => {
       }).then(r => r.ok).catch(() => false);
       return Promise.resolve(false);
     },
+    dropChar: cid => {
+      delete st.chars[cid];
+      save();
+    },
     char: charOf,
     saveNow: save,
     tick: (cid, sec) => {
@@ -17820,6 +17861,28 @@ const BOARD = (() => {
     }
   };
   if (typeof document !== "undefined") setInterval(() => flush(), 60e3);
+  const ownBrowser = j => j && (j.ok || j.error === "owner");
+  const drop = (hid, body) => TEL.flushAll().then(flushAll).then(() => post("/b/retire", {
+    hid,
+    keep: TEL.state(2) === "yes" ? 1 : 0,
+    save: body
+  })).then(j => {
+    if (ownBrowser(j)) {
+      st.del = (st.del || []).filter(x => x !== hid);
+      save();
+      return {
+        ok: 1
+      };
+    }
+    return j;
+  });
+  const dropAll = async () => {
+    for (const h of [...(st.del || [])]) await drop(h);
+  };
+  if (typeof document !== "undefined") {
+    setTimeout(dropAll, 6e3);
+    setInterval(dropAll, 600e3);
+  }
   return {
     hid: hidOf,
     on: () => TEL.state(2) === "yes" && TEL.agreedVer(2) >= "1.1.1" && !!TEL_URL,
@@ -17858,6 +17921,33 @@ const BOARD = (() => {
       };
     },
     flush,
+    gone: cid => !!(st.gone || {})[hidOf(cid)],
+    retire(p) {
+      const hid = hidOf(p.charId),
+        yes = TEL.state(2) === "yes",
+        known = st.pub[hid] || st.rc[hid] || st.cl[hid];
+      st.gone = {
+        ...(st.gone || {}),
+        [hid]: 1
+      };
+      ["rc", "pub", "sent", "bad", "cl", "sea", "won", "moved"].forEach(k => {
+        if (st[k]) delete st[k][hid];
+      });
+      if (!TEL_URL || !yes && !known) {
+        st.out = st.out.filter(e => e.hid !== hid);
+        save();
+        return Promise.resolve({
+          ok: 1
+        });
+      }
+      st.del = [...(st.del || []).filter(x => x !== hid), hid];
+      save();
+      return drop(hid, yes && !st.cloudOff ? JSON.stringify({
+        ...p,
+        era: ERA,
+        saveVersion: SAVE_VERSION
+      }) : undefined);
+    },
     publish: p => {
       const hid = hidOf(p.charId);
       return TEL.flushAll().then(flushAll).then(() => post("/b/publish", {
@@ -18733,6 +18823,25 @@ function saveGame(p, r, live) {
     } catch (x) {}
   }
   return true;
+}
+function wipeHero(cid) {
+  try {
+    [SAVE_KEY, backupKey(), brokenKey(), RUN_KEY].forEach(k => localStorage.removeItem(k));
+    _disk = null;
+    _copied = 0;
+    ["homa_auto", "homa_advisor"].forEach(k => {
+      try {
+        const v = JSON.parse(localStorage.getItem(k) || "null");
+        if (v && v.cid === cid) localStorage.removeItem(k);
+      } catch (e) {}
+    });
+    const s = JSON.parse(localStorage.getItem("homa_seen") || "null");
+    if (s && s.c && s.c[cid]) {
+      delete s.c[cid];
+      localStorage.setItem("homa_seen", JSON.stringify(s));
+    }
+  } catch (e) {}
+  TEL.dropChar(cid);
 }
 const saveRun = run => {
   const {
@@ -23148,7 +23257,7 @@ const tabKey = ev => {
   const k = c ? c[1].toLowerCase() : ev.key.toLowerCase();
   return k === "ư" ? "w" : k;
 };
-const tabIn = (run, t) => run.mode !== "pvp" && run.mode !== "season" || t === "battle" || t === "board" || t === "book";
+const tabIn = (run, t) => run.replay ? t === "battle" || t === "board" : run.mode !== "pvp" && run.mode !== "season" || t === "battle" || t === "board" || t === "book";
 const TAB_ROW = Object.keys(TAB_KEYS);
 function HpBar({
   hp,
@@ -23686,6 +23795,7 @@ function BattleView({
     wave,
     tw
   } = run;
+  const watch = !!run.replay;
   const pReady = pCR >= 100;
   const hasClone = !!(run.clone && run.clone.hp > 0);
   const heroIc = React.createElement(HeroFace, {
@@ -23750,7 +23860,7 @@ function BattleView({
   }, [run.mode, run.stage, run.wave]);
   const pw = useMemo(() => powerOf(run), [run.equips, run.cl, run.buffs, run.martial, run.masteryLv, run.elemId]);
   return React.createElement("div", {
-    className: "battle",
+    className: `battle${watch ? " is-watch" : ""}`,
     "data-speed": autoSpeed === 2 ? 2 : 1
   }, React.createElement(CrBar, {
     run: run
@@ -23810,8 +23920,8 @@ function BattleView({
     const acted = eFlash && eFlash.id === e.id;
     return React.createElement("div", {
       key: e.id,
-      className: `unit right enemy${e.isBoss ? " boss" : e.isElite ? " elite" : ""}${FOE_ART[e.defId] && !isRival(e) ? ` pic${FOE_ART[e.defId].l ? " fly" : ""}` : ""}${isRival(e) ? " rival" : ""}${foeSpot(i, run)[0] >= 77 ? " at-r" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive ? "can" : ""}`,
-      onClick: () => alive && onTarget(i),
+      className: `unit right enemy${e.isBoss ? " boss" : e.isElite ? " elite" : ""}${FOE_ART[e.defId] && !isRival(e) ? ` pic${FOE_ART[e.defId].l ? " fly" : ""}` : ""}${isRival(e) ? " rival" : ""}${foeSpot(i, run)[0] >= 77 ? " at-r" : ""}${isT ? " target" : ""}${acted ? " acted" : ""}${alive ? "" : " dead"} ${alive && !watch ? "can" : ""}`,
+      onClick: () => alive && !watch && onTarget(i),
       onMouseEnter: ev => alive && foeIn(e, ev.currentTarget),
       onMouseLeave: foeOut,
       "data-codex": "en:" + e.defId,
@@ -23858,7 +23968,7 @@ function BattleView({
     className: "btn ctl hot",
     "aria-label": "Rank-up",
     title: "Rank-up"
-  }, pillForRank.icon), React.createElement("button", {
+  }, pillForRank.icon), !watch && React.createElement("button", {
     onClick: onAutoToggle,
     className: `btn ctl auto${autoMode ? " on" : ""}`,
     "aria-pressed": !!autoMode,
@@ -23881,7 +23991,7 @@ function BattleView({
     target: tgt === bossU,
     ghost: tgt === bossU ? ghost : 0,
     lethal: inFight && !!enemyIntent(bossU, run)?.lethal,
-    onPick: () => onTarget(run.enemies.indexOf(bossU))
+    onPick: () => watch || onTarget(run.enemies.indexOf(bossU))
   }), tf && React.createElement(FoeTip, {
     e: tf,
     at: tipFoe.el,
@@ -23925,7 +24035,7 @@ function BattleView({
   }, moves.filter(Boolean).map((m, mi) => {
     const onCd = (m.currentCd || 0) > 0;
     const cloneLock = m.type === "phantom_s2" && (!run.clone || run.clone.hp <= 0);
-    const dis = phase !== "combat" || !pReady || onCd || cloneLock;
+    const dis = watch || phase !== "combat" || !pReady || onCd || cloneLock;
     let est = "";
     if (!dis && m.power > 0 && tgt) {
       const d = previewDmg(equips, stage, m, martial, tgt.elemId, elem?.id, maxHp / hpK(run), cl, buffs, mastery, {
@@ -23944,7 +24054,8 @@ function BattleView({
       },
       ref: holdRef(() => skillSheet(m, martial, est)),
       "aria-disabled": dis,
-      className: `btn skill2${dis ? " is-dis" : " is-rdy"}${onCd ? " is-cd" : ""}`,
+      tabIndex: watch ? -1 : undefined,
+      className: `btn skill2${watch ? "" : dis ? " is-dis" : " is-rdy"}${onCd ? " is-cd" : ""}`,
       style: {
         "--cdp": onCd ? Math.round(100 * (1 - m.currentCd / Math.max(m.cd || 1, m.currentCd))) : 100
       },
@@ -23954,7 +24065,7 @@ function BattleView({
       onMouseLeave: () => onPreviewSkill && onPreviewSkill(null),
       onFocus: () => onPreviewSkill && onPreviewSkill(mi),
       onBlur: () => onPreviewSkill && onPreviewSkill(null)
-    }, React.createElement("span", {
+    }, !watch && React.createElement("span", {
       className: "sk-key"
     }, mi + 1), React.createElement("span", {
       className: "sk-icon"
@@ -23971,7 +24082,7 @@ function BattleView({
       className: "sk-dmg",
       "data-notr": true
     }, est));
-  }), React.createElement("button", {
+  }), !watch && React.createElement("button", {
     onClick: onShowSkillPlan,
     className: `btn sk-set${skillPlanOf(run.martial, moves.length).freq.some(f => f !== "ai") ? " on" : ""}`,
     title: "Skill Settings",
@@ -24169,6 +24280,60 @@ function ConfirmModal({
     onClick: onConfirm
   }, confirmLabel))));
 }
+function DeleteCharModal({
+  p,
+  shares,
+  onExport,
+  onConfirm,
+  onCancel
+}) {
+  const [sure, setSure] = useState(false);
+  return React.createElement("div", {
+    className: "ovl",
+    onClick: onCancel
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in mw-460 ta-l",
+    role: "alertdialog",
+    "aria-modal": "true",
+    "aria-label": "Delete this character?",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, "Delete this character?"), React.createElement("button", {
+    onClick: onCancel,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), React.createElement("div", {
+    className: "fs-md mb-2"
+  }, React.createElement("b", {
+    "data-notr": true
+  }, `${p.heroName} #${p.heroCode}`), " ", React.createElement("span", {
+    className: "c-2"
+  }, `Lv.${p.cl || 1}`)), React.createElement("ul", {
+    className: "tel-ul"
+  }, React.createElement("li", null, "Gear, arts, progress and achievements are erased from this browser, with the backup."), React.createElement("li", null, "It leaves the Hero Board and the season boss ranking. Its recovery code stops working."), shares && React.createElement("li", null, "One copy of its play data, without its name, stays on the server for balance work, for at most 12 months. Settings \u2192 Play data deletes that too.")), React.createElement("label", {
+    className: "fb-chk mb-3"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: sure,
+    onChange: e => setSure(e.target.checked)
+  }), React.createElement("span", null, "I understand that this cannot be undone")), React.createElement("div", {
+    className: "row gap-2 jc-e wrap"
+  }, React.createElement("button", {
+    className: "btn",
+    onClick: onExport
+  }, "Export the save first"), React.createElement("button", {
+    className: "btn",
+    onClick: onCancel
+  }, "Cancel"), React.createElement("button", {
+    className: "btn btn--danger",
+    disabled: !sure,
+    onClick: onConfirm
+  }, "Delete for good"))));
+}
 function downloadText(text, name) {
   const b = new Blob([text], {
     type: "text/plain"
@@ -24235,7 +24400,7 @@ function SaveErrorScreen({
 }
 const TEL_TXT = {
   t: "Share your play data?",
-  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results", "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats", "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device"],
+  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results", "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats", "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device", "If you delete a character: one copy of its data without its name, for balance work"],
   why: "It shows where players stop and which stages, arts and bosses are too hard or too easy, so the balance can be tuned. Only heroes who share this data can stand on the Hero Board and fight duels. Duel results are kept by season and version for balance work, without the browser code."
 };
 function TelInfo() {
@@ -25082,6 +25247,15 @@ const CHANGE_LOGS = [{
   ver: "v1.1.4e",
   date: "24/12/2026",
   changes: [{
+    cat: "Season boss",
+    items: ["Watching a battle again is only watching: skills, targets, Auto and the other tabs are gone, 1× and 2× stay"]
+  }, {
+    cat: "Settings",
+    items: ["A character can be deleted: it leaves this browser, the Hero Board and the season boss ranking"]
+  }, {
+    cat: "Story",
+    items: ["Leaving Story no longer sends you back to Stage 1: it goes on at the stage you stood at, also after a fall or an abandoned battle"]
+  }, {
     cat: "Endless",
     items: ["After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record", "Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1", "The Endless card has a second button to continue from the best stage while the current run stands below it"]
   }]
@@ -29315,12 +29489,13 @@ function HubHome({
 }) {
   const best = player.achievements?.endlessBest || 0;
   const from = endlessFrom(player),
+    sAt = storyFrom(player),
     ms = nextMilestone(player);
   const cta = hasPausedRun ? {
     t: "⚔ Resume Battle",
     f: onResume
   } : !player.storyCleared ? {
-    t: "Start Story",
+    t: sAt > 1 ? `Continue Story · Stage ${sAt}` : "Start Story",
     f: e => onMode("normal", e)
   } : {
     t: `Continue Endless · Stage ${from}`,
@@ -29466,7 +29641,7 @@ function HubHome({
     vt: "mode"
   }, player.storyCleared ? React.createElement("span", {
     className: "mc-x"
-  }, "Cleared") : React.createElement("span", {
+  }, React.createElement("span", null, "Cleared"), sAt > 1 && React.createElement("span", null, `Goes on at Stage ${sAt}`)) : React.createElement("span", {
     className: "mc-rec near"
   }, `Recommended ~${recPower("normal", 1)} at stage 1 → ~${recPower("normal", 10)} at stage 10`)), React.createElement("div", {
     className: "mc-w"
@@ -30745,6 +30920,7 @@ function App() {
     backup: boot.backup
   } : null);
   const [askNewChar, setAskNewChar] = useState(false);
+  const [askDel, setAskDel] = useState(false);
   const [showBoard, setShowBoard] = useState(false);
   const [findQ, setFindQ] = useState([]);
   useEffect(() => {
@@ -30932,11 +31108,12 @@ function App() {
     const h = ev => {
       const k = codexRef.current;
       const key = ev.detail;
-      if (!key) return;
+      if (!key || k.screen === "run" && k.run?.replay) return;
       setCodexReq({
         key,
         n: Date.now()
       });
+      if (k.screen === "run" && k.run?.replay) return;
       if (k.screen === "run" && k.run && k.run.mode !== "camp") k.goTab("book");else if (k.screen === "menu") k.goHub("book");
     };
     const ctx = ev => {
@@ -31020,7 +31197,7 @@ function App() {
         seals: opt.seals || []
       } : null
     } : cur;
-    const startStage = mode === "endless" ? opt?.best ? Math.max(1, p.achievements?.endlessBest || 1) : endlessFrom(p) : 1;
+    const startStage = mode === "endless" ? opt?.best ? Math.max(1, p.achievements?.endlessBest || 1) : endlessFrom(p) : mode === "normal" ? storyFrom(p) : 1;
     const r = startRun(p, mode, startStage);
     withTransition("zoom", () => {
       setPlayer(cur);
@@ -31392,6 +31569,10 @@ function App() {
       flash("❌ Invalid save file");
       return false;
     }
+    if (BOARD.gone(p.charId)) {
+      p.charId = newCharId();
+      p.boardChain = null;
+    }
     p._imported = true;
     setPausedRun(null);
     setPlayer(p);
@@ -31437,13 +31618,17 @@ function App() {
   }, [own?.elemId, own?.equips, own?.inventory]);
   const goTab = useCallback(k => {
     if (k === tab) return;
+    if (run?.replay) {
+      if (k === "board") leaveDuel(true);
+      return;
+    }
     tip.hide();
     const order = NAV_TABS.map(t => t.k);
     withTransition(order.indexOf(k) > order.indexOf(tab) ? "push-l" : "push-r", () => {
       setTab(k);
       setShowMenu(false);
     });
-  }, [tab]);
+  }, [tab, run, leaveDuel]);
   const changeFactionHub = useCallback(newElemId => {
     const turn = p => {
       if (!p || (p.resetPills || 0) <= 0 || newElemId === p.elemId) return p;
@@ -32096,10 +32281,10 @@ function App() {
       }]
     };
   }), []);
-  const doTarget = useCallback(idx => setRun(s => ({
+  const doTarget = useCallback(idx => setRun(s => s.replay ? s : {
     ...s,
     targetIdx: idx
-  })), []);
+  }), []);
   const doBreakthrough = useCallback(() => {
     if (!run || run.mode === "season" || run.mode === "pvp") return;
     const cl = run.cl || 1;
@@ -32188,10 +32373,10 @@ function App() {
     setSkillBranch(null);
     SFX.levelUp();
   }, [skillBranch]);
-  const doAutoToggle = useCallback(() => setRun(s => ({
+  const doAutoToggle = useCallback(() => setRun(s => s.replay ? s : {
     ...s,
     autoMode: !s.autoMode
-  })), []);
+  }), []);
   const doAutoSpeed = useCallback(sp => {
     setSpeedPref(sp);
     setRun(s => ({
@@ -32581,6 +32766,39 @@ function App() {
   useEffect(() => {
     if (screen === "menu" && player) BOARD.cloud(player);
   }, [screen, player]);
+  const doDeleteChar = () => {
+    const p = hubPlayer || player;
+    if (!p) return;
+    setAskDel(false);
+    clearTimeout(snap.current.t);
+    snap.current = {
+      t: 0,
+      run: null
+    };
+    TEL.l2("choice", p.charId, {
+      c: "delete",
+      stage: p.achievements?.endlessBest || 0,
+      cl: p.cl || 1
+    });
+    TEL.l1(p);
+    const sent = BOARD.retire(p);
+    wipeHero(p.charId);
+    pvpHome.current = null;
+    setPausedRun(null);
+    setRun(null);
+    setPlayer(null);
+    setSavedPlayer(null);
+    setSeen(loadSeen());
+    setBless(null);
+    setUpgradeTarget(null);
+    setHubTab("home");
+    setShowMenu(false);
+    setScreen("char_select");
+    flash("The character was deleted", 2600);
+    sent.then(j => {
+      if (j && !j.ok) flash("The character was deleted here. It leaves the Hero Board as soon as the server can be reached", 5000);
+    });
+  };
   const inCombat = run?.phase === "combat";
   const keyRef = useRef({});
   keyRef.current = {
@@ -32604,7 +32822,7 @@ function App() {
   };
   useEffect(() => {
     const h = ev => {
-      if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+      if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName) && !(ev.key === "Escape" && ev.target.type === "checkbox")) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === "Escape") {
         const x = [...document.querySelectorAll("[data-close]")].filter(b => b.getBoundingClientRect().width > 0).pop();
@@ -32644,6 +32862,10 @@ function App() {
       const k = keyRef.current;
       if (k.screen !== "run" || k.tab !== "battle" || !k.run) return;
       if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+      if (k.run.replay) {
+        if (ev.key === " " && ev.target?.closest?.(".controls")) ev.preventDefault();
+        return;
+      }
       if (["1", "2", "3"].includes(ev.key) && k.run.phase === "combat" && k.run.pCR >= 100) {
         const mi = +ev.key - 1;
         const m = k.run.martial?.moves?.[mi] || (mi === 0 ? DEFAULT_S1 : null);
@@ -33145,8 +33367,15 @@ function App() {
       onPick: pickAvatar,
       onClose: () => setShowAv(false)
     }), showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
-      onNewChar: () => setAskNewChar(true)
-    })), newCharConfirm);
+      onNewChar: () => setAskNewChar(true),
+      onDelChar: () => setAskDel(true)
+    })), newCharConfirm, askDel && React.createElement(DeleteCharModal, {
+      p: hp,
+      shares: TEL.state(2) === "yes",
+      onExport: doExport,
+      onCancel: () => setAskDel(false),
+      onConfirm: doDeleteChar
+    }));
   }
   if (screen === "run" && run && run.mode !== "camp") {
     return React.createElement("div", {

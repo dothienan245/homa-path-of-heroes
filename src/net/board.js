@@ -22,6 +22,10 @@ const BOARD=(()=>{
       .finally(()=>{busy=false;inflightB=null})};
   const flushAll=async()=>{for(let i=0;i<12&&st.out.length;i++){const n=st.out.length;await flush();if(st.out.length>=n)break}};
   if(typeof document!=="undefined")setInterval(()=>flush(),60e3);
+  // v1.1.4e: a deleted hero leaves the board. If the server cannot be reached now, it is asked again on the next start and every ten minutes
+  const ownBrowser=j=>j&&(j.ok||j.error==="owner");
+  const drop=(hid,body)=>TEL.flushAll().then(flushAll).then(()=>post("/b/retire",{hid,keep:TEL.state(2)==="yes"?1:0,save:body})).then(j=>{if(ownBrowser(j)){st.del=(st.del||[]).filter(x=>x!==hid);save();return{ok:1}}return j});
+  const dropAll=async()=>{for(const h of[...(st.del||[])])await drop(h)};if(typeof document!=="undefined"){setTimeout(dropAll,6e3);setInterval(dropAll,600e3)}
   return{
     hid:hidOf,on:()=>TEL.state(2)==="yes"&&TEL.agreedVer(2)>="1.1.1"&&!!TEL_URL,
     // a logged Endless clear: returns the new chain to keep in the save
@@ -30,6 +34,11 @@ const BOARD=(()=>{
       st.out.push({hid,seq,st:stage,t,gh,gi,pw,h,ph:ch.head||""});if(st.out.length>200)st.out=st.out.slice(-200);save();flush();
       return{seq,head:h,best:Math.max(ch.best||0,stage),season:PVP_SEASON}},
     flush,
+    gone:cid=>!!(st.gone||{})[hidOf(cid)],
+    retire(p){const hid=hidOf(p.charId),yes=TEL.state(2)==="yes",known=st.pub[hid]||st.rc[hid]||st.cl[hid];st.gone={...(st.gone||{}),[hid]:1};
+      ["rc","pub","sent","bad","cl","sea","won","moved"].forEach(k=>{if(st[k])delete st[k][hid]});
+      if(!TEL_URL||!yes&&!known){st.out=st.out.filter(e=>e.hid!==hid);save();return Promise.resolve({ok:1})}   // nothing of it was ever sent
+      st.del=[...(st.del||[]).filter(x=>x!==hid),hid];save();return drop(hid,yes&&!st.cloudOff?JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION}):undefined)},
     // v1.1.2: the consent event and the logged clears reach the server before the hero does (it answered "l2" when they were still queued)
     publish:(p)=>{const hid=hidOf(p.charId);return TEL.flushAll().then(flushAll).then(()=>post("/b/publish",{hid,card:heroCard(p),head:p.boardChain?.head||"",imp:p._imported?1:0}))
       .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};st.sent[hid]=sig(p);delete st.bad[hid];save()}
