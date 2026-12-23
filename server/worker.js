@@ -7592,11 +7592,13 @@ function runToPlayer(run0) {
     essence: run.essence || 0,
     huntClears: run.huntClears || {},
     endlessMilestone: run.endlessMilestone || 0,
+    endlessAt: run.mode === "endless" ? run.stage : run.endlessAt,
     autoDis: run.autoDis || {},
     memento: run.memento || undefined,
     av: run.av || undefined
   };
 }
+const endlessFrom = p => Math.max(1, p.endlessAt || p.achievements?.endlessBest || 1);
 function campRun(p) {
   const mastery = getMasteryBonuses(p.elemId, p.masteryLv || 0);
   const maxHp = calcMaxHp(p.equips, 1, p.cl || 1, p.buffs, mastery);

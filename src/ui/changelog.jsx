@@ -1,5 +1,7 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.4e",date:"24/12/2026",changes:[
+    {cat:"Endless",items:["After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record","Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1"]}]},
   {ver:"v1.1.4d",date:"24/12/2026",changes:[
     {cat:"Saving",items:["The game saves all the time: hero, bag, gear, arts and blessings, and the battle itself. Close the page at any moment and the main menu offers to go on from the same turn","Loot still on the table goes into the bag when you leave for the main menu","A battle left between two stages goes on when you resume it"]},
     {cat:"Story",items:["A stage is finished the moment its last wave falls. After the last stage of Story the other modes open at once, also when you go straight to the main menu"]},

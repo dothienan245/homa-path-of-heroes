@@ -108,8 +108,7 @@ function App(){
   useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
   const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
     const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
-    // v6.6.5: Endless continue from endlessBest
-    const startStage=mode==="endless"?Math.max(1,(p.achievements?.endlessBest||1)):1;
+    const startStage=mode==="endless"?endlessFrom(p):1;
     const r=startRun(p,mode,startStage);
     withTransition("zoom",()=>{setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer]);
   // v6.6.5: Hunt replay — restart same hunt with same difficulty
@@ -191,7 +190,7 @@ function App(){
   // v6.6.5: Reset skill CDs when transitioning to endless
   const onVictoryEndless=useCallback(()=>{if(!run)return;const p=runToPlayer({...run,storyCleared:true});
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
-    setPlayer(p);const r=startRun(p,"endless");setRun(r)},[run]);
+    setPlayer(p);const r=startRun(p,"endless",endlessFrom(p));setRun(r)},[run]);
   const doSave=useCallback(()=>{if(player){saveGame(player,pausedRun);flash("💾 Saved!");SFX.save()}},[player,pausedRun,flash]);
   // v1.0.1: one entry point for save files (Load button and Import button)
   const applyLoadedSave=useCallback(raw=>{if(oldEra(raw)&&raw.elemId){flash("❌ This save is from before v1.1.4 and can no longer be loaded",3600);return false}const p=migrateSave(raw);
@@ -658,7 +657,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.4d</span>
+        <span className="c-2 fs-sm ls-2">v1.1.4e</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -735,7 +734,7 @@ function App(){
       {askRestart&&<ConfirmModal title={`Start ${MODES[run.mode]?.name||""} again from Stage 1?`} danger={false} confirmLabel="Start from Stage 1"
         onCancel={()=>setAskRestart(false)} onConfirm={()=>{setAskRestart(false);TEL.l2("choice",run.charId,{c:"restart",mode:run.mode,stage:run.stage});onRetry()}}>
         <p className="mb-2">{`You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`}</p>
-        <p>Your level, gear, items and martial arts stay as they are now.</p></ConfirmModal>}
+        <p>Your level, gear, items and martial arts stay as they are now.</p>{run.mode==="endless"&&<p className="mt-2">Endless then goes on from the new run. Your best stage stays on record.</p>}</ConfirmModal>}
     </div>)}
   return null;
 }

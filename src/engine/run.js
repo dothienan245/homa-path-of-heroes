@@ -7,9 +7,11 @@ function runToPlayer(run0){
     buffs:run.buffs,storyCleared:run.storyCleared||run.phase==="victory",equips:run.equips,martial:run.martial,
     inventory:run.inventory,dustStore:run.dustStore,masteryLv:run.masteryLv||0,masteryExp:run.masteryExp||0,
     resetPills:run.resetPills||0,lockedGear:run.lockedGear||{},factionLevels:run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0},
-    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
+    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,endlessAt:run.mode==="endless"?run.stage:run.endlessAt,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
 }
 // v1.0.7: the hub's Character and Martial Arts tabs work on a "camp" run (no enemies) built from the character
+// v1.1.4e: where Endless goes on: the stage the last Endless battle stood at, also after a new start from Stage 1. The best stage is a record and stays one
+const endlessFrom=p=>Math.max(1,p.endlessAt||p.achievements?.endlessBest||1);
 function campRun(p){
   const mastery=getMasteryBonuses(p.elemId,p.masteryLv||0);const maxHp=calcMaxHp(p.equips,1,p.cl||1,p.buffs,mastery);
   return{...p,mode:"camp",stage:1,wave:0,tw:0,hp:maxHp,maxHp,enemies:[],pCR:0,phase:"camp",mastery,pendingLoot:[],
