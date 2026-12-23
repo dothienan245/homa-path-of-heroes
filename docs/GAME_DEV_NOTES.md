@@ -4,7 +4,7 @@
 > **Mốc gốc 1.0.0** = file `HoMa_v667.html` (số nội bộ v6.6.7).
 > Tạo ngày 14/12/2026 · Chủ dự án: Đỗ Thiên Ân
 >
-> **Muốn biết game hiện nay thế nào, đọc mục 11 (v1.1.4).** Các mục 1–7, 9 và 10 là ghi chép tại thời điểm viết (tới 14/12/2026); nhiều chỗ nay đã khác và được giữ để tra lại quyết định. Từ 1.0.4 tới 1.1.3h, thay đổi được ghi trong game (Nhật ký cập nhật) và trong lịch sử commit.
+> **Muốn biết game hiện nay thế nào, đọc mục 11 (v1.1.4b).** Các mục 1–7, 9 và 10 là ghi chép tại thời điểm viết (tới 14/12/2026); nhiều chỗ nay đã khác và được giữ để tra lại quyết định. Từ 1.0.4 tới 1.1.3h, thay đổi được ghi trong game (Nhật ký cập nhật) và trong lịch sử commit.
 
 ---
 
@@ -28,7 +28,7 @@
 8. Nhật ký phiên bản
 9. Bản sắc thị giác: đánh giá và định hướng (14/12/2026)
 10. Kế hoạch chi tiết v1.0.4 — Kim Dạ
-11. Hiện trạng v1.1.4: địa chỉ, máy chủ, luật và cách phát hành (23/12/2026)
+11. Hiện trạng v1.1.4b: địa chỉ, máy chủ, luật và cách phát hành (23/12/2026)
 
 ---
 
@@ -585,6 +585,19 @@ Làm 2 bước để kiểm soát chất lượng:
 
 ## 8. Nhật ký phiên bản
 
+### v1.1.4b — Một cỡ chung, một bảng xếp hạng (23/12/2026) · ✅
+**Mục tiêu:** sửa 9 điểm sau khi ra 1.1.4. Chỉ đổi giao diện: engine và `server/worker.js` giữ nguyên, mùa 1.1.4 chạy tiếp.
+
+**Quyết định và lý do**
+- Một mét dài bằng nhau ở mọi trận (11.5). Đổi lại, nhân vật ở ải thường nhỏ hơn 1.1.4: khoảng 73 px thay vì 107 px trên điện thoại 844×390.
+- Bảng Anh Hùng còn một bảng, ghép ba danh sách máy chủ đã có (boss mùa, Vô Tận, gần Lực chiến). Ai chưa đánh boss thì không có số hạng.
+- Boss mùa và song đấu bị khóa khi còn trận dở ở menu chính, cùng luật với lúc đang trong trận.
+- Nhánh nâng cấp chỉ hiện mốc kế tiếp. Câu xem trước tính bằng đúng hàm nâng cấp của game, nên khớp với kết quả sau khi chọn.
+
+**Ảnh hưởng save:** không.
+
+**Kiểm thử:** 58 test trình duyệt và 4 bộ test máy chủ đạt (Chromium).
+
 ### v1.1.4 — Khởi đầu mới, boss mùa, địa chỉ mới (23/12/2026) · ✅
 Xem mục 11.
 
@@ -1003,7 +1016,7 @@ Bước 1–2 làm trước vì mọi bước sau dùng token. Màn chiến đ�
 
 ---
 
-## 11. Hiện trạng v1.1.4: địa chỉ, máy chủ, luật và cách phát hành (23/12/2026)
+## 11. Hiện trạng v1.1.4b: địa chỉ, máy chủ, luật và cách phát hành (23/12/2026)
 
 ### 11.1 Game nằm ở đâu
 
@@ -1053,7 +1066,9 @@ Bước 1–2 làm trước vì mọi bước sau dùng token. Màn chiến đ�
 
 ### 11.5 Kích thước trên sân
 
-Một thước đo duy nhất: anh hùng cao 1,7 m (`PERSON_M` trong `src/ui/field.jsx`), mỗi loài ghi chiều cao thật bằng mét, `--mt` là số điểm ảnh của một mét. Gặp trùm khổng lồ thì khung hình lùi ra, không nén kích thước. Thêm quái mới thì ghi số mét, không chỉnh theo mắt.
+Một thước đo duy nhất: anh hùng cao 1,7 m (`PERSON_M` trong `src/ui/field.jsx`), mỗi loài ghi chiều cao thật bằng mét, `--mt` là số điểm ảnh của một mét. Thêm quái mới thì ghi số mét, không chỉnh theo mắt.
+
+Từ 1.1.4b, một mét dài bằng nhau ở mọi ải và chế độ trên cùng một màn hình (1.1.4 lùi khung hình theo từng trùm, nên nhân vật to nhỏ khác nhau). `--mt` trong `src/css/foe.css` được tính để con cao nhất vừa sân: `TALLEST` trong `field.jsx` và `--tall` trong `foe.css`, cùng là 4,6 m. Quái mới cao hơn mức này thì phải sửa cả hai, và mọi thứ trên sân sẽ nhỏ lại. Thanh máu trùm nằm bên trái để trùm dùng hết chiều cao bên phải; song đấu vẫn để giữa.
 
 ### 11.6 Phát hành một bản
 
