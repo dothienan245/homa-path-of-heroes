@@ -74,7 +74,7 @@ def walk(g, theme):
     p.locator("button", has_text="Gear Advisor").click(); p.wait_for_timeout(300); take(p, "11d_gear_advisor", found); esc(p)
     p.locator("button", has_text="Change").first.click(); p.wait_for_timeout(300); take(p, "11e_elem_change", found); esc(p)
     p.locator(".hero-right .icell").first.click(button="right"); p.wait_for_timeout(250); take(p, "11f_dismantle", found); esc(p)
-    p.keyboard.press("e"); p.wait_for_timeout(400); p.locator("button", has_text="Skill Settings").click(); p.wait_for_timeout(300); take(p, "12b_skill_settings", found); esc(p)
+    p.keyboard.press("e"); p.wait_for_timeout(400); p.locator(".ma-tabs .btn").nth(1).click(); p.wait_for_timeout(300); take(p, "12b_auto_order", found); p.locator(".ma-tabs .btn").nth(2).click(); p.wait_for_timeout(200); take(p, "12c_fusion", found)
     p.keyboard.press("q"); p.wait_for_timeout(400)
     p.locator(".hub [data-menu-btn]").click(); p.wait_for_timeout(200); take(p, "16_settings", found)
     p.locator(".set-links button", has_text="Credits").click(); p.wait_for_timeout(250); take(p, "16b_credits", found)

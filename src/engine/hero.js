@@ -25,11 +25,13 @@ function powerOf(p){if(!p)return 0;const m=getMasteryBonuses(p.elemId,p.masteryL
   const hp=calcMaxHp(eq,1,cl,p.buffs,m),atk=calcAtk(eq,1,cl,p.buffs,m),def=calcDef(eq,cl,p.buffs,m),spd=playerSpdOf(eq,p.buffs,m,p.martial);
   const cr=Math.min(100,calcCritR(eq,p.buffs,m))/100,cd=calcCritD(eq,p.buffs,m)/100,eff=calcEff(eq,p.buffs,m),res=calcEffRes(eq,p.buffs,m);
   const cs=combatStats(eq,p.buffs,m);
-  const off=atk*(1+cr*Math.max(0,cd-1))*(1+(cs.dmgPct||0)/100)*(1+(cs.pierce||0)/200)*(spd/100);
-  const ehp=hp*(1+def/400)/(1-Math.min(0.5,(cs.dmgReduce||0)/100));
+  const off=artStat(p.martial?.scaleStat||"atk",{atk,spd,def,hp},null)*(1+cr*Math.max(0,cd-1))*(1+(cs.dmgPct||0)/100)*(1+(cs.pierce||0)/200)*(spd/100);
+  const ehp=hp*(1+def/HERO_DEF_K)/(1-Math.min(0.5,(cs.dmgReduce||0)/100));
   const util=(eff+res)*8+(cs.lifesteal||0)*20+(cs.dodge||0)*25+(p.martial?.level||0)*40;
-  return Math.max(1,Math.round(off*2+ehp*0.2+util))}
+  // v1.1.4: a blessing whose effect is not a stat counts as 2%
+  const mech=1+blessPicks(p.buffs).filter(n=>n&&n.mech).length*0.02;
+  return Math.max(1,Math.round((off*2+ehp*0.2+util)*mech))}
 // recommended Power, measured with the progression bot (median Power of bot heroes when they cleared that stage; rounded)
-const STORY_REC=[100,430,790,1240,1550,1870,2360,2690,2970,3060];
+const STORY_REC=[120,450,710,920,1180,1520,1870,2120,2330,2970];
 function recPower(mode,stage){const s=Math.max(1,stage|0);if(mode==="normal")return STORY_REC[Math.min(9,s-1)];
-  const v=s<=20?3200+260*s:8400*Math.pow(1.055,s-20);return Math.round(v/50)*50}
+  const v=3000+55*s+9.7*s*s;return Math.round(v/50)*50}

@@ -78,14 +78,11 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
     {/* v6.6.5: 5 GONFALON FLAGS */}
     {el&&(()=>{
       const counteredElem=ELEM_COUNTER_MAP[elemId];
-      // v1.0.1: single shared table (FACTION_HATRED, module level)
-      const NEG_DESC=FACTION_HATRED[counteredElem]||FACTION_HATRED_FALLBACK;
       const FlagSVG=({eData,level,isActive,isCountered})=>{
         const lv=level||0;const col=eData?.color||"#888";
         const tipLines=[];
         if(isActive&&lv>0){(eData.masteryBonus||[]).filter(mb=>lv>=mb.lv).forEach(mb=>tipLines.push("Lv."+mb.lv+": "+mb.desc))}
-        if(isCountered&&lv<0){const absLv=Math.abs(lv);Object.entries(NEG_DESC).filter(([k])=>absLv>=parseInt(k)).forEach(([k,d])=>tipLines.push("Lv."+k+": "+d))}
-        const tipText=tipLines.join("\n")||(lv>0?"Favor — no milestones reached yet":lv<0?"Opposing faction — no losses yet":"Neutral faction");
+        const tipText=tipLines.join("\n")||(lv>0?"Favor — no milestones reached yet":"Neutral faction");
         return(<div className="row f1 mw0 help"
           onMouseEnter={ev=>{setPathTip({label:`${eData?.icon||""} ${eData?.name||""} ${lv>=0?"+"+lv:lv}`,desc:tipText,color:col});setPathTipPos({x:ev.clientX,y:ev.clientY})}}
           onMouseLeave={()=>setPathTip(null)}

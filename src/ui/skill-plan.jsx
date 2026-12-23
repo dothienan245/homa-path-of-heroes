@@ -20,7 +20,9 @@ function previewPlan(art,ctx){
     out.push({i:pick,how});for(let i=0;i<cd.length;i++)cd[i]=Math.max(0,cd[i]-1);cd[pick]=mv[pick]?.cd||0}
   return out;
 }
-function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}}){
+function SkillPlanModal(p){return <div className="ovl" onClick={p.onClose}><div className="panel panel--main modal fade-in mw-520" onClick={e=>e.stopPropagation()}>
+    <div className="modal-h"><span className="modal-t">Skill Settings</span><button className="btn btn--icon" data-close onClick={p.onClose} aria-label="Close">✕</button></div><SkillPlan {...p}/></div></div>}
+function SkillPlan({art,onChange,ctx={alive:1,boss:false,hpPct:1}}){
   const mv=(art.moves||[]).filter(Boolean);const plan=skillPlanOf(art,mv.length);
   const[drag,setDrag]=useState(null);const listRef=useRef(null);
   const move=(from,to)=>{if(to<0||to>=plan.order.length||from===to)return;const o=[...plan.order];const[x]=o.splice(from,1);o.splice(to,0,x);onChange({...plan,order:o})};
@@ -32,9 +34,7 @@ function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}})
     const up=ev=>{window.removeEventListener("pointermove",mvH);window.removeEventListener("pointerup",up);
       const to=Math.max(0,Math.min(plan.order.length-1,rank+Math.round((ev.clientY-y0)/h)));setDrag(null);move(rank,to)};
     window.addEventListener("pointermove",mvH);window.addEventListener("pointerup",up)};
-  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in mw-520" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">Skill Settings</span><button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button></div>
-    <div className="fs-xs c-2 mb-3">Auto uses the first ready skill, top to bottom, whose rule is met. Skills set to "AI decides" are chosen by the AI when no rule fires. Drag ☰ to reorder.</div>
+  return <div className="sp-body">
     <div ref={listRef} className="sp-list">
       {plan.order.map((i,rank)=>{const m=mv[i];if(!m)return null;const dragging=drag&&drag.rank===rank;
         return <div key={i} className={`sp-row inset${dragging?" dragging":""}`} style={dragging?{transform:`translateY(${drag.dy}px)`}:null}>
@@ -57,6 +57,6 @@ function SkillPlanModal({art,onChange,onClose,ctx={alive:1,boss:false,hpPct:1}})
       <button className="btn btn--primary f1" onClick={()=>onChange(aiSkillPlan(art))} title="Support skills wait for low HP; attacks fire whenever ready, longest cooldown first">Let the AI arrange</button>
       <button className="btn f1" onClick={()=>onChange(null)} title="Order S1 → S2 → S3, every rule back to AI decides">Reset to default order</button>
     </div>
-  </div></div>;
+  </div>;
 }
 

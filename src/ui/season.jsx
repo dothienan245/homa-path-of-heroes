@@ -1,0 +1,43 @@
+// v1.1.4: the season boss on the Hero Board: who it is, how the battle works, the skills in their order, the deadline and the reward
+const fmtDmg=n=>n>=1e6?`${(n/1e6).toFixed(n>=1e7?1:2)}M`:n>=1e4?`${Math.round(n/1e3)}K`:String(n||0);
+const seaLeft=()=>Math.max(0,SEASON.end-Date.now());
+function SeasonLeft(){const[,tick]=useState(0);useEffect(()=>{const id=setInterval(()=>tick(n=>n+1),30e3);return()=>clearInterval(id)},[]);
+  const ms=seaLeft(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
+  return <span>{ms<=0?"The season is over":d>0?`${d} days ${h} hours left`:`${h} hours ${m} minutes left`}</span>}
+const SEASON_TEXT={
+  who:"A creature from the bottom of the Rift, with no face and a ring of antler that closes on nothing. Each of the five factions once forged a shackle to hold it. All five are broken.",
+  how:[["Cannot fall","It has no end. The battle lasts until you fall; your score is the damage you dealt."],
+    ["Void","No faction is strong or weak against it."],
+    ["Five Broken Shackles","Stun, SPD Down, ATK Down, CR Delay and DEF Break each work on it once every five of its turns."],
+    ["Growing","Its damage rises 12% with every turn it takes."]]};
+const SEASON_WHAT=["Attack ×1","Attack ×0.8, 60% chance of SPD Down","Attack ×1","Does not attack. Takes 50% more damage until its next turn","Attack ×1.5, ignores DEF"];
+function SeasonOrder({at}){return <ol className="so-l">{SEASON_ORDER.map((s,i)=><li key={i} className={at===i?"on":s===2?"open":""}><b>{SEASON_SKILLS[s].name}</b><span>{SEASON_WHAT[i]}</span></li>)}</ol>}
+function SeasonDetail({player,onFight,canFight,locked,me,over,firstName,onClose}){
+  return <div className="hb-det sea-d">
+    <div className="sea-h"><span className="sea-pic"><img src={`${foeSrc(SEASON.boss,"void")}.webp`} alt="" draggable={false}/></span>
+      <div className="hb-dm"><div className="row gap-2 ai-c"><b className="fs-lg f1 mw0">{SEASON.name}</b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
+        <div className="fs-sm c-2"><span>Season boss</span> · <span>Void</span> · <SeasonLeft/></div>
+        <p className="fs-sm">{SEASON_TEXT.who}</p></div></div>
+    <dl className="sea-r">{SEASON_TEXT.how.map(([t,d])=><React.Fragment key={t}><dt>{t}</dt><dd>{d}</dd></React.Fragment>)}</dl>
+    <div className="panel-t">Skills, always in this order</div><SeasonOrder/>
+    <div className="sea-w"><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><div><b>Reward for first place</b>
+      <div className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture made for the winner. The ranking closes at the end of 15 January 2027."}</div></div></div>
+    <SeasonFight {...{onFight,canFight,locked,me}}/>
+  </div>}
+function SeasonFight({onFight,canFight,locked,me}){return <div className="row gap-2 ai-c hb-dact"><span className="fs-sm f1">{me?<React.Fragment><span>Your best:</span> <b className="c-g" data-notr>{me.best.toLocaleString("en-US")}</b>{me.rank?<span>{` · rank ${me.rank}`}</span>:null}</React.Fragment>:"No battle recorded yet."}<span className="fs-xs c-2 sea-pub">Others can watch your best battle.</span></span>
+    <button className="btn btn--primary hb-fight" disabled={!canFight||locked} onClick={onFight}>{locked||!canFight?"🔒 Fight":"⚔ Fight"}</button></div>}
+const SEASON_CHECK={wait:"The server is checking this battle…",ok:"✓ Checked by the server and recorded",no:"This battle could not be checked, so it was not recorded",off:"Practice battle: not recorded",
+  same:"✓ Fought again on this device: the same damage as on the board",diff:"⚠ Fought again on this device: the damage is not the one on the board"};
+const SEASON_OFF={l2:"Share play data to have battles recorded.",entry:"Battles are recorded once your hero stands on the Hero Board.",gear:"New gear or skills count after they have cleared an Endless stage.",over:"The season is over.",net:"The Hero Board cannot be reached.",version:"Reload the page to get the newest version.",held:"Several battles could not be checked today. They are recorded again tomorrow.",late:"A battle has to end within three hours.",closed:"Another battle was started before this one was sent."};
+function SeasonResultModal({run,check,why,saved,onAgain,onBoard,onMenu}){const r=run.seaResult||{};const f=run._fx||newFx();const[tab,setTab]=useState("sum");
+  const tot=Object.values(f.sk.p).reduce((a,x)=>a+x.dmg,0),rows=[["Skills",tot],["Burn and poison",(f.p.burn||0)+(f.p.poison||0)],["Counter and reflect",(f.p.counter||0)+(f.p.reflect||0)]].filter(x=>x[1]>0);
+  return <div className="ovl"><div className="panel panel--main modal fade-in pvp-rep" role="alertdialog" aria-modal="true" aria-label="Battle over">
+    <div className="ta-c"><div className="fs-sm c-2">{run.replay?<b data-notr>{`${run.replay.name} #${run.replay.code}`}</b>:SEASON.name}</div><div className="sea-num c-g" data-notr>{r.dmg.toLocaleString("en-US")}</div><div className="fs-sm">{`damage in ${r.turns} turns`}</div></div>
+    <div className="seg mb-2 mt-2" role="tablist">{[["sum","Summary"],["skills","Skills"],["log","Battle log"]].map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn btn--sm${tab===k?" is-sel":""}`} onClick={()=>setTab(k)}>{l}</button>)}</div>
+    {tab==="sum"&&<div className="sea-bars">{rows.map(([l,v])=><div key={l}><span>{l}</span><i style={{"--w":`${v/Math.max(1,...rows.map(x=>x[1]))*100}%`}}/><b data-notr>{fmtDmg(v)}</b></div>)}</div>}
+    {tab==="skills"&&<SkillTable sk={f.sk.p}/>}
+    {tab==="log"&&<div className="pvp-log inset">{(run.log||[]).slice(-60).map(l=><div key={l.id} className={`lg-${l.cls||""} fs-xs`}>{l.msg}</div>)}</div>}
+    {check&&<div className={`pvp-chk${check==="ok"||check==="same"?" ok":""}`} role="status">{SEASON_CHECK[check]}{(check==="off"||check==="no")&&SEASON_OFF[why]?<span className="c-2">{" · "}<span>{SEASON_OFF[why]}</span></span>:null}
+      {check==="ok"&&saved&&<span>{" · "}<span>{saved.best===r.dmg?"New best":"Your best:"}</span>{saved.best!==r.dmg&&<b data-notr> {saved.best.toLocaleString("en-US")}</b>}{saved.rank?<span>{` · rank ${saved.rank}`}</span>:null}</span>}</div>}
+    <div className="row gap-2 jc-c mt-3 wrap"><button className="btn" disabled={check==="wait"} onClick={onAgain}>{run.replay?"Watch again":"Fight again"}</button><button className="btn" onClick={onMenu}>Main menu</button><button className="btn btn--primary" onClick={onBoard}>Back to the Hero Board</button></div>
+  </div></div>}

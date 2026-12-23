@@ -22,9 +22,9 @@ function GearPanel({it,label,children}){const vis=getVisibleSubCount(it);const s
     {label&&<div className="gp-l">{label}</div>}
     <div className="gp-nm"><GearPic it={it} size={32} glyph={it.icon||""}/> {gearLabel(it)}</div>
     <div className="gp-b"><span className="chip cat-b">{R_NAME[it.rarity]}</span>{it.level>0&&<span>{`+${it.level}`}</span>}<span className="c-g">{`GS:${calcGearScore(it)}`}</span></div>
-    <div className="gp-m">✦ <span>{STAT_LABEL[it.mainStat]}</span>{` ${mainStatValue(it)}`}</div>
-    {(it.allSubStats||[]).map((x,i)=>i<vis?<div key={i} className="gp-s">· <span>{STAT_LABEL[x.key]}</span>{` ${x.val}${x.rolls>0?` (${x.rolls})`:""}`}</div>:<div key={i} className="gp-s off">· ???</div>)}
-    {st&&<div className="gp-set"><div className="b"><span data-notr>{st.icon}</span> <span>{st.name}</span></div>{[[2,st.b2],[4,st.b4],[6,st.b6]].map(([n,b])=>b&&<div key={n}>{`${n}: ${b.desc}`}</div>)}</div>}
+    <div className="gp-m">✦ <span>{STAT_LABEL[it.mainStat]}</span>{` ${r1(mainStatValue(it))}`}</div>
+    {(it.allSubStats||[]).map((x,i)=>i<vis?<div key={i} className="gp-s">· <span>{STAT_LABEL[x.key]}</span>{` ${r1(subStatValue(it,x))}${x.rolls>0?` (${x.rolls})`:""}`}</div>:<div key={i} className="gp-s off">· ???</div>)}
+    {st&&<div className="gp-set"><div className="b"><span data-notr>{st.icon}</span> <span>{st.name}</span></div>{setSteps(st).map(([n,b])=><div key={n}>{`${n}: ${b.desc}`}</div>)}</div>}
     {children}</div>}
 function TooltipBody({tip,equipped}){
   if(tip.type==="equip"){

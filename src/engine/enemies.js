@@ -1,35 +1,40 @@
+// v1.1.4: how much HP and ATK an enemy of stage S has. Endless and Hunts follow one curve that keeps pace with a hero's growth: at the stage where a hero gets
+// stuck an ordinary enemy takes a few hits, not half of one. Every enemy keeps its own character (hpM, atkM) around that average. Story has a gentler slope.
+const ENEMY_CURVE={hp:[900,66],atk:[110,22,.33],bossHp:.75,bossAtk:.8,storyHp:.9,storyAtk:.08};
+function enemyScale(S,mode){
+  const C=ENEMY_CURVE;
+  if(mode==="normal"){const k=(1+S*.05)*(1+Math.max(0,S-3)*.06);return{hp:k*(1+C.storyHp*(S-1)),atk:k*(1+C.storyAtk*(S-1))}}
+  return{hp:(C.hp[0]*S+C.hp[1]*S*S)/((62+S*14)*.573),atk:(C.atk[0]+C.atk[1]*S+C.atk[2]*S*S)/((9.5+S*3.2)*.951)}}
+const enemyDefEm=(S,mode)=>mode==="normal"?1+S*.05:S<=20?1+S*.15:4+(S-20)*.08;
 function makeEnemy(stage,wave,isBoss,defIdx=0,mode="normal"){
-  // v6.4.4.2: Endless mode softer scaling after stage 20
-  const em=mode==="endless"?(stage<=20?1+stage*.15:1+20*.15+(stage-20)*.08):1.0+stage*0.05;
-  const ss=1+Math.max(0,stage-3)*0.06;
-  const def=isBoss?BOSS_DEFS[Math.min(defIdx,9)]:_globalRng.pick(MINION_DEFS);
-  const hpB=isBoss?(100+stage*30+wave*8):(42+stage*14+wave*4);
-  const atkB=isBoss?(9+stage*4.5+wave*1.3):(5+stage*3.2+wave*.9);
+  const em=enemyDefEm(stage,mode),sc=enemyScale(stage,mode);
+  // v1.1.4: in Endless the ten bosses take turns, each time with another element (it used to be the tenth boss for ever)
+  const def=isBoss?BOSS_DEFS[mode==="endless"?defIdx%10:Math.min(defIdx,9)]:_globalRng.pick(MINION_DEFS);
+  const maxHp=Math.round((isBoss?(100+stage*30+wave*8)*ENEMY_CURVE.bossHp:(42+stage*14+wave*4))*def.hpM*sc.hp);
+  const atk=Math.round((isBoss?(9+stage*4.5+wave*1.3)*ENEMY_CURVE.bossAtk:(5+stage*3.2+wave*.9))*def.atkM*sc.atk);
+  const shield=isBoss&&mode==="endless"&&stage>=30?Math.round(maxHp*.15):0;   // v6.6.5: Endless 30+ bosses get a regenerating shield
   // v6.6.7: Balanced SPD — no hard/soft cap, tier system handles balance
   const baseSpdRaw=isBoss?(88+stage*4.5+wave*1.0):(75+stage*3.2+wave*0.5);
   const finalSpd=capEnemySpd(Math.floor(baseSpdRaw*def.spdM));   // v1.0.3: soft cap (CR gauge)
   return{id:uid(),isBoss,defId:def.id,name:def.name,color:def.color,
-    elemId:BOSS_ELEMS[Math.min(isBoss?defIdx:_globalRng.int(0,4),9)],
-    hp:Math.round(hpB*def.hpM*em*ss),maxHp:Math.round(hpB*def.hpM*em*ss),
-    atk:Math.round(atkB*def.atkM*em*ss),spd:finalSpd,
+    elemId:isBoss?stageBossElem(stage,mode):BOSS_ELEMS[_globalRng.int(0,4)],
+    hp:maxHp,maxHp,atk,spd:finalSpd,
     def:Math.round((isBoss?(2+stage*2.5):(1+stage*1.4))*em),
     skills:def.skills||[{name:"Action",cd:0,mult:1.0,aoe:false}],
     skillCds:(def.skills||[{cd:0}]).map(()=>0),
     cr:0,dotTurns:0,dotDmg:0,poisonStacks:0,poisonDur:0,stunned:false,enraged:false,spdDown:0,
-    // v6.4.4.2: Shield support for enemies
-    // v6.6.5: Endless 30+ bosses get regenerating shield
-    shield:isBoss&&mode==="endless"&&stage>=30?Math.round(hpB*def.hpM*em*ss*0.15):0,
-    maxShield:isBoss&&mode==="endless"&&stage>=30?Math.round(hpB*def.hpM*em*ss*0.15):0,
-    regenShield:isBoss&&mode==="endless"&&stage>=30,defBreakTurns:0};
+    shield,maxShield:shield,regenShield:shield>0,defBreakTurns:0};
 }
+// which boss waits at the end of a stage, and its element (also used to load its picture in time)
+function stageBossElem(stage,mode){const i=stage-1;return mode==="endless"?BOSS_ELEMS[(i+Math.floor(i/10)*2)%5]:BOSS_ELEMS[Math.min(i,9)]}
+const stageBossId=(stage,mode)=>BOSS_DEFS[mode==="endless"?(stage-1)%10:Math.min(stage-1,9)].id;
+// v1.1.4: a wave cannot last for ever. A sturdy hero and a healing enemy could keep each other alive for hours; from the hero's 40th turn in a wave the enemies' ATK grows 10% a turn
+const FURY_FROM=40,FURY_STEP=.1;
+const furyMult=s=>s&&s.mode==="season"?s.enemies?.[0]?.rise||1:s&&s.mode!=="pvp"&&(s._playerTurns||0)>=FURY_FROM?1+FURY_STEP*(s._playerTurns-FURY_FROM+1):1;
 function stageWaves(mode,stage){
   // v6.6.5: Hunt = 5 waves
   if(mode?.startsWith?.("hunt_"))return 5;
-  // v6.4.4.2: Endless mode — cap waves at 8 after stage 20, gradual difficulty
-  if(mode==="endless"){
-    if(stage<=20)return Math.min(6+Math.floor(stage/2),10);
-    return Math.min(8+Math.floor((stage-20)/5),10); // slower wave increase after 20
-  }
+  if(mode==="endless")return 5;   // v1.1.4: fewer waves (it was 6 to 10), each one weighs more
   return Math.min(4+Math.floor((stage-1)/2),7);
 }
 // v1.0.7: Endless milestone boss — every 10th stage the boss carries one special (rotating) and +30% HP
@@ -63,15 +68,13 @@ function makeElite(effStage,wave,stage,mode,huntEqStage){
   {
     const ed=_globalRng.pick(ELITE_DEFS);
     const eqS=huntEqStage||stage;
-    const em=mode==="endless"||huntEqStage>0?(eqS<=20?1+eqS*.15:1+20*.15+(eqS-20)*.08):1.0+stage*0.05;
-    const ss=1+Math.max(0,eqS-3)*0.06;
-    const hpB=70+eqS*22+wave*6;const atkB=7+eqS*4+wave*1.1;
+    const m2=huntEqStage>0?"endless":mode,em=enemyDefEm(eqS,m2),sc=enemyScale(eqS,m2);
+    const maxHp=Math.round((70+eqS*22+wave*6)*ed.hpM*sc.hp);
     const baseSpdRaw=82+effStage*3.5;const rawSpd=capEnemySpd(Math.floor(baseSpdRaw*ed.spdM));
     const spdB=rawSpd;
     return({id:uid(),isBoss:false,isElite:true,defId:ed.id,name:ed.name,color:ed.color,
       elemId:BOSS_ELEMS[_globalRng.int(0,4)],
-      hp:Math.round(hpB*ed.hpM*em*ss),maxHp:Math.round(hpB*ed.hpM*em*ss),
-      atk:Math.round(atkB*ed.atkM*em*ss),spd:spdB,
+      hp:maxHp,maxHp,atk:Math.round((7+eqS*4+wave*1.1)*ed.atkM*sc.atk),spd:spdB,
       def:Math.round((1.5+stage*2)*em),skills:ed.skills,skillCds:ed.skills.map(()=>0),
       cr:0,dotTurns:0,dotDmg:0,poisonStacks:0,poisonDur:0,stunned:false,enraged:false,spdDown:0,
       shield:0,maxShield:0,defBreakTurns:0});

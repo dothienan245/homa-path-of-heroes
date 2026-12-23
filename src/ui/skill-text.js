@@ -4,7 +4,7 @@
 // translator looks up, so each generated pair is registered in I18N_VI.
 const _fxN=id=>{const n=EFFECTS[id]?.name||id;return{en:n,vi:I18N_VI[n]||n}};
 const _fmtN=v=>{const r=Math.round(v*100)/100;return String(r)};
-const _scaleL={atk:{en:"ATK",vi:"ATK"},atk_elem:{en:"ATK with element bonus",vi:"ATK kèm thưởng nguyên tố"},spd:{en:"SPD",vi:"SPD"},def:{en:"DEF plus 30% ATK",vi:"DEF cộng 30% ATK"},hp:{en:"max HP",vi:"HP tối đa"}};
+const _scaleL={atk:{en:"ATK",vi:"ATK"},atk_elem:{en:"ATK with element bonus",vi:"ATK kèm thưởng nguyên tố"},spd:{en:"ATK and SPD",vi:"ATK và SPD"},def:{en:"DEF and ATK",vi:"DEF và ATK"},hp:{en:"max HP and ATK",vi:"HP tối đa và ATK"}};
 const _tgt=m=>m.aoe?{en:"all enemies",vi:"mọi kẻ địch"}:m.semiAoe?{en:`up to ${m.semiAoe} enemies`,vi:`tối đa ${m.semiAoe} kẻ địch`}:{en:"one enemy",vi:"một kẻ địch"};
 const _pw=(m,ss)=>{const p=_fmtN(m.power||0);const sc=_scaleL[ss];return sc?{en:`power ×${p} of ${sc.en}`,vi:`sức mạnh ×${p} theo ${sc.vi}`}:{en:`power ×${p} of the art's main stat`,vi:`sức mạnh ×${p} theo chỉ số chính của công pháp`}};
 const _isPierce=m=>{const t=m.type||"";return t.includes("pierce")||t==="true_drain"};
@@ -14,7 +14,7 @@ function _skillClauses(m,opt){
   const be=m.bonusEff||0;
   const chanceOf=(id,ch)=>c(`${ch}% chance of ${F(id).en}`,`${ch}% tỉ lệ ${F(id).vi}`);
   if(t.includes("burn")&&!skip.eff)c(`${F("burn").en} for ${m.burnDur||3} turns on every hit`,`${F("burn").vi} ${m.burnDur||3} lượt mỗi đòn`);
-  if(t.includes("poison")&&!skip.eff)c(`${F("poison").en} on every hit${m.stackable?`, up to ${m.maxStacks||5} stacks`:""}, ${m.poisonDur||3} turns per stack`,`${F("poison").vi} mỗi đòn${m.stackable?`, tối đa ${m.maxStacks||5} tầng`:""}, ${m.poisonDur||3} lượt mỗi tầng`);
+  if(t.includes("poison")&&!skip.eff)c(`${F("poison").en} on every hit${t==="stack_poison"?` (${STACK_POISON} stacks at once)`:""}${m.stackable?`, up to ${m.maxStacks||5} stacks`:""}, ${m.poisonDur||3} turns per stack`,`${F("poison").vi} mỗi đòn${t==="stack_poison"?` (${STACK_POISON} tầng một lúc)`:""}${m.stackable?`, tối đa ${m.maxStacks||5} tầng`:""}, ${m.poisonDur||3} lượt mỗi tầng`);
   if(m.eff&&m.effChance&&!skip.eff&&!(t.includes("burn")&&m.eff==="burn")&&!(t.includes("poison")&&m.eff==="poison")&&t!=="phantom_s1"&&!(t==="buff_def"&&m.eff==="def_up")&&!(t==="def_shield"&&m.eff==="def_up"))chanceOf(m.eff,m.effChance+be);
   else if(be&&!skip.eff&&m.eff&&t!=="phantom_s1")chanceOf(m.eff,(m.effChance||0)+be);
   if(m.effChance2&&m.eff&&!m.effChance&&!skip.eff)chanceOf(m.eff,m.effChance2+be);
@@ -23,7 +23,7 @@ function _skillClauses(m,opt){
   if(m.stunShieldPct)c(`if ${F("stun").en} lands, ${F("shield").en} worth ${m.stunShieldPct}% DEF`,`nếu ${F("stun").vi} trúng, nhận ${F("shield").vi} bằng ${m.stunShieldPct}% DEF`);
   if(m.proactiveHeal)c(`${F("heal").en} ${m.proactiveHeal}% max HP before the hit`,`${F("heal").vi} ${m.proactiveHeal}% HP tối đa trước đòn`);
   if(m.proactiveShield)c(`${F("shield").en} ${m.proactiveShield}% max HP before the hit`,`${F("shield").vi} ${m.proactiveShield}% HP tối đa trước đòn`);
-  if(t.includes("drain")){const p=m.aoe?12:(m.drainPct||18);c(`${F("lifesteal").en} ${p}% of the damage${m.aoe?" dealt in total":""}`,`${F("lifesteal").vi} ${p}% sát thương${m.aoe?" tổng":""}`)}
+  if(t.includes("drain")){const p=m.drainPct||(m.aoe?12:18);c(`${F("lifesteal").en} ${p}% of the damage${m.aoe?" dealt in total":""}`,`${F("lifesteal").vi} ${p}% sát thương${m.aoe?" tổng":""}`)}
   else if(m.drainPct)c(`${F("lifesteal").en} ${m.drainPct}% of the damage`,`${F("lifesteal").vi} ${m.drainPct}% sát thương`);
   if(m.lifestealBonus)c(`${F("lifesteal").en} +${m.lifestealBonus}% on this skill`,`${F("lifesteal").vi} +${m.lifestealBonus}% ở chiêu này`);
   if(m.defIgnore)c(`${F("pierce").en} ${m.defIgnore}% of DEF`,`${F("pierce").vi} ${m.defIgnore}% DEF`);
@@ -36,6 +36,8 @@ function _skillClauses(m,opt){
   if(m.provoke)c(`${m.provoke}% chance of ${F("provoke").en}`,`${m.provoke}% tỉ lệ ${F("provoke").vi}`);
   if(m.taunt)c(`${F("provoke").en} on every enemy`,`${F("provoke").vi} mọi kẻ địch`);
   if(m.detonates)c(`${F("detonate").en} on each hit: the target's ${F("burn").en} deals twice its remaining damage at once, and its ${F("poison").en} deals two turns of damage at once`,`${F("detonate").vi} mỗi đòn: ${F("burn").vi} trên mục tiêu gây ngay gấp đôi sát thương còn lại, ${F("poison").vi} gây ngay sát thương của hai lượt`);
+  if(m.keepPoison)c(`enemies keep half of their ${F("poison").en} stacks`,`kẻ địch giữ lại một nửa số tầng ${F("poison").vi}`);
+  if(m.debuffMult&&m.type!=="detonate")c(`+${Math.round(m.debuffMult*100)}% damage per debuff consumed instead of +35%`,`+${Math.round(m.debuffMult*100)}% sát thương mỗi hiệu ứng bất lợi bị tiêu hao thay cho +35%`);
   if(m.spreadPoison)c(`spreads ${F("poison").en} to one more enemy`,`lan ${F("poison").vi} sang thêm một kẻ địch`);
   if(m.execute)c(`${F("execute").en}: +${m.execute}% damage to targets under 30% HP`,`${F("execute").vi}: +${m.execute}% sát thương lên mục tiêu dưới 30% HP`);
   if(m.bonusCrit)c(`+${m.bonusCrit}% CRT on this skill`,`+${m.bonusCrit}% CRT ở chiêu này`);
@@ -86,10 +88,10 @@ function _main(m,ss){
   const hit={en:`Hits ${T.en} with ${P.en}${pierce.en}`,vi:`Đánh ${T.vi} với ${P.vi}${pierce.vi}`};
   if(t==="phantom_s1")return{en:`${hit.en}; ${m.effChance||30}% chance of ${F("afterimage").en}, ${(m.effChance||30)+15}% if the target already has a stack`,vi:`${hit.vi}; ${m.effChance||30}% tỉ lệ ${F("afterimage").vi}, ${(m.effChance||30)+15}% nếu mục tiêu đã có tầng`};
   if(t==="phantom_s2")return{en:`Needs your ${F("clone").en}: ${hit.en[0].toLowerCase()+hit.en.slice(1)} and adds max HP to the ${F("clone").en}`,vi:`Cần ${F("clone").vi}: ${hit.vi[0].toLowerCase()+hit.vi.slice(1)} và tăng HP tối đa cho ${F("clone").vi}`};
-  if(t==="phantom_s3")return{en:`Without a ${F("clone").en}, summons one with 70% of your max HP plus 120% ATK for 4 turns (${F("provoke").en}, ${F("immortality").en}); with one, sets off a ${F("clone_bomb").en} on all enemies (cooldown 5)`,
-    vi:`Chưa có ${F("clone").vi} thì triệu hồi một bản với 70% HP tối đa cộng 120% ATK trong 4 lượt (${F("provoke").vi}, ${F("immortality").vi}); đã có thì kích ${F("clone_bomb").vi} lên mọi kẻ địch (hồi chiêu 5)`};
+  if(t==="phantom_s3")return{en:`Without a ${F("clone").en}, summons one with 60% of your max HP plus 120% ATK for 4 turns (${F("provoke").en}, ${F("immortality").en}); with one, sets off a ${F("clone_bomb").en} on all enemies (cooldown 5)`,
+    vi:`Chưa có ${F("clone").vi} thì triệu hồi một bản với 60% HP tối đa cộng 120% ATK trong 4 lượt (${F("provoke").vi}, ${F("immortality").vi}); đã có thì kích ${F("clone_bomb").vi} lên mọi kẻ địch (hồi chiêu 5)`};
   if(t==="sacrifice"){const cost=20-(m.hpCostReduce||0);return{en:`${F("hp_cost").en} ${cost}% max HP, then hits one enemy with ${P.en}`,vi:`${F("hp_cost").vi} ${cost}% HP tối đa, rồi đánh một kẻ địch với ${P.vi}`}}
-  if(t==="detonate")return{en:`${F("detonate").en} on ${T.en} with ${P.en}: true damage that ignores DEF, +35% per debuff consumed`,vi:`${F("detonate").vi} lên ${T.vi} với ${P.vi}: sát thương chuẩn bỏ qua DEF, +35% mỗi hiệu ứng bất lợi bị tiêu hao`};
+  if(t==="detonate")return{en:`${F("detonate").en} on ${T.en} with ${P.en}: true damage that ignores DEF, +${Math.round((m.debuffMult||.35)*100)}% per debuff consumed`,vi:`${F("detonate").vi} lên ${T.vi} với ${P.vi}: sát thương chuẩn bỏ qua DEF, +${Math.round((m.debuffMult||.35)*100)}% mỗi hiệu ứng bất lợi bị tiêu hao`};
   if(t==="def_shield")return{en:`Gains a ${F("shield").en} worth ${m.defShieldPct||80}% DEF and ${F("def_up").en} for ${m.buffDur||2} turns`,vi:`Nhận ${F("shield").vi} bằng ${m.defShieldPct||80}% DEF và ${F("def_up").vi} trong ${m.buffDur||2} lượt`};
   const buff=t.startsWith("buff");
   if(buff){const dur=m.buffDur||3;const parts={en:`${F("def_up").en} for ${dur} turns`,vi:`${F("def_up").vi} trong ${dur} lượt`};
@@ -111,6 +113,12 @@ function skillText(m,art){
   I18N_VI[en]=vi;_skillTextCache.set(key,en);return en;
 }
 const _skillTextCache=new Map();
+// v1.1.4: the Vietnamese of a bonus line (gear sets, faction milestones) is written from the same numbers as the English one
+const BONUS_VI={pierce:"% Xuyên giáp",lifesteal:"% Hút máu",dmgReduce:"% Giảm sát thương",hpRegen:"% Hồi phục",shieldPct:"% Khiên",hpShield:"% Khiên",counterChance:"% Phản kích",dodgeChance:"% Né tránh",dualAtk:"% Đánh đôi",extraTurn:"% Thêm lượt",
+  burnDmg:"% sát thương Thiêu đốt",dotDmg:"% sát thương theo lượt",elemDot:"% sát thương theo lượt",healPow:"% hồi máu",elemHeal:"% hồi máu",elemDmg:"% sát thương",dmgPct:"% sát thương",elemCrit:"% CRT khi đánh phe bạn khắc",highHpAtk:"% ATK khi trên 80% HP",defAtk:"% DEF cộng vào ATK"};
+const BONUS_VI_T={reflect:v=>`+${v}% Phản sát thương (cộng ${r1(REFLECT_DEF*v/100)} × DEF của bạn)`,defBreak:v=>`đòn đánh gây Phá DEF ${v} lượt`,fortify:()=>"miễn hiệu ứng bất lợi ở lượt đầu mỗi đợt",nullifyOnDodge:()=>"né được một đòn thì né luôn đòn kế tiếp",armorShred:v=>`mỗi đòn giảm ${v}% DEF của địch, cộng dồn 5 lần`,dotSlow:v=>`sát thương theo lượt làm chậm thêm ${v}%`};
+function bonusTextVi(b){const o=BONUS_L.filter(([k])=>b[k]).map(([k,l])=>`${b[k]>0?"+":"−"}${Math.abs(b[k])}${BONUS_VI[k]||l}`);Object.entries(BONUS_VI_T).forEach(([k,f])=>{if(b[k])o.push(f(b[k]))});return o.join(", ")}
+[...EQUIP_SETS.flatMap(s=>setSteps(s).map(x=>x[1])),...ELEMENTS.flatMap(e=>e.masteryBonus.map(m=>({...m.b,desc:m.desc})))].forEach(b=>{I18N_VI[b.desc]=bonusTextVi(b)});
 // branch option o applied to base move m0 → what it changes, in the same words
 function branchText(o,m0,abs){
   if(!o)return"";m0=m0||{};let m1;try{m1=o.f({...m0})}catch(e){return o.d||""}

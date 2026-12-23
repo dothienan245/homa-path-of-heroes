@@ -3,8 +3,8 @@
 const fs=require("fs"),path=require("path");
 const Babel=require("@babel/standalone");
 const dir=path.join(__dirname,"..","src");
-const EXPORTS=["ENGINE_VER","PVP_SEASON","PVP_RULES","replayDuel","newDuel","executeSkill","resolveEnemyPhase","autoChoose","pvpPower","powerOf","heroCard","heroFromCard","cardHash","cardFps","seedEngine",
-  "RARITY_CONFIG","BASE_SUB","STAT_INCREASE","SLOT_MAIN","SLOT_SUBS","EQUIP_SETS","MARTIAL_SCHOOLS","BUFF_POOL","ELEMENTS","MAX_CHAR_LV","MAX_MASTERY",
+const EXPORTS=["ENGINE_VER","PVP_SEASON","PVP_RULES","replayDuel","SEASON","newSeason","replaySeason","newDuel","executeSkill","resolveEnemyPhase","autoChoose","pvpPower","powerOf","heroCard","heroFromCard","cardHash","cardFps","seedEngine",
+  "RARITY_CONFIG","BASE_SUB","STAT_INCREASE","SLOT_MAIN","SLOT_SUBS","EQUIP_SETS","MARTIAL_SCHOOLS","BLESS_NODES","blessProblem","ELEMENTS","MAX_CHAR_LV","MAX_MASTERY",
   "makeEquip","EQUIP_SLOTS","RARITIES","createRNG","hash32","uid","MODES","newRun"];
 module.exports=function bundle(name="ENGINE"){
   const files=JSON.parse(fs.readFileSync(path.join(dir,"files.json"),"utf8")).engine;

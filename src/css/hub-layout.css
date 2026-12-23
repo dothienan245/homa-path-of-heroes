@@ -22,20 +22,7 @@
 .hub-adv .hub-modes{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(84px,1fr)}
 .hub-adv .mode-card{min-height:84px}
 .hub-nav{padding:var(--sp-2) max(var(--sp-4),calc((100% - 960px) / 2))}
-.fac-card{min-height:96px;padding:var(--sp-2) var(--sp-1);gap:2px}
-.fac-card .fc-emb{font-size:1.875rem}.fac-card .fc-n{font-size:var(--fs-md)}
-.fac-detail{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:var(--sp-4);align-items:start}
-.fd-side{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center}
-.fd-side .fd-emb{width:96px;height:96px;font-size:3.5rem}
-.fd-side .fd-name{font-size:var(--fs-xl)}
-.fd-stand{display:flex;gap:8px;align-items:baseline}.fd-stand b{font-size:var(--fs-xl);color:var(--text)}
-.fd-side .fd-bar{width:100%;margin-top:0}
-.fd-main{min-width:0}
-.fd-main .fd-ranks{margin-top:0}
-.fd-main .fd-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.fd-hat .sect{border-top:1px solid var(--line);padding-top:var(--sp-2)}
 @media(max-width:1100px){.hub-adv .hub-modes{grid-auto-rows:auto}}
-@media(max-width:900px){.fac-detail{grid-template-columns:1fr}.fd-main .fd-ms{grid-template-columns:1fr}}
 @media(max-width:720px){
   .hub-home{grid-template-columns:1fr;padding:0;flex:none}
   .hub-adv{order:-1;overflow:visible}.hub-char{overflow:visible}
@@ -44,15 +31,4 @@
   .hc-top{flex-direction:row;text-align:left;align-items:center}
   .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:3.25rem}
   .hc-io{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fac-cards{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
-  .fac-card{min-height:72px;padding:6px 2px}.fac-card .fc-emb{font-size:1.5rem}.fac-card .fc-n{font-size:var(--fs-xs)}.fac-card .fc-r{display:none}.fac-card .fc-v{font-size:var(--fs-sm)}
-  .fd-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}.fd-rk{padding:4px 2px}.fd-rk b{font-size:var(--fs-xs)}
 }
-/* v1.1.3h: what the opposing faction costs — always open */
-.rival{margin-top:var(--sp-3);padding:var(--sp-3);display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line-strong);border-left:4px solid var(--cat);border-radius:var(--rad-m);background:var(--inset)}
-.fd-main>.rival:first-child{margin:0 0 var(--sp-3)}
-.rv-h{display:flex;align-items:center;gap:10px}.rv-e{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--cat);background:var(--panel);font-size:1.4rem;line-height:1}.rv-t{margin:0}.rv-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1.05fr);gap:var(--sp-3) var(--sp-4);align-items:start}.rv-l{display:flex;flex-direction:column;gap:8px}
-@media (max-width:760px){.rv-c{grid-template-columns:1fr}}
-.rv-tb{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}.rv-tb th{font-size:var(--fs-xs);font-weight:600;color:var(--text-2);text-align:left}.rv-tb td,.rv-tb th{padding:3px 6px;border-bottom:1px solid var(--line)}
-.rv-tb th{white-space:nowrap}.rv-tb :is(td,th):nth-child(n+2){text-align:right;width:27%;font-variant-numeric:tabular-nums}.rv-tb td:nth-child(2){color:var(--text-2)}.rv-tb tr.on td:nth-child(2){color:var(--danger);font-weight:700}
-.rv-hit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:var(--fs-sm);padding-top:6px;border-top:1px solid var(--line)}.rv-up b{color:var(--hp)}.rv-dn b{color:var(--danger)}

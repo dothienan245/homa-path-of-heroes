@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS heroes (
   hid TEXT PRIMARY KEY, pid TEXT NOT NULL, season TEXT NOT NULL, ver TEXT,
   name TEXT, code TEXT, elem TEXT, art TEXT, cl INTEGER,
   best INTEGER DEFAULT 0,          -- best Endless stage this season, from the logged clears
+  sea INTEGER DEFAULT 0,           -- most damage dealt to the season boss in one battle, from the server's own replay (v1.1.4)
+  seat INTEGER DEFAULT 0,          -- when that battle was recorded (a tie goes to the earlier one)
   pw INTEGER DEFAULT 0,            -- Power the browser computed (used for matchmaking only; the board recomputes it from the card)
   card TEXT, gh TEXT,              -- the published hero card and its gear hash
   status TEXT DEFAULT 'ok',        -- ok | wait (new pieces not yet seen) | removed (by hand); why = the "unverified" mark
@@ -56,3 +58,10 @@ CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t);
 CREATE TABLE IF NOT EXISTS saves (hid TEXT PRIMARY KEY, pid TEXT, rc TEXT, data TEXT, ver TEXT, t INTEGER);
 CREATE INDEX IF NOT EXISTS saves_rc ON saves (rc);
 CREATE INDEX IF NOT EXISTS saves_pid ON saves (pid, t);
+-- v1.1.4: the era of the tables above. Era 2 = after the one new start. The Worker makes this table itself when it moves the v1.1.3 tables aside (heroes_1_1_3 and so on).
+-- battles against the season boss (v1.1.4; also made by the Worker on first use)
+CREATE TABLE IF NOT EXISTS bossruns (sid TEXT PRIMARY KEY, pid TEXT, hid TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, dmg INTEGER, turns INTEGER, note TEXT, acts TEXT);
+CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st);
+CREATE INDEX IF NOT EXISTS bossruns_pid ON bossruns (pid, t);
+CREATE TABLE IF NOT EXISTS eras (n INTEGER PRIMARY KEY, t INTEGER);
+INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0);

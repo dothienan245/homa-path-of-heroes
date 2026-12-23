@@ -11,6 +11,28 @@ function consumeStack(inv,subtype){
   return out;
 }
 
+// v1.1.4 — the bag has limits. What the player wants taken apart at once never enters it; when it is full, the weakest piece goes (unlocked ones only).
+const BAG_CAP={equip:500,martial:150};
+const bagCount=(s,type)=>(s.inventory||[]).reduce((a,x)=>a+(x.type===type?1:0),0);
+const dustOf=it=>Math.max(1,(RARITIES.indexOf(it.rarity)+1)*3+(it.level||0)*2);
+function takeApart(s,items){let inventory=s.inventory,dustStore=s.dustStore||{};
+  items.forEach(it=>{if(it.type==="equip")dustStore={...dustStore,[it.slot]:(dustStore[it.slot]||0)+dustOf(it)};
+    else if(it.type==="martial"){const t=rng(1,3);inventory=addToInv(addToInv(inventory,makeSkillBook(t)),makeSkillBook(t>1?t-1:1))}});
+  return{...s,inventory,dustStore}}
+// what goes first when the bag is full: the lowest rarity, then the lowest level, then the lowest score
+const keepRank=it=>it.type==="martial"?(it.tier||1)*1e6+RARITIES.indexOf(it.rarity)*1e4+(it.moves||[]).reduce((a,m)=>a+(m?.skillLv||0),0)*100:RARITIES.indexOf(it.rarity)*1e5+(it.level||0)*1e3+calcGearScore(it);
+function capBag(s,keep=[]){let r=s,n=0;for(const type of["equip","martial"]){const over=bagCount(r,type)-BAG_CAP[type];if(over<=0)continue;
+    const out=r.inventory.filter(it=>it.type===type&&!it.locked&&!keep.includes(it.id)).sort((a,b)=>keepRank(a)-keepRank(b)).slice(0,over);if(!out.length)continue;
+    const ids=new Set(out.map(x=>x.id));n+=out.length;r=takeApart({...r,inventory:r.inventory.filter(it=>!ids.has(it.id))},out)}
+  return n?{...r,_apart:(r._apart||0)+n}:r}
+const autoApart=(s,it)=>{const lim=(s.autoDis||{})[it.type];return!!lim&&!it.locked&&(it.type==="equip"||it.type==="martial")&&RARITIES.indexOf(it.rarity)<=RARITIES.indexOf(lim)};
+// everything a wave dropped goes to its place. _apart = how many pieces were taken apart on the way
+function takeLoot(s){let inventory=[...s.inventory],pills=[...(s.pills||[])],resetPills=s.resetPills||0;const cut=[];const L=s.pendingLoot||[];
+  L.forEach(it=>{if(it.subtype==="pill")pills.push(it);else if(it.subtype==="reset_pill")resetPills+=it.count||1;else if(it.stackable)inventory=addToInv(inventory,it);else if(autoApart(s,it))cut.push(it);else inventory.push(it)});
+  const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};ach.items=(ach.items||0)+L.length;
+  const r=capBag(takeApart({...s,inventory,pills,resetPills,_apart:cut.length},cut));
+  return{...r,pendingLoot:[],phase:"loot_ready",elemId:s.elem?.id||s.elemId,achievements:ach,log:r._apart?[...r.log.slice(-60),{id:uid(),msg:`🗑 ${r._apart} taken apart`,cls:"sys"}]:r.log}}
+
 // APP
 // ===================== v1.0.7: HUB (main menu), FACTIONS, SHOP, HUNT PREPARATION =====================
 // The main menu is a hub: Adventure in the middle (one big Continue button, then the modes), a bottom bar with

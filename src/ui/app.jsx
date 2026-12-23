@@ -3,12 +3,14 @@ function App(){
   const[boot]=useState(()=>readSave());
   const[screen,setScreen]=useState(()=>boot.player?"menu":boot.broken!=null?"save_error":"char_select");
   const[player,setPlayer]=useState(()=>boot.player||null);const[run,setRun]=useState(null);
+  const[memento,setMemento]=useState(()=>boot.old||(boot.player?null:readMemento()));const[eraNote,setEraNote]=useState(()=>!!boot.old||(!boot.player&&!!readMemento()));   // v1.1.4: the new start
+  useEffect(()=>{if(memento)mementoPower(setMemento)},[]);
   const[saveIssue,setSaveIssue]=useState(()=>boot.broken!=null?{broken:boot.broken,backup:boot.backup}:null);
   const[askNewChar,setAskNewChar]=useState(false);
   const[showBoard,setShowBoard]=useState(false);
   const[findQ,setFindQ]=useState([]);
   // v1.1.2: first-find marks live in their own key — the hub's "seen" state rewrote homa_seen and wiped them, so the cards came back
-  useEffect(()=>{if(!run||run.mode==="pvp")return;let seen=loadFound();
+  useEffect(()=>{if(!run||run.mode==="pvp"||run.mode==="season")return;let seen=loadFound();
     if(!seen){seen={};let old=null;try{old=JSON.parse(localStorage.getItem("homa_seen")||"null")}catch(e){}
       Object.keys(FIRST_FIND).forEach(k=>{if(old&&old[k])seen[k]=1});
       [...(run.inventory||[]),...(run.equips||[]),run.martial].forEach(it=>{const k=findKey(it);if(k)seen[k]=1});saveFound(seen)}   // what a hero already owns is not new
@@ -41,7 +43,7 @@ function App(){
         const ns={...prev,phase:"combat",martial:mart,_roundNum:0,_lastActor:null,combatSeq:0};
         return resolveEnemyPhase(ns)})},run?.autoSpeed===2?750:1500);return()=>clearTimeout(t)},[showTransition]);
   const[savedPlayer,setSavedPlayer]=useState(()=>boot.player||null);
-  const[toast,setToast]=useState(null);const[buffChoices,setBuffChoices]=useState(null);
+  const[toast,setToast]=useState(null);const[bless,setBless]=useState(null);
   const[pausedRun,setPausedRun]=useState(null);const[skillBranch,setSkillBranch]=useState(null);
   const[showEncyclopedia,setShowEncyclopedia]=useState(false);
   const[showEquipRec,setShowEquipRec]=useState(false);const[showElemChange,setShowElemChange]=useState(false);
@@ -86,7 +88,7 @@ function App(){
     return()=>{window.removeEventListener("homa:codex",h);document.removeEventListener("contextmenu",ctx)}},[]);
   // v1.0.8: red dots
   const[seen,setSeen]=useState(loadSeen);
-  const newsSrc=screen==="run"&&run&&run.mode!=="camp"?run:hubPlayer;
+  const newsSrc=screen==="run"&&run&&run.mode!=="camp"&&!run.replay?run:hubPlayer;
   const sig=useMemo(()=>newsSigs(newsSrc),[newsSrc]);
   const markSeen=useCallback(keys=>{if(!sig)return;setSeen(prev=>{const n={...(prev||{}),c:{...(prev?.c||{})}};const mine={...(n.c[sig.cid]||{})};
     keys.forEach(k=>{if(SEEN_CHAR.includes(k))mine[k]=sig[k];else n[k]=sig[k]});n.c[sig.cid]=mine;saveSeen(n);return n})},[sig]);
@@ -99,7 +101,7 @@ function App(){
     setSeen(n);saveSeen(n)},[sig,seen]);
   const news=useMemo(()=>newsOf(sig,seenView(seen,sig?.cid)),[sig,seen]);
   const activeTab=screen==="run"&&run?.mode!=="camp"?tab:hubTab;
-  const boardHero=useMemo(()=>tab!=="board"||!run||run.mode==="camp"?null:run.mode==="pvp"&&pvpHome.current?pvpHome.current:runToPlayer(run),[tab,run?.charId,run?.mode]);
+  const boardHero=useMemo(()=>tab!=="board"||!run||run.mode==="camp"?null:(run.mode==="pvp"||run.mode==="season")&&pvpHome.current?pvpHome.current:runToPlayer(run),[tab,run?.charId,run?.mode]);
   useEffect(()=>{if(news[activeTab])markSeen([activeTab])},[activeTab,news,markSeen]);
   useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
   const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
@@ -120,6 +122,27 @@ function App(){
   // v1.1.1: a duel works on a copy of the hero; leaving it gives the hero back exactly as it was
   // v1.1.3: the server gives the seed and the opponent's card, then fights the duel again from the skills pressed and records its own result
   const[duelCheck,setDuelCheck]=useState(null);   // null | "wait" | "ok" | "no" | "off"
+  // v1.1.4: the season boss works the same way: a copy of the hero fights, the server gives the seed and checks the result. Without the server it is practice
+  const[showAv,setShowAv]=useState(false);const[sea,setSea]=useState(null);   // {check:"wait"|"ok"|"no"|"off", why, saved}
+  const startSeason=useCallback(async ev=>{const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
+    if(!base.martial){flash("❌ Wear a martial art first");return}
+    const j=!BOARD.on()?{error:"l2"}:seaLeft()<=0?{error:"over"}:await BOARD.boss(base);if(j?.error==="rate"){flash("⏳ Too many battles this hour — try again later");return}
+    if(j?.error==="left"){flash("⏳ Too many battles left unfinished this hour — try again later",4200);return}
+    const r=newSeason(base,{sid:j?.ok?j.sid:null,seed:j?.ok?j.seed:(Date.now()>>>0)});if(!r){flash("❌ This hero card cannot be rebuilt");return}
+    r.autoSpeed=getSpeedPref();r.sea.cid=base.charId;r.sea.why=j?.ok?null:j?.error||"net";setSea(null);pvpHome.current=base;pvpSent.current=null;
+    withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
+  useEffect(()=>{if(run?.mode!=="season"||run.phase!=="season_end"||pvpSent.current===run)return;pvpSent.current=run;const v=run.sea,r=run.seaResult;SFX.levelUp();
+    if(run.replay){setSea({check:r.dmg===run.replay.dmg&&v.acts===run.replay.acts?"same":"diff"});return}
+    if(!v.sid){setSea({check:"off",why:v.why});return}
+    setSea({check:"wait"});BOARD.strike(v,r.dmg).then(j=>setSea(j?.ok?{check:"ok",saved:j}:{check:"no",why:j?.error}))},[run]);
+  // watch the best battle of a hero again: this browser fights it itself from the same card, seed and skills, so the number on the board can be checked by anyone
+  const watchSeason=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
+    const j=await BOARD.run(x.hid);if(!j?.ok){flash(j?.error==="l2"?"❌ Watching battles needs shared play data (Settings → Play data)":j?.error==="none"?"No battle has been kept for this hero":"❌ The Hero Board cannot be reached");return}
+    if(j.eng!==ENGINE_VER){flash("🔄 Reload the page to get the newest version");return}
+    const r=newSeason({...base,heroName:x.name,heroCode:x.code,av:x.card?.av||null},{card:j.card,seed:j.seed});if(!r){flash("❌ This hero card cannot be rebuilt");return}
+    r.autoSpeed=getSpeedPref();r.autoMode=true;r.replay={acts:j.acts,dmg:j.dmg,name:x.name,code:x.code,hid:x.hid,x};setSea(null);pvpHome.current=base;pvpSent.current=null;
+    withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
+  const pickAvatar=useCallback(id=>{const a=AVATAR_MAP[id];if(!a)return;const put=p=>p&&a.ok(p)?{...p,av:id}:p;setPlayer(put);setPausedRun(put);setRun(r=>r?.mode==="camp"?put(r):r);SFX.equip()},[]);
   const startDuel=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="pvp"?pvpHome.current:hubPlayer;if(!base)return;
     const j=await BOARD.duel(base.charId,x.hid);
     if(!j?.ok||!j.card){flash(j?.error==="l2"?"❌ Duels need shared play data (Settings → Play data)":j?.error==="rate"?"⏳ Too many duels this hour — try again later":j?.error==="version"?"🔄 Reload the page to get the newest version":"❌ The Hero Board cannot be reached");return}
@@ -135,7 +158,7 @@ function App(){
     if(!run.pvp?.did)setDuelCheck("off");
     else{setDuelCheck("wait");BOARD.battle(run.pvp,r.win).then(j=>setDuelCheck(j?.ok?"ok":"no"))}
     r.win?SFX.levelUp():SFX.die()},[run]);
-  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"){leaveDuel(false);return}if(run){const isResumable=run.phase==="combat"||run.phase==="loot_ready"||run.phase==="transition";   // v1.1.3e: a finished hunt has nothing left to resume
+  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"||run?.mode==="season"){leaveDuel(false);return}if(run){const isResumable=run.phase==="combat"||run.phase==="loot_ready"||run.phase==="transition";   // v1.1.3e: a finished hunt has nothing left to resume
     
     const p=runToPlayer(run);
     withTransition("back",()=>{setPausedRun(isResumable?returnMergeSlots(run):null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
@@ -164,7 +187,7 @@ function App(){
     setPlayer(p);const r=startRun(p,"endless");setRun(r)},[run]);
   const doSave=useCallback(()=>{if(player){saveToLS(player);flash("💾 Saved!");SFX.save()}},[player,flash]);
   // v1.0.1: one entry point for save files (Load button and Import button)
-  const applyLoadedSave=useCallback(raw=>{const p=migrateSave(raw);
+  const applyLoadedSave=useCallback(raw=>{if(oldEra(raw)&&raw.elemId){flash("❌ This save is from before v1.1.4 and can no longer be loaded",3600);return false}const p=migrateSave(raw);
     if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
     p._imported=true;   // v1.1.1: an imported save is checked by hand before it can stand on the Hero Board
     setPausedRun(null);setPlayer(p);setScreen("menu");flash("📂 Loaded!");return true},[flash]);
@@ -189,7 +212,8 @@ function App(){
     flash("🔮 Faction changed")},[flash]);
   const shopGive=(p,item,price)=>{if(!p||(p.essence||0)<price)return p;const e={...p,essence:(p.essence||0)-price};
       if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
-      return{...e,inventory:item.stackable?addToInv(p.inventory||[],item):[...(p.inventory||[]),item]}};
+      return item.stackable?{...e,inventory:addToInv(p.inventory||[],item)}:capBag({...e,inventory:[...(p.inventory||[]),item]},[item.id])};
+  const setAutoDis=useCallback((type,v)=>setRun(s=>s&&({...s,autoDis:{...(s.autoDis||{}),[type]:v}})),[]);
   const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
     setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
   // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
@@ -277,9 +301,9 @@ function App(){
     const e=loc.source==="equip"?s.equips[loc.idx]:s.inventory[loc.idx];
     if(!e||e.type!=="equip"||e.level<15||e.enhanced)return s;
     if(!s.inventory.some(x=>x.subtype==="enhance_stone"))return s;
-    const upd={...e,enhanced:true,cp:Math.round(e.cp*1.15),mainVal:Math.floor(e.mainVal*1.08),
-      allSubStats:(e.allSubStats||[]).map(sub=>({...sub,val:Math.floor(sub.val*1.1)}))};
-    const placed=placeGear(s,loc,upd);const inv=consumeStack(placed.inventory,"enhance_stone");
+    const cost=enhanceCost(e);if(invCount(s.inventory,"enhance_stone")<cost)return s;
+    const upd={...e,enhanced:true,cp:Math.round(e.cp*1.15)};   // v1.1.4: the +8% is added when the lines are read
+    const placed=placeGear(s,loc,upd);let inv=placed.inventory;for(let i=0;i<cost;i++)inv=consumeStack(inv,"enhance_stone");
     SFX.fuse();
     const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
     // v6.6.5: Track enhances
@@ -290,28 +314,9 @@ function App(){
   const doReforgeAt=useCallback((loc,subIdx,newKey)=>setRun(s=>{
     if(s.phase==="combat"||!loc)return s;
     const e=loc.source==="equip"?s.equips[loc.idx]:s.inventory[loc.idx];
-    if(!e||e.type!=="equip"||e.level<15||!e.allSubStats?.[subIdx])return s;
-    if(e.reforgedSub!==undefined&&e.reforgedSub!==null&&e.reforgedSub!==subIdx)return s;
+    if(!canReforge(e,subIdx,newKey))return s;
     if(!s.inventory.some(x=>x.subtype==="reforge_stone"))return s;
-    const upd={...e,allSubStats:[...e.allSubStats]};
-    // v6.4: new value <= old value (best = equal, most = slightly lower)
-    const oldVal=e.allSubStats[subIdx].val;
-    // v1.0.2: flat and % stats use different scales, so convert the old value into the new stat's scale first
-    const srOld=SUB_RANGE[e.rarity][e.allSubStats[subIdx].key]||[1,5];
-    const sr=SUB_RANGE[e.rarity][newKey]||[1,5];
-    const ref=oldVal*(sr[1]/srOld[1]);
-    // v6.4.4.2: Reroll always <= original value with hidden ratio for cross-stat
-    const isCrossStat=newKey!==e.allSubStats[subIdx].key;
-    const crossRatio=isCrossStat?0.85:1.0;
-    const maxRoll=Math.max(1,Math.floor(ref*crossRatio));
-    const minRoll=Math.min(maxRoll,Math.max(sr[0],Math.floor(ref*0.5)));
-    const newVal=rng(minRoll,maxRoll);
-    // Prevent duplicate substats
-    const existingKeys=(upd.allSubStats||[]).map((s,i)=>i===subIdx?null:s.key).filter(Boolean);
-    const finalKey=existingKeys.includes(newKey)?e.allSubStats[subIdx].key:newKey;
-    // v6.4.4.2: Fix — only modify the specific subIdx line, never touch others
-    upd.allSubStats[subIdx]={key:finalKey,val:newVal,rolls:(upd.allSubStats[subIdx]?.rolls||0)};
-    upd.reforgedSub=subIdx;
+    const upd=reforgeLine(e,subIdx,newKey,_globalRng.next());   // v1.1.4: by the quality of the line (see reforgeRange)
     const placed=placeGear(s,loc,upd);const inv=consumeStack(placed.inventory,"reforge_stone");
     SFX.fuse();
     const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
@@ -360,29 +365,13 @@ function App(){
 
   const doDismantle=useCallback(idx=>setRun(s=>{
     if(s.phase==="combat")return s;const item=s.inventory[idx];if(!item||item.locked)return s;
-    let inventory=[...s.inventory];inventory.splice(idx,1);let dustStore=s.dustStore;
-    if(item.type==="equip"){const ri=RARITIES.indexOf(item.rarity);const dust=Math.max(1,(ri+1)*3+(item.level||0)*2);
-      dustStore={...dustStore,[item.slot]:(dustStore[item.slot]||0)+dust}}
-    else if(item.type==="martial"){const tier=rng(1,3);inventory=addToInv(inventory,makeSkillBook(tier));inventory=addToInv(inventory,makeSkillBook(tier>1?tier-1:1))}
-    return{...s,inventory,dustStore}}),[]);
+    return takeApart({...s,inventory:s.inventory.filter((_,i)=>i!==idx)},[item])}),[]);
 
   // v6.3: Bulk sell up to mythic
-  const doBulkSell=useCallback((slotTab,maxR,setFilter,idList)=>setRun(s=>{   // v1.1.1b: idList = exactly the items the bag filters show
-    if(s.phase==="combat")return s;const threshold=idList?99:RARITIES.indexOf(maxR);
-    let dustStore={...s.dustStore};let inv=[...s.inventory];
-    const toRemove=new Set();
-    inv.forEach((item,idx)=>{
-      if(item.stackable||item.locked)return;
-      if(item.subtype==="enhance_stone"||item.subtype==="reforge_stone"||item.subtype==="skillbook")return; // v6.6.5: Protect stones & books
-      const cs=idList?idList.includes(item.id)&&(item.type==="equip"||item.type==="martial"):slotTab==="martial"?item.type==="martial":slotTab==="all"?item.type==="equip":(item.type==="equip"&&item.slot===slotTab);   // v1.0.5: "all" = every gear slot
-      if(!idList&&setFilter&&item.setId!==setFilter)return; // v6.6.5: Filter by set
-      if(!cs||RARITIES.indexOf(item.rarity)>threshold)return;
-      toRemove.add(idx);
-      const ri=RARITIES.indexOf(item.rarity);const dust=Math.max(1,(ri+1)*3+(item.level||0)*2);
-      if(item.type==="equip")dustStore={...dustStore,[item.slot]:(dustStore[item.slot]||0)+dust}});
-    const books=[];inv.forEach((item,idx)=>{if(toRemove.has(idx)&&item.type==="martial"){const tier=rng(1,3);books.push(makeSkillBook(tier),makeSkillBook(tier>1?tier-1:1))}});   // v1.1.2: bulk dismantle pays like a single one
-    inv=inv.filter((_,i)=>!toRemove.has(i));books.forEach(b=>{inv=addToInv(inv,b)});
-    return{...s,inventory:inv,dustStore}}),[]);
+  // v1.1.1b: exactly the pieces the clean-up bar counted; locked ones never
+  const doBulkSell=useCallback(idList=>setRun(s=>{if(s.phase==="combat")return s;const ids=new Set(idList);
+    const out=s.inventory.filter(it=>ids.has(it.id)&&!it.locked&&(it.type==="equip"||it.type==="martial")),go=new Set(out.map(x=>x.id));
+    return takeApart({...s,inventory:s.inventory.filter(it=>!go.has(it.id))},out)}),[]);
 
   const selMerge=useCallback(slot=>setRun(s=>({...s,selMergeSlot:slot})),[]);
   const cancMerge=useCallback(()=>setRun(s=>{const ret=[];if(s.mergeA)ret.push(s.mergeA);if(s.mergeB)ret.push(s.mergeB);
@@ -406,18 +395,15 @@ function App(){
     return{...s,martial,inventory,mergeA:null,mergeB:null,selMergeSlot:null,achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`⚗ ${r.log}`,cls:"merge"}]}}),[]);
 
   const doTarget=useCallback(idx=>setRun(s=>({...s,targetIdx:idx})),[]);
-  const doBreakthrough=useCallback(()=>{setRun(s=>{const cl=s.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)return s;TEL.l2("break",s.charId,{cl});
-    const rank=REALM_RANK(cl);const pillIdx=(s.pills||[]).findIndex(p=>p.rank===rank);if(pillIdx<0)return s;
-    // v1.1.3c: the same three blessings wait until this rank-up is taken, so leaving the window costs nothing and re-rolls nothing
-    const kept=s.breakPick&&s.breakPick.cl===cl?(s.breakPick.ids||[]).map(id=>BUFF_POOL.find(b=>b.id===id)).filter(Boolean):[];
-    const choices=kept.length===3?kept:rollBuffChoices();setBuffChoices({choices,rank,pillIdx});return kept.length===3?s:{...s,breakPick:{cl,ids:choices.map(b=>b.id)}}})},[]);
-  const doPickBuff=useCallback(buff=>{setRun(s=>{const cl=s.cl||1;const rank=REALM_RANK(cl);
-    const pillIdx=(s.pills||[]).findIndex(p=>p.rank===rank);if(pillIdx<0)return s;
-    const pills=[...(s.pills||[])];pills.splice(pillIdx,1);const nCl=cl+1;
-    const ns=applyBuff(s,buff);const maxHp=calcMaxHp(ns.equips,ns.stage,nCl,ns.buffs,ns.mastery);SFX.levelUp();
-    return{...ns,cl:nCl,exp:0,pills,breakPick:undefined,hp:Math.min(maxHp,ns.hp+(maxHp-ns.maxHp)),maxHp,
-      log:[...ns.log.slice(-60),{id:uid(),msg:`🌟 BREAKTHROUGH! → ${REALMS[REALM_RANK(nCl)]}`,cls:"merge"},
-        {id:uid(),msg:`${buff.icon} ${buff.name}: ${buff.desc}`,cls:"merge"}]}});setBuffChoices(null)},[]);
+  // v1.1.4: the blessing tree. bless = null | {rankUp: the rank being reached, if any}
+  const doBreakthrough=useCallback(()=>{if(!run)return;const cl=run.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)return;const rank=REALM_RANK(cl);
+    if(!(run.pills||[]).some(p=>p.rank===rank))return;TEL.l2("break",run.charId,{cl});setBless({rankUp:rank+1})},[run]);
+  const doPickBless=useCallback((id,rankUp)=>{setRun(s=>{if(!s||(s.phase==="combat"&&!rankUp))return s;let cl=s.cl||1,pills=s.pills,log=s.log,exp=s.exp;const n=BLESS_MAP[id];if(!n)return s;
+      if(rankUp){const rank=REALM_RANK(cl);const i=(s.pills||[]).findIndex(p=>p.rank===rank);if(i<0||cl%10!==0||n.tier!==rank+1)return s;
+        pills=[...s.pills];pills.splice(i,1);cl++;exp=0;SFX.levelUp();
+        log=[...log.slice(-60),{id:uid(),msg:`🌟 BREAKTHROUGH! → ${REALMS[REALM_RANK(cl)]}`,cls:"merge"},{id:uid(),msg:`✦ ${n.name}`,cls:"merge"}]}
+      const buffs=pickBlessing(s.buffs,id);const maxHp=calcMaxHp(s.equips,s.stage,cl,buffs,s.mastery);
+      return{...s,buffs,cl,pills,exp,log,maxHp,hp:Math.max(1,Math.min(maxHp,s.hp+(maxHp-s.maxHp)))}});if(rankUp)setBless(null)},[]);
   const doPickSkillBranch=useCallback(branch=>{if(!skillBranch)return;
     setRun(s=>{if(!s||!s.martial)return s;const ti=skillBranch.tier;const mv=s.martial.moves[ti];if(!mv)return s;
       const upgraded={...branch.f(mv),br:{...(mv.br||{}),[mv.skillLv||0]:branch.n}};const nm=[...s.martial.moves];nm[ti]=upgraded;   // v1.1.1: the pick is kept for the hero card
@@ -453,61 +439,16 @@ function App(){
         log:[...s.log.slice(-60),{id:uid(),msg:`🔮 Path changed to ${newElem.icon} ${newElem.name}!`,cls:"merge"}]}});
     setShowElemChange(false)},[]);
 
-  const doSkill=useCallback(mi=>{
+  const doSkill=useCallback(mi=>{if(run?.replay)return;   // a battle being watched plays by itself
     playAnim(mi===0?"attacking":"casting");
     if(run?.martial?.moves[mi])setCastFx({move:run.martial.moves[mi]});setTimeout(()=>setCastFx(null),900/getSpeedPref());
     setRun(s=>{if(s.phase!=="combat"||s.phase==="transition"||s.pCR<100)return s;return executeSkill(s,mi)})},[run]);
 
-  const doNext=useCallback(()=>setRun(s=>{
-    let{stage,wave,tw,mode,cl}=s;wave++;const newStage=wave>tw;
-    const csN=combatStats(s.equips,s.buffs,s.mastery);
-    // v6.6.5: Hunt mode — single repeatable stage, no advancement
-    if(newStage&&mode?.startsWith?.("hunt_")){
-      return{...s,phase:"hunt_complete",wave:tw,
-        log:[...s.log.slice(-60),{id:uid(),msg:`🏆 Hunt Complete! Tap Replay to run again.`,cls:"merge"}]};
-    }
-    if(newStage){if(mode==="normal"&&stage>=10)return{...s,phase:"victory",storyCleared:true};
-      stage++;wave=1;tw=stageWaves(mode,stage);setShowTransition({stage,mode});SFX.boss();
-      const mhT=calcMaxHp(s.equips,stage,cl||1,s.buffs,s.mastery);const enT=makeWave(stage,wave,tw,mode,s?.huntDiff||player?._huntDiff||0,s?.hunt||null);
-      const psT=playerSpdOf(s.equips,s.buffs,s.mastery,s.martial);
-      // v6.4.4.2: Apply wave SPD variance
-      const{adjustedPSpd:apsT,enemies:spdEnT}=applyWaveSpdVariance(enT,psT);
-      const crT=initCR(apsT,spdEnT);
-      const maT=s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:null;
-      // v6.4.4.2: Regen shield on new stage
-      const shAmt=csN.shieldPct?Math.floor(mhT*csN.shieldPct/100):0;
-      return{...s,phase:"transition",stage,wave,tw,enemies:crT.enemies,pCR:crT.pCR,maxHp:mhT,martial:maT,
-        hp:mhT,shield:shAmt,maxShield:shAmt,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,targetIdx:0,
-        _roundNum:0,_lastActor:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:apsT,...freshCounts(crT.enemies),
-        pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:"--- Stage "+stage+" ---",cls:"sys"}]}}
-    const maxHp=calcMaxHp(s.equips,stage,cl||1,s.buffs,s.mastery);const enemies=makeWave(stage,wave,tw,mode,s?.huntDiff||player?._huntDiff||0,s?.hunt||null);
-    const pSpd=playerSpdOf(s.equips,s.buffs,s.mastery,s.martial);
-    // v6.4.4.2: Apply wave SPD variance
-    const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
-    const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEn);
-    // v6.3: Fix — reset all skill CDs at wave start
-    const martial=s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:s.martial;
-    // v6.4.4.2: Regen shield on new wave
-    const shAmt=csN.shieldPct?Math.floor(maxHp*csN.shieldPct/100):0;
-    const ns={...s,stage,wave,tw,hp:newStage?maxHp:Math.min(s.hp,maxHp),maxHp,martial,enemies:crE,pCR,phase:"combat",
-      shield:shAmt,maxShield:shAmt,_roundNum:0,_lastActor:null,pfx:makePfx(csN),combatSeq:0,clone:null,_adjustedPSpd:adjustedPSpd,...freshCounts(crE),
-      pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:newStage?`⛰ Stage ${stage}!`:`⚔ Wave ${wave}`,cls:"sys"}],
-      defBuff:0,reflectActive:false,dodge:0,targetIdx:0};
-    return resolveEnemyPhase(ns)}),[]);
+  const doNext=useCallback(()=>setRun(s=>{const n=nextWave(s);if(n.phase==="transition"){setShowTransition({stage:n.stage,mode:n.mode});SFX.boss()}return n}),[]);
   // v1.1.3e: after the boss of a Hunt there is no next wave — the hunt is complete at once, with Replay and Main menu
   useEffect(()=>{if(run&&run.mode?.startsWith?.("hunt_")&&run.phase==="loot_ready"&&run.wave>=run.tw)doNext()},[run?.phase,run?.wave,doNext]);
 
-  const collectLoot=useCallback(()=>setRun(s=>{
-    let inventory=[...s.inventory];let elem=s.elem,pills=[...(s.pills||[])];let resetPills=s.resetPills||0;
-    // v6.6.5: Track items collected
-    const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};
-    ach.items+=(s.pendingLoot||[]).length;
-    s.pendingLoot.forEach(item=>{
-      if(item.subtype==="pill")pills.push(item);
-      else if(item.subtype==="reset_pill"){resetPills+=item.count||1}
-      else if(item.stackable){inventory=addToInv(inventory,item)}
-      else inventory.push(item)});
-    return{...s,inventory,resetPills,pendingLoot:[],phase:"loot_ready",elem,pills,elemId:elem?.id||s.elemId,achievements:ach}}),[]);
+  const collectLoot=useCallback(()=>setRun(s=>s.phase==="loot"?takeLoot(s):s),[]);
   // v1.0.9: collect without a window unless the drop is rare (see the Loot window setting); a short note says what came in
   // v1.1.0: the window only opens on the Battle tab with Auto off; on other tabs (or with Auto on) loot is collected with a note,
   // so an old wave window can no longer wait behind another tab and pop up later
@@ -515,8 +456,8 @@ function App(){
   useEffect(()=>{if(!run||run.phase!=="loot"||lootWin)return;
     const n=(run.pendingLoot||[]).length;const best=[...(run.pendingLoot||[])].sort((a,b)=>RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity))[0];
     const rare=best&&RARITIES.indexOf(best.rarity)>=RARITIES.indexOf("legend");
-    collectLoot();if(rare)SFX.rare();else if(n)SFX.loot();
-    flash(`+${run._lootExp||0} EXP${n?` · ${n} item${n>1?"s":""}`:""}${rare?` · ★ ${gearLabel(best)}`:""}`)},[run?.phase,run?.pendingLoot,lootWin,collectLoot,flash]);
+    const cut=(run.pendingLoot||[]).filter(x=>autoApart(run,x)).length;collectLoot();if(rare)SFX.rare();else if(n)SFX.loot();
+    flash(`+${run._lootExp||0} EXP${n?` · ${n} item${n>1?"s":""}`:""}${cut?` · ${cut} taken apart`:""}${rare?` · ★ ${gearLabel(best)}`:""}`)},[run?.phase,run?.pendingLoot,lootWin,collectLoot,flash]);
 
   // Auto-combat
   useEffect(()=>{
@@ -534,20 +475,18 @@ function App(){
       setRun(s=>{
       pending=false;
       if(!s||!s.autoMode||s.phase==="transition")return s;
-      if(s.phase==="loot"){let inv=[...s.inventory];let elem=s.elem,pills=[...(s.pills||[])];let resetPills=s.resetPills||0;
-        s.pendingLoot.forEach(item=>{if(item.subtype==="pill")pills.push(item);else if(item.subtype==="reset_pill")resetPills+=item.count||1;
-          else if(item.stackable){inv=addToInv(inv,item)}else inv.push(item)});
-        return{...s,inventory:inv,resetPills,pendingLoot:[],phase:"loot_ready",elem,pills,elemId:elem?.id||s.elemId}}
+      if(s.phase==="loot")return takeLoot(s);
       if(s.phase==="loot_ready"||s.phase!=="combat")return s;
       if(s.pCR<100){var er=resolveEnemyPhase(s);return er.phase==="combat"?checkCleared(er):er}
       const aliveIdx=s.enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);
       if(aliveIdx.length===0)return checkCleared(s);
+      if(s.replay){const mi=+s.replay.acts[(s.sea.acts||"").length],n=mi>=0?executeSkill(s,mi):s;return n===s?{...s,phase:"season_end",autoMode:false,seaResult:{dmg:seasonDmg(s),turns:s._playerTurns||0}}:n}
       const ac=autoChoose(s);
       return executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)})},delay);return()=>clearInterval(id)},[run?.autoMode,run?.autoSpeed]);
 
   // v1.1.1: one piece per mode, chosen by the screen alone; it does not follow the fight
   const isHunt=!!run&&String(run.mode).startsWith("hunt");
-  const musPiece=screen!=="run"||!run||run.mode==="camp"?"menu":run.mode==="pvp"?"pvp":isHunt?"hunt":run.mode==="endless"?"endless":"story";
+  const musPiece=screen!=="run"||!run||run.mode==="camp"?"menu":run.mode==="pvp"?"pvp":isHunt||run.mode==="season"?"hunt":run.mode==="endless"?"endless":"story";
   useEffect(()=>{SFX.music({piece:musPiece})},[musPiece]);
   useEffect(()=>{if(run?.martial)SFX.prepare(run.martial)},[run?.martial?.id]);
   useEffect(()=>{SFX.duck(run&&run.phase==="dead"?0.35:1)},[run?.phase]);
@@ -562,14 +501,14 @@ function App(){
     if(o.cl!=null&&run.cl>o.cl)SFX.levelUp();
     // v1.1.0 play data (level 2): a stage's time, HP lost and tries; falls
     const tel=o.tel||{};
-    if(run.phase==="combat"&&(tel.stage!==run.stage||tel.mode!==run.mode))Object.assign(tel,{stage:run.stage,mode:run.mode,t0:Date.now(),minHp:run.hp,tries:tel.stage===run.stage?tel.tries:0});
+    if(run.phase==="combat"&&(tel.stage!==run.stage||tel.mode!==run.mode))Object.assign(tel,{stage:run.stage,mode:run.mode,t0:Date.now(),minHp:run.hp,tries:tel.fk===run.mode+run.stage+(run.huntDiff||0)?tel.fn||0:0});
     if(run.phase==="combat"&&tel.t0)tel.minHp=Math.min(tel.minHp??run.hp,run.hp);
     // v1.1.2d: a stage counts as cleared the moment its last wave falls (the Stages counter goes up), not when the next stage starts,
     // so a player who goes to the main menu right after clearing a stage still logs it (Endless 20 was never logged that way)
     const stc=run.achievements?.stages||0;
     const doneStage=tel.t0&&tel.stage!=null&&(run.stage>tel.stage||run.phase==="victory"||run.phase==="hunt_complete"||(o.stc!=null&&stc>o.stc&&run.stage===tel.stage));
     const sendCopy=ch=>{const cp=ch?{...runToPlayer(run),boardChain:ch}:runToPlayer(run);setTimeout(()=>BOARD.cloud(cp),4000)};   // v1.1.3c: the copy for the recovery code, after the board has the clear
-    if(doneStage&&run.mode!=="pvp"&&!(tel.mode==="endless"&&BOARD.on()))sendCopy();
+    if(doneStage&&run.mode!=="pvp"&&run.mode!=="season"&&!(tel.mode==="endless"&&BOARD.on()))sendCopy();
     if(doneStage&&tel.mode==="endless"&&BOARD.on()&&run.mode==="endless"){const ch=BOARD.clear(runToPlayer(run),tel.stage);setRun(s=>s&&s.charId===run.charId?{...s,boardChain:ch}:s);sendCopy(ch);
       // a new season best of a hero that stands on the board updates the entry (the server allows one update per 10 minutes)
       // v1.1.2c: the first clear of stage 20+ enters the hero; a new season best updates it (the server allows one update per 10 minutes)
@@ -580,8 +519,9 @@ function App(){
         setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("🏆 Your hero now stands on the Hero Board");
           else if(j?.error==="rate"&&j.wait<15e3)setTimeout(()=>BOARD.publish(pp),j.wait+300)}),1500)}}
     if(doneStage){TEL.l2("stage",run.charId,{mode:tel.mode,stage:tel.stage,sec:Math.round((Date.now()-tel.t0)/1000),hpLost:Math.round(100*(1-(tel.minHp||0)/Math.max(1,run.maxHp||1))),
-        art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:run.autoSpeed||1,tries:tel.tries||0});tel.t0=0}
-    if(o.phase!==run.phase&&run.phase==="dead"){TEL.death(run.charId);tel.tries=(tel.tries||0)+1;tel.t0=0;tel.stage=null;
+        art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:run.autoSpeed||1,tries:tel.tries||0,...(run.mode.startsWith("hunt_")?{diff:run.huntDiff||0}:{})});tel.t0=0}
+    if(o.phase!==run.phase&&run.phase==="dead"){TEL.death(run.charId);{const k=run.mode+run.stage+(run.huntDiff||0);tel.fn=tel.fk===k?(tel.fn||0)+1:1;tel.fk=k}tel.t0=0;tel.stage=null;   // v1.1.4: falls on a stage are counted again (the count was always 0)
+     
       TEL.l2("death",run.charId,{mode:run.mode,stage:run.stage,wave:run.wave,boss:run.wave===run.tw,auto:!!run.autoMode,cl:run.cl||1})}
     sndRef.current={stage:run.stage,wave:run.wave,hp:run.hp,dead,phase:run.phase,cl:run.cl,tel,stc}},[run]);
   // v1.1.0 play data (level 1): play time while the game is in view, and a short summary every 10 minutes and when the tab is left
@@ -625,21 +565,16 @@ function App(){
       try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
     onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
   const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}}/>;
-  if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{toast&&<div className="toast">{toast}</div>}</>;
+  if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} keep={memento} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&memento&&<EraModal m={memento} onClose={()=>setEraNote(false)}/>}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
   const heroView=run&&(<div className={`grid-hero gh2${heroPane==="stat"?" pane-stat":""}`}>
             <div className="panel hero-left">
-              <Section title="Rank & Factions"><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
+              <Section title="Rank & Factions" help="b:rank"><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
               <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
-              <Section title="Blessings" open={false}>
-                {(run.buffs||[]).length?<div className="row col gap-2">
-                  {run.buffs.map((b,i)=><div className="row gap-2 ai-s fs-sm" key={b.id+i}>
-                    <span className="fs-lg">{b.icon}</span><div><b>{b.name}</b><div className="c-2 fs-xs">{b.desc}</div></div></div>)}</div>
-                  :<div className="fs-xs c-2">No blessings yet.</div>}
-              </Section>
+              <Section title="Blessings"><BlessSummary run={run} onOpen={()=>setBless({})}/></Section>
             </div>
             <div className="hero-mid">
-              <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
+              <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
                 {ELEM_MAP[run.elemId]&&<span className={`gh-fac el--${run.elemId}`} title={`${ELEM_MAP[run.elemId].name} Faction`}><span className={`medal el--${run.elemId}`}>{ELEM_MAP[run.elemId].icon}</span><span className="gh-fl">{`${ELEM_MAP[run.elemId].name} Faction`}</span></span>}
                 <button className="btn btn--sm gh-adv" onClick={()=>setShowEquipRec(true)}>Gear Advisor</button></div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
@@ -653,37 +588,28 @@ function App(){
                 onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
                 onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/></div></div>}
             </div>
-            <div className="panel hero-right"><div className="panel-t">{`Inventory · ${(run.inventory||[]).filter(it=>it.type!=="martial").length}`}</div>
+            <div className="panel hero-right"><div className="panel-t">Inventory</div>
               <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
-                onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
+                onBulkSell={doBulkSell} onAutoDis={setAutoDis} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
             </div>
           </div>);
-  const artsView=run&&(<div className="grid-2">
-            <div className="panel"><div className="panel-t">Martial Art</div>
-              <MartialPanel run={run} onUneq={doUneqMartial} onLockMartial={doToggleLockMartial} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} tip={tip} locked={inCombat}
-                onReadBook={t=>{const i=(run.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}}/>
-              <button onClick={()=>setShowSkillPlan(true)} className="btn w-full mt-2">⚙ Skill Settings</button>
-              <div className="panel-t mt-4">{`Art Library · ${(run.inventory||[]).filter(it=>it.type==="martial").length}`}</div>
-              <InvPanel only="martial" run={run} onEquip={doEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
-                onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked)setDismTarget({item,idx})}}
-                onBulkSell={doBulkSell} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
-            </div>
-            <div className="panel"><div className="panel-t">Fusion</div><FusionBox run={run} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} locked={inCombat}/></div>
-          </div>);
+  const planCtx=run&&{alive:Math.max(1,(run.enemies||[]).filter(e=>e.hp>0).length),boss:(run.enemies||[]).some(e=>e.hp>0&&(e.isBoss||e.isElite)),hpPct:run.hp/Math.max(1,run.maxHp)};
+  const artsView=run&&<ArtsView run={run} locked={inCombat} tip={tip} ctx={planCtx} onEquip={doEquip} onUneq={doUneqMartial} onLock={doToggleLockMartial} onLockInv={doToggleLockInv}
+    onRead={t=>{const i=(run.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}} onPickMerge={pickMerge} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} onPlan={setSkillPlan}
+    onBulkSell={doBulkSell} onAutoDis={setAutoDis} onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked)setDismTarget({item,idx})}}/>;
   // dialogs both the run screen and the hub can open
   const sharedModals=<React.Fragment>
     {findQ.length>0&&(!run||run.phase!=="combat"||!run.autoMode)&&<FirstFindModal k={findQ[0]} onClose={()=>setFindQ(q=>q.slice(1))}/>}
       {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
-      {run&&buffChoices&&<BuffPickModal choices={buffChoices.choices} onPick={doPickBuff} onLater={()=>setBuffChoices(null)}/>}
+      {run&&bless&&<BlessModal run={run} rankUp={bless.rankUp} locked={inCombat&&!bless.rankUp} onPick={doPickBless} onClose={()=>setBless(null)}/>}
       {run&&skillBranch&&<SkillBranchModal skillName={skillBranch.skillName} level={skillBranch.level} branches={skillBranch.branches} base={skillBranch.base} art={skillBranch.art} onPick={doPickSkillBranch}/>}
       {run&&showEquipRec&&<EquipRecModal tip={tip} onClose={()=>setShowEquipRec(false)} run={run} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={run.phase==="combat"}/>}
       {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
       {showCredits&&<CreditsModal onClose={()=>setShowCredits(false)}/>}
       {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
-        ctx={{alive:Math.max(1,run.enemies.filter(e=>e.hp>0).length),boss:run.enemies.some(e=>e.hp>0&&(e.isBoss||e.isElite)),hpPct:run.hp/Math.max(1,run.maxHp)}}/>}
+        ctx={planCtx}/>}
       {run&&showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
       {telAsk&&<TelAsk onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)} onLater={()=>telAnswer(false,true)}/>}
       {showData&&<DataModal p={hubPlayer||player} onClose={()=>setShowData(false)} flash={flash}/>}
@@ -707,7 +633,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.3h</span>
+        <span className="c-2 fs-sm ls-2">v1.1.4</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -717,7 +643,7 @@ function App(){
         {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onHunt={id=>setHuntPrep(id)}
 
-          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} flash={flash}/>}
+          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} onBless={()=>{goHub("hero");setBless({})}} onAvatar={()=>setShowAv(true)} flash={flash}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
           <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>setPausedRun(null)}>Abandon it</button></div></div>}
@@ -725,7 +651,7 @@ function App(){
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
-        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} flash={flash} onAskData={askData} asking={telAsk} onRecover={()=>setShowRcv(true)}/>}
+        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} flash={flash} onAskData={askData} asking={telAsk} onRecover={()=>setShowRcv(true)}/>}
       </div>
       <nav className="hub-nav" aria-label="Main menu">
         {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
@@ -735,6 +661,7 @@ function App(){
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
         onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}}/>}
       {sharedModals}
+      {showAv&&<AvatarModal player={hp} flash={flash} onPick={pickAvatar} onClose={()=>setShowAv(false)}/>}
       {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)}/>}
       {newCharConfirm}
     </div>);
@@ -745,14 +672,14 @@ function App(){
       {/* v1.0.8: same frame as the main menu: header, then the six tabs (top on computers, bottom on phones) */}
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm run-where">{`Stage ${run.stage}`}<span> · </span>{MODES[run.mode]?.name}</span>
+        <span className="c-2 fs-sm run-where">{run.replay?<React.Fragment><b className="rp-t">Replay</b><span> · </span><span data-notr>{run.replay.name}</span></React.Fragment>:run.mode==="season"?"Season boss":run.mode==="pvp"?"Duel":<React.Fragment>{`Stage ${run.stage}`}<span> · </span>{MODES[run.mode]?.name}</React.Fragment>}</span>
         <CurrencyBar p={run}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
         </div>
       </header>
       <nav className="hub-nav" aria-label="Battle menu">
-        {NAV_TABS.filter(tb=>run.mode!=="pvp"||tb.k==="battle"||tb.k==="board"||tb.k==="book").map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+        {NAV_TABS.filter(tb=>run.mode!=="pvp"&&run.mode!=="season"||tb.k==="battle"||tb.k==="board"||tb.k==="book").map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
           <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
           {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
@@ -774,6 +701,7 @@ function App(){
       {run.phase==="loot"&&lootWin&&<LootModal elem={run.elem?.id} loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
       {run.phase==="dead"&&!askRestart&&<DeathModal elem={run.elem?.id} stage={run.stage} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={(run.reports||[]).filter(r=>r.lost).slice(-1)[0]}/>}
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
+      {run.phase==="season_end"&&<SeasonResultModal run={run} check={sea?.check} why={sea?.why} saved={sea?.saved} onAgain={run.replay?ev=>watchSeason(run.replay.x,ev):startSeason} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)}/>}
       {run.phase==="pvp_end"&&<PvpResultModal run={run} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)} onAgain={()=>startDuel({hid:run.pvp.defHash})} check={duelCheck}/>}
       {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}
       {sharedModals}

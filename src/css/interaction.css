@@ -44,7 +44,7 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 .battle[data-speed="2"] .an-atk,.battle[data-speed="2"] .an-cast{animation-duration:.2s}.battle[data-speed="2"] .an-dead{animation-duration:.25s}
 /* v1.1.3b: a chosen button keeps its chosen look under the pointer (a tapped button stays "hovered" on touch screens). v1.1.3c: one chosen look for every button — gold wash and a gold frame, no shadow line */
 .btn.on:hover:not(:disabled),.btn.is-sel:hover:not(:disabled){background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
-.controls .ctl.on,.controls .ctl.auto.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi);box-shadow:none}
+.controls .ctl.on,.controls .ctl.auto.on{background:linear-gradient(var(--gold-wash),var(--gold-wash)),var(--panel);border-color:var(--gold);color:var(--gold-hi);box-shadow:none}
 @media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
 /* v1.1.3b: the play-data form keeps its three answers in view on short screens */
 .tel-ask{display:flex;flex-direction:column;overflow:hidden!important}.tel-ask>.tel-scroll{overflow:auto;min-height:0;flex:0 1 auto}

@@ -18,6 +18,8 @@
 .cr-unit .cr-pct{position:absolute;top:100%;margin-top:1px;font-size:var(--fs-2xs);line-height:1;color:var(--text-2)}
 .flash{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-size:var(--fs-xl);font-weight:600;color:var(--gold);text-shadow:0 2px 10px #000;white-space:nowrap;animation:flashIn .9s ease-out forwards}
 .flash.small{font-size:var(--fs-md);top:20%;color:var(--text)}
+/* v1.1.4: the name of a move is read over any background */
+.flash{padding:3px 18px;border-radius:999px;background:radial-gradient(closest-side,color-mix(in srgb,var(--panel) 92%,transparent) 55%,transparent)}.flash.small{padding:3px 14px}
 .hpbar{position:relative;width:100%;background:var(--inset);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .hpbar>div{position:absolute;top:0;left:0;height:100%;transition:width var(--t-base)}
 .hpbar .hpbar-sh{background:var(--shield);opacity:.75}

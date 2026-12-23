@@ -72,7 +72,7 @@ JOURNEY_JS = r"""
       return n>0});
     pl={...pl,equips:eq,inventory:inv,dustStore:dust,martial:mart};
     for(let g=0;g<3;g++){const cl=pl.cl||1;if(cl%10!==0||cl>=MAX_CHAR_LV)break;const rank=REALM_RANK(cl);const pi=(pl.pills||[]).findIndex(x=>x.rank===rank);if(pi<0)break;
-      const pills=[...pl.pills];pills.splice(pi,1);pl={...applyBuff(pl,rollBuffChoices()[0]),cl:cl+1,exp:0,pills};M.breaks++}
+      const pills=[...pl.pills];pills.splice(pi,1);pl={...pl,buffs:pickBlessing(pl.buffs,blessChoices(REALM_RANK(cl)+1,blessPath(blessPicks(pl.buffs)))[rng(0,2)].id),cl:cl+1,exp:0,pills};M.breaks++}
     return pl}
   function nextWave(s){let{stage,wave,tw,mode,cl}=s;wave++;let newStage=false;
     if(wave>tw){if(mode==="normal"&&stage>=10)return{...s,phase:"victory"};stage++;wave=1;tw=stageWaves(mode,stage);newStage=true}

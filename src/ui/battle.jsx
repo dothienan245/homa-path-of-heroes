@@ -63,7 +63,7 @@ function CrBar({run}){
   return <div className="panel crbar">
     <div className="cr-info">
       <span className="cr-round">Round {Math.max(1,run._roundNum||1)}</span>
-      <span className="cr-stage">{run.mode==="pvp"?`Duel · turn ${Math.min(PVP_RULES.maxTurns,(run._playerTurns||0)+1)}/${PVP_RULES.maxTurns}`:`Stage ${run.stage} · Wave ${run.wave}/${run.tw}`}</span>
+      <span className="cr-stage">{run.mode==="pvp"?`Duel · turn ${(run._playerTurns||0)+1}`:run.mode==="season"?`Season boss · turn ${(run._playerTurns||0)+1}`:`Stage ${run.stage} · Wave ${run.wave}/${run.tw}`}</span>
       {isMilestoneStage(run.mode,run.stage)&&<span className="ms-tag">Milestone</span>}
     </div>
     <div className="cr-track">
@@ -83,7 +83,8 @@ function enemyIntent(e,run){
   if(!e||e.hp<=0)return null;if(e.stunned)return{icon:"💫",name:"Stunned",kind:"skip"};
   if(e.hero)return{icon:"⚔",name:"Follows its owner's skill plan",kind:"atk"};
   const skills=e.skills||[{name:"Action",cd:0,mult:1.0,aoe:false}];const cds=e.skillCds||skills.map(()=>0);
-  const sk=skills[(e.provoked||0)>0?0:chooseEnemySkill(e,skills,cds)]||skills[0];
+  if(e.season&&skills[seasonSkill(e)].open)return{icon:"◯",name:skills[seasonSkill(e)].name,kind:"open",fx:"(takes 50% more damage)"};
+  const sk=e.season?skills[seasonSkill(e)]:skills[(e.provoked||0)>0?0:chooseEnemySkill(e,skills,cds)]||skills[0];
   const kind=sk.heal?"heal":sk.buff?"buff":sk.aoe?"aoe":"atk";
   const icon={heal:"✚",buff:"▲",aoe:"✸",atk:"⚔"}[kind];
   const fx=sk.buff&&EFFECTS[sk.buff]?`(${EFFECTS[sk.buff].name})`:sk.heal?`(+${sk.heal}% HP)`:"";
@@ -93,9 +94,9 @@ function enemyIntent(e,run){
     const cs0=combatStats(run.equips,run.buffs,run.mastery);const mp=martialPassives(run.martial);
     const dr=Math.min(50,cs0.dmgReduce+mp.dmgReduce)/100;
     const def=calcDef(run.equips,run.cl||1,run.buffs,run.mastery)+((run.defBuff||0)>0?(run.defBuffAmt||0):0);
-    let a=Math.floor(e.atk*sk.mult);if(e.enraged)a=Math.floor(a*1.1);if((e.atkUp||0)>0)a=Math.floor(a*1.1);
+    let a=Math.floor(e.atk*sk.mult*furyMult(run));if(e.enraged)a=Math.floor(a*1.1);if((e.atkUp||0)>0)a=Math.floor(a*1.1);
     if((e.atkDown||0)>0)a=Math.floor(a*(1-(e.atkDownPct||12)/100));
-    dmg=Math.max(1,Math.floor((a-Math.floor(def*0.45))*(1-dr)));
+    dmg=Math.max(1,Math.floor(afterDef(a,sk.pierce?0:def)*(1-dr)));
     if(sk.eff&&EFFECTS[sk.eff]){const res=calcEffRes(run.equips,run.buffs,run.mastery);const base=sk.effC||0;
       eff={id:sk.eff,icon:EFFECTS[sk.eff].icon,name:EFFECTS[sk.eff].name,chance:Math.round(Math.max(Math.min(base,15),base-res))}}}
   else if(sk.eff&&EFFECTS[sk.eff])eff={id:sk.eff,icon:EFFECTS[sk.eff].icon,name:EFFECTS[sk.eff].name,chance:null};
@@ -117,7 +118,7 @@ function FoeHead({e,target,ghost,lethal}){
   const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));const show=target?fx:fx.slice(0,3),more=fx.length-show.length;
   return <div className={`u-head${target?" is-t":""}`}>
     {lethal&&<span className="u-warn" title="Its next hit can defeat you" aria-label="Its next hit can defeat you">!</span>}
-    {target?<div className="uh-n"><span className="uh-w"><ElemDot elem={e.elemId}/><span>{e.name}</span></span><b data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>:null}
+    {target?<div className="uh-n"><span className="uh-w"><ElemDot elem={e.elemId}/><span>{e.name}</span></span><b data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""}`}<span className="uh-mx">{` / ${e.maxHp}`}</span></b></div>:null}
     {target?<HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={9} ghost={ghost}/>:<div className="uh-b"><ElemDot elem={e.elemId}/><HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={7} ghost={ghost}/></div>}
     {fx.length>0&&<div className="uh-fx">{show.map(f=><EffectChip key={f.id} fx={f} size={target?undefined:"sm"}/>)}{more>0&&<span className="uh-m" data-notr>+{more}</span>}</div>}
   </div>}
@@ -128,24 +129,28 @@ function FoeTip({e,at,info,intent}){
   useLayoutEffect(()=>{const el=ref.current;if(!el||!at)return;const u=at.getBoundingClientRect(),h=at.querySelector(".u-head")?.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,w=el.offsetWidth,t=el.offsetHeight;
     const L=Math.min(u.left,h?h.left:u.left),R=Math.max(u.right,h?h.right:u.right),top=h?h.top:u.top,mid=(top+u.bottom)/2;
     // of the places that touch this enemy without covering it, take the one that hides least of the others
-    const rest=[...document.querySelectorAll(".arena2 .unit:not(.dead),.arena2 .u-head,.boss-bar,.skills2,.controls")].filter(x=>x!==at&&!at.contains(x)).map(x=>{const b=x.getBoundingClientRect(),k=x.matches(".unit.left")?b.width*.24:0;return{left:b.left+k,right:b.right-k,top:b.top,bottom:b.bottom}});   // a drawn hero fills only the middle of its square
-    let best=null;[L-w-12,R+12].forEach(x=>{if(x<6||x+w>W-6)return;[mid-t/2,u.bottom-t*.35,top-t*.65,u.bottom-t,top].forEach((y0,i)=>{const y=Math.max(6,Math.min(y0,H-t-6));
-      const c=rest.reduce((a,b)=>a+Math.max(0,Math.min(b.right,x+w)-Math.max(b.left,x))*Math.max(0,Math.min(b.bottom,y+t)-Math.max(b.top,y)),0)+i*40;if(!best||c<best.c)best={c,x,y}})});
+    const rest=[...document.querySelectorAll(".arena2 .unit:not(.dead),.arena2 .u-head,.boss-bar,.skills2,.controls")].filter(x=>x!==at&&!at.contains(x)).map(x=>{const me=x.matches(".unit.left"),pic=me&&x.querySelector(".hero-pic"),b=(pic||x).getBoundingClientRect(),k=pic?b.width*.1:0;return{left:b.left+k,right:b.right-k,top:b.top,bottom:b.bottom,w:me?4:1}});   // a drawn hero fills only the middle of its square
+    let best=null;[L-w-12,R+12].forEach(x=>{if(x<6||x+w>W-6)return;[mid-t/2,u.bottom-t*.35,top-t*.65,u.bottom-t,top,top-t*.8,...rest.filter(b=>b.w>1).map(b=>b.top-t-4)].forEach((y0,i)=>{const y=Math.max(6,Math.min(y0,H-t-6));
+      const c=rest.reduce((a,b)=>a+Math.max(0,Math.min(b.right,x+w)-Math.max(b.left,x))*Math.max(0,Math.min(b.bottom,y+t)-Math.max(b.top,y))*b.w,0)+i*40;if(!best||c<best.c)best={c,x,y}})});
     if(!best)best={x:Math.max(6,Math.min(L-w-12,W-w-6)),y:Math.max(6,Math.min(mid-t/2,H-t-6))};
     el.style.left=`${Math.round(best.x)}px`;el.style.top=`${Math.round(best.y)}px`;el.style.visibility="visible"});
   const fx=enemyEffects(e).sort((a,b)=>fxRank(a)-fxRank(b)),el=ELEM_MAP[e.elemId];
   return ReactDOM.createPortal(<div className="foe-tip" role="tooltip" ref={ref}>
     <div className="ft-h"><span className={`medal el--${e.elemId||"none"}`}>{el?.icon||"·"}</span><b>{e.name}</b><span className="c-2">{e.isMilestone?"Milestone Boss":e.isBoss?"Boss":e.isElite?"Elite":""}</span></div>
     {intent&&<div className="ft-n"><span className="ft-l">Next turn</span><IntentTag it={intent} full/></div>}
-    <div className="ft-s"><div><span>HP</span><b>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
+    <div className="ft-s">{!e.season&&<div><span>HP</span><b>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>}{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
     {fx.length>0&&<div className="ft-f"><span className="ft-l">Effects</span>{fx.map(f=>{const d=EFFECTS[f.id];return d&&<div key={f.id} className={d.kind==="debuff"?"bad":"good"}><span className="ico">{d.icon}</span><span>{d.name}</span><b><span data-notr>{f.stacks>1?`×${f.stacks}`:""}</span>{f.turns>0?<span>{`${f.turns} turns`}</span>:null}</b></div>})}</div>}
   </div>,document.body)}
 function BossBar({e,run,target,ghost,onPick,lethal}){
   const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));
+  // v1.1.4: one long slim bar in the middle of the top edge, no box: the seal, the name and the numbers over it, effects and the next move under it
   return <div className={`boss-bar${target?" is-t":""}`} onClick={onPick}>
-    <div className="bb-h"><span className={`medal el--${e.elemId||"none"} medal--28`}>{foeIcon(e)}</span><b className="bb-n"><ElemDot elem={e.elemId}/><span>{e.name}</span></b><span className="bb-s" data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</span></div>
-    <HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={12} ghost={ghost}/>
-    <div className="bb-f"><div className="uh-fx">{fx.map(f=><EffectChip key={f.id} fx={f}/>)}</div>{run.phase==="combat"&&<span className={`bb-i${lethal?" lethal":""}`}><span>Next turn:</span><IntentTag it={enemyIntent(e,run)} full/></span>}</div>
+    <span className={`medal bb-seal el--${e.elemId||"none"}`}>{foeIcon(e)}</span>
+    <div className="bb-m">
+      <div className="bb-h"><b className="bb-n"><ElemDot elem={e.elemId}/><span>{e.name}</span></b>{e.season?<span className="bb-s"><span>Damage</span> <span data-notr>{seasonDmg(run).toLocaleString("en-US")}</span></span>:<span className="bb-s" data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</span>}</div>
+      {e.season?<div className="bb-round" aria-hidden="true">{SEASON_ORDER.map((s,i)=><i key={i} className={`${s===2?"open":s===3?"big":""}${(e.turnN||0)%SEASON_ORDER.length===i?" on":""}`}/>)}</div>:<HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={14} ghost={ghost}/>}
+      <div className="bb-f"><div className="uh-fx">{fx.map(f=><EffectChip key={f.id} fx={f}/>)}</div>{run.phase==="combat"&&<span className={`bb-i${lethal?" lethal":""}`}><span>Next turn:</span><IntentTag it={enemyIntent(e,run)} full/></span>}</div>
+    </div>
   </div>}
 const AUTO_ICON=<svg className="auto-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.2-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.2 4L20 15"/><path d="M20 20v-5h-5"/></svg>;
 function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
@@ -160,16 +165,16 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
   const tgt=run.enemies[targetIdx]?.hp>0?run.enemies[targetIdx]:run.enemies.find(e=>e.hp>0);
   const cs=combatStats(equips,buffs,mastery);
   const pSpd=run._adjustedPSpd||playerSpdOf(equips,buffs,mastery,martial);
-  const pInfo=[["ATK",calcAtk(equips,stage,cl,buffs,mastery)],["DEF",calcDef(equips,cl,buffs,mastery)],["SPD",pSpd],["CR",Math.floor(pCR)],
+  const pInfo=run.replay?[]:[["ATK",calcAtk(equips,stage,cl,buffs,mastery)],["DEF",calcDef(equips,cl,buffs,mastery)],["SPD",pSpd],["CR",Math.floor(pCR)],
     ["CRT",`${Math.min(100,calcCritR(equips,buffs,mastery))}%`],["CDM",`${calcCritD(equips,buffs,mastery)}%`],
     ["EFF",`${calcEff(equips,buffs,mastery)}%`],["RES",`${calcEffRes(equips,buffs,mastery)}%`],["Dodge",`${cs.dodge}%`],["Counter",`${cs.counter}%`]];
-  const eInfo=e=>[["ATK",e.atk],["DEF",e.def||0],["SPD",e.spd],["CR",Math.floor(e.cr||0)],["RES",`${e.res||0}%`],["Element",ELEM_MAP[e.elemId]?.name||"—"]];
+  const eInfo=e=>[["ATK",e.atk],["DEF",e.def||0],["SPD",e.spd],["CR",Math.floor(e.cr||0)],["RES",`${e.res||0}%`],["Element",e.elemId==="void"?"Void":ELEM_MAP[e.elemId]?.name||"—"]];
   const eFlash=run._eFlash;
   const hunt=run.mode?.startsWith?.("hunt_");
   const nextKey=phase==="combat"?predictTurns(run,1)[0]:null;
   // v1.0.7 (A2): HP the skill under the pointer would remove from the target (after its shield)
   const pm=previewMove!=null&&phase==="combat"&&pReady?moves[previewMove]:null;
-  let ghost=0;if(pm&&pm.power>0&&tgt){let d=previewDmg(equips,stage,pm,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
+  let ghost=0;if(pm&&pm.power>0&&tgt){let d=previewDmg(equips,stage,pm,martial,tgt.elemId,elem?.id,maxHp/hpK(run),cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
     if(tgt.hasAoeResist&&(pm.aoe||pm.semiAoe))d=Math.floor(d*0.5);if((tgt.defBreakTurns||0)>0)d=Math.floor(d*1.5);ghost=Math.min(tgt.hp,Math.max(0,d-(tgt.shield||0)))}
   const ms=isMilestoneStage(run.mode,stage);
   const bossU=run.enemies.find(e=>e.hp>0&&(e.isBoss||isRival(e)));const inFight=phase==="combat";
@@ -182,18 +187,18 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
     <div className="battle-main">
       <div className={`battle-left${inFight?"":" is-rest"}`}>
         {/* v1.1.3c: the field has depth — everyone stands on the same ground, staggered from front to back (positions: foeSpot) */}
-        <div className="arena2">
-          <ArenaGround/>
-          <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle([hasClone?17:21,hasClone?.55:.35])}}>
+        <div className={`arena2${run.enemies.some(e=>e.isBoss&&!isRival(e))?" giant":""}`} style={viewVars(run)}>
+          <ArenaGround mode={run.mode}/>
+          <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle(FIELD.hero)}}>
             <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}><HeroPic elem={elem?.id}/></div>
           </div>
-          {hasClone&&<div className="unit left clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color,...spotStyle([35,.12])}}>
+          {hasClone&&<div className="unit left clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color,...spotStyle(FIELD.clone)}}>
             <div className="u-head clone-h"><div className="uh-n"><b data-notr>{`${run.clone.hp}${(run.clone.shield||0)>0?` +${run.clone.shield}`:""}/${run.clone.maxHp}`}</b>{run.clone.turnsLeft?<span>{`${run.clone.turnsLeft} turns`}</span>:null}</div><HpBar hp={run.clone.hp} max={run.clone.maxHp} shield={run.clone.shield} h={7}/></div>
             <div className="u-sprite"><HeroPic elem={elem?.id}/></div>
           </div>}
           {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?` pic${FOE_ART[e.defId].l?" fly":""}`:""}${isRival(e)?" rival":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
-              aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...foeVars(e),...spotStyle(foeSpot(i,run.enemies.length,run))}}>
+            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?` pic${FOE_ART[e.defId].l?" fly":""}`:""}${isRival(e)?" rival":""}${foeSpot(i,run)[0]>=77?" at-r":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive?"can":""}`} onClick={()=>alive&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+              aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...foeVars(e),...spotStyle(foeSpot(i,run))}}>
               {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
               <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:FOE_ART[e.defId]?<FoePic e={e}/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
               {isT&&alive&&inFight&&<span className="tgt-m" aria-hidden="true"/>}
@@ -207,7 +212,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           {bossU&&<BossBar e={bossU} run={run} target={tgt===bossU} ghost={tgt===bossU?ghost:0} lethal={inFight&&!!enemyIntent(bossU,run)?.lethal} onPick={()=>onTarget(run.enemies.indexOf(bossU))}/>}
           {tf&&<FoeTip e={tf} at={tipFoe.el} info={eInfo(tf)} intent={inFight?enemyIntent(tf,run):null}/>}
           {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
-          {phase==="combat"&&wave>0&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
+          {phase==="combat"&&wave>0&&run.mode!=="pvp"&&run.mode!=="season"&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
           {castFx&&<div className="flash" key={"p"+run.combatSeq}>{castFx.move.icon} {castFx.move.name}</div>}
           {!castFx&&eFlash&&phase==="combat"&&<div className="flash small" key={"e"+eFlash.k}>{eFlash.by}: {eFlash.name}</div>}
         </div>
@@ -219,7 +224,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           {moves.filter(Boolean).map((m,mi)=>{const onCd=(m.currentCd||0)>0;
             const cloneLock=m.type==="phantom_s2"&&(!run.clone||run.clone.hp<=0);
             const dis=phase!=="combat"||!pReady||onCd||cloneLock;
-            let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp,cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
+            let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp/hpK(run),cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
               est=`~${d}`}
             /* v1.0.9: aria-disabled instead of disabled, so the effect chips inside (and their Encyclopedia button) still answer the pointer */
             return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} className={`btn skill2${dis?" is-dis":" is-rdy"}${onCd?" is-cd":""}`} style={{"--cdp":onCd?Math.round(100*(1-m.currentCd/Math.max(m.cd||1,m.currentCd))):100}} aria-label={m.name} title={`${trText(m.name)}\n${trText(skillText(m,martial))}`}

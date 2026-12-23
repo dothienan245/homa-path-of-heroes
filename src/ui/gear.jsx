@@ -31,6 +31,7 @@ function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onConte
       {art?<img className="ic-art" src={art} alt="" draggable={false} loading="lazy"/>:<span className="ic-icon">{itemIcon(item)}</span>}
       {(item.level||0)>0&&<span className="ic-lv">+{item.level}</span>}
       {(item.count||0)>1&&<span className="ic-n">×{item.count}</span>}
+      {(item.tier||1)>=2&&item.type==="martial"&&<span className="ic-t2" data-notr>T2</span>}
       {item.locked&&<span className="ic-lock">🔒</span>}
       {setInfo&&<span className="ic-set">{setInfo.icon}</span>}{/* v1.1.2d: the set badge stays on painted gear too, like on every other piece */}
       {up&&<span className="bag-up" title="Better than what you wear in this slot" aria-label="Better than equipped">▲</span>}
