@@ -1,0 +1,7 @@
+/*
+  X-Content-Type-Options: nosniff
+/assets/*
+  Cache-Control: public, max-age=600
+/here.json
+  Access-Control-Allow-Origin: https://dothienan245.github.io
+  Cache-Control: no-store

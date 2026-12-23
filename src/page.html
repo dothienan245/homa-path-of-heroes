@@ -10,6 +10,39 @@
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
+<script>
+// v1.1.4: the game moved from GitHub Pages to Cloudflare. A browser keeps saves per address, so the old page hands them over: it packs what this browser
+// keeps (homa_…), opens the new page with it behind the #, which is never sent to a server, and leaves its own copy untouched.
+// The old page only sends people on when the new one answers, so it goes on working by itself until then.
+(function(){
+  var OLD="https://dothienan245.github.io",NEW="https://con-duong-anh-hung.do-thienan-contact.workers.dev",here=location.origin,LS;
+  try{LS=localStorage}catch(e){return}
+  var vi=function(){try{var l=LS.getItem("homa_lang");return l?/vi/.test(l):/^vi/i.test(navigator.language||"")}catch(e){return true}};
+  var veil=function(){var d=document.createElement("div");d.id="move-veil";d.setAttribute("role","status");d.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#e6dcc4;color:#2a2114;font:600 18px Georgia,serif;text-align:center;padding:24px";
+    d.textContent=vi()?"Đang mở địa chỉ mới của game…":"Opening the game's new address…";(document.body||document.documentElement).appendChild(d);return d};
+  var pipe=function(b,s){return new Response(new Blob([b]).stream().pipeThrough(s))};
+  var b64=function(u){var s="";for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+  var un64=function(t){var s=atob(t.replace(/-/g,"+").replace(/_/g,"/")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+  if(here===OLD){
+    // read before the game starts, so the new page finds everything as it was left
+    var all={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(/^homa_/.test(k)&&!/^homa_old_slot|:broken|^homa_moved/.test(k))all[k]=LS.getItem(k)}
+    var v=veil(),off=false,stop=function(){off=true;v.remove()},t=setTimeout(stop,4000);
+    fetch(NEW+"/here.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){if(j.game!=="path-of-heroes")throw 0;
+      var pack=function(o){var s=JSON.stringify(o);if(!window.CompressionStream)return Promise.resolve("p"+b64(new TextEncoder().encode(s)));
+        return pipe(new TextEncoder().encode(s),new CompressionStream("gzip")).arrayBuffer().then(function(b){return"z"+b64(new Uint8Array(b))})};
+      return pack(all).then(function(p){if(p.length<1e6)return p;var o={};for(var k in all)if(!/:backup$|_1_1_3$/.test(k))o[k]=all[k];return pack(o)})})
+    .then(function(p){if(off)return;clearTimeout(t);location.replace(NEW+"/"+(Object.keys(all).length&&p.length<15e5?"#from-github="+p:""))}).catch(function(){clearTimeout(t);stop()});
+    return}
+  var m=/^#from-github=([pz])([\w-]+)$/.exec(location.hash);if(!m)return;
+  history.replaceState(null,"",location.pathname+location.search);          // the save does not stay in the address or in a bookmark
+  if(LS.getItem("homa_save"))return;                                        // whoever already plays here keeps this hero
+  if(document.referrer.indexOf(OLD)!==0&&!confirm(vi()?"Nhận nhân vật từ địa chỉ cũ của game?":"Take over the hero from the game's old address?"))return;
+  var w=veil();window.homaMoving=true;                                      // this page is only passed through: it loads again with the hero
+  Promise.resolve(m[1]==="p"?new TextDecoder().decode(un64(m[2])):pipe(un64(m[2]),new DecompressionStream("gzip")).text()).then(function(s){var o=JSON.parse(s);
+    for(var k in o)if(/^homa_[\w:.-]+$/.test(k)&&typeof o[k]==="string")LS.setItem(k,o[k]);
+    sessionStorage.setItem("homa_moved_in","1");location.reload()}).catch(function(){window.homaMoving=false;w.remove()});
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&subset=vietnamese&display=swap"/>
