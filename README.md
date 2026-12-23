@@ -1,6 +1,6 @@
-# HoMa: Path of Heroes
+# Path of Heroes · Con đường Anh Hùng
 
-**▶ Play / Chơi ngay:** https://dothienan245.github.io/homa-path-of-heroes/
+**▶ Play / Chơi ngay:** https://con-duong-anh-hung.do-thienan-contact.workers.dev
 
 [English](#english) · [Tiếng Việt](#tiếng-việt)
 
@@ -8,31 +8,48 @@
 
 ## English
 
-HoMa: Path of Heroes is a turn-based cultivation RPG that runs in the browser. Pick one of the five Wuxing elements, learn a martial art, then fight through waves of enemies while you collect and upgrade gear, fuse martial arts into stronger Tier 2 techniques, and break through cultivation realms.
+Path of Heroes (earlier called HoMa) is a turn-based RPG that runs in the browser. Join one of the five factions, learn a martial art, then fight through waves of enemies while you gather gear, fuse martial arts, climb the ranks and pick blessings on the way.
+
+Current version: **1.1.4** (23 December 2026).
 
 ### Features
-- **Modes:** Story (10 stages), Endless, 4 Hunt zones with 4 difficulties each, and a balanced PvP Arena (fight with exported profiles).
-- **Wuxing elements:** Fire, Water, Wood, Metal and Earth counter one another; each has 100 mastery levels with milestone bonuses.
-- **Martial arts:** 13 Tier 1 schools with upgrade branches at +5/+10/+15, and fusion into 435 Tier 2 skills.
-- **Equipment:** 6 slots, 6 rarities, 13 set bonuses, slot-specific dust upgrades, plus Enhance and Reforge at +15.
-- **Combat:** CR gauge turns (higher SPD = more turns), status effects, and an AUTO mode driven by a GOAP AI.
-- **Extras:** in-game Encyclopedia, gear recommendation with auto-equip, battle statistics, light and dark themes, English and Vietnamese, desktop and phone layouts.
+- **Modes:** Story (10 stages), Endless, 4 Hunt zones with 4 difficulties each, duels against heroes from the Hero Board, and the season boss.
+- **Season boss:** the Primal Hollow, until the end of 15 January 2027 (Vietnam time). It cannot fall; the damage you deal before you do is your score. First place wins a profile picture made for them.
+- **Hero Board:** one ranking for Endless, one for the season boss. Open a hero to see their build in outline and watch their best boss battle.
+- **Five factions:** Fire, Water, Wood, Metal and Earth. You deal 12% more to the one you counter and 8% less to the one that counters you.
+- **Martial arts:** 12 arts with upgrade branches, and fusion into Tier 2 skills.
+- **Equipment:** 6 slots, 6 rarities, 13 sets, enhancing, reforging to a stat you choose, and a Gear Advisor.
+- **Blessings:** a tree; every rank-up offers one blessing out of three, and picks can be changed for free.
+- **Also:** an Encyclopedia with tables worked out from the game itself, an Auto mode you can set up, battle reports, music on Vietnamese instruments, English and Vietnamese.
 
 ### How to play
-- Open the link above. No install is needed, but the first load needs internet access.
-- The first load compiles the game in your browser and can take 5–10 seconds.
-- Pick English or Vietnamese on first launch (change it later in **Settings**). Keys: **1/2/3** cast skills, **Space** goes to the next wave.
-- Progress is saved in your browser (localStorage). Use **Export** in the main menu to back up your save, and **Import** to restore it on another device or browser.
+- Open the link above. Nothing to install; you need to be online when the page loads.
+- The game is made for computers and for phones held sideways.
+- Pick English or Vietnamese on the first visit; change it later in **Settings**.
+- Keys: **1 2 3** use skills, **Space** goes to the next wave, **Q W E R T Y U** open the seven tabs.
 
-### Run locally
-Download `index.html` and open it in a modern browser (Chrome, Edge, Firefox or Safari).
+### Your hero and your save
+- Your progress is kept in your browser, for this address only. **Export** and **Import** on the main menu save it to a file and bring it back.
+- If you share play data, the server also keeps a copy of your save, and your **recovery code** brings the hero back on another device. Nothing is sent unless you agree; you can stop, or delete everything you sent, in **Settings → Play data**.
+- **The game has moved.** The old address (`dothienan245.github.io/homa-path-of-heroes`) opens the new one by itself and takes your hero along. Use the same browser as before.
+- **1.1.4 is a new start.** Saves from before 1.1.4 cannot be continued. Your name stays, and a memento records the level, stage and Power you reached.
 
 ### Report a bug
-Open an [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/choose) and include the game version, your device and browser, the steps to reproduce it, and your exported save file if you can.
+Use **Feedback** in the game, or open an [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/choose) with the game version, your device and browser, and the steps to see the problem again.
 
 ### Development
-- Development notes, roadmap and planned versions: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md)
-- Player-facing changes: [`CHANGELOG.md`](CHANGELOG.md)
+The game is one built `index.html` and the folder `assets/`. The source is in `src/`.
+
+```bash
+npm install                    # once: Babel, used by the build
+node tools/build.js            # src/ → index.html
+node tools/build_worker.js     # src/engine + server/worker.src.js → server/worker.js
+python3 -m http.server 8765    # then open http://localhost:8765
+```
+
+- Development notes: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md) (Vietnamese)
+- Tests: [`tests/e2e/README.md`](tests/e2e/README.md)
+- Changes: [`CHANGELOG.md`](CHANGELOG.md), and **Change Logs** in the game for every version in full
 
 ### License
 © 2026 Đỗ Thiên Ân. All rights reserved — see [LICENSE](LICENSE).
@@ -41,33 +58,41 @@ Open an [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/c
 
 ## Tiếng Việt
 
-HoMa: Path of Heroes là game nhập vai tu tiên đánh theo lượt, chơi ngay trên trình duyệt. Bạn chọn một trong năm hệ Ngũ Hành, học một môn công pháp, rồi vượt qua từng đợt quái; trên đường đi bạn nhặt và cường hoá trang bị, dung hợp công pháp thành kỹ năng bậc 2, và đột phá cảnh giới.
+Con đường Anh Hùng (tên cũ: HoMa) là game nhập vai đánh theo lượt, chơi ngay trên trình duyệt. Bạn gia nhập một trong năm phe, học một môn công pháp, rồi vượt qua từng đợt quái; trên đường đi bạn nhặt trang bị, dung hợp công pháp, thăng bậc và chọn phúc lành.
+
+Phiên bản hiện tại: **1.1.4** (23/12/2026).
 
 ### Tính năng
-- **Chế độ chơi:** Cốt truyện (10 ải), Vô Tận, 4 vùng Săn với 4 độ khó mỗi vùng, và Đấu trường PvP cân bằng (đấu bằng hồ sơ đã export).
-- **Ngũ Hành:** Hỏa, Thủy, Mộc, Kim, Thổ tương khắc lẫn nhau; mỗi hệ có 100 cấp lĩnh ngộ, có thưởng ở các mốc.
-- **Công pháp:** 13 môn bậc 1, có nhánh nâng cấp ở +5/+10/+15; dung hợp ra 435 kỹ năng bậc 2.
-- **Trang bị:** 6 ô, 6 độ hiếm, 13 bộ set, cường hoá bằng bụi riêng từng ô, Enhance và Reforge khi đạt +15.
-- **Chiến đấu:** thanh CR (SPD càng cao càng nhiều lượt), nhiều hiệu ứng trạng thái, chế độ Tự động điều khiển bằng AI GOAP.
-- **Tiện ích:** Bách khoa trong game, gợi ý trang bị kèm tự trang bị, thống kê trận, giao diện sáng và tối, tiếng Anh và tiếng Việt, bố cục máy tính và điện thoại.
-
-> Từ bản 1.0.3 game có tiếng Việt: chọn khi mở lần đầu, đổi lại trong **Cài đặt**.
+- **Chế độ chơi:** Cốt truyện (10 ải), Vô Tận, 4 vùng Săn với 4 độ khó mỗi vùng, song đấu với anh hùng trên Bảng Anh Hùng, và boss mùa.
+- **Boss mùa:** Thái Hư, tới hết ngày 15/01/2027 (giờ Việt Nam). Nó bất tử; điểm của bạn là sát thương gây ra trước khi ngã. Người đứng đầu nhận một ảnh hồ sơ vẽ riêng.
+- **Bảng Anh Hùng:** một bảng cho Vô Tận, một bảng cho boss mùa. Mở một anh hùng để xem sơ lược cách họ xây dựng nhân vật và xem lại trận đánh boss tốt nhất.
+- **Năm phe:** Hỏa, Thủy, Mộc, Kim, Thổ. Bạn gây thêm 12% sát thương lên phe mình khắc và giảm 8% với phe khắc mình.
+- **Công pháp:** 12 môn có nhánh nâng cấp, dung hợp được thành chiêu bậc 2.
+- **Trang bị:** 6 ô, 6 phẩm, 13 bộ, cường hóa, tẩy luyện ra chỉ số bạn chọn, và Cố vấn trang bị.
+- **Phúc lành:** một cây phúc tinh; mỗi lần thăng bậc chọn một trong ba, đổi lại miễn phí.
+- **Ngoài ra:** Bách khoa có bảng tính thẳng từ game, chế độ Tự động chỉnh được, báo cáo trận đấu, nhạc trên nhạc cụ Việt Nam, tiếng Anh và tiếng Việt.
 
 ### Cách chơi
-- Mở đường link ở đầu trang. Không cần cài đặt, nhưng lần tải đầu cần có mạng.
-- Lần đầu mở, trình duyệt phải biên dịch game nên có thể mất 5–10 giây.
-- Phím tắt: **1/2/3** dùng kỹ năng, **Space** sang đợt kế.
-- Tiến trình được lưu trong trình duyệt (localStorage). Dùng **Export** ở menu chính để sao lưu, và **Import** để khôi phục trên máy hoặc trình duyệt khác.
+- Mở đường link ở đầu trang. Không cần cài đặt; cần có mạng khi tải trang.
+- Game dành cho máy tính và điện thoại cầm ngang.
+- Chọn tiếng Anh hoặc tiếng Việt khi mở lần đầu, đổi lại trong **Cài đặt**.
+- Phím tắt: **1 2 3** dùng chiêu, **Space** sang đợt kế, **Q W E R T Y U** mở bảy thẻ.
 
-### Chạy trên máy
-Tải file `index.html` về và mở bằng trình duyệt mới (Chrome, Edge, Firefox hoặc Safari).
+### Nhân vật và bản lưu
+- Tiến trình nằm trong trình duyệt của bạn, riêng cho địa chỉ này. **Xuất** và **Nhập** ở menu chính để lưu ra file và lấy lại.
+- Nếu bạn chia sẻ dữ liệu chơi, máy chủ giữ thêm một bản lưu, và **mã khôi phục** đưa nhân vật về trên máy khác. Không có gì được gửi khi bạn chưa đồng ý; muốn dừng hoặc xóa hết dữ liệu đã gửi thì vào **Cài đặt → Dữ liệu chơi**.
+- **Game đã chuyển nhà.** Địa chỉ cũ (`dothienan245.github.io/homa-path-of-heroes`) tự mở địa chỉ mới và mang nhân vật của bạn theo. Hãy dùng đúng trình duyệt bạn vẫn chơi.
+- **Bản 1.1.4 là một khởi đầu mới.** Bản lưu từ trước 1.1.4 không chơi tiếp được. Tên của bạn được giữ, và một kỷ vật ghi lại cấp, ải và Lực chiến đã đạt.
 
 ### Báo lỗi
-Tạo một [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/choose), ghi rõ phiên bản game, thiết bị và trình duyệt, các bước tái hiện lỗi, và đính kèm file save đã export nếu được.
+Dùng mục **Góp ý** trong game, hoặc tạo một [Issue](https://github.com/dothienan245/homa-path-of-heroes/issues/new/choose), ghi rõ phiên bản game, thiết bị, trình duyệt và các bước để gặp lại lỗi.
 
 ### Phát triển
-- Ghi chú phát triển, lộ trình và các phiên bản dự kiến: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md)
-- Thay đổi dành cho người chơi: [`CHANGELOG.md`](CHANGELOG.md)
+Game gồm một file `index.html` đã đóng gói và thư mục `assets/`. Mã nguồn nằm trong `src/`; các lệnh đóng gói và chạy thử ở phần tiếng Anh phía trên.
+
+- Sổ tay phát triển: [`docs/GAME_DEV_NOTES.md`](docs/GAME_DEV_NOTES.md)
+- Kiểm thử: [`tests/e2e/README.md`](tests/e2e/README.md) (tiếng Anh)
+- Thay đổi: [`CHANGELOG.md`](CHANGELOG.md), và **Nhật ký cập nhật** trong game cho mọi phiên bản
 
 ### Giấy phép
 © 2026 Đỗ Thiên Ân. Bảo lưu mọi quyền — xem [LICENSE](LICENSE).

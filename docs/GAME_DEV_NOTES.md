@@ -1,8 +1,10 @@
-# HoMa: Path of Heroes — Game Dev Notes
+# Con đường Anh Hùng · Path of Heroes (tên cũ: HoMa) — Game Dev Notes
 
 > Sổ tay phát triển, ghi theo từng phiên bản.
 > **Mốc gốc 1.0.0** = file `HoMa_v667.html` (số nội bộ v6.6.7).
 > Tạo ngày 14/12/2026 · Chủ dự án: Đỗ Thiên Ân
+>
+> **Muốn biết game hiện nay thế nào, đọc mục 11 (v1.1.4).** Các mục 1–7, 9 và 10 là ghi chép tại thời điểm viết (tới 14/12/2026); nhiều chỗ nay đã khác và được giữ để tra lại quyết định. Từ 1.0.4 tới 1.1.3h, thay đổi được ghi trong game (Nhật ký cập nhật) và trong lịch sử commit.
 
 ---
 
@@ -26,6 +28,7 @@
 8. Nhật ký phiên bản
 9. Bản sắc thị giác: đánh giá và định hướng (14/12/2026)
 10. Kế hoạch chi tiết v1.0.4 — Kim Dạ
+11. Hiện trạng v1.1.4: địa chỉ, máy chủ, luật và cách phát hành (23/12/2026)
 
 ---
 
@@ -189,7 +192,7 @@
 **Rủi ro và lưu ý**
 - Public nghĩa là ai cũng đọc và clone được mã. Muốn giữ bản quyền thì chọn "All rights reserved" (chỉ cho xem) thay vì MIT.
 - File đã được rà: không chứa thông tin cá nhân hay khoá bí mật.
-- localStorage gắn theo tên miền. Người chơi chuyển sang link github.io sẽ không thấy save cũ, nên README cần hướng dẫn Export rồi Import.
+- localStorage gắn theo tên miền. Người chơi chuyển sang link github.io sẽ không thấy save cũ, nên README cần hướng dẫn Export rồi Import. *(Từ 1.1.4 game chuyển sang địa chỉ Cloudflare và trang cũ tự mang bản lưu theo: xem 11.1.)*
 
 **Nghiệm thu:** link Pages mở được trên máy tính và điện thoại; tag v1.0.0 tồn tại; README có hướng dẫn chơi và báo lỗi.
 
@@ -582,6 +585,12 @@ Làm 2 bước để kiểm soát chất lượng:
 
 ## 8. Nhật ký phiên bản
 
+### v1.1.4 — Khởi đầu mới, boss mùa, địa chỉ mới (23/12/2026) · ✅
+Xem mục 11.
+
+### v1.0.4 – v1.1.3h (14–23/12/2026) · ✅
+Không ghi riêng ở đây. Xem Nhật ký cập nhật trong game, bảng tóm tắt trong `CHANGELOG.md` và các GitHub Release.
+
 ### v1.0.3 — Hệ lượt, nhánh kỹ năng, giao diện, tiếng Việt (14/12/2026) · ✅
 **Mục tiêu:** phương án B (Q9); gom giao diện thành từng màn theo icon, màn chiến đấu kiểu game tham khảo; chỉ HP dùng thanh; font Noto Serif; menu ngôn ngữ và dịch toàn bộ sang tiếng Việt.
 
@@ -728,7 +737,7 @@ Không có lỗi JavaScript trong console ở mọi test.
 
 **Liên kết**
 - Repo: https://github.com/dothienan245/homa-path-of-heroes
-- Chơi: https://dothienan245.github.io/homa-path-of-heroes/
+- Chơi (khi đó): https://dothienan245.github.io/homa-path-of-heroes/ — từ 1.1.4 địa chỉ này chuyển sang https://con-duong-anh-hung.do-thienan-contact.workers.dev
 - Release: https://github.com/dothienan245/homa-path-of-heroes/releases/tag/v1.0.0
 
 **Thay đổi**
@@ -991,3 +1000,72 @@ Bước 1–2 làm trước vì mọi bước sau dùng token. Màn chiến đ�
 [NGHIỆM THU] Đạt mọi mục tiêu bảng 10.1; 10/10 test e2e; độ phủ bản dịch không giảm.
 [DEV NOTE] Ghi mục v1.0.4 ở phần 8.
 ```
+
+---
+
+## 11. Hiện trạng v1.1.4: địa chỉ, máy chủ, luật và cách phát hành (23/12/2026)
+
+### 11.1 Game nằm ở đâu
+
+| Phần | Địa chỉ | Cập nhật bằng cách nào |
+|---|---|---|
+| Trang game | https://con-duong-anh-hung.do-thienan-contact.workers.dev | Cloudflare tự lấy nhánh `main` mỗi lần đẩy mã |
+| Trang cũ | https://dothienan245.github.io/homa-path-of-heroes/ | GitHub Pages, cũng từ `main` |
+| Máy chủ (Bảng Anh Hùng, song đấu, boss mùa, mã khôi phục, dữ liệu chơi) | https://homa-telemetry.do-thienan-contact.workers.dev | **Dán tay** `server/worker.js` vào Cloudflare |
+| Cơ sở dữ liệu | D1 `homa-telemetry` | Máy chủ tự tạo bảng còn thiếu |
+
+- **Không tắt GitHub Pages.** Trang cũ là nơi duy nhất đọc được bản lưu của người chơi cũ. Nó đóng gói các khoá `homa_*`, mở trang mới và để dữ liệu sau dấu `#` (phần này không gửi lên máy chủ nào). Bản gốc ở trang cũ vẫn còn nguyên.
+- Trang cũ chỉ chuyển người chơi đi khi `here.json` của trang mới trả lời. Nếu trang mới hỏng, trang cũ vẫn chơi được như thường.
+- Trang mới không ghi đè nhân vật đã có. Nếu người chơi không tới từ trang cũ, game hỏi trước khi nhận.
+- Mã chuyển nhà nằm ở đầu `src/page.html`. Đổi địa chỉ lần nữa thì sửa: `NEW` ở đó, `ORIGINS` trong `server/worker.src.js` (rồi dán lại máy chủ), `_headers`, `tests/e2e/move.py` và README.
+- `wrangler.jsonc` đặt tên trang. `.assetsignore` giữ mã nguồn, máy chủ, test và tài liệu ngoài trang công khai. Thêm thư mục mới không thuộc game thì phải thêm vào đó.
+
+### 11.2 Cấu trúc mã
+
+- `src/` là mã nguồn, thứ tự ghép ở `src/files.json`. `node tools/build.js` tạo `index.html`; không sửa tay file này.
+- `src/engine/` là luật chiến đấu, dùng chung cho trình duyệt và máy chủ. Trong đó không dùng `Date`, `document` hay `Math.random`, vì cùng một hạt giống phải ra cùng một trận ở cả hai nơi.
+- `node tools/build_worker.js` ghép engine với `server/worker.src.js` thành `server/worker.js`. **Đổi engine hoặc máy chủ thì phải dán lại `server/worker.js`;** chỉ đổi giao diện thì không cần.
+- Chữ trong game viết bằng tiếng Anh; bản dịch ở `src/i18n/`.
+- Chạy thử ở `localhost:8765` vẫn gọi máy chủ thật. Đừng đồng ý chia sẻ dữ liệu chơi khi thử, kẻo nhân vật thử lên Bảng Anh Hùng.
+
+### 11.3 Khởi đầu mới
+
+- Bản lưu mang số kỷ nguyên (`era` = 2). Bản lưu không có số này không chơi tiếp được; game giữ tên, tạo kỷ vật và cất bản cũ ở khoá `homa_save_1_1_3`.
+- Máy chủ chuyển các bảng cũ sang `heroes_1_1_3`, `saves_1_1_3`, `clears_1_1_3`, `reports_1_1_3`, `duels_1_1_3` đúng một lần, ghi mốc vào bảng `eras`. Không có gì bị xóa. Bảng `pvp` và `events` dùng tiếp. Bảng `bossruns` được tạo khi có trận boss mùa đầu tiên.
+
+### 11.4 Boss mùa và chống gian lận
+
+- Mùa kết thúc lúc 0:00 ngày 16/01/2027 giờ Việt Nam (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau thời điểm đó.
+- Máy chủ đưa hạt giống, nhận lại danh sách chiêu đã dùng, tự đánh lại cả trận và chỉ ghi kết quả của chính nó. Con số sát thương trình duyệt gửi lên không được dùng để ghi.
+
+| Giới hạn (`server/worker.src.js`) | Giá trị | Để làm gì |
+|---|---|---|
+| `RUNS_HOUR` | 40 trận mỗi giờ | Chặn máy đánh liên tục để chọn trận may mắn |
+| `LEFT_HOUR` | 10 trận bỏ dở mỗi giờ | Chặn việc xem hạt giống rồi bỏ |
+| `REFUSED_DAY` | 5 trận bị từ chối mỗi ngày | Chặn việc dò lỗi |
+| `ACT_MS` | 120 ms mỗi chiêu | Trận gửi về nhanh hơn mức có thể chơi thì không nhận |
+| `RUN_LIFE` | 3 giờ | Hạt giống cũ hết hạn |
+| `STAGE_SEC` | 3 giây mỗi ải Vô Tận | Nhảy ải nhanh hơn mức này thì không nhận |
+
+- Điều hệ thống **không** chặn được: một chương trình chơi hộ với tốc độ của người.
+- Các câu hỏi cơ sở dữ liệu được gộp lại để máy chủ không chậm đi. Đo trên máy chủ thật ngày 23/12/2026: mở bảng khoảng 90–110 ms.
+
+### 11.5 Kích thước trên sân
+
+Một thước đo duy nhất: anh hùng cao 1,7 m (`PERSON_M` trong `src/ui/field.jsx`), mỗi loài ghi chiều cao thật bằng mét, `--mt` là số điểm ảnh của một mét. Gặp trùm khổng lồ thì khung hình lùi ra, không nén kích thước. Thêm quái mới thì ghi số mét, không chỉnh theo mắt.
+
+### 11.6 Phát hành một bản
+
+1. `node tools/build_worker.js`, rồi `node tools/build.js`.
+2. Chạy test: `tests/e2e/tests.py`, `tests/e2e/move.py`, và bốn file trong `tests/server/`.
+3. Commit ở `dev`, gộp vào `main`, đẩy lên. Cloudflare và GitHub Pages tự cập nhật.
+4. Nếu engine hoặc máy chủ đổi: dán `server/worker.js` vào Worker `homa-telemetry` **ngay sau** bước 3.
+5. Tạo tag và Release trên GitHub.
+6. So SHA-256 của `index.html` trên trang thật với bản trong repo.
+
+### 11.7 Còn lại
+
+- Chưa thử trên Safari và Firefox; test tự động chỉ chạy trên Chromium.
+- React tải từ unpkg nên lần mở đầu cần mạng.
+- Ảnh hạng nhất còn dấu mờ của công cụ tạo ảnh ở cẳng tay phải.
+- Địa chỉ `workers.dev` gắn với tên tài khoản Cloudflare. Có tên miền riêng thì phải chuyển nhà thêm một lần theo 11.1.
