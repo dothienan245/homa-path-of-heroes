@@ -22,8 +22,8 @@ function ModeCard({m,locked,onClick,children,vt}){
 }
 function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
-  const best=player.achievements?.endlessBest||0;const from=endlessFrom(player),ms=nextMilestone(player);
-  const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,f:e=>onMode("endless",e)};
+  const best=player.achievements?.endlessBest||0;const from=endlessFrom(player),sAt=storyFrom(player),ms=nextMilestone(player);
+  const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:sAt>1?`Continue Story · Stage ${sAt}`:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,f:e=>onMode("endless",e)};
   const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
   const stats=[["HP",calcMaxHp(player.equips,1,player.cl||1,player.buffs,mastery)],["ATK",calcAtk(player.equips,1,player.cl||1,player.buffs,mastery)],
     ["DEF",calcDef(player.equips,player.cl||1,player.buffs,mastery)],["SPD",playerSpdOf(player.equips,player.buffs,mastery,player.martial)]];
@@ -65,7 +65,7 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave
         <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>}
       <div className="hub-modes">
         <ModeCard m={MODES.normal} onClick={e=>onMode("normal",e)} vt="mode">
-          {player.storyCleared?<span className="mc-x">Cleared</span>:<span className="mc-rec near">{`Recommended ~${recPower("normal",1)} at stage 1 → ~${recPower("normal",10)} at stage 10`}</span>}</ModeCard>
+          {player.storyCleared?<span className="mc-x"><span>Cleared</span>{sAt>1&&<span>{`Goes on at Stage ${sAt}`}</span>}</span>:<span className="mc-rec near">{`Recommended ~${recPower("normal",1)} at stage 1 → ~${recPower("normal",10)} at stage 10`}</span>}</ModeCard>
         {/* v1.1.4e: after a new start from Stage 1 the best stage is one click away */}
         <div className="mc-w"><ModeCard m={MODES.endless} locked={!player.storyCleared} onClick={e=>onMode("endless",e)} vt="mode">
           {!player.storyCleared?<span className="mc-x">Clear Story first</span>:

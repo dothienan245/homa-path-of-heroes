@@ -3,6 +3,7 @@
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/duel (v1.1.3: starts a duel — the server picks the seed), POST /b/battle (v1.1.3: the skills pressed; the server fights the duel again
 //   and records its own result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code),
+//   POST /b/retire (v1.1.4e: a player deleted the hero),
 //   POST /b/save (v1.1.3c: a copy of the save, for players who agreed), POST /b/restore (v1.1.3c: the code alone brings the whole hero back).
 // No IP address or user agent is stored.
 const ORIGINS = ["https://con-duong-anh-hung.do-thienan-contact.workers.dev", "https://dothienan245.github.io", "http://localhost:8765"];
@@ -62,6 +63,12 @@ const runsReady = env => runsMade || (runsMade = env.DB.batch([
   env.DB.prepare("CREATE TABLE IF NOT EXISTS bossruns (sid TEXT PRIMARY KEY, pid TEXT, hid TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, dmg INTEGER, turns INTEGER, note TEXT, acts TEXT)"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st)"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS bossruns_pid ON bossruns (pid, t)")]).catch(e => { runsMade = null; throw e }));
+// v1.1.4e: heroes their players deleted. They leave every list at once and cannot come back. With the player's agreement one copy stays for balance work,
+// without name and code; without it the row only remembers that this hero is gone.
+let goneMade = null;
+const goneReady = env => goneMade || (goneMade = env.DB.prepare("CREATE TABLE IF NOT EXISTS retired (hid TEXT PRIMARY KEY, pid TEXT, ver TEXT, t INTEGER, elem TEXT, cl INTEGER, best INTEGER, sea INTEGER, card TEXT, data TEXT)").run().catch(e => { goneMade = null; throw e }));
+const isGone = async (env, hid) => { await goneReady(env); return !!(await env.DB.prepare("SELECT 1 FROM retired WHERE hid = ?").bind(hid).first()) };
+const nameless = t => { try { const c = JSON.parse(t); if (!c || typeof c !== "object") return null; delete c.name; delete c.code; delete c.heroName; delete c.heroCode; delete c.charId; return JSON.stringify(c) } catch { return null } };
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
 const codeHash = c => sha256(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""));
 const json = (o, origin, status = 200) => new Response(JSON.stringify(o), { status,
@@ -180,7 +187,7 @@ async function boardGet(url, env, origin) {
   if (url.pathname === "/b/hero") {
     const hid = url.searchParams.get("hid"); if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     const x = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE hid = ?`).bind(hid).first();
-    if (!x) return json({ error: "none" }, origin, 404);
+    if (!x || x.why === "deleted") return json({ error: "none" }, origin, 404);
     const first = seaOver() ? await seaFirst(env) : null;
     return json(pubRow(x, first && first.hid), origin);
   }
@@ -217,6 +224,29 @@ async function boardPost(path, d, env, origin, now, ver) {
       env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, s.hid)]);
     return json({ ok: 1, hid: s.hid, t: s.t, save: s.data }, origin);
   }
+  // v1.1.4e: open to everyone, also to players who stopped sharing: a hero can always be taken off the board
+  if (path === "/b/retire") {
+    if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
+    await savesReady(env); await runsReady(env); await goneReady(env);
+    const [[h], [s], runs] = await ask(env, env.DB.prepare("SELECT pid, elem, cl, best, sea, card FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid, data FROM saves WHERE hid = ?").bind(hid),
+      env.DB.prepare("SELECT sid, card FROM bossruns WHERE hid = ? AND pid = ? AND card IS NOT NULL").bind(hid, d.id));
+    if (h && h.pid !== d.id || !h && s && s.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);   // it lives in another browser now
+    const keep = !!d.keep && await hasL2(env, d.id);
+    let data = null, p = null;
+    if (keep) {
+      if (typeof d.save === "string" && d.save.length <= MAX_CLOUD) try { const x = JSON.parse(d.save); if (x && x.era === ERA && RULES.ELEMS.includes(x.elemId) && hash28("poh-hero:" + x.charId) === hid) { p = x; data = nameless(d.save) } } catch { }
+      if (!data && s) { data = nameless(s.data); try { p = JSON.parse(s.data) } catch { } }
+    }
+    if (!h && !s && !p) return json({ ok: 1, kept: 0 }, origin);   // the server never knew it
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO retired (hid, pid, ver, t, elem, cl, best, sea, card, data) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(hid) DO NOTHING")
+        .bind(hid, d.id, ver, now, keep ? (h ? h.elem : p ? p.elemId : null) : null, keep ? (h ? h.cl : p ? p.cl | 0 : null) : null, keep ? (h ? h.best : p && p.achievements ? p.achievements.endlessBest | 0 : null) : null, keep && h ? h.sea : null, keep && h ? nameless(h.card) : null, data),
+      env.DB.prepare("DELETE FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id),
+      ...(keep ? [env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'deleted', name = '', code = '', card = NULL, nxt = NULL, rc = NULL, upd = ? WHERE hid = ? AND pid = ?").bind(now, hid, d.id),
+        ...runs.map(r => env.DB.prepare("UPDATE bossruns SET card = ? WHERE sid = ?").bind(nameless(r.card), r.sid))]
+        : [env.DB.prepare("DELETE FROM clears WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM bossruns WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heroes WHERE hid = ? AND pid = ?").bind(hid, d.id)])]);
+    return json({ ok: 1, kept: keep ? 1 : 0 }, origin);
+  }
   // logging clears, publishing and PvP need the detailed play data agreement (level 2)
   if (!(await hasL2(env, d.id))) return json({ ok: 0, error: "l2" }, origin, 403);
   if (path === "/b/save") {   // v1.1.3c: a copy of the whole save; the newest one per hero is kept
@@ -227,7 +257,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (d.save.length > MAX_CLOUD) return json({ ok: 0, error: "size" }, origin, 413);
     let p = null; try { p = JSON.parse(d.save) } catch { }
     if (!p || typeof p !== "object" || p.era !== ERA || typeof p.charId !== "string" || !RULES.ELEMS.includes(p.elemId) || hash28("poh-hero:" + p.charId) !== hid) return json({ ok: 0, error: "save" }, origin, 400);
-    await savesReady(env);
+    await savesReady(env); if (await isGone(env, hid)) return json({ ok: 0, error: "deleted" }, origin, 410);
     const old = await env.DB.prepare("SELECT pid, rc, t FROM saves WHERE hid = ?").bind(hid).first();
     const hero = await env.DB.prepare("SELECT pid, rc FROM heroes WHERE hid = ?").bind(hid).first();
     const owner = old ? old.pid : hero ? hero.pid : null;
@@ -297,6 +327,7 @@ async function boardPost(path, d, env, origin, now, ver) {
   }
   if (path === "/b/publish") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
+    if (await isGone(env, hid)) return json({ ok: 0, error: "deleted" }, origin, 410);
     const c = d.card; const bad = cardProblem(c);
     if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
     const gh = cardHash(c);
@@ -442,7 +473,7 @@ export default {
     if (!allowed) return json({ error: "origin" }, null, 403);
     if (PAUSED) return json({ pause: true }, origin);
     const txt = await req.text();
-    if (txt.length > (url.pathname === "/f" ? MAX_BODY + MAX_SAVE : url.pathname === "/b/save" ? MAX_BODY + MAX_CLOUD * 1.3 : MAX_BODY)) return json({ error: "size" }, origin, 413);
+    if (txt.length > (url.pathname === "/f" ? MAX_BODY + MAX_SAVE : url.pathname === "/b/save" || url.pathname === "/b/retire" ? MAX_BODY + MAX_CLOUD * 1.3 : MAX_BODY)) return json({ error: "size" }, origin, 413);
     let d; try { d = JSON.parse(txt) } catch { return json({ error: "json" }, origin, 400) }
     if (!okId(d.id)) return json({ error: "id" }, origin, 400);
     const now = Date.now(), ver = String(d.v || "").slice(0, 16);
@@ -477,7 +508,7 @@ export default {
     }
     if (url.pathname === "/forget") {
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
-      await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env);
+      await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env); await goneReady(env);
       // the archive of v1.1.3 forgets the browser too
       try { await env.DB.batch([env.DB.prepare(`DELETE FROM clears${OLD} WHERE hid IN (SELECT hid FROM heroes${OLD} WHERE pid = ?)`).bind(d.id), ...["duels", "saves", "reports", "heroes"].map(t => env.DB.prepare(`DELETE FROM ${t}${OLD} WHERE pid = ?`).bind(d.id))]) } catch { }
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
@@ -486,6 +517,7 @@ export default {
         env.DB.prepare("DELETE FROM duels WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM bossruns WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM saves WHERE pid = ?").bind(d.id),
+        env.DB.prepare("DELETE FROM retired WHERE pid = ?").bind(d.id),
         ...(hs.results || []).map(r => env.DB.prepare("DELETE FROM clears WHERE hid = ?").bind(r.hid)),
         env.DB.prepare("DELETE FROM heroes WHERE pid = ?").bind(d.id)]);
       return json({ ok: 1 }, origin);
@@ -495,12 +527,13 @@ export default {
   },
   // daily clean-up (add a Cron Trigger such as "17 3 * * *"): data older than 12 months is removed
   async scheduled(evt, env) {
-    await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env);
+    await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env); await goneReady(env);
     const cut = Date.now() - 365 * 24 * HOUR;
     await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM feedback WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM clears WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM saves WHERE t < ?").bind(cut),
+      env.DB.prepare("DELETE FROM retired WHERE t < ?").bind(cut),
       env.DB.prepare("DELETE FROM duels WHERE t < ?").bind(Date.now() - DUEL_KEEP),
       env.DB.prepare("DELETE FROM bossruns WHERE t < ?").bind(Date.now() - 60 * 24 * HOUR)]);
     // PvP battles are kept by season and version for balance work (they hold no browser id)

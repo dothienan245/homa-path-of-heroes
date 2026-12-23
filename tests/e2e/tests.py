@@ -849,7 +849,7 @@ def t_v109b(g):
     P.locator(".mode-card", has_text="Story").first.click(); P.wait_for_timeout(1900)
     # 1: the same Settings in battle, plus New character and a way back
     open_settings(g); run_rows = rows()
-    r["settings_same"] = (run_rows == hub_rows, P.locator(".set-modal .set-danger .btn--danger").count() == 1,
+    r["settings_same"] = (run_rows == hub_rows, P.locator(".set-modal .set-danger .btn--danger").first.count() == 1,
                           P.locator(".set-modal .set-home:not(.btn--danger)").count() == 1)
     close_settings(g)
     # 4: sizes stay put over a whole wave
@@ -893,7 +893,7 @@ def t_v109b(g):
     after = g.state()["run"]
     r["restart_keeps"] = (after["stage"], after["phase"], after["exp"] == exp0, len(after["inventory"]) == inv0, exp0 > 0)
     # 3: a new character from battle Settings starts with Auto off
-    open_settings(g); P.locator(".set-modal .set-danger .btn--danger").click(); P.wait_for_timeout(200)
+    open_settings(g); P.locator(".set-modal .set-danger .btn--danger").first.click(); P.wait_for_timeout(200)
     r["newchar_battle"] = P.locator("[role=alertdialog]", has_text="battle in progress").count() == 1
     # v1.1.0: with an empty slot the new character goes there, so the button is no longer red
     P.locator("[role=alertdialog] .btn--danger, [role=alertdialog] .btn--primary").first.click(); P.wait_for_timeout(400)
@@ -940,7 +940,7 @@ def t_v110(g):
     P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
     # v1.1.0b: no character slots. New character replaces this one after a red confirmation with Export; red dots start clean
     r["no_slots_ui"] = P.locator(".hc-slots, .slots-m").count() == 0
-    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-modal .set-danger .btn--danger").click(); P.wait_for_timeout(200)
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-modal .set-danger .btn--danger").first.click(); P.wait_for_timeout(200)
     dlg = P.locator("[role=alertdialog]")
     confirm_ok = (dlg.locator(".btn--danger").count() == 1, dlg.locator("button", has_text="Export").count() == 1)
     dlg.locator(".btn--danger").click(); P.wait_for_timeout(400)
@@ -2256,6 +2256,29 @@ def t_v114e(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
 
+def t_v114e_story(g):
+    """v1.1.4e: Story goes on at the stage the hero stood at after a fall, an abandoned battle or another mode; it begins again once its last stage is won."""
+    P = g.page; r = {}; run = lambda: g.state()["run"]; cta = lambda: P.locator(".hub-cta").first.inner_text().strip(); card = lambda: P.locator(".mode-card").nth(0)
+    def up(): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600)
+    def home(): P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(900)
+    def abandon(): P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(400)
+    def at(n): set_run(g, "return {...r,stage:%d,phase:'combat',hp:r.maxHp,pCR:100}" % n); P.wait_for_timeout(500)
+    g.create_char(); P.wait_for_timeout(300); r["new hero"] = cta() == "Start Story"; card().click(); P.wait_for_timeout(1500); r["begins at 1"] = run()["stage"] == 1
+    at(6); home(); abandon(); r["abandoned"] = cta() == "Continue Story · Stage 6"; up(); r["kept"] = cta() == "Continue Story · Stage 6"
+    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); r["goes on"] = (run()["mode"], run()["stage"], run()["wave"]) == ("normal", 6, 1)
+    # a fall, then the main menu
+    set_run(g, "r.stage=7;r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .dc-b").nth(2).click(); P.wait_for_timeout(1000); r["fallen"] = cta() == "Continue Story · Stage 7"; card().click(); P.wait_for_timeout(1500); r["card too"] = run()["stage"] == 7
+    # a new start on purpose begins at 1
+    set_run(g, "r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .dc-b").nth(1).click(); P.wait_for_timeout(300); P.get_by_role("button", name="Start from Stage 1").last.click(); P.wait_for_timeout(1300); r["on purpose"] = run()["stage"] == 1; at(1); home(); abandon(); r["start again"] = cta() == "Start Story"
+    # the last stage: falling in it stays there, winning it closes Story and the next round begins at 1
+    card().click(); P.wait_for_timeout(1500); set_run(g, "r.stage=10;r.wave=r.tw=stageWaves('normal',10);r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .dc-b").nth(2).click(); P.wait_for_timeout(1000); r["fell at 10"] = cta() == "Continue Story · Stage 10"
+    card().click(); P.wait_for_timeout(1500); set_run(g, "r.wave=r.tw;r.phase='combat';r.enemies=r.enemies.slice(0,1);r.enemies[0].hp=0;return checkCleared(r)"); P.wait_for_timeout(900); up()
+    r["won"] = "Cleared" in card().inner_text() and "Goes on" not in card().inner_text() and "Endless" in cta(); card().click(); P.wait_for_timeout(1500); r["second round"] = run()["stage"] == 1; at(4); home(); abandon()
+    r["second round kept"] = "Goes on at Stage 4" in card().inner_text(); P.locator(".mode-card").nth(1).click(); P.wait_for_timeout(1500); r["endless apart"] = (run()["mode"], run()["stage"]) == ("endless", 1); at(1); home(); abandon(); r["still 4"] = "Goes on at Stage 4" in card().inner_text()
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
 def t_v114_blessings(g):
     """1.1.4 — the blessing tree: 39 blessings, one per rank on one path, no skill is changed, every mechanic works, and the window fits PC and phone."""
     P = g.page; g.create_char(); r = {}
@@ -2308,7 +2331,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

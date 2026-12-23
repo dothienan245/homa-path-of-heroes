@@ -65,3 +65,5 @@ CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st);
 CREATE INDEX IF NOT EXISTS bossruns_pid ON bossruns (pid, t);
 CREATE TABLE IF NOT EXISTS eras (n INTEGER PRIMARY KEY, t INTEGER);
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0);
+-- v1.1.4e: heroes deleted by their players; one copy without a name for balance work (made by the Worker on first use)
+CREATE TABLE IF NOT EXISTS retired (hid TEXT PRIMARY KEY, pid TEXT, ver TEXT, t INTEGER, elem TEXT, cl INTEGER, best INTEGER, sea INTEGER, card TEXT, data TEXT);

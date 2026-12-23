@@ -40,6 +40,7 @@ const TEL=(()=>{
       if(yes){push(l,"consent",{...(extra||{})});flushAll()}else if(was==="yes"){push(l,"off",{},true);send()}},
     forget:()=>{const id=st.id;st={id:newId(),seq:0,out:[],chars:{},nChar:0,l1:"no",l2:"no"};save();
       if(TEL_URL)return fetch(TEL_URL+"/forget",{method:"POST",body:JSON.stringify({id}),headers:{"content-type":"text/plain"}}).then(r=>r.ok).catch(()=>false);return Promise.resolve(false)},
+    dropChar:cid=>{delete st.chars[cid];save()},
     char:charOf,saveNow:save,
     tick:(cid,sec)=>{if(!on(1)&&!on(2))return;const c=charOf(cid);c.play+=sec;save()},
     death:cid=>{const c=charOf(cid);c.deaths++;save()},
