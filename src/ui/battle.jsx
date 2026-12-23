@@ -187,7 +187,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
     <div className="battle-main">
       <div className={`battle-left${inFight?"":" is-rest"}`}>
         {/* v1.1.3c: the field has depth — everyone stands on the same ground, staggered from front to back (positions: foeSpot) */}
-        <div className={`arena2${run.enemies.some(e=>e.isBoss&&!isRival(e))?" giant":""}`} style={viewVars(run)}>
+        <div className={`arena2${run.enemies.some(e=>e.isBoss&&!isRival(e))?" giant":""}`}>
           <ArenaGround mode={run.mode}/>
           <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle(FIELD.hero)}}>
             <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}><HeroPic elem={elem?.id}/></div>

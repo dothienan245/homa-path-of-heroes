@@ -55,7 +55,6 @@
 .hb-gdh{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin-bottom:2px}.hb-gdh>span:first-child{font-family:HoMaIcons,serif}
 .hb-gdm{display:flex;flex-wrap:wrap;gap:.1rem .6rem}
 @media(max-width:760px){.hb-main{grid-template-columns:1.6rem 1.8rem 1fr auto auto;grid-template-areas:"r e w s p" "a a a a a" "g g g g g";row-gap:.35rem}
-  .hb-rank{grid-area:r}.hb-el{grid-area:e}.hb-who{grid-area:w}.hb-art{grid-area:a;flex-direction:row;align-items:center;gap:.5rem}.hb-num:nth-of-type(1){grid-area:s}.hb-num:nth-of-type(2){grid-area:p}.hb-gear{grid-area:g}
   .hb-modal{width:100%;max-height:96vh;padding:14px 10px}}
 .mc-rec{display:block;font-size:var(--fs-xs);margin-top:2px;font-variant-numeric:tabular-nums}.mc-rec.ok{color:var(--hp)}.mc-rec.near{color:var(--text-2)}.mc-rec.low{color:var(--text)}.mc-rec.low::before{content:"▼ ";color:var(--danger)}
 .hp-rew .mc-rec{display:inline;margin-right:.6rem}

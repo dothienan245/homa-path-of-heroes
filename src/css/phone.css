@@ -33,7 +33,7 @@
   .fxrow{min-height:0}.fxrow.empty{display:none}
   .wave-banner span{font-size:var(--fs-sm)}
   .hb-grid{grid-template-columns:minmax(0,1fr) minmax(260px,320px)}.hb-detp{display:block!important;max-height:calc(100dvh - 120px);overflow:auto}
-  .hb-sheet{display:none!important}.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 2.2rem 4rem 3.2rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
+  .hb-sheet{display:none!important}.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 3rem 4rem 3.2rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
   .modal{max-height:94dvh;overflow:auto}
   .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
   .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}

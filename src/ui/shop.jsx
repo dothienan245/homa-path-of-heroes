@@ -28,7 +28,7 @@ function ShopView({player,onBuy}){
           {R_NAME[r]} <span className="c-g">{`✦${SHOP_PRICE[r]}`}</span>{lk&&<span aria-label="Locked"> 🔒</span>}</button>})}</div>
         <div className="inset shop-sum mt-3">
           <div className="f1"><b>{`${R_NAME[rar]} ${EQUIP_SLOTS.find(x=>x.id===slot).name}`}</b> · <span>{`${SET_MAP[set].name} set`}</span>
-            {setSteps(SET_MAP[set]).map(([n,b])=><div key={n} className="fs-xs c-2">{`${n}: ${b.desc}`}</div>)}
+            <div className="fs-sm c-2 mt-1"><SetSteps st={SET_MAP[set]}/></div>
             {lock&&<div className="fs-xs c-d mt-1">{`Locked: ${lock}`}</div>}</div>
           <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy(makeEquip(1,"endless",{rarity:rar,slot,setId:set}),price)}>{`Buy · ✦${price}`}</button>
         </div>

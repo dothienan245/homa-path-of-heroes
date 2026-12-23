@@ -12,7 +12,7 @@ function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
       <section>
         <div className="panel-t">1 · Set to hunt</div>
         <div className="hp-sets">{g.sets.map(sid=>{const st=SET_MAP[sid];return <button key={sid} className={`btn hp-set${set===sid?" is-sel":""}`} onClick={()=>setSet(sid)}>
-          <span className="fs-lg">{st.icon}</span><span className="ta-l"><b>{st.name}</b>{setSteps(st).slice(0,2).map(([n,b])=><span key={n} className="fs-xs c-2 hp-sd">{`${n}: ${b.desc}`}</span>)}</span></button>})}</div>
+          <span className="fs-lg">{st.icon}</span><span className="ta-l f1 mw0 fs-xs c-2"><b className="c-1">{st.name}</b><SetSteps st={st} limit={2}/></span></button>})}</div>
         <div className="panel-t mt-3">2 · Difficulty</div>
         <div className="seg wrap">{HUNT_DIFF.map((d,i)=><button key={d.id} className={`btn${diff===i?" is-sel":""}`} onClick={()=>setDiff(i)}>{d.name}</button>)}</div>
         <div className="fs-xs c-2 mt-1">{`Enemies ${HUNT_DIFF[diff].desc}`}</div>

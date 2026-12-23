@@ -1,10 +1,11 @@
 /* ===== v1.1.4: one ruler =====
-   --mt is one metre in pixels: a person of 1.7 m is 37% of the field's height. --m is the height of a picture in metres, from field.jsx.
-   Before a boss (.giant) a metre gets shorter for everyone, until the boss's body (--bm) stands under its bar and its whole picture (--bp) inside the field.
+   --mt is one metre in pixels, --m the height of a picture in metres, from field.jsx. v1.1.4b: a metre is the same in every battle: as long as the tallest
+   creature of the game (--tall, 4.6 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
    The hero's picture has a margin (its body is 94.7% of it, the feet 2.2% above its lower edge), so it is drawn a little larger and lower to match. */
 .unit.player,.unit.rival,.unit.rival.boss,.unit.clone{--m:1.795}
-.giant .unit{--room:100cqh - var(--base,60px) - .08*var(--rise,36)*1cqh;
-  --mt:min(21.765*min(1cqh,8.6px,.5cqw),(var(--room) - var(--bar,80px))/(var(--bm)*.992),(var(--room) - 4px)/(var(--bp)*.992))}
+.unit{--tall:4.6;--mt:min(187px,9.2cqw,(100cqh - var(--base,60px) - .08*var(--rise,36)*1cqh - 4px)/(var(--tall)*.992))}
+/* the bar of a boss stands on the left, over the hero's side, so a tall boss has the whole height on the right */
+.giant .boss-bar{left:10px;transform:none}
 .unit.player .hero-pic,.unit.rival .hero-pic,.unit.clone .hero-pic{margin-bottom:calc(var(--u)*-.022)}
 /* v1.1.3h: common monsters and elites are painted too. They use the hero's own scale, so a person is as tall as a person; those that fly keep their
    shadow on the ground (--lf = how far up, in heights of the picture) */
@@ -43,7 +44,7 @@
   .el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
   .uh-mx{display:none}   /* a phone keeps the name whole; the bar shows the rest */
   .unit.enemy.pic .u-head{width:62px}.unit.enemy.pic.elite .u-head{width:74px}.unit.enemy.pic .u-head.is-t{width:128px}.unit.enemy.pic.elite .u-head.is-t{width:132px}.u-head.is-t .uh-fx{flex-wrap:nowrap}
-  .unit{--bar:56px}.unit .u-head:has(.fxc){--th:36px}.unit .u-head.is-t:has(.fxc){--th:46px}.unit.at-r{--cap:45px}
+  .unit .u-head:has(.fxc){--th:36px}.unit .u-head.is-t:has(.fxc){--th:46px}.unit.at-r{--cap:45px}
   .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:0 6px 8px}
 }
 /* v1.1.3h: painted portraits. The paper keeps its colour in both themes; in Kim Dạ it is a little darker, like a picture in a dim room */

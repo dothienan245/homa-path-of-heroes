@@ -12,8 +12,8 @@ function foeSpot(i,run){const e=run.enemies[i];if(isRival(e))return FIELD.rival;
   return FIELD.foe[Math.min(3,run.enemies.slice(0,i).filter(x=>!x.isElite).length)]}
 const spotStyle=([x,d])=>({"--x":x,"--d":d,zIndex:20-Math.round(d*10)});
 // How big: one ruler in metres for everybody on the field, the hero included, the same as in the size chart. A grown person is 1.7 m.
-// The CSS turns metres into pixels (--mt = one metre, see foe.css). Before a boss the whole view steps back, hero and all, until the boss fits under its bar;
-// nobody is made smaller alone.
+// The CSS turns metres into pixels (--mt = one metre, see foe.css). v1.1.4b: that metre is the same in every battle on one screen. It is chosen so that the
+// tallest creature (TALLEST) stands inside the field; the hero never changes size from one stage or mode to the next.
 const PERSON_M=1.7;
 // Pictures of enemies, made by tools/foe_import.py and measured one by one:
 // e = the elements there is a picture for · r = width / height · m = height of the body in metres (as it stands in the picture: a crouching man is lower)
@@ -33,11 +33,10 @@ const FOE_ART={
   hb_phoenix:{e:hbE("fire"),r:1.05,m:2.3,b:.69,f:.5,h:.3,l:.3},hb_wind:{e:hbE("metal"),r:.714,m:3.9,b:.935,f:.44,h:.49},
   boss_season:{e:["void"],r:.929,m:3.1,full:1,b:.735,f:.52,h:.17},
   hb_shadow:{e:hbE("earth"),r:.765,m:4.1,b:.93,f:.43,h:.48},hb_wraith:{e:hbE("wood"),r:.991,m:3.8,f:.6,h:.32}};
+const TALLEST=4.6;   // metres; --tall in foe.css. A new picture must not be higher
 const picM=id=>{const a=FOE_ART[id];return a.m/(a.b||1)};   // height of the whole picture in metres
 const foeVars=e=>{if(isRival(e))return null;const a=FOE_ART[e.defId];if(!a)return{"--m":e.isBoss?4:e.isElite?1.75:1};   // an enemy without a picture keeps its sign
   const R=x=>Math.round(x*1000)/1000,h=picM(e.defId);return{"--m":R(h),"--ar":a.r,"--fx":a.f,"--hx":a.h,"--lf":R((a.l||0)/h)}};
-// what the view has to hold: the body of the boss under its bar (for a crown worth seeing the whole picture), wings and sails inside the field
-const viewVars=run=>{const b=run.enemies.find(e=>e.isBoss&&!isRival(e)),a=b&&FOE_ART[b.defId];return a?{"--bm":a.full?picM(b.defId):a.m,"--bp":picM(b.defId)*(1+(a.l||0)/picM(b.defId))}:b?{"--bm":4,"--bp":4}:undefined};
 // the painted ground of each mode: one ink picture by day (Giấy Dó) and one by night (Kim Dạ), only the one in use is loaded
 const FIELD_BG={normal:"story",endless:"endless",hunt_atk:"lair",hunt_def:"palace",hunt_spd:"spire",hunt_mix:"abyss",pvp:"duel",season:"abyss"};
 const ArenaGround=React.memo(function ArenaGround({mode}){const b=FIELD_BG[mode]||"story";
