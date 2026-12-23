@@ -16,6 +16,8 @@ function Tooltip({tip,pos,equipped}){
     let y=pos.y-8;if(y+h>H-6)y=H-h-6;y=Math.max(6,y);el.style.left=`${Math.round(x)}px`;el.style.top=`${Math.round(y)}px`;el.style.visibility="visible"});
   if(!tip)return null;
   return <div ref={ref} className="tip-layer"><TooltipBody tip={tip} equipped={equipped}/></div>}
+// v1.1.4b: the steps of a gear set, one look everywhere — how many pieces on the left, what they give on the right
+function SetSteps({st,limit}){return <span className="ss">{setSteps(st).slice(0,limit||9).map(([n,b])=><span key={n} className="ss-r"><b>{`${n} pieces`}</b><span>{b.desc}</span></span>)}</span>}
 // one piece of gear: name, rarity, main stat, substats (hidden ones as ???), set bonuses
 function GearPanel({it,label,children}){const vis=getVisibleSubCount(it);const st=it.setId?SET_MAP[it.setId]:null;
   return <div className={`tipb r--${it.rarity||"common"}`}>
@@ -24,7 +26,7 @@ function GearPanel({it,label,children}){const vis=getVisibleSubCount(it);const s
     <div className="gp-b"><span className="chip cat-b">{R_NAME[it.rarity]}</span>{it.level>0&&<span>{`+${it.level}`}</span>}<span className="c-g">{`GS:${calcGearScore(it)}`}</span></div>
     <div className="gp-m">✦ <span>{STAT_LABEL[it.mainStat]}</span>{` ${r1(mainStatValue(it))}`}</div>
     {(it.allSubStats||[]).map((x,i)=>i<vis?<div key={i} className="gp-s">· <span>{STAT_LABEL[x.key]}</span>{` ${r1(subStatValue(it,x))}${x.rolls>0?` (${x.rolls})`:""}`}</div>:<div key={i} className="gp-s off">· ???</div>)}
-    {st&&<div className="gp-set"><div className="b"><span data-notr>{st.icon}</span> <span>{st.name}</span></div>{setSteps(st).map(([n,b])=><div key={n}>{`${n}: ${b.desc}`}</div>)}</div>}
+    {st&&<div className="gp-set"><div className="b"><span data-notr>{st.icon}</span> <span>{st.name}</span></div><SetSteps st={st}/></div>}
     {children}</div>}
 function TooltipBody({tip,equipped}){
   if(tip.type==="equip"){

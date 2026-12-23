@@ -83,7 +83,7 @@ try:
         # through the screen: challenge, Auto, report, "checked by the server"
         a.reload(); a.wait_for_function("window.homaLoaded===true"); a.wait_for_timeout(600)
         a.locator(".hub-tab", has_text="Hero Board").click(); a.wait_for_timeout(1200)
-        a.locator(".hb-listp [role=tab]", has_text="Endless").click(); a.wait_for_timeout(200); a.locator(".hb-row:not(.mine)").first.click(); a.locator(".hb-detp .hb-fight").click(); a.wait_for_timeout(1200)
+        a.locator(".hb-row:not(.mine)").first.click(); a.locator(".hb-detp .hb-fight").click(); a.wait_for_timeout(1200)
         a.locator(".ctl.auto").click(); a.wait_for_selector(".pvp-rep", timeout=60000); a.wait_for_timeout(1200)
         check("the report says the server checked it", "Checked by the server" in a.locator(".pvp-rep").inner_text(), a.locator(".pvp-rep").inner_text()[:300])
         a.locator(".pvp-rep [role=tab]", has_text="Skills").click(); a.wait_for_timeout(150)

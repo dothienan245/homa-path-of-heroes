@@ -7,7 +7,7 @@
 /* v1.1.4: the painted ground (field.jsx). Its horizon lies 34% below the top edge, and object-position keeps it there on every shape of screen */
 .ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 34%,var(--gr-1) 34%,var(--gr-2))}
 .ar-bg::before{content:"";position:absolute;inset:0;background:var(--night) 50% 34%/cover no-repeat}[data-theme="giay-do"] .ar-bg::before{background-image:var(--day)}
-.unit{--m:1.7;--k:calc(1 - .1*var(--d,0));--mt:calc(21.765*min(1cqh,8.6px,.5cqw));--u:calc(var(--m)*var(--mt)*var(--k));position:absolute;bottom:calc(var(--base,60px) + var(--d,0)*var(--rise,36)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,bottom .35s,width .5s,height .5s}
+.unit{--m:1.7;--k:calc(1 - .1*var(--d,0));--u:calc(var(--m)*var(--mt)*var(--k));position:absolute;bottom:calc(var(--base,60px) + var(--d,0)*var(--rise,36)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,bottom .35s,width .5s,height .5s}
 .unit{left:calc(var(--x)*1%);transform:translateX(calc(var(--fx,.5)*-100%))}   /* the feet stand on the vector */
 .unit.can{cursor:pointer}
 /* v1.1.3g: no ring on the ground. A soft shadow keeps the figure standing; the element shows in the picture and beside the name, the target by the small arrow */

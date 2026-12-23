@@ -125,12 +125,13 @@ function App(){
   // v1.1.4: the season boss works the same way: a copy of the hero fights, the server gives the seed and checks the result. Without the server it is practice
   const[showAv,setShowAv]=useState(false);const[sea,setSea]=useState(null);   // {check:"wait"|"ok"|"no"|"off", why, saved}
   const startSeason=useCallback(async ev=>{const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
+    if(pausedRun){flash("🔒 Finish or abandon the unfinished battle first");return}   // v1.1.4b
     if(!base.martial){flash("❌ Wear a martial art first");return}
     const j=!BOARD.on()?{error:"l2"}:seaLeft()<=0?{error:"over"}:await BOARD.boss(base);if(j?.error==="rate"){flash("⏳ Too many battles this hour — try again later");return}
     if(j?.error==="left"){flash("⏳ Too many battles left unfinished this hour — try again later",4200);return}
     const r=newSeason(base,{sid:j?.ok?j.sid:null,seed:j?.ok?j.seed:(Date.now()>>>0)});if(!r){flash("❌ This hero card cannot be rebuilt");return}
     r.autoSpeed=getSpeedPref();r.sea.cid=base.charId;r.sea.why=j?.ok?null:j?.error||"net";setSea(null);pvpHome.current=base;pvpSent.current=null;
-    withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
+    withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,pausedRun,flash]);
   useEffect(()=>{if(run?.mode!=="season"||run.phase!=="season_end"||pvpSent.current===run)return;pvpSent.current=run;const v=run.sea,r=run.seaResult;SFX.levelUp();
     if(run.replay){setSea({check:r.dmg===run.replay.dmg&&v.acts===run.replay.acts?"same":"diff"});return}
     if(!v.sid){setSea({check:"off",why:v.why});return}
@@ -143,14 +144,14 @@ function App(){
     r.autoSpeed=getSpeedPref();r.autoMode=true;r.replay={acts:j.acts,dmg:j.dmg,name:x.name,code:x.code,hid:x.hid,x};setSea(null);pvpHome.current=base;pvpSent.current=null;
     withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
   const pickAvatar=useCallback(id=>{const a=AVATAR_MAP[id];if(!a)return;const put=p=>p&&a.ok(p)?{...p,av:id}:p;setPlayer(put);setPausedRun(put);setRun(r=>r?.mode==="camp"?put(r):r);SFX.equip()},[]);
-  const startDuel=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="pvp"?pvpHome.current:hubPlayer;if(!base)return;
+  const startDuel=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="pvp"?pvpHome.current:hubPlayer;if(!base)return;if(pausedRun){flash("🔒 Finish or abandon the unfinished battle first");return}
     const j=await BOARD.duel(base.charId,x.hid);
     if(!j?.ok||!j.card){flash(j?.error==="l2"?"❌ Duels need shared play data (Settings → Play data)":j?.error==="rate"?"⏳ Too many duels this hour — try again later":j?.error==="version"?"🔄 Reload the page to get the newest version":"❌ The Hero Board cannot be reached");return}
     const r=newDuel(base,j.card,{hid:x.hid,did:j.did||null,seed:j.seed||(Date.now()>>>0),now:Date.now()});if(!r){flash("❌ This hero card cannot be rebuilt");return}
     r.autoSpeed=getSpeedPref();
     setDuelCheck(null);
     pvpHome.current=base;pvpSent.current=null;
-    withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowBoard(false);setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
+    withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowBoard(false);setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,pausedRun,flash]);
   const leaveDuel=useCallback(toBoard=>{const p=pvpHome.current;if(!p)return;
     withTransition("back",()=>{setPlayer(p);setRun(null);setScreen("menu");setHubTab(toBoard?"board":"home");setShowMenu(false)})},[]);
   useEffect(()=>{if(run?.mode!=="pvp"||run.phase!=="pvp_end"||pvpSent.current===run)return;pvpSent.current=run;
@@ -196,13 +197,13 @@ function App(){
   const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setHubTab("home");setScreen("menu");flash("✅ Your hero is back")},[flash]);
   const doExport=useCallback(()=>{if(hubPlayer)exportJSON(hubPlayer)},[hubPlayer]);
   // v1.0.7: hub tabs — Character / Martial Arts open a camp run; leaving them writes it back to the character
-  const goHub=useCallback(k=>{if(k===hubTab)return;const order=HUB_TABS.map(t=>t.k);
+  const goHub=useCallback(k=>{if(k===hubTab)return;tip.hide();const order=HUB_TABS.map(t=>t.k);
     withTransition(order.indexOf(k)>order.indexOf(hubTab)?"push-l":"push-r",()=>{
       const camp=k==="hero"||k==="arts";setUpgradeTarget(null);setShowMenu(false);
       if(run?.mode==="camp"&&!camp){setPlayer(runToPlayer(run));setRun(null)}
       else if(camp&&!pausedRun&&run?.mode!=="camp"&&player)setRun(campRun(player));
       setHubTab(k)})},[hubTab,run,player,pausedRun]);
-  const goTab=useCallback(k=>{if(k===tab)return;const order=NAV_TABS.map(t=>t.k);
+  const goTab=useCallback(k=>{if(k===tab)return;tip.hide();const order=NAV_TABS.map(t=>t.k);
     withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab]);
   // v1.1.3c: a paused battle changes faction too; it used to bring the old one back when it was resumed
   const changeFactionHub=useCallback(newElemId=>{const turn=p=>{if(!p||(p.resetPills||0)<=0||newElemId===p.elemId)return p;
@@ -633,7 +634,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.4</span>
+        <span className="c-2 fs-sm ls-2">v1.1.4b</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -651,7 +652,7 @@ function App(){
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
-        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} flash={flash} onAskData={askData} asking={telAsk} onRecover={()=>setShowRcv(true)}/>}
+        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} paused={pausedRun?{resume:onResumeGame,abandon:()=>setPausedRun(null)}:null} flash={flash} onAskData={askData} asking={telAsk} onRecover={()=>setShowRcv(true)}/>}
       </div>
       <nav className="hub-nav" aria-label="Main menu">
         {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>

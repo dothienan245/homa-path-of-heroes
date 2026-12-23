@@ -1760,7 +1760,7 @@ def t_v113g(g):
         for st in range(1, 11):
             set_run(g, f"r.phase='combat';r.stage={st};r.wave=r.tw;r.enemies=makeWave({st},r.tw,r.tw,'normal');r.targetIdx=0;r.pCR=100;r.autoMode=false;return r"); P.wait_for_timeout(260); P.wait_for_timeout(400)
             q = P.evaluate("""()=>{const B=s=>document.querySelector(s)?.getBoundingClientRect(),f=B('.foe-pic'),a=B('.arena2'),h=B('.unit.player'),b=B('.boss-bar'),t=B('.tgt-m'),k=B('.skills2');
-              return f&&{big:f.height/h.height,in:f.top>=a.top-1&&f.left>=a.left-1&&f.right<=a.right+1,bar:b.bottom<=f.top+f.height*(1-(FOE_ART[document.querySelector('.unit.enemy').dataset.codex.slice(3)].b||1))+8,arrow:!!t&&t.top>=f.bottom-14&&t.bottom<=k.top+4,dot:!!document.querySelector('.boss-bar .el-dot')}}""")
+              return f&&{big:f.height/h.height,in:f.top>=a.top-1&&f.left>=a.left-1&&f.right<=a.right+1,bar:b.bottom<=f.top+f.height*(1-(FOE_ART[document.querySelector('.unit.enemy').dataset.codex.slice(3)].b||1))+8||b.right<=f.left+f.width*.3,arrow:!!t&&t.top>=f.bottom-14&&t.bottom<=k.top+4,dot:!!document.querySelector('.boss-bar .el-dot')}}""")
             if not q or q["big"] < (1.2 if h > 500 else 1.12) or not (q["in"] and q["bar"] and q["arrow"] and q["dot"]): o.append((st, q))
         r[f"boss{w}"] = o or True
         set_run(g, "const n=()=>({...makeEnemy(9,1,false),defId:'serpent'});r.wave=1;r.enemies=[n(),{...makeElite(9,1,9,'normal',0),defId:'e_knight'},n()];r.targetIdx=0;return r"); P.wait_for_timeout(1000)   # the view comes closer again after the boss
@@ -1835,7 +1835,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.4"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.4b"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1931,7 +1931,7 @@ def t_v114_bag(g):
 
 
 def t_v114_arts(g):
-    """v1.1.4: the Martial Arts screen — all six branches of a skill in sight, reading, the store with its limit, wearing, fusion with its real chances, one screen on phones."""
+    """v1.1.4: the Martial Arts screen — the branches of the next milestone, reading, the store with its limit, wearing, fusion with its real chances, one screen on phones."""
     P = g.page; r = {}; g.create_char(); k, p = save_key(g)
     P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k)),m=p.martial;m.rarity="legend";const tb=martialBranches(m);
       m.moves=m.moves.map((x,i)=>{let y=x;const L=[15,9,5][i];for(let l=1;l<=L;l++){y={...y,skillLv:l,power:+(y.power*1.08).toFixed(3)};const o=tb[i][l];if(o)y={...o[l%2].f(y),br:{...(y.br||{}),[l]:o[l%2].n}}}return y});
@@ -1939,11 +1939,11 @@ def t_v114_arts(g):
       p.inventory.push({...makeSkillBook(1),count:2},{...makeSkillBook(2),count:3});p.storyCleared=true;localStorage.setItem(k,JSON.stringify(p))}""", k)
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400); P.keyboard.press("e"); P.wait_for_timeout(400)
     r["store"] = "30 / 150" in P.locator(".ma-lh").inner_text() and P.locator(".ma-grid .icell").count() == 31
-    r["rows"] = P.evaluate("()=>[...document.querySelectorAll('.ma-row')].map(e=>e.className.split(' ')[1]).join()") == "got,got,got" and P.locator(".ma-o").count() == 6 and P.locator(".ma-o.on").count() == 3 and P.locator(".mv-book").is_disabled()
+    r["rows"] = P.evaluate("()=>[...document.querySelectorAll('.ma-row')].map(e=>e.className.split(' ')[1]).join()") == "got,got,got" and P.locator(".ma-o").count() == 3 and P.locator(".ma-o.on").count() == 3 and P.locator(".mv-book").is_disabled()
     P.locator(".ma-s").nth(1).click(); P.wait_for_timeout(150); r["next"] = P.evaluate("()=>[...document.querySelectorAll('.ma-row')].map(e=>e.className.split(' ')[1]).join()") == "got,next,far" and "+9 → +10" in P.locator(".mv-book").inner_text() and P.locator(".up", has_text="→").count() == 1
-    P.locator(".mv-book").click(); P.wait_for_timeout(300); P.locator(".br-opt").nth(1).click(); P.wait_for_timeout(250); r["read"] = P.locator(".ma-s.is-sel .ma-lv").inner_text() == "+10" and P.locator(".ma-row").nth(1).locator(".ma-o").nth(1).evaluate("e=>e.classList.contains('on')") and "2 manuals" in P.locator(".ma-rd").inner_text()
+    P.locator(".mv-book").click(); P.wait_for_timeout(300); P.locator(".br-opt").nth(1).click(); P.wait_for_timeout(250); r["read"] = P.locator(".ma-s.is-sel .ma-lv").inner_text() == "+10" and P.locator(".ma-row").nth(1).locator(".ma-o.on").count() == 1 and "2 manuals" in P.locator(".ma-rd").inner_text()
     P.locator('.plist[aria-label="Filter by rarity"]').click(); r["count"] = "Mythic (5)" in P.locator(".pl-pop").inner_text(); P.locator('.pl-o[data-v="mythic"]').click(); P.wait_for_timeout(120); r["filter"] = P.locator(".ma-grid .icell").count() == 5
-    P.locator(".ma-grid .icell").first.click(); P.wait_for_timeout(200); n = P.locator(".ma-n b").first.inner_text(); r["look"] = P.locator(".ma-tabs [role=tab]").count() == 1 and "If worn" in P.locator(".ma-rd").inner_text() and P.locator(".ma-o").count() == 6
+    P.locator(".ma-grid .icell").first.click(); P.wait_for_timeout(200); n = P.locator(".ma-n b").first.inner_text(); r["look"] = P.locator(".ma-tabs [role=tab]").count() == 1 and "If worn" in P.locator(".ma-rd").inner_text() and P.locator(".ma-o").count() == 2
     P.locator(".ma-rd .btn--primary").click(); P.wait_for_timeout(300); r["wear"] = g.state()["run"]["martial"]["name"] == n and P.locator(".ma-tabs [role=tab]").count() == 3; P.get_by_role("button", name="↺ Reset").click()
     P.locator(".ma-tabs [role=tab]", has_text="Fusion").click(); P.wait_for_timeout(150)
     for i in (0, 1): P.locator(".fu-s").nth(i).click(); P.wait_for_timeout(120); P.locator(".ma-grid .icell").nth(2).click(); P.wait_for_timeout(120)
@@ -2042,9 +2042,66 @@ def t_v114_field(g):
         for m, b in ((m, b) for m in ("hunt_atk", "hunt_def", "hunt_spd", "hunt_mix") for b in (0, 1)):
             set_run(g, "const h={seals:[],boss:%d};const n=newRun({...runToPlayer(r),_huntDiff:0,_hunt:h},'%s',1);return {...n,wave:n.tw,enemies:makeWave(1,n.tw,n.tw,'%s',0,h),phase:'combat',targetIdx:0,pCR:100,autoMode:false}" % (b, m, m)); P.wait_for_timeout(420)
             q = P.evaluate("""()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),a=R('.arena2'),f=R('.foe-pic'),k=FOE_ART[document.querySelector('.unit.enemy').dataset.codex.slice(3)],b=R('.boss-bar .hpbar'),c=R('.controls'),B=R('.boss-bar'),u=R('.unit.enemy'),x=a.left+a.width*FIELD.boss[0]/100;
-              return{body:f.bottom-f.height*(k.b||1)>=b.bottom-1,in:f.top>=a.top-1&&f.right<=a.right+1,mid:Math.abs((B.left+B.right-a.left-a.right)/2)<2&&B.right<c.left,feet:Math.abs(f.left+f.width*k.f-x)<2,big:Math.abs(f.height*(k.b||1)/(R('.unit.player .hero-pic').height*.947)/(k.m/1.7)-1)<.08,bg:getComputedStyle(document.querySelector('.ar-bg'),'::before').backgroundImage.includes(FIELD_BG['%s'])}}""" % m)
+              return{in:f.top>=a.top-1&&f.right<=a.right+1,side:B.left-a.left<16&&B.right<c.left&&!(B.right>f.left+f.width*.25&&B.bottom>f.top+4),feet:Math.abs(f.left+f.width*k.f-x)<2,big:Math.abs(f.height*(k.b||1)/(R('.unit.player .hero-pic').height*.947)/(k.m/1.7)-1)<.08,bg:getComputedStyle(document.querySelector('.ar-bg'),'::before').backgroundImage.includes(FIELD_BG['%s'])}}""" % m)
             if not all(q.values()): o.append((m, b, q))
         r[f"boss{w}"] = o or True
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v114b(g):
+    """v1.1.4b: one size in every battle, one Hero Board table by boss damage, the season boss locked beside an unfinished battle, the next milestone previewed, the blessing page, index buttons, set bonuses."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
+    top = [dict(json.loads(json.dumps(BOARD_MOCK["top"][0])), hid=f"{i:028x}", name=f"Hero {i}", best=b, sea=s) for i, (b, s) in enumerate(((50, 0), (22, 900000), (30, 4000000), (41, 0)))]
+    P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"season": "1.1.4", "total": 4, "over": False, "first": None, "top": sorted([x for x in top if x["sea"]], key=lambda x: -x["sea"]) if "by=sea" in rt.request.url else sorted(top, key=lambda x: -x["best"])})))
+    P.route("**/b/near*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"near": top[1:3]})))
+    k, p = save_key(g); p["achievements"]["endlessBest"] = 34; p["storyCleared"] = True; p["cl"] = 30
+    P.evaluate("([k,v]) => { localStorage.setItem(k, v); const t=JSON.parse(localStorage.homa_tel); Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.3c',v2:'1.1.3c'}); localStorage.homa_tel=JSON.stringify(t) }", [k, json.dumps(p)])
+    P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k)),m=p.martial,tb=martialBranches(m),b=SCHOOL_MAP[m.schoolId].moves;m.moves=b.map((x,i)=>levelMove(x,i,4,{},tb));p.inventory=[makeSkillBook(1),...Array.from({length:3},()=>makeEquip(20,'endless',{slot:'ring',rarity:'epic'}))];
+      p.equips=EQUIP_SLOTS.map(s=>{const e=makeEquip(20,'endless',{slot:s.id,rarity:'rare'});e.setId='dragon';return e});localStorage.setItem(k,JSON.stringify(p))}""", k)
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    # the board: one table, damage first, then Endless; ranks only for those who fought the boss
+    P.keyboard.press("u"); P.wait_for_timeout(900)
+    r["one table"] = P.locator(".hb-listp [role=tab]").count() == 0 and P.evaluate("()=>[...document.querySelectorAll('.hb-row')].map(e=>e.querySelector('.hb-rank').innerText+e.querySelector('.hb-who b').innerText.split(' #')[0]).join('|')") == "1Hero 2|2Hero 1|—Hero 0|—Hero 3"
+    r["heading"] = "Endless" in P.locator(".hb-colh").inner_text() and "Stage" not in P.locator(".hb-colh").inner_text(); r["open"] = P.locator(".sea-b .btn--primary").is_enabled()
+    for w, h in ((1440, 900), (844, 390), (740, 360), (667, 375)):   # every cell of a row stands under its heading, in one line
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250)
+        r[f"cells{w}"] = P.evaluate("()=>{const V=s=>[...document.querySelector(s).children].map(e=>e.getBoundingClientRect()).filter(b=>b.width),a=V('.hb-row'),c=V('.hb-colh');return a.every((b,i)=>!i||b.left>=a[i-1].right-1)&&a.at(-1).left-c.at(-1).left<14&&c.at(-1).left-a.at(-1).left<14}")
+    P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(200)
+    # an unfinished battle on the main menu: the boss and duels wait for it
+    P.keyboard.press("q"); P.wait_for_timeout(400); P.locator(".hub-cta").click(); P.wait_for_timeout(2300); P.evaluate("()=>document.querySelector('[data-menu-btn]').click()"); P.wait_for_timeout(200); P.locator(".set-modal button", has_text="Main Menu").click(); P.wait_for_timeout(700); P.keyboard.press("u"); P.wait_for_timeout(900)
+    P.locator(".hb-row").first.click(); P.wait_for_timeout(200)
+    r["locked"] = P.locator(".sea-b .btn--primary").is_disabled() and P.locator(".hb-detp .hb-fight").is_disabled() and "unfinished battle" in P.locator(".hb-tab").inner_text()
+    P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(300); r["unlocked"] = P.locator(".sea-b .btn--primary").is_enabled() and P.locator(".hb-detp .hb-fight").is_enabled()
+    # texts for a hero who has not reached Endless 20
+    r["texts"] = P.evaluate("()=>['The Hero Board, duels and the season boss open when you clear Endless stage 20 (your best: 3).','Opens when you clear Endless stage 20.','The skill at +5','Shown once the skill reaches +10','4 pieces','Endless 34'].filter(x=>T(x)===x)") == []
+    # martial arts: before +5 only its two branches, each with the skill as it really becomes
+    P.keyboard.press("e"); P.wait_for_timeout(500); r["preview"] = P.locator(".ma-o").count() == 2 and P.locator(".ma-far").count() == 2; says = P.locator(".ma-o").nth(1).locator(".ma-pv > span").nth(1).inner_text()
+    P.locator(".mv-book").click(); P.wait_for_timeout(300); P.locator(".br-opt").nth(1).click(); P.wait_for_timeout(300); r["as shown"] = P.locator(".ma-tx").inner_text() == says or (says, P.locator(".ma-tx").inner_text())
+    r["then +10"] = P.evaluate("()=>[...document.querySelectorAll('.ma-row')].map(e=>e.className.split(' ')[1]+e.querySelectorAll('.ma-o').length).join()") == "got1,next2,far0"
+    ROUND = "()=>[...document.querySelectorAll('.hq')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&Math.abs(b.width-b.height)>.6}).length"; r["round"] = []
+    # gear sets: the effect stands at the right edge; the item window goes with its tab
+    P.keyboard.press("w"); P.wait_for_timeout(500); r["sets"] = P.evaluate("()=>{const e=document.querySelector('.sl-d'),q=document.createRange();q.selectNodeContents(e);return Math.abs(q.getBoundingClientRect().right-e.getBoundingClientRect().right)<2&&getComputedStyle(e).textAlign==='right'}")
+    P.locator(".hero-right .icell").first.hover(); P.wait_for_timeout(200); a = P.locator(".tip-layer").count(); P.keyboard.press("t"); P.wait_for_timeout(500); r["tip"] = (a, P.locator(".tip-layer").count()) == (1, 0)
+    # the page of the blessing tree: every blessing once, by path where it belongs to one; index buttons of one size
+    P.keyboard.press("y"); P.wait_for_timeout(500); P.evaluate("()=>openCodex('c:blessings')"); P.wait_for_timeout(300)
+    r["bless"] = P.locator(".bh-r").count() == 39 and P.locator(".bh-p").count() == 6
+    for w, h in ((1440, 900), (844, 390), (667, 375)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250)
+        r[f"index{w}"] = P.evaluate("()=>new Set([...document.querySelectorAll('.cx-cats .btn')].map(e=>{const b=e.getBoundingClientRect();return Math.round(b.width)+'x'+Math.round(b.height)})).size") == 1
+        for key in "qwerty": P.keyboard.press(key); P.wait_for_timeout(300); r["round"].append(P.evaluate(ROUND))
+    r["round"] = not any(r["round"])
+    # one size: the hero is as tall in every battle, and nothing in the game is taller than the field was measured for
+    P.set_viewport_size({"width": 1440, "height": 900}); r["tallest"] = P.evaluate("()=>Object.keys(FOE_ART).every(k=>picM(k)+(FOE_ART[k].l||0)<=TALLEST+.001)&&getComputedStyle(document.documentElement)!==null")
+    P.keyboard.press("q"); P.wait_for_timeout(400); P.locator(".hub-cta").click(); P.wait_for_timeout(2300)
+    SC = [("normal", 1, 0), ("normal", 6, 1), ("normal", 10, 1), ("endless", 7, 0), ("endless", 20, 1), ("hunt_atk", 1, 1), ("hunt_def", 1, 1), ("hunt_spd", 1, 1), ("season", 1, 1), ("pvp", 1, 0)]
+    for w, h in ((1440, 900), (844, 390), (667, 375)):
+        P.set_viewport_size({"width": w, "height": h}); H = []
+        for m, s, b in SC:
+            js = "const n=newSeason(runToPlayer(r),{sid:null,seed:7});return {...n,autoMode:false}" if m == "season" else "const p=runToPlayer(r);const n=newDuel(p,heroCard({...p,charId:'x'}),{hid:'x',did:null,seed:5,now:1});return {...n,autoMode:false}" if m == "pvp" else \
+                "const h={seals:[],boss:0};const n=newRun({...runToPlayer(r),_huntDiff:0,_hunt:h},'%s',%d);const v=%s;return {...n,wave:v,enemies:makeWave(%d,v,n.tw,'%s',0,h),phase:'combat',targetIdx:0,pCR:100,autoMode:false}" % (m, s, "n.tw" if b else "2", s, m)
+            set_run(g, js); P.wait_for_timeout(650); H.append(P.evaluate("()=>document.querySelector('.unit.player').offsetHeight"))
+        r[f"size{w}"] = max(H) - min(H) <= 1 or H
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -2101,7 +2158,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

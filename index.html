@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.4</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.4b</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -439,6 +439,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .tipb-two{display:flex;gap:6px;max-width:calc(100vw - 12px)}.tipb-two .tipb{max-width:220px}
 .tipb .gp-l{color:var(--gold);font-weight:600;margin-bottom:3px}.tipb .gp-nm{font-weight:600;font-size:var(--fs-sm);margin-bottom:2px}.tipb .gp-b{display:flex;gap:4px;margin-bottom:3px;flex-wrap:wrap;align-items:center}
 .tipb .gp-m{color:var(--gold-hi);font-size:var(--fs-sm);font-weight:600}.tipb .gp-s{color:var(--text-2)}.tipb .gp-s.off{color:var(--text-3)}
+.ss{display:block}.ss-r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;padding:2px 0;line-height:1.3}.ss-r>b{white-space:nowrap;font-weight:600}.ss-r>span{text-align:right}
 .tipb .gp-set{margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.tipb .gp-d{margin-top:4px;font-weight:600;text-align:center}
 /* the page that shows when the game stops */
 .err-pg{padding:20px;color:var(--danger);background:var(--panel);font-family:monospace;font-size:var(--fs-lg)}.err-pg pre{white-space:pre-wrap;margin-top:10px}.err-pg p{font-family:inherit;font-size:var(--fs-md);color:var(--text)}.err-pg button{margin-top:10px;padding:8px 16px;cursor:pointer}
@@ -486,7 +487,8 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .cx-so.on,.cx-so:hover{background:var(--gold-wash)}.cx-so b{display:block;font-size:var(--fs-sm)}.cx-so .fs-xs{display:block}
 .cx{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:var(--sp-3)}
 .cx-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding-right:var(--sp-3)}
-.cx-cats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--sp-2)}.cx-cats .btn{gap:4px}
+/* v1.1.4b: one size for every index button */
+.cx-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:4px;margin-bottom:var(--sp-2)}.cx-cats .btn{gap:6px;min-width:0;min-height:38px;height:auto;padding:3px 8px;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.15}
 .cx-filter{display:grid;gap:6px;padding:8px;margin-bottom:var(--sp-2);background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}
 .cx-filter label{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:6px;font-size:var(--fs-sm)}.cx-filter .sel{width:100%}
 .cx-items{flex:1;min-height:0;overflow:auto}
@@ -502,8 +504,8 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .cx-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:var(--sp-3)}
 .cx-cell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}.cx-cell span{font-size:var(--fs-xs);color:var(--text-2)}.cx-cell b{font-size:var(--fs-md)}
 .cx-sec{margin-bottom:var(--sp-3)}.cx-sec h3{margin:0 0 6px;font-size:var(--fs-sm);letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.cx-sec p{margin:0 0 6px;line-height:1.55}
-.cx-chips{display:flex;flex-wrap:wrap;gap:6px}
-.cx-chip{min-height:34px;gap:6px;padding:0 10px}
+.cx-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:1fr;gap:6px}
+.cx-chip{min-height:38px;height:auto;gap:6px;padding:3px 10px;min-width:0;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.15}
 .cx-tag{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border-radius:14px;background:var(--gold-wash);font-size:var(--fs-xs);color:var(--text-2)}
 .cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
 .cx-card{flex-direction:column;gap:4px;min-height:84px;padding:8px;text-align:center}
@@ -513,7 +515,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .cx-tlink{border-color:transparent;background:transparent}
 .cx-br{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cx-brc{padding:6px;background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s)}
 .cx-brl{font-weight:700;color:var(--gold);text-align:center;margin-bottom:4px}.cx-bro{padding:4px 6px;margin-bottom:4px;border:1px solid var(--line);border-radius:var(--rad-s);background:var(--panel)}.cx-bro b{display:block;font-size:var(--fs-sm)}.cx-bro span{font-size:var(--fs-xs);color:var(--text-2)}
-.cx-bonus{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cx-bonus>span{text-align:right}.cx-bonus{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 @media(max-width:720px){.cx{grid-template-columns:minmax(0,1fr)}.cx-side{border-right:0;padding-right:0}.cx--page .cx-side{display:none}.cx--list .cx-page{display:none}
   .cx-search{flex:1 1 100%;order:3}.cx-br{grid-template-columns:minmax(0,1fr)}.cx-cats .btn{font-size:var(--fs-xs)}}
 
@@ -525,9 +527,14 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .hq-o{z-index:700}.hq-m{max-width:640px;max-height:min(86dvh,720px);display:flex;flex-direction:column;overflow:hidden;text-align:left;padding-bottom:0}
 .hq-h{display:flex;gap:8px;justify-content:flex-end;flex:none;margin-bottom:8px}.hq-h>:first-child{margin-right:auto}.hq-b{overflow:auto;min-height:0;padding:0 4px 16px 0}
 .cx-tb{margin-bottom:var(--sp-3)}.cx-tb td:first-child{font-weight:600}.cx-tb td:not(:first-child),.cx-tb th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-.cx-bs .cx-card{min-height:72px;border-top:3px solid var(--gold)}
+.cx-bs .cx-card{min-height:84px;border-top:3px solid var(--gold)}
 @media (max-height:500px) and (orientation:landscape){.hq-m{max-height:94dvh;padding:8px 10px 0}.hq-m .cx-hi{width:36px;height:36px;font-size:1.3rem}.hq-m .cx-h{margin-bottom:8px;padding-bottom:4px}.hq-m .cx-sec{margin-bottom:8px}
-  .hq-m .cx-h{padding-right:150px}.hq-h{position:absolute;right:10px;top:8px;z-index:2}.upb>.hq{right:40px;top:8px}.cx-bs{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.cx-bs .cx-card{min-height:54px;font-size:var(--fs-xs)}}
+  .hq-m .cx-h{padding-right:150px}.hq-h{position:absolute;right:10px;top:8px;z-index:2}.upb>.hq{right:40px;top:8px}.cx-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.cx-grid .cx-card{min-height:64px;font-size:var(--fs-xs)}}
+/* v1.1.4b: the page of the blessing tree */
+.cx-dl{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:6px 16px;margin:0 0 var(--sp-3);line-height:1.45}.cx-dl dt{font-weight:700}.cx-dl dd{margin:0}
+.bh-g{--pc:var(--line-strong);border:1px solid var(--line);border-left:3px solid var(--pc);border-radius:var(--rad-s);background:var(--inset);padding:2px 12px;margin-bottom:6px}
+.bh-p{display:flex;align-items:center;gap:8px;font-weight:700;padding:5px 0 3px;color:var(--gold)}
+.bh-r{display:grid;grid-template-columns:22px minmax(84px,auto) minmax(0,1fr);gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:var(--fs-sm);line-height:1.35}.bh-g>.bh-r:first-child{border-top:0}.bh-r>span:last-child{text-align:right}
 /* v1.0.8: one tab bar for both screens — under the header on computers, at the bottom on phones */
 .hub>.menu-top{order:0}.hub>.hub-nav{order:1}.hub>.hub-view{order:2}
 @media(min-width:721px){.hub-nav{border-top:0;border-bottom:1px solid var(--line)}.hub-tab{flex-direction:row;gap:8px;min-height:44px}.hub-tab .ht-i{font-size:1.25rem}.hub-tab .nav-k{position:static;margin-left:2px}.hub-tab .dot-new{top:5px;left:auto;right:6px}}
@@ -576,7 +583,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 .hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);text-align:left}
 .hp-sets,.hp-seals{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1)}
 .hp-set,.hp-seal{justify-content:flex-start;gap:8px;min-height:52px;padding:4px 8px;text-align:left}
-.hp-set b,.hp-seal b{display:block;font-size:var(--fs-sm)}.hp-sd{display:block;line-height:1.3}
+.hp-set>span>b,.hp-seal b{display:block;font-size:var(--fs-sm)}.hp-set .ss-r{padding:0;gap:8px}
 .hp-rar{display:flex;flex-wrap:wrap;gap:4px}
 .hp-r{display:inline-flex;gap:6px;align-items:center;font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--rad-s);background:var(--inset);border:1px solid var(--cat);color:var(--text)}
 .btn:has(>.hp-bf){min-height:44px;padding-left:6px}.hp-bf{display:inline-block;flex:none;width:36px;height:36px;margin-right:2px;vertical-align:middle;border-radius:50%;overflow:hidden;background:var(--inset);border:1px solid var(--line-strong)}
@@ -843,7 +850,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .hb-gdh{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin-bottom:2px}.hb-gdh>span:first-child{font-family:HoMaIcons,serif}
 .hb-gdm{display:flex;flex-wrap:wrap;gap:.1rem .6rem}
 @media(max-width:760px){.hb-main{grid-template-columns:1.6rem 1.8rem 1fr auto auto;grid-template-areas:"r e w s p" "a a a a a" "g g g g g";row-gap:.35rem}
-  .hb-rank{grid-area:r}.hb-el{grid-area:e}.hb-who{grid-area:w}.hb-art{grid-area:a;flex-direction:row;align-items:center;gap:.5rem}.hb-num:nth-of-type(1){grid-area:s}.hb-num:nth-of-type(2){grid-area:p}.hb-gear{grid-area:g}
   .hb-modal{width:100%;max-height:96vh;padding:14px 10px}}
 .mc-rec{display:block;font-size:var(--fs-xs);margin-top:2px;font-variant-numeric:tabular-nums}.mc-rec.ok{color:var(--hp)}.mc-rec.near{color:var(--text-2)}.mc-rec.low{color:var(--text)}.mc-rec.low::before{content:"▼ ";color:var(--danger)}
 .hp-rew .mc-rec{display:inline;margin-right:.6rem}
@@ -873,7 +879,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .hb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:.75rem;align-items:start;min-height:0}
 .hb-listp,.hb-detp{padding:.6rem;min-width:0}.hb-detp{position:sticky;top:0}
 .hb-colh,.hb-row{display:grid;grid-template-columns:2rem 2.4rem minmax(7rem,1.5fr) 3rem minmax(7rem,1.2fr) 3.2rem 4.4rem;gap:.5rem;align-items:center}
-.hb-colh{padding:0 .6rem .25rem}.hb-list{display:flex;flex-direction:column;gap:4px;overflow:auto}
+.hb-colh{padding:0 .6rem .25rem}.hb-colh>span:nth-child(6){white-space:nowrap}.hb-list{display:flex;flex-direction:column;gap:4px;overflow:auto}
 .hb-row{width:100%;text-align:left;padding:.4rem .6rem;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--inset)}
 .hb-row.sel{border-color:var(--gold);background:var(--gold-wash)}.hb-row.mine{box-shadow:inset 3px 0 0 var(--gold)}
 .hb-el.big{width:3.25rem;height:3.25rem;font-size:var(--fs-lg)}
@@ -952,7 +958,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .fxrow{min-height:0}.fxrow.empty{display:none}
   .wave-banner span{font-size:var(--fs-sm)}
   .hb-grid{grid-template-columns:minmax(0,1fr) minmax(260px,320px)}.hb-detp{display:block!important;max-height:calc(100dvh - 120px);overflow:auto}
-  .hb-sheet{display:none!important}.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 2.2rem 4rem 3.2rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
+  .hb-sheet{display:none!important}.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 3rem 4rem 3.2rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
   .modal{max-height:94dvh;overflow:auto}
   .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
   .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}
@@ -1041,7 +1047,7 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 /* v1.1.4: the painted ground (field.jsx). Its horizon lies 34% below the top edge, and object-position keeps it there on every shape of screen */
 .ar-bg{position:absolute;inset:0;background:linear-gradient(var(--sky-1),var(--sky-2) 34%,var(--gr-1) 34%,var(--gr-2))}
 .ar-bg::before{content:"";position:absolute;inset:0;background:var(--night) 50% 34%/cover no-repeat}[data-theme="giay-do"] .ar-bg::before{background-image:var(--day)}
-.unit{--m:1.7;--k:calc(1 - .1*var(--d,0));--mt:calc(21.765*min(1cqh,8.6px,.5cqw));--u:calc(var(--m)*var(--mt)*var(--k));position:absolute;bottom:calc(var(--base,60px) + var(--d,0)*var(--rise,36)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,bottom .35s,width .5s,height .5s}
+.unit{--m:1.7;--k:calc(1 - .1*var(--d,0));--u:calc(var(--m)*var(--mt)*var(--k));position:absolute;bottom:calc(var(--base,60px) + var(--d,0)*var(--rise,36)*1cqh);width:var(--u);height:var(--u);display:flex;align-items:flex-end;justify-content:center;color:var(--text);transition:left .35s,bottom .35s,width .5s,height .5s}
 .unit{left:calc(var(--x)*1%);transform:translateX(calc(var(--fx,.5)*-100%))}   /* the feet stand on the vector */
 .unit.can{cursor:pointer}
 /* v1.1.3g: no ring on the ground. A soft shadow keeps the figure standing; the element shows in the picture and beside the name, the target by the small arrow */
@@ -1230,7 +1236,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .wb-h{display:flex;align-items:center;gap:10px;padding-right:38px}.wb-m{display:flex;justify-content:space-between;font-size:var(--fs-md);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:5px}
 .wb-s{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;font-size:var(--fs-sm);flex:1;align-content:start}.wb-s>span{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}.wb-s .off{color:var(--text-2)}
 .wb-a{display:grid;grid-template-columns:repeat(3,auto);gap:8px}.wb-a .btn{white-space:nowrap}
-.set-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px}.sl{display:grid;grid-template-columns:24px auto auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:var(--fs-sm);padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);color:var(--text-2)}.sl .ico{font-size:1.05rem}.sl.on{color:var(--text);background:var(--gold-wash);border-color:var(--gold)}.sl-n{font-weight:700}
+.set-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px}.sl{display:grid;grid-template-columns:24px auto auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:var(--fs-sm);padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);color:var(--text-2)}.sl .ico{font-size:1.05rem}.sl.on{color:var(--text);background:var(--gold-wash);border-color:var(--gold)}.sl-n{font-weight:700}.sl-d{text-align:right}
 /* the bag's box has the same build, plus a table of what changes when the piece is worn: every stat keeps its place */
 .gh2 .bag-det{display:flex;flex-direction:column;gap:7px;margin-top:auto}.gh2 .bag-det>*{margin-top:0;margin-bottom:0}.gh2 .bag-det .wb-s{flex:none}.det-up .btn{flex:1}
 .swap-d{padding:6px 10px;border-radius:var(--rad-s);background:var(--inset);font-size:var(--fs-sm)}.swap-d b{font-weight:700}
@@ -1262,12 +1268,13 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 10px}}
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}
 /* ===== v1.1.4: one ruler =====
-   --mt is one metre in pixels: a person of 1.7 m is 37% of the field's height. --m is the height of a picture in metres, from field.jsx.
-   Before a boss (.giant) a metre gets shorter for everyone, until the boss's body (--bm) stands under its bar and its whole picture (--bp) inside the field.
+   --mt is one metre in pixels, --m the height of a picture in metres, from field.jsx. v1.1.4b: a metre is the same in every battle: as long as the tallest
+   creature of the game (--tall, 4.6 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
    The hero's picture has a margin (its body is 94.7% of it, the feet 2.2% above its lower edge), so it is drawn a little larger and lower to match. */
 .unit.player,.unit.rival,.unit.rival.boss,.unit.clone{--m:1.795}
-.giant .unit{--room:100cqh - var(--base,60px) - .08*var(--rise,36)*1cqh;
-  --mt:min(21.765*min(1cqh,8.6px,.5cqw),(var(--room) - var(--bar,80px))/(var(--bm)*.992),(var(--room) - 4px)/(var(--bp)*.992))}
+.unit{--tall:4.6;--mt:min(187px,9.2cqw,(100cqh - var(--base,60px) - .08*var(--rise,36)*1cqh - 4px)/(var(--tall)*.992))}
+/* the bar of a boss stands on the left, over the hero's side, so a tall boss has the whole height on the right */
+.giant .boss-bar{left:10px;transform:none}
 .unit.player .hero-pic,.unit.rival .hero-pic,.unit.clone .hero-pic{margin-bottom:calc(var(--u)*-.022)}
 /* v1.1.3h: common monsters and elites are painted too. They use the hero's own scale, so a person is as tall as a person; those that fly keep their
    shadow on the ground (--lf = how far up, in heights of the picture) */
@@ -1306,7 +1313,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .el-dot{font-size:.72em}.uh-b>.el-dot{font-size:.62rem}
   .uh-mx{display:none}   /* a phone keeps the name whole; the bar shows the rest */
   .unit.enemy.pic .u-head{width:62px}.unit.enemy.pic.elite .u-head{width:74px}.unit.enemy.pic .u-head.is-t{width:128px}.unit.enemy.pic.elite .u-head.is-t{width:132px}.u-head.is-t .uh-fx{flex-wrap:nowrap}
-  .unit{--bar:56px}.unit .u-head:has(.fxc){--th:36px}.unit .u-head.is-t:has(.fxc){--th:46px}.unit.at-r{--cap:45px}
+  .unit .u-head:has(.fxc){--th:36px}.unit .u-head.is-t:has(.fxc){--th:46px}.unit.at-r{--cap:45px}
   .tgt-m,.unit.boss.pic .tgt-m{bottom:-9px;border-width:0 6px 8px}
 }
 /* v1.1.3h: painted portraits. The paper keeps its colour in both themes; in Kim Dạ it is a little darker, like a picture in a dim room */
@@ -1428,13 +1435,18 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .ma-pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:16px 20px;flex:1;min-height:0}
 .ma-in{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}.ma-tx{margin:0;font-size:var(--fs-md);line-height:1.5}.ma-dl{margin:0}.ma-dl>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ma-dl dt{color:var(--text-2)}.ma-dl dd{margin:0;font-weight:700;text-align:right}
 .ma-rd{margin-top:auto;display:flex;flex-direction:column;gap:8px;text-align:center}.ma-rd .btn{min-height:44px}
-.ma-br{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;padding:14px;border-radius:var(--rad-m);background:var(--inset);min-height:0}
+.ma-br{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--rad-m);background:var(--inset);min-height:0}
 .ma-row{display:grid;grid-template-columns:52px repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;min-height:0}.ma-l{place-self:center;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--line-strong);background:var(--panel)}
 .got>.ma-l{background:var(--gold-fill);border-color:var(--gold-fill);color:var(--on-gold-fill)}.next>.ma-l{border:3px solid var(--gold-hi)}
 .ma-o{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:var(--rad-s);background:var(--panel);min-width:0;font-size:var(--fs-sm);line-height:1.35;overflow:hidden}.ma-o>b{font-size:var(--fs-md)}
 .next>.ma-o{border:2px solid var(--gold-hi);background:var(--panel-raised,var(--panel))}.ma-o.on{border:2px solid var(--hp);background:var(--panel-raised,var(--panel))}.ma-o.no{border-style:dashed;background:transparent;color:var(--text-2)}.far>.ma-o{background:transparent}.ma-ok{color:var(--hp);font-weight:700}
 [data-theme="giay-do"] .ma-o.on{border-color:#2f6b33}[data-theme="giay-do"] .ma-ok{color:#23562a}
 .ma-none{flex:1;display:grid;place-items:center;text-align:center;color:var(--text-2);padding:24px}.ma .sp-body{max-width:640px}
+/* v1.1.4b: a passed milestone and a distant one take one line; the next one has the room */
+.ma-row{flex:0 0 auto}.ma-row.next{flex:0 1 auto;min-height:0}.ma-row>.ma-far,.ma-row.got>.ma-o:only-of-type{grid-column:2/-1}.ma-far{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 14px;border:1px dashed var(--line-strong);border-radius:var(--rad-s);color:var(--text-2);font-size:var(--fs-sm)}
+.next>.ma-o{justify-content:flex-start;gap:8px;padding:14px 16px 18px;overflow:auto;font-size:var(--fs-md);line-height:1.45}.next>.ma-o>b{font-size:var(--fs-lg)}.ma-pv{display:flex;flex-direction:column;gap:3px;padding-top:8px;border-top:1px solid var(--line)}.ma-pl{font-size:var(--fs-xs);color:var(--text-2)}
+.got>.ma-o.on{position:relative;padding-right:96px}.got>.ma-o .ma-ok{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+.ma-tabs .btn.hq{flex:none;width:22px;height:22px;min-width:22px;min-height:22px;padding:0}
 /* fusion */
 .fu{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.5fr);gap:20px;flex:1;min-height:0}.fu-t{display:flex;flex-direction:column;gap:14px}.fu-2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}.fu-p{font-size:var(--fs-xl);color:var(--text-2)}
 .fu-s{flex-direction:column;gap:4px;min-height:132px;min-width:0;padding:8px;border-width:2px;white-space:normal;text-align:center}.fu-s.cat-b{border-color:var(--cat)}.fu-s .cut{max-width:100%}.fu-r{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
@@ -1458,6 +1470,10 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .ma .sp-row{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) minmax(96px,.9fr) auto;gap:6px;align-items:center}.ma .sp-row .sel{width:100%;min-width:0;grid-column:auto;grid-row:auto}.ma .sp-row .sp-name{min-width:0;overflow:hidden}.ma .sp-row .sp-arrows{grid-column:auto;grid-row:auto}}
 @media (max-width:760px) and (max-height:500px){.ma .sp-row{grid-template-columns:auto auto minmax(0,1fr) minmax(86px,.9fr) auto}}
 @media (max-width:700px) and (max-height:500px){.ma-bd{grid-template-columns:minmax(128px,.4fr) minmax(0,1.5fr)}.ma-row{grid-template-columns:28px repeat(2,minmax(0,1fr));gap:4px}.ma-l{width:28px;height:28px;font-size:var(--fs-2xs)}.ma-s{padding:2px 6px;gap:6px}.ma-si{font-size:1.3rem}.ma-tabs .btn{min-height:34px}}
+@media (max-height:500px) and (orientation:landscape){.ma-row.next{flex:1 1 0}.ma-far{min-height:28px;padding:1px 8px;font-size:var(--fs-xs)}.far>.ma-l{width:28px;height:28px;font-size:var(--fs-2xs)}.next>.ma-o{padding:4px 9px;gap:2px;font-size:var(--fs-xs);line-height:1.3}.next>.ma-o>b{font-size:var(--fs-sm)}.ma-pv{display:block;padding-top:3px}.ma-pl::after{content:": "}.got>.ma-o.on{padding-right:78px}.got>.ma-o .ma-ok{top:50%;right:8px}}
+@media (max-width:760px) and (max-height:500px){.ma-row.far{display:none}.next>.ma-o{display:block;padding:3px 7px;font-size:var(--fs-2xs);line-height:1.22}.next>.ma-o>b{margin:0 6px 0 0}.ma-pv{margin-top:2px;padding-top:2px}
+  .got>.ma-o.on{padding:1px 70px 1px 8px;display:flex;align-items:baseline;white-space:nowrap}.got>.ma-o>span:not(.ma-ok){overflow:hidden;text-overflow:ellipsis}.ma-row.got>.ma-l{width:24px;height:24px}}
+@media (min-width:1101px) and (max-height:800px){.next>.ma-o{font-size:var(--fs-sm);line-height:1.38;padding:8px 14px 10px;gap:5px}.next>.ma-o>b{font-size:var(--fs-md)}.ma-pv{padding-top:5px}.ma-far{min-height:36px}.got>.ma-o{padding-top:5px;padding-bottom:5px}}
 /* v1.1.4 opening: a title bar, then the choice on the left and what it means on the right — one screen, no scrolling, from a 667 px phone up */
 .modal.cs-open{--ring:min(420px,100vh - 250px);width:min(960px,100% - 24px);display:grid;grid-template:auto minmax(0,1fr) / auto minmax(300px,1fr);gap:16px 24px;padding:20px 24px}
 .cs-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -1556,7 +1572,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .sea-h p{margin:4px 0 0;line-height:1.45}
 .sea-r{display:grid;grid-template-columns:minmax(84px,.42fr) minmax(0,1fr);gap:5px 12px;margin:0;font-size:var(--fs-sm);line-height:1.4}.sea-r dt{font-weight:700}.sea-r dd{margin:0}
 .so-l{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:3px;font-size:var(--fs-sm)}.so-l li{counter-increment:s;display:grid;grid-template-columns:1.6rem minmax(0,.8fr) minmax(0,1.3fr);gap:8px;padding:4px 8px;border-radius:6px;background:var(--inset);line-height:1.35}
-.so-l li::before{content:counter(s);font-weight:700;color:var(--el-void)}.so-l li.open{background:var(--gold-wash)}
+.so-l li>span{text-align:right}.so-l li::before{content:counter(s);font-weight:700;color:var(--el-void)}.so-l li.open{background:var(--gold-wash)}
 .sea-w{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--inset)}.sea-wp{flex:none;width:54px;aspect-ratio:3/4;border-radius:6px;overflow:hidden;border:2px solid var(--gold)}.sea-wp .hero-por{width:100%;height:100%}
 .sea-num{font-size:clamp(2rem,6vw,3rem);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .sea-bars{display:grid;gap:8px;font-size:var(--fs-sm)}.sea-bars>div{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) 4.5rem;gap:10px;align-items:center}.sea-bars i{height:12px;border-radius:3px;background:linear-gradient(var(--el-void),var(--el-void)) 0/var(--w) 100% no-repeat,var(--inset)}.sea-bars b{text-align:right}
@@ -1566,12 +1582,12 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* Hero Board with one more column */
 @media(min-width:1000px){.hb-colh,.hb-row{grid-template-columns:2rem 2.4rem minmax(7rem,1.5fr) 2.8rem minmax(6.5rem,1.1fr) 2.8rem 4.6rem 4.2rem}}
 .hb-row .hb-sea{color:var(--el-void);font-variant-numeric:tabular-nums}.hb-el .hero-face{width:100%;height:100%}
-@media(max-width:700px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 2.2rem 4rem 3.2rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
+@media(max-width:700px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 3rem 4rem 3.2rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
   .sea-b{grid-template-columns:auto minmax(0,1fr) auto;padding:6px 10px}.sea-b .sea-me{grid-column:2/-1;text-align:left}}
 @media(max-height:500px) and (orientation:landscape){.sea-b .sea-f{width:38px;height:38px}.sea-b{padding:4px 10px}}
-@media(min-width:701px) and (max-width:999px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.2rem minmax(0,1fr) 2.2rem 4rem 3.2rem;gap:.35rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
+@media(min-width:701px) and (max-width:999px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.2rem minmax(0,1fr) 3rem 4rem 3.2rem;gap:.35rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
 @media(max-height:500px) and (orientation:landscape){.sea-b{grid-template-columns:auto minmax(0,1fr) auto auto}.sea-b .sea-me{grid-column:auto;text-align:right}}
-@media(max-height:500px) and (max-width:780px) and (orientation:landscape){.hb-colh,.hb-row{grid-template-columns:1.3rem minmax(0,1fr) 2rem 3.6rem;gap:.35rem}.hb-colh>span:nth-child(2),.hb-row>.hb-el,.hb-colh>span:nth-child(8),.hb-row>.hb-sea+.hb-num{display:none}.hb-tab .hb-listp .seg .btn{padding:0 7px;font-size:var(--fs-xs)}}
+@media(max-height:500px) and (max-width:780px) and (orientation:landscape){.hb-colh,.hb-row{grid-template-columns:2rem minmax(0,1fr) 2.8rem 3.6rem;gap:.35rem}.hb-colh>span:nth-child(2),.hb-row>.hb-el,.hb-colh>span:nth-child(8),.hb-row>.hb-sea+.hb-num{display:none}.hb-who b{white-space:normal;line-height:1.2}.hb-row .hb-code{display:none}}
 /* profile pictures */
 .hub-char .hc-fig .hc-av.btn{position:absolute;right:8px;bottom:8px;z-index:2;width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--text);background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .hc-av::after{content:"";position:absolute;inset:-7px}
@@ -15826,6 +15842,36 @@ Object.assign(I18N_VI, {
   "Painted grounds for every mode, a slim boss bar, and bosses of the Story in all five colours": "Nền tranh mực cho từng chế độ, thanh boss gọn hơn, boss Cốt truyện có đủ năm màu hệ",
   "A Basics section with tables worked out from the game itself. The ? buttons open the page you need": "Mục Cơ bản với các bảng tính thẳng từ game. Nút ? mở đúng trang bạn cần"
 });
+Object.assign(I18N_VI, {
+  "🔒 Finish or abandon the unfinished battle first": "🔒 Hãy đánh xong hoặc bỏ trận đang dở trước",
+  "The season boss and duels open again once it is finished or abandoned.": "Boss mùa và song đấu mở lại khi bạn đánh xong hoặc bỏ trận đó.",
+  "Locked during another battle.": "Đang khóa vì bạn còn một trận khác.",
+  "Wear a martial art first.": "Hãy mặc một công pháp trước.",
+  "🔒 A battle is in progress: you can look, but duels and the season boss are locked.": "🔒 Đang trong trận: bạn xem được, nhưng song đấu và boss mùa tạm khóa.",
+  "Everyone can look. The Hero Board, duels and the season boss open when you clear Endless stage 20. The board and duels also need shared play data; without it, battles with the season boss are only practice.": "Ai cũng xem được. Bảng Anh Hùng, song đấu và boss mùa mở khi bạn vượt ải Vô Tận 20. Riêng ghi danh và song đấu cần chia sẻ dữ liệu chơi; nếu không, trận boss mùa chỉ là đánh tập.",
+  "The Hero Board, duels and the season boss open at Endless stage 20.": "Bảng Anh Hùng, song đấu và boss mùa mở ở ải Vô Tận 20."
+});
+Object.assign(I18N_VI_NUM, {
+  "The Hero Board, duels and the season boss open when you clear Endless stage # (your best: #).": "Bảng Anh Hùng, song đấu và boss mùa mở khi bạn vượt ải Vô Tận # (cao nhất của bạn: #).",
+  "Opens when you clear Endless stage #.": "Mở khi bạn vượt ải Vô Tận #.",
+  "Endless #": "Vô Tận #",
+  "The skill at #": "Chiêu ở mốc #",
+  "Shown once the skill reaches #": "Hiện ra khi chiêu đạt #",
+  "# pieces": "# món"
+});
+Object.assign(I18N_VI, {
+  "Your hero and every creature keep one size in all stages and modes; before, the view stepped back by a different amount for each boss. The bar of a boss stands on the left, so tall bosses have room": "Nhân vật và mọi con quái giữ nguyên một kích thước ở mọi ải và chế độ; trước đây khung hình lùi xa gần khác nhau theo từng trùm. Thanh máu trùm nằm bên trái để trùm cao có đủ chỗ",
+  "One table instead of three, ranked by the damage dealt to the season boss. Who has not fought it yet follows by Endless stage": "Một bảng duy nhất thay cho ba, xếp theo sát thương gây ra cho boss mùa. Ai chưa đánh boss thì xếp sau, theo ải Vô Tận",
+  "The season boss and duels are locked while another battle waits to be finished": "Boss mùa và song đấu tạm khóa khi bạn còn một trận đang dở",
+  "The texts say what opens at Endless stage 20: the Hero Board, duels and the season boss": "Mô tả ghi rõ những gì mở ở ải Vô Tận 20: Bảng Anh Hùng, song đấu và boss mùa",
+  "On small phones every value stands under its heading again": "Trên điện thoại nhỏ, mỗi giá trị lại nằm đúng dưới đề mục của nó",
+  "Upgrade branches are shown one milestone at a time: the two choices of the next one, each with the skill as it would be then": "Nhánh nâng cấp hiện theo từng mốc: chỉ hai lựa chọn của mốc kế tiếp, kèm chiêu sẽ ra sao khi chọn",
+  "The ? button is round again": "Nút ? tròn trở lại",
+  "The page of the blessing tree is laid out anew, one blessing per line, by path": "Trang Cây phúc tinh được sắp xếp lại: mỗi phúc tinh một dòng, chia theo hướng",
+  "Index buttons have one size": "Các nút chỉ mục cùng một kích thước",
+  "Set bonuses: name and number of pieces on the left, effect on the right, on every screen": "Hiệu ứng bộ: tên và số món ở lề trái, hiệu ứng ở lề phải, trên mọi màn hình",
+  "The item window closes when you change tabs with a key": "Khung thông tin trang bị tự đóng khi bạn chuyển thẻ bằng phím"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16206,7 +16252,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.4")), React.createElement("div", {
+  }, "v1.1.4b")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -19014,6 +19060,17 @@ function Tooltip({
     equipped: equipped
   }));
 }
+function SetSteps({
+  st,
+  limit
+}) {
+  return React.createElement("span", {
+    className: "ss"
+  }, setSteps(st).slice(0, limit || 9).map(([n, b]) => React.createElement("span", {
+    key: n,
+    className: "ss-r"
+  }, React.createElement("b", null, `${n} pieces`), React.createElement("span", null, b.desc))));
+}
 function GearPanel({
   it,
   label,
@@ -19051,9 +19108,9 @@ function GearPanel({
     className: "b"
   }, React.createElement("span", {
     "data-notr": true
-  }, st.icon), " ", React.createElement("span", null, st.name)), setSteps(st).map(([n, b]) => React.createElement("div", {
-    key: n
-  }, `${n}: ${b.desc}`))), children);
+  }, st.icon), " ", React.createElement("span", null, st.name)), React.createElement(SetSteps, {
+    st: st
+  })), children);
 }
 function TooltipBody({
   tip,
@@ -21146,6 +21203,25 @@ function SkillPage({
     });
     return o;
   }, [m, art.id]);
+  const next = useMemo(() => {
+    if (!nx) return null;
+    let b = {
+      ...m
+    };
+    for (let L = lv + 1; L <= nx; L++) b = {
+      ...b,
+      skillLv: L,
+      ...(b.power ? {
+        power: +(b.power * 1.08).toFixed(3)
+      } : {})
+    };
+    return {
+      b,
+      after: (tb[nx] || []).map(o => o.f({
+        ...b
+      }))
+    };
+  }, [m, nx, art.id]);
   return React.createElement("div", {
     className: "ma-pg"
   }, React.createElement("div", {
@@ -21178,14 +21254,22 @@ function SkillPage({
     }, React.createElement("span", {
       className: "ma-l",
       "data-notr": true
-    }, `+${L}`), (tb[L] || []).map(o => {
+    }, `+${L}`), st === "far" ? React.createElement("div", {
+      className: "ma-far"
+    }, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "\uD83D\uDD12"), React.createElement("span", null, `Shown once the skill reaches +${L - 5}`)) : (tb[L] || []).filter(o => st === "next" || !m.br?.[L] || m.br[L] === o.n).map((o, k) => {
       const on = m.br?.[L] === o.n;
       return React.createElement("div", {
         key: o.n,
-        className: `ma-o${on ? " on" : st === "got" && m.br?.[L] ? " no" : ""}`
-      }, React.createElement("b", null, o.n), React.createElement("span", null, branchText(o, before[L] || m)), on && React.createElement("span", {
+        className: `ma-o${on ? " on" : ""}`
+      }, React.createElement("b", null, o.n), React.createElement("span", null, branchText(o, st === "next" ? next.b : before[L] || m)), on && React.createElement("span", {
         className: "ma-ok"
-      }, "Chosen"));
+      }, "Chosen"), st === "next" && React.createElement("span", {
+        className: "ma-pv"
+      }, React.createElement("span", {
+        className: "ma-pl"
+      }, `The skill at +${L}`), React.createElement("span", null, skillText(next.after[k], art))));
     }));
   })));
 }
@@ -22487,6 +22571,7 @@ const FOE_ART = {
     h: .32
   }
 };
+const TALLEST = 4.6;
 const picM = id => {
   const a = FOE_ART[id];
   return a.m / (a.b || 1);
@@ -22506,17 +22591,6 @@ const foeVars = e => {
     "--hx": a.h,
     "--lf": R((a.l || 0) / h)
   };
-};
-const viewVars = run => {
-  const b = run.enemies.find(e => e.isBoss && !isRival(e)),
-    a = b && FOE_ART[b.defId];
-  return a ? {
-    "--bm": a.full ? picM(b.defId) : a.m,
-    "--bp": picM(b.defId) * (1 + (a.l || 0) / picM(b.defId))
-  } : b ? {
-    "--bm": 4,
-    "--bp": 4
-  } : undefined;
 };
 const FIELD_BG = {
   normal: "story",
@@ -23438,8 +23512,7 @@ function BattleView({
   }, React.createElement("div", {
     className: `battle-left${inFight ? "" : " is-rest"}`
   }, React.createElement("div", {
-    className: `arena2${run.enemies.some(e => e.isBoss && !isRival(e)) ? " giant" : ""}`,
-    style: viewVars(run)
+    className: `arena2${run.enemies.some(e => e.isBoss && !isRival(e)) ? " giant" : ""}`
   }, React.createElement(ArenaGround, {
     mode: run.mode
   }), React.createElement("div", {
@@ -24750,6 +24823,25 @@ function CharSelectModal({
   }, "Restore a hero with a code")))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.4b",
+  date: "23/12/2026",
+  changes: [{
+    cat: "Battle",
+    items: ["Your hero and every creature keep one size in all stages and modes; before, the view stepped back by a different amount for each boss. The bar of a boss stands on the left, so tall bosses have room"]
+  }, {
+    cat: "Hero Board",
+    items: ["One table instead of three, ranked by the damage dealt to the season boss. Who has not fought it yet follows by Endless stage", "The season boss and duels are locked while another battle waits to be finished", "The texts say what opens at Endless stage 20: the Hero Board, duels and the season boss", "On small phones every value stands under its heading again"]
+  }, {
+    cat: "Martial Arts",
+    items: ["Upgrade branches are shown one milestone at a time: the two choices of the next one, each with the skill as it would be then", "The ? button is round again"]
+  }, {
+    cat: "Encyclopedia",
+    items: ["The page of the blessing tree is laid out anew, one blessing per line, by path", "Index buttons have one size"]
+  }, {
+    cat: "Equipment",
+    items: ["Set bonuses: name and number of pieces on the left, effect on the right, on every screen", "The item window closes when you change tabs with a key"]
+  }]
+}, {
   ver: "v1.1.4",
   date: "23/12/2026",
   changes: [{
@@ -26376,6 +26468,31 @@ function CxSec({
     className: "cx-sec"
   }, React.createElement("h3", null, t), children);
 }
+function CxBless({
+  t,
+  i
+}) {
+  const L = BLESS_NODES.filter(n => n.tier === i),
+    row = n => React.createElement("div", {
+      key: n.id,
+      className: "bh-r"
+    }, React.createElement("span", {
+      className: "cx-ci"
+    }, n.icon), React.createElement("b", null, n.name), React.createElement("span", null, blessText(n)));
+  const by = L.some(n => n.path) ? [1, 2, 3].map(p => [BLESS_NODES.find(n => n.tier === 1 && n.n === p), L.filter(n => n.path === p)]) : null;
+  return React.createElement(CxSec, {
+    t: `Lv.${t.lv} · ${t.q}`
+  }, by ? by.map(([p, l]) => React.createElement("div", {
+    key: p.id,
+    className: `bh-g bp${p.n}`
+  }, React.createElement("div", {
+    className: "bh-p"
+  }, React.createElement("span", {
+    className: "cx-ci"
+  }, p.icon), React.createElement("span", null, p.name)), l.map(row))) : React.createElement("div", {
+    className: "bh-g"
+  }, L.map(row)));
+}
 function CxRel({
   keys
 }) {
@@ -26523,15 +26640,18 @@ function CodexPage({
     if (!c) return null;
     return React.createElement("article", {
       className: "cx-art"
-    }, head(c.i, c.n), c.body.map(([t, d]) => React.createElement(CxSec, {
+    }, head(c.i, c.n), c.table === "bless" ? React.createElement("dl", {
+      className: "cx-dl"
+    }, c.body.map(([t, d]) => React.createElement(React.Fragment, {
+      key: t
+    }, React.createElement("dt", null, t), React.createElement("dd", null, d)))) : c.body.map(([t, d]) => React.createElement(CxSec, {
       key: t,
       t: t
-    }, React.createElement("p", null, d))), c.table === "bless" && BLESS_TIERS.map((t, i) => React.createElement(CxSec, {
+    }, React.createElement("p", null, d))), c.table === "bless" && BLESS_TIERS.map((t, i) => React.createElement(CxBless, {
       key: t.lv,
-      t: `Lv.${t.lv} · ${t.q}`
-    }, React.createElement(CxInfo, {
-      items: BLESS_NODES.filter(n => n.tier === i + 1).map(n => [n.name, blessText(n)])
-    }))), React.createElement(CxRel, {
+      t: t,
+      i: i + 1
+    })), React.createElement(CxRel, {
       keys: c.links
     }));
   }
@@ -28570,6 +28690,7 @@ function SeasonDetail({
   onFight,
   canFight,
   locked,
+  why,
   me,
   over,
   firstName,
@@ -28621,6 +28742,7 @@ function SeasonDetail({
     onFight,
     canFight,
     locked,
+    why,
     me
   }));
 }
@@ -28628,6 +28750,7 @@ function SeasonFight({
   onFight,
   canFight,
   locked,
+  why,
   me
 }) {
   return React.createElement("div", {
@@ -28639,7 +28762,7 @@ function SeasonFight({
     "data-notr": true
   }, me.best.toLocaleString("en-US")), me.rank ? React.createElement("span", null, ` · rank ${me.rank}`) : null) : "No battle recorded yet.", React.createElement("span", {
     className: "fs-xs c-2 sea-pub"
-  }, "Others can watch your best battle.")), React.createElement("button", {
+  }, why || "Others can watch your best battle.")), React.createElement("button", {
     className: "btn btn--primary hb-fight",
     disabled: !canFight || locked,
     onClick: onFight
@@ -29401,7 +29524,7 @@ function HeroDetail({
     className: "btn btn--primary hb-fight",
     disabled: !canFight || locked,
     onClick: onChallenge,
-    title: locked ? "Duels are locked during a battle" : undefined
+    title: locked ? "Locked during another battle." : undefined
   }, locked ? "🔒 Challenge" : "⚔ Challenge")));
 }
 const badPart = w => /skill|martial/.test(w) ? "Martial Art" : /gear|stat|enhance/.test(w) ? "Gear" : "Hero";
@@ -29419,9 +29542,10 @@ function HeroBoardView({
   flash,
   onAskData,
   locked,
+  paused,
   onRecover
 }) {
-  const [tab, setTab] = useState("sea");
+  const shut = locked || !!paused;
   const [data, setData] = useState(null);
   const [seaT, setSeaT] = useState(null);
   const [near, setNear] = useState(null);
@@ -29483,13 +29607,23 @@ function HeroBoardView({
       } else if (j?.error !== "card") flash(j?.error === "stage" ? "⏳ Your next Endless clear (stage 20 or higher) enters your hero" : "❌ The Hero Board cannot be reached");
     });
   };
-  const list = tab === "sea" ? seaT : data;
-  const rows = tab === "near" ? near || [] : list?.top || [];
-  const showBoss = sel === "boss" || !sel && tab === "sea";
-  const cur = showBoss ? null : rows.find(x => x.hid === sel) || rows[0] || null;
-  const seaRow = (seaT?.top || []).findIndex(x => x.hid === myHid && x.sea > 0);
+  const ready = seaT && data,
+    down = ready && seaT.error && data.error,
+    seaTop = (seaT?.top || []).filter(x => x.sea > 0);
+  const rows = useMemo(() => {
+    const m = new Map();
+    [...seaTop, ...(data?.top || []), ...(near || [])].forEach(x => m.has(x.hid) || m.set(x.hid, x));
+    return [...m.values()].sort((a, b) => (b.sea || 0) - (a.sea || 0) || (b.sea || 0 ? 0 : (b.best || 0) - (a.best || 0)));
+  }, [seaT, data, near]);
+  const rankOf = x => {
+    const i = seaTop.findIndex(y => y.hid === x.hid);
+    return i < 0 ? null : i + 1;
+  };
+  const cur = sel && sel !== "boss" ? rows.find(x => x.hid === sel) || null : null,
+    showBoss = !cur;
+  const seaRow = seaTop.findIndex(x => x.hid === myHid);
   const seaMe = seaRow >= 0 ? {
-    best: seaT.top[seaRow].sea,
+    best: seaTop[seaRow].sea,
     rank: seaRow + 1
   } : BOARD.sea(player.charId);
   const seaOpen = best >= SEASON.from && !!player.martial;
@@ -29497,20 +29631,20 @@ function HeroBoardView({
     player: player,
     onFight: onSeason,
     canFight: seaOpen,
-    locked: locked,
+    locked: shut,
+    why: shut ? "Locked during another battle." : best < SEASON.from ? `Opens when you clear Endless stage ${SEASON.from}.` : !player.martial ? "Wear a martial art first." : null,
     me: seaMe,
     over: !!seaT?.over,
     firstName: seaT?.top?.[0]?.name,
     onClose: onClose
   });
-  const myRank = (data?.top || []).findIndex(x => x.hid === myHid);
-  const status = mine ? myRank >= 0 ? `rank ${myRank + 1}` : mine.status === "wait" ? "appears after your next logged clear" : "on the board" : null;
+  const status = mine ? seaRow >= 0 ? `rank ${seaRow + 1}` : mine.status === "wait" ? "appears after your next logged clear" : "on the board" : null;
   const detail = cur && React.createElement(HeroDetail, {
     x: cur,
     me: player,
     mine: cur.hid === myHid,
     canFight: canFight,
-    locked: locked,
+    locked: shut,
     onChallenge: () => onChallenge(cur),
     onWatch: onWatch,
     onReport: () => BOARD.report(cur.hid, "player report").then(() => flash("Thank you — the entry will be checked"))
@@ -29527,7 +29661,7 @@ function HeroBoardView({
     className: "hb-mine"
   }, React.createElement("span", {
     className: "fs-sm"
-  }, mine ? React.createElement(React.Fragment, null, "Your entry: ", React.createElement("b", null, status), " · ", React.createElement("span", null, `Stage ${mine.best}`), mine.why ? React.createElement("span", {
+  }, mine ? React.createElement(React.Fragment, null, "Your entry: ", React.createElement("b", null, status), " · ", React.createElement("span", null, `Endless ${mine.best}`), mine.why ? React.createElement("span", {
     className: "c-w"
   }, " · ⚠ ", React.createElement("span", null, "Unverified")) : null) : "Your hero is entered automatically."), !mine && React.createElement("button", {
     className: "btn btn--sm",
@@ -29550,12 +29684,12 @@ function HeroBoardView({
     onClick: onAskData
   }, "Open the form")) : !l2 ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "fs-sm f1"
-  }, "Everyone can look. Heroes who share their play data are entered on the board at Endless stage 20 and can fight duels."), React.createElement("button", {
+  }, "Everyone can look. The Hero Board, duels and the season boss open when you clear Endless stage 20. The board and duels also need shared play data; without it, battles with the season boss are only practice."), React.createElement("button", {
     className: "btn btn--primary btn--sm",
     onClick: onAskData
   }, "Share play data")) : best < PVP_RULES.boardFrom ? React.createElement("span", {
     className: "fs-sm"
-  }, `Your hero is entered automatically when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null), (bad != null || waits) && React.createElement("div", {
+  }, `The Hero Board, duels and the season boss open when you clear Endless stage ${PVP_RULES.boardFrom} (your best: ${best}).`) : null), (bad != null || waits) && React.createElement("div", {
     className: "inset hb-me fs-sm",
     role: "status"
   }, bad != null ? React.createElement("span", {
@@ -29565,7 +29699,18 @@ function HeroBoardView({
   }, "\u26A0 "), React.createElement("span", null, "Your entry still shows an older build: the server did not accept a part of the new one."), " ", React.createElement("b", null, badPart(bad)), " ", React.createElement("span", {
     className: "c-2",
     "data-notr": true
-  }, "(", bad, ")")) : React.createElement("span", null, "Your new gear shows on the board after it has cleared an Endless stage.")), React.createElement("div", {
+  }, "(", bad, ")")) : React.createElement("span", null, "Your new gear shows on the board after it has cleared an Endless stage.")), paused && React.createElement("div", {
+    className: "inset hb-me",
+    role: "status"
+  }, React.createElement("span", {
+    className: "fs-sm f1"
+  }, React.createElement("b", null, "An unfinished battle is waiting."), " ", React.createElement("span", null, "The season boss and duels open again once it is finished or abandoned.")), React.createElement("button", {
+    className: "btn btn--sm btn--primary",
+    onClick: paused.resume
+  }, "\u2694 Resume Battle"), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: paused.abandon
+  }, "Abandon it")), React.createElement("div", {
     className: "sea-b"
   }, React.createElement("span", {
     className: "sea-f"
@@ -29582,40 +29727,20 @@ function HeroBoardView({
   }, fmtDmg(seaMe.best)), seaMe.rank ? React.createElement("span", null, ` · rank ${seaMe.rank}`) : null) : null), React.createElement("span", {
     className: "row gap-2"
   }, React.createElement("button", {
-    className: `btn${sel === "boss" || !sel && tab === "sea" ? " is-sel" : ""}`,
+    className: `btn${showBoss ? " is-sel" : ""}`,
     onClick: () => {
       setSel("boss");
       setSheet(true);
     }
   }, "Details"), React.createElement("button", {
     className: "btn btn--primary",
-    disabled: !seaOpen || locked,
+    disabled: !seaOpen || shut,
     onClick: onSeason
-  }, !seaOpen || locked ? "🔒 Fight" : "⚔ Fight"))), React.createElement("div", {
+  }, !seaOpen || shut ? "🔒 Fight" : "⚔ Fight"))), React.createElement("div", {
     className: "hb-grid"
   }, React.createElement("div", {
     className: "panel hb-listp"
   }, React.createElement("div", {
-    className: "seg mb-2",
-    role: "tablist"
-  }, [["sea", "Season boss"], ["top", "Endless"]].map(([k, l]) => React.createElement("button", {
-    key: k,
-    role: "tab",
-    "aria-selected": tab === k,
-    className: `btn${tab === k ? " is-sel" : ""}`,
-    onClick: () => {
-      setTab(k);
-      setSel(null);
-    }
-  }, l)), React.createElement("button", {
-    role: "tab",
-    "aria-selected": tab === "near",
-    className: `btn${tab === "near" ? " is-sel" : ""}`,
-    onClick: () => {
-      setTab("near");
-      setSel(null);
-    }
-  }, `Near your Power (${pw})`)), React.createElement("div", {
     className: "hb-colh fs-xs c-2",
     "aria-hidden": "true"
   }, React.createElement("span", {
@@ -29624,22 +29749,22 @@ function HeroBoardView({
     className: "ta-c"
   }, "Level"), React.createElement("span", null, "Martial Art \xB7 sets"), React.createElement("span", {
     className: "ta-c"
-  }, "Stage"), React.createElement("span", {
+  }, "Endless"), React.createElement("span", {
     className: "ta-c"
   }, "Boss damage"), React.createElement("span", {
     className: "ta-c"
   }, "Total Power")), React.createElement("div", {
     className: "hb-list"
-  }, tab !== "near" && !list && React.createElement("div", {
+  }, !ready && React.createElement("div", {
     className: "c-2 fs-sm ta-c hb-empty"
-  }, "Loading\u2026"), tab !== "near" && list?.error && React.createElement("div", {
+  }, "Loading\u2026"), down && React.createElement("div", {
     className: "c-2 fs-sm ta-c hb-empty"
-  }, "The Hero Board cannot be reached right now."), list && !list.error && !rows.length && React.createElement("div", {
+  }, "The Hero Board cannot be reached right now."), ready && !down && !rows.length && React.createElement("div", {
     className: "c-2 fs-sm ta-c hb-empty"
-  }, tab === "sea" ? "Nobody has fought the season boss yet. Be the first." : tab === "top" ? "No hero has been entered this season yet." : `No hero within ±15% of your Power yet.`), rows.map((x, i) => React.createElement(BoardRow, {
+  }, "No hero has been entered this season yet."), rows.map(x => React.createElement(BoardRow, {
     key: x.hid,
     x: x,
-    rank: tab !== "near" ? i + 1 : "·",
+    rank: rankOf(x) || "—",
     sel: cur && cur.hid === x.hid,
     mine: x.hid === myHid,
     onOpen: () => {
@@ -29648,9 +29773,9 @@ function HeroBoardView({
     }
   }))), locked ? React.createElement("div", {
     className: "fs-xs c-2 mt-2"
-  }, "\uD83D\uDD12 A battle is in progress: you can look, but duels are locked.") : !canFight && React.createElement("div", {
+  }, "\uD83D\uDD12 A battle is in progress: you can look, but duels and the season boss are locked.") : best < PVP_RULES.boardFrom && React.createElement("div", {
     className: "fs-xs c-2 mt-2"
-  }, "Viewing is open to everyone; duels need shared play data and Endless 20.")), React.createElement("div", {
+  }, "The Hero Board, duels and the season boss open at Endless stage 20.")), React.createElement("div", {
     className: "panel hb-detp"
   }, showBoss ? bossCard() : detail || React.createElement("div", {
     className: "c-2 fs-sm ta-c hb-empty"
@@ -29685,7 +29810,7 @@ function HeroBoardView({
     me: player,
     mine: cur.hid === myHid,
     canFight: canFight,
-    locked: locked,
+    locked: shut,
     onChallenge: () => {
       setSheet(false);
       onChallenge(cur);
@@ -29883,11 +30008,13 @@ function HuntPrepModal({
     }, React.createElement("span", {
       className: "fs-lg"
     }, st.icon), React.createElement("span", {
-      className: "ta-l"
-    }, React.createElement("b", null, st.name), setSteps(st).slice(0, 2).map(([n, b]) => React.createElement("span", {
-      key: n,
-      className: "fs-xs c-2 hp-sd"
-    }, `${n}: ${b.desc}`))));
+      className: "ta-l f1 mw0 fs-xs c-2"
+    }, React.createElement("b", {
+      className: "c-1"
+    }, st.name), React.createElement(SetSteps, {
+      st: st,
+      limit: 2
+    })));
   })), React.createElement("div", {
     className: "panel-t mt-3"
   }, "2 \xB7 Difficulty"), React.createElement("div", {
@@ -30232,10 +30359,11 @@ function ShopView({
     className: "inset shop-sum mt-3"
   }, React.createElement("div", {
     className: "f1"
-  }, React.createElement("b", null, `${R_NAME[rar]} ${EQUIP_SLOTS.find(x => x.id === slot).name}`), " \xB7 ", React.createElement("span", null, `${SET_MAP[set].name} set`), setSteps(SET_MAP[set]).map(([n, b]) => React.createElement("div", {
-    key: n,
-    className: "fs-xs c-2"
-  }, `${n}: ${b.desc}`)), lock && React.createElement("div", {
+  }, React.createElement("b", null, `${R_NAME[rar]} ${EQUIP_SLOTS.find(x => x.id === slot).name}`), " \xB7 ", React.createElement("span", null, `${SET_MAP[set].name} set`), React.createElement("div", {
+    className: "fs-sm c-2 mt-1"
+  }, React.createElement(SetSteps, {
+    st: SET_MAP[set]
+  })), lock && React.createElement("div", {
     className: "fs-xs c-d mt-1"
   }, `Locked: ${lock}`)), React.createElement("button", {
     className: "btn btn--primary",
@@ -30585,6 +30713,10 @@ function App() {
   const startSeason = useCallback(async ev => {
     const base = pvpHome.current && run?.mode === "season" ? pvpHome.current : hubPlayer;
     if (!base) return;
+    if (pausedRun) {
+      flash("🔒 Finish or abandon the unfinished battle first");
+      return;
+    }
     if (!base.martial) {
       flash("❌ Wear a martial art first");
       return;
@@ -30624,7 +30756,7 @@ function App() {
       setShowMenu(false);
     }, ev?.currentTarget);
     SFX.boss();
-  }, [hubPlayer, run, flash]);
+  }, [hubPlayer, run, pausedRun, flash]);
   useEffect(() => {
     if (run?.mode !== "season" || run.phase !== "season_end" || pvpSent.current === run) return;
     pvpSent.current = run;
@@ -30717,6 +30849,10 @@ function App() {
   const startDuel = useCallback(async (x, ev) => {
     const base = pvpHome.current && run?.mode === "pvp" ? pvpHome.current : hubPlayer;
     if (!base) return;
+    if (pausedRun) {
+      flash("🔒 Finish or abandon the unfinished battle first");
+      return;
+    }
     const j = await BOARD.duel(base.charId, x.hid);
     if (!j?.ok || !j.card) {
       flash(j?.error === "l2" ? "❌ Duels need shared play data (Settings → Play data)" : j?.error === "rate" ? "⏳ Too many duels this hour — try again later" : j?.error === "version" ? "🔄 Reload the page to get the newest version" : "❌ The Hero Board cannot be reached");
@@ -30745,7 +30881,7 @@ function App() {
       setShowMenu(false);
     }, ev?.currentTarget);
     SFX.boss();
-  }, [hubPlayer, run, flash]);
+  }, [hubPlayer, run, pausedRun, flash]);
   const leaveDuel = useCallback(toBoard => {
     const p = pvpHome.current;
     if (!p) return;
@@ -30925,6 +31061,7 @@ function App() {
   }, [hubPlayer]);
   const goHub = useCallback(k => {
     if (k === hubTab) return;
+    tip.hide();
     const order = HUB_TABS.map(t => t.k);
     withTransition(order.indexOf(k) > order.indexOf(hubTab) ? "push-l" : "push-r", () => {
       const camp = k === "hero" || k === "arts";
@@ -30939,6 +31076,7 @@ function App() {
   }, [hubTab, run, player, pausedRun]);
   const goTab = useCallback(k => {
     if (k === tab) return;
+    tip.hide();
     const order = NAV_TABS.map(t => t.k);
     withTransition(order.indexOf(k) > order.indexOf(tab) ? "push-l" : "push-r", () => {
       setTab(k);
@@ -32440,7 +32578,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.4"), React.createElement(CurrencyBar, {
+    }, "v1.1.4b"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -32508,6 +32646,10 @@ function App() {
       onChallenge: x => startDuel(x),
       onSeason: startSeason,
       onWatch: watchSeason,
+      paused: pausedRun ? {
+        resume: onResumeGame,
+        abandon: () => setPausedRun(null)
+      } : null,
       flash: flash,
       onAskData: askData,
       asking: telAsk,

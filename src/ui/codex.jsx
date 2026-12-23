@@ -96,6 +96,10 @@ function CxLink({k,label}){const{go}=React.useContext(CodexCtx);const e=codexInd
   return <button type="button" className="btn cx-chip" onClick={()=>go(k)}><span className="cx-ci">{e?(e.icon||<Tag cls={e.tag||"tag-atk"}>{e.name}</Tag>):cat.i}</span><span>{label||(e?e.name:cat.l)}</span></button>}
 function CxInfo({items}){return <div className="cx-info">{items.filter(Boolean).map(([l,v],i)=><div key={i} className="cx-cell"><span>{l}</span><b>{v}</b></div>)}</div>}
 function CxSec({t,children}){return <section className="cx-sec"><h3>{t}</h3>{children}</section>}
+// one rank of the blessing tree: every blessing on a line of its own, name on the left, effect on the right
+function CxBless({t,i}){const L=BLESS_NODES.filter(n=>n.tier===i),row=n=><div key={n.id} className="bh-r"><span className="cx-ci">{n.icon}</span><b>{n.name}</b><span>{blessText(n)}</span></div>;
+  const by=L.some(n=>n.path)?[1,2,3].map(p=>[BLESS_NODES.find(n=>n.tier===1&&n.n===p),L.filter(n=>n.path===p)]):null;
+  return <CxSec t={`Lv.${t.lv} · ${t.q}`}>{by?by.map(([p,l])=><div key={p.id} className={`bh-g bp${p.n}`}><div className="bh-p"><span className="cx-ci">{p.icon}</span><span>{p.name}</span></div>{l.map(row)}</div>):<div className="bh-g">{L.map(row)}</div>}</CxSec>}
 function CxRel({keys}){const ks=[...new Set(keys.filter(Boolean))].slice(0,6);return ks.length?<CxSec t="Related"><div className="cx-chips">{ks.map(k=><CxLink key={k} k={k}/>)}</div></CxSec>:null}
 function CxBranches({branches,base}){return branches?<div className="cx-br">{[5,10,15].map(lv=><div key={lv} className="cx-brc"><div className="cx-brl">{`+${lv}`}</div>
   {(branches[lv]||[]).map((b,i)=><div key={i} className="cx-bro"><b>{b.n}</b><span>{branchText(b,base)}</span></div>)}</div>)}</div>:<div className="fs-sm c-2">No branch data for this slot.</div>}
@@ -124,8 +128,8 @@ function CodexPage({k,run}){
   if(pre==="b"){const c=CODEX_BASICS.find(x=>x.k===id);return c?<article className="cx-art">{head(c.i,c.n)}<BasicsPage c={c}/><CxRel keys={c.links}/></article>:null}
   if(pre==="c"){const c=CODEX_CONCEPTS.find(x=>x.k===id);if(!c)return null;
     return <article className="cx-art">{head(c.i,c.n)}
-      {c.body.map(([t,d])=><CxSec key={t} t={t}><p>{d}</p></CxSec>)}
-      {c.table==="bless"&&BLESS_TIERS.map((t,i)=><CxSec key={t.lv} t={`Lv.${t.lv} · ${t.q}`}><CxInfo items={BLESS_NODES.filter(n=>n.tier===i+1).map(n=>[n.name,blessText(n)])}/></CxSec>)}
+      {c.table==="bless"?<dl className="cx-dl">{c.body.map(([t,d])=><React.Fragment key={t}><dt>{t}</dt><dd>{d}</dd></React.Fragment>)}</dl>:c.body.map(([t,d])=><CxSec key={t} t={t}><p>{d}</p></CxSec>)}
+      {c.table==="bless"&&BLESS_TIERS.map((t,i)=><CxBless key={t.lv} t={t} i={i+1}/>)}
       <CxRel keys={c.links}/></article>}
   if(pre==="st"){const s=CODEX_STATS.find(x=>x.k===id);if(!s)return null;
     return <article className="cx-art">{head(<Tag cls={s.tag}>{s.n}</Tag>,s.n,"Stat")}

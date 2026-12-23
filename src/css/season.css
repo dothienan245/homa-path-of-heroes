@@ -7,7 +7,7 @@
 .sea-h p{margin:4px 0 0;line-height:1.45}
 .sea-r{display:grid;grid-template-columns:minmax(84px,.42fr) minmax(0,1fr);gap:5px 12px;margin:0;font-size:var(--fs-sm);line-height:1.4}.sea-r dt{font-weight:700}.sea-r dd{margin:0}
 .so-l{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:3px;font-size:var(--fs-sm)}.so-l li{counter-increment:s;display:grid;grid-template-columns:1.6rem minmax(0,.8fr) minmax(0,1.3fr);gap:8px;padding:4px 8px;border-radius:6px;background:var(--inset);line-height:1.35}
-.so-l li::before{content:counter(s);font-weight:700;color:var(--el-void)}.so-l li.open{background:var(--gold-wash)}
+.so-l li>span{text-align:right}.so-l li::before{content:counter(s);font-weight:700;color:var(--el-void)}.so-l li.open{background:var(--gold-wash)}
 .sea-w{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--inset)}.sea-wp{flex:none;width:54px;aspect-ratio:3/4;border-radius:6px;overflow:hidden;border:2px solid var(--gold)}.sea-wp .hero-por{width:100%;height:100%}
 .sea-num{font-size:clamp(2rem,6vw,3rem);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .sea-bars{display:grid;gap:8px;font-size:var(--fs-sm)}.sea-bars>div{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) 4.5rem;gap:10px;align-items:center}.sea-bars i{height:12px;border-radius:3px;background:linear-gradient(var(--el-void),var(--el-void)) 0/var(--w) 100% no-repeat,var(--inset)}.sea-bars b{text-align:right}
@@ -17,12 +17,12 @@
 /* Hero Board with one more column */
 @media(min-width:1000px){.hb-colh,.hb-row{grid-template-columns:2rem 2.4rem minmax(7rem,1.5fr) 2.8rem minmax(6.5rem,1.1fr) 2.8rem 4.6rem 4.2rem}}
 .hb-row .hb-sea{color:var(--el-void);font-variant-numeric:tabular-nums}.hb-el .hero-face{width:100%;height:100%}
-@media(max-width:700px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 2.2rem 4rem 3.2rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
+@media(max-width:700px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.4rem minmax(0,1fr) 3rem 4rem 3.2rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}
   .sea-b{grid-template-columns:auto minmax(0,1fr) auto;padding:6px 10px}.sea-b .sea-me{grid-column:2/-1;text-align:left}}
 @media(max-height:500px) and (orientation:landscape){.sea-b .sea-f{width:38px;height:38px}.sea-b{padding:4px 10px}}
-@media(min-width:701px) and (max-width:999px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.2rem minmax(0,1fr) 2.2rem 4rem 3.2rem;gap:.35rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
+@media(min-width:701px) and (max-width:999px){.hb-colh,.hb-row{grid-template-columns:1.4rem 2.2rem minmax(0,1fr) 3rem 4rem 3.2rem;gap:.35rem}.hb-colh>span:nth-child(5),.hb-row>.hb-art,.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
 @media(max-height:500px) and (orientation:landscape){.sea-b{grid-template-columns:auto minmax(0,1fr) auto auto}.sea-b .sea-me{grid-column:auto;text-align:right}}
-@media(max-height:500px) and (max-width:780px) and (orientation:landscape){.hb-colh,.hb-row{grid-template-columns:1.3rem minmax(0,1fr) 2rem 3.6rem;gap:.35rem}.hb-colh>span:nth-child(2),.hb-row>.hb-el,.hb-colh>span:nth-child(8),.hb-row>.hb-sea+.hb-num{display:none}.hb-tab .hb-listp .seg .btn{padding:0 7px;font-size:var(--fs-xs)}}
+@media(max-height:500px) and (max-width:780px) and (orientation:landscape){.hb-colh,.hb-row{grid-template-columns:2rem minmax(0,1fr) 2.8rem 3.6rem;gap:.35rem}.hb-colh>span:nth-child(2),.hb-row>.hb-el,.hb-colh>span:nth-child(8),.hb-row>.hb-sea+.hb-num{display:none}.hb-who b{white-space:normal;line-height:1.2}.hb-row .hb-code{display:none}}
 /* profile pictures */
 .hub-char .hc-fig .hc-av.btn{position:absolute;right:8px;bottom:8px;z-index:2;width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--text);background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .hc-av::after{content:"";position:absolute;inset:-7px}

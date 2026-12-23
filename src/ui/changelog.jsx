@@ -1,5 +1,11 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.4b",date:"23/12/2026",changes:[
+    {cat:"Battle",items:["Your hero and every creature keep one size in all stages and modes; before, the view stepped back by a different amount for each boss. The bar of a boss stands on the left, so tall bosses have room"]},
+    {cat:"Hero Board",items:["One table instead of three, ranked by the damage dealt to the season boss. Who has not fought it yet follows by Endless stage","The season boss and duels are locked while another battle waits to be finished","The texts say what opens at Endless stage 20: the Hero Board, duels and the season boss","On small phones every value stands under its heading again"]},
+    {cat:"Martial Arts",items:["Upgrade branches are shown one milestone at a time: the two choices of the next one, each with the skill as it would be then","The ? button is round again"]},
+    {cat:"Encyclopedia",items:["The page of the blessing tree is laid out anew, one blessing per line, by path","Index buttons have one size"]},
+    {cat:"Equipment",items:["Set bonuses: name and number of pieces on the left, effect on the right, on every screen","The item window closes when you change tabs with a key"]}]},
   {ver:"v1.1.4",date:"23/12/2026",changes:[
     {cat:"A new start",items:["Every hero begins again, this one time: combat, gear and growth are rebuilt, so all stand on the same line. Heroes from earlier versions, with their names and achievements, are deleted from your browser"]},
     {cat:"Season boss",items:["The Primal Hollow waits on the Hero Board until the end of 15 January 2027. It cannot fall: what counts is the damage you deal before you do. It is Void, so no faction is strong or weak against it","First place wins a profile picture made for them","The server fights every battle again and records its own result. Open a hero on the board to watch their best battle"]},
