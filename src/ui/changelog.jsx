@@ -3,6 +3,7 @@ const CHANGE_LOGS=[
   {ver:"v1.1.4e",date:"24/12/2026",changes:[
     {cat:"Season boss",items:["Watching a battle again is only watching: skills, targets, Auto and the other tabs are gone, 1× and 2× stay"]},
     {cat:"Settings",items:["A character can be deleted: it leaves this browser, the Hero Board and the season boss ranking"]},
+    {cat:"Hero Board",items:["When the server is busy or full, play data and logged stages wait in the browser and are sent later. Fast clears of many stages in an hour are all counted"]},
     {cat:"Story",items:["Leaving Story no longer sends you back to Stage 1: it goes on at the stage you stood at, also after a fall or an abandoned battle"]},
     {cat:"Endless",items:["After a new start from Stage 1, Continue Endless follows the new run instead of going back to the highest stage. The best stage stays on record","Going to Endless after clearing Story again starts from the stage you had reached, not from Stage 1","The Endless card has a second button to continue from the best stage while the current run stands below it"]}]},
   {ver:"v1.1.4d",date:"24/12/2026",changes:[
