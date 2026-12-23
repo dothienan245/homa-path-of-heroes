@@ -14,9 +14,8 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
   const reforge=k=>{const s=item.allSubStats[line];setLast({i:line,key:s.key,val:subStatValue(item,s)});onReforge(eq,line,k,inv)};
   const pct=v=>Math.round(v*100);
   return <div className="upb">
-    <HelpBtn k={is15?(line>=0||item.enhanced?"b:reforge":"b:enhance"):"b:upgrade"}/>
     <button onClick={onClose} className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close">✕</button>
-    <div className="upb-l"><DetHead it={item} worn={source==="equip"}/>
+    <div className="upb-l"><div className="upb-h"><DetHead it={item} worn={source==="equip"}/><HelpBtn k={is15?(line>=0||item.enhanced?"b:reforge":"b:enhance"):"b:upgrade"}/></div>
       <div className="upb-lv"><span className="fs-sm">{`Level ${lv} / ${max}`}</span><span className="bar"><i style={{width:`${lv/max*100}%`}}/></span><span className="fs-xs c-2"><span>Dust</span> <b data-notr>{dust}</b></span></div>
       {lv<max?<div className="upb-b">{steps.map(to=>{const c=costTo(to);return <button key={to} className="btn btn--sm" disabled={locked||dust<c} onClick={()=>goTo(to)}><b data-notr>{`+${to}`}</b><span className="fs-xs c-2" data-notr>{` ${c}💠`}</span></button>})}</div>
         :<div className="upb-e"><div className="mw0"><b className="fs-sm">{item.enhanced?"Enhanced ✦":"Enhance"}</b><span className="fs-xs c-2">{item.enhanced?"Every line is 8% higher":"Every line +8%, once"}</span></div>

@@ -13,16 +13,17 @@ const SEASON_TEXT={
 const SEASON_WHAT=["Attack ×1","Attack ×0.8, 60% chance of SPD Down","Attack ×1","Does not attack. Takes 50% more damage until its next turn","Attack ×1.5, ignores DEF"];
 function SeasonOrder({at}){return <ol className="so-l">{SEASON_ORDER.map((s,i)=><li key={i} className={at===i?"on":s===2?"open":""}><b>{SEASON_SKILLS[s].name}</b><span>{SEASON_WHAT[i]}</span></li>)}</ol>}
 function SeasonDetail({player,onFight,canFight,locked,why,me,over,firstName,onClose}){
-  return <div className="hb-det sea-d">
+  // onClose: the window of a phone. Docked under the bar of the boss, its name, its time and the Fight button already stand there
+  return <div className="hb-det sea-d"><div className="sea-1">
     <div className="sea-h"><span className="sea-pic"><img src={`${foeSrc(SEASON.boss,"void")}.webp`} alt="" draggable={false}/></span>
-      <div className="hb-dm"><div className="row gap-2 ai-c"><b className="fs-lg f1 mw0">{SEASON.name}</b>{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}</div>
-        <div className="fs-sm c-2"><span>Season boss</span> · <span>Void</span> · <SeasonLeft/></div>
+      <div className="hb-dm">{onClose&&<React.Fragment><b className="fs-lg">{SEASON.name}</b>
+        <div className="fs-sm c-2"><span>Season boss</span> · <SeasonLeft/></div></React.Fragment>}
         <p className="fs-sm">{SEASON_TEXT.who}</p></div></div>
-    <dl className="sea-r">{SEASON_TEXT.how.map(([t,d])=><React.Fragment key={t}><dt>{t}</dt><dd>{d}</dd></React.Fragment>)}</dl>
-    <div className="panel-t">Skills, always in this order</div><SeasonOrder/>
+    <dl className="sea-r">{SEASON_TEXT.how.map(([t,d])=><React.Fragment key={t}><dt>{t}</dt><dd>{d}</dd></React.Fragment>)}</dl></div>
+    <div className="sea-2">{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}<div className="panel-t">Skills, always in this order</div><SeasonOrder/>
     <div className="sea-w"><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><div><b>Reward for first place</b>
       <div className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture made for the winner. The ranking closes at the end of 15 January 2027."}</div></div></div>
-    <SeasonFight {...{onFight,canFight,locked,why,me}}/>
+    {onClose?<SeasonFight {...{onFight,canFight,locked,why,me}}/>:<div className="fs-xs c-2">Others can watch your best battle.</div>}</div>
   </div>}
 function SeasonFight({onFight,canFight,locked,why,me}){return <div className="row gap-2 ai-c hb-dact"><span className="fs-sm f1">{me?<React.Fragment><span>Your best:</span> <b className="c-g" data-notr>{me.best.toLocaleString("en-US")}</b>{me.rank?<span>{` · rank ${me.rank}`}</span>:null}</React.Fragment>:"No battle recorded yet."}<span className="fs-xs c-2 sea-pub">{why||"Others can watch your best battle."}</span></span>
     <button className="btn btn--primary hb-fight" disabled={!canFight||locked} onClick={onFight}>{locked||!canFight?"🔒 Fight":"⚔ Fight"}</button></div>}

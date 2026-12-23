@@ -5416,7 +5416,7 @@ function pickBlessing(buffs, id) {
   picks[n.tier - 1] = n;
   if (n.tier === 1) [2, 9].forEach(t => {
     const o = picks[t - 1];
-    if (o && o.path !== n.n) picks[t - 1] = BLESS_MAP[`b${t}.${n.n}${o.n}`];
+    if (o && o.path !== n.n) picks[t - 1] = null;
   });
   return picks.filter(Boolean).map(x => ({
     id: x.id

@@ -1,3 +1,5 @@
+// v1.1.4c: what lies under an open window is not drawn again until the window closes
+class Still extends React.Component{shouldComponentUpdate(n){return !(n.on&&this.props.on)}render(){return this.props.children}}
 function App(){
   // v1.0.9: with a save the game opens on the main menu; a damaged save opens the repair screen
   const[boot]=useState(()=>readSave());
@@ -203,6 +205,8 @@ function App(){
       if(run?.mode==="camp"&&!camp){setPlayer(runToPlayer(run));setRun(null)}
       else if(camp&&!pausedRun&&run?.mode!=="camp"&&player)setRun(campRun(player));
       setHubTab(k)})},[hubTab,run,player,pausedRun]);
+  // v1.1.4c: the pictures of this hero, fetched while the game is idle
+  const own=run||hubPlayer||player;useEffect(()=>{if(!own)return;const t=setTimeout(()=>keepPics([...["idle","face","portrait"].map(x=>`assets/hero/${own.elemId}_${x}.webp`),`${foeSrc(SEASON.boss,"void")}_face.webp`,`${foeSrc(SEASON.boss,"void")}.webp`,...[...(own.equips||[]),...(own.inventory||[])].filter(x=>x&&x.type==="equip").map(gearArt)]),700);return()=>clearTimeout(t)},[own?.elemId,own?.equips,own?.inventory]);
   const goTab=useCallback(k=>{if(k===tab)return;tip.hide();const order=NAV_TABS.map(t=>t.k);
     withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab]);
   // v1.1.3c: a paused battle changes faction too; it used to bring the old one back when it was resumed
@@ -265,6 +269,11 @@ function App(){
     }),[]);  const doUneqEquip=useCallback(i=>setRun(s=>{if(s.phase==="combat")return s;const equips=[...s.equips];const e=equips[i];if(!e)return s;
     equips[i]=null;const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
     return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp,maxHp)),inventory:[...s.inventory,e]}}),[]);
+  // v1.1.4c: all gear off with one click, and on again with a second one as long as every piece is still in the bag
+  const offRef=useRef(null);const doUneqAll=useCallback(()=>setRun(s=>{if(s.phase==="combat"||!s.equips.some(Boolean))return s;offRef.current=s.equips.map(e=>e&&e.id);
+    const equips=s.equips.map(()=>null),maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp,maxHp)),inventory:[...s.inventory,...s.equips.filter(Boolean)]}}),[]);
+  const doWearBack=useCallback(()=>{SFX.equip();setRun(s=>{const ids=offRef.current;if(s.phase==="combat"||!ids||s.equips.some(Boolean))return s;const by=new Map(s.inventory.map(x=>[x.id,x])),equips=ids.map(id=>id&&by.get(id)||null),on=new Set(ids);
+    const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),inventory:s.inventory.filter(x=>!on.has(x.id))}})},[]);
   const doUneqMartial=useCallback(()=>setRun(s=>{if(!s.martial)return s;return{...s,inventory:[...s.inventory,s.martial],martial:null,log:[...s.log.slice(-60),{id:uid(),msg:"📜 Martial unequipped — using basic Action",cls:"sys"}]}}),[]);
 
   // v6.3: Fix — upgrade milestone actually increases substat value
@@ -577,6 +586,8 @@ function App(){
             <div className="hero-mid">
               <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
                 {ELEM_MAP[run.elemId]&&<span className={`gh-fac el--${run.elemId}`} title={`${ELEM_MAP[run.elemId].name} Faction`}><span className={`medal el--${run.elemId}`}>{ELEM_MAP[run.elemId].icon}</span><span className="gh-fl">{`${ELEM_MAP[run.elemId].name} Faction`}</span></span>}
+                {(()=>{const any=run.equips.some(Boolean),ids=(offRef.current||[]).filter(Boolean),back=!any&&ids.length>0&&ids.every(id=>run.inventory.some(x=>x.id===id));
+                  return <button className="btn btn--sm gh-off" disabled={inCombat||!any&&!back} onClick={any?doUneqAll:doWearBack} title={back?"Wear the same pieces again":"Take off all six pieces"}>{back?"Wear again":"Take all off"}</button>})()}
                 <button className="btn btn--sm gh-adv" onClick={()=>setShowEquipRec(true)}>Gear Advisor</button></div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
@@ -634,13 +645,13 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.4b</span>
+        <span className="c-2 fs-sm ls-2">v1.1.4c</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
         </div>
       </header>
-      <div className={`hub-view hv-${hubTab}`}>
+      <div className={`hub-view hv-${hubTab}`} key={hubTab}>
         {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onHunt={id=>setHuntPrep(id)}
 
@@ -648,7 +659,7 @@ function App(){
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
           <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>setPausedRun(null)}>Abandon it</button></div></div>}
-        {campTab&&!pausedRun&&run?.mode==="camp"&&(hubTab==="hero"?<React.Fragment key="hero">{heroView}</React.Fragment>:<React.Fragment key="arts">{artsView}</React.Fragment>)}
+        {campTab&&!pausedRun&&run?.mode==="camp"&&(hubTab==="hero"?<Still key="hero" on={!!bless}>{heroView}</Still>:<React.Fragment key="arts">{artsView}</React.Fragment>)}
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
@@ -684,14 +695,14 @@ function App(){
           <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
           {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
-      <div className={`hub-view rv-${tab}`}>
+      <div className={`hub-view rv-${tab}`} key={tab}>
         <div className="view">
           {tab==="battle"&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget} onMenu={onReturnMenu}
             onBreakthrough={doBreakthrough} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
             onHuntReplay={doHuntReplay} onPreviewSkill={setPreviewMove} previewMove={previewMove}
             onShowSkillPlan={()=>setShowSkillPlan(v=>!v)} stageBanner={showTransition}/>}
           {/* v1.0.5: Character and Gear are one screen — stats once (left), equipped (middle), bag (right) */}
-          {tab==="hero"&&heroView}
+          {tab==="hero"&&<Still on={!!bless}>{heroView}</Still>}
           {tab==="arts"&&artsView}
           {tab==="faction"&&<FactionView player={run}/>}
           {tab==="shop"&&<ShopView player={run} onBuy={buyRun}/>}

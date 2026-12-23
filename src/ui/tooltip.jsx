@@ -17,7 +17,7 @@ function Tooltip({tip,pos,equipped}){
   if(!tip)return null;
   return <div ref={ref} className="tip-layer"><TooltipBody tip={tip} equipped={equipped}/></div>}
 // v1.1.4b: the steps of a gear set, one look everywhere — how many pieces on the left, what they give on the right
-function SetSteps({st,limit}){return <span className="ss">{setSteps(st).slice(0,limit||9).map(([n,b])=><span key={n} className="ss-r"><b>{`${n} pieces`}</b><span>{b.desc}</span></span>)}</span>}
+function SetSteps({st}){return <span className="ss">{setSteps(st).map(([n,b])=><span key={n} className="ss-r"><b>{`${n} pieces`}</b><span>{b.desc}</span></span>)}</span>}
 // one piece of gear: name, rarity, main stat, substats (hidden ones as ???), set bonuses
 function GearPanel({it,label,children}){const vis=getVisibleSubCount(it);const st=it.setId?SET_MAP[it.setId]:null;
   return <div className={`tipb r--${it.rarity||"common"}`}>

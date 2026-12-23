@@ -4,13 +4,13 @@ const BR_LV=[5,10,15];
 const artMeta=(a,power)=>[SCALE_DESC[a.scaleStat],(a.tier||1)>=2?"Fused":null].filter(Boolean);
 function SkillPick({art,sel,onSel}){return <div className="ma-sk" role="tablist" aria-label="Skills">{art.moves.map((m,i)=><button key={m.id||i} role="tab" aria-selected={sel===i} className={`btn ma-s${sel===i?" is-sel":""}`} onClick={()=>onSel(i)}>
   <span className="ma-si">{m.icon}</span><span className="ma-sn"><b className="cut">{m.name}</b><span className="fs-xs c-2">{m.cd?`S${i+1} · cooldown ${m.cd}`:`S${i+1} · no cooldown`}</span></span><b className="ma-lv" data-notr>{`+${m.skillLv||0}`}</b></button>)}</div>}
-// the chosen skill: what it does, what the next level brings, and the two branches of the next milestone, each with the skill as it would be then (v1.1.4b)
+// the chosen skill: what it does, what the next level brings, and the two branches of the next milestone, each with its own effect only (v1.1.4c)
 function SkillPage({run,art,i,worn,locked,onRead,use}){
   const m=art.moves[i],lv=m.skillLv||0,tb=martialBranches(art)?.[i]||{},n=bookCount(run.inventory,i+1),nx=BR_LV.find(l=>l>lv);
   const pw=v=>String(Math.round(v*100)/100);
   // a branch already passed is described from the skill as it was when it was chosen, the others from the skill as it is
   const before=useMemo(()=>{const b=baseMoveFor({s:art.schoolId,a:art.schoolIdA},i,moveKeyOf(m,i)),o={};if(b)BR_LV.forEach(L=>{if(lv>=L)o[L]=levelMove(b,i,L,Object.fromEntries(Object.entries(m.br||{}).filter(([k])=>+k<L)),martialBranches(art))});return o},[m,art.id]);
-  const next=useMemo(()=>{if(!nx)return null;let b={...m};for(let L=lv+1;L<=nx;L++)b={...b,skillLv:L,...(b.power?{power:+(b.power*1.08).toFixed(3)}:{})};return{b,after:(tb[nx]||[]).map(o=>o.f({...b}))}},[m,nx,art.id]);
+  const next=useMemo(()=>{if(!nx)return null;let b={...m};for(let L=lv+1;L<=nx;L++)b={...b,skillLv:L,...(b.power?{power:+(b.power*1.08).toFixed(3)}:{})};return b},[m,nx,art.id]);
   return <div className="ma-pg">
     <div className="ma-in"><p className="ma-tx">{skillText(m,art)}</p>
       <dl className="ma-dl">{m.power>0&&<div><dt>Power</dt><dd data-notr>{`×${pw(m.power)}`}{worn&&lv<15&&<span className="up">{` → ×${pw(m.power*1.08)}`}</span>}</dd></div>}
@@ -20,8 +20,8 @@ function SkillPage({run,art,i,worn,locked,onRead,use}){
           <span className="fs-xs c-2">{lv>=15?"":nx===lv+1&&n>0?`${n} manuals for S${i+1} · a branch comes with +${nx}`:n?`${n} manuals for S${i+1}`:`No manuals for S${i+1}. Taking arts apart gives manuals.`}</span></div>:use}</div>
     <div className="ma-br" role="group" aria-label="Upgrade branches">{BR_LV.map(L=>{const st=lv>=L?"got":nx===L?"next":"far";return <div key={L} className={`ma-row ${st}`}><span className="ma-l" data-notr>{`+${L}`}</span>
       {st==="far"?<div className="ma-far"><span aria-hidden="true">🔒</span><span>{`Shown once the skill reaches +${L-5}`}</span></div>
-      :(tb[L]||[]).filter(o=>st==="next"||!m.br?.[L]||m.br[L]===o.n).map((o,k)=>{const on=m.br?.[L]===o.n;return <div key={o.n} className={`ma-o${on?" on":""}`}><b>{o.n}</b><span>{branchText(o,st==="next"?next.b:before[L]||m)}</span>
-        {on&&<span className="ma-ok">Chosen</span>}{st==="next"&&<span className="ma-pv"><span className="ma-pl">{`The skill at +${L}`}</span><span>{skillText(next.after[k],art)}</span></span>}</div>})}</div>})}</div></div>}
+      :(tb[L]||[]).filter(o=>st==="next"||!m.br?.[L]||m.br[L]===o.n).map((o,k)=>{const on=m.br?.[L]===o.n;return <div key={o.n} className={`ma-o${on?" on":""}`}><b>{o.n}</b><span>{branchText(o,st==="next"?next:before[L]||m)}</span>
+        {on&&<span className="ma-ok">Chosen</span>}</div>})}</div>})}</div></div>}
 // Fusion: what may come out, with the real chances. Skill k is replaced with the chance that it is among the 1–3 new ones, then one of its list at random
 const FUSE_NEW=(.55*1+.35*2+.10*3)/3;
 function FusionPage({run,locked,onSelMerge,onMerge,onCancelMerge,picker}){

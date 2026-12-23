@@ -2,7 +2,7 @@
 // <element>_face.webp the head for round frames; both are made by tools/hero_import.py. A faction without a picture keeps the glyph.
 const HERO_ART=new Set(["metal","wood","water","fire","earth"]);
 const HERO_GLYPH="🧙";
-function HeroPic({elem,flip,cls}){return HERO_ART.has(elem)?<img className={`hero-pic${flip?" flip":""}${cls?" "+cls:""}`} src={`assets/hero/${elem}_idle.webp`} alt="" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
+function HeroPic({elem,flip,cls}){return HERO_ART.has(elem)?<img className={`hero-pic${flip?" flip":""}${cls?" "+cls:""}`} src={`assets/hero/${elem}_idle.webp`} alt="" decoding="sync" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
 function HeroFace({elem,flip}){return HERO_ART.has(elem)?<img className={`hero-face${flip?" flip":""}`} src={`assets/hero/${elem}_face.webp`} alt="" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
 // v1.1.3h: the painted portrait, ink on paper. Only the main menu and the hero details of the Hero Board show it; everywhere else it is the figure
 function HeroPortrait({elem}){return HERO_ART.has(elem)?<img className="hero-por" src={`assets/hero/${elem}_portrait.webp`} alt="" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
@@ -15,6 +15,12 @@ function FoePic({e}){const[ok,setOk]=useState(false);const ref=useRef(null);cons
   return <img ref={ref} className={`foe-pic${ok?"":" wait"}`} src={src} alt="" draggable={false} onLoad={()=>setOk(true)}/>}
 // v1.1.3h: pictures of the coming waves are fetched one after another while a battle runs, the boss of the stage first, so no wave waits for its pictures.
 // Not on a slow or metered connection: there each picture comes when it is needed.
+// v1.1.4c: pictures the tabs show stay loaded and decoded while the game is open, so a tab opened again has them in its first frame.
+// Only what this hero owns is kept (84 small gear pictures at most), plus the few of the battle that is on.
+const _kept=new Map();let _battle=[];
+const holdPic=s=>{const i=new Image();i.src=s;i.decode&&i.decode().catch(()=>{});return i};
+function keepPics(list){[...new Set(list)].forEach(s=>{if(s&&!_kept.has(s))_kept.set(s,holdPic(s))})}
+function keepBattlePics(list){const L=[...new Set(list)].filter(Boolean),old=new Map(_battle);_battle=L.map(s=>[s,old.get(s)||holdPic(s)])}
 const _warm=new Set();let _warmQ=[],_warmOn=false;
 function warmFoes(run){const c=typeof navigator!=="undefined"&&navigator.connection;if(run.mode==="pvp"||run.mode==="season"||c&&(c.saveData||/2g|3g/.test(c.effectiveType||"")))return;
   const L=[],put=(id,el)=>{const s=foeSrc(id,el);if(s)[".webp","_face.webp"].forEach(x=>{if(!_warm.has(s+x)){_warm.add(s+x);L.push(s+x)}})};
