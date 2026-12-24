@@ -13,6 +13,8 @@ function runToPlayer(run0){
 // v1.1.4e: where Endless goes on: the stage the last Endless battle stood at, also after a new start from Stage 1. The best stage is a record and stays one
 // Story goes on the same way; once its last stage is won it begins at Stage 1 again
 const storyNow=r=>r.phase==="victory"||r.stage>=10&&r.wave>=r.tw&&(r.phase==="loot"||r.phase==="loot_ready")?1:r.stage;
+// v1.1.5: Story is played through once. When its last stage is won it closes: its rewards are meant for the way up, not to be collected again and again
+const storyShut=(p,mode)=>mode==="normal"&&!!p?.storyCleared;
 const storyFrom=p=>Math.min(10,Math.max(1,p.storyAt||1));
 const endlessFrom=p=>Math.max(1,p.endlessAt||p.achievements?.endlessBest||1);
 function campRun(p){

@@ -126,7 +126,7 @@ function _executeSkill(s,mi){
     const lsp=cs.lifesteal+(move.lifestealBonus||0);if(lsp>0&&statDmg>dmg0)heal(Math.min(statDmg-dmg0,maxHp*LS_CAP)*lsp/100);
     if(cs.leech>0&&statDmg>dmg0){const g=heal(maxHp*cs.leech/100);if(g>0)lg=[...lg.slice(-60),{id:uid(),msg:`🩸 Life Drinker +${g}`,cls:"skill"}]}
     if(move.selfHeal){const g=heal(maxHp*move.selfHeal/100);lg=[...lg.slice(-60),{id:uid(),msg:`💚 ${move.name}: +${g}`,cls:"skill"}]}
-    if(reflected>0){const r=Math.min(reflected,Math.max(0,h-1));h-=r;lg=[...lg.slice(-60),{id:uid(),msg:`🔄 Reflect: −${r} HP`,cls:"boss"}]}
+    if(reflected>0){const r=Math.min(reflected,Math.max(0,h-1));h-=r;lg=[...lg.slice(-60),{id:uid(),msg:`\uE0A7 Reflect: −${r} HP`,cls:"boss"}]}
     if(move.healPct){const g=heal(maxHp*move.healPct/100);lg=[...lg.slice(-60),{id:uid(),msg:`💚 Absorb +${g}`,cls:"skill"}]}
     if(kills>0){const g=heal(maxHp*0.2*kills);lg=[...lg.slice(-60),{id:uid(),msg:`🩸 Vampiric +${g}`,cls:"skill"}]}
     if(move.regen)p={...p,regenTurns:3,regenPct:Math.max(p.regenTurns>0?p.regenPct||0:0,move.regen)};

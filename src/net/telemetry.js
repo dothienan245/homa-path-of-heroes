@@ -24,8 +24,11 @@ const TEL=(()=>{
       .then(j=>{if(j&&j.pause)paused=true;if(r.ok||r.status===400){drop();miss=0}else wait(j&&j.wait);return r.ok})).catch(()=>{wait();return false}).finally(()=>{busy=false;inflight=null});return inflight};
   const flushAll=async()=>{for(let i=0;i<8&&st.out.length&&!paused;i++){const ok=await send();if(!ok)break}};
   const push=(lvl,k,data,force)=>{if(!force&&!on(lvl))return;st.seq=(st.seq||0)+1;st.out.push({s:st.seq,t:Date.now(),lvl,k,...data});
-    if(st.out.length>300)st.out=st.out.slice(-300);save();if(st.out.length>=20)send()};
-  if(typeof document!=="undefined"){document.addEventListener("visibilitychange",()=>{if(document.hidden)send(true)});setInterval(()=>send(),90e3)}
+    if(st.out.length>300)st.out=st.out.slice(-300);save();if(st.out.length>=40)send()};
+  // v1.1.5: falling again and again on the same stage is one line with a count (x), not one line per fall
+  const again=(k,cid,data)=>{if(!on(2))return;const c=charOf(cid),o={c:c.c,n:c.n,...data};
+    const e=busy?null:st.out.slice(-6).reverse().find(e=>e.k===k&&["c","n","mode","stage","wave","auto","cl"].every(f=>e[f]===o[f]));if(e){e.x=(e.x||1)+1;e.t1=Date.now();save()}else push(2,k,o)};
+  if(typeof document!=="undefined"){const beat=()=>st.out.length&&Date.now()-st.out[0].t>=10*60e3;document.addEventListener("visibilitychange",()=>{if(document.hidden&&(beat()||st.out.length>=20))send(true)});setInterval(()=>{if(beat())send()},60e3)}   // v1.1.5: what waits is kept in the browser and goes out every ten minutes
   // When the server's data is cleared, a browser that agreed earlier sends its agreement again on the next load
   // (it is the player's own answer, kept here), so detailed data and the Hero Board keep working without asking again.
   const CONSENT_EPOCH="2026-12-22b";
@@ -48,6 +51,7 @@ const TEL=(()=>{
     death:cid=>{const c=charOf(cid);c.deaths++;save()},
     l1:(p)=>{if(!on(1)||!p)return;const c=charOf(p.charId);push(1,"sum",{c:c.c,n:c.n,story:!!p.storyCleared,best:p.achievements?.endlessBest||0,cl:p.cl||1,play:Math.round(c.play/60),deaths:c.deaths})},
     l2:(k,cid,data)=>{if(!on(2))return;const c=charOf(cid);push(2,k,{c:c.c,n:c.n,...data})},
+    again,
     feedback:(o)=>{if(!TEL_URL)return Promise.resolve(false);return fetch(TEL_URL+"/f",{method:"POST",body:JSON.stringify({v:TEL_VER,id:st.id,...o}),headers:{"content-type":"text/plain"}})
       .then(r=>r.ok).catch(()=>false)},
     flush:()=>send(),flushAll,held:()=>Date.now()<hold,

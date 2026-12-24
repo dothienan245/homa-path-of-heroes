@@ -28,7 +28,7 @@ function warmFoes(run){const c=typeof navigator!=="undefined"&&navigator.connect
   else put(stageBossId(run.stage||1,run.mode),stageBossElem(run.stage||1,run.mode))
   MINION_DEFS.forEach(d=>FOE_ALL.forEach(x=>put(d.id,x)));if((run.stage||1)>3||run.mode!=="normal")ELITE_DEFS.forEach(d=>FOE_ALL.forEach(x=>put(d.id,x)));
   _warmQ=_warmQ.concat(L);const next=()=>{const s=_warmQ.shift();if(!s){_warmOn=false;return}const i=new Image();i.onload=i.onerror=next;i.src=s};if(!_warmOn){_warmOn=true;setTimeout(next,600)}}
-function foeIcon(e){return isRival(e)?<HeroFace elem={e.elemId} flip/>:FOE_ART[e.defId]?<img className="hero-face" src={`${foeSrc(e.defId,e.elemId)}_face.webp`} alt="" draggable={false}/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}
+function foeIcon(e){return isRival(e)?<HeroFace elem={e.elemId} flip/>:FOE_ART[e.defId]?<img className="hero-face" src={`${foeSrc(e.defId,e.elemId)}_face.webp`} alt="" draggable={false}/>:ENEMY_ICON_UNKNOWN}
 // the element beside a name, now that nothing on the ground shows it
 function ElemDot({elem}){const x=elem==="void"?{name:"Void",icon:"◯"}:ELEM_MAP[elem];return x?<span className={`el-dot el--${elem}`} title={x.name} role="img" aria-label={x.name}>{x.icon}</span>:null}
 // v1.1.3g: one title for a hero on every screen: the rank by level and the faction. Both are part of the card on the Hero Board, so a profile

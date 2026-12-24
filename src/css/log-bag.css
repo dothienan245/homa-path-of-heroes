@@ -21,10 +21,6 @@
 .rep-b{padding:var(--sp-1) 0 var(--sp-2)}.rep-b .sum-table{width:100%;font-size:var(--fs-xs)}
 .rep-ic{font-family:var(--icon-font,inherit)}
 /* v1.0.9: a locked mode reads as closed (lock, flat inset, no hover) but keeps readable text */
-.mode-card.locked{opacity:1;background:var(--inset);border-style:dashed;border-left-style:solid;box-shadow:none;cursor:not-allowed;transform:none}
-.mode-card.locked .mc-i,.mode-card.locked .mc-n{color:var(--text-2)}
-.mode-card.locked .mc-go{font-size:var(--fs-md);color:var(--text-2)}
-.mode-card.locked .mc-x{color:var(--text)}
 /* item 1: an invisible bridge over the gap between an effect chip and its tooltip */
 /* v1.1.2e: the effect description is a fixed layer placed by EffectChip */
 /* item 2: the red dot sits at the top-left of a tab or button, away from the shortcut key */

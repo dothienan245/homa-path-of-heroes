@@ -34,14 +34,14 @@
   .wave-banner span{font-size:var(--fs-sm)}
   
   .modal{max-height:94dvh;overflow:auto}
-  .hub-home{padding:6px 8px;gap:8px}.hub-char,.hub-adv{gap:6px}
+  .hub-home{padding:6px 8px;gap:8px}.hub-char{gap:6px}
   .hc-fig{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:4px}.hc-sprite{font-size:2.6rem}
-  .hub-char{overflow:auto}.hub-char>*,.hub-adv>*{flex-shrink:0}.mode-card{min-height:0;padding:6px 8px}.mode-card .mc-d{font-size:var(--fs-xs)}
+  .hub-char{overflow:auto}.hub-char>*{flex-shrink:0}
   /* v1.1.3d — one type scale for phones held sideways: 12 px for everything that is read, 14 for names and main numbers, 16 / 18 / 22 for titles, 11 only for counters on icons */
   :root{--fs-xs:.75rem;--fs-sm:.75rem;--fs-md:.875rem;--fs-lg:1rem;--fs-xl:1.125rem;--fs-2xl:1.375rem}
   .panel{padding:8px 10px}.inset{padding:6px 8px}.panel-t{margin-bottom:4px}.section-h,.sec-h{padding:4px 0}
   .stl{font-size:var(--fs-xs)}.stl-r{padding:1px 0}
-  .mode-card .mc-n{font-size:var(--fs-md)}.mode-card .mc-i{font-size:1.4rem}.hub-cta,.cta-big{min-height:38px!important;font-size:var(--fs-md)!important}
+  .hub-cta,.cta-big{min-height:38px!important;font-size:var(--fs-md)!important}
   .hc-top{gap:6px}.hc-info{line-height:1.25}.hc-name{font-size:var(--fs-md)}
   .modal{padding:10px 12px}
   /* skills show their effects again, on a second line */

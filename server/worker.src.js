@@ -1,6 +1,6 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.3
+// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.5
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
-// Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/near, GET /b/hero, POST /b/card (v1.1.2c),
+// Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/duel (v1.1.3: starts a duel — the server picks the seed), POST /b/battle (v1.1.3: the skills pressed; the server fights the duel again
 //   and records its own result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code),
 //   POST /b/retire (v1.1.4e: a player deleted the hero),
@@ -203,30 +203,29 @@ function publicCard(c) {
 const pubRow = (x, first) => { const card = publicCard(JSON.parse(x.card || "null")); if (card && /^s:/.test(card.av || "") && x.hid !== first) card.av = null; return { ...x, card } };
 // the hero with the most damage; from the end of the season on, the owner of the reward picture. A tie goes to whoever dealt it first
 const SEA_ORDER = "sea DESC, seat ASC";
+const RANK = "SELECT a.sea, (SELECT COUNT(*) + 1 FROM heroes b WHERE b.season = ?1 AND b.status = 'ok' AND (b.sea > a.sea OR (b.sea = a.sea AND b.seat < a.seat))) AS rank FROM heroes a WHERE a.hid = ?2";
 const seaFirst = env => env.DB.prepare(`SELECT hid, sea FROM heroes WHERE season = ? AND status = 'ok' AND sea > 0 ORDER BY ${SEA_ORDER} LIMIT 1`).bind(SEASON).first();
-let total = null;
+// v1.1.5: the board is the 20 heroes with the most damage. Every other hero is stored as before, only not listed. The list is made at most once in five minutes
+// and again after a change that this copy of the Worker has seen; when the database cannot answer, the last list is shown.
+const TOP = 20, BOARD_LIFE = 5 * 60e3; let list = null;
+const COLS = "hid, name, code, elem, art, cl, best, pw, sea, card, status, why, upd";
+async function boardList(env) {
+  const now = Date.now(), over = seaOver(); if (list && list.over === over && now - list.t < BOARD_LIFE) return list;
+  try {
+    const r = await env.DB.prepare(`SELECT ${COLS} FROM heroes WHERE season = ? AND status = 'ok' AND sea > 0 ORDER BY ${SEA_ORDER} LIMIT ${TOP}`).bind(SEASON).all(), rows = r.results || [];
+    const first = over && rows[0] ? rows[0].hid : null;
+    return list = { season: SEASON, t: now, over, first, by: "sea", top: rows.map(x => pubRow(x, first)) };
+  } catch (e) { if (list) return list; throw e }
+}
 const seaOver = () => Date.now() >= ENGINE.SEASON.end;
 async function boardGet(url, env, origin) {
-  await eraReady(env); const season = url.searchParams.get("season") || SEASON;
-  const cols = "hid, name, code, elem, art, cl, best, pw, sea, card, status, why, upd";
-  if (url.pathname === "/b/board") {
-    const by = url.searchParams.get("by") === "sea" ? "sea" : "best";
-    const r = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE season = ? AND status = 'ok'${by === "sea" ? " AND sea > 0" : ""} ORDER BY ${by === "sea" ? SEA_ORDER : "best DESC, pw DESC"} LIMIT 10`).bind(season).all();
-    const over = seaOver(), first = over ? await seaFirst(env) : null;
-    // how many stand on the board: counted at most once a minute, and again after a change
-    if (!total || total.season !== season || Date.now() - total.t > 60e3) { const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM heroes WHERE season = ? AND status = 'ok'").bind(season).first(); total = { season, t: Date.now(), n: n ? n.n : 0 } }
-    return json({ season, total: total.n, by, over, first: first ? first.hid : null, top: (r.results || []).map(x => pubRow(x, first && first.hid)) }, origin);
-  }
-  if (url.pathname === "/b/near") {
-    const pw = Math.max(1, +url.searchParams.get("pw") || 0), hid = url.searchParams.get("hid") || "";
-    const r = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE season = ? AND status = 'ok' AND hid != ? AND pw BETWEEN ? AND ? ORDER BY RANDOM() LIMIT 3`)
-      .bind(season, hid, Math.floor(pw * 0.85), Math.ceil(pw * 1.15)).all();
-    const first = seaOver() ? await seaFirst(env) : null;
-    return json({ season, near: (r.results || []).map(x => pubRow(x, first && first.hid)) }, origin);
-  }
+  if (url.pathname === "/b/near") return json({ season: SEASON, near: [] }, origin);   // v1.1.5: gone; games that have not been reloaded still ask
+  if (url.pathname === "/b/board" && list && Date.now() - list.t < BOARD_LIFE && list.over === seaOver()) return json(list, origin);
+  await eraReady(env).catch(e => { if (!list) throw e });
+  if (url.pathname === "/b/board") return json(await boardList(env), origin);
   if (url.pathname === "/b/hero") {
     const hid = url.searchParams.get("hid"); if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
-    const x = await env.DB.prepare(`SELECT ${cols} FROM heroes WHERE hid = ?`).bind(hid).first();
+    const x = await env.DB.prepare(`SELECT ${COLS} FROM heroes WHERE hid = ?`).bind(hid).first();
     if (!x || x.why === "deleted") return json({ error: "none" }, origin, 404);
     const first = seaOver() ? await seaFirst(env) : null;
     return json(pubRow(x, first && first.hid), origin);
@@ -278,7 +277,7 @@ async function boardPost(path, d, env, origin, now, ver) {
       if (!data && s) { data = nameless(s.data); try { p = JSON.parse(s.data) } catch { } }
     }
     if (!h && !s && !p) return json({ ok: 1, kept: 0 }, origin);   // the server never knew it
-    await leanReady(env); total = null;
+    await leanReady(env); list = null;
     await env.DB.batch([
       env.DB.prepare("INSERT INTO retired (hid, pid, ver, t, elem, cl, best, sea, card, data) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(hid) DO NOTHING")
         .bind(hid, d.id, ver, now, keep ? (h ? h.elem : p ? p.elemId : null) : null, keep ? (h ? h.cl : p ? p.cl | 0 : null) : null, keep ? (h ? h.best : p && p.achievements ? p.achievements.endlessBest | 0 : null) : null, keep && h ? h.sea : null, keep && h ? nameless(h.card) : null, data),
@@ -411,7 +410,7 @@ async function boardPost(path, d, env, origin, now, ver) {
       ON CONFLICT(hid) DO UPDATE SET sea = CASE WHEN heroes.season = excluded.season THEN heroes.sea ELSE 0 END, pid = excluded.pid, season = excluded.season, ver = excluded.ver, name = excluded.name, code = excluded.code, elem = excluded.elem,
         art = excluded.art, cl = excluded.cl, best = excluded.best, pw = excluded.pw, card = excluded.card, gh = excluded.gh,
         status = CASE WHEN heroes.status = 'removed' AND heroes.why != 'replaced' THEN 'removed' ELSE excluded.status END, why = excluded.why, head = excluded.head, imp = excluded.imp, pub = excluded.pub, upd = excluded.upd, nxt = excluded.nxt`)
-      .bind(hid, d.id, SEASON, ver, c.name, String(c.code), c.elem, c.art.s, c.cl, score, pw, JSON.stringify(c), gh, status, why, rcHash, lastC ? lastC.h : null, d.imp ? 1 : 0, now, now, now, nxt).run(); total = null;
+      .bind(hid, d.id, SEASON, ver, c.name, String(c.code), c.elem, c.art.s, c.cl, score, pw, JSON.stringify(c), gh, status, why, rcHash, lastC ? lastC.h : null, d.imp ? 1 : 0, now, now, now, nxt).run(); list = null;
     return json({ ok: 1, status, why, wait: nNew, best: score, rc }, origin);
   }
   // v1.1.4: the season boss. A battle counts for a hero who stands on the board, with gear and an art that a logged clear has shown
@@ -440,8 +439,11 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (typeof d.sid !== "string" || !/^[0-9a-f]{24}$/.test(d.sid)) return json({ ok: 0, error: "input" }, origin, 400);
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
     await runsReady(env);
-    const q = await env.DB.prepare("SELECT b.hid, b.card, b.seed, b.st, b.t, h.sea FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ? WHERE b.sid = ? AND b.pid = ?").bind(SEASON, d.sid, d.id).first();
+    const q = await env.DB.prepare("SELECT b.hid, b.card, b.seed, b.st, b.t, b.dmg, h.sea FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ? WHERE b.sid = ? AND b.pid = ?").bind(SEASON, d.sid, d.id).first();
     if (!q) return json({ ok: 0, error: "none" }, origin, 404);
+    if (q.st === 1) {   // v1.1.5: sent before, but the answer was lost on the way: tell it again
+      const h = await env.DB.prepare(RANK).bind(SEASON, q.hid).first(); return json({ ok: 1, dup: 1, dmg: q.dmg, best: h ? h.sea : q.dmg, rank: h ? h.rank : null }, origin);
+    }
     if (q.st) return json({ ok: 0, error: q.st === 3 ? "closed" : "dup" }, origin, 409);
     if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
     const close = (st, dmg, turns, note) => env.DB.prepare("UPDATE bossruns SET st = ?, dmg = ?, turns = ?, note = ?, card = NULL WHERE sid = ? AND st = 0").bind(st, dmg, turns, note, d.sid);
@@ -454,7 +456,8 @@ async function boardPost(path, d, env, origin, now, ver) {
     const [h] = (await ask(env, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(q.hid),
       env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 0").bind(out.res.dmg, out.res.turns, d.acts, d.sid)] : [close(1, out.res.dmg, out.res.turns, null)]),
       env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND sea < ?").bind(out.res.dmg, now, q.hid, SEASON, out.res.dmg),
-      env.DB.prepare("SELECT a.sea, (SELECT COUNT(*) + 1 FROM heroes b WHERE b.season = ?1 AND b.status = 'ok' AND (b.sea > a.sea OR (b.sea = a.sea AND b.seat < a.seat))) AS rank FROM heroes a WHERE a.hid = ?2").bind(SEASON, q.hid))).pop();
+      env.DB.prepare(RANK).bind(SEASON, q.hid))).pop();
+    if (top) list = null;
     return json({ ok: 1, dmg: out.res.dmg, best: h ? h.sea : out.res.dmg, rank: h ? h.rank : null }, origin);
   }
   // the best battle of a hero on the board, to be watched and checked
@@ -552,7 +555,7 @@ async function serve(req, env) {
     }
     if (url.pathname === "/forget") {
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
-      await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env); await goneReady(env); await leanReady(env); total = null;
+      await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env); await goneReady(env); await leanReady(env); list = null;
       // the archive of v1.1.3 forgets the browser too
       try { await env.DB.batch([env.DB.prepare(`DELETE FROM clears${OLD} WHERE hid IN (SELECT hid FROM heroes${OLD} WHERE pid = ?)`).bind(d.id), ...["duels", "saves", "reports", "heroes"].map(t => env.DB.prepare(`DELETE FROM ${t}${OLD} WHERE pid = ?`).bind(d.id))]) } catch { }
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();

@@ -37,7 +37,7 @@ function ActorCard({side,name,icon,elemId,hp,maxHp,shield,fx,info,acting,sub,gho
         <div className="ac-name" data-notr={side==="left"?"":undefined}><ElemDot elem={elemId}/>{name}</div>
         <div className="ac-sub">{sub||"\u00a0"}</div>
       </div>
-      <button className="btn btn--icon ac-i" onClick={()=>setOpen(!open)} aria-label="Info" aria-expanded={open}>i</button>
+      <button className="btn btn--icon ac-i" onClick={()=>setOpen(!open)} aria-label="Info" aria-expanded={open}><span className="ico" aria-hidden="true">{"\uE0A5"}</span></button>
     </div>
     {/* v1.0.6: the HP block holds the unit's effects — chips sit right on top of the bar */}
     <div className="ac-hp">
@@ -156,6 +156,7 @@ function BossBar({e,run,target,ghost,onPick,lethal}){
 const AUTO_ICON=<svg className="auto-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.2-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.2 4L20 15"/><path d="M20 20v-5h-5"/></svg>;
 function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
+  const fieldRef=useFieldSize();
   const watch=!!run.replay;   // v1.1.4e: a battle being watched can only be watched: no skills, no targets, no Auto; the speed is all there is to choose
   const pReady=pCR>=100;const hasClone=!!(run.clone&&run.clone.hp>0);const heroIc=<HeroFace elem={elem?.id}/>;
   const rr=REALM_RANK(cl);
@@ -190,7 +191,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
     <div className="battle-main">
       <div className={`battle-left${inFight?"":" is-rest"}`}>
         {/* v1.1.3c: the field has depth — everyone stands on the same ground, staggered from front to back (positions: foeSpot) */}
-        <div className={`arena2${run.enemies.some(e=>e.isBoss&&!isRival(e))?" giant":""}`}>
+        <div ref={fieldRef} className={`arena2${run.enemies.some(e=>e.isBoss&&!isRival(e))?" giant":""}`}>
           <ArenaGround mode={run.mode}/>
           <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle(FIELD.hero)}}>
             <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}><HeroPic elem={elem?.id}/></div>
@@ -203,7 +204,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
             return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?` pic${FOE_ART[e.defId].l?" fly":""}`:""}${isRival(e)?" rival":""}${foeSpot(i,run)[0]>=77?" at-r":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive&&!watch?"can":""}`} onClick={()=>alive&&!watch&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
               aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...foeVars(e),...spotStyle(foeSpot(i,run))}}>
               {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
-              <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:FOE_ART[e.defId]?<FoePic e={e}/>:(ENEMY_EMOJI[e.defId]||ENEMY_ICON_UNKNOWN)}</div>
+              <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:FOE_ART[e.defId]?<FoePic e={e}/>:ENEMY_ICON_UNKNOWN}</div>
               {isT&&alive&&inFight&&<span className="tgt-m" aria-hidden="true"/>}
             </div>})}
           {/* v1.1.3c: Auto (a turning ring) and the speed sit in the top right corner of the field; Next and the like in the bottom right */}

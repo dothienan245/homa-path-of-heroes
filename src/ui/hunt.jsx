@@ -10,14 +10,13 @@ function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
     <div className="modal-h"><span className="modal-t">{`${m.name} · Preparation`}</span><HelpBtn k="c:hunt"/><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
     <div className="hp-grid">
       <section>
-        <div className="panel-t">1 · Set to hunt</div>
+        <div className="panel-t">1 · Difficulty</div>
+        <div className="seg wrap">{HUNT_DIFF.map((d,i)=><button key={d.id} className={`btn${diff===i?" is-sel":""}`} onClick={()=>setDiff(i)}>{d.name}</button>)}</div>
+        <div className="hp-rar mt-2"><span className="fs-xs c-2">{`Enemies ${HUNT_DIFF[diff].desc}`}</span>{RARITIES.map((r,i)=>w[i]>0&&<span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b>{`${Math.round(w[i]/tot*100)}%`}</b></span>)}</div>
+        <div className="panel-t mt-3">2 · Set to hunt</div>
         <div className="hp-sets">{g.sets.map(sid=>{const st=SET_MAP[sid];return <button key={sid} className={`btn hp-set${set===sid?" is-sel":""}`} aria-pressed={set===sid} onClick={()=>setSet(sid)}>
           <span className="fs-lg">{st.icon}</span><b>{st.name}</b></button>})}</div>
         <div className="inset hp-steps" aria-live="polite"><SetSteps st={SET_MAP[set]}/></div>
-        <div className="panel-t mt-3">2 · Difficulty</div>
-        <div className="seg wrap">{HUNT_DIFF.map((d,i)=><button key={d.id} className={`btn${diff===i?" is-sel":""}`} onClick={()=>setDiff(i)}>{d.name}</button>)}</div>
-        <div className="fs-xs c-2 mt-1">{`Enemies ${HUNT_DIFF[diff].desc}`}</div>
-        <div className="hp-rar mt-2">{RARITIES.map((r,i)=>w[i]>0&&<span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b>{`${Math.round(w[i]/tot*100)}%`}</b></span>)}</div>
       </section>
       <section>
         <div className="panel-t">3 · Boss</div>

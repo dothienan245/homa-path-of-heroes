@@ -29,12 +29,34 @@ try:
         P.evaluate("()=>localStorage.setItem('homa_tel',JSON.stringify({id:'leanbrowser00001',seq:0,out:[],chars:{},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}))"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
         hid, okp, *_ = P.evaluate(MAKE, ["flame", "fire", 24]); check("published as before", okp); P.wait_for_timeout(1500); n0 = sql(f"SELECT COUNT(*) n FROM clears WHERE hid='{hid}'")[0]["n"]
         seen = []; P.on("request", lambda r: seen.append(r.url.split(".dev")[-1]) if r.url.startswith(TEL) and r.method == "POST" else None); call("/__down", "1", "POST")
-        s, b = call("/b/board", method="GET"); b = json.loads(b); check("says busy", s == 503 and b["error"] == "busy" and b["wait"] > 60000 and "ok" not in b, (s, b))
+        s, b = call("/b/hero?hid=" + "0" * 28, method="GET"); b = json.loads(b); check("says busy", s == 503 and b["error"] == "busy" and b["wait"] > 60000 and "ok" not in b, (s, b))
         P.evaluate("()=>{for(let i=0;i<60;i++)TEL.l2('stage','x',{mode:'endless',stage:i+1,sec:5})}"); P.wait_for_timeout(1500); a = len([x for x in seen if x == "/e"]); check("asks once, then waits", a == 1, seen)
         P.evaluate("()=>{window.__c={seq:24,head:'x'};let p=window.__p;for(let i=0;i<8;i++){const c=BOARD.clear({...p,boardChain:JSON.parse(localStorage.homa_save).boardChain},25);}}"); P.wait_for_timeout(1500); check("clears wait too", len([x for x in seen if x == "/b/log"]) <= 1 and P.evaluate("()=>JSON.parse(localStorage.homa_board).out.length") == 8, seen)
         kept = P.evaluate("()=>JSON.parse(localStorage.homa_tel).out.length"); check("nothing lost", kept >= 60, kept)
         call("/__down", "0", "POST"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.evaluate("()=>TEL.flushAll().then(()=>BOARD.flush())"); P.wait_for_timeout(1500)
         check("sent when it is back", P.evaluate("()=>[JSON.parse(localStorage.homa_tel).out.length,JSON.parse(localStorage.homa_board).out.length]") == [0, 0] and sql("SELECT COUNT(*) n FROM events_all WHERE pid='leanbrowser00001' AND k='stage' AND json_extract(data,'$.sec')=5")[0]["n"] >= 60)
+        # v1.1.5: clears go out ten at a time or after ten minutes
+        P.evaluate("()=>TEL.flushAll()"); P.wait_for_timeout(300); logs = lambda: len([x for x in seen if x == "/b/log"]); n1 = logs(); out = lambda: P.evaluate("()=>JSON.parse(localStorage.homa_board).out.length")
+        CL = "n=>{const p=window.__p;for(let i=0;i<n;i++)p.boardChain=BOARD.clear(p,25)}"; P.evaluate("()=>{window.__p=JSON.parse(localStorage.homa_save)}")
+        P.evaluate(CL, 9); P.wait_for_timeout(900); check("nine clears wait in the browser", logs() == n1 and out() == 9, (logs() - n1, out()))
+        P.evaluate(CL, 1); P.wait_for_timeout(1200); check("the tenth sends them all in one parcel", logs() == n1 + 1 and out() == 0, (logs() - n1, out()))
+        P.evaluate(CL, 1); P.wait_for_timeout(300); check("one clear alone is due after ten minutes", P.evaluate("()=>{const n=Date.now;const a=BOARD.due();Date.now=()=>n()+601e3;const b=BOARD.due();Date.now=n;return[a,b]}") == [False, True])
+        # falling again and again on one stage is one event with a count
+        P.evaluate("()=>{for(let i=0;i<30;i++){TEL.again('death','z',{mode:'endless',stage:95,wave:5});TEL.again('choice','z',{c:'retry',mode:'endless',stage:95})}}")
+        x = P.evaluate("()=>JSON.parse(localStorage.homa_tel).out.map(e=>[e.k,e.stage,e.x])"); check("thirty falls are two lines", x == [["death", 95, 30], ["choice", 95, 30]], x); P.evaluate("()=>TEL.flushAll()"); P.wait_for_timeout(500)
+        check("the count reaches the server", sql("SELECT json_extract(data,'$.x') x FROM events_all WHERE pid='leanbrowser00001' AND k='death'") == [{"x": 30}])
+        # the result of a boss battle survives a server that cannot be reached and a lost answer
+        FIGHT = "async()=>{const p=window.__p,j=await BOARD.boss(p);let r=newSeason(p,{sid:j.sid,seed:j.seed}),n=0;while(r.phase==='combat'&&n++<4000)r=executeSkill(r,autoChoose(r).mi);return{e:j.error,v:{...r.sea,cid:p.charId},dmg:r.seaResult&&r.seaResult.dmg}}"
+        f = P.evaluate(FIGHT); check("a boss battle is fought", not f["e"] and f["dmg"], f); call("/__sql", "UPDATE bossruns SET t = t - 3000000 WHERE st = 0", "POST"); call("/__down", "1", "POST")
+        j = P.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["dmg"]]); check("kept while the server is busy", j.get("kept") == 1 and P.evaluate("()=>BOARD.hits()") == 1, j); call("/__down", "0", "POST")
+        P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(6500); d = json.loads(call("/b/board")[1]); check("sent again after a reload, without a click", P.evaluate("()=>BOARD.hits()") == 0 and [x["sea"] for x in d["top"]] == [f["dmg"]], d["top"][:1])
+        body = {"id": "leanbrowser00001", "era": 2, "v": "1.1.3c", "sid": f["v"]["sid"], "acts": f["v"]["acts"], "dmg": f["dmg"], "eng": P.evaluate("()=>ENGINE_VER")}
+        j = json.loads(call("/b/strike", json.dumps(body), "POST")[1]); check("sent twice, the second answer says the same", j.get("ok") == 1 and j["best"] == f["dmg"] and j["rank"] == 1, j)
+        # the board: twenty at most, one question in five minutes, and the last list when the database is down
+        for i in range(25): call("/__sql", f"INSERT INTO heroes (hid, pid, season, name, card, status, best, sea, seat) VALUES ('{i:028x}','p{i}','1.1.4','n{i}','null','ok',20,{100 + i},{i})", "POST")
+        call("/__seen", "", "POST"); d2 = json.loads(call("/b/board")[1]); check("a second look within five minutes asks nothing", d2["t"] == d["t"] and not json.loads(call("/__seen", "", "POST")[1]))
+        call("/__down", "1", "POST"); s1, d3 = call("/b/board"); check("the list stays readable when the database is down", s1 == 200 and json.loads(d3)["t"] == d["t"]); call("/__down", "0", "POST")
+        call("/b/retire", json.dumps({"id": "p3", "era": 2, "hid": "f" * 28, "keep": 0}), "POST"); check("near is gone but still answered", json.loads(call("/b/near?pw=1")[1])["near"] == [])
         # nothing asked in normal play may walk through a table that grows
         plans = {}
         for q in json.loads(call("/__seen", "", "POST")[1]):

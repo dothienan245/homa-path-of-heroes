@@ -2,8 +2,8 @@
 // Open a page from anywhere in the game (info pop-ups, right-click on things marked data-codex).
 function openCodex(key){try{window.dispatchEvent(new CustomEvent("homa:codex",{detail:key}))}catch(e){}}
 const CODEX_CATS=[
-  {k:"basics",l:"Basics",i:"\uE052"},{k:"concepts",l:"Battle and modes",i:"\uE05B"},{k:"stats",l:"Stats & Caps",i:"\uE057"},
-  {k:"arts",l:"Martial Arts",i:"\uE025"},{k:"skills",l:"Skills",i:"\uE027"},{k:"sets",l:"Gear Sets",i:"\uE028"},
+  {k:"basics",l:"Basics",i:"\uE052"},{k:"concepts",l:"Battle and modes",i:"⚔"},{k:"stats",l:"Stats & Caps",i:"\uE057"},
+  {k:"arts",l:"Martial Arts",i:"\uE0A1"},{k:"skills",l:"Skills",i:"\uE027"},{k:"sets",l:"Gear Sets",i:"\uE028"},
   {k:"effects",l:"Effects",i:"✦"},{k:"enemies",l:"Enemies",i:"\uE064"},{k:"achieve",l:"Achievements",i:"🏆"}];
 // Stats & Caps (v1.0.8: checked against combatStats / calcCritD / enemy turn code of this version)
 const CODEX_STATS=[
@@ -117,7 +117,7 @@ function enemySkillLine(sk){return[sk.mult>0?`×${sk.mult}`:null,sk.cd>0?`CD ${s
 function CodexPage({k,run}){
   const{go}=React.useContext(CodexCtx);const IDX=codexIndex();
   const head=(icon,name,sub,cls)=><header className={`cx-h${cls?" "+cls:""}`}><span className="cx-hi">{icon}</span><div className="mw0"><h2>{name}</h2>{sub&&<div className="cx-sub">{sub}</div>}</div></header>;
-  if(k==="home"){return <article className="cx-art">{head("\uE05B","Encyclopedia")}
+  if(k==="home"){return <article className="cx-art">{head("\uE0A4","Encyclopedia")}
     <CxSec t="Basics"><div className="cx-grid cx-bs">{CODEX_BASICS.map(c=><button key={c.k} className="btn cx-card" onClick={()=>go("b:"+c.k)}><span className="cx-ci">{c.i}</span><b>{c.n}</b></button>)}</div></CxSec>
     <CxSec t="Look up"><div className="cx-grid">{CODEX_CATS.slice(1).map(c=><button key={c.k} className="btn cx-card" onClick={()=>go("cat:"+c.k)}><span className="cx-ci">{c.i}</span><b>{c.l}</b><span className="fs-xs c-2">{`${IDX.list.filter(e=>e.cat===c.k).length} pages`}</span></button>)}</div></CxSec></article>}
   if(k.startsWith("cat:")){const c=CODEX_CATS.find(x=>"cat:"+x.k===k);const items=IDX.list.filter(e=>e.cat===c.k&&e.grp!=="T2");

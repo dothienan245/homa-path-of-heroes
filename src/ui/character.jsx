@@ -96,15 +96,10 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
           </div>
         </div>)};
       return(<div className="row col gap-1 mt-1">
-        <div className="bar-in">
-          <span className="fs-md">{el.icon}</span>
-          <span className="fs-xs c-1 b">{`${el.name} Faction`}</span>
-          <div className="f1"/>
-          {resetPills>0&&phase!=="combat"&&<button onClick={onChangeElem} className="btn btn--s">🔮 Change</button>}
-        </div>
         <div className="row gap-1 jc-sb p-1">
           {ELEMENTS.map(e=><FlagSVG key={e.id} eData={e} level={facStanding(run,e.id)} isActive={e.id===elemId} isCountered={e.id===counteredElem}/>)}
         </div>
+        {resetPills>0&&phase!=="combat"&&<button onClick={onChangeElem} className="btn btn--s">🔮 Change</button>}
       </div>)})()}
   </div>)}
 

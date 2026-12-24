@@ -3,13 +3,13 @@
    creature of the game (--tall, 4.6 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
    The hero's picture has a margin (its body is 94.7% of it, the feet 2.2% above its lower edge), so it is drawn a little larger and lower to match. */
 .unit.player,.unit.rival,.unit.rival.boss,.unit.clone{--m:1.795}
-.unit{--tall:4.6;--mt:min(187px,9.2cqw,(100cqh - var(--base,60px) - .08*var(--rise,36)*1cqh - 4px)/(var(--tall)*.992))}
+.unit{--tall:4.6;--mt:min(187px,9.2*var(--cw),(100*var(--ch) - var(--base,60px) - .08*var(--rz) - 4px)/(var(--tall)*.992))}
 /* the bar of a boss stands on the left, over the hero's side, so a tall boss has the whole height on the right */
 .giant .boss-bar{left:10px;transform:none}
 .unit.player .hero-pic,.unit.rival .hero-pic,.unit.clone .hero-pic{margin-bottom:calc(var(--u)*-.022)}
 /* v1.1.3h: common monsters and elites are painted too. They use the hero's own scale, so a person is as tall as a person; those that fly keep their
    shadow on the ground (--lf = how far up, in heights of the picture) */
-.unit.enemy.pic{width:calc(var(--u)*var(--ar));height:calc(var(--u)*(1 + var(--lf,0)));align-items:flex-start}
+.unit.enemy.pic{left:min(var(--x)*1%,100% - 8px - var(--u)*var(--ar)*(1 - var(--fx,.5)));width:calc(var(--u)*var(--ar));height:calc(var(--u)*(1 + var(--lf,0)));align-items:flex-start}
 .unit.enemy.pic .u-sprite{height:var(--u)}
 .unit.enemy.pic::before{left:calc(var(--fx,.5)*100%);width:84%;height:calc(var(--u)*var(--ar)*.15);bottom:calc(var(--u)*-.035)}
 .unit.enemy.pic.fly::before{width:58%;height:calc(var(--u)*var(--ar)*.1);opacity:.7}
@@ -32,7 +32,7 @@
 /* a tag hangs over the head, but never above the field, and on the right side never on the buttons: there it slides down over the head instead.
    --th = its height, --cap = how far below the top edge it must stay */
 .uh-n{text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 6px var(--panel)}
-.unit .u-head{--th:16px;bottom:min(100% + 4px,100cqh - var(--base,60px) - var(--d,0)*var(--rise,36)*1cqh - var(--th) - var(--cap,3px))}
+.unit .u-head{--th:16px;bottom:min(100% + 4px,100*var(--ch) - var(--base,60px) - var(--lift) - var(--d,0)*var(--rz) - var(--th) - var(--cap,3px))}
 .unit .u-head:has(.fxc){--th:44px}.unit .u-head.is-t{--th:26px}.unit .u-head.is-t:has(.fxc){--th:56px}.unit.at-r{--cap:50px}
 /* the arrow of the chosen target: at its feet, pointing up at it */
 .unit.boss.pic .tgt-m{bottom:-17px}

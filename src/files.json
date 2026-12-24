@@ -23,7 +23,7 @@
   "css/gear-doll.css",
   "css/foe.css",
   "css/blessings.css",
-    "css/bag.css","css/arts.css","css/create.css","css/factions.css","css/season.css"
+    "css/bag.css","css/arts.css","css/create.css","css/factions.css","css/season.css","css/ink.css"
  ],
  "js": [
   "state/boot.js",
@@ -39,7 +39,7 @@
   "i18n/vi-1.1.3h.js",
   "i18n/vi-1.1.4.js",
   "i18n/vi-1.1.4b.js",
-  "i18n/vi-1.1.4c.js",   "i18n/vi-1.1.4d.js",   "i18n/vi-1.1.4e.js",
+  "i18n/vi-1.1.4c.js",   "i18n/vi-1.1.4d.js",   "i18n/vi-1.1.4e.js",   "i18n/vi-1.1.5.js",
   "ui/settings.jsx",
   "audio/audio.js",
   "net/telemetry.js",
@@ -68,6 +68,7 @@
   "ui/reports.jsx",
   "ui/run-dialogs.jsx",
   "ui/blessings.jsx",
+  "ui/ink.jsx",
   "ui/codex.jsx",
   "ui/advisor.jsx",
   "ui/upgrade.jsx",

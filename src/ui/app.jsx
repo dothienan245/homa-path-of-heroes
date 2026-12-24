@@ -106,7 +106,7 @@ function App(){
   const boardHero=useMemo(()=>tab!=="board"||!run||run.mode==="camp"?null:(run.mode==="pvp"||run.mode==="season")&&pvpHome.current?pvpHome.current:runToPlayer(run),[tab,run?.charId,run?.mode]);
   useEffect(()=>{if(news[activeTab])markSeen([activeTab])},[activeTab,news,markSeen]);
   useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
-  const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer)return;const cur=hubPlayer;
+  const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer||storyShut(hubPlayer,mode))return;const cur=hubPlayer;
     const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
     const startStage=mode==="endless"?(opt?.best?Math.max(1,p.achievements?.endlessBest||1):endlessFrom(p)):mode==="normal"?storyFrom(p):1;
     const r=startRun(p,mode,startStage);
@@ -136,7 +136,7 @@ function App(){
   useEffect(()=>{if(run?.mode!=="season"||run.phase!=="season_end"||pvpSent.current===run)return;pvpSent.current=run;const v=run.sea,r=run.seaResult;SFX.levelUp();
     if(run.replay){setSea({check:r.dmg===run.replay.dmg&&v.acts===run.replay.acts?"same":"diff"});return}
     if(!v.sid){setSea({check:"off",why:v.why});return}
-    setSea({check:"wait"});BOARD.strike(v,r.dmg).then(j=>setSea(j?.ok?{check:"ok",saved:j}:{check:"no",why:j?.error}))},[run]);
+    setSea({check:"wait"});BOARD.strike(v,r.dmg).then(j=>setSea(j?.ok?{check:"ok",saved:j}:j?.kept?{check:"keep"}:{check:"no",why:j?.error}))},[run]);
   // watch the best battle of a hero again: this browser fights it itself from the same card, seed and skills, so the number on the board can be checked by anyone
   const watchSeason=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
     const j=await BOARD.run(x.hid);if(!j?.ok){flash(j?.error==="l2"?"❌ Watching battles needs shared play data (Settings → Play data)":j?.error==="none"?"No battle has been kept for this hero":"❌ The Hero Board cannot be reached");return}
@@ -170,11 +170,11 @@ function App(){
   const onResumeGame=useCallback(ev=>{if(pausedRun){const{_seed,...r}=pausedRun;if(_seed!=null)seedBattle(_seed);
     withTransition("zoom",()=>{setRun(r);setPausedRun(null);if(r.phase==="transition")setShowTransition({stage:r.stage,mode:r.mode});setScreen("run");setTab("battle");setHubTab("home")},ev?.currentTarget)}},[pausedRun]);
   // v1.0.9b: starting again from Stage 1 keeps everything this run earned (it used to fall back to the character as it was when the run began)
-  const onRetry=useCallback(()=>{if(run){
+  const onRetry=useCallback(()=>{if(run&&!storyShut(run,run.mode)){
     const cur=runToPlayer(run);setPlayer(cur);
     const p={...cur,_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
     const r=startRun(p,run.mode);setRun(r)}},[run]);
-  const onRetryStage=useCallback(()=>{if(!run)return;TEL.l2("choice",run.charId,{c:"retry",mode:run.mode,stage:run.stage});
+  const onRetryStage=useCallback(()=>{if(!run||storyShut(run,run.mode))return;TEL.again("choice",run.charId,{c:"retry",mode:run.mode,stage:run.stage});
     const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode,run.huntDiff||0,run.hunt||null); // v1.0.1: keep Hunt difficulty on retry
     const pSpd=playerSpdOf(run.equips,run.buffs,run.mastery,run.martial);
     const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
@@ -526,14 +526,15 @@ function App(){
     // so a player who goes to the main menu right after clearing a stage still logs it (Endless 20 was never logged that way)
     const stc=run.achievements?.stages||0;
     const doneStage=tel.t0&&tel.stage!=null&&(run.stage>tel.stage||run.phase==="victory"||run.phase==="hunt_complete"||(o.stc!=null&&stc>o.stc&&run.stage===tel.stage));
-    const sendCopy=ch=>{const cp=ch?{...runToPlayer(run),boardChain:ch}:runToPlayer(run);setTimeout(()=>BOARD.cloud(cp),4000)};   // v1.1.3c: the copy for the recovery code, after the board has the clear
+    const sendCopy=ch=>{const cp=ch?{...runToPlayer(run),boardChain:ch}:runToPlayer(run);setTimeout(()=>BOARD.cloud(cp,false,true),4000)};   // v1.1.3c: the copy for the recovery code, after the board has the clear
     if(doneStage&&run.mode!=="pvp"&&run.mode!=="season"&&!(tel.mode==="endless"&&BOARD.on()))sendCopy();
     if(doneStage&&tel.mode==="endless"&&BOARD.on()&&run.mode==="endless"){const ch=BOARD.clear(runToPlayer(run),tel.stage);setRun(s=>s&&s.charId===run.charId?{...s,boardChain:ch}:s);sendCopy(ch);
       // a new season best of a hero that stands on the board updates the entry (the server allows one update per 10 minutes)
       // v1.1.2c: the first clear of stage 20+ enters the hero; a new season best updates it (the server allows one update per 10 minutes)
       const pub=BOARD.published(run.charId);const isNew=!pub||pub.season!==PVP_SEASON;
-      // v1.1.2e: every new best updates the entry at once, so the board shows the Power and level of the clear that set the stage
-      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0)||pub.elem!==run.elemId)&&Date.now()-BOARD.lastPub(run.charId)>3e3)
+      // v1.1.5: a new hero and a new faction go up at once, new bests at most every ten minutes; opening the board always brings the entry up to date
+      const since=Date.now()-BOARD.lastPub(run.charId);
+      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0)&&since>600e3||pub.elem!==run.elemId)&&since>3e3)
         {const pp={...runToPlayer(run),boardChain:ch};
         setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("🏆 Your hero now stands on the Hero Board");
           else if(j?.error==="rate"&&j.wait<15e3)setTimeout(()=>BOARD.publish(pp),j.wait+300)}),1500)}}
@@ -541,7 +542,7 @@ function App(){
         art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:run.autoSpeed||1,tries:tel.tries||0,...(run.mode.startsWith("hunt_")?{diff:run.huntDiff||0}:{})});tel.t0=0}
     if(o.phase!==run.phase&&run.phase==="dead"){TEL.death(run.charId);{const k=run.mode+run.stage+(run.huntDiff||0);tel.fn=tel.fk===k?(tel.fn||0)+1:1;tel.fk=k}tel.t0=0;tel.stage=null;   // v1.1.4: falls on a stage are counted again (the count was always 0)
      
-      TEL.l2("death",run.charId,{mode:run.mode,stage:run.stage,wave:run.wave,boss:run.wave===run.tw,auto:!!run.autoMode,cl:run.cl||1})}
+      TEL.again("death",run.charId,{mode:run.mode,stage:run.stage,wave:run.wave,boss:run.wave===run.tw,auto:!!run.autoMode,cl:run.cl||1})}
     sndRef.current={stage:run.stage,wave:run.wave,hp:run.hp,dead,phase:run.phase,cl:run.cl,tel,stc}},[run]);
   // v1.1.0 play data (level 1): play time while the game is in view, and a short summary every 10 minutes and when the tab is left
   const telP=useRef(null);telP.current=run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player);
@@ -572,9 +573,9 @@ function App(){
     if(ev.key==="Escape"){const x=[...document.querySelectorAll("[data-close]")].filter(b=>b.getBoundingClientRect().width>0).pop();
       if(x){ev.preventDefault();x.click()}else if(keyRef.current.showMenu){ev.preventDefault();keyRef.current.setShowMenu(false)}return}
     const k=keyRef.current;
-    if(k.screen==="menu"){if(document.querySelector("[data-close]:not(.bag-dx)"))return;const i=TAB_ROW.indexOf(tabKey(ev));if(i>=0&&HUB_TABS[i]){ev.preventDefault();k.goHub(HUB_TABS[i].k)}return}
+    if(k.screen==="menu"){if(document.querySelector("[data-close]:not(.bag-dx):not([data-dock])"))return;const i=TAB_ROW.indexOf(tabKey(ev));if(i>=0&&HUB_TABS[i]){ev.preventDefault();k.goHub(HUB_TABS[i].k)}return}
     if(k.screen!=="run"||!k.run||k.run.mode==="camp")return;
-    if(document.querySelector("[data-close]:not(.bag-dx)"))return;   // a dialog is open: tab keys wait
+    if(document.querySelector("[data-close]:not(.bag-dx):not([data-dock])"))return;   // a dialog is open: tab keys wait
     const t=TAB_KEYS[tabKey(ev)];if(t&&tabIn(k.run,t)){ev.preventDefault();k.setTab(t);k.setShowMenu(false)}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
   useEffect(()=>{const h=ev=>{const k=keyRef.current;if(k.screen!=="run"||k.tab!=="battle"||!k.run)return;
@@ -604,7 +605,6 @@ function App(){
             </div>
             <div className="hero-mid">
               <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
-                {ELEM_MAP[run.elemId]&&<span className={`gh-fac el--${run.elemId}`} title={`${ELEM_MAP[run.elemId].name} Faction`}><span className={`medal el--${run.elemId}`}>{ELEM_MAP[run.elemId].icon}</span><span className="gh-fl">{`${ELEM_MAP[run.elemId].name} Faction`}</span></span>}
                 {(()=>{const any=run.equips.some(Boolean),ids=(offRef.current||[]).filter(Boolean),back=!any&&ids.length>0&&ids.every(id=>run.inventory.some(x=>x.id===id));
                   return <button className="btn btn--sm gh-off" disabled={inCombat||!any&&!back} onClick={any?doUneqAll:doWearBack} title={back?"Wear the same pieces again":"Take off all six pieces"}>{back?"Wear again":"Take all off"}</button>})()}
                 <button className="btn btn--sm gh-adv" onClick={()=>setShowEquipRec(true)}>Gear Advisor</button></div>
@@ -664,7 +664,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.4e</span>
+        <span className="c-2 fs-sm ls-2">v1.1.5</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

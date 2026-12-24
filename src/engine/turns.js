@@ -228,7 +228,7 @@ function _resolveEnemyPhase(state){
         state={...state,clone:cloneState,_pfocus:"clone"};fd=0}
       else state={...state,_pfocus:"player"};
       if(ref){const r=Math.floor(dmg*(state.reflectPct||28)/100);ne={...ne,hp:Math.max(0,ne.hp-r)};fd=Math.max(0,fd-r);ref=false;fxAdd(true,"reflect",r);
-        log.push({id:uid(),msg:`🔄 Reflect ${r}`,cls:"skill"})}
+        log.push({id:uid(),msg:`\uE0A7 Reflect ${r}`,cls:"skill"})}
       if(cs.reflect>0){const rr=Math.floor((dmg+baseDef*REFLECT_DEF)*cs.reflect/100);fxAdd(true,"reflect",rr);ne={...ne,hp:Math.max(0,ne.hp-rr)}}
       if(pShield>0){const absorbed=Math.min(pShield,fd);pShield-=absorbed;fd-=absorbed;fxAdd(true,"shield",absorbed);
         if(absorbed>0)log.push({id:uid(),msg:`${e.name} → 🔷 Shield: -${absorbed}`,cls:"skill"})}

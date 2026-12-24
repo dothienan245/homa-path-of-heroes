@@ -6,7 +6,7 @@ const CODEX_BASICS=[
     ["Fight","A stage is a few waves of monsters, and a boss waits in the last one. Every wave won gives EXP and items."],
     ["Grow","Wear better gear and raise it with dust. Read manuals to raise your skills. Rank up every 10 levels."],
     ["Losing","Everything you have found stays with you. Get stronger, then try again."],
-    ["Modes","Story: 10 stages, clear it to open the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes."]],links:["b:level","b:gear","b:arts","b:loot"]},
+    ["Modes","Story: 10 stages, played through once; clearing it opens the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes."]],links:["b:level","b:gear","b:arts","b:loot"]},
   {k:"level",n:"Level",i:"\uE057",body:[
     ["EXP","Every wave gives EXP, more at higher stages. The highest level is 100."],
     ["What a level gives","Base HP, ATK and DEF. Percent bonuses from gear multiply them."],
@@ -27,7 +27,7 @@ const CODEX_BASICS=[
     ["Rarity","Decides how high the main stat goes, how many substats there are and the highest level."],
     ["Sets","Two pieces of one set already give a bonus; four and six give more. Warlord starts at three."]],
     tb:()=>({h:["Rarity","Main stat","Substats","Level"],r:RARITIES.map(r=>[R_NAME[r],`${Math.round(MAIN_RAR[r]*100)}%`,r==="epic"?"3, the 4th at +12":RARITY_CONFIG[r].subCount,`+${RARITY_CONFIG[r].maxLv}`])}),links:["b:upgrade","b:enhance","b:reforge","cat:sets"]},
-  {k:"upgrade",n:"Upgrading gear",i:"\uE05B",body:[
+  {k:"upgrade",n:"Upgrading gear",i:"⚒",body:[
     ["Dust","Taking a piece apart gives dust for its slot: a Sword gives dust for Swords only."],
     ["Every level","The main stat grows."],
     ["Every 3 levels","One substat, drawn by luck, grows too. The dots behind a substat count how often it grew."]],
@@ -38,10 +38,10 @@ const CODEX_BASICS=[
     tb:()=>({h:["Rarity","Stones"],r:["epic","legend","mythic"].map(r=>[R_NAME[r],enhanceCost({rarity:r})])}),links:["b:upgrade","b:reforge"]},
   {k:"reforge",n:"Reforging",i:"\uE060",body:[
     ["What it does","Turns one line of a +15 piece into the stat you choose. Costs one Reforge Stone."],
-    ["Quality","Shows where a line lies between the least and the most it could be. A reforge draws a new quality, never above the one the line had at first."],
+    ["How much","Each stat shows the range it can land in. The new line is never worth more than the line was at first."],
     ["One line","Only one line per piece can be reforged, but that line as often as you like."],
-    ["What to reforge","A line with high quality and many growths, but a stat you do not need."]],links:["b:enhance","b:upgrade"]},
-  {k:"arts",n:"Martial arts and skills",i:"\uE025",body:[
+    ["What to reforge","A line with a high number and many growths, but a stat you do not need."]],links:["b:enhance","b:upgrade"]},
+  {k:"arts",n:"Martial arts and skills",i:"\uE0A1",body:[
     ["Three skills","S1 is always ready. S2 and S3 are stronger and need turns to come back."],
     ["What it scales from","Each art hits with one stat: ATK, SPD, DEF or HP. Choose gear with that stat."],
     ["Manuals","One manual raises one skill by 1 level and its power by 8%, up to +15. Manual 1 is for S1, 2 for S2, 3 for S3. Taking an art apart gives two manuals."],
@@ -50,7 +50,7 @@ const CODEX_BASICS=[
   {k:"auto",n:"Auto",i:"⏩",body:[
     ["What it does","Auto picks a skill and a target every turn, and goes on from wave to wave."],
     ["Auto order","You can give each skill a rule, such as “when HP is below 50%”. The first ready skill whose rule is met is used; without a rule the AI decides."]],links:["b:arts","c:turns"]},
-  {k:"prof",n:"Faction and proficiency",i:"\uE04C",body:[
+  {k:"prof",n:"Faction and proficiency",i:"\uE0A2",body:[
     ["Element",`You hit the faction yours counters ${Math.round((ELEM_UP-1)*100)}% harder, and the one that counters you ${Math.round((1-ELEM_DOWN)*100)}% weaker. Monsters hit you equally hard whatever their faction.`],
     ["Proficiency","Every wave raises it, more at higher stages. Every 10th level gives a bonus for good, up to level 100."],
     ["Changing faction","Takes one Attunement Stone. Each faction keeps the level you reached in it."]],links:["b:start","c:damage"]},
