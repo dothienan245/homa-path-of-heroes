@@ -51,6 +51,7 @@ function migrateSave(raw){
   }
   {const seen=new Set();const fix=it=>{if(!it||typeof it!=="object")return it;if(!it.id||seen.has(it.id))it={...it,id:uid()};seen.add(it.id);return it};   // v1.1.2c
     if(p.martial)p.martial=fix(p.martial);if(Array.isArray(p.equips))p.equips=p.equips.map(fix);if(Array.isArray(p.inventory))p.inventory=p.inventory.map(fix)}
+  rebalanceSave(p);   // v1.1.5b: old fused arts come apart
   refreshIcons(p);
   // v1.0.9b: saves made before character ids get one; Auto and advisor settings saved without an id belonged to this character (one save per browser)
   if(p.charId&&!p.heroName){const hn=heroNameFrom(p.charId);p.heroName=hn.name;p.heroCode=hn.code}   // v1.1.1: older heroes get their name on first load
@@ -68,7 +69,7 @@ function isPlayerSave(p){return !!(p&&typeof p==="object"&&!oldEra(p)&&p.elemId&
 const backupKey=()=>SAVE_KEY+":backup",brokenKey=()=>SAVE_KEY+":broken";
 // v1.1.4d: the game saves all the time now, so the copy moves on once a minute (and at once when another hero takes the place)
 let _copied=0;
-function saveToLS(p,at=Date.now()){try{const k=SAVE_KEY,{savedAt,...q}=p;const nv=JSON.stringify({...q,era:ERA,saveVersion:SAVE_VERSION,savedAt:at});const old=localStorage.getItem(k);
+function saveToLS(p,at=Date.now()){try{const k=SAVE_KEY,{savedAt,...q}=p;const nv=JSON.stringify({...q,era:ERA,bal:BAL,saveVersion:SAVE_VERSION,savedAt:at});const old=localStorage.getItem(k);
   if(old&&old!==nv&&(at-_copied>6e4||!old.includes(`"charId":"${p.charId}"`))){try{if(isPlayerSave(JSON.parse(old))){localStorage.setItem(backupKey(),old);_copied=at}}catch(e){}}
   try{localStorage.setItem(k,nv)}catch(e){localStorage.removeItem(backupKey());localStorage.setItem(k,nv)}   // no room left: the hero comes before its copy
   return true}catch(e){return false}}
@@ -99,7 +100,7 @@ const saveRun=run=>{const{hero,r}=heroOfRun(run);return saveGame(hero,r,true)};
 // the battle that belongs to this hero, ready to go on; null when there is none or it does not fit
 function readRun(p){try{const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");if(!d||!p)return null;const r=d.run;
   if(d.at!==p.savedAt||d.cid!==p.charId||d.eng!==ENGINE_VER||!ownRun(r)||storyShut(p,r.mode)||!RUN_LIVE.includes(r.phase)||!MODES[r.mode]||!(r.stage>0)||!(r.maxHp>0)||!Array.isArray(r.enemies)||!r.enemies.length)return null;
-  const{savedAt,saveVersion,era,...hero}=p;const m=hero.martial;
+  const{savedAt,saveVersion,era,bal,...hero}=p;const m=hero.martial;
   return{...r,...hero,martial:m&&m.moves?{...m,moves:m.moves.map((x,i)=>x&&{...x,currentCd:d.cds?.[i]||0})}:m,_seed:d.seed>>>0}}catch(e){return null}}
 function readBackupSave(){try{const b=localStorage.getItem(backupKey());if(!b)return null;const p=migrateSave(JSON.parse(b));return isPlayerSave(p)?p:null}catch(e){return null}}
 // v1.0.9: a save that exists but cannot be read is reported instead of silently opening character creation
@@ -113,7 +114,7 @@ function loadFromLS(){
   }
   return null;
 }
-function exportJSON(p){const b=new Blob([JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
+function exportJSON(p){const b=new Blob([JSON.stringify({...p,era:ERA,bal:BAL,saveVersion:SAVE_VERSION},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
 // v1.0.9: Auto and its speed carry over to the next run
 // v1.0.9b: Auto belongs to one character (cid); a new or imported character starts with Auto off at 1×
 // v1.1.3b: the battle speed you chose stays for the next fights (Auto itself still starts off)
@@ -123,7 +124,7 @@ function setSpeedPref(sp){_speed=sp===2?2:1;try{localStorage.setItem("homa_speed
 function startRun(p,mode,stage){const r=newRun(p,mode,stage);r.autoSpeed=getSpeedPref();return r}
 function newCharId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function newPlayer(elemId,hero){const cid=newCharId();const hn=hero||heroNameFrom(cid);
-  return{era:ERA,charId:cid,heroName:hn.name,heroCode:hn.code,elemId,elem:ELEM_MAP[elemId]||ELEMENTS[0],cl:1,exp:0,pills:[],buffs:[],storyCleared:false,
+  return{era:ERA,bal:BAL,charId:cid,heroName:hn.name,heroCode:hn.code,elemId,elem:ELEM_MAP[elemId]||ELEMENTS[0],cl:1,exp:0,pills:[],buffs:[],storyCleared:false,
     equips:Array(6).fill(null),martial:null,inventory:[],dustStore:{helmet:0,weapon:0,armor:0,ring:0,necklace:0,boots:0},
     masteryLv:0,masteryExp:0,resetPills:0,factionLevels:{fire:0,water:0,wood:0,earth:0,metal:0},lockedGear:{},achievements:{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0},
     essence:0,huntClears:{},endlessMilestone:0};   // v1.0.7: Hunt Essence, best Hunt difficulty cleared per Hunt, last Endless milestone rewarded

@@ -30,9 +30,6 @@ const CLONE_INFUSE=1.2;     // Spectral Infusion: max HP the Clone gains, as a s
 const phantomMods=(mart,s3)=>({...s3,bonusCloneBombPct:mart?.moves?.[0]?.bonusCloneBombPct,overloadBombBonus:mart?.moves?.[1]?.overloadBombBonus,bonusCloneDur:mart?.moves?.[1]?.bonusCloneDur,immortalHealPct:mart?.moves?.[1]?.immortalHealPct});
 // the bomb grows with the skill level and the art's rarity, like every other skill
 const cloneBombMult=(mart,s3)=>(s3.bombMult||1.6)*(1+CLONE_BOMB_LV*(s3.skillLv||0))*(RARITY_MULT[mart?.rarity]||1);
-// v1.0.3 (option B): which upgrade-branch table a martial art uses
-function martialBranches(martial){if(!martial)return null;
-  return(martial.tier||1)>=2?T2_SKILL_LIB._branches(martial):SCHOOL_MAP[martial.schoolId]?.branches||null}
 // One action of the player and everything up to the player's next turn. The same state, skill and seed always give the same result.
 function executeSkill(s,mi){
   if(s.mode==="season"){if(s.phase!=="combat")return s;_battleSeed=s.sea.seed;
@@ -68,24 +65,25 @@ function _executeSkill(s,mi){
   const eff=calcEff(equips,buffs,mastery);
   let kills=0,reflected=0,boom=false;
   // v1.0.3: upgrade-branch effects on every enemy this skill damages
-  const branchOnHit=ne=>{
+  const branchOnHit=(ne,hd)=>{
     if(ne.hp<=0){if(move.healOnKill)kills++;return ne}
     const chance=c=>combatChance(Math.max(Math.min(c,15),c+eff-(ne.res||0)));
     const crHit=move.crDelay&&!ne.held?.cr_delay?chance(60):false;if(move.crDelay)fxAdd(true,(crHit?"land:":"res:")+"cr_delay");
     if(crHit){if(ne.season)ne={...ne,held:{...ne.held,cr_delay:1}};ne={...ne,cr:Math.max(-50,(ne.cr||0)-move.crDelay)};log=[...log.slice(-60),{id:uid(),msg:`⏪ ${ne.name} CR −${move.crDelay}`,cls:"skill"}]}
     if(move.defShred)ne={...ne,defDown:Math.max(ne.defDown||0,move.defShred),defDownTurns:2};
     if(move.atkDebuff&&!ne.held?.atk_down)ne=ne.season?{...ne,held:{...ne.held,atk_down:1},atkDown:2,atkDownPct:Math.max(ne.atkDownPct||12,move.atkDebuff)}:{...ne,atkDown:2,atkDownPct:Math.max(ne.atkDownPct||12,move.atkDebuff)};
-    if(move.eff2&&move.eff2Chance)ne=applyEnemyEffect(ne,move.eff2,move.eff2Chance+eff,0,cs);
+    if(move.eff2&&move.eff2Chance)ne=applyEnemyEffect(ne,move.eff2,move.eff2Chance+eff,hd,cs);
+    if(move.eff3&&move.eff3Chance)ne=applyEnemyEffect(ne,move.eff3,move.eff3Chance+(riderDot(move.eff3)?0:eff),riderDot(move.eff3)?hd*.5:hd,cs);   // v1.1.5b: the rider of a fused skill
     if(move.effChance2&&move.eff&&!move.effChance)ne=applyEnemyEffect(ne,move.eff,move.effChance2+eff,0,cs);
     if(move.multiDebuff){const pool=["spd_down","atk_down","def_break"];const pick=pool[combatInt(0,pool.length-1)];
       ne=applyEnemyEffect(ne,pick,35+eff,0,cs)}
     if(move.provoke&&!ne.season&&combatChance(move.provoke)){ne={...ne,provoked:1};log=[...log.slice(-60),{id:uid(),msg:`❗ ${ne.name} provoked`,cls:"skill"}]}
-    if(move.detonates&&(ne.poisonStacks||0)>0){const dd=Math.floor((ne.dotDmg||5)*ne.poisonStacks*2);
+    if(move.detonates&&(ne.poisonStacks||0)>0){const dd=Math.floor((ne.dotDmg||5)*ne.poisonStacks);
       statDmg+=dd;fxDmg(dd);eRecv[ne.id]=(eRecv[ne.id]||0)+dd;
       log=[...log.slice(-60),{id:uid(),msg:`💀 Necrosis: ${ne.poisonStacks} poison → ${dd}`,cls:"aoe"}];
       ne={...ne,hp:Math.max(0,ne.hp-dd),poisonStacks:0,poisonDur:0}}
-    // v1.1.2: Ignition (Flame Palm) — the target's Burn goes off at once for twice the damage it had left
-    if(move.detonates&&(ne.dotTurns||0)>0&&ne.hp>0){const dd=Math.floor((ne.dotDmg||5)*ne.dotTurns*2);
+    // v1.1.2: Ignition (Flame Palm) — the target's Burn goes off at once for the damage it had left (v1.1.5b: it was twice that)
+    if(move.detonates&&(ne.dotTurns||0)>0&&ne.hp>0){const dd=Math.floor((ne.dotDmg||5)*ne.dotTurns);
       statDmg+=dd;fxDmg(dd);eRecv[ne.id]=(eRecv[ne.id]||0)+dd;
       log=[...log.slice(-60),{id:uid(),msg:`💥 Ignition: Burn ${ne.dotTurns}t → ${dd}`,cls:"aoe"}];
       ne={...ne,hp:Math.max(0,ne.hp-dd),dotTurns:0}}
@@ -116,7 +114,7 @@ function _executeSkill(s,mi){
     if(cs.armorShred>0)ne={...ne,shred:Math.min(5,(ne.shred||0)+1)};  // v1.0.2: Metal mastery armor shred
     statDmg+=d;fxDmg(d);
     eRecv[ne.id]=(eRecv[ne.id]||0)+d; // track per-enemy recv
-    ne={...ne,hp:Math.max(0,ne.hp-d)};return branchOnHit(ne)};
+    ne={...ne,hp:Math.max(0,ne.hp-d)};return branchOnHit(ne,d)};
   // v1.0.3: upgrade-branch effects on the player after the action, then the CR gauge runs
   const selfBranch=ns=>{
     let p={...(ns.pfx||pfx)},h=ns.hp,lg=ns.log,es=ns.enemies,sh=ns.shield||0;
@@ -230,7 +228,7 @@ function _executeSkill(s,mi){
         return{...e,hp:Math.max(0,e.hp-d),afterimageStacks:0,afterimageDur:0}});
       log=[...log.slice(-60),{id:uid(),msg:`💥 Clone Bomb! ${baseBomb} AoE (missing HP: ${missingHp})`,cls:"aoe"}];
       let postShield=pShield;
-      if(move.detonateShieldPct){const sh=Math.floor(baseBomb*hk*move.detonateShieldPct/100);postShield=Math.min(maxHp,postShield+sh);
+      if(move.detonateShieldPct){const sh=Math.min(Math.floor(baseBomb*hk*move.detonateShieldPct/100),Math.floor(maxHp*(move.detonateShieldCap||100)/100));postShield=Math.min(maxHp,postShield+sh);
         log=[...log.slice(-60),{id:uid(),msg:`🔷 Phantom Inheritance: shield +${sh}`,cls:"skill"}]}
       sfx("skill");const newMart=mart?{...mart,moves:mart.moves.map((m,i)=>i===mi?{...m,currentCd:5}:m)}:null;
       let ns={...s,enemies,hp,log,martial:newMart,pCR:0,shield:postShield,clone:null,combatSeq:seq+1,_lastPhantomSkill:"s3",_statDmgDealt:statDmg,_statHealed:statHeal,_enemyDmgRecv:eRecv,_playerTurns:pTurns};

@@ -3,8 +3,8 @@
 // A hero card holds ids and rolled numbers only. Whoever loads it rebuilds the hero with the version they run,
 // so an old card is fought with the current rules, and no stat can be typed into a card.
 // ═══════════════════════════════════════════
-const PVP_SEASON="1.1.4";   // v1.1.4: a new season — the blessing tree has no luck in it, so it counts in duels
-const ENGINE_VER="1.1.4";   // the server replays a duel only when both sides run the same engine
+const PVP_SEASON="1.1.5b";   // the lists begin again with every balance of the battle; v1.1.5b: fused skills and branches
+const ENGINE_VER="1.1.5b";   // the server replays a duel only when both sides run the same engine
 // v1.1.4: a duel follows the ordinary battle rules. Only HP is larger, for both, so it is not decided by the first hit. What is measured against HP
 // (heals, shields, the Clone) grows with it; damage does not. Fury works as in every battle, for both sides, and a duel that still goes on ends at maxTurns.
 // How much larger follows the average level of the two (×16 at Lv.100, ×5–6 at Lv.50): damage grows faster than HP, so a duel takes about as many turns at every level.
@@ -26,7 +26,7 @@ function levelMove(base,i,lv,picks,tbl){let m={...base,currentCd:0,skillLv:0};
   for(let L=1;L<=lv;L++){m={...m,skillLv:L,power:+(m.power*1.08).toFixed(3)};const opts=tbl?.[i]?.[L];
     if(opts){const p=opts.find(o=>o.n===picks?.[L]);if(p)m={...p.f(m),br:{...(m.br||{}),[L]:p.n}}}}
   return m}
-const MOVE_CMP=["power","cd","aoe","spdBonus","bonusCrit","bonusCritD","bonusEff","crDelay","multiDebuff","dualAtkBonus","lifestealBonus","counterChance","dmgReduce","selfHeal","healPct","regen","defShred","atkDebuff","provoke","taunt","cleanse","burnDur","poisonDur","defIgnore","crPush","revive","detonates","healOnKill","eff2","eff2Chance","keepPoison","debuffMult","hpScale","defScale"];
+const MOVE_CMP=["power","cd","aoe","spdBonus","bonusCrit","bonusCritD","bonusEff","crDelay","multiDebuff","dualAtkBonus","lifestealBonus","counterChance","dmgReduce","selfHeal","healPct","regen","defShred","atkDebuff","provoke","taunt","cleanse","burnDur","poisonDur","defIgnore","crPush","revive","detonates","healOnKill","eff2","eff2Chance","eff3","eff3Chance","keepPoison","debuffMult","hpScale","defScale"];
 // saves made before v1.1.1 did not record which upgrade branch was picked: find the picks that rebuild the saved move
 function inferPicks(base,i,lv,tbl,saved){const levels=Object.keys(tbl?.[i]||{}).map(Number).filter(L=>L<=lv).sort((a,b)=>a-b);
   if(!levels.length)return{};let best=null,bestD=1e9;const n=levels.length;
@@ -53,8 +53,8 @@ function artFromCard(a){if(!a)return null;const sc=SCHOOL_MAP[a.s];if(!sc)return
   const art={id:uid(),type:"martial",schoolId:a.s,schoolIdA:a.a||undefined,schoolIdB:a.b||undefined,tier:a.t||1,fusionCount:a.f||0,rarity:RARITIES.includes(a.r)?a.r:"common",
     level:Math.max(0,a.lv|0),scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],color:sc.color,cp:0};
   if((a.t||1)>=2&&a.b){const nA=SCHOOL_MAP[a.a||a.s]?.name?.split(" ")[0]||"",nB=SCHOOL_MAP[a.b]?.name?.split(" ")[0]||"";art.name=(a.a||a.s)===a.b?`${nA} Mastery`:`${nA}·${nB}`}else art.name=sc.name;
-  const tbl=martialBranches(art);
-  art.moves=(a.mv||[]).slice(0,3).map((x,i)=>{if(!x)return null;const base=baseMoveFor(a,i,String(x.k||""));if(!base)return null;
+  const own=(a.mv||[]).slice(0,3).map((x,i)=>x?baseMoveFor(a,i,String(x.k||"")):null),tbl=martialBranches({...art,moves:own});   // a fused skill has a branch of its own at +10
+  art.moves=(a.mv||[]).slice(0,3).map((x,i)=>{const base=own[i];if(!base)return null;
     return{...levelMove(base,i,Math.max(0,Math.min(15,x.lv|0)),x.br||{},tbl),id:uid()}});
   if(art.moves.some(x=>!x))return null;art.baseMoves=art.moves.map(m=>({...m}));
   if(a.plan)art.plan={order:(a.plan.order||[]).filter(i=>i>=0&&i<3),freq:(a.plan.freq||[]).slice(0,3)};

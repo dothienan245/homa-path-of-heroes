@@ -7,6 +7,8 @@ const BOARD=(()=>{
   const save=()=>{try{localStorage.setItem("homa_board",JSON.stringify(st))}catch(e){}};
   // v1.1.4: a new era — codes, entries and clears of the heroes from before belong to the archive
   if((st.era||1)<ERA){st.era=ERA;st.out=[];st.rc={};st.pub={};st.cl={};st.moved={};st.sent={};st.bad={};st.sea={};st.won={};st.hits=[];save()}
+  // v1.1.5b: the lists begin again with the new balance. Codes and copies of saves stay; clears still waiting go out as usual, so the chain is not broken
+  if(st.sn!==PVP_SEASON){st.sn=PVP_SEASON;st.pub={};st.sent={};st.bad={};st.sea={};st.hits=[];save()}
   const hidOf=cid=>hash28("poh-hero:"+cid);
   const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,era:ERA,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
     .then(r=>r.json().catch(()=>({})).then(j=>({...j,_status:r.status}))).catch(()=>({ok:0,error:"net"}));
@@ -50,7 +52,7 @@ const BOARD=(()=>{
     retire(p){const hid=hidOf(p.charId),yes=TEL.state(2)==="yes",known=st.pub[hid]||st.rc[hid]||st.cl[hid];st.gone={...(st.gone||{}),[hid]:1};
       ["rc","pub","sent","bad","cl","sea","won","moved"].forEach(k=>{if(st[k])delete st[k][hid]});
       if(!TEL_URL||!yes&&!known){st.out=st.out.filter(e=>e.hid!==hid);save();return Promise.resolve({ok:1})}   // nothing of it was ever sent
-      st.del=[...(st.del||[]).filter(x=>x!==hid),hid];save();return drop(hid,yes&&!st.cloudOff?JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION}):undefined)},
+      st.del=[...(st.del||[]).filter(x=>x!==hid),hid];save();return drop(hid,yes&&!st.cloudOff?JSON.stringify({...p,era:ERA,bal:BAL,saveVersion:SAVE_VERSION}):undefined)},
     // v1.1.2: the consent event and the logged clears reach the server before the hero does (it answered "l2" when they were still queued)
     publish:(p)=>{const hid=hidOf(p.charId);return TEL.flushAll().then(flushAll).then(()=>post("/b/publish",{hid,card:heroCard(p),head:p.boardChain?.head||"",imp:p._imported?1:0}))
       .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};st.sent[hid]=sig(p);delete st.bad[hid];seen=null;save()}
@@ -69,7 +71,7 @@ const BOARD=(()=>{
     duel:(atkCid,def)=>post("/b/duel",{atk:hidOf(atkCid),def,eng:ENGINE_VER}).then(j=>j&&j.error==="route"?post("/b/card",{hid:def}):j),
     battle:(v,win)=>post("/b/battle",{did:v.did,card:v.atk,acts:v.acts,win:win?1:0,eng:ENGINE_VER}),
     // v1.1.4: the season boss. The server starts the battle (seed), then fights it again from the skills pressed and records its own damage
-    boss:p=>TEL.flushAll().then(flushAll).then(sendHits).then(()=>st.hits.length?{ok:0,error:"net"}:post("/b/boss",{hid:hidOf(p.charId),card:heroCard(p),eng:ENGINE_VER})),
+    boss:p=>TEL.flushAll().then(flushAll).then(sendHits).then(()=>st.hits.length?{ok:0,error:"net"}:post("/b/boss",{hid:hidOf(p.charId),card:heroCard(p),eng:ENGINE_VER}).then(j=>{if(j&&j.error==="entry"){delete st.pub[hidOf(p.charId)];save()}return j})),   // v1.1.5b: not on the server's list (any more): the next clear enters the hero again
     // answers {kept:1} when the server cannot be reached: the result waits here and is sent again every minute and on the next start
     async strike(v,dmg){st.hits=[...st.hits.filter(x=>x.sid!==v.sid),{sid:v.sid,acts:v.acts,dmg,cid:v.cid,t:Date.now()}].slice(-5);save();let r=null;
       for(let i=0;i<3;i++){r=await sendHits();if(!r||r.sid===v.sid&&!r.j.kept)break;if(i<2)await new Promise(d=>setTimeout(d,4000))}
@@ -87,7 +89,7 @@ const BOARD=(()=>{
       st.cloudOff=1;const hid=hidOf(cid);delete st.cl[hid];save();return post("/b/save",{hid,drop:1}).then(j=>!!(j&&j.ok))},
     cloudInfo:cid=>({t:(st.cl[hidOf(cid)]||{}).t||0,moved:!!st.moved[hidOf(cid)]}),
     cloud(p,force,play){if(!p||!p.charId||!this.cloudOn())return Promise.resolve(null);const hid=hidOf(p.charId);const c=st.cl[hid]||{};if(st.moved[hid]||cloudBusy)return Promise.resolve(null);
-      const body=JSON.stringify({...p,era:ERA,saveVersion:SAVE_VERSION});const h=hash28(body);if(!force&&(c.h===h&&st.rc[hid]||Date.now()-(c.tryT||0)<(play?GAP:120e3)))return Promise.resolve(null);
+      const body=JSON.stringify({...p,era:ERA,bal:BAL,saveVersion:SAVE_VERSION});const h=hash28(body);if(!force&&(c.h===h&&st.rc[hid]||Date.now()-(c.tryT||0)<(play?GAP:120e3)))return Promise.resolve(null);
       cloudBusy=true;st.cl[hid]={...c,tryT:Date.now()};save();
       return TEL.flushAll().then(flushAll).then(()=>post("/b/save",{hid,save:body,need:st.rc[hid]?0:1})).then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.cl[hid]={t:j.t||Date.now(),h,tryT:Date.now()}}else if(j&&j.error==="owner")st.moved[hid]=1;save();return j}).finally(()=>{cloudBusy=false})},
     find:code=>post("/b/restore",{rc:normCode(code)}),

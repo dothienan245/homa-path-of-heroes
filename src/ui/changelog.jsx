@@ -1,5 +1,9 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.5b",date:"24/12/2026",changes:[
+    {cat:"Martial Arts",items:["A fused skill is now the main art's skill, whole: stronger, with a shorter cooldown and one effect taken from the second art. Which art is the main one now counts, and none comes out weaker than the skill it was made from","Fused arts from before came apart into the two arts they were made of, at their own rarity, and every manual read on them is back in your bag. Gear, stones, levels and blessings are untouched","Fused skills keep the branches of the main art. At +10 the second branch is Resonance: the added effect is doubled"]},
+    {cat:"Balance",items:["Branches that bring a mechanic were raised to stand beside those that only bring power. Many now bring some power too","Iron Skin: the first branches add up to a DEF Up twice as strong. Fortify: they raise the Shield instead of Reflect. Ignition sets off the Burn that is left, once instead of twice","Phantom Severance: the bomb of Cataclysm Burst goes off in full and stronger; the Shield of Phantom Inheritance is at most 10% of max HP","Skill texts say that a skill on all enemies deals 70% to each of them"]},
+    {cat:"Season boss",items:["The board and the ranking of the season boss begin again, because battles under the old rules cannot be compared. The season still ends on 15 January 2027. Clear an Endless stage from 20 up to enter"]}]},
   {ver:"v1.1.5",date:"24/12/2026",changes:[
     {cat:"Adventure",items:["Endless is a road painted in ink: the milestones behind you, your hero, the next boss and what lies ahead. The other modes are places under it, with the difficulties you have cleared"]},
     {cat:"Story",items:["Story is played through once. After its last stage is won it closes and the other modes stay open"]},

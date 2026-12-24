@@ -82,7 +82,7 @@ function moveEffects(m){
   const o=[];if(!m)return o;const t=m.type||"";
   const add=(id,desc,chance)=>{if(EFFECTS[id]&&!o.some(x=>x.id===id))o.push({id,turns:0,desc:desc||EFFECTS[id].desc,chance:chance||0})};
   if(m.eff)add(m.eff,null,m.effChance);
-  if(m.eff2)add(m.eff2,null,m.eff2Chance);
+  if(m.eff2)add(m.eff2,null,m.eff2Chance);if(m.eff3)add(m.eff3,null,m.eff3Chance);
   if(t.includes("poison"))add("poison");if(t.includes("burn"))add("burn");if(t.includes("stun"))add("stun");
   if(t.includes("pierce")||t==="true_drain"||m.defIgnore)add("pierce");
   if(t.includes("drain")||m.drain||m.drainPct)add("lifesteal");

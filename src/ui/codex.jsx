@@ -44,9 +44,10 @@ const CODEX_CONCEPTS=[
     ["Changing it","CR Push moves a unit forward; CR Delay moves it back by 25 (down to −50). SPD Down fills the gauge 20% slower."],
     ["Enemy SPD","Enemy SPD above 100 counts only 25%, so very fast enemies do not take every turn."]],links:["st:spd","fx:cr_push","fx:cr_delay","fx:spd_down"]},
   {k:"fusion",n:"Fusion and T2 skills",i:"⚗",body:[
-    ["Fusion","Fuse two martial arts to make a T2 art. Each slot takes one T2 skill made from the two parents' skills."],
-    ["Power","T2 power = 60% of art A's skill + 40% of art B's skill, +12%. Fusing an art with itself adds +5% more."],
-    ["Branches","Every T2 skill in the same slot shares one upgrade-branch table (+5, +10, +15)."]],links:["cat:skills","cat:arts"]},
+    ["Fusion","Fuse two martial arts to make a T2 art. It keeps the main art's skills; one to three of them become fused skills."],
+    ["Fused skill","The main art's skill with +12% power and a cooldown about 10% shorter, plus one effect of the second art. Fusing an art with itself gives +18% power and no added effect."],
+    ["Order","The main art decides the skills, the second art the added effect. Changing the two around makes another art."],
+    ["Branches","A fused skill keeps the branches of the main art's skill. At +10 its second branch is Resonance: the added effect is doubled, with +20% power."]],links:["cat:skills","cat:arts"]},
   {k:"blessings",n:"Blessing tree",i:"✦",body:[
     ["How it works","Each rank-up, from Lv.10 to Lv.90, gives one blessing out of three. Everybody gets the same choices; nothing is drawn by luck."],
     ["Path","Lv.10 picks a path. Lv.20 and Lv.90 belong to that path; the ranks between are the same for all paths."],
@@ -158,9 +159,10 @@ function CodexPage({k,run}){
   if(pre==="t2"){const sk=(T2_SKILL_LIB._all||[]).find(x=>x.id===id);if(!sk)return null;const A=MARTIAL_SCHOOLS[sk.parentA.school],Bs=MARTIAL_SCHOOLS[sk.parentB.school];
     return <article className="cx-art">{head(sk.icon,sk.name,`${A?.name} × ${Bs?.name} · S${sk.parentA.slot+1} · Tier 2`)}
       <CxInfo items={skillInfo(sk)}/>
-      <CxSec t="What it does"><p>{skillText(sk)}</p><div className="cx-chips">{genSkillTags(sk).map(t=>EFFECTS[t]?<CxLink key={t} k={"fx:"+t}/>:<span key={t} className="cx-tag">{skillTagName(t)}</span>)}</div></CxSec>
-      <CxSec t="Made from"><div className="cx-chips"><CxLink k={"sk:"+A?.moves[sk.parentA.slot]?.id}/><CxLink k={"sk:"+Bs?.moves[sk.parentB.slot]?.id}/></div></CxSec>
-      <CxSec t="Upgrade branches"><p className="fs-sm c-2">{`Every T2 skill in slot S${sk.parentA.slot+1} shares this table.`}</p><CxBranches branches={T2_SKILL_LIB._branches(sk)[sk.parentA.slot]} base={sk}/></CxSec>
+      <CxSec t="What it does"><p>{skillText(sk,A)}</p><div className="cx-chips">{genSkillTags(sk).map(t=>EFFECTS[t]?<CxLink key={t} k={"fx:"+t}/>:<span key={t} className="cx-tag">{skillTagName(t)}</span>)}</div></CxSec>
+      <CxSec t="Made from"><div className="cx-chips"><CxLink k={"sk:"+A?.moves[sk.parentA.slot]?.id}/>{A!==Bs&&<CxLink k={"sk:"+Bs?.moves[sk.parentB.slot]?.id}/>}</div></CxSec>
+      {riderOf(sk)&&<CxSec t="Added by the second art"><p>{riderText(sk)}</p></CxSec>}
+      <CxSec t="Upgrade branches"><CxBranches branches={skillBranches(A.id,sk.parentA.slot,sk)} base={sk}/></CxSec>
       <CxRel keys={["art:"+A?.id,"art:"+Bs?.id,"c:fusion"]}/></article>}
   if(pre==="set"){const s=EQUIP_SETS.find(x=>x.id===id);if(!s)return null;const groups=HUNT_GROUPS.filter(g=>g.sets.includes(id));
     const fx=Object.keys(EFFECTS).filter(f=>setSteps(s).some(([,b])=>new RegExp("\\b"+EFFECTS[f].name+"\\b","i").test(b.desc)));

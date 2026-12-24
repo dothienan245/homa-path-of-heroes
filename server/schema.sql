@@ -75,3 +75,10 @@ CREATE INDEX IF NOT EXISTS evb_rcv ON evb (rcv);
 CREATE INDEX IF NOT EXISTS heroes_sea ON heroes (season, status, sea DESC, seat);
 CREATE INDEX IF NOT EXISTS feedback_pid ON feedback (pid, rcv);
 CREATE VIEW IF NOT EXISTS events_all AS SELECT pid, seq, ver, lvl, t, k, data, rcv FROM events UNION ALL SELECT b.pid, json_extract(e.value, '$.s'), b.ver, json_extract(e.value, '$.lvl'), json_extract(e.value, '$.t'), json_extract(e.value, '$.k'), e.value, b.rcv FROM evb b, json_each(b.data) e;
+-- v1.1.5b: the lists began again (new rules for fused skills). A new database starts after that, with empty archives.
+CREATE TABLE IF NOT EXISTS heroes_1_1_5 AS SELECT * FROM heroes WHERE 0;
+CREATE TABLE IF NOT EXISTS clears_1_1_5 AS SELECT * FROM clears WHERE 0;
+CREATE TABLE IF NOT EXISTS reports_1_1_5 AS SELECT * FROM reports WHERE 0;
+CREATE TABLE IF NOT EXISTS duels_1_1_5 AS SELECT * FROM duels WHERE 0;
+CREATE TABLE IF NOT EXISTS bossruns_1_1_5 AS SELECT * FROM bossruns WHERE 0;
+INSERT OR IGNORE INTO eras (n, t) VALUES (3, 0);

@@ -108,7 +108,7 @@ open(os.path.join(tmp, "worker2.mjs"), "w", encoding="utf8").write(code.replace(
 srv = subprocess.Popen(["node", os.path.join(HERE, "serve.mjs"), os.path.join(ROOT, "server", "schema.sql"), os.path.join(tmp, "worker2.mjs")], stdout=subprocess.PIPE); srv.stdout.readline()
 try:
     H = ["a" * 28, "b" * 28]; card = json.dumps({"v": 1, "av": "s:s1", "name": "x", "code": "0001", "elem": "fire", "cl": 1, "eq": []})
-    for i, h in enumerate(H): call("/__sql", f"INSERT INTO heroes (hid, pid, season, name, card, status, best, sea, seat) VALUES ('{h}','p{i}','1.1.4','n{i}','{card}','ok',20,500,{100 - i})")
+    for i, h in enumerate(H): call("/__sql", f"INSERT INTO heroes (hid, pid, season, name, card, status, best, sea, seat) VALUES ('{h}','p{i}','1.1.5b','n{i}','{card}','ok',20,500,{100 - i})")
     d = json.loads(call("/b/board?by=sea")[1]); now = time.time() * 1000; check("before the end nobody is named and no picture is shown", now < END and not d["over"] and d["first"] is None and all(not x["card"]["av"] for x in d["top"]), d)
     time.sleep(max(0, (END - time.time() * 1000) / 1000) + .05)
     d = json.loads(call("/b/board?by=sea")[1]); check("after the end the earlier of two equal scores wins", d["over"] and d["first"] == H[1], d)

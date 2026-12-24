@@ -38,3 +38,5 @@
 /* the new start */
 .era-o{z-index:600}.era-m{max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left}.era-m .modal-t{font-size:var(--fs-xl);color:var(--gold);font-weight:600}.era-m p{margin:0;line-height:1.5}
 @media (max-height:500px) and (orientation:landscape){.era-m{max-width:620px;gap:7px;padding:10px 14px}.era-m p{font-size:var(--fs-sm);line-height:1.35}}
+/* v1.1.5b: old fused arts came apart */
+.bal-b{display:flex;flex-wrap:wrap;gap:8px}.bal-b>span{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:var(--rad-m);background:var(--inset)}.bal-b .ma-si{font-size:1.5rem}

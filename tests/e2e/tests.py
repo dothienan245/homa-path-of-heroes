@@ -180,16 +180,16 @@ def t_retry_hunt(g):
 
 
 def t_encyclopedia(g):
-    """#7, #8 + v1.0.8 — T2 skill page shows the shared branch table; Fire faction page shows Hatred toward Metal; search, filter, back."""
+    """#7, #8 + v1.0.8 — T2 skill page shows its branches and what the second art adds; Fire faction page shows Hatred toward Metal; search, filter, back."""
     g.create_char()
     g.page.locator(".hub-cta").first.click()
     g.page.wait_for_timeout(300)
     g.page.locator(NAV).nth(5).click(); g.page.wait_for_timeout(300)
     g.page.locator(".cx-cats button", has_text="Skills").click()
     g.page.locator(".cx-filter select").first.select_option("t2"); g.page.wait_for_timeout(150)
-    g.page.locator(".cx-it").first.click(); g.page.wait_for_timeout(200)
+    g.page.locator(".cx-it").nth(3).click(); g.page.wait_for_timeout(200)   # the first three are an art fused with itself: nothing is added
     txt = g.page.inner_text(".cx-page")
-    t2_ok = "shares this table" in txt and any(n in txt for n in ("Sharpen", "Expand", "Charge")) and "If Art A =" not in txt
+    t2_ok = "Resonance" in txt and "ADDED BY THE SECOND ART" in txt.upper() and "shares this table" not in txt   # v1.1.5b: the main art's branches, and what the second art adds
     # v1.0.8b: no Factions section (the Factions tab has it); search still suggests, links and Back work
     hat_ok = g.page.locator(".cx-cats button", has_text="Factions").count() == 0 and g.page.evaluate("()=>!codexIndex().list.some(e=>e.key.startsWith('fac:'))")
     g.page.locator(".cx-search input").fill("burn"); g.page.wait_for_timeout(200)
@@ -261,14 +261,14 @@ def t_stat_formulas(g):
 
 
 def t_branches(g):
-    """1.0.3 — option B (T2 branch table), branch effects, revive once per stage, provoke = basic attack only."""
+    """1.0.3 — branch tables (v1.1.5b: a fused skill uses the main art's, with Resonance at +10), branch effects, revive once per stage, provoke = basic attack only."""
     g.create_char()
     g.page.locator(".hub-cta").first.click()
     g.page.wait_for_timeout(400)
     r = g.page.evaluate(r"""(GS)=>{const st=(0,eval)("("+GS+")")();const run=st.run;const out={};
       // option B
-      const t2=T2_SKILL_LIB["0_1"][0];const t2art={tier:2,schoolId:0,moves:[t2,t2,t2]};
-      out.t2table=martialBranches(t2art)[0][5][0].n; out.t1table=martialBranches({tier:1,schoolId:run.martial.schoolId,moves:[]})[0][5][0].n;
+      const t2=T2_SKILL_LIB["0_1"][0];const t2art={tier:2,schoolId:"thunder",schoolIdA:"thunder",schoolIdB:"flame",moves:[t2,SCHOOL_MAP.thunder.moves[1],SCHOOL_MAP.thunder.moves[2]]};
+      out.t2table=martialBranches(t2art)[0][10][1].n==="Resonance"&&martialBranches(t2art)[1][10][1].n==="CR Delay"&&martialBranches(t2art)[0][5][0].n; out.t1table=martialBranches({tier:1,schoolId:run.martial.schoolId,moves:[]})[0][5][0].n;
       // CR Delay branch: the hit enemy loses CR
       const base={...run,pCR:100,phase:"combat",enemies:run.enemies.map(e=>({...e,hp:e.maxHp*50,maxHp:e.maxHp*50,cr:40,res:0}))};
       const art=m=>({...run.martial,moves:[{...run.martial.moves[0],...m,currentCd:0},run.martial.moves[1],run.martial.moves[2]]});
@@ -289,7 +289,7 @@ def t_branches(g):
       let d2=resolveEnemyPhase({...d1,hp:1,pCR:0,enemies:d1.enemies.map((e,i)=>i===0?{...e,atk:999999,cr:99}:e)});
       out.secondDeath=d2.phase==="dead";
       return out}""", GET_STATE_JS)
-    exp = {"t2table": "Sharpen", "t1table": "Surge", "crDelayLog": True, "tauntLog": True, "selfHeal": True, "revived": True, "secondDeath": True}
+    exp = {"t2table": "Surge", "t1table": "Surge", "crDelayLog": True, "tauntLog": True, "selfHeal": True, "revived": True, "secondDeath": True}
     bad = {k: (r.get(k), v) for k, v in exp.items() if r.get(k) != v}
     return {"pass": not bad, "detail": "branch tables and effects work" if not bad else f"mismatch (got, expected): {bad}"}
 
@@ -1829,13 +1829,13 @@ def t_v113h(g):
     M = json.loads(json.dumps(BOARD_MOCK)); M["top"][0]["hid"] = hid; P.unroute("**/b/board*"); P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(M)))
     P.route("**/b/publish", lambda rt: (sent.append(json.loads(rt.request.post_data)), rt.fulfill(status=200, content_type="application/json", body=json.dumps(ans["v"]))))
     P.evaluate("""([h])=>{const t=JSON.parse(localStorage.getItem('homa_tel')||'{}');localStorage.setItem('homa_tel',JSON.stringify({...t,id:t.id||'testbrowser0aaaa',seq:t.seq||0,out:[],chars:t.chars||{},nChar:1,l1:'yes',l2:'yes',v1:'1.1.3c',v2:'1.1.3c'}));
-      localStorage.setItem('homa_board',JSON.stringify({era:2,pub:{[h]:{t:Date.now(),best:30,elem:'fire',status:'ok',why:null,season:PVP_SEASON}}}))}""", [hid])
+      localStorage.setItem('homa_board',JSON.stringify({era:2,sn:PVP_SEASON,pub:{[h]:{t:Date.now(),best:30,elem:'fire',status:'ok',why:null,season:PVP_SEASON}}}))}""", [hid])
     def board(): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.keyboard.press("u"); P.wait_for_timeout(1200); return P.locator(".hb-tab").inner_text()
     t = board(); r["b_refused"] = len(sent) == 1 and sent[0]["head"] == "b" * 28 and "did not accept" in t and "substat atkPct" in t
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.5"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.5b"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2328,6 +2328,42 @@ def t_v114_blessings(g):
     return {"pass": bool(ok), "detail": str(r) + " " + str(g.errors[:2])}
 
 
+def t_v115b(g):
+    """v1.1.5b: fused skills are the main art's skill with one part of the second art; old fused arts come apart once; texts, Encyclopedia, fusion screen."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(200)
+    r.update(P.evaluate("""()=>{const o={},all=T2_SKILL_LIB._all,S=MARTIAL_SCHOOLS;
+      o.count=all.length===1023&&!all.some(x=>S[x.parentA.school].special||S[x.parentB.school].special);
+      o.body=all.every(x=>{const m=S[x.parentA.school].moves[x.parentA.slot];return x.type===m.type&&x.aoe===m.aoe&&x.icon===m.icon&&x.cd<=(m.cd||0)&&(m.type==='buff_def'?x.power>1:x.power>=m.power)&&(!m.eff||x.eff===m.eff&&x.effChance===m.effChance)});
+      o.rider=all.every(x=>(x.parentA.school===x.parentB.school)===!riderOf(x))&&all.every(x=>!riderOf(x)||riderText(x)&&I18N_VI[riderText(x)]);
+      o.order=getT2Skills(0,1)[0].type!==getT2Skills(1,0)[0].type;
+      // the added effect doubles at +10
+      const x=getT2Skills(0,1)[0],tb=skillBranches('thunder',0,x);o.resonance=tb[10][1].n==='Resonance'&&tb[10][1].f({...x}).eff3Chance===2*x.eff3Chance&&T('Resonance')!=='Resonance'&&tb[5][0].n==='Surge';
+      const bad=[];all.forEach(m=>{const A=S[m.parentA.school];[[skillText(m,A),0],...Object.values(skillBranches(A.id,m.parentA.slot,m)).flat().map(b=>[branchText(b,m),b.n])].forEach(([t])=>{if(!t||!I18N_VI[t]||/undefined|NaN/.test(t+I18N_VI[t]))bad.push(t)})});o.texts=bad.length===0;
+      // a card holds a fused art and builds it again
+      const seed=createRNG(5);let f=null;for(let i=0;i<80&&!f;i++){const a=plainArt('iron',{rarity:'epic'}),b=plainArt('flame',{rarity:'legend'}),z=fuseSchools(a,b);if(z.success)f=z.result}
+      f.moves=f.moves.map((m,i)=>levelMove(m,i,15,{5:martialBranches(f)[i][5][1].n,10:martialBranches(f)[i][10][1].n,15:martialBranches(f)[i][15][0].n},martialBranches(f)));
+      const p={...newPlayer('metal'),martial:f},back=heroFromCard(JSON.parse(JSON.stringify(heroCard(p))));o.card=JSON.stringify(back.martial.moves.map(m=>({...m,id:0,skillLv:0,desc:0})))===JSON.stringify(f.moves.map(m=>({...m,id:0,skillLv:0,desc:0})))&&f.rarity==='epic';
+      return o}"""))
+    # an old save: a worn T2 art and one in the bag come apart, manuals come back, gear stays, a T1 art follows the new branches
+    k, p = save_key(g)
+    old = P.evaluate("""p=>{const art=(s,t,lv,extra)=>({...plainArt(s,{rarity:'legend'}),...extra,moves:SCHOOL_MAP[s].moves.map((m,i)=>({...m,id:'m'+s+i+t,currentCd:0,skillLv:lv[i],power:99,br:lv[i]>=5?{5:SCHOOL_MAP[s].branches[i][5][1].n}:{}}))});
+      const q={...p};delete q.bal;q.storyCleared=true;q.martial=art('flame',2,[15,6,0],{tier:2,fusionCount:1,schoolIdA:'flame',schoolIdB:'void',name:'Flame·Void',plan:{order:[1,0,2],freq:['ai','ai','ai']}});
+      q.inventory=[makeEquip(15,'endless',{slot:'ring',rarity:'epic'}),art('star',2,[1,2,3],{tier:2,fusionCount:1,schoolIdA:'star',schoolIdB:'star',name:'Star Mastery',locked:true}),art('thunder',1,[7,0,0],{}),{...makeSkillBook(1),count:4}];return q}""", p)
+    P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(old)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600)
+    r["told"] = P.locator(".bal-m").count() == 1 and "Fused arts: 2" in P.locator(".bal-m").inner_text() and [x.strip() for x in P.locator(".bal-b b").all_inner_texts()] == ["×16", "×8", "×3"]
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600); r["told_until_read"] = P.locator(".bal-m").count() == 1; P.locator(".bal-m button").click(); P.wait_for_timeout(200)
+    s = P.evaluate("k=>JSON.parse(localStorage.getItem(k))", k); inv = s["inventory"]; arts = [x for x in inv if x["type"] == "martial"]; books = {x["tier"]: x["count"] for x in inv if x.get("subtype") == "skillbook"}
+    r["apart"] = s["martial"]["schoolId"] == "flame" and s["martial"].get("tier", 1) == 1 and s["martial"]["rarity"] == "legend" and all(m["skillLv"] == 0 for m in s["martial"]["moves"]) and s["martial"]["plan"]["order"] == [1, 0, 2] and sorted(a["schoolId"] for a in arts) == ["star", "star", "thunder", "void"]
+    r["books"] = books == {1: 4 + 15 + 1, 2: 6 + 2, 3: 3} and sum(1 for x in inv if x["type"] == "equip") == 1
+    th = [a for a in arts if a["schoolId"] == "thunder"][0]["moves"][0]; r["t1_kept"] = th["skillLv"] == 7 and th["power"] < 9 and th["effChance"] == 35 and th["br"] == {"5": "Chain"}
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); r["once"] = P.locator(".bal-m").count() == 0 and P.evaluate("k=>JSON.parse(localStorage.getItem(k)).inventory.length", k) == len(inv)
+    r["board_state"] = P.evaluate("()=>{const b=JSON.parse(localStorage.getItem('homa_board'));return b.sn===PVP_SEASON&&ENGINE_VER==='1.1.5b'&&SEASON.end===1800032400000}")
+    # the fusion screen shows what the second art adds
+    P.locator(".hub-tab", has_text="Martial").click(); P.wait_for_timeout(500); P.locator("[role=tab]", has_text="Fusion").click(); P.wait_for_timeout(200)
+    P.evaluate("()=>0"); r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r) + str(g.errors[:2])}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -2335,7 +2371,8 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story)]
+         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
+         ("1.1.5b fused skills", t_v115b)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

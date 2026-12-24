@@ -49,12 +49,12 @@ function autoScorer(s,moves,aliveIdx){
       const more=c.turnsLeft>1?B*Math.min(c.hp,I)/hk*.8:0;return v-save(Math.min(c.hp,I*c.turnsLeft))*.6-aliveIdx.reduce((a,x)=>a+Math.min(more,Math.max(0,left(x)-b)),0)/ref*.9}
     tg.forEach(x=>{const e=E[x];let d=hit(i,x);
       if(type==="detonate")d=atk*m.power*(1+((e.dotTurns||0)+(e.poisonStacks||0)+(e.spdDown>0?1:0)+(e.stunned?1:0)+(e.defBreakTurns>0?1:0))*(m.debuffMult||.35));
-      if(m.detonates)d+=(e.dotDmg||5)*((e.dotTurns||0)+(e.poisonStacks||0))*2;
+      if(m.detonates)d+=(e.dotDmg||5)*((e.dotTurns||0)+(e.poisonStacks||0));
       if(d>0)strike(x,d);
       if(type==="detonate"){v-=((e.dotDmg||0)*((e.dotTurns||0)+(e.poisonStacks||0)*3)*.5)/ref*(e.hp>d?1:0);return}
       if(type.includes("burn"))v+=fx("burn",1,x,d);if(type.includes("poison"))v+=fx("poison",1,x,d,type==="stack_poison"?STACK_POISON:1);
       if(m.eff&&!(type.includes("burn")&&m.eff==="burn")&&!(type.includes("poison")&&m.eff==="poison"))v+=fx(m.eff,chance((m.effChance||m.effChance2||0)+(m.bonusEff||0),e)*((m.effChance||m.effChance2)?1:0),x,d);
-      if(m.eff2)v+=fx(m.eff2,chance(m.eff2Chance||0,e),x,d);if(m.multiDebuff)["spd_down","atk_down","def_break"].forEach(id=>v+=fx(id,chance(35,e)/3,x,d));
+      if(m.eff2)v+=fx(m.eff2,chance(m.eff2Chance||0,e),x,d);if(m.eff3)v+=riderDot(m.eff3)?fx(m.eff3,clamp(m.eff3Chance||0,0,100)/100,x,d*.5):fx(m.eff3,chance(m.eff3Chance||0,e),x,d);if(m.multiDebuff)["spd_down","atk_down","def_break"].forEach(id=>v+=fx(id,chance(35,e)/3,x,d));
       if(m.crDelay)v+=fx("cr_delay",chance(60,e)*m.crDelay/25,x,d);if(m.defShred)v+=fx("def_down",m.defShred/15,x,d);if(m.atkDebuff)v+=fx("atk_down",m.atkDebuff/12,x,d);if(m.provoke)v+=fx("provoke",m.provoke/100,x,d);if(cs.armorShred>0||m.taunt)v+=.02;
       if(m.effChance===30&&type==="phantom_s1"&&(e.afterimageStacks||0)<3)v+=.04});
     // what it gives back
