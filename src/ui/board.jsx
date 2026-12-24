@@ -83,7 +83,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
   const detail=cur&&<HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={shut} onChallenge={()=>onChallenge(cur)} onWatch={onWatch}
     onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))} onClose={close} docked/>;
   return <div className="hb-tab">
-    <div className="hb-top"><b className="fs-xl">🏆 Hero Board</b><span className="fs-xs c-2 f1">{`Season ${PVP_SEASON}`}</span>
+    <div className="hb-top"><b className="fs-xl">🏆 Hero Board</b><span className="fs-xs c-2 f1">{`Season ${SEASON.id.slice(1)}`}</span>
       {l2&&!oldAgree&&best>=PVP_RULES.boardFrom&&<span className="hb-mine">
         <span className="fs-sm">{mine?<React.Fragment>{"Your entry: "}<b>{status}</b>{mine.why?<span className="c-w">{" · ⚠ "}<span>Unverified</span></span>:null}</React.Fragment>:"Your hero is entered automatically."}</span>
         {!mine&&<button className="btn btn--sm" disabled={busy} onClick={enroll}>Enter now</button>}

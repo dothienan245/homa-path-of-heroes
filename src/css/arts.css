@@ -53,3 +53,6 @@
 @media (max-width:760px) and (max-height:500px){.next>.ma-o{display:block;padding:3px 7px;font-size:var(--fs-2xs);line-height:1.22}.next>.ma-o>b{margin:0 6px 0 0}
   .got>.ma-o.on{padding:1px 70px 1px 8px;display:flex;align-items:baseline;white-space:nowrap}.got>.ma-o>span:not(.ma-ok){overflow:hidden;text-overflow:ellipsis}.ma-row.got>.ma-l{width:24px;height:24px}}
 @media (min-width:1101px) and (max-height:800px){.next>.ma-o{font-size:var(--fs-sm);line-height:1.38;padding:8px 14px 10px;gap:5px}.next>.ma-o>b{font-size:var(--fs-md)}.ma-far{min-height:36px}.got>.ma-o{padding-top:5px;padding-bottom:5px}}
+/* v1.1.5b: the head of a fusion row: slot, the main art's skill, its power before and after; the buttons show the second art's part */
+.fu-k>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fu-k>div:first-child .ma-si{font-size:1.35rem}.fu-w{margin-left:auto}.fu-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fu-k>div:first-child{grid-column:1/-1}.fu-c{white-space:normal;text-align:left;justify-content:flex-start;min-width:0}
+@media (max-height:500px) and (orientation:landscape){.fu-k .fu-c{padding:3px 6px;min-height:42px}.fu-k .fu-c .ma-si{display:none}.fu-k .fu-c .fs-xs{line-height:1.25}}

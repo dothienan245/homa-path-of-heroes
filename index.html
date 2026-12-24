@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.5</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.5b</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1483,6 +1483,9 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-width:760px) and (max-height:500px){.next>.ma-o{display:block;padding:3px 7px;font-size:var(--fs-2xs);line-height:1.22}.next>.ma-o>b{margin:0 6px 0 0}
   .got>.ma-o.on{padding:1px 70px 1px 8px;display:flex;align-items:baseline;white-space:nowrap}.got>.ma-o>span:not(.ma-ok){overflow:hidden;text-overflow:ellipsis}.ma-row.got>.ma-l{width:24px;height:24px}}
 @media (min-width:1101px) and (max-height:800px){.next>.ma-o{font-size:var(--fs-sm);line-height:1.38;padding:8px 14px 10px;gap:5px}.next>.ma-o>b{font-size:var(--fs-md)}.ma-far{min-height:36px}.got>.ma-o{padding-top:5px;padding-bottom:5px}}
+/* v1.1.5b: the head of a fusion row: slot, the main art's skill, its power before and after; the buttons show the second art's part */
+.fu-k>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fu-k>div:first-child .ma-si{font-size:1.35rem}.fu-w{margin-left:auto}.fu-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fu-k>div:first-child{grid-column:1/-1}.fu-c{white-space:normal;text-align:left;justify-content:flex-start;min-width:0}
+@media (max-height:500px) and (orientation:landscape){.fu-k .fu-c{padding:3px 6px;min-height:42px}.fu-k .fu-c .ma-si{display:none}.fu-k .fu-c .fs-xs{line-height:1.25}}
 /* v1.1.4 opening: a title bar, then the choice on the left and what it means on the right — one screen, no scrolling, from a 667 px phone up */
 .modal.cs-open{--ring:min(420px,100vh - 250px);width:min(960px,100% - 24px);display:grid;grid-template:auto minmax(0,1fr) / auto minmax(300px,1fr);gap:16px 24px;padding:20px 24px}
 .cs-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -1523,6 +1526,8 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* the new start */
 .era-o{z-index:600}.era-m{max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left}.era-m .modal-t{font-size:var(--fs-xl);color:var(--gold);font-weight:600}.era-m p{margin:0;line-height:1.5}
 @media (max-height:500px) and (orientation:landscape){.era-m{max-width:620px;gap:7px;padding:10px 14px}.era-m p{font-size:var(--fs-sm);line-height:1.35}}
+/* v1.1.5b: old fused arts came apart */
+.bal-b{display:flex;flex-wrap:wrap;gap:8px}.bal-b>span{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:var(--rad-m);background:var(--inset)}.bal-b .ma-si{font-size:1.5rem}
 /* factions: the texts beside the ring (the ring itself is in ink.css) */
 .fd-id{display:flex;gap:14px;align-items:center}.fd-t{min-width:0}
 .fd-name{font-size:var(--fs-xl);font-weight:700;color:var(--text);line-height:1.15}
@@ -3300,6 +3305,115 @@ function makeResetPill() {
     cp: 0
   };
 }
+const _pow = q => m => ({
+  ...m,
+  power: +(m.power * (1 + q / 100)).toFixed(3)
+});
+const T1_BRANCHES = (() => {
+  const set = o => m => ({
+      ...m,
+      ...o
+    }),
+    add = (k, v, from = 0) => m => ({
+      ...m,
+      [k]: (m[k] || from) + v
+    }),
+    less = (n, min = 1) => m => ({
+      ...m,
+      cd: Math.max(min, m.cd - n)
+    }),
+    all = (...f) => m => f.reduce((x, g) => g(x), m);
+  const crit = (a, b) => all(add("bonusCrit", a), add("bonusCritD", b)),
+    eff = (id, c) => set({
+      eff: id,
+      effChance: c
+    }),
+    eff2 = (id, c) => set({
+      eff2: id,
+      eff2Chance: c
+    }),
+    area = q => all(set({
+      aoe: true
+    }), _pow(q));
+  const HALF = {
+      5: 8,
+      10: 15,
+      15: 25
+    },
+    half = f => ({
+      half: f
+    });
+  const tbl = (...rows) => Object.fromEntries(rows.map(([n1, a, n2, b], i) => {
+    const L = [5, 10, 15][i],
+      f = x => typeof x === "number" ? _pow(x) : x.half ? all(x.half, _pow(HALF[L])) : x;
+    return [L, [{
+      n: n1,
+      f: f(a)
+    }, {
+      n: n2,
+      f: f(b)
+    }]];
+  }));
+  const art = (s1, s2, s3) => ({
+    0: s1,
+    1: s2,
+    2: s3
+  });
+  return {
+    thunder: art(tbl(["Surge", 18, "Chain", half(eff("spd_down", 35))], ["Voltage", 30, "Paralyze", half(eff("stun", 20))], ["Judgment", 50, "Overload", area(40)]), tbl(["Wide Arc", 15, "Slow Pulse", half(add("effChance", 30))], ["Cascade", 25, "CR Delay", half(add("crDelay", 20))], ["Tempest", 45, "Storm Eye", half(all(less(2), add("effChance", 20)))]), tbl(["Thunder God", 15, "Shock Wave", add("effChance", 15)], ["Wrath", 30, "CR Push", half(add("crPush", 30))], ["Annihilation", 50, "Perma-stun", all(add("effChance", 20), less(2, 2))])),
+    flame: art(tbl(["Scorch", 18, "Ember", half(add("burnDur", 1, 3))], ["Blaze", 28, "Melt", half(add("defShred", 25))], ["Inferno", 50, "Ignition", set({
+      detonates: true
+    })]), tbl(["Impact", 15, "Shatter", half(crit(10, 20))], ["Devastate", 30, "Execute", half(add("execute", 80))], ["Obliterate", 50, "Meteor Shower", all(less(2, 2), area(-10))]), tbl(["Wildfire", 15, "Spread", half(add("burnDur", 1, 3))], ["Firestorm", 25, "Ash", half(add("defShred", 20))], ["Apocalypse", 45, "Purgatory", half(all(less(2, 2), add("burnDur", 2, 3)))])),
+    void: art(tbl(["Phase", 18, "Flicker", half(crit(10, 20))], ["Warp", 28, "Mirage", add("crPush", 15)], ["Dimension", 50, "Shadow Kill", half(add("bonusCritD", 50))]), tbl(["Blur", 15, "Afterimage", set({
+      doubleDodge: true
+    })], ["Vanish", 25, "Stealth", half(add("bonusCritD", 40))], ["Phantom", 45, "Assassinate", less(2)]), tbl(["Tear", 15, "Warp Field", half(add("effChance", 30))], ["Rift", 30, "Collapse", half(eff2("stun", 25))], ["Oblivion", 50, "Event Horizon", less(3, 2)])),
+    iron: art(tbl(["Temper", 18, "Counter", add("counterChance", 10)], ["Harden", 28, "Fortify", half(set({
+      defScale: 1.15
+    }))], ["Titan", 50, "Unbreakable", half(add("dmgReduce", 12))]), tbl(["Thick Skin", add("buffMult", .2, 1), "Reflect", add("reflectPct", 30)], ["Fortress", add("buffMult", .3, 1), "Taunt", all(set({
+      taunt: true
+    }), add("hpRegen", 1.5))], ["Aegis", all(add("buffMult", .5, 1), less(2)), "Immunity", all(set({
+      cleanse: true
+    }), less(2))]), tbl(["Tremor", 15, "Aftershock", add("effChance", 15)], ["Fissure", 25, "CR Delay", half(add("crDelay", 30))], ["Cataclysm", 45, "Earth Shatter", half(less(3, 2))])),
+    heaven: art(tbl(["Siphon", 18, "Leech", half(add("drainPct", 5, 18))], ["Devour", 30, "Regen", add("regen", 5)], ["Consume", 50, "Soul Link", half(all(add("drainPct", 10, 18), add("regen", 3)))]), tbl(["Curse", 15, "Decay", half(all(add("effChance", 20), add("poisonDur", 1, 3)))], ["Plague", 25, "Weakness", half(add("atkDebuff", 15))], ["Pestilence", 45, "Death Mark", half(less(2))]), tbl(["Abyss", 15, "Deep Drain", add("drainPct", 7, 12)], ["Void Maw", 30, "Soul Rip", half(eff2("heal_block", 60))], ["Rapture", 50, "Eternity", half(less(3, 2))])),
+    poison: art(tbl(["Toxin", 18, "Numb", half(eff2("spd_down", 40))], ["Viper", 28, "Corrode", half(add("defShred", 30))], ["Lethal", 50, "Pandemic", half(set({
+      spreadPoison: true
+    }))]), tbl(["Gas", 15, "Miasma", half(add("poisonDur", 2, 3))], ["Toxic", 25, "Weaken", add("atkDebuff", 20)], ["Blight", all(_pow(45), less(1)), "Suffocate", less(2)]), tbl(["Eruption", 15, "Decay", set({
+      debuffMult: .5
+    })], ["Pandemic", 30, "Necrosis", half(all(set({
+      keepPoison: true
+    }), _pow(10)))], ["Extinction", 50, "Omega Plague", half(less(3, 2))])),
+    mountain: art(tbl(["Boulder", 18, "Crush", half(add("defIgnore", 20))], ["Landslide", 28, "Provoke", half(all(set({
+      provoke: 50
+    }), _pow(10)))], ["Earthquake", 50, "Colossus", add("hpScale", 4)]), tbl(["Granite", m => ({
+      ...m,
+      defShieldPct: Math.round(m.defShieldPct * 1.2)
+    }), "Endure", set({
+      buffDur: 3
+    })], ["Diamond", m => ({
+      ...m,
+      defShieldPct: Math.round(m.defShieldPct * 1.3)
+    }), "Absorb", add("healPct", 10)], ["Immovable", m => ({
+      ...m,
+      defShieldPct: Math.round(m.defShieldPct * 1.5)
+    }), "Rebirth", set({
+      revive: true
+    })]), tbl(["Rumble", 15, "Quake", half(add("effChance", 15))], ["Seismic", 25, "CR Delay", half(add("crDelay", 30))], ["Tectonic", 45, "World End", half(less(3, 2))])),
+    star: art(tbl(["Meteor", 18, "Twinkle", half(crit(10, 20))], ["Comet", 28, "Light Speed", add("spdBonus", 15)], ["Celestial", 50, "Black Hole", half(add("crDelay", 35))]), tbl(["Nova", 15, "Cosmic Ray", half(crit(10, 20))], ["Pulsar", 25, "Gravity", half(add("crDelay", 30))], ["Quasar", 45, "Wormhole", half(less(2))]), tbl(["Gamma", 15, "Flare", half(add("bonusCritD", 25))], ["Hypernova", 30, "Collapse", half(add("bonusCritD", 40))], ["Big Bang", all(_pow(50), less(3, 3)), "Infinity", half(all(add("bonusCritD", 50), less(3, 3)))])),
+    blood: art(tbl(["Fang", 18, "Bleed", add("drainPct", 5, 18)], ["Predator", 28, "Hunger", add("drainPct", 10, 18)], ["Apex", 50, "Vampiric", half(all(set({
+      healOnKill: true
+    }), add("drainPct", 8, 18)))]), tbl(["Crimson", 15, "Tide", add("drainPct", 8, 12)], ["Blood Bath", 25, "Life Tap", add("selfHeal", 8)], ["Tsunami", 45, "Bloodlust", half(less(2))]), tbl(["Offering", 15, "Blood Price", half(add("hpCostReduce", 8))], ["Immolate", 30, "Martyr", half(add("bonusCritD", 45))], ["Ragnarok", 50, "Phoenix Blood", set({
+      revive: true
+    })])),
+    chaos: art(tbl(["Flux", 18, "Madness", half(add("bonusEff", 20))], ["Disorder", 28, "Insanity", half(add("effChance", 20))], ["Anarchy", 50, "Void Rift", half(set({
+      multiDebuff: true
+    }))]), tbl(["Distortion", 15, "Warp", half(add("effChance", 30))], ["Anomaly", 25, "Time Stop", half(eff2("stun", 20))], ["Paradox", 45, "Dim Rip", half(less(2, 2))]), tbl(["Rift", 15, "Gravity", half(add("effChance", 15))], ["Collapse", 30, "Mind Break", half(add("bonusEff", 20))], ["Omega", 50, "Reality Warp", half(set({
+      multiDebuff: true
+    }))])),
+    dream: art(tbl(["Haunt", 18, "Dread", half(add("bonusEff", 20))], ["Terror", 28, "Paranoia", half(add("effChance", 35))], ["Insomnia", 50, "Madness", half(set({
+      multiDebuff: true
+    }))]), tbl(["Veil", 15, "Confuse", half(add("effChance", 30))], ["Illusion", 25, "Mirage", half(add("crDelay", 20))], ["Phantom", 45, "Sleep Walk", half(less(2))]), tbl(["Psyche", 15, "Fear", add("effChance", 20)], ["Delirium", 30, "Hex", half(eff2("heal_block", 60))], ["Oblivion", 50, "Dream Cage", all(add("effChance", 15), less(2, 2))]))
+  };
+})();
 const MAX_FUSION = 1;
 const RARITY_MULT = {
   common: 0.85,
@@ -3357,153 +3471,7 @@ const MARTIAL_SCHOOLS = [{
     eff: "stun",
     effChance: 40
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Surge",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Chain",
-        d: "20% SPD Down",
-        f: m => ({
-          ...m,
-          eff: "spd_down",
-          effChance: 20
-        })
-      }],
-      10: [{
-        n: "Voltage",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Paralyze",
-        d: "20% Stun on S1",
-        f: m => ({
-          ...m,
-          eff: "stun",
-          effChance: 20
-        })
-      }],
-      15: [{
-        n: "Judgment",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Overload",
-        d: "AoE splash",
-        f: m => ({
-          ...m,
-          aoe: true,
-          power: +(m.power * 0.7).toFixed(3)
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Wide Arc",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Slow Pulse",
-        d: "+20% SPD Down",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 30) + 20
-        })
-      }],
-      10: [{
-        n: "Cascade",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "CR Delay",
-        d: "CR -15%",
-        f: m => ({
-          ...m,
-          crDelay: 15
-        })
-      }],
-      15: [{
-        n: "Tempest",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Storm Eye",
-        d: "-2 CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Thunder God",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Shock Wave",
-        d: "+15% Stun",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 40) + 15
-        })
-      }],
-      10: [{
-        n: "Wrath",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "CR Push",
-        d: "+20% self CR",
-        f: m => ({
-          ...m,
-          crPush: 20
-        })
-      }],
-      15: [{
-        n: "Annihilation",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Perma-stun",
-        d: "60% Stun -2CD",
-        f: m => ({
-          ...m,
-          effChance: 60,
-          cd: Math.max(2, m.cd - 2)
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.thunder
 }, {
   id: "flame",
   name: "Flame Palm",
@@ -3546,152 +3514,7 @@ const MARTIAL_SCHOOLS = [{
     eff: "burn",
     effChance: 85
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Scorch",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Ember",
-        d: "Burn +1t",
-        f: m => ({
-          ...m,
-          burnDur: (m.burnDur || 3) + 1
-        })
-      }],
-      10: [{
-        n: "Blaze",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Melt",
-        d: "-15% DEF on burn",
-        f: m => ({
-          ...m,
-          defShred: 15
-        })
-      }],
-      15: [{
-        n: "Inferno",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Ignition",
-        d: "Explode burns",
-        f: m => ({
-          ...m,
-          detonates: true
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Impact",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Shatter",
-        d: "+10% CRT",
-        f: m => ({
-          ...m,
-          bonusCrit: (m.bonusCrit || 0) + 10
-        })
-      }],
-      10: [{
-        n: "Devastate",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Execute",
-        d: "+40% vs <30% HP",
-        f: m => ({
-          ...m,
-          execute: 40
-        })
-      }],
-      15: [{
-        n: "Obliterate",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Meteor Shower",
-        d: "AoE -2CD",
-        f: m => ({
-          ...m,
-          aoe: true,
-          cd: Math.max(2, m.cd - 2),
-          power: +(m.power * 0.6).toFixed(3)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Wildfire",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Spread",
-        d: "+15% burn",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 85) + 15
-        })
-      }],
-      10: [{
-        n: "Firestorm",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Ash",
-        d: "DEF-20%",
-        f: m => ({
-          ...m,
-          defShred: 20
-        })
-      }],
-      15: [{
-        n: "Apocalypse",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Purgatory",
-        d: "-2CD +burn dur",
-        f: m => ({
-          ...m,
-          cd: Math.max(2, m.cd - 2),
-          burnDur: (m.burnDur || 3) + 2
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.flame
 }, {
   id: "void",
   name: "Void Step",
@@ -3732,150 +3555,7 @@ const MARTIAL_SCHOOLS = [{
     eff: "cr_delay",
     effChance: 60
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Phase",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Flicker",
-        d: "+15% CRT",
-        f: m => ({
-          ...m,
-          bonusCrit: (m.bonusCrit || 0) + 15
-        })
-      }],
-      10: [{
-        n: "Warp",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Mirage",
-        d: "+20% CR push",
-        f: m => ({
-          ...m,
-          crPush: 20
-        })
-      }],
-      15: [{
-        n: "Dimension",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Shadow Kill",
-        d: "+30% CDM",
-        f: m => ({
-          ...m,
-          bonusCritD: (m.bonusCritD || 0) + 30
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Blur",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Afterimage",
-        d: "2x dodge",
-        f: m => ({
-          ...m,
-          doubleDodge: true
-        })
-      }],
-      10: [{
-        n: "Vanish",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Stealth",
-        d: "+25% CDM",
-        f: m => ({
-          ...m,
-          bonusCritD: (m.bonusCritD || 0) + 25
-        })
-      }],
-      15: [{
-        n: "Phantom",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Assassinate",
-        d: "-2CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Tear",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Warp Field",
-        d: "+CR delay",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 60) + 20
-        })
-      }],
-      10: [{
-        n: "Rift",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Collapse",
-        d: "25% Stun",
-        f: m => ({
-          ...m,
-          eff2: "stun",
-          eff2Chance: 25
-        })
-      }],
-      15: [{
-        n: "Oblivion",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Event Horizon",
-        d: "-3CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(2, m.cd - 3)
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.void
 }, {
   id: "iron",
   name: "Iron Body",
@@ -3917,150 +3597,7 @@ const MARTIAL_SCHOOLS = [{
     eff: "stun",
     effChance: 25
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Temper",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Counter",
-        d: "10% counter",
-        f: m => ({
-          ...m,
-          counterChance: 10
-        })
-      }],
-      10: [{
-        n: "Harden",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Fortify",
-        d: "+15% DEF",
-        f: m => ({
-          ...m,
-          defScale: 1.15
-        })
-      }],
-      15: [{
-        n: "Titan",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Unbreakable",
-        d: "+8% DMG reduce",
-        f: m => ({
-          ...m,
-          dmgReduce: 8
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Thick Skin",
-        d: "+DEF buff",
-        f: m => ({
-          ...m,
-          buffMult: 1.2
-        })
-      }, {
-        n: "Reflect",
-        d: "20% reflect",
-        f: m => ({
-          ...m,
-          reflectPct: 20
-        })
-      }],
-      10: [{
-        n: "Fortress",
-        d: "+50% buff",
-        f: m => ({
-          ...m,
-          buffMult: 1.5
-        })
-      }, {
-        n: "Taunt",
-        d: "Draw aggro",
-        f: m => ({
-          ...m,
-          taunt: true
-        })
-      }],
-      15: [{
-        n: "Aegis",
-        d: "+100% buff -2CD",
-        f: m => ({
-          ...m,
-          buffMult: 2.0,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }, {
-        n: "Immunity",
-        d: "Cleanse",
-        f: m => ({
-          ...m,
-          cleanse: true
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Tremor",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Aftershock",
-        d: "+15% Stun",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 25) + 15
-        })
-      }],
-      10: [{
-        n: "Fissure",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "CR Delay",
-        d: "CR-20%",
-        f: m => ({
-          ...m,
-          crDelay: 20
-        })
-      }],
-      15: [{
-        n: "Cataclysm",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Earth Shatter",
-        d: "-3CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(2, m.cd - 3)
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.iron
 }, {
   id: "heaven",
   name: "Heaven Canon",
@@ -4100,151 +3637,7 @@ const MARTIAL_SCHOOLS = [{
     desc: "AoE drain all (maxHP)",
     eff: null
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Siphon",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Leech",
-        d: "+8% drain",
-        f: m => ({
-          ...m,
-          drainPct: (m.drainPct || 15) + 8
-        })
-      }],
-      10: [{
-        n: "Devour",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Regen",
-        d: "5%HP/turn",
-        f: m => ({
-          ...m,
-          regen: 5
-        })
-      }],
-      15: [{
-        n: "Consume",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Soul Link",
-        d: "+drain+heal",
-        f: m => ({
-          ...m,
-          drainPct: (m.drainPct || 15) + 15,
-          regen: 3
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Curse",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Decay",
-        d: "+1 poison dur",
-        f: m => ({
-          ...m,
-          poisonDur: (m.poisonDur || 3) + 1
-        })
-      }],
-      10: [{
-        n: "Plague",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Weakness",
-        d: "-ATK debuff",
-        f: m => ({
-          ...m,
-          atkDebuff: 15
-        })
-      }],
-      15: [{
-        n: "Pestilence",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Death Mark",
-        d: "-2CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Abyss",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Deep Drain",
-        d: "+10% drain",
-        f: m => ({
-          ...m,
-          drainPct: (m.drainPct || 12) + 10
-        })
-      }],
-      10: [{
-        n: "Void Maw",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Soul Rip",
-        d: "40% Heal Block",
-        f: m => ({
-          ...m,
-          eff2: "heal_block",
-          eff2Chance: 40
-        })
-      }],
-      15: [{
-        n: "Rapture",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Eternity",
-        d: "-3CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(2, m.cd - 3)
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.heaven
 }, {
   id: "poison",
   name: "Poison Mist",
@@ -4288,150 +3681,7 @@ const MARTIAL_SCHOOLS = [{
     eff: null,
     detonateAll: true
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Toxin",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Numb",
-        d: "15% SPD Down",
-        f: m => ({
-          ...m,
-          eff2: "spd_down",
-          eff2Chance: 15
-        })
-      }],
-      10: [{
-        n: "Viper",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Corrode",
-        d: "DEF -15%",
-        f: m => ({
-          ...m,
-          defShred: 15
-        })
-      }],
-      15: [{
-        n: "Lethal",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Pandemic",
-        d: "Spread poison",
-        f: m => ({
-          ...m,
-          spreadPoison: true
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Gas",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Miasma",
-        d: "+1 poison dur",
-        f: m => ({
-          ...m,
-          poisonDur: (m.poisonDur || 3) + 1
-        })
-      }],
-      10: [{
-        n: "Toxic",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Weaken",
-        d: "ATK-20%",
-        f: m => ({
-          ...m,
-          atkDebuff: 20
-        })
-      }],
-      15: [{
-        n: "Blight",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Suffocate",
-        d: "-2CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Eruption",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Decay",
-        d: "+15% per debuff",
-        f: m => ({
-          ...m,
-          debuffMult: .5
-        })
-      }],
-      10: [{
-        n: "Pandemic",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Necrosis",
-        d: "Keeps half the Poison",
-        f: m => ({
-          ...m,
-          keepPoison: true
-        })
-      }],
-      15: [{
-        n: "Extinction",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Omega Plague",
-        d: "-3CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(2, m.cd - 3)
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.poison
 }, {
   id: "mountain",
   name: "Mountain Wall",
@@ -4475,150 +3725,7 @@ const MARTIAL_SCHOOLS = [{
     effChance: 40,
     stunShieldPct: 50
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Boulder",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Crush",
-        d: "+10% DEF ignore",
-        f: m => ({
-          ...m,
-          defIgnore: 10
-        })
-      }],
-      10: [{
-        n: "Landslide",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Provoke",
-        d: "30% Provoke",
-        f: m => ({
-          ...m,
-          provoke: 30
-        })
-      }],
-      15: [{
-        n: "Earthquake",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Colossus",
-        d: "+4% max HP",
-        f: m => ({
-          ...m,
-          hpScale: 4
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Granite",
-        d: "+reflect",
-        f: m => ({
-          ...m,
-          reflectPct: (m.reflectPct || 30) + 10
-        })
-      }, {
-        n: "Endure",
-        d: "+1 turn",
-        f: m => ({
-          ...m,
-          buffDur: (m.buffDur || 3) + 1
-        })
-      }],
-      10: [{
-        n: "Diamond",
-        d: "+20% reflect",
-        f: m => ({
-          ...m,
-          reflectPct: (m.reflectPct || 30) + 20
-        })
-      }, {
-        n: "Absorb",
-        d: "+heal 10%",
-        f: m => ({
-          ...m,
-          healPct: 10
-        })
-      }],
-      15: [{
-        n: "Immovable",
-        d: "Mega reflect -2CD",
-        f: m => ({
-          ...m,
-          reflectPct: (m.reflectPct || 30) + 30,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }, {
-        n: "Rebirth",
-        d: "Revive once",
-        f: m => ({
-          ...m,
-          revive: true
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Rumble",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Quake",
-        d: "+15% stun",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 30) + 15
-        })
-      }],
-      10: [{
-        n: "Seismic",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "CR Delay",
-        d: "-20% CR",
-        f: m => ({
-          ...m,
-          crDelay: 20
-        })
-      }],
-      15: [{
-        n: "Tectonic",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "World End",
-        d: "-3CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(2, m.cd - 3)
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.mountain
 }, {
   id: "star",
   name: "Star Gate",
@@ -4658,150 +3765,7 @@ const MARTIAL_SCHOOLS = [{
     desc: "Massive AoE nuke (SPD)",
     eff: null
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Meteor",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Twinkle",
-        d: "+15% CRT",
-        f: m => ({
-          ...m,
-          bonusCrit: (m.bonusCrit || 0) + 15
-        })
-      }],
-      10: [{
-        n: "Comet",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Light Speed",
-        d: "+15 SPD",
-        f: m => ({
-          ...m,
-          spdBonus: 15
-        })
-      }],
-      15: [{
-        n: "Celestial",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Black Hole",
-        d: "CR delay 25%",
-        f: m => ({
-          ...m,
-          crDelay: 25
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Nova",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Cosmic Ray",
-        d: "+10% CRT",
-        f: m => ({
-          ...m,
-          bonusCrit: (m.bonusCrit || 0) + 10
-        })
-      }],
-      10: [{
-        n: "Pulsar",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Gravity",
-        d: "CR delay 15%",
-        f: m => ({
-          ...m,
-          crDelay: 15
-        })
-      }],
-      15: [{
-        n: "Quasar",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Wormhole",
-        d: "-2CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Gamma",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Flare",
-        d: "+10% CDM",
-        f: m => ({
-          ...m,
-          bonusCritD: (m.bonusCritD || 0) + 10
-        })
-      }],
-      10: [{
-        n: "Hypernova",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Collapse",
-        d: "+20% CDM",
-        f: m => ({
-          ...m,
-          bonusCritD: (m.bonusCritD || 0) + 20
-        })
-      }],
-      15: [{
-        n: "Big Bang",
-        d: "+50% -3CD",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3),
-          cd: Math.max(3, m.cd - 3)
-        })
-      }, {
-        n: "Infinity",
-        d: "+40% CDM",
-        f: m => ({
-          ...m,
-          bonusCritD: (m.bonusCritD || 0) + 40
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.star
 }, {
   id: "blood",
   name: "Blood Fang",
@@ -4841,149 +3805,7 @@ const MARTIAL_SCHOOLS = [{
     desc: "Sacrifice 20% HP → big DMG",
     eff: null
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Fang",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Bleed",
-        d: "+5% drain",
-        f: m => ({
-          ...m,
-          drainPct: (m.drainPct || 18) + 5
-        })
-      }],
-      10: [{
-        n: "Predator",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Hunger",
-        d: "+10% drain",
-        f: m => ({
-          ...m,
-          drainPct: (m.drainPct || 18) + 10
-        })
-      }],
-      15: [{
-        n: "Apex",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Vampiric",
-        d: "Heal 20% HP per kill",
-        f: m => ({
-          ...m,
-          healOnKill: true
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Crimson",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Tide",
-        d: "+8% drain",
-        f: m => ({
-          ...m,
-          drainPct: (m.drainPct || 12) + 8
-        })
-      }],
-      10: [{
-        n: "Blood Bath",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Life Tap",
-        d: "Self heal 8%",
-        f: m => ({
-          ...m,
-          selfHeal: 8
-        })
-      }],
-      15: [{
-        n: "Tsunami",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Bloodlust",
-        d: "-2CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Offering",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Blood Price",
-        d: "-5% HP cost",
-        f: m => ({
-          ...m,
-          hpCostReduce: 5
-        })
-      }],
-      10: [{
-        n: "Immolate",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Martyr",
-        d: "+20% CDM",
-        f: m => ({
-          ...m,
-          bonusCritD: (m.bonusCritD || 0) + 20
-        })
-      }],
-      15: [{
-        n: "Ragnarok",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Phoenix Blood",
-        d: "Revive 30%",
-        f: m => ({
-          ...m,
-          revive: true
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.blood
 }, {
   id: "chaos",
   name: "Chaos Void",
@@ -5025,150 +3847,7 @@ const MARTIAL_SCHOOLS = [{
     eff: "stun",
     effChance: 30
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Flux",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Madness",
-        d: "+15% EFF",
-        f: m => ({
-          ...m,
-          bonusEff: (m.bonusEff || 0) + 15
-        })
-      }],
-      10: [{
-        n: "Disorder",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Insanity",
-        d: "+20% stun",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 20) + 20
-        })
-      }],
-      15: [{
-        n: "Anarchy",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Void Rift",
-        d: "Multi-debuff",
-        f: m => ({
-          ...m,
-          multiDebuff: true
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Distortion",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Warp",
-        d: "+20% CR delay",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 50) + 20
-        })
-      }],
-      10: [{
-        n: "Anomaly",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Time Stop",
-        d: "25% Stun",
-        f: m => ({
-          ...m,
-          eff2: "stun",
-          eff2Chance: 25
-        })
-      }],
-      15: [{
-        n: "Paradox",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Dim Rip",
-        d: "-3CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(2, m.cd - 3)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Rift",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Gravity",
-        d: "+15% stun",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 30) + 15
-        })
-      }],
-      10: [{
-        n: "Collapse",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Mind Break",
-        d: "+20% EFF",
-        f: m => ({
-          ...m,
-          bonusEff: (m.bonusEff || 0) + 20
-        })
-      }],
-      15: [{
-        n: "Omega",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Reality Warp",
-        d: "All debuffs",
-        f: m => ({
-          ...m,
-          multiDebuff: true
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.chaos
 }, {
   id: "dream",
   name: "Dream Demon",
@@ -5211,151 +3890,7 @@ const MARTIAL_SCHOOLS = [{
     eff: "stun",
     effChance: 35
   }],
-  branches: {
-    0: {
-      5: [{
-        n: "Haunt",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Dread",
-        d: "+20% EFF",
-        f: m => ({
-          ...m,
-          bonusEff: (m.bonusEff || 0) + 20
-        })
-      }],
-      10: [{
-        n: "Terror",
-        d: "+28% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3)
-        })
-      }, {
-        n: "Paranoia",
-        d: "+25% SPD Down",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 25) + 25
-        })
-      }],
-      15: [{
-        n: "Insomnia",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Madness",
-        d: "Multi-debuff",
-        f: m => ({
-          ...m,
-          multiDebuff: true
-        })
-      }]
-    },
-    1: {
-      5: [{
-        n: "Veil",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Confuse",
-        d: "+15% ATK Down",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 40) + 15
-        })
-      }],
-      10: [{
-        n: "Illusion",
-        d: "+25% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.25).toFixed(3)
-        })
-      }, {
-        n: "Mirage",
-        d: "CR delay 20%",
-        f: m => ({
-          ...m,
-          crDelay: 20
-        })
-      }],
-      15: [{
-        n: "Phantom",
-        d: "+45% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3)
-        })
-      }, {
-        n: "Sleep Walk",
-        d: "-2CD",
-        f: m => ({
-          ...m,
-          cd: Math.max(1, m.cd - 2)
-        })
-      }]
-    },
-    2: {
-      5: [{
-        n: "Psyche",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Fear",
-        d: "+15% stun",
-        f: m => ({
-          ...m,
-          effChance: (m.effChance || 35) + 15
-        })
-      }],
-      10: [{
-        n: "Delirium",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Hex",
-        d: "+heal block",
-        f: m => ({
-          ...m,
-          eff2: "heal_block",
-          eff2Chance: 40
-        })
-      }],
-      15: [{
-        n: "Oblivion",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Dream Cage",
-        d: "60% Stun -2CD",
-        f: m => ({
-          ...m,
-          effChance: 60,
-          cd: Math.max(2, m.cd - 2)
-        })
-      }]
-    }
-  }
+  branches: T1_BRANCHES.dream
 }, {
   id: "phantom",
   name: "Phantom Severance",
@@ -5529,17 +4064,17 @@ const MARTIAL_SCHOOLS = [{
       }],
       15: [{
         n: "Cataclysm Burst",
-        d: "Clone death auto-triggers 80% bomb",
         f: m => ({
           ...m,
-          deathBombPct: 80
+          deathBombPct: 100,
+          bombMult: +((m.bombMult || 1.6) + .25).toFixed(2)
         })
       }, {
         n: "Phantom Inheritance",
-        d: "Post-detonate: shield 20% dealt + ATK Up",
         f: m => ({
           ...m,
           detonateShieldPct: 20,
+          detonateShieldCap: 10,
           detonateAtkUp: true
         })
       }]
@@ -5547,275 +4082,115 @@ const MARTIAL_SCHOOLS = [{
   }
 }];
 const SCHOOL_MAP = Object.fromEntries(MARTIAL_SCHOOLS.map(s => [s.id, s]));
+const FUSE_POW = 1.12,
+  FUSE_SELF = 1.18;
+const RIDERS = {
+  thunder: [["bonusCrit", 8, 20], ["spd_down", 12, 30], ["stun", 5, 15]],
+  flame: [["burn", 25, 60], ["bonusCritD", 15, 35], ["defShred", 8, 18]],
+  void: [["defIgnore", 15, 30], ["proactiveShield", 1, 5], ["crDelay", 8, 20]],
+  iron: [["counterChance", 4, 6], ["selfHeal", 1, 4], ["stun", 5, 15]],
+  heaven: [["lifestealBonus", 3, 8], ["poison", 10, 40], ["selfHeal", 1, 4]],
+  poison: [["poison", 10, 40], ["atkDebuff", 8, 18], ["defShred", 8, 18]],
+  mountain: [["defIgnore", 15, 30], ["proactiveShield", 1, 5], ["stun", 5, 15]],
+  star: [["defIgnore", 15, 30], ["bonusCrit", 8, 20], ["bonusCritD", 15, 35]],
+  blood: [["lifestealBonus", 3, 8], ["selfHeal", 1, 4], ["execute", 20, 40]],
+  chaos: [["stun", 5, 15], ["crDelay", 8, 20], ["lifestealBonus", 3, 8]],
+  dream: [["spd_down", 12, 30], ["atkDebuff", 8, 18], ["stun", 5, 15]]
+};
+const RIDER_FX = ["burn", "poison", "stun", "spd_down"];
+const riderDot = f => f === "burn" || f === "poison";
+function riderFor(body, idB, slot, k) {
+  let r = RIDERS[idB]?.[k];
+  if (!r) return null;
+  if (r[0] === "defIgnore" && (body.type.includes("pierce") || body.type === "detonate")) r = ["bonusCrit", 8, 20];
+  if (body.type === "def_shield" && !["selfHeal", "proactiveShield", "counterChance"].includes(r[0])) r = r[0] === "lifestealBonus" ? ["selfHeal", 1, 4] : ["crPush", 8, 15];
+  return [r[0], slot === 0 ? r[1] : r[2]];
+}
+const rideOn = (m, [f, v]) => RIDER_FX.includes(f) ? {
+  ...m,
+  eff3: f,
+  eff3Chance: Math.min(100, (m.eff3Chance || 0) + v)
+} : {
+  ...m,
+  [f]: (m[f] || 0) + v
+};
+function fusedSkill(a, b, slot, k) {
+  const A = MARTIAL_SCHOOLS[a],
+    B = MARTIAL_SCHOOLS[b],
+    m = A?.moves[slot],
+    second = B?.moves[k];
+  if (!m || !second || A.special || B.special || a === b && k !== slot) return null;
+  const self = a === b,
+    q = self ? FUSE_SELF : FUSE_POW,
+    wa = m.name.split(" ")[0],
+    hits = m.power > 0;
+  const o = {
+    ...m,
+    id: `t2_${a}_${b}_${slot}_${k}`,
+    name: self ? `${wa} Mastery` : `${wa}·${second.name.split(" ")[0]}`,
+    desc: "",
+    tier: 2,
+    parentA: {
+      school: a,
+      slot
+    },
+    parentB: {
+      school: b,
+      slot: k
+    },
+    cd: slot === 0 ? 0 : hits ? Math.max(1, Math.floor((m.cd || 0) * .9)) : m.cd,
+    power: m.type === "buff_def" ? q : +((m.power || 0) * q).toFixed(3)
+  };
+  if (m.defShieldPct) o.defShieldPct = Math.round(m.defShieldPct * q);
+  if (m.hpRegen) o.hpRegen = self ? 2.5 : 2.3;
+  const r = self ? null : riderFor(m, B.id, slot, k);
+  return r ? rideOn(o, r) : o;
+}
 const T2_SKILL_LIB = (() => {
-  const lib = {};
-  const schools = MARTIAL_SCHOOLS;
-  const n = schools.length;
-  const COMBO_PREFIX = ["Divine", "Shadow", "Storm", "Void", "Crimson", "Celestial", "Phantom", "Primal", "Eternal", "Infernal"];
-  const COMBO_SUFFIX = ["Strike", "Wave", "Burst", "Rend", "Crash", "Pulse", "Dance", "Fury", "Chain", "Rift"];
-  const COMBO_ICONS = ["⚡", "🔥", "💨", "🪨", "🌑", "🐍", "⛰", "⭐", "🩸", "🔮", "☄", "💀", "🌊", "🌀", "💥", "🌟", "❄", "🌋", "⬛", "💫"];
-  function genT2(sA, sB, slot, idxA, idxB, pairIdx) {
-    const isSelf = idxA === idxB;
-    const prefix = sA;
-    const secondary = sB;
-    const nameA = prefix.name.split(' ')[0] || prefix.name.slice(0, 5);
-    const nameB = secondary.name.split(' ')[0] || secondary.name.slice(0, 5);
-    const cName = isSelf ? `${nameA} Mastery` : `${nameA}·${nameB}`;
-    const selfBonus = isSelf ? 1.05 : 1.0;
-    const t2Bonus = 1.12;
-    const basePow = ((prefix.power || 1) * 0.6 + (secondary.power || 1) * 0.4) * t2Bonus * selfBonus;
-    const baseCd = slot === 0 ? 0 : Math.max(1, Math.floor((prefix.cd || 0) * 0.9));
-    const isAoe = prefix.aoe || secondary.aoe && Math.abs(pairIdx % 3) === 2;
-    let eff = prefix.eff || secondary.eff || null;
-    let effChance = (prefix.effChance || 0) + (secondary.effChance || 0) * 0.3;
-    if (!eff && secondary.eff) {
-      eff = secondary.eff;
-      effChance = secondary.effChance || 20;
+  const lib = {},
+    all = [];
+  MARTIAL_SCHOOLS.forEach((A, a) => MARTIAL_SCHOOLS.forEach((B, b) => {
+    const L = [];
+    for (let s = 0; s < 3; s++) for (let k = 0; k < 3; k++) {
+      const x = fusedSkill(a, b, s, k);
+      if (x) L.push(x);
     }
-    const type = prefix.type || "atk";
-    const iconPool = [prefix.icon, secondary.icon, ...COMBO_ICONS];
-    const icon = prefix.icon;
-    const effDesc = eff ? ` [${EFFECTS[eff]?.name || eff}]` : "";
-    const aoeDesc = isAoe ? " AoE" : "";
-    const desc = `T2: ${cName}${aoeDesc}${effDesc}`;
-    const skId = `t2_${idxA}_${idxB}_${slot}_${pairIdx}`;
-    let proactiveHeal = 0,
-      proactiveShield = 0;
-    const proRoll = (idxA * 7 + idxB * 13 + slot * 5 + pairIdx * 11) % 10;
-    if (proRoll < 2) {
-      proactiveHeal = 3 + Math.floor(proRoll * 1.5);
-    } else if (proRoll < 3) {
-      proactiveShield = 4 + Math.floor(pairIdx % 3) * 2;
+    if (L.length) {
+      lib[`${a}_${b}`] = L;
+      all.push(...L);
     }
-    let finalType = type;
-    let finalAoe = isAoe;
-    let semiAoe = undefined;
-    let detonateAll = undefined;
-    let stunShieldPct = undefined;
-    const poisonIdx = MARTIAL_SCHOOLS.findIndex(s => s.id === "poison");
-    const flameIdx = MARTIAL_SCHOOLS.findIndex(s => s.id === "flame");
-    const mountainIdx = MARTIAL_SCHOOLS.findIndex(s => s.id === "mountain");
-    if (slot === 2 && (idxA === poisonIdx || idxB === poisonIdx)) {
-      finalType = "detonate";
-      detonateAll = true;
-    }
-    if (slot === 2 && (idxA === flameIdx || idxB === flameIdx) && !detonateAll) {
-      finalType = "semi_aoe_burn";
-      finalAoe = false;
-      semiAoe = 2;
-    }
-    if (slot === 2 && (idxA === mountainIdx || idxB === mountainIdx) && !detonateAll && !semiAoe) {
-      finalType = "semi_aoe_stun";
-      finalAoe = false;
-      semiAoe = 2;
-      stunShieldPct = 40;
-    }
-    return {
-      id: skId,
-      name: cName,
-      icon,
-      type: finalType,
-      power: +basePow.toFixed(3),
-      cd: baseCd,
-      aoe: finalAoe,
-      desc: desc + (proactiveHeal ? ` Heal ${proactiveHeal}%` : "") + (proactiveShield ? ` Shield ${proactiveShield}%` : "") + (detonateAll ? " [Detonate]" : "") + (semiAoe ? " [Semi-AoE]" : ""),
-      eff,
-      effChance: Math.floor(effChance),
-      parentA: {
-        school: idxA,
-        slot: slot
-      },
-      parentB: {
-        school: idxB,
-        slot: pairIdx % 3
-      },
-      tier: 2,
-      proactiveHeal: proactiveHeal || undefined,
-      proactiveShield: proactiveShield || undefined,
-      semiAoe,
-      detonateAll,
-      stunShieldPct
-    };
-  }
-  const allT2 = [];
-  for (let a = 0; a < n; a++) {
-    for (let b = a; b < n; b++) {
-      if (a === b) {
-        for (let s = 0; s < 3; s++) {
-          allT2.push(genT2(schools[a].moves[s], schools[a].moves[s], s, a, b, s));
-        }
-      } else {
-        for (let s = 0; s < 3; s++) {
-          for (let k = 0; k < 3; k++) {
-            allT2.push(genT2(schools[a].moves[s], schools[b].moves[k], s, a, b, k));
-          }
-        }
-      }
-    }
-  }
-  allT2.forEach(sk => {
-    const key = `${sk.parentA.school}_${sk.parentB.school}`;
-    if (!lib[key]) lib[key] = [];
-    lib[key].push(sk);
-  });
-  lib._all = allT2;
-  function genBranches(sk) {
-    const b = {};
-    b[0] = {
-      5: [{
-        n: "Sharpen",
-        d: "+20% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.2).toFixed(3)
-        })
-      }, {
-        n: "Swift",
-        d: "+8 SPD",
-        f: m => ({
-          ...m,
-          spdBonus: (m.spdBonus || 0) + 8
-        })
-      }],
-      10: [{
-        n: "Precision",
-        d: "+30% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.3).toFixed(3)
-        })
-      }, {
-        n: "Lethal",
-        d: "+18% CRT +10% CDM",
-        f: m => ({
-          ...m,
-          bonusCrit: (m.bonusCrit || 0) + 18,
-          bonusCritD: (m.bonusCritD || 0) + 10
-        })
-      }],
-      15: [{
-        n: "Perfect S1",
-        d: "+50% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.5).toFixed(3)
-        })
-      }, {
-        n: "Dual Nature",
-        d: "+20% dual atk chance",
-        f: m => ({
-          ...m,
-          dualAtkBonus: 20
-        })
-      }]
-    };
-    b[1] = {
-      5: [{
-        n: "Expand",
-        d: "+18% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.18).toFixed(3)
-        })
-      }, {
-        n: "Control",
-        d: "+15% EFF",
-        f: m => ({
-          ...m,
-          bonusEff: (m.bonusEff || 0) + 15
-        })
-      }],
-      10: [{
-        n: "Dominate",
-        d: "+28% power +AoE",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.28).toFixed(3),
-          aoe: true
-        })
-      }, {
-        n: "Lockdown",
-        d: "CR delay 20%",
-        f: m => ({
-          ...m,
-          crDelay: (m.crDelay || 0) + 20
-        })
-      }],
-      15: [{
-        n: "Overwhelm",
-        d: "+45% power -2CD",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.45).toFixed(3),
-          cd: Math.max(1, m.cd - 2)
-        })
-      }, {
-        n: "Cascade",
-        d: "Multi-debuff chain",
-        f: m => ({
-          ...m,
-          multiDebuff: true
-        })
-      }]
-    };
-    b[2] = {
-      5: [{
-        n: "Charge",
-        d: "+15% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.15).toFixed(3)
-        })
-      }, {
-        n: "Recover",
-        d: "+8% lifesteal",
-        f: m => ({
-          ...m,
-          lifestealBonus: 8
-        })
-      }],
-      10: [{
-        n: "Unleash",
-        d: "+35% power",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.35).toFixed(3)
-        })
-      }, {
-        n: "Harmony",
-        d: "+15% CRT +20% CDM",
-        f: m => ({
-          ...m,
-          bonusCrit: (m.bonusCrit || 0) + 15,
-          bonusCritD: (m.bonusCritD || 0) + 20
-        })
-      }],
-      15: [{
-        n: "Transcend",
-        d: "+55% power (T2 bonus kept)",
-        f: m => ({
-          ...m,
-          power: +(m.power * 1.55).toFixed(3)
-        })
-      }, {
-        n: "Pinnacle",
-        d: "+30% CDM -3CD",
-        f: m => ({
-          ...m,
-          bonusCritD: (m.bonusCritD || 0) + 30,
-          cd: Math.max(2, m.cd - 3)
-        })
-      }]
-    };
-    return b;
-  }
-  lib._branches = genBranches;
+  }));
+  lib._all = all;
   return lib;
 })();
+const riderOf = m => m && m.parentA && m.parentB && m.parentA.school !== m.parentB.school ? riderFor(MARTIAL_SCHOOLS[m.parentA.school].moves[m.parentA.slot], MARTIAL_SCHOOLS[m.parentB.school].id, m.parentA.slot, m.parentB.slot) : null;
+function skillBranches(schoolId, i, m) {
+  const t = SCHOOL_MAP[schoolId]?.branches?.[i],
+    r = riderOf(m);
+  if (!t || !r) return t || null;
+  return {
+    ...t,
+    10: [t[10][0], {
+      n: "Resonance",
+      f: x => {
+        const y = rideOn(x, r);
+        return y.power > 0 ? _pow(20)(y) : y;
+      }
+    }]
+  };
+}
+function martialBranches(art) {
+  if (!art) return null;
+  const id = (art.tier || 1) >= 2 && art.schoolIdA || art.schoolId;
+  if (!SCHOOL_MAP[id]?.branches) return null;
+  return {
+    0: skillBranches(id, 0, art.moves?.[0]),
+    1: skillBranches(id, 1, art.moves?.[1]),
+    2: skillBranches(id, 2, art.moves?.[2])
+  };
+}
 function getT2Skills(idxA, idxB) {
-  const a = Math.min(idxA, idxB),
-    b = Math.max(idxA, idxB);
-  return T2_SKILL_LIB[`${a}_${b}`] || [];
+  return T2_SKILL_LIB[`${idxA}_${idxB}`] || [];
 }
 const DEFAULT_S1 = {
   id: "atk_basic",
@@ -9613,10 +7988,6 @@ const phantomMods = (mart, s3) => ({
   immortalHealPct: mart?.moves?.[1]?.immortalHealPct
 });
 const cloneBombMult = (mart, s3) => (s3.bombMult || 1.6) * (1 + CLONE_BOMB_LV * (s3.skillLv || 0)) * (RARITY_MULT[mart?.rarity] || 1);
-function martialBranches(martial) {
-  if (!martial) return null;
-  return (martial.tier || 1) >= 2 ? T2_SKILL_LIB._branches(martial) : SCHOOL_MAP[martial.schoolId]?.branches || null;
-}
 function executeSkill(s, mi) {
   if (s.mode === "season") {
     if (s.phase !== "combat") return s;
@@ -9726,7 +8097,7 @@ function _executeSkill(s, mi) {
   let kills = 0,
     reflected = 0,
     boom = false;
-  const branchOnHit = ne => {
+  const branchOnHit = (ne, hd) => {
     if (ne.hp <= 0) {
       if (move.healOnKill) kills++;
       return ne;
@@ -9770,7 +8141,8 @@ function _executeSkill(s, mi) {
       atkDown: 2,
       atkDownPct: Math.max(ne.atkDownPct || 12, move.atkDebuff)
     };
-    if (move.eff2 && move.eff2Chance) ne = applyEnemyEffect(ne, move.eff2, move.eff2Chance + eff, 0, cs);
+    if (move.eff2 && move.eff2Chance) ne = applyEnemyEffect(ne, move.eff2, move.eff2Chance + eff, hd, cs);
+    if (move.eff3 && move.eff3Chance) ne = applyEnemyEffect(ne, move.eff3, move.eff3Chance + (riderDot(move.eff3) ? 0 : eff), riderDot(move.eff3) ? hd * .5 : hd, cs);
     if (move.effChance2 && move.eff && !move.effChance) ne = applyEnemyEffect(ne, move.eff, move.effChance2 + eff, 0, cs);
     if (move.multiDebuff) {
       const pool = ["spd_down", "atk_down", "def_break"];
@@ -9789,7 +8161,7 @@ function _executeSkill(s, mi) {
       }];
     }
     if (move.detonates && (ne.poisonStacks || 0) > 0) {
-      const dd = Math.floor((ne.dotDmg || 5) * ne.poisonStacks * 2);
+      const dd = Math.floor((ne.dotDmg || 5) * ne.poisonStacks);
       statDmg += dd;
       fxDmg(dd);
       eRecv[ne.id] = (eRecv[ne.id] || 0) + dd;
@@ -9806,7 +8178,7 @@ function _executeSkill(s, mi) {
       };
     }
     if (move.detonates && (ne.dotTurns || 0) > 0 && ne.hp > 0) {
-      const dd = Math.floor((ne.dotDmg || 5) * ne.dotTurns * 2);
+      const dd = Math.floor((ne.dotDmg || 5) * ne.dotTurns);
       statDmg += dd;
       fxDmg(dd);
       eRecv[ne.id] = (eRecv[ne.id] || 0) + dd;
@@ -9950,7 +8322,7 @@ function _executeSkill(s, mi) {
       ...ne,
       hp: Math.max(0, ne.hp - d)
     };
-    return branchOnHit(ne);
+    return branchOnHit(ne, d);
   };
   const selfBranch = ns => {
     let p = {
@@ -10353,7 +8725,7 @@ function _executeSkill(s, mi) {
       }];
       let postShield = pShield;
       if (move.detonateShieldPct) {
-        const sh = Math.floor(baseBomb * hk * move.detonateShieldPct / 100);
+        const sh = Math.min(Math.floor(baseBomb * hk * move.detonateShieldPct / 100), Math.floor(maxHp * (move.detonateShieldCap || 100) / 100));
         postShield = Math.min(maxHp, postShield + sh);
         log = [...log.slice(-60), {
           id: uid(),
@@ -11021,8 +9393,8 @@ function checkCleared(s) {
   if (s.mode === "pvp") return pvpCheckEnd(s);
   return s.enemies.every(e => e.hp <= 0) ? waveCleared(s) : s;
 }
-const PVP_SEASON = "1.1.4";
-const ENGINE_VER = "1.1.4";
+const PVP_SEASON = "1.1.5b";
+const ENGINE_VER = "1.1.5b";
 const PVP_RULES = {
   hpMul: 16,
   maxTurns: 100,
@@ -11102,7 +9474,7 @@ function levelMove(base, i, lv, picks, tbl) {
   }
   return m;
 }
-const MOVE_CMP = ["power", "cd", "aoe", "spdBonus", "bonusCrit", "bonusCritD", "bonusEff", "crDelay", "multiDebuff", "dualAtkBonus", "lifestealBonus", "counterChance", "dmgReduce", "selfHeal", "healPct", "regen", "defShred", "atkDebuff", "provoke", "taunt", "cleanse", "burnDur", "poisonDur", "defIgnore", "crPush", "revive", "detonates", "healOnKill", "eff2", "eff2Chance", "keepPoison", "debuffMult", "hpScale", "defScale"];
+const MOVE_CMP = ["power", "cd", "aoe", "spdBonus", "bonusCrit", "bonusCritD", "bonusEff", "crDelay", "multiDebuff", "dualAtkBonus", "lifestealBonus", "counterChance", "dmgReduce", "selfHeal", "healPct", "regen", "defShred", "atkDebuff", "provoke", "taunt", "cleanse", "burnDur", "poisonDur", "defIgnore", "crPush", "revive", "detonates", "healOnKill", "eff2", "eff2Chance", "eff3", "eff3Chance", "keepPoison", "debuffMult", "hpScale", "defScale"];
 function inferPicks(base, i, lv, tbl, saved) {
   const levels = Object.keys(tbl?.[i] || {}).map(Number).filter(L => L <= lv).sort((a, b) => a - b);
   if (!levels.length) return {};
@@ -11236,10 +9608,13 @@ function artFromCard(a) {
       nB = SCHOOL_MAP[a.b]?.name?.split(" ")[0] || "";
     art.name = (a.a || a.s) === a.b ? `${nA} Mastery` : `${nA}·${nB}`;
   } else art.name = sc.name;
-  const tbl = martialBranches(art);
+  const own = (a.mv || []).slice(0, 3).map((x, i) => x ? baseMoveFor(a, i, String(x.k || "")) : null),
+    tbl = martialBranches({
+      ...art,
+      moves: own
+    });
   art.moves = (a.mv || []).slice(0, 3).map((x, i) => {
-    if (!x) return null;
-    const base = baseMoveFor(a, i, String(x.k || ""));
+    const base = own[i];
     if (!base) return null;
     return {
       ...levelMove(base, i, Math.max(0, Math.min(15, x.lv | 0)), x.br || {}, tbl),
@@ -12128,7 +10503,7 @@ function autoScorer(s, moves, aliveIdx) {
       const e = E[x];
       let d = hit(i, x);
       if (type === "detonate") d = atk * m.power * (1 + ((e.dotTurns || 0) + (e.poisonStacks || 0) + (e.spdDown > 0 ? 1 : 0) + (e.stunned ? 1 : 0) + (e.defBreakTurns > 0 ? 1 : 0)) * (m.debuffMult || .35));
-      if (m.detonates) d += (e.dotDmg || 5) * ((e.dotTurns || 0) + (e.poisonStacks || 0)) * 2;
+      if (m.detonates) d += (e.dotDmg || 5) * ((e.dotTurns || 0) + (e.poisonStacks || 0));
       if (d > 0) strike(x, d);
       if (type === "detonate") {
         v -= (e.dotDmg || 0) * ((e.dotTurns || 0) + (e.poisonStacks || 0) * 3) * .5 / ref * (e.hp > d ? 1 : 0);
@@ -12138,6 +10513,7 @@ function autoScorer(s, moves, aliveIdx) {
       if (type.includes("poison")) v += fx("poison", 1, x, d, type === "stack_poison" ? STACK_POISON : 1);
       if (m.eff && !(type.includes("burn") && m.eff === "burn") && !(type.includes("poison") && m.eff === "poison")) v += fx(m.eff, chance((m.effChance || m.effChance2 || 0) + (m.bonusEff || 0), e) * (m.effChance || m.effChance2 ? 1 : 0), x, d);
       if (m.eff2) v += fx(m.eff2, chance(m.eff2Chance || 0, e), x, d);
+      if (m.eff3) v += riderDot(m.eff3) ? fx(m.eff3, clamp(m.eff3Chance || 0, 0, 100) / 100, x, d * .5) : fx(m.eff3, chance(m.eff3Chance || 0, e), x, d);
       if (m.multiDebuff) ["spd_down", "atk_down", "def_break"].forEach(id => v += fx(id, chance(35, e) / 3, x, d));
       if (m.crDelay) v += fx("cr_delay", chance(60, e) * m.crDelay / 25, x, d);
       if (m.defShred) v += fx("def_down", m.defShred / 15, x, d);
@@ -16027,6 +14403,37 @@ Object.assign(I18N_VI, {
   "New signs drawn for the game: the tabs, the six slots, the common buttons, the five factions and the thirteen sets": "Hình mới vẽ riêng cho trò chơi: các tab, sáu ô trang bị, những nút thường dùng, năm phe và mười ba bộ",
   "Look": "Hình ảnh"
 });
+Object.assign(I18N_VI, {
+  "Resonance": "Cộng Hưởng",
+  "Continue": "Tiếp tục",
+  "Fused arts came apart": "Công pháp dung hợp đã tách ra",
+  "Fused skills and upgrade branches follow new rules, so fused arts from before no longer exist.": "Chiêu dung hợp và nhánh nâng cấp theo luật mới, nên công pháp dung hợp cũ không còn nữa.",
+  "Every manual read on them is back in your bag:": "Mọi sách võ đã đọc cho chúng đã trở lại túi đồ:",
+  "The Hero Board and the season boss ranking begin again. The season still ends on 15 January 2027.": "Bảng Anh Hùng và bảng xếp hạng Boss mùa bắt đầu lại từ đầu. Mùa vẫn kết thúc ngày 15/01/2027.",
+  "A fused skill hits harder and takes one effect from the second art. Its branches stay those of the main art.": "Chiêu dung hợp đánh mạnh hơn và nhận một hiệu ứng của công pháp phụ. Nhánh nâng cấp vẫn theo công pháp chính.",
+  "More power, no added effect": "Mạnh hơn, không thêm hiệu ứng",
+  "Fuse two martial arts to make a T2 art. It keeps the main art's skills; one to three of them become fused skills.": "Dung hợp hai công pháp để tạo công pháp T2. Kết quả giữ chiêu của công pháp chính; một đến ba chiêu trở thành chiêu dung hợp.",
+  "Fused skill": "Chiêu dung hợp",
+  "The main art's skill with +12% power and a cooldown about 10% shorter, plus one effect of the second art. Fusing an art with itself gives +18% power and no added effect.": "Là chiêu của công pháp chính với +12% sức mạnh, hồi chiêu ngắn hơn khoảng 10%, thêm một hiệu ứng của công pháp phụ. Dung hợp một công pháp với chính nó được +18% sức mạnh và không thêm hiệu ứng.",
+  "Order": "Thứ tự",
+  "The main art decides the skills, the second art the added effect. Changing the two around makes another art.": "Công pháp chính quyết định bộ chiêu, công pháp phụ quyết định hiệu ứng thêm. Đổi chỗ hai công pháp sẽ ra công pháp khác.",
+  "A fused skill keeps the branches of the main art's skill. At +10 its second branch is Resonance: the added effect is doubled, with +20% power.": "Chiêu dung hợp giữ nhánh nâng cấp của chiêu thuộc công pháp chính. Ở +10, nhánh thứ hai là Cộng Hưởng: hiệu ứng thêm mạnh gấp đôi, kèm +20% sức mạnh.",
+  "Added by the second art": "Công pháp phụ thêm vào",
+  "A fused skill is now the main art's skill, whole: stronger, with a shorter cooldown and one effect taken from the second art. Which art is the main one now counts, and none comes out weaker than the skill it was made from": "Chiêu dung hợp nay là nguyên chiêu của công pháp chính: mạnh hơn, hồi chiêu ngắn hơn và nhận một hiệu ứng của công pháp phụ. Chọn công pháp nào làm chính nay có ý nghĩa, và không chiêu nào ra yếu hơn chiêu gốc",
+  "Fused arts from before came apart into the two arts they were made of, at their own rarity, and every manual read on them is back in your bag. Gear, stones, levels and blessings are untouched": "Công pháp dung hợp cũ đã tách lại thành hai công pháp tạo ra nó, giữ nguyên phẩm chất, và mọi sách võ đã đọc trở lại túi đồ. Trang bị, đá, cấp độ và phúc tinh giữ nguyên",
+  "Fused skills keep the branches of the main art. At +10 the second branch is Resonance: the added effect is doubled": "Chiêu dung hợp giữ nhánh nâng cấp của công pháp chính. Ở +10, nhánh thứ hai là Cộng Hưởng: hiệu ứng thêm mạnh gấp đôi",
+  "Branches that bring a mechanic were raised to stand beside those that only bring power. Many now bring some power too": "Các nhánh cho cơ chế được nâng lên ngang với nhánh chỉ cho sức mạnh. Nhiều nhánh nay kèm thêm sức mạnh",
+  "Iron Skin: the first branches add up to a DEF Up twice as strong. Fortify: they raise the Shield instead of Reflect. Ignition sets off the Burn that is left, once instead of twice": "Thiết Bì: ba nhánh đầu cộng dồn, Tăng DEF mạnh gấp đôi. Kiên Cố: nhánh đầu tăng Khiên thay cho Phản sát thương. Bùng Cháy kích phần Thiêu đốt còn lại một lần, không còn gấp đôi",
+  "Phantom Severance: the bomb of Cataclysm Burst goes off in full and stronger; the Shield of Phantom Inheritance is at most 10% of max HP": "Ảo Ảnh Đoạn Hồn: bom của Bộc Phá Thảm Họa nổ trọn vẹn và mạnh hơn; Khiên của Ảo Ảnh Kế Thừa tối đa 10% HP tối đa",
+  "Skill texts say that a skill on all enemies deals 70% to each of them": "Mô tả chiêu nói rõ chiêu đánh mọi kẻ địch gây 70% lên từng mục tiêu",
+  "The board and the ranking of the season boss begin again, because battles under the old rules cannot be compared. The season still ends on 15 January 2027. Clear an Endless stage from 20 up to enter": "Bảng và xếp hạng Boss mùa bắt đầu lại, vì trận đấu theo luật cũ không còn so được. Mùa vẫn kết thúc ngày 15/01/2027. Vượt một ải Vô Tận từ ải 20 để vào bảng"
+});
+Object.assign(I18N_VI_NUM, {
+  "Season #": "Mùa #",
+  "Manual #": "Sách võ #",
+  "#% to be fused": "#% được dung hợp",
+  "Fused arts: #. Each became the two arts it was made of, at its own rarity. Of the one you wore, the main art is still worn.": "Công pháp dung hợp: #. Mỗi công pháp trở lại thành hai công pháp tạo ra nó, giữ nguyên phẩm chất. Với công pháp đang dùng, công pháp chính vẫn được mang."
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16414,7 +14821,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.5")), React.createElement("div", {
+  }, "v1.1.5b")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -17882,6 +16289,15 @@ const BOARD = (() => {
     st.hits = [];
     save();
   }
+  if (st.sn !== PVP_SEASON) {
+    st.sn = PVP_SEASON;
+    st.pub = {};
+    st.sent = {};
+    st.bad = {};
+    st.sea = {};
+    st.hits = [];
+    save();
+  }
   const hidOf = cid => hash28("poh-hero:" + cid);
   const post = (path, o) => fetch(TEL_URL + path, {
     method: "POST",
@@ -18089,6 +16505,7 @@ const BOARD = (() => {
       return drop(hid, yes && !st.cloudOff ? JSON.stringify({
         ...p,
         era: ERA,
+        bal: BAL,
         saveVersion: SAVE_VERSION
       }) : undefined);
     },
@@ -18171,6 +16588,12 @@ const BOARD = (() => {
       hid: hidOf(p.charId),
       card: heroCard(p),
       eng: ENGINE_VER
+    }).then(j => {
+      if (j && j.error === "entry") {
+        delete st.pub[hidOf(p.charId)];
+        save();
+      }
+      return j;
     })),
     async strike(v, dmg) {
       st.hits = [...st.hits.filter(x => x.sid !== v.sid), {
@@ -18245,6 +16668,7 @@ const BOARD = (() => {
       const body = JSON.stringify({
         ...p,
         era: ERA,
+        bal: BAL,
         saveVersion: SAVE_VERSION
       });
       const h = hash28(body);
@@ -18738,6 +17162,106 @@ function advBetter(run, item, cfg, cache) {
   t[si] = item;
   return advScore(advStats(t, cache.c), cache.u, cache.w, cfg.mins) + advSetBonus(t, cfg.sets) > cache.base + 0.05;
 }
+const BAL = 1;
+let _balNote = null;
+const takeBalNote = () => {
+  let n = _balNote;
+  _balNote = null;
+  try {
+    if (n) localStorage.setItem("homa_bal_note", JSON.stringify(n));else n = JSON.parse(localStorage.getItem("homa_bal_note") || "null");
+  } catch (e) {}
+  return n;
+};
+const balNoteDone = () => {
+  try {
+    localStorage.removeItem("homa_bal_note");
+  } catch (e) {}
+};
+function plainArt(id, from) {
+  const sc = SCHOOL_MAP[id];
+  return {
+    id: uid(),
+    type: "martial",
+    schoolId: sc.id,
+    name: sc.name,
+    color: sc.color,
+    rarity: from.rarity,
+    scaleStat: sc.scaleStat,
+    desc: sc.desc,
+    tags: sc.tags || [],
+    moves: sc.moves.map(m => ({
+      ...m,
+      currentCd: 0,
+      skillLv: 0
+    })),
+    baseMoves: sc.moves.map(m => ({
+      ...m
+    })),
+    level: 0,
+    fusionCount: 0,
+    cp: (R_CP[from.rarity] || 1) * 4,
+    ...(from.locked ? {
+      locked: true
+    } : null)
+  };
+}
+function renewArt(a) {
+  const sc = SCHOOL_MAP[a.schoolId];
+  if (!sc || !Array.isArray(a.moves)) return a;
+  return {
+    ...a,
+    baseMoves: sc.moves.map(m => ({
+      ...m
+    })),
+    moves: sc.moves.map((b, i) => {
+      const m = a.moves[i] || {};
+      return {
+        ...levelMove(b, i, Math.max(0, Math.min(15, m.skillLv | 0)), m.br || {}, sc.branches),
+        id: m.id || uid()
+      };
+    })
+  };
+}
+function rebalanceSave(p) {
+  _balNote = null;
+  if ((p.bal || 0) >= BAL) return p;
+  const books = [0, 0, 0],
+    names = [],
+    extra = [];
+  const conv = a => {
+    if ((a.tier || 1) < 2) return renewArt(a);
+    (a.moves || []).forEach((m, i) => {
+      if (m && i < 3) books[i] += Math.max(0, Math.min(15, m.skillLv | 0));
+    });
+    names.push(a.name);
+    const A = a.schoolIdA || a.schoolId,
+      B = a.schoolIdB || A;
+    if (!SCHOOL_MAP[A] || !SCHOOL_MAP[B]) return a;
+    extra.push(plainArt(B, a));
+    return {
+      ...plainArt(A, a),
+      ...(a.plan ? {
+        plan: a.plan
+      } : null)
+    };
+  };
+  if (p.martial && p.martial.moves) p.martial = conv(p.martial);
+  let inv = (Array.isArray(p.inventory) ? p.inventory : []).map(it => it && it.type === "martial" ? conv(it) : it);
+  inv = [...inv, ...extra];
+  books.forEach((n, i) => {
+    if (n) inv = addToInv(inv, {
+      ...makeSkillBook(i + 1),
+      count: n
+    });
+  });
+  p.inventory = inv;
+  p.bal = BAL;
+  if (names.length) _balNote = {
+    arts: names.length,
+    books
+  };
+  return p;
+}
 const SAVE_KEY = "homa_save";
 const SAVE_VERSION = 1;
 const oldEra = p => !!(p && typeof p === "object" && (p.era || 1) < ERA);
@@ -18871,6 +17395,7 @@ function migrateSave(raw) {
     if (Array.isArray(p.equips)) p.equips = p.equips.map(fix);
     if (Array.isArray(p.inventory)) p.inventory = p.inventory.map(fix);
   }
+  rebalanceSave(p);
   refreshIcons(p);
   if (p.charId && !p.heroName) {
     const hn = heroNameFrom(p.charId);
@@ -18918,6 +17443,7 @@ function saveToLS(p, at = Date.now()) {
     const nv = JSON.stringify({
       ...q,
       era: ERA,
+      bal: BAL,
       saveVersion: SAVE_VERSION,
       savedAt: at
     });
@@ -19026,6 +17552,7 @@ function readRun(p) {
       savedAt,
       saveVersion,
       era,
+      bal,
       ...hero
     } = p;
     const m = hero.martial;
@@ -19097,6 +17624,7 @@ function exportJSON(p) {
   const b = new Blob([JSON.stringify({
     ...p,
     era: ERA,
+    bal: BAL,
     saveVersion: SAVE_VERSION
   }, null, 2)], {
     type: "application/json"
@@ -19136,6 +17664,7 @@ function newPlayer(elemId, hero) {
   const hn = hero || heroNameFrom(cid);
   return {
     era: ERA,
+    bal: BAL,
     charId: cid,
     heroName: hn.name,
     heroCode: hn.code,
@@ -21843,7 +20372,8 @@ function SkillPage({
     }, "Chosen"));
   })));
 }
-const FUSE_NEW = (.55 * 1 + .35 * 2 + .10 * 3) / 3;
+const FUSE_NEW = (.55 * 1 + .35 * 2 + .10 * 3) / 3,
+  pw2 = v => String(Math.round(v * 100) / 100);
 function FusionPage({
   run,
   locked,
@@ -21891,7 +20421,7 @@ function FusionPage({
     "aria-hidden": "true"
   }, "+"), slot(B, 1, "Second art")), React.createElement("ul", {
     className: "fu-r fs-sm"
-  }, React.createElement("li", null, "The result keeps the main art's skills; one to three of them become fused skills."), React.createElement("li", null, "Its rarity is the lower of the two. Skill levels start again at +0."), React.createElement("li", {
+  }, React.createElement("li", null, "The result keeps the main art's skills; one to three of them become fused skills."), React.createElement("li", null, "A fused skill hits harder and takes one effect from the second art. Its branches stay those of the main art."), React.createElement("li", null, "Its rarity is the lower of the two. Skill levels start again at +0."), React.createElement("li", {
     className: "c-d"
   }, "8% of fusions fail, and both arts are lost.")), React.createElement("div", {
     className: "row gap-2"
@@ -21922,17 +20452,25 @@ function FusionPage({
   }, React.createElement("b", {
     "data-notr": true
   }, `S${k + 1}`), " ", React.createElement("span", {
+    className: "ma-si"
+  }, L[0]?.icon), " ", React.createElement("span", {
     className: "c-2"
-  }, `${Math.round(FUSE_NEW * 100)}% to become one of these`)), L.map(s => React.createElement("button", {
+  }, `${Math.round(FUSE_NEW * 100)}% to be fused`), L[0]?.power > 0 && React.createElement("span", {
+    className: "fu-w"
+  }, React.createElement("span", {
+    className: "c-2"
+  }, "Power"), " ", React.createElement("b", {
+    "data-notr": true
+  }, `${SCHOOL_MAP[A.schoolId].moves[k].power > 0 ? `×${pw2(SCHOOL_MAP[A.schoolId].moves[k].power)} → ` : ""}×${pw2(L[0].power)}`))), L.map(s => React.createElement("button", {
     key: s.id,
     className: "btn fu-c",
-    onClick: () => openCodex("sk:" + s.id),
+    onClick: () => openCodex("t2:" + s.id),
     title: trText(skillText(s, A))
   }, React.createElement("span", {
     className: "ma-si"
-  }, s.icon), React.createElement("span", {
+  }, MARTIAL_SCHOOLS[s.parentB.school].moves[s.parentB.slot].icon), React.createElement("span", {
     className: "fs-xs"
-  }, `Power ×${(s.power || 0).toFixed(2)}`, s.aoe ? React.createElement("span", null, " \xB7 All") : null))))) : React.createElement("div", {
+  }, riderText(s) || "More power, no added effect"))))) : React.createElement("div", {
     className: "ma-none"
   }, "Choose two arts to see what can come out.")));
 }
@@ -22474,6 +21012,7 @@ function moveEffects(m) {
   };
   if (m.eff) add(m.eff, null, m.effChance);
   if (m.eff2) add(m.eff2, null, m.eff2Chance);
+  if (m.eff3) add(m.eff3, null, m.eff3Chance);
   if (t.includes("poison")) add("poison");
   if (t.includes("burn")) add("burn");
   if (t.includes("stun")) add("stun");
@@ -22592,6 +21131,9 @@ function _skillClauses(m, opt) {
   if (m.eff && m.effChance && !skip.eff && !(t.includes("burn") && m.eff === "burn") && !(t.includes("poison") && m.eff === "poison") && t !== "phantom_s1" && !(t === "buff_def" && m.eff === "def_up") && !(t === "def_shield" && m.eff === "def_up")) chanceOf(m.eff, m.effChance + be);else if (be && !skip.eff && m.eff && t !== "phantom_s1") chanceOf(m.eff, (m.effChance || 0) + be);
   if (m.effChance2 && m.eff && !m.effChance && !skip.eff) chanceOf(m.eff, m.effChance2 + be);
   if (m.eff2 && m.eff2Chance) chanceOf(m.eff2, m.eff2Chance);
+  if (m.eff3 && m.eff3Chance) {
+    if (riderDot(m.eff3)) c(`${m.eff3Chance}% chance of ${F(m.eff3).en} at half damage (EFF does not raise it)`, `${m.eff3Chance}% tỉ lệ ${F(m.eff3).vi} với nửa sát thương (EFF không tăng tỉ lệ)`);else chanceOf(m.eff3, m.eff3Chance);
+  }
   if (m.multiDebuff) c(`35% chance of one of ${F("spd_down").en}, ${F("atk_down").en} or ${F("def_break").en}`, `35% tỉ lệ gây một trong ${F("spd_down").vi}, ${F("atk_down").vi} hoặc ${F("def_break").vi}`);
   if (m.stunShieldPct) c(`if ${F("stun").en} lands, ${F("shield").en} worth ${m.stunShieldPct}% DEF`, `nếu ${F("stun").vi} trúng, nhận ${F("shield").vi} bằng ${m.stunShieldPct}% DEF`);
   if (m.proactiveHeal) c(`${F("heal").en} ${m.proactiveHeal}% max HP before the hit`, `${F("heal").vi} ${m.proactiveHeal}% HP tối đa trước đòn`);
@@ -22609,7 +21151,7 @@ function _skillClauses(m, opt) {
   if (m.atkDebuff) c(`${F("atk_down").en} ${m.atkDebuff}% for 2 turns`, `${F("atk_down").vi} ${m.atkDebuff}% trong 2 lượt`);
   if (m.provoke) c(`${m.provoke}% chance of ${F("provoke").en}`, `${m.provoke}% tỉ lệ ${F("provoke").vi}`);
   if (m.taunt) c(`${F("provoke").en} on every enemy`, `${F("provoke").vi} mọi kẻ địch`);
-  if (m.detonates) c(`${F("detonate").en} on each hit: the target's ${F("burn").en} deals twice its remaining damage at once, and its ${F("poison").en} deals two turns of damage at once`, `${F("detonate").vi} mỗi đòn: ${F("burn").vi} trên mục tiêu gây ngay gấp đôi sát thương còn lại, ${F("poison").vi} gây ngay sát thương của hai lượt`);
+  if (m.detonates) c(`${F("detonate").en} on each hit: the target's ${F("burn").en} deals its remaining damage at once, and its ${F("poison").en} deals one turn of damage at once`, `${F("detonate").vi} mỗi đòn: ${F("burn").vi} trên mục tiêu gây ngay toàn bộ sát thương còn lại, ${F("poison").vi} gây ngay sát thương của một lượt`);
   if (m.keepPoison) c(`enemies keep half of their ${F("poison").en} stacks`, `kẻ địch giữ lại một nửa số tầng ${F("poison").vi}`);
   if (m.debuffMult && m.type !== "detonate") c(`+${Math.round(m.debuffMult * 100)}% damage per debuff consumed instead of +35%`, `+${Math.round(m.debuffMult * 100)}% sát thương mỗi hiệu ứng bất lợi bị tiêu hao thay cho +35%`);
   if (m.spreadPoison) c(`spreads ${F("poison").en} to one more enemy`, `lan ${F("poison").vi} sang thêm một kẻ địch`);
@@ -22651,7 +21193,7 @@ function _skillClauses(m, opt) {
   if (m.chainSplashBonus) c(`${F("clone_bomb").en} +${m.chainSplashBonus}% against 3 or more enemies`, `${F("clone_bomb").vi} +${m.chainSplashBonus}% khi có từ 3 kẻ địch`);
   if (m.cloneAtkDown) c(`enemies that hit the ${F("clone").en} get ${F("atk_down").en}`, `kẻ địch đánh ${F("clone").vi} bị ${F("atk_down").vi}`);
   if (m.deathBombPct) c(`if the ${F("clone").en} dies it sets off a ${F("clone_bomb").en} at ${m.deathBombPct}%`, `nếu ${F("clone").vi} bị hạ sẽ tự kích ${F("clone_bomb").vi} ${m.deathBombPct}%`);
-  if (m.detonateShieldPct) c(`after ${F("detonate").en}, ${F("shield").en} worth ${m.detonateShieldPct}% of the damage dealt${m.detonateAtkUp ? ` and ${F("atk_up").en}` : ""}`, `sau ${F("detonate").vi}, nhận ${F("shield").vi} bằng ${m.detonateShieldPct}% sát thương gây ra${m.detonateAtkUp ? ` và ${F("atk_up").vi}` : ""}`);else if (m.detonateAtkUp) c(`${F("atk_up").en} after ${F("detonate").en}`, `${F("atk_up").vi} sau ${F("detonate").vi}`);
+  if (m.detonateShieldPct) c(`after ${F("detonate").en}, ${F("shield").en} worth ${m.detonateShieldPct}% of the damage dealt${m.detonateShieldCap ? `, up to ${m.detonateShieldCap}% max HP` : ""}${m.detonateAtkUp ? ` and ${F("atk_up").en}` : ""}`, `sau ${F("detonate").vi}, nhận ${F("shield").vi} bằng ${m.detonateShieldPct}% sát thương gây ra${m.detonateShieldCap ? `, tối đa ${m.detonateShieldCap}% HP tối đa` : ""}${m.detonateAtkUp ? ` và ${F("atk_up").vi}` : ""}`);else if (m.detonateAtkUp) c(`${F("atk_up").en} after ${F("detonate").en}`, `${F("atk_up").vi} sau ${F("detonate").vi}`);
   return o;
 }
 function _main(m, ss) {
@@ -22666,10 +21208,11 @@ function _main(m, ss) {
     en: "",
     vi: ""
   };
-  const hit = {
-    en: `Hits ${T.en} with ${P.en}${pierce.en}`,
-    vi: `Đánh ${T.vi} với ${P.vi}${pierce.vi}`
-  };
+  const all = m.aoe && (m.power || 0) > 0,
+    hit = {
+      en: `Hits ${T.en}${all ? ", each for 70% of" : " with"} ${P.en}${pierce.en}`,
+      vi: `Đánh ${T.vi}${all ? ", mỗi mục tiêu chịu 70%" : " với"} ${P.vi}${pierce.vi}`
+    };
   if (t === "phantom_s1") return {
     en: `${hit.en}; ${m.effChance || 30}% chance of ${F("afterimage").en}, ${(m.effChance || 30) + 15}% if the target already has a stack`,
     vi: `${hit.vi}; ${m.effChance || 30}% tỉ lệ ${F("afterimage").vi}, ${(m.effChance || 30) + 15}% nếu mục tiêu đã có tầng`
@@ -22806,17 +21349,15 @@ function branchText(o, m0, abs) {
     vi: `sức mạnh ×${_fmtN(a)} → ×${_fmtN(b)}`
   });
   if (abs && ch("aoe") && m1.aoe) parts.push({
-    en: "hits all enemies",
-    vi: "đánh mọi kẻ địch"
+    en: "hits all enemies, each for 70%",
+    vi: "đánh mọi kẻ địch, mỗi mục tiêu chịu 70%"
   });
   if (abs && ch("power") && m0.power > 0) parts.push(P(m0.power, m1.power));else if (!abs && ch("aoe") && m1.aoe) {
     const r = m0.power > 0 ? Math.round(m1.power / m0.power * 100) : 100;
-    parts.push(r < 100 ? {
-      en: `hits all enemies at ${r}% power`,
-      vi: `đánh mọi kẻ địch với ${r}% sức mạnh`
-    } : {
-      en: `hits all enemies${r > 100 ? `; +${r - 100}% power` : ""}`,
-      vi: `đánh mọi kẻ địch${r > 100 ? `; +${r - 100}% sức mạnh` : ""}`
+    const q = r === 100 ? "" : `; ${r > 100 ? "+" : "−"}${Math.abs(r - 100)}% `;
+    parts.push({
+      en: `hits all enemies, each for 70%${q && q + "power"}`,
+      vi: `đánh mọi kẻ địch, mỗi mục tiêu chịu 70%${q && q + "sức mạnh"}`
     });
   } else if (!abs && ch("power") && m0.power > 0) {
     const r = Math.round((m1.power / m0.power - 1) * 100);
@@ -22861,6 +21402,7 @@ function branchText(o, m0, abs) {
   Object.keys(m1).forEach(k => {
     if (!["aoe", "power", "cd", "eff", "effChance", "bonusEff", "desc"].includes(k) && ch(k)) rest[k] = m1[k];
   });
+  if (rest.eff3Chance) rest.eff3 = m1.eff3;
   if (Object.keys(rest).length) {
     const cl = _skillClauses({
       ...rest,
@@ -22869,6 +21411,14 @@ function branchText(o, m0, abs) {
       skip: {
         eff: true
       }
+    });
+    if (rest.defShieldPct) cl.unshift({
+      en: `${_fxN("shield").en} worth ${rest.defShieldPct}% DEF`,
+      vi: `${_fxN("shield").vi} bằng ${rest.defShieldPct}% DEF`
+    });
+    if (rest.hpRegen) cl.push({
+      en: `${_fxN("regen").en} ${rest.hpRegen}% max HP per turn for 3 turns`,
+      vi: `${_fxN("regen").vi} ${rest.hpRegen}% HP tối đa mỗi lượt trong 3 lượt`
     });
     if (rest.burnDur) cl.unshift({
       en: `${_fxN("burn").en} lasts ${rest.burnDur} turns`,
@@ -22889,6 +21439,19 @@ function branchText(o, m0, abs) {
     vi = _cap(parts.map(x => x.vi).join("; ")) + ".";
   I18N_VI[en] = vi;
   _skillTextCache.set("b:" + key, en);
+  return en;
+}
+function riderText(m) {
+  const r = riderOf(m);
+  if (!r) return "";
+  const c = _skillClauses({
+    ...rideOn({
+      type: ""
+    }, r)
+  })[0];
+  if (!c) return "";
+  const en = _cap(c.en);
+  I18N_VI[en] = _cap(c.vi);
   return en;
 }
 const FIELD = {
@@ -25151,6 +23714,38 @@ function EraModal({
     autoFocus: true
   }, "Begin"))));
 }
+function BalModal({
+  note,
+  onClose
+}) {
+  return React.createElement("div", {
+    className: "ovl era-o"
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in era-m bal-m",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Fused arts came apart"
+  }, React.createElement("div", {
+    className: "modal-t"
+  }, "Fused arts came apart"), React.createElement("p", null, "Fused skills and upgrade branches follow new rules, so fused arts from before no longer exist."), React.createElement("p", null, `Fused arts: ${note.arts}. Each became the two arts it was made of, at its own rarity. Of the one you wore, the main art is still worn.`), note.books.some(Boolean) && React.createElement(React.Fragment, null, React.createElement("p", null, "Every manual read on them is back in your bag:"), React.createElement("div", {
+    className: "bal-b"
+  }, note.books.map((n, i) => n ? React.createElement("span", {
+    key: i
+  }, React.createElement("span", {
+    className: "ma-si"
+  }, SKILLBOOK_ICONS[i]), React.createElement("span", {
+    className: "fs-sm"
+  }, `Manual ${i + 1}`), React.createElement("b", {
+    "data-notr": true
+  }, `×${n}`)) : null))), React.createElement("p", null, "The Hero Board and the season boss ranking begin again. The season still ends on 15 January 2027."), React.createElement("div", {
+    className: "cs-go"
+  }, React.createElement("button", {
+    className: "btn btn--primary f1",
+    "data-close": true,
+    onClick: onClose,
+    autoFocus: true
+  }, "Continue"))));
+}
 function CsSteps({
   step
 }) {
@@ -25529,6 +24124,19 @@ function CharSelectModal({
   }, "Restore a hero with a code")))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.5b",
+  date: "24/12/2026",
+  changes: [{
+    cat: "Martial Arts",
+    items: ["A fused skill is now the main art's skill, whole: stronger, with a shorter cooldown and one effect taken from the second art. Which art is the main one now counts, and none comes out weaker than the skill it was made from", "Fused arts from before came apart into the two arts they were made of, at their own rarity, and every manual read on them is back in your bag. Gear, stones, levels and blessings are untouched", "Fused skills keep the branches of the main art. At +10 the second branch is Resonance: the added effect is doubled"]
+  }, {
+    cat: "Balance",
+    items: ["Branches that bring a mechanic were raised to stand beside those that only bring power. Many now bring some power too", "Iron Skin: the first branches add up to a DEF Up twice as strong. Fortify: they raise the Shield instead of Reflect. Ignition sets off the Burn that is left, once instead of twice", "Phantom Severance: the bomb of Cataclysm Burst goes off in full and stronger; the Shield of Phantom Inheritance is at most 10% of max HP", "Skill texts say that a skill on all enemies deals 70% to each of them"]
+  }, {
+    cat: "Season boss",
+    items: ["The board and the ranking of the season boss begin again, because battles under the old rules cannot be compared. The season still ends on 15 January 2027. Clear an Endless stage from 20 up to enter"]
+  }]
+}, {
   ver: "v1.1.5",
   date: "24/12/2026",
   changes: [{
@@ -27197,7 +25805,7 @@ const CODEX_CONCEPTS = [{
   k: "fusion",
   n: "Fusion and T2 skills",
   i: "⚗",
-  body: [["Fusion", "Fuse two martial arts to make a T2 art. Each slot takes one T2 skill made from the two parents' skills."], ["Power", "T2 power = 60% of art A's skill + 40% of art B's skill, +12%. Fusing an art with itself adds +5% more."], ["Branches", "Every T2 skill in the same slot shares one upgrade-branch table (+5, +10, +15)."]],
+  body: [["Fusion", "Fuse two martial arts to make a T2 art. It keeps the main art's skills; one to three of them become fused skills."], ["Fused skill", "The main art's skill with +12% power and a cooldown about 10% shorter, plus one effect of the second art. Fusing an art with itself gives +18% power and no added effect."], ["Order", "The main art decides the skills, the second art the added effect. Changing the two around makes another art."], ["Branches", "A fused skill keeps the branches of the main art's skill. At +10 its second branch is Resonance: the added effect is doubled, with +20% power."]],
   links: ["cat:skills", "cat:arts"]
 }, {
   k: "blessings",
@@ -27676,7 +26284,7 @@ function CodexPage({
       items: skillInfo(sk)
     }), React.createElement(CxSec, {
       t: "What it does"
-    }, React.createElement("p", null, skillText(sk)), React.createElement("div", {
+    }, React.createElement("p", null, skillText(sk, A)), React.createElement("div", {
       className: "cx-chips"
     }, genSkillTags(sk).map(t => EFFECTS[t] ? React.createElement(CxLink, {
       key: t,
@@ -27690,14 +26298,14 @@ function CodexPage({
       className: "cx-chips"
     }, React.createElement(CxLink, {
       k: "sk:" + A?.moves[sk.parentA.slot]?.id
-    }), React.createElement(CxLink, {
+    }), A !== Bs && React.createElement(CxLink, {
       k: "sk:" + Bs?.moves[sk.parentB.slot]?.id
-    }))), React.createElement(CxSec, {
+    }))), riderOf(sk) && React.createElement(CxSec, {
+      t: "Added by the second art"
+    }, React.createElement("p", null, riderText(sk))), React.createElement(CxSec, {
       t: "Upgrade branches"
-    }, React.createElement("p", {
-      className: "fs-sm c-2"
-    }, `Every T2 skill in slot S${sk.parentA.slot + 1} shares this table.`), React.createElement(CxBranches, {
-      branches: T2_SKILL_LIB._branches(sk)[sk.parentA.slot],
+    }, React.createElement(CxBranches, {
+      branches: skillBranches(A.id, sk.parentA.slot, sk),
       base: sk
     })), React.createElement(CxRel, {
       keys: ["art:" + A?.id, "art:" + Bs?.id, "c:fusion"]
@@ -30691,7 +29299,7 @@ function HeroBoardView({
     className: "fs-xl"
   }, "\uD83C\uDFC6 Hero Board"), React.createElement("span", {
     className: "fs-xs c-2 f1"
-  }, `Season ${PVP_SEASON}`), l2 && !oldAgree && best >= PVP_RULES.boardFrom && React.createElement("span", {
+  }, `Season ${SEASON.id.slice(1)}`), l2 && !oldAgree && best >= PVP_RULES.boardFrom && React.createElement("span", {
     className: "hb-mine"
   }, React.createElement("span", {
     className: "fs-sm"
@@ -31561,6 +30169,7 @@ function App() {
   const [screen, setScreen] = useState(() => boot.player ? "menu" : boot.broken != null ? "save_error" : "char_select");
   const [player, setPlayer] = useState(() => boot.player || null);
   const [run, setRun] = useState(null);
+  const [balNote, setBalNote] = useState(() => takeBalNote());
   const [eraNote, setEraNote] = useState(() => !boot.player && eraNoteDue());
   const [saveIssue, setSaveIssue] = useState(() => boot.broken != null ? {
     broken: boot.broken,
@@ -32225,6 +30834,7 @@ function App() {
     p._imported = true;
     setPausedRun(null);
     setPlayer(p);
+    setBalNote(takeBalNote());
     setScreen("menu");
     flash("📂 Loaded!");
     return true;
@@ -32237,6 +30847,7 @@ function App() {
     setPlayer(p);
     setSavedPlayer(p);
     saveToLS(p);
+    setBalNote(takeBalNote());
     setHubTab("home");
     setScreen("menu");
     flash("✅ Your hero is back");
@@ -33549,6 +32160,7 @@ function App() {
       setSaveIssue(null);
       setPlayer(p);
       setSavedPlayer(p);
+      setBalNote(takeBalNote());
       setScreen("menu");
     },
     onImport: raw => {
@@ -33565,6 +32177,7 @@ function App() {
       setSaveIssue(null);
       setPlayer(p);
       setSavedPlayer(p);
+      setBalNote(takeBalNote());
       setScreen("menu");
     },
     onNew: () => {
@@ -33774,7 +32387,13 @@ function App() {
       });
     }
   });
-  const sharedModals = React.createElement(React.Fragment, null, findQ.length > 0 && (!run || run.phase !== "combat" || !run.autoMode) && React.createElement(FirstFindModal, {
+  const sharedModals = React.createElement(React.Fragment, null, balNote && screen === "menu" && React.createElement(BalModal, {
+    note: balNote,
+    onClose: () => {
+      balNoteDone();
+      setBalNote(null);
+    }
+  }), findQ.length > 0 && (!run || run.phase !== "combat" || !run.autoMode) && React.createElement(FirstFindModal, {
     k: findQ[0],
     onClose: () => setFindQ(q => q.slice(1))
   }), run && dismTarget && React.createElement(DismantleModal, {
@@ -33885,7 +32504,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.5"), React.createElement(CurrencyBar, {
+    }, "v1.1.5b"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

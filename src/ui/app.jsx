@@ -5,6 +5,7 @@ function App(){
   const[boot]=useState(()=>readSave());
   const[screen,setScreen]=useState(()=>boot.player?"menu":boot.broken!=null?"save_error":"char_select");
   const[player,setPlayer]=useState(()=>boot.player||null);const[run,setRun]=useState(null);
+  const[balNote,setBalNote]=useState(()=>takeBalNote());   // v1.1.5b: old fused arts came apart
   const[eraNote,setEraNote]=useState(()=>!boot.player&&eraNoteDue());   // v1.1.4: the new start
   const[saveIssue,setSaveIssue]=useState(()=>boot.broken!=null?{broken:boot.broken,backup:boot.backup}:null);
   const[askNewChar,setAskNewChar]=useState(false);const[askDel,setAskDel]=useState(false);
@@ -197,10 +198,10 @@ function App(){
     if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
     if(BOARD.gone(p.charId)){p.charId=newCharId();p.boardChain=null}   // v1.1.4e: a deleted hero brought back from a file is a new hero to the board
     p._imported=true;   // v1.1.1: an imported save is checked by hand before it can stand on the Hero Board
-    setPausedRun(null);setPlayer(p);setScreen("menu");flash("📂 Loaded!");return true},[flash]);
+    setPausedRun(null);setPlayer(p);setBalNote(takeBalNote());setScreen("menu");flash("📂 Loaded!");return true},[flash]);
   // v1.1.3c: a hero brought back with its recovery code (not an imported file: it is the server's own copy)
   const[showRcv,setShowRcv]=useState(false);
-  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setHubTab("home");setScreen("menu");flash("✅ Your hero is back")},[flash]);
+  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setBalNote(takeBalNote());setHubTab("home");setScreen("menu");flash("✅ Your hero is back")},[flash]);
   const doExport=useCallback(()=>{if(hubPlayer)exportJSON(hubPlayer)},[hubPlayer]);
   // v1.0.7: hub tabs — Character / Martial Arts open a camp run; leaving them writes it back to the character
   const goHub=useCallback(k=>{if(k===hubTab)return;tip.hide();const order=HUB_TABS.map(t=>t.k);
@@ -590,9 +591,9 @@ function App(){
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
 
   if(screen==="save_error"&&saveIssue)return<><SaveErrorScreen broken={saveIssue.broken} backup={saveIssue.backup}
-    onRestore={()=>{const p=saveIssue.backup;try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
+    onRestore={()=>{const p=saveIssue.backup;try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")}}
     onImport={raw=>{const p=migrateSave(raw);if(!isPlayerSave(p)){flash("❌ Invalid save file");return}p._imported=true;
-      try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setScreen("menu")}}
+      try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")}}
     onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
   const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}}/>;
   if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&<EraModal onClose={()=>{eraNoteDone();setEraNote(false)}}/>}{toast&&<div className="toast">{toast}</div>}</>;
@@ -632,6 +633,7 @@ function App(){
     onBulkSell={doBulkSell} onAutoDis={setAutoDis} onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked)setDismTarget({item,idx})}}/>;
   // dialogs both the run screen and the hub can open
   const sharedModals=<React.Fragment>
+    {balNote&&screen==="menu"&&<BalModal note={balNote} onClose={()=>{balNoteDone();setBalNote(null)}}/>}
     {findQ.length>0&&(!run||run.phase!=="combat"||!run.autoMode)&&<FirstFindModal k={findQ[0]} onClose={()=>setFindQ(q=>q.slice(1))}/>}
       {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
       {run&&bless&&<BlessModal run={run} rankUp={bless.rankUp} locked={inCombat} onPick={doPickBless} onClose={()=>setBless(null)}/>}
@@ -664,7 +666,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.5</span>
+        <span className="c-2 fs-sm ls-2">v1.1.5b</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

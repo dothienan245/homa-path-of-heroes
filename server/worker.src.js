@@ -1,4 +1,4 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.5
+// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.5b
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/duel (v1.1.3: starts a duel — the server picks the seed), POST /b/battle (v1.1.3: the skills pressed; the server fights the duel again
@@ -11,14 +11,17 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const SEASON = "1.1.4";                 // the Hero Board resets with each balance update
+const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 // v1.1.4 — the new start: every hero begins again once. The first request after this code is pasted moves the tables of v1.1.3 aside as they are
 // (they are only renamed: heroes_1_1_3, saves_1_1_3, clears_1_1_3, reports_1_1_3, duels_1_1_3) and makes empty ones. All of it or nothing: D1 runs a batch as one transaction.
 // Games that have not been reloaded yet still send saves of the old era; they are refused, so they cannot get into the new tables.
 const ERA = 2, OLD = "_1_1_3", ERA_TABLES = ["heroes", "saves", "clears", "reports", "duels"];
 const SCHEMA = /*{{schema}}*/[];
+const RUNS_SQL = ["CREATE TABLE IF NOT EXISTS bossruns (sid TEXT PRIMARY KEY, pid TEXT, hid TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, dmg INTEGER, turns INTEGER, note TEXT, acts TEXT)",
+  "CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st)", "CREATE INDEX IF NOT EXISTS bossruns_pid ON bossruns (pid, t)"];
+const HEADS_SQL = "CREATE TABLE IF NOT EXISTS heads (hid TEXT PRIMARY KEY, season TEXT, seq INTEGER, h TEXT, t INTEGER, st INTEGER, hi INTEGER DEFAULT 0, hiat INTEGER, good INTEGER, gi TEXT, hr INTEGER, n INTEGER) WITHOUT ROWID";
 let eraMade = null;
-const eraReady = env => eraMade || (eraMade = (async () => {
+const eraFirst = env => eraMade || (eraMade = (async () => {
   const all = async () => new Set(((await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()).results || []).map(x => x.name));
   for (let i = 0; i < 2; i++) {
     const have = await all(); if (have.has("eras")) return true;
@@ -30,6 +33,23 @@ const eraReady = env => eraMade || (eraMade = (async () => {
     } catch (e) { if (i) throw e }   // another Worker was faster: look again
   }
 })().catch(e => { eraMade = null; throw e }));
+// v1.1.5b — new rules for fused skills and branches, so battles fought under the old ones cannot be compared (or fought again) any more. The board, the ranking of the
+// season boss and the clears begin empty; the old tables are kept beside them (heroes_1_1_5, clears_1_1_5, reports_1_1_5, duels_1_1_5, bossruns_1_1_5).
+// Copies of saves and their recovery codes stay where they are. The season itself goes on: its end is in the engine (SEASON.end).
+const PAST = "_1_1_5", RESET_TABLES = ["heroes", "clears", "reports", "duels", "bossruns"];
+let pastMade = null;
+const resetReady = env => pastMade || (pastMade = (async () => {
+  for (let i = 0; i < 2; i++) {
+    if (await env.DB.prepare("SELECT 1 FROM eras WHERE n = 3").first()) return true;
+    const idx = ((await env.DB.prepare("SELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL").all()).results || []).filter(x => RESET_TABLES.includes(x.tbl_name));
+    try {
+      await env.DB.batch([...RUNS_SQL.slice(0, 1), ...SCHEMA.filter(q => /^CREATE TABLE/.test(q) && !/ saves /.test(q)).map(q => q.replace("CREATE TABLE", "CREATE TABLE IF NOT EXISTS")), ...idx.map(x => `DROP INDEX "${x.name}"`),
+        ...RESET_TABLES.map(t => `ALTER TABLE ${t} RENAME TO ${t}${PAST}`), HEADS_SQL, "DELETE FROM heads", ...SCHEMA.filter(q => !/ saves[ _(]/.test(q)), ...RUNS_SQL].map(q => env.DB.prepare(q)).concat(env.DB.prepare("INSERT INTO eras (n, t) VALUES (3, ?)").bind(Date.now())));
+      return true;
+    } catch (e) { if (i) throw e }
+  }
+})().catch(e => { pastMade = null; throw e }));
+const eraReady = env => eraFirst(env).then(() => resetReady(env));
 const archived = async (env, h) => { for (const t of ["saves", "heroes"]) { try { if (await env.DB.prepare(`SELECT 1 FROM ${t}${OLD} WHERE rc = ?`).bind(h).first()) return true } catch { } } return false };
 const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, NEW_BEST_GAP = 3e3, MIN_SEC = 15, MAX_CLEARS_HOUR = 1200, BACKFILL = 7 * 24 * HOUR, EV_HOUR = 6000, GI_KEPT = 800;
 // season boss, what the server checks besides fighting the battle again: how many battles a browser starts, leaves and gets refused, and how long one took.
@@ -59,10 +79,7 @@ const savesReady = env => savesMade || (savesMade = env.DB.batch([
   env.DB.prepare("CREATE INDEX IF NOT EXISTS saves_pid ON saves (pid, t)")]).catch(e => { savesMade = null; throw e }));
 // v1.1.4: battles against the season boss. The server gives the seed, keeps the hero card, fights the battle again and records its own damage.
 let runsMade = null;
-const runsReady = env => runsMade || (runsMade = env.DB.batch([
-  env.DB.prepare("CREATE TABLE IF NOT EXISTS bossruns (sid TEXT PRIMARY KEY, pid TEXT, hid TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, dmg INTEGER, turns INTEGER, note TEXT, acts TEXT)"),
-  env.DB.prepare("CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st)"),
-  env.DB.prepare("CREATE INDEX IF NOT EXISTS bossruns_pid ON bossruns (pid, t)")]).catch(e => { runsMade = null; throw e }));
+const runsReady = env => runsMade || (runsMade = env.DB.batch(RUNS_SQL.map(q => env.DB.prepare(q))).catch(e => { runsMade = null; throw e }));
 // v1.1.4e: heroes their players deleted. They leave every list at once and cannot come back. With the player's agreement one copy stays for balance work,
 // without name and code; without it the row only remembers that this hero is gone.
 let goneMade = null;
@@ -78,7 +95,7 @@ const nameless = t => { try { const c = JSON.parse(t); if (!c || typeof c !== "o
 let leanMade = null;
 const leanReady = env => leanMade || (leanMade = env.DB.batch([
   "CREATE TABLE IF NOT EXISTS meter (pid TEXT PRIMARY KEY, hr INTEGER, n INTEGER, l2 INTEGER DEFAULT 0) WITHOUT ROWID",
-  "CREATE TABLE IF NOT EXISTS heads (hid TEXT PRIMARY KEY, season TEXT, seq INTEGER, h TEXT, t INTEGER, st INTEGER, hi INTEGER DEFAULT 0, hiat INTEGER, good INTEGER, gi TEXT, hr INTEGER, n INTEGER) WITHOUT ROWID",
+  HEADS_SQL,
   "CREATE TABLE IF NOT EXISTS evb (pid TEXT NOT NULL, s0 INTEGER NOT NULL, s1 INTEGER, ver TEXT, n INTEGER, data TEXT, rcv INTEGER, PRIMARY KEY (pid, s0)) WITHOUT ROWID",
   "CREATE INDEX IF NOT EXISTS evb_rcv ON evb (rcv)",
   "CREATE INDEX IF NOT EXISTS heroes_sea ON heroes (season, status, sea DESC, seat)",
@@ -163,7 +180,11 @@ function cardProblem(c) {
     const k = String(m.k || "");
     if (k.startsWith("t2:")) { if (a.t !== 2) return "skill"; const p = k.split(":").slice(1).map(Number); if (p.length !== 4 || p.some(x => !Number.isInteger(x) || x < 0) || p[0] >= R.SCHOOLS.length || p[1] >= R.SCHOOLS.length || p[2] !== i || p[3] > 2) return "skill" }
     else if (k !== `t1:${i}`) return "skill";
+    // v1.1.5b: a fused skill belongs to the two arts it names, in that order, and a branch must be one this skill has
+    const own = R.SCHOOLS.indexOf(a.a || a.s), body = k.startsWith("t2:") ? ENGINE.getT2Skills(own, R.SCHOOLS.indexOf(a.b)).find(x => k === `t2:${own}:${x.parentB.school}:${x.parentA.slot}:${x.parentB.slot}`) : {};
+    if (!body) return "skill";
     if (m.br && (typeof m.br !== "object" || Object.keys(m.br).some(L => +L > m.lv || ![5, 10, 15].includes(+L)))) return "skill branch";
+    const tb = ENGINE.skillBranches(R.SCHOOLS[own], i, body); if (m.br && Object.keys(m.br).some(L => !tb[L].some(o => o.n === m.br[L]))) return "skill branch";
   }
   if (!Array.isArray(c.eq) || c.eq.length !== 6) return "gear";
   const slots = new Set();
@@ -258,7 +279,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     await savesReady(env);
     const h = await codeHash(d.rc);
     const s = await env.DB.prepare("SELECT hid, data, t FROM saves WHERE rc = ?").bind(h).first();
-    if (!s) return json({ ok: 0, error: await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() ? "nosave" : await archived(env, h) ? "era" : "code" }, origin, 404);
+    if (!s) return json({ ok: 0, error: await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() || await env.DB.prepare(`SELECT 1 FROM heroes${PAST} WHERE rc = ?`).bind(h).first() ? "nosave" : await archived(env, h) ? "era" : "code" }, origin, 404);
     if (d.take) await env.DB.batch([env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, s.hid),
       env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, s.hid)]);
     return json({ ok: 1, hid: s.hid, t: s.t, save: s.data }, origin);
@@ -267,8 +288,9 @@ async function boardPost(path, d, env, origin, now, ver) {
   if (path === "/b/retire") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     await savesReady(env); await runsReady(env); await goneReady(env);
-    const [[h], [s], runs] = await ask(env, env.DB.prepare("SELECT pid, elem, cl, best, sea, card FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid, data FROM saves WHERE hid = ?").bind(hid),
-      env.DB.prepare("SELECT sid, card FROM bossruns WHERE hid = ? AND pid = ? AND card IS NOT NULL").bind(hid, d.id));
+    const [[h0], [h1], old, [s], runs] = await ask(env, env.DB.prepare("SELECT pid, elem, cl, best, sea, card FROM heroes WHERE hid = ?").bind(hid),
+      env.DB.prepare(`SELECT pid, elem, cl, best, sea, card FROM heroes${PAST} WHERE hid = ?`).bind(hid), env.DB.prepare(`SELECT sid, card FROM bossruns${PAST} WHERE hid = ? AND card IS NOT NULL`).bind(hid), env.DB.prepare("SELECT pid, data FROM saves WHERE hid = ?").bind(hid),
+      env.DB.prepare("SELECT sid, card FROM bossruns WHERE hid = ? AND pid = ? AND card IS NOT NULL").bind(hid, d.id)), h = h0 || (!s || s.pid === d.id ? h1 : null);
     if (h && h.pid !== d.id || !h && s && s.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);   // it lives in another browser now
     const keep = !!d.keep && await hasL2(env, d.id);
     let data = null, p = null;
@@ -282,6 +304,8 @@ async function boardPost(path, d, env, origin, now, ver) {
       env.DB.prepare("INSERT INTO retired (hid, pid, ver, t, elem, cl, best, sea, card, data) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(hid) DO NOTHING")
         .bind(hid, d.id, ver, now, keep ? (h ? h.elem : p ? p.elemId : null) : null, keep ? (h ? h.cl : p ? p.cl | 0 : null) : null, keep ? (h ? h.best : p && p.achievements ? p.achievements.endlessBest | 0 : null) : null, keep && h ? h.sea : null, keep && h ? nameless(h.card) : null, data),
       env.DB.prepare("DELETE FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heads WHERE hid = ?").bind(hid),
+      env.DB.prepare(`DELETE FROM heroes${PAST} WHERE hid = ?`).bind(hid),
+      ...(keep ? old.map(r => env.DB.prepare(`UPDATE bossruns${PAST} SET card = ? WHERE sid = ?`).bind(nameless(r.card), r.sid)) : ["clears", "bossruns"].map(t => env.DB.prepare(`DELETE FROM ${t}${PAST} WHERE hid = ?`).bind(hid))),
       ...(keep ? [env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'deleted', name = '', code = '', card = NULL, nxt = NULL, rc = NULL, upd = ? WHERE hid = ? AND pid = ?").bind(now, hid, d.id),
         ...runs.map(r => env.DB.prepare("UPDATE bossruns SET card = ? WHERE sid = ?").bind(nameless(r.card), r.sid))]
         : [env.DB.prepare("DELETE FROM clears WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM bossruns WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heroes WHERE hid = ? AND pid = ?").bind(hid, d.id)])]);
@@ -556,7 +580,8 @@ async function serve(req, env) {
     if (url.pathname === "/forget") {
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
       await eraReady(env); await duelsReady(env); await savesReady(env); await runsReady(env); await goneReady(env); await leanReady(env); list = null;
-      // the archive of v1.1.3 forgets the browser too
+      // the archives forget the browser too
+      await env.DB.batch([env.DB.prepare(`DELETE FROM clears${PAST} WHERE hid IN (SELECT hid FROM heroes${PAST} WHERE pid = ?)`).bind(d.id), ...["duels", "bossruns", "reports", "heroes"].map(t => env.DB.prepare(`DELETE FROM ${t}${PAST} WHERE pid = ?`).bind(d.id))]);
       try { await env.DB.batch([env.DB.prepare(`DELETE FROM clears${OLD} WHERE hid IN (SELECT hid FROM heroes${OLD} WHERE pid = ?)`).bind(d.id), ...["duels", "saves", "reports", "heroes"].map(t => env.DB.prepare(`DELETE FROM ${t}${OLD} WHERE pid = ?`).bind(d.id))]) } catch { }
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
       await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM evb WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM meter WHERE pid = ?").bind(d.id),
@@ -591,6 +616,7 @@ export default {
     await env.DB.batch([...[...KINDS].map(k => env.DB.prepare("DELETE FROM events WHERE k = ? AND rcv < ?").bind(k, cut)), env.DB.prepare("DELETE FROM evb WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM feedback WHERE rcv < ?").bind(cut),
       env.DB.prepare("DELETE FROM clears WHERE rcv < ?").bind(cut),
+      env.DB.prepare(`DELETE FROM clears${PAST} WHERE rcv < ?`).bind(cut), env.DB.prepare(`DELETE FROM bossruns${PAST} WHERE t < ?`).bind(cut), env.DB.prepare(`DELETE FROM duels${PAST} WHERE t < ?`).bind(cut), env.DB.prepare(`DELETE FROM heroes${PAST} WHERE upd < ?`).bind(cut),
       env.DB.prepare("DELETE FROM saves WHERE t < ?").bind(cut),
       env.DB.prepare("DELETE FROM retired WHERE t < ?").bind(cut)]);
     // PvP battles are kept by season and version for balance work (they hold no browser id)

@@ -53,7 +53,7 @@ try:
         body = {"id": "leanbrowser00001", "era": 2, "v": "1.1.3c", "sid": f["v"]["sid"], "acts": f["v"]["acts"], "dmg": f["dmg"], "eng": P.evaluate("()=>ENGINE_VER")}
         j = json.loads(call("/b/strike", json.dumps(body), "POST")[1]); check("sent twice, the second answer says the same", j.get("ok") == 1 and j["best"] == f["dmg"] and j["rank"] == 1, j)
         # the board: twenty at most, one question in five minutes, and the last list when the database is down
-        for i in range(25): call("/__sql", f"INSERT INTO heroes (hid, pid, season, name, card, status, best, sea, seat) VALUES ('{i:028x}','p{i}','1.1.4','n{i}','null','ok',20,{100 + i},{i})", "POST")
+        for i in range(25): call("/__sql", f"INSERT INTO heroes (hid, pid, season, name, card, status, best, sea, seat) VALUES ('{i:028x}','p{i}','1.1.5b','n{i}','null','ok',20,{100 + i},{i})", "POST")
         call("/__seen", "", "POST"); d2 = json.loads(call("/b/board")[1]); check("a second look within five minutes asks nothing", d2["t"] == d["t"] and not json.loads(call("/__seen", "", "POST")[1]))
         call("/__down", "1", "POST"); s1, d3 = call("/b/board"); check("the list stays readable when the database is down", s1 == 200 and json.loads(d3)["t"] == d["t"]); call("/__down", "0", "POST")
         call("/b/retire", json.dumps({"id": "p3", "era": 2, "hid": "f" * 28, "keep": 0}), "POST"); check("near is gone but still answered", json.loads(call("/b/near?pw=1")[1])["near"] == [])
