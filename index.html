@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.5d</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1694,6 +1694,32 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* the information button of the battle card: a circle on every screen, with its own upright sign */
 .actor-card .ac-i{font-style:normal;height:28px!important;width:28px!important;min-width:28px!important;max-width:28px;min-height:28px!important;align-self:flex-start}.ac-i .ico{font-size:1rem;vertical-align:0}
 @media(max-width:1100px),(max-height:560px){.actor-card .ac-i{height:22px!important;width:22px!important;min-width:22px!important;max-width:22px;min-height:22px!important}.ac-i .ico{font-size:.8125rem}}
+/* ===== v1.1.6: the stage window and the series of repeats ===== */
+.stp{max-width:760px;text-align:left;display:flex;flex-direction:column;overflow:hidden}.stp>.modal-h,.stp-f{flex:none}
+.stp-b{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--sp-5);min-height:0;overflow:auto}.stp-b:not(:has(.stp-m)){grid-template-columns:1fr}
+.stp-l{display:flex;flex-direction:column;gap:12px;align-items:stretch}.stp-l .mc-rec{align-self:center;margin:0}
+.stp-n{display:flex;align-items:center;gap:6px}.stp-n b{flex:1;text-align:center;font-size:var(--fs-xl);white-space:nowrap}.stp-n .sp-st{min-width:44px;min-height:44px;padding:0 6px;font-weight:600}
+.stp input[type=range]{width:100%;accent-color:var(--gold);min-height:28px;margin:0}
+.stp-r{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}.stp-r th{font-weight:400;text-align:left;padding:5px 0;color:var(--text)}.stp-r th:not(:first-child),.stp-r td{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.stp-r tbody tr{border-top:1px solid var(--line)}
+.stp-m .panel-t{margin-bottom:8px}.stp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btn.stp-d{flex-direction:column;gap:2px;min-height:64px;height:auto;padding:6px 4px;font-size:var(--fs-sm);line-height:1.15;white-space:normal}.stp-d .item-ic{font-size:1.5rem;line-height:1.2}
+.stp-f{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.stp-x{display:flex;align-items:center;gap:10px}.stp-x .seg .btn{min-width:44px;min-height:40px}
+.fh{display:flex;flex-direction:column;gap:8px;padding:10px 14px;text-align:left}.fh-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.fh-r>b:first-child{min-width:9.5em}
+.death-top .fh{margin-bottom:var(--sp-3)}
+.sp-arrows.off{visibility:hidden}
+.err-pg button+button{margin-left:8px}.err-pg button:disabled{opacity:.6}
+@media(max-width:720px) and (orientation:portrait){.stp-b{grid-template-columns:1fr}}
+@media(max-height:500px) and (orientation:landscape){
+  .stp.panel{max-width:min(820px,96vw);padding:8px 14px}.stp>.modal-h{margin-bottom:4px}.stp-b{gap:18px}.stp-l{gap:6px}.stp-n b{font-size:var(--fs-lg)}.stp-n .sp-st{min-height:40px}
+  .stp-r th,.stp-r td{padding:3px 0}.stp-g{gap:5px}.btn.stp-d{min-height:52px;padding:3px;font-size:var(--fs-xs)}.stp-d .item-ic{font-size:1.2rem}.stp-m .panel-t{margin-bottom:4px}
+  .stp-f{margin-top:8px;padding-top:8px;flex-wrap:nowrap}.stp-f .btn-lg{min-height:40px;padding:0 16px}
+  .fh{padding:6px 10px;gap:5px;font-size:var(--fs-sm)}}
+/* low computer screens: a branch is named beside its point, not over it, so the names of two skills no longer meet, and the three flows leave room for the page under them */
+@media(min-width:1101px) and (min-height:501px) and (max-height:880px){.ma .ma-bd{overflow-y:auto}.ma-sk{flex:1 0 auto}.ma-nn,.ma-nn.dn{left:auto;right:calc(50% + 15px);transform:translate(0,-50%);padding:0 5px;border-radius:3px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+  .is-sel .ma-nn{background:color-mix(in srgb,var(--bt-paper) 70%,transparent)}}
+@media(min-width:1101px) and (min-height:501px) and (max-height:680px){.ma-sk{grid-template-rows:repeat(3,minmax(64px,1fr));gap:2px}.ma-fl .ma-si{width:42px;height:42px;font-size:1.4rem}.ma>.panel{gap:8px}.ma .art-tile{width:46px;height:46px}}
+@media(min-width:1101px) and (min-height:501px) and (max-height:880px) and (max-width:1300px){.ma-nn{font-size:var(--fs-xs);max-width:calc(143% - 42px);overflow:hidden;text-overflow:ellipsis;line-height:1.3}.ma-gl{font-size:var(--fs-2xs)}}
 </style>
 </head>
 <body>
@@ -1886,9 +1912,6 @@ function combatChance(pct) {
 }
 function combatInt(a, b) {
   return _combatRng.int(a, b);
-}
-function lootRNG(stage, wave) {
-  return createRNG(hash32(`${_battleSeed}:loot:${stage}:${wave}`));
 }
 function equipRNG(dropId) {
   return createRNG(hash32(`${_battleSeed}:equip:${dropId || uid()}`));
@@ -5497,17 +5520,34 @@ function blessDmgMult(cs, opts, spd) {
   }
   return 1 + p / 100;
 }
-function rollRarity(stage = 1, mode = "normal") {
+const DEEP_GEAR = [[50, 4.5, 32, 27.5, 22.3, 10.8, 2.9], [75, 2, 23, 28, 28, 15, 4], [100, 0, 13, 28, 35, 19, 5], [150, 0, 0, 22, 44, 27, 7]];
+function rarityRow(stage = 1, mode = "normal", art = false) {
   const boost = (mode === "endless" ? 3 : 0) + Math.floor((stage - 1) / 3);
-  const w = [0, 24 + boost, 18 + boost, 11 + boost, 5 + boost * .5, 2 + boost * .1].map(v => Math.min(v, 45));
+  let w = [0, 24 + boost, 18 + boost, 11 + boost, 5 + boost * .5, 2 + boost * .1].map(v => Math.min(v, 45));
   w[0] = Math.max(6, 100 - w.reduce((a, b) => a + b, 0));
+  if (art) {
+    const cut = (w[0] + w[1]) / 2,
+      up = w[2] + w[3];
+    w = [w[0] / 2, w[1] / 2, w[2] + cut * w[2] / up, w[3] + cut * w[3] / up, w[4], w[5]];
+  } else if (mode === "endless" && stage > 50) {
+    const s = Math.min(stage, 150),
+      i = Math.max(1, DEEP_GEAR.findIndex(r => s <= r[0])),
+      a = DEEP_GEAR[i - 1],
+      b = DEEP_GEAR[i],
+      k = (s - a[0]) / (b[0] - a[0]);
+    w = a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
+  }
   const tot = w.reduce((a, b) => a + b, 0);
-  let r = _globalRng.next() * tot;
+  return w.map(v => v / tot * 100);
+}
+function rollRarity(stage = 1, mode = "normal", art = false) {
+  const w = rarityRow(stage, mode, art);
+  let r = _globalRng.next() * 100;
   for (let i = 0; i < RARITIES.length; i++) {
     r -= w[i];
-    if (r <= 0) return RARITIES[i];
+    if (r < 0) return RARITIES[i];
   }
-  return RARITIES[0];
+  return RARITIES[RARITIES.length - 1];
 }
 function makeEquip(stage = 1, mode = "normal", opt = {}) {
   const rarity = opt.rarity || rollRarity(stage, mode);
@@ -5567,7 +5607,7 @@ function calcGearScore(e) {
 function makeMartialItem(stage = 1, mode = "normal") {
   const pool = MARTIAL_SCHOOLS;
   const sc = _globalRng.pick(pool);
-  let rarity = rollRarity(stage, mode);
+  let rarity = rollRarity(stage, mode, true);
   return {
     id: uid(),
     type: "martial",
@@ -5664,7 +5704,7 @@ function reforgeRange(e, i, key) {
   return [lo, Math.floor(lo + (hi - lo) * reforgeCeil(e, i))];
 }
 function canReforge(e, i, key) {
-  return !!(e && e.type === "equip" && e.level >= 15 && e.allSubStats?.[i] && (e.reforgedSub == null || e.reforgedSub === i) && key !== e.mainStat && STAT_INCREASE[key] && !e.allSubStats.some((s, j) => j !== i && s.key === key));
+  return !!(e && (!e.rfK || e.rfK.includes(key)) && e.type === "equip" && e.level >= 15 && e.allSubStats?.[i] && (e.reforgedSub == null || e.reforgedSub === i) && key !== e.mainStat && STAT_INCREASE[key] && !e.allSubStats.some((s, j) => j !== i && s.key === key));
 }
 function reforgeLine(e, i, key, rnd) {
   const q = reforgeCeil(e, i),
@@ -5673,6 +5713,9 @@ function reforgeLine(e, i, key, rnd) {
     ...e,
     reforgedSub: i,
     rfQ: q,
+    ...(!e.rfK && key !== e.allSubStats[i].key ? {
+      rfK: [e.allSubStats[i].key, key]
+    } : {}),
     allSubStats: e.allSubStats.map((s, j) => j === i ? {
       ...s,
       key,
@@ -7626,7 +7669,7 @@ function runToPlayer(run0) {
     essence: run.essence || 0,
     huntClears: run.huntClears || {},
     endlessMilestone: run.endlessMilestone || 0,
-    endlessAt: run.mode === "endless" ? run.stage : run.endlessAt,
+    endlessAt: run.mode === "endless" && !run.farm ? run.stage : run.endlessAt,
     storyAt: run.mode === "normal" ? storyNow(run) : run.storyAt,
     autoDis: run.autoDis || {},
     memento: run.memento || undefined,
@@ -7739,6 +7782,20 @@ function newRun(player, mode = "normal", startStage = 1) {
   };
   return resolveEnemyPhase(run);
 }
+const FARM_MAX = 20;
+const farmTop = p => Math.max(1, p.achievements?.endlessBest || 1, p.endlessAt || 1);
+function farmRun(p, stage, laps) {
+  const r = newRun(p, "endless", clamp(stage | 0, 1, farmTop(p)));
+  return {
+    ...r,
+    farm: {
+      id: uid(),
+      n: clamp(laps | 0, 1, FARM_MAX),
+      done: 0,
+      got: {}
+    }
+  };
+}
 const WAVE_REST = 0.5;
 function nextWave(s) {
   let {
@@ -7765,7 +7822,17 @@ function nextWave(s) {
     phase: "victory",
     storyCleared: true
   };
-  if (newStage) {
+  const lap = newStage && s.farm;
+  if (lap && lap.done >= lap.n) return {
+    ...s,
+    phase: "farm_done",
+    wave: tw
+  };
+  if (lap) {
+    wave = 1;
+    tw = stageWaves(mode, stage);
+    seedBattle(_globalRng.int(1, 2e9));
+  } else if (newStage) {
     stage++;
     wave = 1;
     tw = stageWaves(mode, stage);
@@ -7784,7 +7851,7 @@ function nextWave(s) {
     hp: newStage ? maxHp : Math.min(maxHp, s.hp + Math.floor(maxHp * WAVE_REST)),
     enemies: c.enemies,
     pCR: c.pCR,
-    phase: newStage ? "transition" : "combat",
+    phase: newStage && !lap ? "transition" : "combat",
     martial: s.martial ? {
       ...s.martial,
       moves: s.martial.moves.map(m => ({
@@ -7809,11 +7876,11 @@ function nextWave(s) {
     pendingLoot: [],
     log: [...s.log.slice(-60), {
       id: uid(),
-      msg: newStage ? "--- Stage " + stage + " ---" : `⚔ Wave ${wave}`,
+      msg: lap ? `🔁 Repeat ${lap.done + 1}/${lap.n}` : newStage ? "--- Stage " + stage + " ---" : `⚔ Wave ${wave}`,
       cls: "sys"
     }]
   };
-  if (newStage) return ns;
+  if (newStage && !lap) return ns;
   const r = resolveEnemyPhase(ns);
   return r.phase === "combat" ? checkCleared(r) : r;
 }
@@ -9245,6 +9312,25 @@ function _executeSkill(s, mi) {
   }
   return ns;
 }
+const LOOT_MAIN_FROM = 50;
+const lootMain = (mode, stage) => {
+  if (mode !== "endless" || stage < LOOT_MAIN_FROM) return null;
+  const d = stage % 10;
+  return d >= 1 && d <= 6 ? EQUIP_SLOTS[d - 1].id : d === 9 ? "skillbook" : d ? "martial" : "stones";
+};
+function mainArt(s) {
+  const a = makeMartialItem(s.stage, s.mode);
+  return a.rarity === "mythic" && !_globalRng.chance(22) ? {
+    ...a,
+    rarity: "legend",
+    cp: R_CP.legend * 4
+  } : a;
+}
+function mainDrops(k, s) {
+  return k === "martial" ? [mainArt(s)] : k === "skillbook" ? [makeSkillBook(rng(1, 3))] : k === "stones" ? [makeEnhanceStone(), makeReforgeStone()] : [makeEquip(s.stage, s.mode, {
+    slot: k
+  })];
+}
 function genLoot(s) {
   const isHunt = s.mode?.startsWith?.("hunt_");
   const boss = s.wave === s.tw;
@@ -9276,17 +9362,18 @@ function genLoot(s) {
       masteryGain
     };
   }
-  const loots = [];
-  const lr = lootRNG(s.stage, s.wave);
-  const itemCount = lr.chance(65) ? 1 : 2;
-  for (let i = 0; i < itemCount; i++) {
-    const roll = lr.next() * 100;
+  const loots = [],
+    main = boss ? lootMain(s.mode, s.stage) : null;
+  const itemCount = _globalRng.chance(65) ? 1 : 2;
+  if (main) loots.push(...mainDrops(main, s));
+  for (let i = main ? 1 : 0; i < itemCount; i++) {
+    const roll = _globalRng.next() * 100;
     if (roll < 65.5) loots.push(makeEquip(s.stage, s.mode));else if (roll < 87.5) loots.push(makeMartialItem(s.stage, s.mode));else if (roll < 89) loots.push(makeEnhanceStone());else if (roll < 94) loots.push(makeReforgeStone());else loots.push(makeSkillBook(rng(1, 3)));
   }
   if (boss) {
     const crest = makeBreakthroughPill(s.stage);
     if (crest.rank >= REALM_RANK(s.cl || 1)) loots.push(crest);
-    if (lr.chance(8)) loots.push(makeResetPill());
+    if (_globalRng.chance(8)) loots.push(makeResetPill());
   }
   const modeInfo = MODES[s.mode] || MODES.normal;
   const gold = Math.floor((rng(3, 8) + s.stage * 2) * (modeInfo.goldMult || 1));
@@ -9297,6 +9384,26 @@ function genLoot(s) {
     gold,
     expGain,
     masteryGain
+  };
+}
+const lootKind = it => it.type === "equip" || it.type === "martial" ? it.type : it.subtype;
+function farmCount(s, loots) {
+  const f = s.farm,
+    got = {
+      ...f.got
+    };
+  loots.forEach(it => {
+    const k = lootKind(it),
+      r = it.type === "equip" || it.type === "martial" ? it.rarity : "n";
+    got[k] = {
+      ...got[k],
+      [r]: (got[k]?.[r] || 0) + (it.count || 1)
+    };
+  });
+  return {
+    ...f,
+    got,
+    done: f.done + (s.wave === s.tw ? 1 : 0)
   };
 }
 function waveCleared(s) {
@@ -9375,6 +9482,9 @@ function waveCleared(s) {
   });
   let ns = applyExp({
     ...s,
+    ...(s.farm ? {
+      farm: farmCount(s, loots)
+    } : {}),
     phase: "loot",
     pendingLoot: loots,
     reports: [...(s.reports || []).slice(-9), report],
@@ -14460,6 +14570,64 @@ Object.assign(I18N_VI, {
   "The game brings its own font and libraries, so it starts even when other sites are down": "Game tự mang theo phông chữ và thư viện, nên vẫn mở được khi trang khác gặp sự cố",
   "On small phones the buttons of the Character page and the long lines of the Factions page are no longer cut off": "Trên điện thoại nhỏ, các nút ở trang Nhân vật và dòng dài ở trang Phe phái không còn bị cắt chữ"
 });
+Object.assign(I18N_VI, {
+  "Choose a stage: go back to any stage you have reached and repeat it up to 20 times in a row. The series stops when you fall, and your climb waits where you left it": "Chọn ải: quay lại bất kỳ ải nào đã tới và đánh lại tối đa 20 lượt liền. Gục thì dừng, còn tiến độ leo ải vẫn chờ ở chỗ cũ",
+  "From stage 50 on the boss always drops one known thing, set by the last digit of the stage. The stage window shows which": "Từ ải 50, boss luôn rơi một món biết trước, tính theo số cuối của ải. Bảng chọn ải cho biết là món gì",
+  "Gear from stages above 50 is of higher rarity the further you get": "Trên ải 50, càng lên cao trang bị rơi ra càng có phẩm chất tốt hơn",
+  "A stage no longer gives the same kinds of items every time it is repeated": "Đánh lại một ải không còn ra đúng những loại đồ như lần trước",
+  "One AI for all skills: the button now hands every skill to the AI that already played them best. Orders written by the old button were switched to it": "Chỉ còn một AI cho mọi chiêu: nút bấm nay giao cả ba chiêu cho AI vốn đánh tốt nhất. Thứ tự do nút cũ đặt đã được chuyển sang AI này",
+  "The preview of the next turns asks the same AI": "Ô xem trước các lượt tới cũng hỏi chính AI đó",
+  "Martial arts have their own drop chances: fewer Common and Uncommon, more Rare and Epic. Legendary and Mythic stay as they were": "Công pháp có tỉ lệ độ hiếm riêng: bớt Phổ thông và Ưu tú, thêm Hiếm và Sử thi. Huyền thoại và Thần thoại giữ như cũ",
+  "At +4, +9 and +14 the ink no longer runs up the first branch by itself. It waits in the middle until you have chosen": "Ở mức +4, +9 và +14, nét mực không còn tự chạy lên nhánh thứ nhất mà dừng ở giữa cho tới khi bạn chọn",
+  "On low screens the names of the branches no longer lie on top of each other": "Trên màn hình thấp, tên các nhánh chiêu không còn đè lên nhau",
+  "Reforging: the first time you still choose any stat. After that the line changes only between the stat it had and the one you chose. Pieces reforged before this version may choose freely once more": "Tẩy luyện: lần đầu vẫn chọn thuộc tính nào cũng được. Từ lần sau, dòng đó chỉ đổi qua lại giữa thuộc tính ban đầu và thuộc tính đã chọn. Món đã tẩy trước bản này được chọn tự do thêm một lần",
+  "What drops: one table for gear, one for martial arts, and what each boss always gives": "Trang rơi đồ: tỉ lệ riêng cho trang bị và công pháp, cùng món boss luôn cho",
+  "Endless clears logged while the connection was down are kept and sent later. They used to be lost, so a new best could be missing from the Hero Board": "Mất mạng khi đang leo Vô tận thì các ải đã vượt được giữ lại và gửi sau. Trước đây chúng bị mất, nên thành tích mới có thể không lên Bảng Anh Hùng",
+  "If the game ever breaks down, one button on that screen sends the error to the developer": "Nếu game bị lỗi và dừng lại, màn hình đó có nút gửi lỗi cho người làm game",
+  "Choose a stage": "Chọn ải",
+  "The boss always drops": "Boss luôn rơi",
+  "Both stones": "Cả hai loại đá",
+  "Repeats": "Số lượt",
+  "Climb from here": "Leo tiếp từ đây",
+  "Repeat this stage": "Đánh lại ải này",
+  "10 stages down": "Lùi 10 ải",
+  "1 stage down": "Lùi 1 ải",
+  "1 stage up": "Tới 1 ải",
+  "10 stages up": "Tới 10 ải",
+  "Series finished": "Đã đánh xong",
+  "Repeat once more": "Đánh thêm 1 lượt",
+  "Endless then goes on from the new run. You can still go back to any stage you have reached with “Choose a stage”.": "Vô tận sau đó tiếp tục từ lượt chơi mới. Bạn vẫn có thể quay lại bất kỳ ải nào đã tới bằng nút “Chọn ải”.",
+  "Another stage": "Chọn ải khác",
+  " Another stage": " Chọn ải khác",
+  "Choose an easier one or climb on": "Chọn ải dễ hơn, hoặc leo tiếp",
+  "Go on with the series": "Đánh tiếp chuỗi đang dở",
+  "Fight it again": "Đánh lại",
+  "Let the AI decide everything": "Để AI quyết định cả ba chiêu",
+  "Every skill back to AI decides": "Đưa mọi chiêu về “AI quyết định”",
+  "Only one line per piece can be reforged. The first time you choose any stat; after that the line changes only between the stat it had and the one you chose, as often as you like.": "Mỗi món chỉ tẩy được một dòng. Lần đầu chọn thuộc tính nào cũng được; từ lần sau dòng đó chỉ đổi qua lại giữa thuộc tính ban đầu và thuộc tính đã chọn, bao nhiêu lần tuỳ ý.",
+  "Auto picks a skill and a target every turn. In a series of repeats it also goes on from wave to wave.": "Tự động chọn chiêu và mục tiêu mỗi lượt. Khi đánh lại nhiều lượt, nó còn tự sang đợt kế tiếp.",
+  "A skill left to the AI is used when it is worth most. You can give a skill a rule instead, such as “when HP is below 50%”: skills with a rule go first, in the order you set.": "Chiêu giao cho AI được dùng lúc có lợi nhất. Bạn cũng có thể đặt luật riêng cho từng chiêu, ví dụ “khi HP dưới 50%”: chiêu có luật được xét trước, theo thứ tự bạn xếp.",
+  "Also a rank crest, and an Attunement Stone 8% of the time. From Endless 50 on the last digit of the stage says what the boss always drops:": "Có thêm một huy hiệu thăng bậc, và 8% rơi Đá Hoán Hệ. Từ ải vô tận 50, số cuối của ải cho biết món boss luôn rơi:",
+  "Last digit": "Số cuối",
+  "Send this error": "Gửi lỗi này",
+  "Sent. Thank you": "Đã gửi. Cảm ơn bạn",
+  "Could not send. Try again": "Chưa gửi được. Thử lại",
+  "Sends the text above, the game version and the screen size.": "Gửi dòng chữ ở trên, phiên bản game và cỡ màn hình."
+});
+Object.assign(I18N_VI_NUM, {
+  "Repeat #/#": "Lượt #/#",
+  "🔁 Repeat #/#": "🔁 Lượt #/#",
+  "Stage # won": "Đã thắng ải #",
+  "Stage # won # times": "Đã thắng ải # đủ # lượt",
+  "Repeat # more": "Đánh thêm # lượt",
+  "From stage # on": "Có từ ải # trở lên",
+  "The series stopped after # of # wins": "Chuỗi dừng lại sau #/# lượt thắng",
+  "Story # · gear": "Cốt truyện # · trang bị",
+  "Story # · arts": "Cốt truyện # · công pháp",
+  "Endless # · gear": "Vô tận # · trang bị",
+  "Endless # · arts": "Vô tận # · công pháp"
+});
+I18N_VI_PAT.push([/^This line changes only between (.+) and (.+)$/, m => `Dòng này chỉ đổi qua lại giữa ${T(m[1])} và ${T(m[2])}`], [/^Choose with care: later the line only changes between (.+) and the stat you pick now\.$/, m => `Chọn kỹ: từ lần sau dòng này chỉ đổi qua lại giữa ${T(m[1])} và thuộc tính bạn chọn lúc này.`]);
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -14847,7 +15015,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.5d")), React.createElement("div", {
+  }, "v1.1.6")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -16424,7 +16592,7 @@ const BOARD = (() => {
         ...e
       }) => e)
     })).then(j => {
-      if (j && j.error !== "l2" && (j.ok !== undefined || j._status === 400)) {
+      if (j && j.error !== "l2" && j.error !== "net" && (j.ok !== undefined || j._status === 400)) {
         const ss = new Set(ev.slice(0, 50).map(e => e.seq));
         st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
         missB = 0;
@@ -17261,7 +17429,7 @@ function advBetter(run, item, cfg, cache) {
   t[si] = item;
   return advScore(advStats(t, cache.c), cache.u, cache.w, cfg.mins) + advSetBonus(t, cfg.sets) > cache.base + 0.05;
 }
-const BAL = 1;
+const BAL = 2;
 let _balNote = null;
 const takeBalNote = () => {
   let n = _balNote;
@@ -17321,9 +17489,50 @@ function renewArt(a) {
     })
   };
 }
+function oldArrange(mv) {
+  const support = m => (m.power || 0) < 0.5 && /heal|shield|def|buff/.test(m.type + " " + (m.eff || "")) || m.type === "def_shield" || m.type === "buff_def";
+  const freq = mv.map((m, i) => i && support(m) ? "lowhp" : "always"),
+    rank = i => i === 0 ? -1 : (freq[i] === "lowhp" ? 100 : 0) + (mv[i].cd || 0) * 10 + (mv[i].power || 0) * 5;
+  return {
+    freq,
+    order: mv.map((_, i) => i).sort((a, b) => {
+      if (a === 0) return 1;
+      if (b === 0) return -1;
+      if (freq[a] !== freq[b]) return freq[a] === "lowhp" ? -1 : 1;
+      return rank(b) - rank(a);
+    })
+  };
+}
+function byButton(a) {
+  const mv = (a.moves || []).filter(Boolean),
+    p = a.plan;
+  if (!p || mv.length < 2 || !Array.isArray(p.order) || !Array.isArray(p.freq)) return false;
+  return [mv, (a.baseMoves || []).filter(Boolean)].some(x => {
+    const o = oldArrange(x);
+    return x.length === mv.length && p.freq.join() === o.freq.join() && p.order.join() === o.order.join();
+  });
+}
+function dropArranged(p) {
+  const f = a => {
+    if (!a || a.type !== "martial" || !byButton(a)) return a;
+    const {
+      plan,
+      ...r
+    } = a;
+    return r;
+  };
+  p.martial = f(p.martial);
+  if (Array.isArray(p.inventory)) p.inventory = p.inventory.map(f);
+}
 function rebalanceSave(p) {
   _balNote = null;
-  if ((p.bal || 0) >= BAL) return p;
+  const from = p.bal || 0;
+  if (from >= BAL) return p;
+  if (from >= 1) {
+    dropArranged(p);
+    p.bal = BAL;
+    return p;
+  }
   const books = [0, 0, 0],
     names = [],
     extra = [];
@@ -17354,6 +17563,7 @@ function rebalanceSave(p) {
     });
   });
   p.inventory = inv;
+  dropArranged(p);
   p.bal = BAL;
   if (names.length) _balNote = {
     arts: names.length,
@@ -17646,7 +17856,7 @@ function readRun(p) {
     const d = JSON.parse(localStorage.getItem(RUN_KEY) || "null");
     if (!d || !p) return null;
     const r = d.run;
-    if (d.at !== p.savedAt || d.cid !== p.charId || d.eng !== ENGINE_VER || !ownRun(r) || storyShut(p, r.mode) || !RUN_LIVE.includes(r.phase) || !MODES[r.mode] || !(r.stage > 0) || !(r.maxHp > 0) || !Array.isArray(r.enemies) || !r.enemies.length) return null;
+    if (d.at !== p.savedAt || d.cid !== p.charId || d.eng !== ENGINE_VER || !ownRun(r) || storyShut(p, r.mode) || !RUN_LIVE.includes(r.phase) || !MODES[r.mode] || !(r.stage > 0) || r.farm && !(r.farm.n > 0 && r.farm.done >= 0) || !(r.maxHp > 0) || !Array.isArray(r.enemies) || !r.enemies.length) return null;
     const {
       savedAt,
       saveVersion,
@@ -18585,47 +18795,82 @@ function PathPanel({
     }, "\uD83D\uDD2E Change"));
   })());
 }
-function aiSkillPlan(art) {
-  const mv = (art?.moves || []).filter(Boolean);
-  const support = m => (m.power || 0) < 0.5 && /heal|shield|def|buff/.test(m.type + " " + (m.eff || "")) || m.type === "def_shield" || m.type === "buff_def";
-  const freq = mv.map((m, i) => i === 0 ? "always" : support(m) ? "lowhp" : "always");
-  const rank = i => i === 0 ? -1 : (freq[i] === "lowhp" ? 100 : 0) + (mv[i].cd || 0) * 10 + (mv[i].power || 0) * 5;
-  const order = mv.map((_, i) => i).sort((a, b) => {
-    if (a === 0) return 1;
-    if (b === 0) return -1;
-    if (freq[a] === "lowhp" && freq[b] !== "lowhp") return -1;
-    if (freq[b] === "lowhp" && freq[a] !== "lowhp") return 1;
-    return rank(b) - rank(a);
-  });
+const orderedPlan = plan => {
+  const ruled = f => f !== "ai" && f !== "never";
   return {
-    order,
-    freq
+    rules: plan.order.filter(i => ruled(plan.freq[i])),
+    rest: plan.order.filter(i => !ruled(plan.freq[i])).sort((a, b) => a - b)
   };
-}
-function previewPlan(art, ctx) {
-  const mv = (art?.moves || []).filter(Boolean);
-  const plan = skillPlanOf(art, mv.length);
-  const cd = mv.map(m => m.currentCd || 0);
-  const out = [];
-  const ok = f => f === "always" || f === "multi" && ctx.alive >= 2 || f === "boss" && ctx.boss || f === "lowhp" && ctx.hpPct < 0.5;
-  for (let t = 0; t < 5; t++) {
-    const ready = i => cd[i] <= 0;
-    let pick = plan.order.find(i => ready(i) && ok(plan.freq[i]));
-    let how = "rule";
-    if (pick === undefined) {
-      const sc = i => (mv[i].power || 0) * (mv[i].aoe ? Math.max(1, ctx.alive) : 1);
-      const ai = mv.map((m, i) => i).filter(i => ready(i) && plan.freq[i] === "ai").sort((a, b) => sc(b) - sc(a));
-      pick = ai.length ? ai[0] : 0;
-      how = ai.length ? "ai" : "rule";
+};
+function previewPlan(art, run) {
+  const out = [],
+    n = (art?.moves || []).filter(Boolean).length;
+  if (!n) return out;
+  let s = {
+    ...run,
+    martial: {
+      ...art,
+      moves: art.moves.map(m => m && {
+        ...m
+      })
     }
+  };
+  if (!(s.enemies || []).some(e => e.hp > 0)) s = previewFoe(s);
+  for (let t = 0; t < 5; t++) {
+    const c = autoChoose(s),
+      m = s.martial.moves[c.mi];
     out.push({
-      i: pick,
-      how
+      i: c.mi,
+      how: skillPlanOf(s.martial, n).freq[c.mi] === "ai" ? "ai" : "rule"
     });
-    for (let i = 0; i < cd.length; i++) cd[i] = Math.max(0, cd[i] - 1);
-    cd[pick] = mv[pick]?.cd || 0;
+    const cs = combatStats(s.equips, s.buffs, s.mastery),
+      hit = e => m.power > 0 ? previewDmg(s.equips, s.stage, m, s.martial, e.elemId, s.elem?.id || s.elemId, s.maxHp / hpK(s), s.cl || 1, s.buffs, s.mastery, {
+        tgt: e,
+        cs,
+        hpPct: s.hp / s.maxHp
+      }) * (m.aoe ? .7 : 1) : 0;
+    const enemies = s.enemies.map((e, i) => e.hp > 0 && (m.aoe || i === c.targetIdx) ? {
+      ...e,
+      hp: Math.max(1, e.hp - hit(e))
+    } : e);
+    s = {
+      ...s,
+      enemies,
+      targetIdx: c.targetIdx,
+      martial: {
+        ...s.martial,
+        moves: s.martial.moves.map((x, i) => x && {
+          ...x,
+          currentCd: i === c.mi ? x.cd || 0 : Math.max(0, (x.currentCd || 0) - 1)
+        })
+      }
+    };
   }
   return out;
+}
+function previewFoe(s) {
+  const live = (s.mode === "endless" || s.mode === "normal") && s.stage > 0,
+    endless = live ? s.mode === "endless" : !!s.storyCleared,
+    mode = endless ? "endless" : "normal",
+    stage = live ? s.stage : endless ? endlessFrom(s) : storyFrom(s),
+    tw = stageWaves(mode, stage);
+  const mastery = s.mastery || getMasteryBonuses(s.elemId, s.masteryLv || 0),
+    maxHp = calcMaxHp(s.equips, stage, s.cl || 1, s.buffs, mastery);
+  return {
+    ...s,
+    mode,
+    stage,
+    wave: tw,
+    tw,
+    mastery,
+    maxHp,
+    hp: maxHp,
+    targetIdx: 0,
+    enemies: [{
+      ...makeEnemy(stage, tw, true, 0, mode),
+      id: "preview"
+    }]
+  };
 }
 function SkillPlanModal(p) {
   return React.createElement("div", {
@@ -18648,18 +18893,23 @@ function SkillPlanModal(p) {
 function SkillPlan({
   art,
   onChange,
-  ctx = {
-    alive: 1,
-    boss: false,
-    hpPct: 1
-  }
+  run
 }) {
-  const mv = (art.moves || []).filter(Boolean);
-  const plan = skillPlanOf(art, mv.length);
+  const mv = (art.moves || []).filter(Boolean),
+    raw = skillPlanOf(art, mv.length),
+    {
+      rules,
+      rest
+    } = orderedPlan(raw),
+    plan = {
+      order: [...rules, ...rest],
+      freq: raw.freq
+    };
+  const prev = useMemo(() => previewPlan(art, run), [art, run.enemies, run.hp, run.equips, run.stage]);
   const [drag, setDrag] = useState(null);
   const listRef = useRef(null);
   const move = (from, to) => {
-    if (to < 0 || to >= plan.order.length || from === to) return;
+    if (to < 0 || to >= rules.length || from >= rules.length || from === to) return;
     const o = [...plan.order];
     const [x] = o.splice(from, 1);
     o.splice(to, 0, x);
@@ -18692,7 +18942,7 @@ function SkillPlan({
     const up = ev => {
       window.removeEventListener("pointermove", mvH);
       window.removeEventListener("pointerup", up);
-      const to = Math.max(0, Math.min(plan.order.length - 1, rank + Math.round((ev.clientY - y0) / h)));
+      const to = Math.max(0, Math.min(rules.length - 1, rank + Math.round((ev.clientY - y0) / h)));
       setDrag(null);
       move(rank, to);
     };
@@ -18707,20 +18957,21 @@ function SkillPlan({
   }, plan.order.map((i, rank) => {
     const m = mv[i];
     if (!m) return null;
-    const dragging = drag && drag.rank === rank;
+    const dragging = drag && drag.rank === rank,
+      ruled = rank < rules.length;
     return React.createElement("div", {
       key: i,
       className: `sp-row inset${dragging ? " dragging" : ""}`,
       style: dragging ? {
         transform: `translateY(${drag.dy}px)`
       } : null
-    }, React.createElement("span", {
+    }, ruled && rules.length > 1 ? React.createElement("span", {
       className: "sp-grip",
       onPointerDown: e => onDown(e, rank),
       title: "Drag"
-    }, "\u2630"), React.createElement("span", {
+    }, "\u2630") : null, React.createElement("span", {
       className: "sp-n"
-    }, rank + 1), React.createElement("span", {
+    }, ruled ? rank + 1 : ""), React.createElement("span", {
       className: "medal medal--32"
     }, m.icon), React.createElement("div", {
       className: "sp-name"
@@ -18733,15 +18984,15 @@ function SkillPlan({
       key: f.k,
       value: f.k
     }, f.l))), React.createElement("span", {
-      className: "sp-arrows"
+      className: `sp-arrows${ruled && rules.length > 1 ? "" : " off"}`
     }, React.createElement("button", {
       className: "btn btn--icon btn--sm",
-      disabled: rank === 0,
+      disabled: !ruled || rank === 0,
       onClick: () => move(rank, rank - 1),
       "aria-label": "Up"
     }, "\u25B2"), React.createElement("button", {
       className: "btn btn--icon btn--sm",
-      disabled: rank === plan.order.length - 1,
+      disabled: !ruled || rank === rules.length - 1,
       onClick: () => move(rank, rank + 1),
       "aria-label": "Down"
     }, "\u25BC")));
@@ -18749,7 +19000,7 @@ function SkillPlan({
     className: "sp-prev inset"
   }, React.createElement("span", {
     className: "fs-xs c-2"
-  }, "Next 5 turns"), previewPlan(art, ctx).map((x, k) => React.createElement("span", {
+  }, "Next 5 turns"), prev.map((x, k) => React.createElement("span", {
     key: k,
     className: "sp-prev-i",
     title: x.how === "ai" ? "AI decides" : ""
@@ -18761,13 +19012,10 @@ function SkillPlan({
     className: "row gap-2 mt-4"
   }, React.createElement("button", {
     className: "btn btn--primary f1",
-    onClick: () => onChange(aiSkillPlan(art)),
-    title: "Support skills wait for low HP; attacks fire whenever ready, longest cooldown first"
-  }, "Let the AI arrange"), React.createElement("button", {
-    className: "btn f1",
+    disabled: plan.freq.every(f => f === "ai"),
     onClick: () => onChange(null),
-    title: "Order S1 \u2192 S2 \u2192 S3, every rule back to AI decides"
-  }, "Reset to default order")));
+    title: "Every skill back to AI decides"
+  }, "Let the AI decide everything")));
 }
 function PickList({
   value,
@@ -20315,7 +20563,10 @@ function SkillFlow({
       return inkBrush(P, w0 * f, w1 * f, s, .4, 9);
     };
     const bed = [line(0, 15, () => 0, 4.5, 4.5, 2 + i), ...BR_LV.map(G => line(G - FL_SP, G === 15 ? 15 : G + FL_SP, () => 1, 4, 4, G + i))];
-    const ch = G => Math.max(0, side(G));
+    const ch = G => {
+      const c = side(G);
+      return c >= 0 || lv <= G ? c : 0;
+    };
     return {
       bed,
       ink: lv > 0 ? line(0, lv, ch, 7, 15, 4 + i) : null,
@@ -20589,8 +20840,7 @@ function ArtsView({
   onPlan,
   onBulkSell,
   onAutoDis,
-  onDismantle,
-  ctx
+  onDismantle
 }) {
   const phone = useMedia(PHONE_Q),
     inv = run.inventory || [],
@@ -20848,7 +21098,7 @@ function ArtsView({
   }, phone ? "No martial art worn. Pick one from the store." : "No martial art worn. Pick one on the left.") : tab === "auto" ? React.createElement(SkillPlan, {
     art: worn,
     onChange: onPlan,
-    ctx: ctx
+    run: run
   }) : React.createElement("div", {
     className: "ma-bd"
   }, React.createElement("div", {
@@ -23065,7 +23315,7 @@ function BattleView({
       d: "M5 5l7 7-7 7M12.500 5l7 7-7 7"
     })), React.createElement("span", {
       className: "sk-dmg"
-    }, boss ? "Boss Wave" : wave >= tw ? "Next stage" : "Next wave"));
+    }, boss ? "Boss Wave" : wave >= tw ? run.farm ? "Fight it again" : "Next stage" : "Next wave"));
   })(), phase === "hunt_complete" && React.createElement("button", {
     onClick: onHuntReplay,
     className: "btn ctl go go2"
@@ -24223,6 +24473,25 @@ function CharSelectModal({
   }, "Restore a hero with a code")))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.6",
+  date: "25/12/2026",
+  changes: [{
+    cat: "Endless",
+    items: ["Choose a stage: go back to any stage you have reached and repeat it up to 20 times in a row. The series stops when you fall, and your climb waits where you left it", "From stage 50 on the boss always drops one known thing, set by the last digit of the stage. The stage window shows which", "Gear from stages above 50 is of higher rarity the further you get", "A stage no longer gives the same kinds of items every time it is repeated"]
+  }, {
+    cat: "Martial Arts",
+    items: ["One AI for all skills: the button now hands every skill to the AI that already played them best. Orders written by the old button were switched to it", "The preview of the next turns asks the same AI", "Martial arts have their own drop chances: fewer Common and Uncommon, more Rare and Epic. Legendary and Mythic stay as they were", "At +4, +9 and +14 the ink no longer runs up the first branch by itself. It waits in the middle until you have chosen", "On low screens the names of the branches no longer lie on top of each other"]
+  }, {
+    cat: "Gear",
+    items: ["Reforging: the first time you still choose any stat. After that the line changes only between the stat it had and the one you chose. Pieces reforged before this version may choose freely once more"]
+  }, {
+    cat: "Encyclopedia",
+    items: ["What drops: one table for gear, one for martial arts, and what each boss always gives"]
+  }, {
+    cat: "Connection",
+    items: ["Endless clears logged while the connection was down are kept and sent later. They used to be lost, so a new best could be missing from the Hero Board", "If the game ever breaks down, one button on that screen sends the error to the developer"]
+  }]
+}, {
   ver: "v1.1.5d",
   date: "24/12/2026",
   changes: [{
@@ -25191,9 +25460,11 @@ function LootModal({
 function DeathModal({
   elem,
   stage,
+  farm,
   onMenu,
   onRetry,
   onRetryStage,
+  onPick,
   report
 }) {
   return React.createElement("div", {
@@ -25211,12 +25482,17 @@ function DeathModal({
     className: "modal-t c-d mb-1"
   }, "Fallen"), React.createElement("div", {
     className: "c-1 fs-md mb-3"
-  }, "Your level, gear and items are kept.")), React.createElement("div", {
+  }, farm ? `The series stopped after ${farm.done} of ${farm.n} wins` : "Your level, gear and items are kept."), farm && React.createElement(FarmHaul, {
+    got: farm.got
+  })), React.createElement("div", {
     className: "death-ch"
   }, React.createElement("button", {
     onClick: onRetryStage,
     className: "btn btn--primary dc-b"
-  }, React.createElement("b", null, `🔄 Retry Stage ${stage}`), React.createElement("span", null, "Fight this stage again from wave 1")), React.createElement("button", {
+  }, React.createElement("b", null, `🔄 Retry Stage ${stage}`), React.createElement("span", null, farm ? "Go on with the series" : "Fight this stage again from wave 1")), farm ? React.createElement("button", {
+    onClick: onPick,
+    className: "btn dc-b"
+  }, React.createElement("b", null, "\uE052 Another stage"), React.createElement("span", null, "Choose an easier one or climb on")) : React.createElement("button", {
     onClick: onRetry,
     className: "btn dc-b"
   }, React.createElement("b", null, "\u23EE Start from Stage 1"), React.createElement("span", null, "End this run and begin the mode again")), React.createElement("button", {
@@ -27696,7 +27972,7 @@ function UniversalUpgradeBox({
     "data-notr": true
   }, `${nE}/${cost}`))), is15 && React.createElement("div", {
     className: "upb-r fs-xs c-2"
-  }, taken ? "Only the line you already reforged can change again." : "Pick a line on the right to reforge it. One line per piece.")), React.createElement("div", {
+  }, item.rfK ? `This line changes only between ${STAT_LABEL[item.rfK[0]]} and ${STAT_LABEL[item.rfK[1]]}` : line >= 0 && item.allSubStats[line] ? `Choose with care: later the line only changes between ${STAT_LABEL[item.allSubStats[line].key]} and the stat you pick now.` : taken ? "Only the line you already reforged can change again." : "Pick a line on the right to reforge it. One line per piece.")), React.createElement("div", {
     className: "upb-s"
   }, React.createElement("div", {
     className: "wb-m"
@@ -27763,6 +28039,220 @@ function UniversalUpgradeBox({
       }, lo === hi ? r1(lo * e) : `${r1(lo * e)}–${r1(hi * e)}`));
     })));
   })()));
+}
+const MAIN_DROPS = [...EQUIP_SLOTS.map(s => ({
+  k: s.id,
+  n: s.name,
+  i: s.icon
+})), {
+  k: "martial",
+  n: "Martial art",
+  i: "\uE0A1"
+}, {
+  k: "skillbook",
+  n: "Manual",
+  i: SKILLBOOK_ICONS[0]
+}, {
+  k: "stones",
+  n: "Both stones",
+  i: "\uE05F"
+}];
+const FARM_LAPS = [1, 5, 10, FARM_MAX];
+let _farmLast = {};
+function StagePick({
+  player,
+  at,
+  onRepeat,
+  onClimb,
+  onClose
+}) {
+  const top = farmTop(player),
+    last = at || (_farmLast.cid === player.charId ? _farmLast : {});
+  const [st, setSt] = useState(() => Math.min(top, last.st || top));
+  const [laps, setLaps] = useState(last.laps || FARM_MAX);
+  const go = n => setSt(clamp(n | 0, 1, top)),
+    main = lootMain("endless", st);
+  const nearest = k => {
+    for (let s = top; s >= LOOT_MAIN_FROM; s--) if (lootMain("endless", s) === k) return s;
+    return 0;
+  };
+  const keep = () => {
+    _farmLast = {
+      cid: player.charId,
+      st,
+      laps
+    };
+  };
+  const row = art => rarityRow(st, "endless", art);
+  const step = (d, l) => React.createElement("button", {
+    className: "btn sp-st",
+    disabled: d < 0 ? st <= 1 : st >= top,
+    onClick: () => go(st + d),
+    "aria-label": l,
+    "data-notr": true
+  }, d > 0 ? `+${d}` : `−${-d}`);
+  return React.createElement("div", {
+    className: "ovl",
+    onClick: e => {
+      if (e.target === e.currentTarget) onClose();
+    }
+  }, React.createElement("div", {
+    className: "panel panel--main modal fade-in stp",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Choose a stage"
+  }, React.createElement("div", {
+    className: "modal-h"
+  }, React.createElement("span", {
+    className: "modal-t"
+  }, "Choose a stage"), React.createElement(HelpBtn, {
+    k: "b:loot"
+  }), React.createElement("button", {
+    onClick: onClose,
+    "data-close": true,
+    className: "btn btn--icon",
+    "aria-label": "Close"
+  }, "\u2715")), React.createElement("div", {
+    className: "stp-b"
+  }, React.createElement("div", {
+    className: "stp-l"
+  }, React.createElement("div", {
+    className: "stp-n"
+  }, step(-10, "10 stages down"), step(-1, "1 stage down"), React.createElement("b", {
+    "aria-live": "polite"
+  }, `Stage ${st}`), step(1, "1 stage up"), step(10, "10 stages up")), React.createElement("input", {
+    type: "range",
+    min: "1",
+    max: top,
+    value: st,
+    disabled: top < 2,
+    onChange: e => go(+e.target.value),
+    "aria-label": "Stage"
+  }), React.createElement(RecPw, {
+    pw: powerOf(player),
+    rec: recPower("endless", st)
+  }), React.createElement("table", {
+    className: "stp-r"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null), ["epic", "legend", "mythic"].map(r => React.createElement("th", {
+    key: r
+  }, React.createElement("span", {
+    className: `hp-r r--${r}`
+  }, R_NAME[r]))))), React.createElement("tbody", null, [["Gear", false], ["Martial arts", true]].map(([l, a]) => React.createElement("tr", {
+    key: l
+  }, React.createElement("th", null, l), row(a).slice(3).map((v, i) => React.createElement("td", {
+    key: i,
+    "data-notr": true
+  }, bsPct(v, 100)))))))), top >= LOOT_MAIN_FROM && React.createElement("div", {
+    className: "stp-m"
+  }, React.createElement("div", {
+    className: "panel-t"
+  }, "The boss always drops"), React.createElement("div", {
+    className: "stp-g"
+  }, MAIN_DROPS.map(d => {
+    const s = nearest(d.k);
+    return React.createElement("button", {
+      key: d.k,
+      className: `btn stp-d${main === d.k ? " is-sel" : ""}`,
+      "aria-pressed": main === d.k,
+      disabled: !s,
+      onClick: () => go(s)
+    }, React.createElement("span", {
+      className: "item-ic"
+    }, d.i), React.createElement("span", null, d.n));
+  })), !main && React.createElement("div", {
+    className: "fs-xs c-2"
+  }, `From stage ${LOOT_MAIN_FROM} on`))), React.createElement("div", {
+    className: "stp-f"
+  }, React.createElement("div", {
+    className: "stp-x"
+  }, React.createElement("span", {
+    className: "fs-sm c-2"
+  }, "Repeats"), React.createElement("div", {
+    className: "seg",
+    role: "group",
+    "aria-label": "Repeats"
+  }, FARM_LAPS.map(n => React.createElement("button", {
+    key: n,
+    className: `btn${laps === n ? " is-sel" : ""}`,
+    "aria-pressed": laps === n,
+    onClick: () => setLaps(n),
+    "data-notr": true
+  }, n)))), React.createElement("div", {
+    className: "row gap-2"
+  }, React.createElement("button", {
+    className: "btn",
+    onClick: e => {
+      keep();
+      onClimb(st, e);
+    }
+  }, "Climb from here"), React.createElement("button", {
+    className: "btn btn--primary btn-lg",
+    onClick: e => {
+      keep();
+      onRepeat(st, laps, e);
+    }
+  }, "Repeat this stage")))));
+}
+function FarmHaul({
+  got
+}) {
+  const g = got || {},
+    sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const kinds = [["equip", "Gear"], ["martial", "Martial arts"]].filter(([k]) => sum(g[k]) > 0),
+    mats = [["skillbook", "Manuals"], ["enhance_stone", "Enhance Stone"], ["reforge_stone", "Reforge Stone"]].filter(([k]) => sum(g[k]) > 0);
+  if (!kinds.length && !mats.length) return null;
+  return React.createElement("div", {
+    className: "inset fh"
+  }, kinds.map(([k, l]) => React.createElement("div", {
+    key: k,
+    className: "fh-r"
+  }, React.createElement("b", null, React.createElement("span", null, l), " ", React.createElement("span", {
+    "data-notr": true
+  }, sum(g[k]))), ["mythic", "legend", "epic"].filter(r => g[k][r]).map(r => React.createElement("span", {
+    key: r,
+    className: `hp-r r--${r}`
+  }, React.createElement("span", null, R_NAME[r]), React.createElement("b", {
+    "data-notr": true
+  }, g[k][r]))))), mats.length > 0 && React.createElement("div", {
+    className: "fh-r"
+  }, mats.map(([k, l]) => React.createElement("span", {
+    key: k,
+    className: "fs-sm"
+  }, React.createElement("span", null, l), " ", React.createElement("b", {
+    "data-notr": true
+  }, sum(g[k]))))));
+}
+function FarmDoneModal({
+  run,
+  onAgain,
+  onPick,
+  onMenu
+}) {
+  const f = run.farm;
+  return React.createElement("div", {
+    className: "ovl"
+  }, React.createElement("div", {
+    className: "panel panel--main modal ev fade-in mw-520 fd",
+    role: "alertdialog",
+    "aria-modal": "true",
+    "aria-label": "Series finished"
+  }, React.createElement("div", {
+    className: "modal-t mb-2"
+  }, f.done === 1 ? `Stage ${run.stage} won` : `Stage ${run.stage} won ${f.done} times`), React.createElement(FarmHaul, {
+    got: f.got
+  }), React.createElement("div", {
+    className: "row gap-2 jc-c wrap mt-3"
+  }, React.createElement("button", {
+    className: "btn",
+    onClick: onMenu
+  }, "\u2630 Main menu"), React.createElement("button", {
+    className: "btn",
+    onClick: onPick
+  }, "Another stage"), React.createElement("button", {
+    className: "btn btn--primary btn-lg",
+    autoFocus: true,
+    onClick: onAgain
+  }, f.n === 1 ? "Repeat once more" : `Repeat ${f.n} more`))));
 }
 function placeGear(s, loc, upd) {
   if (loc.source === "equip") {
@@ -28032,7 +28522,7 @@ const CODEX_BASICS = [{
   k: "reforge",
   n: "Reforging",
   i: "\uE060",
-  body: [["What it does", "Turns one line of a +15 piece into the stat you choose. Costs one Reforge Stone."], ["How much", "Each stat shows the range it can land in. The new line is never worth more than the line was at first."], ["One line", "Only one line per piece can be reforged, but that line as often as you like."], ["What to reforge", "A line with a high number and many growths, but a stat you do not need."]],
+  body: [["What it does", "Turns one line of a +15 piece into the stat you choose. Costs one Reforge Stone."], ["How much", "Each stat shows the range it can land in. The new line is never worth more than the line was at first."], ["One line", "Only one line per piece can be reforged. The first time you choose any stat; after that the line changes only between the stat it had and the one you chose, as often as you like."], ["What to reforge", "A line with a high number and many growths, but a stat you do not need."]],
   links: ["b:enhance", "b:upgrade"]
 }, {
   k: "arts",
@@ -28048,7 +28538,7 @@ const CODEX_BASICS = [{
   k: "auto",
   n: "Auto",
   i: "⏩",
-  body: [["What it does", "Auto picks a skill and a target every turn, and goes on from wave to wave."], ["Auto order", "You can give each skill a rule, such as “when HP is below 50%”. The first ready skill whose rule is met is used; without a rule the AI decides."]],
+  body: [["What it does", "Auto picks a skill and a target every turn. In a series of repeats it also goes on from wave to wave."], ["Auto order", "A skill left to the AI is used when it is worth most. You can give a skill a rule instead, such as “when HP is below 50%”: skills with a rule go first, in the order you set."]],
   links: ["b:arts", "c:turns"]
 }, {
   k: "prof",
@@ -28066,15 +28556,14 @@ const CODEX_BASICS = [{
   k: "loot",
   n: "What drops",
   i: "\uE053",
-  body: [["Every wave", "One item, sometimes two (35%). Of 100 items about 66 are gear, 22 martial arts, 6 manuals, 5 Reforge Stones and 1 or 2 Enhance Stones."], ["Bosses", "Also a rank crest, and an Attunement Stone 8% of the time."], ["Hunts", "Only the boss drops: gear of the set you picked."]],
+  body: [["Every wave", "One item, sometimes two (35%). Of 100 items about 66 are gear, 22 martial arts, 6 manuals, 5 Reforge Stones and 1 or 2 Enhance Stones."], ["Bosses", "Also a rank crest, and an Attunement Stone 8% of the time. From Endless 50 on the last digit of the stage says what the boss always drops:"], ["Hunts", "Only the boss drops: gear of the set you picked."]],
+  pre: () => ({
+    h: ["Last digit", "The boss always drops"],
+    r: [1, 2, 3, 4, 5, 6, 7, 9, 0].map(d => [d === 7 ? "7, 8" : d, MAIN_DROPS.find(x => x.k === lootMain("endless", 50 + d)).n])
+  }),
   tb: () => {
-    const row = (m, s) => {
-      const b = (m === "endless" ? 3 : 0) + Math.floor((s - 1) / 3);
-      const w = [0, 24 + b, 18 + b, 11 + b, 5 + b * .5, 2 + b * .1].map(v => Math.min(v, 45));
-      w[0] = Math.max(6, 100 - w.reduce((x, y) => x + y, 0));
-      const t = w.reduce((x, y) => x + y, 0);
-      return w.slice(2).map(v => bsPct(v, t));
-    };
+    const row = (m, s, a) => rarityRow(s, m, a).slice(2).map(v => bsPct(v, 100)),
+      two = (l, m, s) => [[`${l} · gear`, ...row(m, s)], [`${l} · arts`, ...row(m, s, true)]];
     const hr = i => {
       const w = HUNT_RARITY[i],
         t = w.reduce((x, y) => x + y, 0);
@@ -28082,27 +28571,36 @@ const CODEX_BASICS = [{
     };
     return {
       h: ["Rarity", "Rare", "Epic", "Legendary", "Mythic"],
-      r: [["Story 1", ...row("normal", 1)], ["Story 10", ...row("normal", 10)], ["Endless 20", ...row("endless", 20)], ["Endless 50", ...row("endless", 50)], ...HUNT_DIFF.map((d, i) => [`Hunt, ${d.name}`, ...hr(i)])]
+      r: [...two("Story 1", "normal", 1), ...two("Story 10", "normal", 10), ...two("Endless 50", "endless", 50), ...two("Endless 100", "endless", 100), ...HUNT_DIFF.map((d, i) => [`Hunt, ${d.name}`, ...hr(i)])]
     };
   },
   links: ["c:hunt", "c:endless", "b:rank"]
 }];
+const BsTable = ({
+  t
+}) => React.createElement("table", {
+  className: "cx-tbl cx-tb"
+}, React.createElement("thead", null, React.createElement("tr", null, t.h.map(x => React.createElement("th", {
+  key: x
+}, x)))), React.createElement("tbody", null, t.r.map((r, i) => React.createElement("tr", {
+  key: i
+}, r.map((x, j) => React.createElement("td", {
+  key: j
+}, x))))));
 function BasicsPage({
   c
 }) {
-  const t = c.tb && c.tb();
-  return React.createElement(React.Fragment, null, c.body.map(([h, d]) => React.createElement(CxSec, {
-    key: h,
+  const t = c.tb && c.tb(),
+    p = c.pre && c.pre();
+  return React.createElement(React.Fragment, null, c.body.map(([h, d], i) => React.createElement(React.Fragment, {
+    key: h
+  }, React.createElement(CxSec, {
     t: h
-  }, React.createElement("p", null, d))), t && React.createElement("table", {
-    className: "cx-tbl cx-tb"
-  }, React.createElement("thead", null, React.createElement("tr", null, t.h.map(x => React.createElement("th", {
-    key: x
-  }, x)))), React.createElement("tbody", null, t.r.map((r, i) => React.createElement("tr", {
-    key: i
-  }, r.map((x, j) => React.createElement("td", {
-    key: j
-  }, x)))))));
+  }, React.createElement("p", null, d)), p && i === 1 && React.createElement(BsTable, {
+    t: p
+  }))), t && React.createElement(BsTable, {
+    t: t
+  }));
 }
 function openHelp(k) {
   try {
@@ -28709,6 +29207,7 @@ function HubHome({
   onResume,
   onAbandon,
   onMode,
+  onPick,
   onHunt,
   onSave,
   onImport,
@@ -28876,12 +29375,10 @@ function HubHome({
   }, React.createElement("b", null, `Stage ${at.stage}`), " ", React.createElement("span", null, "\xB7"), " ", React.createElement("b", null, MODES[at.mode]?.name)), React.createElement("button", {
     className: "btn btn--sm",
     onClick: onAbandon
-  }, "Abandon it")) : player.storyCleared && from < best && React.createElement("button", {
+  }, "Abandon it")) : player.storyCleared && React.createElement("button", {
     className: "btn btn--sm mc-best",
-    onClick: e => onMode("endless", e, {
-      best: true
-    })
-  }, `Continue from the best stage · Stage ${best}`), React.createElement("button", {
+    onClick: onPick
+  }, "Choose a stage"), React.createElement("button", {
     className: "btn hub-cta",
     "data-mode": hasPausedRun ? "resume" : player.storyCleared ? "endless" : "normal",
     onClick: e => cta.f(e),
@@ -30580,7 +31077,7 @@ function App() {
         seals: opt.seals || []
       } : null
     } : cur;
-    const startStage = mode === "endless" ? opt?.best ? Math.max(1, p.achievements?.endlessBest || 1) : endlessFrom(p) : mode === "normal" ? storyFrom(p) : 1;
+    const startStage = mode === "endless" ? endlessFrom(p) : mode === "normal" ? storyFrom(p) : 1;
     const r = startRun(p, mode, startStage);
     withTransition("zoom", () => {
       setPlayer(cur);
@@ -30593,6 +31090,28 @@ function App() {
     }, ev?.currentTarget);
     SFX.boss();
   }, [hubPlayer]);
+  const [stagePick, setStagePick] = useState(false);
+  const startStageAt = useCallback((stage, laps, ev) => {
+    const own = run && ownRun(run),
+      cur = own ? heroOfRun(run).hero : hubPlayer;
+    if (!cur) return;
+    const r = laps ? farmRun(cur, stage, laps) : startRun(cur, "endless", stage);
+    if (laps) {
+      r.autoSpeed = getSpeedPref();
+      r.autoMode = true;
+    }
+    withTransition(own ? "fade" : "zoom", () => {
+      setStagePick(false);
+      setPlayer(cur);
+      setPausedRun(null);
+      setRun(r);
+      setScreen("run");
+      setTab("battle");
+      setHubTab("home");
+      setShowMenu(false);
+    }, own ? null : ev?.currentTarget);
+    SFX.boss();
+  }, [hubPlayer, run]);
   useEffect(() => {
     setUpgradeTarget(null);
   }, [tab, hubTab]);
@@ -31892,7 +32411,7 @@ function App() {
     return n;
   }), []);
   useEffect(() => {
-    if (run && run.mode?.startsWith?.("hunt_") && run.phase === "loot_ready" && run.wave >= run.tw) doNext();
+    if (run && (run.mode?.startsWith?.("hunt_") || run.farm && run.farm.done >= run.farm.n) && run.phase === "loot_ready" && run.wave >= run.tw) doNext();
   }, [run?.phase, run?.wave, doNext]);
   const collectLoot = useCallback(() => setRun(s => s.phase === "loot" ? takeLoot(s) : s), []);
   const lootWin = !!run && run.phase === "loot" && lootNeedsWindow(run.pendingLoot, lootPop) && screen === "run" && tab === "battle" && !run.autoMode;
@@ -31904,6 +32423,7 @@ function App() {
     const cut = (run.pendingLoot || []).filter(x => autoApart(run, x)).length;
     collectLoot();
     if (rare) SFX.rare();else if (n) SFX.loot();
+    if (run.farm && run.autoMode && !(run.pendingLoot || []).some(x => (x.type === "equip" || x.type === "martial") && RARITIES.indexOf(x.rarity) >= RARITIES.indexOf("legend"))) return;
     flash(`+${run._lootExp || 0} EXP${n ? ` · ${n} item${n > 1 ? "s" : ""}` : ""}${cut ? ` · ${cut} taken apart` : ""}${rare ? ` · ★ ${gearLabel(best)}` : ""}`);
   }, [run?.phase, run?.pendingLoot, lootWin, collectLoot, flash]);
   useEffect(() => {
@@ -31928,7 +32448,8 @@ function App() {
         pending = false;
         if (!s || !s.autoMode || s.phase === "transition") return s;
         if (s.phase === "loot") return takeLoot(s);
-        if (s.phase === "loot_ready" || s.phase !== "combat") return s;
+        if (s.phase === "loot_ready" && s.farm) return nextWave(s);
+        if (s.phase !== "combat") return s;
         if (s.pCR < 100) {
           var er = resolveEnemyPhase(s);
           return er.phase === "combat" ? checkCleared(er) : er;
@@ -31971,8 +32492,24 @@ function App() {
     SFX.duck(run && run.phase === "dead" ? 0.35 : 1);
   }, [run?.phase]);
   const sndRef = useRef({});
+  const farmTold = f => {
+    if (!f.n) return;
+    TEL.l2("stage", f.cid, {
+      mode: "endless",
+      stage: f.stage,
+      sec: Math.max(1, Math.round(f.sec / f.n)),
+      hpLost: Math.round(100 * (1 - f.low)),
+      tries: 0,
+      ...f.info,
+      farm: f.n
+    });
+    f.n = 0;
+    f.sec = 0;
+    f.low = 1;
+  };
   useEffect(() => {
     if (!run || run.mode === "camp") {
+      if (sndRef.current.farm) farmTold(sndRef.current.farm);
       sndRef.current = {};
       return;
     }
@@ -32003,8 +32540,42 @@ function App() {
       } : runToPlayer(run);
       setTimeout(() => BOARD.cloud(cp, false, true), 4000);
     };
-    if (doneStage && run.mode !== "pvp" && run.mode !== "season" && !(tel.mode === "endless" && BOARD.on())) sendCopy();
-    if (doneStage && tel.mode === "endless" && BOARD.on() && run.mode === "endless") {
+    const lap = run.farm && o.stc != null && stc > o.stc;
+    if (o.farm && (o.farm.id !== run.farm?.id || run.phase === "dead")) farmTold(o.farm);
+    const fm = run.farm ? o.farm && o.farm.id === run.farm.id ? o.farm : {
+      id: run.farm.id,
+      cid: run.charId,
+      stage: run.stage,
+      n: 0,
+      sec: 0,
+      low: 1,
+      t0: Date.now()
+    } : null;
+    if (fm) {
+      if (run.phase === "combat") {
+        fm.low = Math.min(fm.low, run.hp / Math.max(1, run.maxHp));
+        if (!fm.t0) fm.t0 = Date.now();
+      }
+      if (lap) {
+        fm.n++;
+        fm.sec += (Date.now() - fm.t0) / 1000;
+        fm.t0 = 0;
+        fm.info = {
+          art: run.martial?.schoolId || "",
+          cl: run.cl || 1,
+          cp: powerOf(run),
+          auto: !!run.autoMode,
+          sp: run.autoSpeed || 1
+        };
+        if (run.farm.done >= run.farm.n) farmTold(fm);
+      }
+    }
+    const build = lap ? cardHash(heroCard(runToPlayer(run))) : null,
+      newBuild = !!build && build !== fm.build;
+    if (newBuild) fm.build = build;
+    const doneOne = doneStage && !run.farm;
+    if (doneOne && run.mode !== "pvp" && run.mode !== "season" && !(tel.mode === "endless" && BOARD.on())) sendCopy();
+    if ((doneOne || newBuild) && tel.mode === "endless" && BOARD.on() && run.mode === "endless") {
       const ch = BOARD.clear(runToPlayer(run), tel.stage);
       setRun(s => s && s.charId === run.charId ? {
         ...s,
@@ -32024,7 +32595,7 @@ function App() {
         }), 1500);
       }
     }
-    if (doneStage) {
+    if (doneOne) {
       TEL.l2("stage", run.charId, {
         mode: tel.mode,
         stage: tel.stage,
@@ -32068,7 +32639,8 @@ function App() {
       phase: run.phase,
       cl: run.cl,
       tel,
-      stc
+      stc,
+      farm: fm
     };
   }, [run]);
   const telP = useRef(null);
@@ -32481,16 +33053,10 @@ function App() {
     }),
     onSelChange: () => setUpgradeTarget(null)
   })));
-  const planCtx = run && {
-    alive: Math.max(1, (run.enemies || []).filter(e => e.hp > 0).length),
-    boss: (run.enemies || []).some(e => e.hp > 0 && (e.isBoss || e.isElite)),
-    hpPct: run.hp / Math.max(1, run.maxHp)
-  };
   const artsView = run && React.createElement(ArtsView, {
     run: run,
     locked: inCombat,
     tip: tip,
-    ctx: planCtx,
     onEquip: doEquip,
     onUneq: doUneqMartial,
     onLock: doToggleLockMartial,
@@ -32514,13 +33080,22 @@ function App() {
       });
     }
   });
-  const sharedModals = React.createElement(React.Fragment, null, balNote && screen === "menu" && React.createElement(BalModal, {
+  const sharedModals = React.createElement(React.Fragment, null, stagePick && (run || hubPlayer) && React.createElement(StagePick, {
+    at: run?.farm ? {
+      st: run.stage,
+      laps: run.farm.n
+    } : null,
+    player: run && ownRun(run) ? runToPlayer(run) : hubPlayer,
+    onRepeat: startStageAt,
+    onClimb: (st, ev) => startStageAt(st, 0, ev),
+    onClose: () => setStagePick(false)
+  }), balNote && screen === "menu" && React.createElement(BalModal, {
     note: balNote,
     onClose: () => {
       balNoteDone();
       setBalNote(null);
     }
-  }), findQ.length > 0 && (!run || run.phase !== "combat" || !run.autoMode) && React.createElement(FirstFindModal, {
+  }), findQ.length > 0 && (!run || run.phase !== "combat" && !run.farm || !run.autoMode || run.phase === "farm_done") && React.createElement(FirstFindModal, {
     k: findQ[0],
     onClose: () => setFindQ(q => q.slice(1))
   }), run && dismTarget && React.createElement(DismantleModal, {
@@ -32558,7 +33133,7 @@ function App() {
     art: run.martial,
     onChange: setSkillPlan,
     onClose: () => setShowSkillPlan(false),
-    ctx: planCtx
+    run: run
   }), run && showElemChange && React.createElement(ElemChangeModal, {
     onSelect: doChangeElem,
     onCancel: () => setShowElemChange(false),
@@ -32631,7 +33206,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.5d"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
+    }, "v1.1.6"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -32654,6 +33229,7 @@ function App() {
       onResume: onResumeGame,
       onAbandon: () => setPausedRun(null),
       onMode: onSelectMode,
+      onPick: () => setStagePick(true),
       onHunt: id => setHuntPrep(id),
       onSave: doSave,
       onImport: applyLoadedSave,
@@ -32779,7 +33355,9 @@ function App() {
       className: "rp-t"
     }, "Replay"), React.createElement("span", null, " \xB7 "), React.createElement("span", {
       "data-notr": true
-    }, run.replay.name)) : run.mode === "season" ? "Season boss" : run.mode === "pvp" ? "Duel" : React.createElement(React.Fragment, null, `Stage ${run.stage}`, React.createElement("span", null, " \xB7 "), MODES[run.mode]?.name)), !run.replay && run.mode !== "pvp" && run.mode !== "season" && React.createElement(NewVer, null), React.createElement(CurrencyBar, {
+    }, run.replay.name)) : run.mode === "season" ? "Season boss" : run.mode === "pvp" ? "Duel" : React.createElement(React.Fragment, null, `Stage ${run.stage}`, React.createElement("span", null, " \xB7 "), MODES[run.mode]?.name, run.farm && React.createElement(React.Fragment, null, React.createElement("span", null, " \xB7 "), React.createElement("b", {
+      className: "c-g"
+    }, `Repeat ${Math.min(run.farm.n, run.farm.done + 1)}/${run.farm.n}`)))), !run.replay && run.mode !== "pvp" && run.mode !== "season" && React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: run
     }), React.createElement("div", {
       className: "nav-end"
@@ -32864,9 +33442,16 @@ function App() {
       essence: run._lootEssence || 0,
       onCollect: collectLoot,
       report: (run.reports || []).slice(-1)[0]
-    }), run.phase === "dead" && !askRestart && React.createElement(DeathModal, {
+    }), run.phase === "farm_done" && !stagePick && React.createElement(FarmDoneModal, {
+      run: run,
+      onMenu: onReturnMenu,
+      onPick: () => setStagePick(true),
+      onAgain: ev => startStageAt(run.stage, run.farm.n, ev)
+    }), run.phase === "dead" && !askRestart && !stagePick && React.createElement(DeathModal, {
       elem: run.elem?.id,
       stage: run.stage,
+      farm: run.farm,
+      onPick: () => setStagePick(true),
       onMenu: () => {
         TEL.l2("choice", run.charId, {
           c: "menu",
@@ -32921,7 +33506,7 @@ function App() {
       className: "mb-2"
     }, `You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`), React.createElement("p", null, "Your level, gear, items and martial arts stay as they are now."), run.mode === "endless" && React.createElement("p", {
       className: "mt-2"
-    }, "Endless then goes on from the new run. You can still go back to your best stage from the Endless card.")));
+    }, "Endless then goes on from the new run. You can still go back to any stage you have reached with \u201CChoose a stage\u201D.")));
   }
   return null;
 }
@@ -32930,7 +33515,9 @@ class ErrorBoundary extends React.Component {
     super(props);
     this.state = {
       hasError: false,
-      error: null
+      error: null,
+      at: "",
+      sent: null
     };
   }
   static getDerivedStateFromError(error) {
@@ -32939,17 +33526,48 @@ class ErrorBoundary extends React.Component {
       error
     };
   }
+  componentDidCatch(error, info) {
+    this.setState({
+      at: String(info && info.componentStack || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 6).join(" < ")
+    });
+  }
+  send() {
+    const e = this.state.error;
+    this.setState({
+      sent: "wait"
+    });
+    TEL.feedback({
+      kind: "bug",
+      text: `[crash] ${String(e)}\n${String(e && e.stack || "").split("\n").slice(1, 5).join("\n")}\n${this.state.at}`.slice(0, 1900),
+      info: {
+        v: CHANGE_LOGS[0].ver,
+        w: window.innerWidth,
+        h: window.innerHeight,
+        lang: _lang
+      }
+    }).then(ok => this.setState({
+      sent: ok ? "ok" : "no"
+    }));
+  }
   render() {
-    if (this.state.hasError) {
-      return React.createElement('div', {
-        className: 'err-pg'
-      }, React.createElement('h2', null, 'Game Error'), React.createElement('pre', {
-        "data-notr": ""
-      }, String(this.state.error)), /removeChild|insertBefore/.test(String(this.state.error)) && React.createElement('p', null, "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload."), React.createElement('button', {
-        onClick: () => location.reload()
-      }, 'Reload'));
-    }
-    return this.props.children;
+    const {
+      hasError,
+      error,
+      sent
+    } = this.state;
+    if (!hasError) return this.props.children;
+    return React.createElement("div", {
+      className: "err-pg"
+    }, React.createElement("h2", null, "Game Error"), React.createElement("pre", {
+      "data-notr": ""
+    }, String(error)), /removeChild|insertBefore/.test(String(error)) && React.createElement("p", null, "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload."), React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: () => location.reload()
+    }, "Reload"), React.createElement("button", {
+      className: "btn",
+      disabled: sent === "wait" || sent === "ok",
+      onClick: () => this.send()
+    }, sent === "ok" ? "Sent. Thank you" : sent === "wait" ? "Sending…" : sent === "no" ? "Could not send. Try again" : "Send this error"), React.createElement("p", null, "Sends the text above, the game version and the screen size."));
   }
 }
 window.homaLoaded = true;

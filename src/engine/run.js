@@ -7,7 +7,7 @@ function runToPlayer(run0){
     buffs:run.buffs,storyCleared:run.storyCleared||run.phase==="victory",equips:run.equips,martial:run.martial,
     inventory:run.inventory,dustStore:run.dustStore,masteryLv:run.masteryLv||0,masteryExp:run.masteryExp||0,
     resetPills:run.resetPills||0,lockedGear:run.lockedGear||{},factionLevels:run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0},
-    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,endlessAt:run.mode==="endless"?run.stage:run.endlessAt,storyAt:run.mode==="normal"?storyNow(run):run.storyAt,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
+    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,endlessAt:run.mode==="endless"&&!run.farm?run.stage:run.endlessAt,storyAt:run.mode==="normal"?storyNow(run):run.storyAt,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
 }
 // v1.0.7: the hub's Character and Martial Arts tabs work on a "camp" run (no enemies) built from the character
 // v1.1.4e: where Endless goes on: the stage the last Endless battle stood at, also after a new start from Stage 1. The best stage is a record and stays one
@@ -45,6 +45,11 @@ function newRun(player,mode="normal",startStage=1){
   // v1.0.3: CR gauge decides who acts first
   return resolveEnemyPhase(run);
 }
+// v1.1.6: a cleared Endless stage fought again and again, up to 20 wins in a row. It stands beside the climb: endlessAt stays where it was (see runToPlayer),
+// a fall ends the series, and gear can be changed on the way
+const FARM_MAX=20;
+const farmTop=p=>Math.max(1,p.achievements?.endlessBest||1,p.endlessAt||1);
+function farmRun(p,stage,laps){const r=newRun(p,"endless",clamp(stage|0,1,farmTop(p)));return{...r,farm:{id:uid(),n:clamp(laps|0,1,FARM_MAX),done:0,got:{}}}}
 // v1.1.4: the step to the next wave or stage, moved here from the screen so the game, the tests and the simulations share it.
 // Between two waves the hero rests: half of max HP comes back.
 const WAVE_REST=0.5;
@@ -52,15 +57,17 @@ function nextWave(s){
   let{stage,wave,tw,mode}=s;const cl=s.cl||1;wave++;const newStage=wave>tw;
   if(newStage&&mode?.startsWith?.("hunt_"))return{...s,phase:"hunt_complete",wave:tw,log:[...s.log.slice(-60),{id:uid(),msg:`🏆 Hunt Complete! Tap Replay to run again.`,cls:"merge"}]};   // v6.6.5: one repeatable stage
   if(newStage&&mode==="normal"&&stage>=10)return{...s,phase:"victory",storyCleared:true};
-  if(newStage){stage++;wave=1;tw=stageWaves(mode,stage)}
+  const lap=newStage&&s.farm;if(lap&&lap.done>=lap.n)return{...s,phase:"farm_done",wave:tw};
+  if(lap){wave=1;tw=stageWaves(mode,stage);seedBattle(_globalRng.int(1,2e9))}   // the same stage, another battle
+  else if(newStage){stage++;wave=1;tw=stageWaves(mode,stage)}
   const cs=combatStats(s.equips,s.buffs,s.mastery),maxHp=calcMaxHp(s.equips,stage,cl,s.buffs,s.mastery);
   const v=applyWaveSpdVariance(makeWave(stage,wave,tw,mode,s.huntDiff||0,s.hunt||null),playerSpdOf(s.equips,s.buffs,s.mastery,s.martial));
   const c=initCR(v.adjustedPSpd,v.enemies),sh=cs.shieldPct?Math.floor(maxHp*cs.shieldPct/100):0;
-  const ns={...s,stage,wave,tw,maxHp,hp:newStage?maxHp:Math.min(maxHp,s.hp+Math.floor(maxHp*WAVE_REST)),enemies:c.enemies,pCR:c.pCR,phase:newStage?"transition":"combat",
+  const ns={...s,stage,wave,tw,maxHp,hp:newStage?maxHp:Math.min(maxHp,s.hp+Math.floor(maxHp*WAVE_REST)),enemies:c.enemies,pCR:c.pCR,phase:newStage&&!lap?"transition":"combat",
     martial:s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:null,   // v6.3: skills are ready at the start of every wave
     shield:sh,maxShield:sh,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:0,targetIdx:0,_roundNum:0,_lastActor:null,pfx:makePfx(cs),combatSeq:0,clone:null,_adjustedPSpd:v.adjustedPSpd,...freshCounts(c.enemies),
-    pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:newStage?"--- Stage "+stage+" ---":`⚔ Wave ${wave}`,cls:"sys"}]};
-  if(newStage)return ns;
+    pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:lap?`🔁 Repeat ${lap.done+1}/${lap.n}`:newStage?"--- Stage "+stage+" ---":`⚔ Wave ${wave}`,cls:"sys"}]};
+  if(newStage&&!lap)return ns;
   const r=resolveEnemyPhase(ns);return r.phase==="combat"?checkCleared(r):r;   // v1.1.4: a counter or a reflected hit can end the wave before your first turn; it used to hang there
 }
 function applyExp(s,gain){

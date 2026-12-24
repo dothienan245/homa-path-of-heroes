@@ -65,7 +65,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 2. cân nhắc làm trống bảng: `PVP_SEASON` (pvp.js) và `SEASON` (worker.src.js) phải giống nhau; cất bảng cũ sang bảng khác tên theo mẫu `resetReady`, không xoá;
 3. đóng gói lại `server/worker.js`. Chỉ đổi giao diện thì không cần tăng `ENGINE_VER`.
 
-**Bản lưu.** Mọi đường nạp save đều qua `migrateSave` (`src/state/save.js`). Cần đổi save thì thêm một dấu riêng như `bal` trong `rebalance.js`. **Không tăng `ERA`**: nó xoá toàn bộ nhân vật của người chơi. Phải thử với save cũ thật.
+**Bản lưu.** Mọi đường nạp save đều qua `migrateSave` (`src/state/save.js`). Cần đổi save thì thêm một dấu riêng như `bal` trong `rebalance.js` (nay là 2). **Không tăng `ERA`**: nó xoá toàn bộ nhân vật của người chơi. Phải thử với save cũ thật.
 
 **Chữ mới** phải có bản tiếng Việt trong `src/i18n/vi-<phiên bản>.js` (nhớ thêm vào `files.json`). Chuỗi có số thì dùng `I18N_VI_NUM` với `#`. Mô tả chiêu và nhánh được sinh từ con số trong `ui/skill-text.js`, không viết tay.
 
@@ -107,18 +107,19 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (24/12/2026, v1.1.5d)
+## Hiện trạng (25/12/2026, v1.1.6)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
+- v1.1.6: chọn ải Vô tận để đánh lại tối đa 20 lượt (`run.farm`, `farmRun` trong `src/engine/run.js`, màn chọn ở `src/ui/stage-pick.jsx`); tiến độ leo ải `endlessAt` không đổi theo chuỗi đánh lại. Bảng độ hiếm riêng cho trang bị và công pháp (`rarityRow` trong `gear.js`), món boss luôn rơi từ ải 50 (`lootMain` trong `loot.js`): Bách khoa và màn chọn ải đọc thẳng hai hàm này, đừng chép số. Chỉ còn một AI chiêu thức là `autoChoose`. Luật chiến đấu không đổi nên `ENGINE_VER` vẫn là 1.1.5b.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
-- v1.1.5e: tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.5f: gộp các lệnh gửi thành một gói. v1.2.0: đấu trường PvP thời gian thực (luật đấu chờ Ân duyệt). Đã trao đổi hướng làm ngày 24/12, **chờ Ân duyệt từng bản**.
+- v1.1.6b (tên cũ v1.1.5e): tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.6c (tên cũ v1.1.5f): gộp các lệnh gửi thành một gói. v1.1.7: trạm. v1.1.8: chợ, xe hàng, bản đồ lục địa. v1.1.9: quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực (luật đấu chờ Ân duyệt). Đã trao đổi hướng làm ngày 24/12, **chờ Ân duyệt từng bản**.
 - Cần Ân quyết: đặt lịch dọn dữ liệu cũ (hàm `scheduled` có sẵn nhưng chưa bao giờ chạy; xoá hẳn song đấu quá 7 ngày, trận boss quá 60 ngày, dữ liệu quá 330 ngày).
 - Đuôi chữ: 36 biểu tượng chiêu thức vẽ riêng; thay dần biểu tượng mượn.
-- Đuôi số: tẩy luyện từ lần hai chỉ chọn giữa thuộc tính ban đầu và thuộc tính của lần đầu, cách tính số giữ nguyên.
+- Sau khi mùa 1 kết thúc (15/01/2027), vì phải đổi luật đấu: AI đang chấm thấp công pháp phân thân ở boss mùa.
 - Cần Ân quyết: chiêu Kích nổ không mạnh lên theo phẩm chất công pháp.
-- Ý tưởng để sau: truyện theo nhân vật (mới duyệt truyện hệ Hoả), huân chương và chân dung theo bậc, nhiệm vụ phe, tên miền riêng, tài khoản.
+- Ý tưởng để sau: cốt truyện (ngày 24/12 Ân bỏ hết truyện cũ, dựng lại từ đầu; thế giới dựng từ bộ câu hỏi Ân trả lời, truyện riêng lẻ Ân tự viết, Claude không tự đặt thêm), huân chương và chân dung theo bậc, nhiệm vụ phe, tên miền riêng, tài khoản.
 
 **Hạn chế đã biết:** chưa thử trên Safari và Firefox.
 

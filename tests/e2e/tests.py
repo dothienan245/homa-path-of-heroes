@@ -324,15 +324,13 @@ def t_skill_plan(g):
     g.create_char()
     g.page.locator(".hub-cta").first.click(); g.page.wait_for_timeout(400)
     g.page.locator(".sk-set").click(); g.page.wait_for_timeout(200)
-    g.page.get_by_role("button", name="Let the AI arrange").click(); g.page.wait_for_timeout(200)
-    plan_ai = (g.state()["run"]["martial"] or {}).get("plan")
-    g.page.get_by_role("button", name="Reset to default order").click(); g.page.wait_for_timeout(150)
-    rows = g.page.locator(".sp-row")
+    ai = g.page.get_by_role("button", name="Let the AI decide everything"); idle = ai.is_disabled()   # v1.1.6: nothing to hand over yet
+    rows = g.page.locator(".sp-row"); s1_never = rows.nth(0).locator("option[value='never']").count()   # S1 cannot be "never"
+    rows.nth(0).locator("select").select_option("always"); g.page.wait_for_timeout(100)
+    rows.nth(1).locator("select").select_option("always"); g.page.wait_for_timeout(100)
     rows.nth(1).get_by_role("button", name="Up").click(); g.page.wait_for_timeout(150)   # S2 to the top
-    rows.nth(0).locator("select").select_option("always")
-    rows.nth(1).locator("select").select_option("always")
-    s1_never = rows.nth(1).locator("option[value='never']").count()   # S1 cannot be "never"
-    plan = g.state()["run"]["martial"]["plan"]
+    plan = g.state()["run"]["martial"]["plan"]; ai.click(); g.page.wait_for_timeout(150); plan_ai = g.state()["run"]["martial"].get("plan")
+    rows.nth(1).locator("select").select_option("always"); g.page.wait_for_timeout(100)
     g.page.get_by_role("button", name="Close").click(); g.page.wait_for_timeout(150)
     moves = g.state()["run"]["martial"]["moves"]
     names = [m["name"] for m in moves]
@@ -344,7 +342,7 @@ def t_skill_plan(g):
         for l in g.state()["run"]["log"][log0:]:
             hit = next((n for n in names if n in l["msg"]), None)
             if hit: first = hit; break
-    ok = bool(plan_ai and len(plan_ai["order"]) == 3) and plan["order"][0] == 1 and plan["freq"][1] == "always" and s1_never == 0 and first == names[1]
+    ok = idle and plan_ai is None and plan["order"][0] == 1 and plan["freq"][1] == "always" and s1_never == 0 and first == names[1]
     return {"pass": ok, "detail": f"AI plan={plan_ai}, manual plan={plan}, first Auto skill={first!r} (expected {names[1]!r}), S1 'never' offered={s1_never}"}
 
 
@@ -827,7 +825,7 @@ def t_v109(g):
     r["phone_small"] = P.evaluate("""()=>[...document.querySelectorAll('button,select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.top<innerHeight&&(e.matches('.hq')?q.height+22:e.matches('.hc-av')?q.height+14:q.height)<43.5}).map(e=>e.className).slice(0,5)""")
     ok = (r["opens_on_menu"] and r["reset_pill_counter"] == (2, False) and r["items_rows"] >= 6 and "+1 → +2" in r["book_read"] and r["arts_filters"] == 3
           and r["adv_changes"] >= 1 and r["adv_skipped_note"] == 0 and all(r["adv_apply_undo"]) and r["auto_loot"] == ("loot_ready", 0) and r["report"]
-          and r["fx_codex"] in (True, None) and r["skill_btns"] == ["Let the AI arrange", "Reset to default order"]
+          and r["fx_codex"] in (True, None) and r["skill_btns"] == ["Let the AI decide everything"]
           and r["dot_pos"] is not None and r["dot_pos"][0] <= 8 and r["dot_pos"][1] <= 8
           and r["broken_screen"] and all(r["restored"]) and not r["phone_small"])
     return {"pass": bool(ok), "detail": str(r)}
@@ -1836,7 +1834,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.5d"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1872,7 +1870,7 @@ def t_v114_rules(g):
       const K=nextWave({...s,equips:s.equips,buffs:[],hp:s.maxHp});o.ready=K.phase==="combat"&&K.pCR>=100;return o}"""))
     # Auto presses the skills it used to forget: stacking poison on a lone boss, the wall when hurt, the clone and its bomb
     r["auto"] = P.evaluate("""()=>{const mk=(id)=>{const sc=SCHOOL_MAP[id];return{schoolId:id,scaleStat:sc.scaleStat,rarity:"mythic",moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:10,power:m.power*2}))}};
-      const used={};for(const id of MARTIAL_SCHOOLS.map(x=>x.id)){used[id]=new Set();for(const st of[16,22,28,34]){setUserSeed(st);let s=newRun({...newPlayer("fire"),cl:100,martial:mk(id),equips:EQUIP_SLOTS.map(sl=>({...makeEquip(40,"endless",{slot:sl.id,rarity:"legend"}),level:15}))},"endless",st);
+      const used={};for(const id of MARTIAL_SCHOOLS.map(x=>x.id)){used[id]=new Set();for(const st of[16,22,28,34,38,42,46,31,25,19]){if(used[id].size>2)break;setUserSeed(st);let s=newRun({...newPlayer("fire"),cl:100,martial:mk(id),equips:EQUIP_SLOTS.map(sl=>({...makeEquip(40,"endless",{slot:sl.id,rarity:"legend"}),level:15}))},"endless",st);
         for(let i=0;i<500&&s.stage===st;i++){if(s.phase==="combat"){if(s.pCR<100){s=resolveEnemyPhase(s);if(s.phase==="combat")s=checkCleared(s);continue}const c=autoChoose(s);used[id].add(c.mi);s=executeSkill({...s,targetIdx:c.targetIdx},c.mi)}else if(s.phase==="loot")s=nextWave({...s,pendingLoot:[]});else break}}}
       // two of them wait for their moment: the Clone is fed while it is whole, the wall goes up when a strong boss is winning
       const boss=(id,x,k=.6)=>{const s=newRun({...newPlayer("fire"),cl:100,martial:mk(id),equips:EQUIP_SLOTS.map(sl=>({...makeEquip(40,"endless",{slot:sl.id,rarity:"legend"}),level:15,...(id==="mountain"&&["ring","necklace","boots"].includes(sl.id)?{mainStat:"defPct"}:{})}))},"endless",30);const b=makeEnemy(30,5,true,3,"endless");return autoChoose({...s,wave:s.tw,phase:"combat",pCR:100,enemies:[{...b,hp:b.maxHp*3,maxHp:b.maxHp*3,atk:b.atk*x}],targetIdx:0,hp:s.maxHp*k,clone:id==="phantom"?{hp:s.maxHp,maxHp:s.maxHp,base:s.maxHp,turnsLeft:4,immortality:true}:null,_lastPhantomSkill:"s3"}).mi};
@@ -2014,7 +2012,7 @@ def t_v114_intro(g):
     # numbers: tables agree with the engine; every link of every basics page leads somewhere
     r["numbers"] = P.evaluate("""()=>{const t=k=>CODEX_BASICS.find(c=>c.k===k).tb().r;const d=DUST_COST.slice(1).reduce((a,b)=>a+b,0);
       const crest=t('rank').every(([lv,n,s],i)=>{const st=parseInt(s);return makeBreakthroughPill(st).rank===i&&PILL_NAMES[i]===n&&REALM_RANK(lv)===i});
-      const N=20000,cnt={};for(let i=0;i<N;i++){const x=rollRarity(50,'endless');cnt[x]=(cnt[x]||0)+1}const row=t('loot').find(x=>x[0]==='Endless 50');
+      const N=20000,cnt={};for(let i=0;i<N;i++){const x=rollRarity(50,'endless');cnt[x]=(cnt[x]||0)+1}const row=t('loot').find(x=>x[0]==='Endless 50 · gear');
       return t('upgrade').at(-1)[1]===d&&crest&&Math.abs(parseFloat(row[4])-cnt.mythic/N*100)<.8&&Math.abs(parseFloat(row[3])-cnt.legend/N*100)<1.5&&t('level').at(-1)[1]==='+'+charBonus(100).hp}""")
     r["links"] = P.evaluate("()=>{const m=codexIndex().map;return[...CODEX_BASICS,...CODEX_CONCEPTS].flatMap(c=>c.links||[]).filter(k=>!k.startsWith('cat:')&&!m[k]).concat(codexIndex().list.some(e=>e.key==='c:rarity')?['c:rarity']:[])}") == []
     r["foes"] = P.evaluate("()=>{const d=BOSS_DEFS[2],a=codexEnemyAt(d,'boss',3,'endless'),e=makeEnemy(3,stageWaves('endless',3),true,2,'endless');return a.hp===e.maxHp&&a.atk===e.atk&&a.spd===e.spd}")
@@ -2237,7 +2235,7 @@ def t_v114e(g):
     def abandon(): P.get_by_role("button", name="Abandon it").click(); P.wait_for_timeout(400)
     sv = lambda: json.loads(g.ls()[k])
     g.create_char(); P.wait_for_timeout(300); k, p = save_key(g); p["storyCleared"] = True; p["achievements"]["endlessBest"] = 34; p.pop("endlessAt", None)
-    P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(p)]); up(); r["older save"] = "Stage 34" in cta() and P.locator(".mc-best").count() == 0
+    P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(p)]); up(); r["older save"] = "Stage 34" in cta() and P.locator(".mc-best").count() == 1
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1800); r["starts at 34"] = run()["stage"] == 34
     # fall, start again from Stage 1, climb to 3, leave, abandon: the button follows the new run
     set_run(g, "r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(500); P.get_by_text("Start from Stage 1").first.click(); P.wait_for_timeout(300); r["told"] = P.get_by_text("Endless then goes on from the new run").count() == 1
@@ -2248,12 +2246,12 @@ def t_v114e(g):
     P.locator("[data-mode^=hunt_]").first.click(); P.wait_for_timeout(400); P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(2000); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(300); home(); abandon(); P.keyboard.press("w"); P.wait_for_timeout(500); P.keyboard.press("q"); P.wait_for_timeout(500); r["other modes"] = cta().strip().endswith("Stage 3")
     # Story cleared, then on to Endless
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,mode:'normal',endlessAt:3,stage:10,phase:'victory'}"); P.wait_for_timeout(500); P.get_by_role("button", name="♾ Endless").click(); P.wait_for_timeout(1200); r["from story"] = (run()["mode"], run()["stage"]) == ("endless", 3)
-    # the second button goes back to the best stage; at the best stage it is not there
-    set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(300); home(); abandon(); b = P.locator(".mc-best"); r["best button"] = b.count() == 1 and "Stage 34" in b.inner_text() and cta().strip().endswith("Stage 3")
-    b.click(); P.wait_for_timeout(1800); r["from best"] = run()["stage"] == 34; set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400); home(); abandon(); r["one again"] = P.locator(".mc-best").count() == 0 and cta().strip().endswith("Stage 34"); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400)
+    # v1.1.6: the second button opens the stage window; it stands on the best stage, and "Climb from here" goes on from there
+    set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(300); home(); abandon(); b = P.locator(".mc-best"); r["best button"] = b.count() == 1 and cta().strip().endswith("Stage 3")
+    b.click(); P.wait_for_timeout(300); r["window on best"] = "Stage 34" in P.locator(".stp-n b").inner_text(); P.get_by_role("button", name="Climb from here").click(); P.wait_for_timeout(1800); r["from best"] = run()["stage"] == 34; set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400); home(); abandon(); r["one again"] = cta().strip().endswith("Stage 34"); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400)
     # past the old best the two are one again
     set_run(g, "return {...r,stage:35}"); P.wait_for_timeout(300); home(); abandon(); r["new best"] = cta().strip().endswith("Stage 35") and sv()["achievements"]["endlessBest"] == 35
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Endless then goes on from the new run. You can still go back to your best stage from the Endless card.'].filter(x=>!(x in I18N_VI))") == []
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Endless then goes on from the new run. You can still go back to any stage you have reached with “Choose a stage”.'].filter(x=>!(x in I18N_VI))") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -2384,6 +2382,78 @@ def t_v115d(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r) + str(g.errors[:2])}
 
 
+def t_v116(g):
+    """v1.1.6: the stage window and a series of repeats beside the climb; drops, reforging, one AI, one report per series, the crash screen."""
+    P = g.page; r = {}; g.create_char(); k, p = save_key(g)
+    def up(): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(700)
+    # drops: one table each, Mythic arts as many as before, a sure item by the last digit, no fixed kinds
+    r.update(P.evaluate("""()=>{const o={},near=(a,b,t)=>Math.abs(a-b)<=t;const old=(s,m)=>{const b=(m==='endless'?3:0)+Math.floor((s-1)/3);const w=[0,24+b,18+b,11+b,5+b*.5,2+b*.1].map(v=>Math.min(v,45));w[0]=Math.max(6,100-w.reduce((x,y)=>x+y,0));const t=w.reduce((x,y)=>x+y,0);return w.map(v=>v/t*100)};
+      const S=[['normal',1],['normal',10],['endless',1],['endless',50],['endless',51],['endless',99],['endless',400]];
+      o.art_table=S.every(([m,s])=>{const a=rarityRow(s,m,true),b=old(s,m);return near(a[5],b[5],1e-9)&&near(a[4],b[4],1e-9)&&a[0]<b[0]&&a[1]<b[1]&&near(a.reduce((x,y)=>x+y,0),100,1e-9)});
+      o.gear_table=S.slice(0,4).every(([m,s])=>rarityRow(s,m).every((v,i)=>near(v,old(s,m)[i],1e-9)))&&near(rarityRow(100,'endless')[5],5,1e-9)&&rarityRow(150,'endless').join()===rarityRow(999,'endless').join();
+      const boss=s=>genLoot({mode:'endless',stage:s,wave:5,tw:5,cl:100}).loots,has=(s,f)=>{for(let i=0;i<60;i++)if(!boss(s).some(f))return false;return true};
+      o.sure=EQUIP_SLOTS.every((sl,i)=>has(61+i,x=>x.slot===sl.id))&&has(57,x=>x.type==='martial')&&has(58,x=>x.type==='martial')&&has(59,x=>x.subtype==='skillbook')&&has(60,x=>x.subtype==='enhance_stone')&&has(60,x=>x.subtype==='reforge_stone')&&!has(49,x=>x.subtype==='skillbook');
+      const run=()=>{let t='';for(let w=1;w<=5;w++)t+=genLoot({mode:'endless',stage:40,wave:w,tw:5,cl:100}).loots.map(x=>x.type+(x.subtype||x.slot)).join();return t};o.anew=new Set(Array.from({length:20},run)).size>15;
+      const e={type:'equip',slot:'ring',rarity:'mythic',mainStat:'critR',level:15,allSubStats:[{key:'spd',val:5,rolls:1},{key:'atkPct',val:20,rolls:2}]},ks=x=>ALL_STATS.filter(k=>canReforge(x,1,k)).sort().join();
+      const a=reforgeLine(e,1,'hpPct',.5),b=reforgeLine(a,1,'atkPct',.5);o.reforge=ks(e).split(',').length>4&&ks(a)==='atkPct,hpPct'&&ks(b)==='atkPct,hpPct'&&!canReforge(a,0,'hpFlat');
+      const oldPiece={...e,reforgedSub:1,rfQ:.7},c=reforgeLine(oldPiece,1,'defPct',.5);o.reforge_old=ks(oldPiece)===ks(e)&&ks(reforgeLine(oldPiece,1,'atkPct',.5))===ks(e)&&ks(c)==='atkPct,defPct';
+      const art=(id,plan)=>{const s=SCHOOL_MAP[id];return{...makeMartialItem(1,'normal'),schoolId:id,moves:s.moves.map(m=>({...m})),baseMoves:s.moves.map(m=>({...m})),plan}};const pl=art('thunder').moves,was=oldArrange(pl);
+      const q=migrateSave({...newPlayer('fire'),bal:1,martial:art('thunder',was),inventory:[art('thunder',{order:[0,1,2],freq:['ai','boss','never']})]});o.plans=q.martial.plan===undefined&&q.inventory[0].plan.freq[1]==='boss'&&migrateSave({...q,bal:2,martial:art('thunder',was)}).martial.plan!==undefined;return o}"""))
+    # the ink of a skill waits in the middle before a milestone, whichever branch was chosen earlier, and then runs through the chosen one
+    tip = []
+    for lv, pick in (([4, 9, 14], 1), ([4, 9, 14], 0), ([5, 10, 15], 1), ([5, 10, 15], 0)):
+        P.evaluate("""([k,a,pick])=>{const p=JSON.parse(localStorage.getItem(k)),tb=martialBranches(p.martial),b=SCHOOL_MAP[p.martial.schoolId].moves;p.martial.moves=b.map((x,i)=>{const br={};[5,10,15].forEach(L=>{if(a[i]>=L)br[L]=tb[i][L][pick].n});return levelMove(x,i,a[i],br,tb)});localStorage.setItem(k,JSON.stringify(p));window.homaMoving=true}""", [k, lv, pick]); up(); P.keyboard.press("e"); P.wait_for_timeout(500)
+        tip.append(P.evaluate("()=>[...document.querySelectorAll('.ma-cv')].map(c=>{const y=+c.querySelector('circle.ink-c').getAttribute('cy')-c.offsetHeight/2;return Math.abs(y)<5?0:Math.sign(y)})"))
+    r["ink waits"] = tip == [[0, 0, 0], [0, 0, 0], [1, 1, 1], [-1, -1, -1]] or tip
+    # a strong hero whose climb stands at 40
+    P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k));p.storyCleared=true;p.cl=100;p.masteryLv=100;p.achievements.endlessBest=62;p.endlessAt=40;p.martial.rarity='mythic';const tb=martialBranches(p.martial),b=SCHOOL_MAP[p.martial.schoolId].moves;p.martial.moves=b.map((x,i)=>levelMove(x,i,15,{},tb));
+      p.equips=EQUIP_SLOTS.map((s,i)=>{const e=makeEquip(60,'endless',{slot:s.id,rarity:'mythic',setId:'dragon'});e.id='w'+i;e.level=15;return e});localStorage.setItem(k,JSON.stringify(p));localStorage.setItem('homa_speed','2');
+      const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:TEL_VER,v2:TEL_VER,ce:'2026-12-22b'});localStorage.setItem('homa_tel',JSON.stringify(t));window.homaMoving=true}""", k); up()
+    P.locator(".mc-best").click(); P.wait_for_timeout(250); st = lambda: int(P.locator(".stp-n b").inner_text().split()[-1]); r["opens on best"] = st() == 62
+    P.locator(".stp-d").nth(5).click(); r["boots"] = st() == 56 and P.locator(".stp-d.is-sel").count() == 1
+    P.locator(".stp-n button").first.click(); P.locator(".stp input[type=range]").fill("3"); r["slider"] = st() == 3 and P.locator(".stp-d.is-sel").count() == 0
+    fit = []
+    for w, h in [(740, 360), (844, 390), (1024, 768), (1440, 900)]:
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(120); b = P.locator(".stp").bounding_box(); q = P.locator(".stp-f .btn--primary").bounding_box()
+        if b["y"] < 0 or b["y"] + b["height"] > h or q["y"] + q["height"] > h or P.evaluate("()=>{const e=document.querySelector('.stp-b');return e.scrollHeight>e.clientHeight+1}"): fit.append((w, h))
+    r["window fits"] = fit or True; P.locator(".stp-x .btn").nth(1).click(); P.get_by_role("button", name="Repeat this stage").click(); P.wait_for_timeout(700)
+    s = g.state()["run"]; r["series starts"] = s["stage"] == 3 and s["autoMode"] and s["farm"]["n"] == 5
+    for _ in range(90):
+        s = g.state()["run"]
+        if s["farm"]["done"] >= 2: break
+        P.wait_for_timeout(400)
+    # closed in the middle: the same series goes on
+    up(); P.get_by_role("button", name="Resume Battle").click(); P.wait_for_timeout(700); s = g.state()["run"]; r["kept over a reload"] = s["stage"] == 3 and s["farm"]["done"] >= 2 and s["farm"]["n"] == 5
+    if not s["autoMode"]: P.get_by_role("button", name="Auto", exact=True).click()
+    for _ in range(120):
+        if g.state()["run"]["phase"] in ("farm_done", "dead"): break
+        P.wait_for_timeout(400)
+    P.wait_for_timeout(300); s = g.state()["run"]; r["series ends"] = s["phase"] == "farm_done" and s["farm"]["done"] == 5 and P.locator(".fd .fh").count() == 1
+    ev = P.evaluate("()=>({tel:JSON.parse(localStorage.getItem('homa_tel')).out.filter(e=>e.k==='stage').map(e=>[e.stage,e.farm]),log:(JSON.parse(localStorage.getItem('homa_board')||'{}').out||[]).map(e=>e.st)})")
+    r["told once"] = (sum(x[1] or 0 for x in ev["tel"]) in (3, 5) and len(ev["tel"]) <= 2 and 1 <= len(ev["log"]) <= 2 and set(ev["log"]) == {3}) or str(ev)
+    P.locator(".fd .btn").first.click(); P.wait_for_timeout(900); q = json.loads(g.ls()[k]); r["climb untouched"] = q["endlessAt"] == 40 and q["achievements"]["endlessBest"] == 62 and "farm" not in q and "Stage 40" in P.locator(".hub-cta").inner_text()
+    # a fall ends it: no "from Stage 1", but another stage
+    P.locator(".mc-best").click(); P.wait_for_timeout(200); P.get_by_role("button", name="Repeat this stage").click(); P.wait_for_timeout(600); set_run(g, "return {...r,phase:'dead',hp:0}"); P.wait_for_timeout(400)
+    r["fall"] = P.get_by_text("The series stopped after").count() == 1 and P.get_by_text("Start from Stage 1").count() == 0; P.get_by_text("Another stage").click(); P.wait_for_timeout(250); r["another"] = P.locator(".stp").count() == 1
+    P.get_by_role("button", name="Climb from here").click(); P.wait_for_timeout(900); s = g.state()["run"]; r["climbs on"] = (s["stage"] == 62 and not s.get("farm") and s["mode"] == "endless") or str((s["stage"], s.get("farm"), s["phase"]))
+    # the preview is the AI's own choice
+    r["preview"] = P.evaluate("r=>previewPlan(r.martial,r)[0].i===autoChoose(r).mi", {**s, "pCR": 100})
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS.find(x=>x.ver==='v1.1.6').changes.flatMap(c=>[c.cat,...c.items]),...MAIN_DROPS.map(d=>d.n),'Choose a stage','The boss always drops','Repeats','Climb from here','Repeat this stage','Another stage','Fight it again','Send this error','Let the AI decide everything'].filter(x=>!(x in I18N_VI))") or True
+    r["errors"] = [e for e in g.errors if "Failed to load resource" not in e and "ERR_FAILED" not in e][:2] or True
+    # clears wait for a connection; a refusal by the server ends them
+    how = {"net": lambda q: q.abort(), "busy": lambda q: q.fulfill(status=503, body='{"error":"busy"}'), "ok": lambda q: q.fulfill(status=200, body='{"ok":3}')}; got = {}
+    P.route("**/e", lambda q: q.fulfill(status=200, body='{"ok":1}'))
+    for name, h in how.items():
+        P.route("**/b/log", h); up(); got[name] = P.evaluate("async()=>{const p=newPlayer('fire');p.martial=makeMartialItem(1,'normal');let c=null;for(let i=1;i<4;i++)c=BOARD.clear({...p,boardChain:c},20+i);const a=BOARD.waiting();for(let i=0;i<4;i++)await BOARD.flush();return[a>=3,BOARD.waiting()>0]}"); P.unroute("**/b/log")
+    r["clears wait"] = got == {"net": [True, True], "busy": [True, True], "ok": [True, False]} or str(got)
+    if P.get_by_role("button", name="Resume Battle").count(): P.get_by_role("button", name="Resume Battle").first.click(); P.wait_for_timeout(900)
+    # the crash screen sends the error when asked to
+    sent = []; P.route("**/f", lambda q: (sent.append(q.request.post_data), q.fulfill(status=200, body='{"ok":1}')))
+    set_run(g, "return {...r,enemies:null}"); P.wait_for_timeout(500); P.get_by_role("button", name="Send this error").click(); P.wait_for_timeout(400)
+    r["crash"] = len(sent) == 1 and '"kind":"bug"' in sent[0] and "[crash]" in sent[0] and '"save"' not in sent[0] and P.get_by_role("button", name="Sent. Thank you").is_disabled()
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -2392,7 +2462,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
          ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
-         ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d)]
+         ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

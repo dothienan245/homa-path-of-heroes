@@ -23,7 +23,7 @@
   "css/gear-doll.css",
   "css/foe.css",
   "css/blessings.css",
-    "css/bag.css","css/arts.css","css/create.css","css/factions.css","css/season.css","css/ink.css"
+    "css/bag.css","css/arts.css","css/create.css","css/factions.css","css/season.css","css/ink.css","css/stage.css"
  ],
  "js": [
   "state/boot.js",
@@ -39,7 +39,7 @@
   "i18n/vi-1.1.3h.js",
   "i18n/vi-1.1.4.js",
   "i18n/vi-1.1.4b.js",
-  "i18n/vi-1.1.4c.js",   "i18n/vi-1.1.4d.js",   "i18n/vi-1.1.4e.js",   "i18n/vi-1.1.5.js",   "i18n/vi-1.1.5b.js",   "i18n/vi-1.1.5c.js", "i18n/vi-1.1.5d.js",
+  "i18n/vi-1.1.4c.js",   "i18n/vi-1.1.4d.js",   "i18n/vi-1.1.4e.js",   "i18n/vi-1.1.5.js",   "i18n/vi-1.1.5b.js",   "i18n/vi-1.1.5c.js", "i18n/vi-1.1.5d.js", "i18n/vi-1.1.6.js",
   "ui/settings.jsx",
   "audio/audio.js",
   "net/telemetry.js",
@@ -73,6 +73,7 @@
   "ui/codex.jsx",
   "ui/advisor.jsx",
   "ui/upgrade.jsx",
+  "ui/stage-pick.jsx",
   "state/inventory.js","ui/basics.jsx","ui/avatar.jsx","ui/season.jsx",
   "ui/hub.jsx",
   "ui/board.jsx",

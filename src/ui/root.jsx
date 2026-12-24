@@ -1,18 +1,17 @@
 class ErrorBoundary extends React.Component {
-  constructor(props){super(props);this.state={hasError:false,error:null}}
+  constructor(props){super(props);this.state={hasError:false,error:null,at:"",sent:null}}
   static getDerivedStateFromError(error){return{hasError:true,error}}
-  render(){
-    if(this.state.hasError){
-      return React.createElement('div',{className:'err-pg'},
-        React.createElement('h2',null,'Game Error'),
-        React.createElement('pre',{"data-notr":""},String(this.state.error)),
-        /removeChild|insertBefore/.test(String(this.state.error))&&React.createElement('p',null,
-          "This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload."),
-        React.createElement('button',{onClick:()=>location.reload()},'Reload')
-      );
-    }
-    return this.props.children;
-  }
+  componentDidCatch(error,info){this.setState({at:String(info&&info.componentStack||"").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6).join(" < ")})}
+  // v1.1.6: the error goes out as a bug report when the player presses the button (the same route as Settings → Feedback); the save is not attached
+  send(){const e=this.state.error;this.setState({sent:"wait"});
+    TEL.feedback({kind:"bug",text:`[crash] ${String(e)}\n${String(e&&e.stack||"").split("\n").slice(1,5).join("\n")}\n${this.state.at}`.slice(0,1900),info:{v:CHANGE_LOGS[0].ver,w:window.innerWidth,h:window.innerHeight,lang:_lang}})
+      .then(ok=>this.setState({sent:ok?"ok":"no"}))}
+  render(){const{hasError,error,sent}=this.state;if(!hasError)return this.props.children;
+    return <div className="err-pg"><h2>Game Error</h2><pre data-notr="">{String(error)}</pre>
+      {/removeChild|insertBefore/.test(String(error))&&<p>This usually comes from the browser's own translation. Turn it off for this site (the game has its own Vietnamese in Settings), then reload.</p>}
+      <button className="btn btn--primary" onClick={()=>location.reload()}>Reload</button>
+      <button className="btn" disabled={sent==="wait"||sent==="ok"} onClick={()=>this.send()}>{sent==="ok"?"Sent. Thank you":sent==="wait"?"Sending…":sent==="no"?"Could not send. Try again":"Send this error"}</button>
+      <p>Sends the text above, the game version and the screen size.</p></div>}
 }
 
 window.homaLoaded=true;

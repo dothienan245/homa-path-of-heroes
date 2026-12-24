@@ -244,7 +244,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           {onMenu&&(phase==="hunt_complete"||phase==="loot_ready"&&wave>=tw)&&<button onClick={onMenu} className="btn go2 go2--s" title={hunt?"Go back to the main menu":"Save this run and go back to the main menu"}><span className="sk-icon">☰</span><span className="sk-dmg">Main menu</span></button>}
           {phase==="loot_ready"&&(()=>{const boss=wave===tw-1;return <button onClick={onNext} className={`btn ctl go go2${boss?" boss":""}`}><span className="sk-key in" title="Space" aria-hidden="true">␣</span>
             <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M12.500 5l7 7-7 7"/></svg>
-            <span className="sk-dmg">{boss?"Boss Wave":wave>=tw?"Next stage":"Next wave"}</span></button>})()}
+            <span className="sk-dmg">{boss?"Boss Wave":wave>=tw?(run.farm?"Fight it again":"Next stage"):"Next wave"}</span></button>})()}
           {phase==="hunt_complete"&&<button onClick={onHuntReplay} className="btn ctl go go2"><span className="sk-key in" title="Space" aria-hidden="true">␣</span><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v5h-5"/></svg><span className="sk-dmg">Replay Hunt</span></button>}
         </div>
       </div>

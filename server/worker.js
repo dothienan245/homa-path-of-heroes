@@ -16,7 +16,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.5d";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.6";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 // v1.1.4 — the new start: every hero begins again once. The first request after this code is pasted moves the tables of v1.1.3 aside as they are
 // (they are only renamed: heroes_1_1_3, saves_1_1_3, clears_1_1_3, reports_1_1_3, duels_1_1_3) and makes empty ones. All of it or nothing: D1 runs a batch as one transaction.
@@ -215,9 +215,6 @@ function combatChance(pct) {
 }
 function combatInt(a, b) {
   return _combatRng.int(a, b);
-}
-function lootRNG(stage, wave) {
-  return createRNG(hash32(`${_battleSeed}:loot:${stage}:${wave}`));
 }
 function equipRNG(dropId) {
   return createRNG(hash32(`${_battleSeed}:equip:${dropId || uid()}`));
@@ -3826,17 +3823,34 @@ function blessDmgMult(cs, opts, spd) {
   }
   return 1 + p / 100;
 }
-function rollRarity(stage = 1, mode = "normal") {
+const DEEP_GEAR = [[50, 4.5, 32, 27.5, 22.3, 10.8, 2.9], [75, 2, 23, 28, 28, 15, 4], [100, 0, 13, 28, 35, 19, 5], [150, 0, 0, 22, 44, 27, 7]];
+function rarityRow(stage = 1, mode = "normal", art = false) {
   const boost = (mode === "endless" ? 3 : 0) + Math.floor((stage - 1) / 3);
-  const w = [0, 24 + boost, 18 + boost, 11 + boost, 5 + boost * .5, 2 + boost * .1].map(v => Math.min(v, 45));
+  let w = [0, 24 + boost, 18 + boost, 11 + boost, 5 + boost * .5, 2 + boost * .1].map(v => Math.min(v, 45));
   w[0] = Math.max(6, 100 - w.reduce((a, b) => a + b, 0));
+  if (art) {
+    const cut = (w[0] + w[1]) / 2,
+      up = w[2] + w[3];
+    w = [w[0] / 2, w[1] / 2, w[2] + cut * w[2] / up, w[3] + cut * w[3] / up, w[4], w[5]];
+  } else if (mode === "endless" && stage > 50) {
+    const s = Math.min(stage, 150),
+      i = Math.max(1, DEEP_GEAR.findIndex(r => s <= r[0])),
+      a = DEEP_GEAR[i - 1],
+      b = DEEP_GEAR[i],
+      k = (s - a[0]) / (b[0] - a[0]);
+    w = a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
+  }
   const tot = w.reduce((a, b) => a + b, 0);
-  let r = _globalRng.next() * tot;
+  return w.map(v => v / tot * 100);
+}
+function rollRarity(stage = 1, mode = "normal", art = false) {
+  const w = rarityRow(stage, mode, art);
+  let r = _globalRng.next() * 100;
   for (let i = 0; i < RARITIES.length; i++) {
     r -= w[i];
-    if (r <= 0) return RARITIES[i];
+    if (r < 0) return RARITIES[i];
   }
-  return RARITIES[0];
+  return RARITIES[RARITIES.length - 1];
 }
 function makeEquip(stage = 1, mode = "normal", opt = {}) {
   const rarity = opt.rarity || rollRarity(stage, mode);
@@ -3896,7 +3910,7 @@ function calcGearScore(e) {
 function makeMartialItem(stage = 1, mode = "normal") {
   const pool = MARTIAL_SCHOOLS;
   const sc = _globalRng.pick(pool);
-  let rarity = rollRarity(stage, mode);
+  let rarity = rollRarity(stage, mode, true);
   return {
     id: uid(),
     type: "martial",
@@ -3993,7 +4007,7 @@ function reforgeRange(e, i, key) {
   return [lo, Math.floor(lo + (hi - lo) * reforgeCeil(e, i))];
 }
 function canReforge(e, i, key) {
-  return !!(e && e.type === "equip" && e.level >= 15 && e.allSubStats?.[i] && (e.reforgedSub == null || e.reforgedSub === i) && key !== e.mainStat && STAT_INCREASE[key] && !e.allSubStats.some((s, j) => j !== i && s.key === key));
+  return !!(e && (!e.rfK || e.rfK.includes(key)) && e.type === "equip" && e.level >= 15 && e.allSubStats?.[i] && (e.reforgedSub == null || e.reforgedSub === i) && key !== e.mainStat && STAT_INCREASE[key] && !e.allSubStats.some((s, j) => j !== i && s.key === key));
 }
 function reforgeLine(e, i, key, rnd) {
   const q = reforgeCeil(e, i),
@@ -4002,6 +4016,9 @@ function reforgeLine(e, i, key, rnd) {
     ...e,
     reforgedSub: i,
     rfQ: q,
+    ...(!e.rfK && key !== e.allSubStats[i].key ? {
+      rfK: [e.allSubStats[i].key, key]
+    } : {}),
     allSubStats: e.allSubStats.map((s, j) => j === i ? {
       ...s,
       key,
@@ -5955,7 +5972,7 @@ function runToPlayer(run0) {
     essence: run.essence || 0,
     huntClears: run.huntClears || {},
     endlessMilestone: run.endlessMilestone || 0,
-    endlessAt: run.mode === "endless" ? run.stage : run.endlessAt,
+    endlessAt: run.mode === "endless" && !run.farm ? run.stage : run.endlessAt,
     storyAt: run.mode === "normal" ? storyNow(run) : run.storyAt,
     autoDis: run.autoDis || {},
     memento: run.memento || undefined,
@@ -6068,6 +6085,20 @@ function newRun(player, mode = "normal", startStage = 1) {
   };
   return resolveEnemyPhase(run);
 }
+const FARM_MAX = 20;
+const farmTop = p => Math.max(1, p.achievements?.endlessBest || 1, p.endlessAt || 1);
+function farmRun(p, stage, laps) {
+  const r = newRun(p, "endless", clamp(stage | 0, 1, farmTop(p)));
+  return {
+    ...r,
+    farm: {
+      id: uid(),
+      n: clamp(laps | 0, 1, FARM_MAX),
+      done: 0,
+      got: {}
+    }
+  };
+}
 const WAVE_REST = 0.5;
 function nextWave(s) {
   let {
@@ -6094,7 +6125,17 @@ function nextWave(s) {
     phase: "victory",
     storyCleared: true
   };
-  if (newStage) {
+  const lap = newStage && s.farm;
+  if (lap && lap.done >= lap.n) return {
+    ...s,
+    phase: "farm_done",
+    wave: tw
+  };
+  if (lap) {
+    wave = 1;
+    tw = stageWaves(mode, stage);
+    seedBattle(_globalRng.int(1, 2e9));
+  } else if (newStage) {
     stage++;
     wave = 1;
     tw = stageWaves(mode, stage);
@@ -6113,7 +6154,7 @@ function nextWave(s) {
     hp: newStage ? maxHp : Math.min(maxHp, s.hp + Math.floor(maxHp * WAVE_REST)),
     enemies: c.enemies,
     pCR: c.pCR,
-    phase: newStage ? "transition" : "combat",
+    phase: newStage && !lap ? "transition" : "combat",
     martial: s.martial ? {
       ...s.martial,
       moves: s.martial.moves.map(m => ({
@@ -6138,11 +6179,11 @@ function nextWave(s) {
     pendingLoot: [],
     log: [...s.log.slice(-60), {
       id: uid(),
-      msg: newStage ? "--- Stage " + stage + " ---" : `⚔ Wave ${wave}`,
+      msg: lap ? `🔁 Repeat ${lap.done + 1}/${lap.n}` : newStage ? "--- Stage " + stage + " ---" : `⚔ Wave ${wave}`,
       cls: "sys"
     }]
   };
-  if (newStage) return ns;
+  if (newStage && !lap) return ns;
   const r = resolveEnemyPhase(ns);
   return r.phase === "combat" ? checkCleared(r) : r;
 }
@@ -7574,6 +7615,25 @@ function _executeSkill(s, mi) {
   }
   return ns;
 }
+const LOOT_MAIN_FROM = 50;
+const lootMain = (mode, stage) => {
+  if (mode !== "endless" || stage < LOOT_MAIN_FROM) return null;
+  const d = stage % 10;
+  return d >= 1 && d <= 6 ? EQUIP_SLOTS[d - 1].id : d === 9 ? "skillbook" : d ? "martial" : "stones";
+};
+function mainArt(s) {
+  const a = makeMartialItem(s.stage, s.mode);
+  return a.rarity === "mythic" && !_globalRng.chance(22) ? {
+    ...a,
+    rarity: "legend",
+    cp: R_CP.legend * 4
+  } : a;
+}
+function mainDrops(k, s) {
+  return k === "martial" ? [mainArt(s)] : k === "skillbook" ? [makeSkillBook(rng(1, 3))] : k === "stones" ? [makeEnhanceStone(), makeReforgeStone()] : [makeEquip(s.stage, s.mode, {
+    slot: k
+  })];
+}
 function genLoot(s) {
   const isHunt = s.mode?.startsWith?.("hunt_");
   const boss = s.wave === s.tw;
@@ -7605,17 +7665,18 @@ function genLoot(s) {
       masteryGain
     };
   }
-  const loots = [];
-  const lr = lootRNG(s.stage, s.wave);
-  const itemCount = lr.chance(65) ? 1 : 2;
-  for (let i = 0; i < itemCount; i++) {
-    const roll = lr.next() * 100;
+  const loots = [],
+    main = boss ? lootMain(s.mode, s.stage) : null;
+  const itemCount = _globalRng.chance(65) ? 1 : 2;
+  if (main) loots.push(...mainDrops(main, s));
+  for (let i = main ? 1 : 0; i < itemCount; i++) {
+    const roll = _globalRng.next() * 100;
     if (roll < 65.5) loots.push(makeEquip(s.stage, s.mode));else if (roll < 87.5) loots.push(makeMartialItem(s.stage, s.mode));else if (roll < 89) loots.push(makeEnhanceStone());else if (roll < 94) loots.push(makeReforgeStone());else loots.push(makeSkillBook(rng(1, 3)));
   }
   if (boss) {
     const crest = makeBreakthroughPill(s.stage);
     if (crest.rank >= REALM_RANK(s.cl || 1)) loots.push(crest);
-    if (lr.chance(8)) loots.push(makeResetPill());
+    if (_globalRng.chance(8)) loots.push(makeResetPill());
   }
   const modeInfo = MODES[s.mode] || MODES.normal;
   const gold = Math.floor((rng(3, 8) + s.stage * 2) * (modeInfo.goldMult || 1));
@@ -7626,6 +7687,26 @@ function genLoot(s) {
     gold,
     expGain,
     masteryGain
+  };
+}
+const lootKind = it => it.type === "equip" || it.type === "martial" ? it.type : it.subtype;
+function farmCount(s, loots) {
+  const f = s.farm,
+    got = {
+      ...f.got
+    };
+  loots.forEach(it => {
+    const k = lootKind(it),
+      r = it.type === "equip" || it.type === "martial" ? it.rarity : "n";
+    got[k] = {
+      ...got[k],
+      [r]: (got[k]?.[r] || 0) + (it.count || 1)
+    };
+  });
+  return {
+    ...f,
+    got,
+    done: f.done + (s.wave === s.tw ? 1 : 0)
   };
 }
 function waveCleared(s) {
@@ -7704,6 +7785,9 @@ function waveCleared(s) {
   });
   let ns = applyExp({
     ...s,
+    ...(s.farm ? {
+      farm: farmCount(s, loots)
+    } : {}),
     phase: "loot",
     pendingLoot: loots,
     reports: [...(s.reports || []).slice(-9), report],

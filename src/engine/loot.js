@@ -1,3 +1,9 @@
+// v1.1.6: what the boss of an Endless stage from 50 on always drops, by the last digit of the stage: 1–6 gear for one slot, 7–8 a martial art, 9 a manual, 0 both stones
+const LOOT_MAIN_FROM=50;
+const lootMain=(mode,stage)=>{if(mode!=="endless"||stage<LOOT_MAIN_FROM)return null;const d=stage%10;return d>=1&&d<=6?EQUIP_SLOTS[d-1].id:d===9?"skillbook":d?"martial":"stones"};
+// the sure art takes the place of an item that was an art 22 times out of 100, so only that share of its Mythic rolls counts: the number of Mythic arts stays what it was
+function mainArt(s){const a=makeMartialItem(s.stage,s.mode);return a.rarity==="mythic"&&!_globalRng.chance(22)?{...a,rarity:"legend",cp:R_CP.legend*4}:a}
+function mainDrops(k,s){return k==="martial"?[mainArt(s)]:k==="skillbook"?[makeSkillBook(rng(1,3))]:k==="stones"?[makeEnhanceStone(),makeReforgeStone()]:[makeEquip(s.stage,s.mode,{slot:k})]}
 function genLoot(s){
   // v6.6.5: Hunt mode — only drop on final wave (boss), only equipment from group + rare stones
   const isHunt=s.mode?.startsWith?.("hunt_");
@@ -22,10 +28,10 @@ function genLoot(s){
     const masteryGain=Math.floor(8+s.stage*3);
     return{loots,gold,expGain,masteryGain};
   }
-  // Normal / Endless loot (unchanged)
-  const loots=[];const lr=lootRNG(s.stage,s.wave);const itemCount=lr.chance(65)?1:2;
-  for(let i=0;i<itemCount;i++){
-    const roll=lr.next()*100;
+  // Story and Endless. v1.1.6: every visit draws anew (a stage used to give the same kinds of items each time it was cleared in one session)
+  const loots=[],main=boss?lootMain(s.mode,s.stage):null;const itemCount=_globalRng.chance(65)?1:2;if(main)loots.push(...mainDrops(main,s));
+  for(let i=main?1:0;i<itemCount;i++){
+    const roll=_globalRng.next()*100;
     if(roll<65.5)loots.push(makeEquip(s.stage,s.mode));
     else if(roll<87.5)loots.push(makeMartialItem(s.stage,s.mode));
     else if(roll<89)loots.push(makeEnhanceStone());
@@ -33,7 +39,7 @@ function genLoot(s){
     else loots.push(makeSkillBook(rng(1,3)));
   }
   if(boss){const crest=makeBreakthroughPill(s.stage);if(crest.rank>=REALM_RANK(s.cl||1))loots.push(crest);   // v1.1.1b: no crest for a rank the hero has already passed
-    if(lr.chance(8))loots.push(makeResetPill());
+    if(_globalRng.chance(8))loots.push(makeResetPill());
   }
   const modeInfo=MODES[s.mode]||MODES.normal;
   const gold=Math.floor((rng(3,8)+s.stage*2)*(modeInfo.goldMult||1));
@@ -41,6 +47,10 @@ function genLoot(s){
   const masteryGain=Math.floor(8+s.stage*3);
   return{loots,gold,expGain,masteryGain};
 }
+// v1.1.6: what a series of repeats has brought so far: wins, and items by kind and rarity
+const lootKind=it=>it.type==="equip"||it.type==="martial"?it.type:it.subtype;
+function farmCount(s,loots){const f=s.farm,got={...f.got};loots.forEach(it=>{const k=lootKind(it),r=it.type==="equip"||it.type==="martial"?it.rarity:"n";got[k]={...got[k],[r]:(got[k]?.[r]||0)+(it.count||1)}});
+  return{...f,got,done:f.done+(s.wave===s.tw?1:0)}}
 function waveCleared(s){
   // v6.4: Track achievements
   const kills=s.enemies.filter(e=>e.hp<=0).length;
@@ -61,7 +71,7 @@ function waveCleared(s){
   const martial=s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:s.martial;
   // v1.0.9: the wave report is kept with the run (last 10 waves), so collecting loot no longer throws it away
   const report=waveReport(s,{loot:loots.map(l=>({n:gearLabel(l),r:l.rarity||null})),exp:expGain,mastery:masteryGain,ess:essGain});
-  let ns=applyExp({...s,phase:"loot",pendingLoot:loots,reports:[...(s.reports||[]).slice(-9),report],_lootExp:expGain,_lootMastery:masteryGain,_lootEssence:essGain,martial,
+  let ns=applyExp({...s,...(s.farm?{farm:farmCount(s,loots)}:{}),phase:"loot",pendingLoot:loots,reports:[...(s.reports||[]).slice(-9),report],_lootExp:expGain,_lootMastery:masteryGain,_lootEssence:essGain,martial,
     essence,huntClears,endlessMilestone,
     achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`✅ Wave ${s.wave} cleared! +${gold}💠 +${expGain}EXP`,cls:"sys"},
       ...loots.map(l=>({id:uid(),msg:`💎 ${gearLabel(l)}`,cls:"loot"})),...extraLog]},expGain);
