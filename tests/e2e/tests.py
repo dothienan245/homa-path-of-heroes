@@ -917,7 +917,7 @@ def t_v110(g):
         req = route.request
         sent.append((req.url.split("workers.dev")[-1], req.post_data or ""))
         return route.fulfill(status=200, content_type="application/json", body='{"ok":1}', headers={"access-control-allow-origin": "*"})
-    g.ctx.route("**/homa-telemetry.do-thienan-contact.workers.dev/**", tel)
+    g.ctx.route("**/con-duong-anh-hung.do-thienan-contact.workers.dev/**", tel)
     g.create_char()
     P.evaluate("()=>{TEL.later(1);TEL.later(2)}")   # v1.1.2c: play data is asked from the start; this test asks it further down
     cid1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId")
@@ -1255,7 +1255,7 @@ def t_v112d_enroll(g):
         sent.append((path, req.post_data or ""))
         body = '{"ok":1,"status":"ok","best":20}' if path == "/b/publish" else ('{"season":"1.1.2","total":0,"top":[]}' if path.startswith("/b/board") else '{"ok":1}')
         return route.fulfill(status=200, content_type="application/json", body=body, headers={"access-control-allow-origin": "*"})
-    g.ctx.route("**/homa-telemetry.do-thienan-contact.workers.dev/**", worker)
+    g.ctx.route("**/con-duong-anh-hung.do-thienan-contact.workers.dev/**", worker)
     g.create_char(); P.wait_for_timeout(300)
     k, p = save_key(g)
     p["storyCleared"] = True; p["achievements"]["endlessBest"] = 20; p["cl"] = 100; p["masteryLv"] = 40
@@ -1836,7 +1836,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.5c"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.5d"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2365,6 +2365,25 @@ def t_v115b(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r) + str(g.errors[:2])}
 
 
+def t_v115d(g):
+    """v1.1.5d: a tab that is older than the server says so; loading again keeps the hero and the battle. React and the font come with the game."""
+    P = g.page; r = {}; g.create_char(); see = lambda v: (P.evaluate("v=>{NEWER.see({gv:v})}", v), P.wait_for_timeout(150), P.locator(".new-ver").count())[2]
+    own = P.evaluate("()=>CHANGE_LOGS[0].ver"); r["quiet"] = [see(v) for v in [None, "", own, "v1.1.5c", "v1.1.4", "v1.0.99z", "nonsense"]] == [0] * 7
+    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); r["in battle"] = see("v1.2.0") == 1
+    b = P.locator(".new-ver").bounding_box(); c = P.locator(".cur-bar").bounding_box(); r["beside"] = b["x"] + b["width"] < c["x"]
+    s = g.state()["run"]; P.locator(".new-ver").click(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(700)
+    r["gone after loading"] = P.locator(".new-ver").count() == 0
+    r["battle kept"] = P.get_by_role("button", name="Resume Battle").count() == 1 or bool(g.state()["run"])
+    if P.get_by_role("button", name="Resume Battle").count(): P.get_by_role("button", name="Resume Battle").click(); P.wait_for_timeout(900)
+    n = g.state()["run"]; r["same hero, same stage"] = bool(n) and n["charId"] == s["charId"] and n["stage"] == s["stage"]
+    for w, h in [(844, 390), (1024, 768), (1440, 900)]:
+        P.set_viewport_size({"width": w, "height": h}); see("v9.0.0"); e = P.locator(".new-ver").bounding_box(); d = P.locator(".cur-bar").bounding_box()
+        r[f"fits {w}"] = e["x"] + e["width"] <= d["x"] and P.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
+    html = g.html.decode("utf-8"); r["nothing from elsewhere"] = "unpkg.com" not in html and "googleapis" not in html
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r) + str(g.errors[:2])}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -2373,7 +2392,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
          ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
-         ("1.1.5b fused skills", t_v115b)]
+         ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

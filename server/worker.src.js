@@ -1,4 +1,6 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.5c
+// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.5d
+// v1.1.5d: it is part of the Worker con-duong-anh-hung, together with the game's files (wrangler.jsonc). Cloudflare answers with a file when there is one and
+// asks this code for everything else. The older Worker homa-telemetry only passes on what open tabs of older games still send there (server/forward.js).
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/duel (v1.1.3: starts a duel — the server picks the seed), POST /b/battle (v1.1.3: the skills pressed; the server fights the duel again
@@ -7,10 +9,13 @@
 //   POST /b/save (v1.1.3c: a copy of the save, for players who agreed), POST /b/restore (v1.1.3c: the code alone brings the whole hero back).
 // No IP address or user agent is stored.
 const ORIGINS = ["https://con-duong-anh-hung.do-thienan-contact.workers.dev", "https://dothienan245.github.io", "http://localhost:8765"];
+// Cloudflare builds the branch "dev" as well, at an address of its own (…-con-duong-anh-hung…). Such a copy has the real database at hand, so it answers nobody
+const HOSTS = /^((con-duong-anh-hung|homa-telemetry)\.do-thienan-contact\.workers\.dev|localhost|127\.0\.0\.1|w)$/;
 const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "advisor", "break", "art", "session"]);
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
+const GAME_VER = /*{{ver}}*/"";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 // v1.1.4 — the new start: every hero begins again once. The first request after this code is pasted moves the tables of v1.1.3 aside as they are
 // (they are only renamed: heroes_1_1_3, saves_1_1_3, clears_1_1_3, reports_1_1_3, duels_1_1_3) and makes empty ones. All of it or nothing: D1 runs a batch as one transaction.
@@ -132,7 +137,7 @@ async function headOf(env, hid, row) {
 const addFps = (gi, more) => { const set = new Set(gi ? gi.split(",") : []); more.forEach(g => String(g || "").split(",").forEach(f => { if (f && f !== "-") { set.delete(f); set.add(f) } })); return [...set].slice(-GI_KEPT).join(",") };
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
 const codeHash = c => sha256(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""));
-const json = (o, origin, status = 200) => new Response(JSON.stringify(o), { status,
+const json = (o, origin, status = 200) => new Response(JSON.stringify({ ...o, gv: GAME_VER }), { status,
   headers: { "content-type": "application/json", "access-control-allow-origin": origin || "*", "vary": "origin" } });
 const okId = id => typeof id === "string" && /^[a-z0-9]{12,24}$/.test(id);
 const num = (x, lo, hi) => typeof x === "number" && isFinite(x) && x >= lo && x <= hi;
@@ -541,12 +546,14 @@ async function boardPost(path, d, env, origin, now, ver) {
 
 async function serve(req, env) {
     const url = new URL(req.url), origin = req.headers.get("origin");
+    if (!HOSTS.test(url.hostname)) return new Response("Not found", { status: 404 });
     const allowed = origin && ORIGINS.includes(origin);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": allowed ? origin : "null", "access-control-allow-methods": "POST, GET",
       "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
-    if (req.method === "GET" && url.pathname === "/config") return json({ pause: PAUSED }, allowed ? origin : "*");
+    if (req.method === "GET" && url.pathname === "/config") return json({ pause: PAUSED, eng: ENGINE.ENGINE_VER, season: SEASON }, allowed ? origin : "*");
     if (req.method === "GET" && url.pathname.startsWith("/b/")) return boardGet(url, env, allowed ? origin : "*");
+    if (req.method === "GET" || req.method === "HEAD") return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });   // an address without a file
     if (req.method !== "POST") return json({ error: "method" }, null, 405);
     if (!allowed) return json({ error: "origin" }, null, 403);
     if (PAUSED) return json({ pause: true }, origin);

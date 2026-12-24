@@ -1,8 +1,13 @@
 {
-  // The game's own page on Cloudflare: https://con-duong-anh-hung.do-thienan-contact.workers.dev
+  // The game and its server in one Worker (v1.1.5d): https://con-duong-anh-hung.do-thienan-contact.workers.dev
   // Cloudflare builds it from the branch "main" by itself (Workers & Pages → con-duong-anh-hung → Settings → Build).
-  // It only holds files. The server of the Hero Board is another Worker, homa-telemetry (server/worker.js), pasted by hand.
+  // A request for a file gets the file, free of charge. Everything else goes to server/worker.js (built by tools/build_worker.js).
+  // Settings changed in the dashboard are put back to what stands here with the next build.
   "name": "con-duong-anh-hung",
+  "main": "server/worker.js",
   "compatibility_date": "2026-12-22",
-  "assets": { "directory": "." }
+  "assets": { "directory": "." },
+  "d1_databases": [{ "binding": "DB", "database_name": "homa-telemetry", "database_id": "42f499d8-f248-40b1-ad5f-4f6063c524fe" }],
+  // errors are kept, a line for every single request is not: those lines alone filled the free 0.5 GB of a day
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..
 sys.path.insert(0, os.path.join(ROOT, "tests", "e2e"))
 from harness import Game
 from playwright.sync_api import sync_playwright
-TEL = "https://homa-telemetry.do-thienan-contact.workers.dev"
+TEL = "https://con-duong-anh-hung.do-thienan-contact.workers.dev"
 tmp = tempfile.mkdtemp(); shutil.copy(os.path.join(ROOT, "server", "worker.js"), os.path.join(tmp, "worker.mjs"))
 srv = subprocess.Popen(["node", os.path.join(HERE, "serve.mjs"), os.path.join(ROOT, "server", "schema.sql"), os.path.join(tmp, "worker.mjs")], stdout=subprocess.PIPE)
 srv.stdout.readline()

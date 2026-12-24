@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "e2e"))
 from harness import Game
 from playwright.sync_api import sync_playwright
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
-TEL = "https://homa-telemetry.do-thienan-contact.workers.dev"
+TEL = "https://con-duong-anh-hung.do-thienan-contact.workers.dev"
 src = open(os.path.join(HERE, "duels.py"), encoding="utf8").read(); MAKE = src.split('MAKE = r"""')[1].split('"""')[0]
 tmp = tempfile.mkdtemp(); code = open(os.environ.get("WORKER") or os.path.join(ROOT, "server", "worker.js"), encoding="utf8").read()
 open(os.path.join(tmp, "worker.mjs"), "w", encoding="utf8").write(code)

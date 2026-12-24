@@ -1,5 +1,8 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.5d",date:"24/12/2026",changes:[
+    {cat:"Connection",items:["When a newer version is out, a tab left open says so at the top. One click loads it, and your hero and battle stay as they are","The game brings its own font and libraries, so it starts even when other sites are down"]},
+    {cat:"Phone",items:["On small phones the buttons of the Character page and the long lines of the Factions page are no longer cut off"]}]},
   {ver:"v1.1.5c",date:"24/12/2026",changes:[
     {cat:"Hero Board",items:["Some heroes whose players share play data were refused by the server and never entered the board. They are entered again on their own after the next Endless clear"]},
     {cat:"Connection",items:["The game asks the server far less often after a refusal, so the board and the season boss stay reachable for everyone"]}]},

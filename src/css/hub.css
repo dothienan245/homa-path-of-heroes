@@ -4,6 +4,8 @@
 @media(max-width:720px){.hub>.hub-nav{order:3}}
 .has-dot{position:relative}.has-dot .dot-new{top:3px;left:auto;right:3px}
 .run-where{white-space:nowrap}
+/* v1.1.5d: a tab that is older than the game */
+.new-ver{white-space:nowrap;color:var(--on-gold-fill);background:var(--gold-fill);border-color:var(--gold-lo)}
 /* v1.0.8: one hover motion for every button-like control */
 .btn,.hub-tab,.nav-btn,.fac-card,.icell,.hub-cta{transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),filter var(--t-fast),box-shadow var(--t-fast)}
 .ctl.go{background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold-lo)}

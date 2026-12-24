@@ -7,6 +7,9 @@ function bookCount(inv,tier){return(inv||[]).filter(x=>x.subtype==="skillbook"&&
 function pillCount(p,rank){return(p.pills||[]).filter(x=>x.rank===rank).length}
 function ownedMat(p,k){const inv=p.inventory||[];return k==="enhance"?invCount(inv,"enhance_stone"):k==="reforge"?invCount(inv,"reforge_stone")
   :k==="reset"?(p.resetPills||0)+invCount(inv,"reset_pill"):/^sb[123]$/.test(k)?bookCount(inv,+k[2]):0}
+// v1.1.5d: the game has a newer version than this tab. Loading again keeps the hero and the battle (both are saved when the page closes)
+function NewVer(){const[v,setV]=useState(NEWER.get);useEffect(()=>NEWER.on(setV),[]);
+  return v?<button className="btn btn--sm new-ver" onClick={()=>location.reload()}>New version · Reload</button>:null}
 function CurrencyBar({p}){
   return <div className="cur-bar">
     <span className="cur" title="Trophies — spend it in the Shop"><span className="cur-i">✦</span><b>{p.essence||0}</b><span className="cur-l">Trophies</span></span>

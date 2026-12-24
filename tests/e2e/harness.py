@@ -62,7 +62,7 @@ class Game:
         if url.startswith("http://homa.test/assets/"):
             f = os.path.join(self.root, url[len("http://homa.test/"):].split("?")[0])
             if os.path.isfile(f):
-                return route.fulfill(status=200, content_type="audio/mpeg" if f.endswith(".mp3") else "text/plain", body=open(f, "rb").read())
+                return route.fulfill(status=200, content_type={"mp3": "audio/mpeg", "js": "application/javascript", "woff2": "font/woff2"}.get(f.rsplit(".", 1)[-1], "text/plain"), body=open(f, "rb").read())
             return route.fulfill(status=404, body="")
         if url.startswith("http://homa.test/"):
             return route.fulfill(status=200, content_type="text/html; charset=utf-8", body=self.html)

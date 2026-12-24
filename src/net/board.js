@@ -11,8 +11,8 @@ const BOARD=(()=>{
   if(st.sn!==PVP_SEASON){st.sn=PVP_SEASON;st.pub={};st.sent={};st.bad={};st.sea={};st.hits=[];save()}
   const hidOf=cid=>hash28("poh-hero:"+cid);
   const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
-    .then(r=>r.json().catch(()=>({})).then(j=>({...j,_status:r.status}))).catch(()=>({ok:0,error:"net"}));
-  const get=path=>fetch(TEL_URL+path).then(r=>r.json()).catch(()=>null);
+    .then(r=>r.json().catch(()=>({})).then(j=>({...NEWER.see(j),_status:r.status}))).catch(()=>({ok:0,error:"net"}));
+  const get=path=>fetch(TEL_URL+path).then(r=>r.json()).then(NEWER.see).catch(()=>null);
   const GAP=10*60e3,FRESH=5*60e3;
   const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");let cloudBusy=false;
   // what the server last took for a hero: build, level and proficiency (all three count in Power)
