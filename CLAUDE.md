@@ -75,7 +75,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Từ v1.1.5c game gửi kèm `g` (số phiên bản) khi gọi máy chủ. Nơi gọi không có `g` là trang cũ còn mở: máy chủ bắt nó chờ 15 phút sau 60 lần vượt ải hoặc 100 sự kiện trong một giờ.
 - Tệp tĩnh miễn phí, không tính vào 100.000 lượt. Chỉ đường dẫn không trùng tệp nào mới gọi máy chủ.
 - Mọi câu trả lời có `gv` (phiên bản game của máy chủ). Tab cũ hơn sẽ hiện nút "Có bản mới · Tải lại". Xem nhanh bản đang chạy: `/config`.
-- Cloudflare dựng cả nhánh `dev` thành bản xem thử. Bản đó có D1 thật trong tay, nên máy chủ chỉ trả lời ở các địa chỉ trong `HOSTS`.
+- Cloudflare dựng cả nhánh `dev` thành bản xem thử, cố ý **không nối D1** (`previews` trong `wrangler.jsonc`); máy chủ cũng chỉ trả lời ở các địa chỉ trong `HOSTS`. Khối `previews` phải có, thiếu thì `dev` dựng lỗi.
 - Từng có hai sự cố: đếm sự kiện quét cả bảng (v1.1.4e), và vòng lặp gọi lại khi máy chủ không nhận ra sự đồng ý (v1.1.5c).
 
 **Chống gian lận.** Không tin con số trình duyệt gửi lên. Thẻ nhân vật được kiểm ở `cardProblem`; trang bị và công pháp phải từng xuất hiện trong một lần vượt ải đã ghi.
