@@ -2,9 +2,10 @@
 
 Game nhập vai đánh theo lượt trên trình duyệt, thiên về chữ và số. Chủ dự án: Đỗ Thiên Ân. **Luôn trả lời bằng tiếng Việt**, ngắn, nói thẳng kết quả.
 
-- Trang game: https://con-duong-anh-hung.do-thienan-contact.workers.dev (Cloudflare tự dựng từ nhánh `main`)
+- Trang game **và máy chủ**: https://con-duong-anh-hung.do-thienan-contact.workers.dev — một Worker `con-duong-anh-hung`, Cloudflare tự dựng từ nhánh `main` theo `wrangler.jsonc`
 - Trang cũ: https://dothienan245.github.io/homa-path-of-heroes/ — **không được tắt**, nó chuyển người chơi cũ sang trang mới
-- Máy chủ: Worker `homa-telemetry` + cơ sở dữ liệu D1 `homa-telemetry` (Bảng Anh Hùng, song đấu, boss mùa, mã khôi phục, dữ liệu chơi)
+- Dữ liệu: D1 `homa-telemetry` (Bảng Anh Hùng, song đấu, boss mùa, mã khôi phục, dữ liệu chơi)
+- Worker cũ `homa-telemetry` chỉ còn chuyển tiếp (`server/forward.js`) cho tab game cũ. **Không dán máy chủ thật vào đó nữa**: hai bản máy chủ cùng ghi một D1 có thể đặt lại bảng. Chỉ xoá khi Ân đồng ý.
 - Kho mã này **công khai**. Không ghi mật khẩu, khoá, dữ liệu hay địa chỉ IP của người chơi vào bất cứ file nào.
 
 ## Cách làm việc với chủ dự án
@@ -15,7 +16,7 @@ Game nhập vai đánh theo lượt trên trình duyệt, thiên về chữ và 
 - Chỉ hỏi khi thật sự cần. Còn lại chọn mặc định hợp lý rồi nói rõ đã chọn gì.
 - Hỏi trước, nêu đúng tên việc, khi: xoá hoặc đổi dữ liệu người chơi không hoàn lại được, xoá release/thẻ/bảng, đổi luật đang có người dùng.
 - Không bao giờ nhập mật khẩu thay Ân. Với D1 chỉ chạy lệnh đọc (`SELECT`), trừ khi được cho phép cụ thể.
-- Luôn nói rõ bản đó **có cần dán lại `worker.js` hay không**.
+- Từ v1.1.5d không còn dán tay `worker.js`: đẩy `main` là trang và máy chủ cùng lên. **Vì vậy test máy chủ phải đạt hết trước khi đẩy `main`.**
 
 ## Lệnh
 
@@ -32,6 +33,7 @@ python3 tests/e2e/tests.py              # toàn bộ, khoảng 15 phút: chạy 
 python3 tests/e2e/tests.py "1.1.5b"     # chỉ các mục có tên chứa chuỗi này
 python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang mới
 cd tests/server && for t in lean era reset retire restore duels season; do python3 $t.py; done
+python3 joined.py                       # trang + máy chủ + Worker chuyển tiếp, chạy bằng wrangler như trên Cloudflare
 ```
 
 - Test đọc bản đã đóng gói, nên **đóng gói cả hai file trước khi test**. Test máy chủ cần Node 22 trở lên (`node:sqlite`).
@@ -47,8 +49,10 @@ cd tests/server && for t in lean era reset retire restore duels season; do pytho
 | `src/state/` | Bản lưu, túi đồ, chuyển đổi save cũ |
 | `src/net/` | `telemetry.js` (dữ liệu chơi, sự đồng ý), `board.js` (bảng, boss mùa, bản sao save) |
 | `src/i18n/` | Bản dịch. Chữ trong mã viết bằng tiếng Anh, tiếng Anh là khoá |
+| `wrangler.jsonc` | Khai báo Worker: tệp tĩnh, `server/worker.js`, D1, nhật ký. Sửa trên Cloudflare sẽ bị lần dựng sau ghi đè |
 | `server/worker.src.js` | Mã máy chủ. `server/schema.sql` là lược đồ, `queries.sql` là các câu hỏi hay dùng |
 | `index.html`, `server/worker.js` | **File sinh ra, không sửa tay**, nhưng có commit |
+| `assets/lib/` | React 18.3.1 và phông Noto Serif. Trình duyệt giữ một năm: đổi nội dung thì **đổi tên tệp** |
 | `assets/` | Ảnh, âm thanh, phông biểu tượng (`tools/icon_marks.py` dựng từ `tools/marks/`) |
 | `docs/GAME_DEV_NOTES.md` | Sổ tay lịch sử. Mục 11 tả hiện trạng tại v1.1.4b; phần mới hơn xem nhật ký trong game và file này |
 
@@ -59,7 +63,7 @@ cd tests/server && for t in lean era reset retire restore duels season; do pytho
 **Đổi luật chiến đấu** (kết quả một trận có thể khác đi) thì:
 1. tăng `ENGINE_VER` trong `src/engine/pvp.js` (game cũ sẽ bị từ chối ghi boss mùa và song đấu, trận dở bị bỏ);
 2. cân nhắc làm trống bảng: `PVP_SEASON` (pvp.js) và `SEASON` (worker.src.js) phải giống nhau; cất bảng cũ sang bảng khác tên theo mẫu `resetReady`, không xoá;
-3. dán lại `worker.js`. Chỉ đổi giao diện thì không cần tăng hay dán.
+3. đóng gói lại `server/worker.js`. Chỉ đổi giao diện thì không cần tăng `ENGINE_VER`.
 
 **Bản lưu.** Mọi đường nạp save đều qua `migrateSave` (`src/state/save.js`). Cần đổi save thì thêm một dấu riêng như `bal` trong `rebalance.js`. **Không tăng `ERA`**: nó xoá toàn bộ nhân vật của người chơi. Phải thử với save cũ thật.
 
@@ -69,6 +73,9 @@ cd tests/server && for t in lean era reset retire restore duels season; do pytho
 - 100.000 lượt gọi máy chủ mỗi ngày, D1 5 triệu dòng đọc và 100.000 dòng ghi mỗi ngày, 0,5 GB nhật ký Observability mỗi ngày.
 - Mọi lệnh gọi máy chủ phải **có khoảng chờ khi bị từ chối**, gom nhiều việc vào một lần gọi, và không quét cả bảng. `tests/server/lean.py` canh việc này.
 - Từ v1.1.5c game gửi kèm `g` (số phiên bản) khi gọi máy chủ. Nơi gọi không có `g` là trang cũ còn mở: máy chủ bắt nó chờ 15 phút sau 60 lần vượt ải hoặc 100 sự kiện trong một giờ.
+- Tệp tĩnh miễn phí, không tính vào 100.000 lượt. Chỉ đường dẫn không trùng tệp nào mới gọi máy chủ.
+- Mọi câu trả lời có `gv` (phiên bản game của máy chủ). Tab cũ hơn sẽ hiện nút "Có bản mới · Tải lại". Xem nhanh bản đang chạy: `/config`.
+- Cloudflare dựng cả nhánh `dev` thành bản xem thử, cố ý **không nối D1** (`previews` trong `wrangler.jsonc`); máy chủ cũng chỉ trả lời ở các địa chỉ trong `HOSTS`. Khối `previews` phải có, thiếu thì `dev` dựng lỗi.
 - Từng có hai sự cố: đếm sự kiện quét cả bảng (v1.1.4e), và vòng lặp gọi lại khi máy chủ không nhận ra sự đồng ý (v1.1.5c).
 
 **Chống gian lận.** Không tin con số trình duyệt gửi lên. Thẻ nhân vật được kiểm ở `cardProblem`; trang bị và công pháp phải từng xuất hiện trong một lần vượt ải đã ghi.
@@ -89,28 +96,30 @@ cd tests/server && for t in lean era reset retire restore duels season; do pytho
 
 ## Phát hành
 
-1. Đổi số phiên bản ở: `src/page.html` (tiêu đề), `src/ui/settings.jsx`, `src/ui/app.jsx`, `package.json` (đuôi chữ viết `1.1.5-c`), mục mới đầu `src/ui/changelog.jsx`, dòng đầu `server/worker.src.js` nếu máy chủ đổi, và chỗ so `CHANGE_LOGS[0].ver` trong `tests/e2e/tests.py`.
+1. Đổi số phiên bản ở: `src/page.html` (tiêu đề), `src/ui/settings.jsx`, `src/ui/app.jsx`, `package.json` (đuôi chữ viết `1.1.5-c`), mục mới đầu `src/ui/changelog.jsx`, dòng đầu `server/worker.src.js` nếu máy chủ đổi, phiên bản trong `README.md`, và chỗ so `CHANGE_LOGS[0].ver` trong `tests/e2e/tests.py`.
 2. Đóng gói cả hai file, chạy toàn bộ test.
 3. Commit ở `dev`, gộp vào `main` bằng `git merge --no-ff dev -m "Release vX"`, đẩy cả hai, rồi quay lại `dev`.
 4. Chờ bước dựng của Cloudflare xong, so SHA-256 của `index.html` trên trang thật với bản trong repo.
-5. Nếu cần: đưa Ân `server/worker.js` để dán vào Worker `homa-telemetry` rồi bấm Deploy, ngay sau bước 3.
+5. Mở `/config` trên trang thật: `gv` phải đúng phiên bản mới; `/b/board` phải trả lời.
 6. Chuẩn bị release đầy đủ bằng tiếng Việt để **Ân chỉ bấm Publish** (ví dụ `gh release create vX --target main --draft --notes-file …`).
 7. Kiểm tra lại: bảng, máy chủ, thẻ.
 
-- Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu; nội dung cập nhật nằm trong Nhật ký cập nhật của game.
+- Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (24/12/2026, v1.1.5c)
+## Hiện trạng (24/12/2026, v1.1.5d)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
+- v1.1.5e: tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.5f: gộp các lệnh gửi thành một gói. v1.2.0: đấu trường PvP thời gian thực (luật đấu chờ Ân duyệt). Đã trao đổi hướng làm ngày 24/12, **chờ Ân duyệt từng bản**.
+- Cần Ân quyết: đặt lịch dọn dữ liệu cũ (hàm `scheduled` có sẵn nhưng chưa bao giờ chạy; xoá hẳn song đấu quá 7 ngày, trận boss quá 60 ngày, dữ liệu quá 330 ngày).
 - Đuôi chữ: 36 biểu tượng chiêu thức vẽ riêng; thay dần biểu tượng mượn.
 - Đuôi số: tẩy luyện từ lần hai chỉ chọn giữa thuộc tính ban đầu và thuộc tính của lần đầu, cách tính số giữ nguyên.
 - Cần Ân quyết: chiêu Kích nổ không mạnh lên theo phẩm chất công pháp.
 - Ý tưởng để sau: truyện theo nhân vật (mới duyệt truyện hệ Hoả), huân chương và chân dung theo bậc, nhiệm vụ phe, tên miền riêng, tài khoản.
 
-**Hạn chế đã biết:** chưa thử trên Safari và Firefox; React tải từ unpkg nên lần mở đầu cần mạng; README còn ghi phiên bản 1.1.4b.
+**Hạn chế đã biết:** chưa thử trên Safari và Firefox.
 
 Khi một bản mới ra hoặc một quy tắc đổi, cập nhật lại mục Hiện trạng và quy tắc liên quan trong file này.

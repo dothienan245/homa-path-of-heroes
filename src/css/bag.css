@@ -42,5 +42,6 @@
 .advp-g.res{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.advp .adv-row{gap:5px}
 @media (max-width:760px){.advp .adv-swap .icell{--cell:34px;width:34px;height:34px}.advp .adv-swap .ic-lv,.advp .adv-swap .ic-set{font-size:.55rem;padding:1px 3px}.advp .adv-arr{font-size:.8rem}.advp-p{flex-wrap:wrap;gap:2px 8px}.advp-s .sw-g{gap:0 8px;font-size:var(--fs-xs)}}
 .gh2 .wb-a{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:760px) and (max-height:500px){.gh2 .wb-a{gap:3px}.gh2 .wb-a .btn{padding:0 1px;font-size:var(--fs-2xs);gap:2px;overflow:hidden}}
+@media (max-width:760px) and (max-height:500px){.gh2 .wb-a{display:flex;gap:3px}.gh2 .wb-a .btn{flex:1 1 auto;min-width:0;padding:0 1px;font-size:var(--fs-2xs);gap:2px;overflow:hidden}
+  .gh2 .gh-t{gap:3px}.gh2 .gh-t .btn{padding:0 4px;font-size:var(--fs-xs)}}   /* v1.1.5d: measured with the real font */
 .icell[class*="r--"]:not(.empty),.icell.has-art,.up-pic[class*="r--"],.art-tile[class*="r--"],[data-theme="kim-da"] :is(.icell[class*="r--"]:not(.empty),.up-pic[class*="r--"],.art-tile[class*="r--"]){background-color:#ecdcb8!important}

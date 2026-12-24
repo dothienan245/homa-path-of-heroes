@@ -2,7 +2,11 @@
 //   1 = a small summary (highest stage, play time, deaths), to see where players stop;
 //   2 = detailed fights (stages, deaths, choices) and the Hero Board, to tune the balance.
 // Nothing is recorded before the player agrees. No name, IP address or device details are sent.
-const TEL_URL="https://homa-telemetry.do-thienan-contact.workers.dev";
+// v1.1.5d: the server lives under the game's own address (server/worker.src.js, wrangler.jsonc). It stays written out: the old page and localhost ask it from elsewhere
+const TEL_URL="https://con-duong-anh-hung.do-thienan-contact.workers.dev";
+// v1.1.5d: every answer of the server says which version of the game it belongs to (gv). A tab left open for days learns from it that it is old, without asking for it
+const NEWER=(()=>{let v=null;const heard=new Set();const key=x=>{const m=/^v(\d+)\.(\d+)\.(\d+)([a-z]?)$/.exec(String(x||""));return m?((+m[1]*1e3+ +m[2])*1e3+ +m[3])*100+(m[4]?m[4].charCodeAt(0)-96:0):0};
+  return{see(j){const n=j&&j.gv;if(n&&key(n)>key(v||CHANGE_LOGS[0].ver)){v=n;heard.forEach(f=>f(v))}return j},get:()=>v,on(f){heard.add(f);return()=>heard.delete(f)}}})();
 const TEL_VER="1.1.3c";   // the text the player agrees to. v1.1.2c: heroes are entered on the board automatically; v1.1.3c: a copy of the save is kept for the recovery code
 function hash8(x){let h=2166136261;const s=String(x||"");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
 const TEL=(()=>{
@@ -21,7 +25,7 @@ const TEL=(()=>{
     const body=JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,id:st.id,ev:batch});const drop=()=>{const ss=new Set(batch.map(e=>e.s));st.out=st.out.filter(e=>!ss.has(e.s));save()};
     if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(TEL_URL+"/e",new Blob([body],{type:"text/plain"})))drop()}catch(e){}return Promise.resolve(true)}
     busy=true;inflight=fetch(TEL_URL+"/e",{method:"POST",body,headers:{"content-type":"text/plain"},keepalive:true}).then(r=>r.json().catch(()=>({}))
-      .then(j=>{if(j&&j.pause)paused=true;if(j&&j.error==="l2"){if(!tellAgain())wait(10*60e3)}else if(r.ok||r.status===400){drop();miss=0}else wait(j&&j.wait);return r.ok})).catch(()=>{wait();return false}).finally(()=>{busy=false;inflight=null});return inflight};
+      .then(j=>{NEWER.see(j);if(j&&j.pause)paused=true;if(j&&j.error==="l2"){if(!tellAgain())wait(10*60e3)}else if(r.ok||r.status===400){drop();miss=0}else wait(j&&j.wait);return r.ok})).catch(()=>{wait();return false}).finally(()=>{busy=false;inflight=null});return inflight};
   const flushAll=async()=>{for(let i=0;i<8&&st.out.length&&!paused;i++){const ok=await send();if(!ok)break}};
   // v1.1.5c: the agreement is never pushed out of the queue, and a server that does not know of it is told again (it is the player's own answer, kept here)
   let told=0;const trim=()=>{if(st.out.length>300){const n=st.out.length-300;let k=0;st.out=st.out.filter(e=>e.k==="consent"||k++>=n)}};

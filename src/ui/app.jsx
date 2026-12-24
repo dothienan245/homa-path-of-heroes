@@ -666,7 +666,8 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.5c</span>
+        <span className="c-2 fs-sm ls-2">v1.1.5d</span>
+        <NewVer/>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
@@ -707,6 +708,7 @@ function App(){
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
         <span className="c-2 fs-sm run-where">{run.replay?<React.Fragment><b className="rp-t">Replay</b><span> · </span><span data-notr>{run.replay.name}</span></React.Fragment>:run.mode==="season"?"Season boss":run.mode==="pvp"?"Duel":<React.Fragment>{`Stage ${run.stage}`}<span> · </span>{MODES[run.mode]?.name}</React.Fragment>}</span>
+        {!run.replay&&run.mode!=="pvp"&&run.mode!=="season"&&<NewVer/>}
         <CurrencyBar p={run}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
