@@ -1,4 +1,4 @@
-// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.5b
+// Path of Heroes telemetry, feedback and Hero Board (Cloudflare Worker, D1 binding named DB). v1.1.5c
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
 // Hero Board (v1.1.1): POST /b/log (Endless clears), POST /b/publish, GET /b/board, GET /b/hero, POST /b/card (v1.1.2c),
 //   POST /b/duel (v1.1.3: starts a duel — the server picks the seed), POST /b/battle (v1.1.3: the skills pressed; the server fights the duel again
@@ -51,7 +51,10 @@ const resetReady = env => pastMade || (pastMade = (async () => {
 })().catch(e => { pastMade = null; throw e }));
 const eraReady = env => eraFirst(env).then(() => resetReady(env));
 const archived = async (env, h) => { for (const t of ["saves", "heroes"]) { try { if (await env.DB.prepare(`SELECT 1 FROM ${t}${OLD} WHERE rc = ?`).bind(h).first()) return true } catch { } } return false };
-const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, NEW_BEST_GAP = 3e3, MIN_SEC = 15, MAX_CLEARS_HOUR = 1200, BACKFILL = 7 * 24 * HOUR, EV_HOUR = 6000, GI_KEPT = 800;
+const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, NEW_BEST_GAP = 3e3, MIN_SEC = 15, MAX_CLEARS_HOUR = 1200, BACKFILL = 7 * 24 * HOUR, EV_HOUR = 6000, GI_KEPT = 800, CLEAR_ROWS = 150, LOG_MAX = 50;
+// v1.1.5c: games before 1.1.5c (no g in what they send) talk to the server after every single stage. Above this many clears or events in an hour they are asked to
+// wait 15 minutes; they keep what they wanted to send
+const OLD_CLEARS = 60, OLD_EVENTS = 100, OLD_WAIT = 15 * 60e3;
 // season boss, what the server checks besides fighting the battle again: how many battles a browser starts, leaves and gets refused, and how long one took.
 // The game cannot press skills faster than one every 150 ms (2× speed), so less than 120 ms a skill was not played.
 const RUNS_HOUR = 40, LEFT_HOUR = 10, REFUSED_DAY = 5, ACT_MS = 120, RUN_LIFE = 3 * HOUR;
@@ -312,7 +315,13 @@ async function boardPost(path, d, env, origin, now, ver) {
     return json({ ok: 1, kept: keep ? 1 : 0 }, origin);
   }
   // logging clears, publishing and PvP need the detailed play data agreement (level 2)
-  if (!(await hasL2(env, d.id))) return json({ ok: 0, error: "l2" }, origin, 403);
+  // v1.1.5c: a browser that waited out an outage could lose its agreement from the queue. It was then refused for ever and asked again after every stage, five
+  // questions a time. The game sends clears only after the player has agreed, so a parcel of clears brings the agreement along; it is written down as such.
+  if (!(await hasL2(env, d.id))) {
+    if (path !== "/b/log" || !okHid(hid) || !Array.isArray(d.ev) || !d.ev.length) return json({ ok: 0, error: "l2", wait: 10 * 60e3 }, origin, 403);
+    await env.DB.batch([env.DB.prepare("UPDATE meter SET l2 = 1 WHERE pid = ?").bind(d.id),
+      env.DB.prepare("INSERT OR IGNORE INTO evb (pid, s0, s1, ver, n, data, rcv) VALUES (?, 0, 0, ?, 1, ?, ?)").bind(d.id, ver, JSON.stringify([{ s: 0, t: now, lvl: 2, k: "consent", best: 0, by: "clears" }]), now)]);
+  }
   if (path === "/b/save") {   // v1.1.3c: a copy of the whole save; the newest one per hero is kept
     if (okHid(hid) && d.drop) {   // the player switched the copy off
       await savesReady(env); await env.DB.prepare("DELETE FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id).run(); return json({ ok: 1 }, origin);
@@ -344,27 +353,29 @@ async function boardPost(path, d, env, origin, now, ver) {
   if (path === "/b/log") {
     if (!okHid(hid) || !Array.isArray(d.ev)) return json({ error: "input" }, origin, 400);
     const [[row], old, [hero]] = await ask(env, HEAD(env, hid),
-      env.DB.prepare("SELECT h FROM clears WHERE hid = ? AND h IN (SELECT value FROM json_each(?))").bind(hid, JSON.stringify(d.ev.slice(0, 10).map(e => String(e && e.h || "")))),
+      env.DB.prepare("SELECT h FROM clears WHERE hid = ? AND h IN (SELECT value FROM json_each(?))").bind(hid, JSON.stringify(d.ev.slice(0, LOG_MAX).map(e => String(e && e.h || "")))),
       env.DB.prepare("SELECT best, status, why, season, nxt FROM heroes WHERE hid = ?").bind(hid));
     const hd = await headOf(env, hid, row), hr = hourOf(now), inHour = hd.hr === hr ? hd.n || 0 : 0;
     if (inHour >= MAX_CLEARS_HOUR) return json({ error: "rate", wait: (hr + 1) * HOUR - now }, origin, 429);   // without "ok" the game keeps the clears and sends them later
+    if (!d.g && inHour >= OLD_CLEARS) return json({ error: "rate", wait: OLD_WAIT }, origin, 429);
     let last = hd.h ? { seq: hd.seq, h: hd.h, t: hd.t, st: hd.st } : null, high = hd.hi || 0; const since = hd.good || 0;
     const clean = [];
     const seen = new Set(old.map(x => x.h));
-    const rows = []; let broke = 0, top = 0;
-    for (const e of d.ev.slice(0, 10)) {
+    // v1.1.5c: the first 150 clears of an hour and every new best are kept as rows; the others only move the head on. One very fast browser used up the day's writes
+    const rows = []; let broke = 0, top = 0, added = 0; const many = inHour >= CLEAR_ROWS;
+    for (const e of d.ev.slice(0, LOG_MAX)) {
       if (!e || !Number.isInteger(e.seq) || !Number.isInteger(e.st) || e.st < 1 || e.st > 100000 || typeof e.gh !== "string" || !Number.isInteger(e.pw) || !okGi(e.gi)) continue;
       if (typeof e.t !== "number" || e.t > now + 5 * 60e3 || e.t < now - BACKFILL) continue;
       if (e.h !== hash28(`${e.ph || ""}|${hid}|${e.seq}|endless|${e.st}|${e.t}|${e.gh}|${e.pw}|${e.gi.join(",")}`)) continue;
-      if (seen.has(e.h)) continue; seen.add(e.h);
+      if (seen.has(e.h) || many && last && (e.h === last.h || e.seq <= last.seq && e.t <= last.t)) continue; seen.add(e.h);
       // a chain that does not continue from the server's last clear (an older save, another device) is flagged
       // so is a jump of many stages in less time than they take (after a first clear; sharing may have been off in between)
       const jump = high && e.st - high > 1 && now - since < (e.st - high) * STAGE_SEC * 1000;
-      const brk = last && (e.ph !== last.h) || jump ? 1 : 0; if (!brk) { high = Math.max(high, e.st); clean.push(e.gi.join(",")) }
+      const brk = last && (e.ph !== last.h) || jump ? 1 : 0, best = e.st > high; if (!brk) { high = Math.max(high, e.st); clean.push(e.gi.join(",")) }
       // v1.1.2b: a fast clear still counts (strong heroes clear early stages in 5–9 s); it is only marked for reading in D1
       const fast = last && e.ph === last.h && e.t - last.t < MIN_SEC * 1000 ? 1 : 0;
       broke = Math.max(broke, brk);
-      rows.push(env.DB.prepare("INSERT OR IGNORE INTO clears (hid, seq, season, ver, st, t, gh, gi, pw, h, ph, brk, fast, rcv) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      added++; if (inHour + added <= CLEAR_ROWS || best) rows.push(env.DB.prepare("INSERT OR IGNORE INTO clears (hid, seq, season, ver, st, t, gh, gi, pw, h, ph, brk, fast, rcv) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(hid, e.seq, SEASON, ver, e.st, e.t, e.gh, e.gi.join(","), e.pw, e.h, e.ph || "", brk, fast, now));
       last = { seq: e.seq, h: e.h, t: e.t, st: e.st }; if (!brk) top = Math.max(top, e.st);
     }
@@ -372,7 +383,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     const listed = hero && hero.season === SEASON && hero.status !== "removed";
     // an entry on the board follows its logged season best
     if (listed) rows.push(env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN ? AND why = 'older save' THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?").bind(top, broke ? 0 : 1, last ? last.h : null, now, hid));
-    const added = rows.length - (listed ? 1 : 0), gi = clean.length ? addFps(hd.gi, clean) : hd.gi;
+    const gi = clean.length ? addFps(hd.gi, clean) : hd.gi;
     if (added) rows.push(HEAD_SET(env, hid, { ...last, hi: Math.max(hd.hi || 0, top), hiat: top > (hd.hi || 0) ? now : hd.hiat, good: clean.length ? now : hd.good, gi, hr, n: inHour + added }));
     if (rows.length) await env.DB.batch(rows);
     if (listed) {
@@ -551,6 +562,7 @@ async function serve(req, env) {
       const m = await meterOf(env, d.id), hr = hourOf(now), n = m.hr === hr ? m.n : 0;
       // above the hourly limit the parcel is let go and the game told so: answering "later" made every game send it again and again
       if (n >= EV_HOUR && !ev.some(e => e.k === "consent")) return json({ ok: 0, full: 1, pause: PAUSED }, origin);
+      if (!d.g && n >= OLD_EVENTS && !ev.some(e => e.k === "consent")) return json({ error: "rate", wait: OLD_WAIT }, origin, 429);
       let l2 = m.l2 ? 1 : 0;
       // a detailed (level 2) stream must start with its consent event (v1.1.2c: asked from the start, not at Endless 20)
       if (ev.some(e => e.lvl === 2)) {
@@ -594,6 +606,12 @@ async function serve(req, env) {
         env.DB.prepare("DELETE FROM heroes WHERE pid = ?").bind(d.id)]);
       return json({ ok: 1 }, origin);
     }
+    // v1.1.5c: games before 1.1.5c (they do not send g) ask to be entered again after every stage as long as the answer is no. One open tab on Auto asked 100,000 times a day.
+    // They are told that the entry waits, which is true: it goes up once the page has been loaded again. They then ask once in ten minutes
+    if (url.pathname === "/b/publish" && !d.g) { const r = await boardPost(url.pathname, d, env, origin, now, ver);
+      if (![400, 403, 410].includes(r.status)) return r;
+      const x = okHid(d.hid) ? await HEAD(env, d.hid).first() : null;   // its best stage goes along: 1.1.4e asks again as soon as a stage lies above it
+      return json({ ok: 1, status: "wait", why: "reload", wait: 1, best: Math.max(x && x.season === SEASON && x.hi || 0, BOARD_FROM) }, origin) }
     if (url.pathname.startsWith("/b/")) return boardPost(url.pathname, d, env, origin, now, ver);
     return json({ error: "route" }, origin, 404);
 }

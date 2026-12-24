@@ -18,13 +18,16 @@ const TEL=(()=>{
   // v1.1.4e: a server that says no is left alone for a while (30 s, then longer, at most 15 minutes, or as long as it asks for). Before, every new event sent the whole waiting parcel again
   let hold=0,miss=0;const wait=ms=>{miss++;hold=Date.now()+Math.min(15*60e3,Math.max(ms||0,30e3*2**Math.min(5,miss-1)))};
   const send=(beacon)=>{if(!TEL_URL||paused||!st.out.length||Date.now()<hold)return Promise.resolve(false);if(busy)return inflight||Promise.resolve(false);const batch=st.out.slice(0,50);
-    const body=JSON.stringify({v:TEL_VER,id:st.id,ev:batch});const drop=()=>{const ss=new Set(batch.map(e=>e.s));st.out=st.out.filter(e=>!ss.has(e.s));save()};
+    const body=JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,id:st.id,ev:batch});const drop=()=>{const ss=new Set(batch.map(e=>e.s));st.out=st.out.filter(e=>!ss.has(e.s));save()};
     if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(TEL_URL+"/e",new Blob([body],{type:"text/plain"})))drop()}catch(e){}return Promise.resolve(true)}
     busy=true;inflight=fetch(TEL_URL+"/e",{method:"POST",body,headers:{"content-type":"text/plain"},keepalive:true}).then(r=>r.json().catch(()=>({}))
-      .then(j=>{if(j&&j.pause)paused=true;if(r.ok||r.status===400){drop();miss=0}else wait(j&&j.wait);return r.ok})).catch(()=>{wait();return false}).finally(()=>{busy=false;inflight=null});return inflight};
+      .then(j=>{if(j&&j.pause)paused=true;if(j&&j.error==="l2"){if(!tellAgain())wait(10*60e3)}else if(r.ok||r.status===400){drop();miss=0}else wait(j&&j.wait);return r.ok})).catch(()=>{wait();return false}).finally(()=>{busy=false;inflight=null});return inflight};
   const flushAll=async()=>{for(let i=0;i<8&&st.out.length&&!paused;i++){const ok=await send();if(!ok)break}};
+  // v1.1.5c: the agreement is never pushed out of the queue, and a server that does not know of it is told again (it is the player's own answer, kept here)
+  let told=0;const trim=()=>{if(st.out.length>300){const n=st.out.length-300;let k=0;st.out=st.out.filter(e=>e.k==="consent"||k++>=n)}};
+  const tellAgain=()=>{if(!on(2)||Date.now()-told<10*60e3)return false;told=Date.now();if(!st.out.slice(0,50).some(e=>e.k==="consent"&&e.lvl===2)){st.seq=(st.seq||0)+1;st.out.unshift({s:st.seq,t:Date.now(),lvl:2,k:"consent",best:0,again:1});save()}return true};
   const push=(lvl,k,data,force)=>{if(!force&&!on(lvl))return;st.seq=(st.seq||0)+1;st.out.push({s:st.seq,t:Date.now(),lvl,k,...data});
-    if(st.out.length>300)st.out=st.out.slice(-300);save();if(st.out.length>=40)send()};
+    trim();save();if(st.out.length>=40)send()};
   // v1.1.5: falling again and again on the same stage is one line with a count (x), not one line per fall
   const again=(k,cid,data)=>{if(!on(2))return;const c=charOf(cid),o={c:c.c,n:c.n,...data};
     const e=busy?null:st.out.slice(-6).reverse().find(e=>e.k===k&&["c","n","mode","stage","wave","auto","cl"].every(f=>e[f]===o[f]));if(e){e.x=(e.x||1)+1;e.t1=Date.now();save()}else push(2,k,o)};
@@ -54,6 +57,6 @@ const TEL=(()=>{
     again,
     feedback:(o)=>{if(!TEL_URL)return Promise.resolve(false);return fetch(TEL_URL+"/f",{method:"POST",body:JSON.stringify({v:TEL_VER,id:st.id,...o}),headers:{"content-type":"text/plain"}})
       .then(r=>r.ok).catch(()=>false)},
-    flush:()=>send(),flushAll,held:()=>Date.now()<hold,
+    owes:()=>st.out.some(e=>e.k==="consent"),tellAgain,flush:()=>send(),flushAll,held:()=>Date.now()<hold,
   };
 })();
