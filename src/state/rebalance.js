@@ -11,7 +11,7 @@ function renewArt(a){const sc=SCHOOL_MAP[a.schoolId];if(!sc||!Array.isArray(a.mo
   return{...a,baseMoves:sc.moves.map(m=>({...m})),moves:sc.moves.map((b,i)=>{const m=a.moves[i]||{};return{...levelMove(b,i,Math.max(0,Math.min(15,m.skillLv|0)),m.br||{},sc.branches),id:m.id||uid()}})}}
 // v1.1.6 (bal 2) — "Let the AI arrange" used to write fixed rules (longest cooldown first), which switched the real AI off. A plan that is exactly what that button
 // wrote goes back to "AI decides"; a plan the player changed by hand stays
-function oldArrange(mv){const support=m=>(m.power||0)<0.5&&/heal|shield|def|buff/.test(m.type+" "+(m.eff||""));
+function oldArrange(mv){const support=m=>(m.power||0)<0.5&&/heal|shield|def|buff/.test(m.type+" "+(m.eff||""))||m.type==="def_shield"||m.type==="buff_def";
   const freq=mv.map((m,i)=>i&&support(m)?"lowhp":"always"),rank=i=>i===0?-1:(freq[i]==="lowhp"?100:0)+(mv[i].cd||0)*10+(mv[i].power||0)*5;
   return{freq,order:mv.map((_,i)=>i).sort((a,b)=>{if(a===0)return 1;if(b===0)return-1;if(freq[a]!==freq[b])return freq[a]==="lowhp"?-1:1;return rank(b)-rank(a)})}}
 // manuals read since then can turn the order around, so it is compared with what the button gives now and what it gave at +0

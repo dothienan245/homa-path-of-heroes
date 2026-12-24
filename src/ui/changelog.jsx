@@ -5,7 +5,7 @@ const CHANGE_LOGS=[
     {cat:"Martial Arts",items:["One AI for all skills: the button now hands every skill to the AI that already played them best. Orders written by the old button were switched to it", "The preview of the next turns asks the same AI", "Martial arts have their own drop chances: fewer Common and Uncommon, more Rare and Epic. Legendary and Mythic stay as they were", "At +4, +9 and +14 the ink no longer runs up the first branch by itself. It waits in the middle until you have chosen","On low screens the names of the branches no longer lie on top of each other"]},
     {cat:"Gear",items:["Reforging: the first time you still choose any stat. After that the line changes only between the stat it had and the one you chose. Pieces reforged before this version may choose freely once more"]},
     {cat:"Encyclopedia",items:["What drops: one table for gear, one for martial arts, and what each boss always gives"]},
-    {cat:"Connection",items:["If the game ever breaks down, one button on that screen sends the error to the developer"]}]},
+    {cat:"Connection",items:["Endless clears logged while the connection was down are kept and sent later. They used to be lost, so a new best could be missing from the Hero Board","If the game ever breaks down, one button on that screen sends the error to the developer"]}]},
   {ver:"v1.1.5d",date:"24/12/2026",changes:[
     {cat:"Connection",items:["When a newer version is out, a tab left open says so at the top. One click loads it, and your hero and battle stay as they are","The game brings its own font and libraries, so it starts even when other sites are down"]},
     {cat:"Phone",items:["On small phones the buttons of the Character page and the long lines of the Factions page are no longer cut off"]}]},

@@ -21,7 +21,8 @@ const BOARD=(()=>{
   let inflightB=null;let holdB=0,missB=0;   // v1.1.4e: clears wait as well when the server cannot take them; none is lost
   const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes"||Date.now()<holdB)return Promise.resolve();busy=true;
     const by={};st.out.forEach(e=>{(by[e.hid]=by[e.hid]||[]).push(e)});const[hid,ev]=Object.entries(by)[0];
-    return inflightB=(TEL.owes()?TEL.flushAll():Promise.resolve()).then(()=>post("/b/log",{hid,ev:ev.slice(0,50).map(({hid:_,...e})=>e)})).then(j=>{if(j&&j.error!=="l2"&&(j.ok!==undefined||j._status===400)){const ss=new Set(ev.slice(0,50).map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));missB=0;save()}
+    return inflightB=(TEL.owes()?TEL.flushAll():Promise.resolve()).then(()=>post("/b/log",{hid,ev:ev.slice(0,50).map(({hid:_,...e})=>e)})).then(j=>{if(j&&j.error!=="l2"&&j.error!=="net"&&(j.ok!==undefined||j._status===400)){   // v1.1.6: no connection means "not sent": such clears used to be thrown away, and the board never heard of them
+        const ss=new Set(ev.slice(0,50).map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));missB=0;save()}
         else{if(j&&j.error==="l2")TEL.tellAgain();missB++;   // v1.1.5c: "no agreement known" waits as well; it was asked again after every stage
           holdB=Date.now()+Math.min(15*60e3,Math.max(j&&j.wait||0,30e3*2**Math.min(5,missB-1)))}})
       .finally(()=>{busy=false;inflightB=null})};

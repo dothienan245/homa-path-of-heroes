@@ -12,7 +12,7 @@ function previewPlan(art,run){
   return out;
 }
 // outside a battle the preview needs somebody to fight: the boss of the stage the hero stands before
-function previewFoe(s){const endless=!!s.storyCleared,mode=endless?"endless":"normal",stage=endless?endlessFrom(s):storyFrom(s),tw=stageWaves(mode,stage);
+function previewFoe(s){const live=(s.mode==="endless"||s.mode==="normal")&&s.stage>0,endless=live?s.mode==="endless":!!s.storyCleared,mode=endless?"endless":"normal",stage=live?s.stage:endless?endlessFrom(s):storyFrom(s),tw=stageWaves(mode,stage);
   const mastery=s.mastery||getMasteryBonuses(s.elemId,s.masteryLv||0),maxHp=calcMaxHp(s.equips,stage,s.cl||1,s.buffs,mastery);return{...s,mode,stage,wave:tw,tw,mastery,maxHp,hp:maxHp,targetIdx:0,enemies:[{...makeEnemy(stage,tw,true,0,mode),id:"preview"}]}}
 function SkillPlanModal(p){return <div className="ovl" onClick={p.onClose}><div className="panel panel--main modal fade-in mw-520" onClick={e=>e.stopPropagation()}>
     <div className="modal-h"><span className="modal-t">Skill Settings</span><button className="btn btn--icon" data-close onClick={p.onClose} aria-label="Close">✕</button></div><SkillPlan {...p}/></div></div>}

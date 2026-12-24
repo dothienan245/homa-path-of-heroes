@@ -763,7 +763,7 @@ function App(){
       {askRestart&&<ConfirmModal title={`Start ${MODES[run.mode]?.name||""} again from Stage 1?`} danger={false} confirmLabel="Start from Stage 1"
         onCancel={()=>setAskRestart(false)} onConfirm={()=>{setAskRestart(false);TEL.l2("choice",run.charId,{c:"restart",mode:run.mode,stage:run.stage});onRetry()}}>
         <p className="mb-2">{`You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`}</p>
-        <p>Your level, gear, items and martial arts stay as they are now.</p>{run.mode==="endless"&&<p className="mt-2">Endless then goes on from the new run. You can still go back to your best stage from the Endless card.</p>}</ConfirmModal>}
+        <p>Your level, gear, items and martial arts stay as they are now.</p>{run.mode==="endless"&&<p className="mt-2">Endless then goes on from the new run. You can still go back to any stage you have reached with “Choose a stage”.</p>}</ConfirmModal>}
     </div>)}
   return null;
 }

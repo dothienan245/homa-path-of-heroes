@@ -37,6 +37,6 @@ function FarmHaul({got}){const g=got||{},sum=o=>Object.values(o||{}).reduce((a,b
     {mats.length>0&&<div className="fh-r">{mats.map(([k,l])=><span key={k} className="fs-sm"><span>{l}</span> <b data-notr>{sum(g[k])}</b></span>)}</div>}</div>}
 function FarmDoneModal({run,onAgain,onPick,onMenu}){const f=run.farm;
   return <div className="ovl"><div className="panel panel--main modal ev fade-in mw-520 fd" role="alertdialog" aria-modal="true" aria-label="Series finished">
-    <div className="modal-t mb-2">{`Stage ${run.stage} won ${f.done} times`}</div><FarmHaul got={f.got}/>
-    <div className="row gap-2 jc-c wrap mt-3"><button className="btn" onClick={onMenu}>☰ Main menu</button><button className="btn" onClick={onPick}>Another stage</button><button className="btn btn--primary btn-lg" autoFocus onClick={onAgain}>{`Repeat ${f.n} more`}</button></div>
+    <div className="modal-t mb-2">{f.done===1?`Stage ${run.stage} won`:`Stage ${run.stage} won ${f.done} times`}</div><FarmHaul got={f.got}/>
+    <div className="row gap-2 jc-c wrap mt-3"><button className="btn" onClick={onMenu}>☰ Main menu</button><button className="btn" onClick={onPick}>Another stage</button><button className="btn btn--primary btn-lg" autoFocus onClick={onAgain}>{f.n===1?"Repeat once more":`Repeat ${f.n} more`}</button></div>
   </div></div>}

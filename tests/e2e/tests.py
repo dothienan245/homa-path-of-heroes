@@ -2251,7 +2251,7 @@ def t_v114e(g):
     b.click(); P.wait_for_timeout(300); r["window on best"] = "Stage 34" in P.locator(".stp-n b").inner_text(); P.get_by_role("button", name="Climb from here").click(); P.wait_for_timeout(1800); r["from best"] = run()["stage"] == 34; set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400); home(); abandon(); r["one again"] = cta().strip().endswith("Stage 34"); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400)
     # past the old best the two are one again
     set_run(g, "return {...r,stage:35}"); P.wait_for_timeout(300); home(); abandon(); r["new best"] = cta().strip().endswith("Stage 35") and sv()["achievements"]["endlessBest"] == 35
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Endless then goes on from the new run. You can still go back to your best stage from the Endless card.'].filter(x=>!(x in I18N_VI))") == []
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Endless then goes on from the new run. You can still go back to any stage you have reached with “Choose a stage”.'].filter(x=>!(x in I18N_VI))") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -2440,6 +2440,13 @@ def t_v116(g):
     r["preview"] = P.evaluate("r=>previewPlan(r.martial,r)[0].i===autoChoose(r).mi", {**s, "pCR": 100})
     r["vi"] = P.evaluate("()=>[...CHANGE_LOGS.find(x=>x.ver==='v1.1.6').changes.flatMap(c=>[c.cat,...c.items]),...MAIN_DROPS.map(d=>d.n),'Choose a stage','The boss always drops','Repeats','Climb from here','Repeat this stage','Another stage','Fight it again','Send this error','Let the AI decide everything'].filter(x=>!(x in I18N_VI))") or True
     r["errors"] = [e for e in g.errors if "Failed to load resource" not in e and "ERR_FAILED" not in e][:2] or True
+    # clears wait for a connection; a refusal by the server ends them
+    how = {"net": lambda q: q.abort(), "busy": lambda q: q.fulfill(status=503, body='{"error":"busy"}'), "ok": lambda q: q.fulfill(status=200, body='{"ok":3}')}; got = {}
+    P.route("**/e", lambda q: q.fulfill(status=200, body='{"ok":1}'))
+    for name, h in how.items():
+        P.route("**/b/log", h); up(); got[name] = P.evaluate("async()=>{const p=newPlayer('fire');p.martial=makeMartialItem(1,'normal');let c=null;for(let i=1;i<4;i++)c=BOARD.clear({...p,boardChain:c},20+i);const a=BOARD.waiting();for(let i=0;i<4;i++)await BOARD.flush();return[a>=3,BOARD.waiting()>0]}"); P.unroute("**/b/log")
+    r["clears wait"] = got == {"net": [True, True], "busy": [True, True], "ok": [True, False]} or str(got)
+    if P.get_by_role("button", name="Resume Battle").count(): P.get_by_role("button", name="Resume Battle").first.click(); P.wait_for_timeout(900)
     # the crash screen sends the error when asked to
     sent = []; P.route("**/f", lambda q: (sent.append(q.request.post_data), q.fulfill(status=200, body='{"ok":1}')))
     set_run(g, "return {...r,enemies:null}"); P.wait_for_timeout(500); P.get_by_role("button", name="Send this error").click(); P.wait_for_timeout(400)
