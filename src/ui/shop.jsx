@@ -13,32 +13,23 @@ function shopLock(p,setId,rar){
 function ShopView({player,onBuy}){
   const[set,setSet]=useState("dragon");const[slot,setSlot]=useState("weapon");const[rar,setRar]=useState("epic");
   const ess=player.essence||0;const lock=shopLock(player,set,rar);const price=SHOP_PRICE[rar];
+  // v1.1.5: sets are chosen by their pictures, in the slot that is being bought; the piece itself stands beside its price
+  const pic={type:"equip",slot,setId:set,rarity:rar,level:0,icon:EQUIP_SLOTS.find(x=>x.id===slot).icon};
   return <div className="shop">
-    <div className="panel panel--main shop-head"><span className="shop-ess">✦ <b>{ess}</b></span>
-      <div><div className="fs-md b">Trophies<HelpBtn k="c:hunt"/></div><div className="fs-xs c-2">{`Won by defeating Hunt bosses: Easy ${HUNT_ESSENCE[0]}, Medium ${HUNT_ESSENCE[1]}, Hard ${HUNT_ESSENCE[2]}, Insane ${HUNT_ESSENCE[3]}, +1 per trial seal. Endless milestone bosses also give Trophies the first time.`}</div></div></div>
-    <div className="shop-grid">
-      <div className="panel"><div className="panel-t">Gear of your choice</div>
-        {shopSetGroups().map(({g,sets})=><div key={g.id} className="mb-2"><div className="fs-xs c-2 mb-1">{g.name}</div>
-          <div className="shop-sets">{sets.map(sid=>{const st=SET_MAP[sid];return <button key={sid} className={`btn shop-set${set===sid?" is-sel":""}`} onClick={()=>setSet(sid)} title={setSteps(st).map(([n,b])=>`${n}: ${b.desc}`).join(" · ")}>
-            <span>{st.icon}</span>{st.name}</button>})}</div></div>)}
-        <div className="fs-xs c-2 mb-1 mt-2">Slot</div>
-        <div className="seg wrap">{EQUIP_SLOTS.map(sl=><button key={sl.id} className={`btn${slot===sl.id?" is-sel":""}`} onClick={()=>setSlot(sl.id)}><span>{sl.icon}</span> {sl.name}</button>)}</div>
-        <div className="fs-xs c-2 mb-1 mt-2">Rarity</div>
-        <div className="seg wrap">{["epic","legend","mythic"].map(r=>{const lk=shopLock(player,set,r);return <button key={r} className={`btn r--${r} shop-rar${rar===r?" is-sel":""}`} onClick={()=>setRar(r)}>
-          {R_NAME[r]} <span className="c-g">{`✦${SHOP_PRICE[r]}`}</span>{lk&&<span aria-label="Locked"> 🔒</span>}</button>})}</div>
-        <div className="inset shop-sum mt-3">
-          <div className="f1"><b>{`${R_NAME[rar]} ${EQUIP_SLOTS.find(x=>x.id===slot).name}`}</b> · <span>{`${SET_MAP[set].name} set`}</span>
-            <div className="fs-sm c-2 mt-1"><SetSteps st={SET_MAP[set]}/></div>
-            {lock&&<div className="fs-xs c-d mt-1">{`Locked: ${lock}`}</div>}</div>
-          <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy(makeEquip(1,"endless",{rarity:rar,slot,setId:set}),price)}>{`Buy · ✦${price}`}</button>
-        </div>
-      </div>
-      <div className="panel"><div className="panel-t">Materials</div>
-        <div className="shop-mats">{SHOP_MATS.map(x=><div key={x.k} className="inset shop-mat"><span className="fs-lg">{x.i}</span><span className="f1">{x.n}</span>
-          <span className="fs-xs c-2">{`Owned ${ownedMat(player,x.k)}`}</span>
+    <div className="panel shop-gear"><div className="shop-t"><div className="panel-t">Gear of your choice</div><HelpBtn k="c:hunt"/><span className="shop-ess" title="Trophies">✦ <b data-notr>{ess}</b></span></div>
+      <div className="shop-sets" role="radiogroup" aria-label="Set">{shopSetGroups().flatMap(x=>x.sets).map(sid=>{const st=SET_MAP[sid];return <button key={sid} role="radio" aria-checked={set===sid} className={`btn shop-set${set===sid?" is-sel":""}`} onClick={()=>setSet(sid)} title={setSteps(st).map(([n,b])=>`${n}: ${b.desc}`).join(" · ")}>
+        <GearPic set={sid} slot={slot} glyph={st.icon}/><span className="shop-sn">{st.name}</span></button>})}</div>
+      <div className="shop-ch"><div className="seg" aria-label="Slot">{EQUIP_SLOTS.map(sl=><button key={sl.id} className={`btn${slot===sl.id?" is-sel":""}`} onClick={()=>setSlot(sl.id)}><span>{sl.icon}</span><span className="shop-sl">{sl.name}</span></button>)}</div>
+        <div className="seg" aria-label="Rarity">{["epic","legend","mythic"].map(r=>{const lk=shopLock(player,set,r);return <button key={r} className={`btn r--${r} shop-rar${rar===r?" is-sel":""}`} onClick={()=>setRar(r)}>
+          <span>{R_NAME[r]}</span>{lk&&<span aria-label="Locked">🔒</span>}</button>})}</div></div></div>
+    <div className="panel shop-sum"><div className="shop-big"><ItemCell item={pic} hold={()=>null}/></div>
+      <div className="shop-n"><b>{`${R_NAME[rar]} ${EQUIP_SLOTS.find(x=>x.id===slot).name}`}</b><span className="c-2">{`${SET_MAP[set].name} set`}</span></div>
+      <div className="fs-sm shop-st"><SetSteps st={SET_MAP[set]}/></div>
+      {lock&&<div className="fs-sm c-d">{`Locked: ${lock}`}</div>}
+      <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy(makeEquip(1,"endless",{rarity:rar,slot,setId:set}),price)}>{`Buy · ✦${price}`}</button></div>
+    <div className="panel shop-m"><div className="panel-t">Materials</div>
+      <div className="shop-mats">{SHOP_MATS.map(x=><div key={x.k} className="inset shop-mat"><span className="fs-lg">{x.i}</span><span className="f1"><span>{x.n}</span><span className="fs-xs c-2">{`Owned ${ownedMat(player,x.k)}`}</span></span>
           <button className="btn btn--sm" disabled={ess<x.p} onClick={()=>onBuy(x.make(),x.p)}>{`Buy · ✦${x.p}`}</button></div>)}</div>
-      </div>
     </div>
   </div>;
 }
-

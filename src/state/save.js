@@ -86,7 +86,7 @@ function saveGame(p,r,live){
   const at=Date.now();
   if(!(live&&_disk&&sameHero(_disk.p,p)&&(localStorage.getItem(SAVE_KEY)||"").endsWith(`"savedAt":${_disk.at}}`))){if(!saveToLS(p,at))return false;_disk={p,at}}
   try{
-    if(!r||!ownRun(r)||!RUN_LIVE.includes(r.phase)||r.mode==="normal"&&r.storyCleared&&r.stage>=10&&r.wave>=r.tw&&r.phase==="loot_ready"){localStorage.removeItem(RUN_KEY);return true}
+    if(!r||!ownRun(r)||!RUN_LIVE.includes(r.phase)||storyShut(r,r.mode)){localStorage.removeItem(RUN_KEY);return true}
     const rest={...r};Object.keys(p).forEach(k=>delete rest[k]);rest.log=(r.log||[]).slice(-20);
     localStorage.setItem(RUN_KEY,JSON.stringify({at:_disk.at,cid:p.charId,eng:ENGINE_VER,seed:r._seed??_battleSeed,cds:(r.martial?.moves||[]).map(m=>m?.currentCd||0),run:rest}))}
   catch(e){try{localStorage.removeItem(RUN_KEY)}catch(x){}}
@@ -98,7 +98,7 @@ function wipeHero(cid){try{[SAVE_KEY,backupKey(),brokenKey(),RUN_KEY].forEach(k=
 const saveRun=run=>{const{hero,r}=heroOfRun(run);return saveGame(hero,r,true)};
 // the battle that belongs to this hero, ready to go on; null when there is none or it does not fit
 function readRun(p){try{const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");if(!d||!p)return null;const r=d.run;
-  if(d.at!==p.savedAt||d.cid!==p.charId||d.eng!==ENGINE_VER||!ownRun(r)||!RUN_LIVE.includes(r.phase)||!MODES[r.mode]||!(r.stage>0)||!(r.maxHp>0)||!Array.isArray(r.enemies)||!r.enemies.length)return null;
+  if(d.at!==p.savedAt||d.cid!==p.charId||d.eng!==ENGINE_VER||!ownRun(r)||storyShut(p,r.mode)||!RUN_LIVE.includes(r.phase)||!MODES[r.mode]||!(r.stage>0)||!(r.maxHp>0)||!Array.isArray(r.enemies)||!r.enemies.length)return null;
   const{savedAt,saveVersion,era,...hero}=p;const m=hero.martial;
   return{...r,...hero,martial:m&&m.moves?{...m,moves:m.moves.map((x,i)=>x&&{...x,currentCd:d.cds?.[i]||0})}:m,_seed:d.seed>>>0}}catch(e){return null}}
 function readBackupSave(){try{const b=localStorage.getItem(backupKey());if(!b)return null;const p=migrateSave(JSON.parse(b));return isPlayerSave(p)?p:null}catch(e){return null}}

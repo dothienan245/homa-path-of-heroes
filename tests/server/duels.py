@@ -41,7 +41,7 @@ FIGHT = """async def=>{const j=await BOARD.duel(window.__p.charId,def);if(!j.ok)
 REFORGE = r"""async ([slot,key])=>{const p=window.__p;p.equips=p.equips.map(e=>({...makeEquip(40,"endless",{slot:e.slot,rarity:"mythic"}),level:15}));
  const e=p.equips.find(x=>x.slot===slot),i=e.allSubStats.findIndex(x=>x.key===key);e.allSubStats[i>=0?i:0]={key,val:BASE_SUB.mythic[key][1],rolls:0};
  const st=p.achievements.endlessBest+1;p.achievements.endlessBest=st;p.boardChain=BOARD.clear(p,st);await BOARD.flush();await new Promise(r=>setTimeout(r,3300));
- const j=await BOARD.publish(p),h=(await BOARD.board()).top.find(x=>x.hid===BOARD.hid(p.charId));return[j.ok,h.pw,pvpPower(p),BOARD.bad(p.charId),j]}"""
+ const j=await BOARD.publish(p),h=await BOARD.hero(BOARD.hid(p.charId));return[j.ok,h.pw,pvpPower(p),BOARD.bad(p.charId),j]}"""
 SEND = "async([v,win])=>BOARD.battle(v,win)"
 ok = True
 def check(name, cond, info=""):
@@ -55,7 +55,7 @@ try:
         a, b = gs[0].page, gs[1].page
         A = a.evaluate(MAKE, ["flame", "fire", 24]); B = b.evaluate(MAKE, ["iron", "metal", 22])
         check("both heroes entered", A[1] and B[1], (A, B))
-        top = {x["hid"]: x["pw"] for x in a.evaluate("async()=>(await BOARD.board()).top")}
+        top = {h: json.loads(call("/b/hero?hid=" + h, method="GET")[1])["pw"] for h in (A[0], B[0])}
         check("board Power is the server's and equals the main menu", top.get(A[0]) == A[3] and A[3] == A[2], (top, A))
         for i in range(6):
             f = a.evaluate(FIGHT, B[0]); j = a.evaluate(SEND, [f["pvp"], f["win"]])
@@ -69,7 +69,7 @@ try:
         f = a.evaluate(FIGHT, B[0]); j = b.evaluate(SEND, [f["pvp"], f["win"]]); check("another browser cannot send it", j.get("error") == "none", j)
         st, body = call("/b/battle", json.dumps({"v": "1.1.2c", "id": "testbrowser0aaaa", "atk": A[0], "def": B[0], "r": {"win": True}}), "POST"); check("an old game is told to reload", st == 409, body)
         d = json.loads(call("/__dump")[1]); check("nothing else was recorded", len(d["pvp"]) == 6, len(d["pvp"]))
-        j = b.evaluate("async()=>{await new Promise(r=>setTimeout(r,3300));const p=window.__p;p.elemId='earth';p.elem=ELEM_MAP.earth;const r=await BOARD.publish(p);const h=(await BOARD.board()).top.find(x=>x.hid===BOARD.hid(p.charId));const again=await BOARD.publish(p);return [r.ok,h.elem,again.error,r]}")
+        j = b.evaluate("async()=>{await new Promise(r=>setTimeout(r,3300));const p=window.__p;p.elemId='earth';p.elem=ELEM_MAP.earth;const r=await BOARD.publish(p);const h=await BOARD.hero(BOARD.hid(p.charId));const again=await BOARD.publish(p);return [r.ok,h.elem,again.error,r]}")
         check("a changed faction shows at once, other updates keep the 10 minutes", j[:3] == [1, "earth", "rate"], j)
         # reforged gear: one line of a +15 piece may be a stat its slot never drops; the entry then follows the hero (it used to stay on the old build)
         for slot, key in (("armor", "atkPct"), ("weapon", "defPct"), ("helmet", "spd"), ("armor", "atkFlat")):
@@ -78,9 +78,10 @@ try:
         check("two lines the slot never drops are refused, and the game knows why", j == ["card", "substat", "substat"], j)
         # opening the tab brings the entry up to date (here: the 10 minutes since the last update have passed on the server)
         call("/__sql", "UPDATE heroes SET pub = pub - 700000")
-        j = b.evaluate("async()=>{const p=window.__p;p.masteryLv=60;const r=await BOARD.refresh(p);const h=(await BOARD.board()).top.find(x=>x.hid===BOARD.hid(p.charId));return[r&&r.ok,h.pw===pvpPower(p),h.why,BOARD.bad(p.charId),await BOARD.refresh(p)]}")
+        j = b.evaluate("async()=>{const p=window.__p;p.masteryLv=60;const r=await BOARD.refresh(p);const h=await BOARD.hero(BOARD.hid(p.charId));return[r&&r.ok,h.pw===pvpPower(p),h.why,BOARD.bad(p.charId),await BOARD.refresh(p)]}")
         check("the entry is brought up to date without a new best, once", j == [1, True, None, None, None], j)
         # through the screen: challenge, Auto, report, "checked by the server"
+        call("/__sql", "UPDATE heroes SET sea = 1000 + best, seat = 1")   # v1.1.5: only who fought the season boss is listed
         a.reload(); a.wait_for_function("window.homaLoaded===true"); a.wait_for_timeout(600)
         a.locator(".hub-tab", has_text="Hero Board").click(); a.wait_for_timeout(1200)
         a.locator(".hb-row:not(.mine)").first.click(); a.locator(".hb-detp .hb-fight").click(); a.wait_for_timeout(1200)

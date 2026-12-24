@@ -45,13 +45,13 @@ try:
         A = a.evaluate(MAKE, ["flame", "fire", 24]); B = b.evaluate(MAKE, ["iron", "metal", 22]); check("both heroes entered", A[1] and B[1], (A, B))
         f = a.evaluate(FIGHT); age(); check("a battle ends and has damage", f.get("phase") == "season_end" and f["r"]["dmg"] > 0, f)
         j = a.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("the server finds the same damage", j.get("ok") == 1 and j["dmg"] == f["r"]["dmg"] and j["rank"] == 1, j); best = f["r"]["dmg"]
-        j = a.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("a battle counts once", j.get("error") == "dup", j)
+        j = a.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("a battle counts once: sent again it answers the same", j.get("dup") == 1 and j["best"] == f["r"]["dmg"], j)
         f = a.evaluate(FIGHT); age(); j = a.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"] * 2]); check("a changed number is refused", j.get("error") == "mismatch", j)
         f = a.evaluate(FIGHT); age(); j = b.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("another browser cannot send it", j.get("error") == "none", j)
         j = b.evaluate("async()=>{const q=JSON.parse(JSON.stringify(window.__p));q.equips[0].allSubStats[0].val=Math.max(1,q.equips[0].allSubStats[0].val-1);return BOARD.boss(q)}"); check("gear no clear has shown is refused", j.get("error") == "gear", j)
         f = b.evaluate(FIGHT); age(); j = b.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("the second hero is recorded", j.get("ok") == 1, j); bb = f["r"]["dmg"]
         d = a.evaluate("async()=>BOARD.board('sea')"); check("the board ranks by damage", [x["sea"] for x in d["top"]] == sorted([best, bb], reverse=True) and d["first"] is None, d)
-        e = a.evaluate("async()=>BOARD.board()"); check("the Endless list still ranks by stage", [x["best"] for x in e["top"]] == [24, 22], e)
+        e = a.evaluate("async()=>BOARD.board()"); check("one list, ranked by the damage dealt to the boss", [x["sea"] for x in e["top"]] == sorted([x["sea"] for x in e["top"]], reverse=True) and e["top"][0]["sea"] > 0, e)
         # basic protection against cheating
         W = "async hid=>{const j=await BOARD.run(hid);if(!j.ok)return j;const x=replaySeason({card:j.card,seed:j.seed,acts:j.acts});return{same:x.ok&&x.res.dmg===j.dmg,dmg:j.dmg}}"
         ha = a.evaluate("()=>BOARD.hid(window.__p.charId)"); hb = b.evaluate("()=>BOARD.hid(window.__p.charId)")
@@ -96,7 +96,7 @@ try:
                 p.locator(".pvp-rep .btn--primary").click(); p.wait_for_timeout(1500); p.locator(".sea-b .btn").first.click(); p.wait_for_timeout(300)
                 c = p.locator(".hb-sheet [data-close]")
                 if c.count() and c.first.is_visible(): c.first.click()
-                p.locator(".sea-b .btn--primary").click(); p.wait_for_timeout(1500); p.screenshot(path=f"{OUT}/{n}_fight.png")
+                p.locator(".sea-p .hb-fight,.sea-b .btn--primary").first.click(); p.wait_for_timeout(1500); p.screenshot(path=f"{OUT}/{n}_fight.png")
                 p.locator(".ctl.auto").click(); p.wait_for_timeout(9000); p.screenshot(path=f"{OUT}/{n}_fight2.png")
                 p.wait_for_selector(".sea-num", timeout=90000); p.wait_for_timeout(1500); p.screenshot(path=f"{OUT}/{n}_result.png")
         check("no page errors", not [x for g in gs for x in g.errors if "Failed to load resource" not in x], [g.errors for g in gs])

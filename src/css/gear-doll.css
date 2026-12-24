@@ -7,7 +7,7 @@
 .ic-lv,.ic-set{color:#fff;background:rgba(24,18,8,.82);font-size:var(--fs-2xs);padding:2px 4px}.ic-lv{top:0;right:0;font-weight:700;border-radius:0 0 0 6px}.ic-set{left:0;bottom:0;font-size:.875rem;border-radius:0 6px 0 0;border:0}
 .bag-up{position:absolute;top:1px;left:2px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:#1f6b2e;color:#fff;font-size:.5625rem;line-height:1;font-weight:700;font-family:sans-serif}
 /* ===== the Character screen: rank and stats | the figure with its six slots | the bag ===== */
-.gh-t{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-seg{display:none}.gh-fac{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:var(--fs-xs);letter-spacing:0;text-transform:none;color:var(--text)}.gh-fac .medal{width:26px;height:26px;font-size:.9375rem}.gh-adv,.gh-off{letter-spacing:0;text-transform:none;white-space:nowrap}
+.gh-t{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-seg{display:none}.gh-adv,.gh-off{letter-spacing:0;text-transform:none;white-space:nowrap}
 .hero-mid>.panel:first-child{flex:1 0 auto;display:flex;flex-direction:column}
 .gear-doll{position:relative;flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .gd-main{--gc:104px;flex:1 1 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;min-height:0;padding:0 14px}
@@ -33,9 +33,11 @@
 .sw-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 16px}.sw-g>div{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.sw-g>div>span{color:var(--text-2)}
 .swap-d .up b,.swap-d b.up{color:#14501f}.swap-d .dn b,.swap-d b.dn{color:var(--danger)}.swap-d .eq b,.swap-d b.eq{color:var(--text-2);font-weight:400}[data-theme="kim-da"] .swap-d .up b,[data-theme="kim-da"] .swap-d b.up{color:#7fd08a}
 @media(min-width:1101px){.gh2{grid-template-columns:minmax(270px,320px) minmax(480px,1.12fr) minmax(400px,1fr)!important}}
+@media(min-width:1101px) and (max-width:1200px){.gh2{grid-template-columns:minmax(238px,.62fr) minmax(400px,1.12fr) minmax(330px,1fr)!important}}   /* v1.1.5: tablets held sideways: the bag ran out of the screen */
 @media(min-width:1101px) and (min-height:980px){.gd-main{--gc:128px;padding:0 30px}}
 @media(min-width:1101px) and (max-height:860px){.gd-main{--gc:84px}.gd-low{flex-basis:232px}.gslot .ic-set{font-size:1.25rem}.gslot .ic-lv{font-size:var(--fs-sm)}.worn-box{gap:4px;padding:7px 10px}.wb-s{gap:1px 18px}.worn-box .up-pic{width:52px;height:52px}}
-@media(min-width:1101px) and (max-height:740px){.gd-main{--gc:74px}.gs-l{font-size:var(--fs-xs)}.gd-low{flex-basis:216px}}
+@media(min-width:1101px) and (max-height:795px){.gd-main{--gc:74px}.gs-l{font-size:var(--fs-xs)}.gd-low{flex-basis:216px}}
+@media(min-width:1101px) and (min-height:741px) and (max-height:765px){.gd-main{--gc:69px}}
 /* narrow or short screens: two columns; rank and stats sit behind the "Stats" button */
 @media (max-width:1100px),(max-height:500px){
   .gh2{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)!important}.gh2>.hero-right{grid-column:auto!important}
@@ -58,9 +60,9 @@
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}
 
 /* v1.1.4c: the head of the gear panel on small screens: the figure already shows the faction, the buttons need the room */
-@media (max-width:1400px){.gh-fl{display:none}}
+.gh-t>.gh-off{margin-left:auto}
 @media (max-height:500px) and (orientation:landscape){.gh-t{gap:5px}.gh-seg .btn{white-space:nowrap;padding:0 8px}.gh-adv,.gh-off{padding:0 8px}.wb-a .btn{font-size:var(--fs-xs);letter-spacing:0}}
-@media (max-height:500px) and (max-width:860px){.gh-fac{display:none}.gh-off{margin-left:auto}}
+@media (max-height:500px) and (max-width:860px){.gh-off{margin-left:auto}}
 @media (max-height:500px) and (max-width:720px){.gh-t>.hq{display:none}.gh-t{gap:3px}.gh-t .btn{font-size:var(--fs-2xs);padding:0 5px}}
 /* a low window on a computer: the six slots got under the list of sets */
 @media (min-width:1101px) and (max-height:700px){.gd-main{--gc:62px;gap:6px}.gs-l{display:none}.gh2 .hero-mid>.panel{overflow:auto}.gh2 .gear-doll{flex:1 0 auto;min-height:452px}}

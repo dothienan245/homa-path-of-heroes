@@ -28,9 +28,7 @@ const ELITE_DEFS=[
   {id:"e_healer",name:"Spirit Healer",color:"#44cc88",hpM:0.9,atkM:0.7,spdM:1.0,skills:[{name:"Staff Hit",cd:0,mult:0.8,aoe:false},{name:"Heal Wave",cd:3,mult:0,aoe:false,heal:15},{name:"Purify",cd:5,mult:0.5,aoe:true,eff:"spd_down",effC:30}]},
   {id:"e_assassin",name:"Shadow Blade",color:"#aa55cc",hpM:0.6,atkM:1.3,spdM:1.4,skills:[{name:"Quick Slash",cd:0,mult:1.1,aoe:false},{name:"Backstab",cd:3,mult:2.0,aoe:false},{name:"Smoke Bomb",cd:5,mult:0.6,aoe:true,eff:"cr_delay",effC:40}]},
 ];
-const ENEMY_EMOJI={hero:"🧙",wolf:"\uE064",tiger:"\uE065",wraith:"\uE066",wind:"\uE067",dragon:"\uE068",thunder_g:"\uE069",phoenix:"\uE06A",celestial:"\uE06B",void_g:"\uE06C",ancient:"\uE06D",golem:"\uE06E",sprite:"\uE06F",bat:"\uE070",archer:"\uE071",hawk:"\uE072",serpent:"\uE073",shade:"\uE074",leech:"\uE075",nightmare:"\uE076",e_knight:"\uE077",e_mage:"\uE078",e_healer:"\uE079",e_assassin:"\uE07A",dream_boss:"\uE07B",hb_drake:"\uE07C",hb_wyvern:"\uE07D",hb_guardian:"\uE07E",hb_tortoise:"\uE07F",hb_phoenix:"\uE080",hb_wind:"\uE081",hb_shadow:"\uE082",hb_wraith:"\uE083"};
-const ENEMY_ICON_UNKNOWN="\uE084";
-const ELITE_EMOJI=ENEMY_EMOJI;
+const ENEMY_ICON_UNKNOWN="\uE084";   // v1.1.5: every enemy has its own picture; this sign is for one without
 // v6.4.4.2: HUNT MODE — 3 Equipment Group Farms
 const HUNT_GROUPS=[
   {id:"hunt_atk",name:"Dragon's Lair",icon:"\uE053",color:"#ff6633",desc:"ATK & Crit sets",

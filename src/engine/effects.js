@@ -9,7 +9,7 @@ const EFFECTS={
   spd_down:{id:"spd_down",kind:"debuff",name:"SPD Down",icon:"🐌",tag:"tag-spd",desc:"Debuff: reduces SPD by 20% for 2 turns. The CR gauge fills slower, so the target gets fewer turns.",dur:2},
   cr_push:{id:"cr_push",kind:"instant",name:"CR Push",icon:"⏩",tag:"tag-spd",desc:"Instant: raises the CR gauge, so the unit acts sooner (CR 100 = its turn).",dur:0},
   cr_delay:{id:"cr_delay",kind:"instant",name:"CR Delay",icon:"⏪",tag:"tag-cc",desc:"Instant: lowers the target's CR gauge by 25 (down to −50), so it acts later.",dur:0},
-  reflect:{id:"reflect",kind:"buff",name:"Reflect",icon:"🔄",tag:"tag-def",desc:"Buff: returns 28% of received DMG back to the attacker for 2 turns.",dur:2},
+  reflect:{id:"reflect",kind:"buff",name:"Reflect",icon:"\uE0A7",tag:"tag-def",desc:"Buff: returns 28% of received DMG back to the attacker for 2 turns.",dur:2},
   bleed:{id:"bleed",kind:"debuff",name:"Bleed",icon:"\uE05E",tag:"tag-dot",desc:"HP-based DoT: deals 5% of target's max HP per turn for 3 turns. Ignores DEF.",dur:3},
   atk_down:{id:"atk_down",kind:"debuff",name:"ATK Down",icon:"⬇",tag:"tag-cc",desc:"Debuff: reduces ATK by 12% for 2 turns. Lowers damage output.",dur:2},
   heal_block:{id:"heal_block",kind:"debuff",name:"Heal Block",icon:"🚫",tag:"tag-eff",desc:"Debuff: prevents all healing (lifesteal, regen, skills) for 2 turns.",dur:2},
@@ -29,7 +29,7 @@ const EFFECTS={
   immortality:{id:"immortality",kind:"buff",name:"Immortality",icon:"\uE05A",tag:"tag-def",desc:"One-time: survives the first lethal hit with 1HP. Consumed after triggering.",dur:0},
   regen:{id:"regen",kind:"buff",name:"Regen",icon:"💚",tag:"tag-hp",desc:"Buff: heals a share of max HP at the start of each turn.",dur:3},
   def_down:{id:"def_down",kind:"debuff",name:"DEF Down",icon:"📉",tag:"tag-def",desc:"Debuff: lowers DEF by a set percentage for a few turns.",dur:2},
-  shred:{id:"shred",kind:"debuff",name:"Armor Shred",icon:"⚒",tag:"tag-def",desc:"Debuff: each stack strips DEF; stacks stay for the wave.",dur:0},
+  shred:{id:"shred",kind:"debuff",name:"Armor Shred",icon:"\uE0A6",tag:"tag-def",desc:"Debuff: each stack strips DEF; stacks stay for the wave.",dur:0},
   // v1.0.7: entries that skills and bosses use but the table lacked (skill tags now come only from this table)
   heal:{id:"heal",kind:"instant",name:"Heal",icon:"✚",tag:"tag-hp",desc:"Instant: restores HP right away.",dur:0},
   lifesteal:{id:"lifesteal",kind:"instant",name:"Lifesteal",icon:"🩸",tag:"tag-hp",desc:"Instant: heals you for part of the damage this skill deals.",dur:0},

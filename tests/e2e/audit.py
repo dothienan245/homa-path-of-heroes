@@ -25,7 +25,7 @@ AUDIT_JS = r"""()=>{
   const dis=!!el.closest(':disabled,[aria-disabled=true]');const need=dis?3:(big?3:4.5);const r=CR(fg,bg);
   if(r<need)txt.push(`${v.slice(0,28)} ${r.toFixed(2)}${dis?' (disabled)':''}`)}
  for(const b of document.querySelectorAll('button,select,label.btn,input[type=text]')){if(!vis(b))continue;
-  if(b.closest('.nav-btn,.hub-tab,.sect-h,.cl-h')||b.matches('.nav-btn,.hub-tab,.sect-h,.cl-h,.btn--ghost,[role=option]'))continue;
+  if(b.closest('.nav-btn,.hub-tab,.sect-h,.cl-h')||b.matches('.ma-s,.ma-gate,.fac-card,.nav-btn,.hub-tab,.sect-h,.cl-h,.btn--ghost,[role=option]'))continue;
   const cs=getComputedStyle(b);const par=bgOf(b.parentElement);const own=P(cs.backgroundColor);const o=opac(b);
   const fill=own&&own.a>0?mix(own,par):par;const fillC=CR(mix(fill,par,o),par);
   const bw=parseFloat(cs.borderTopWidth)||0;const bc=P(cs.borderTopColor);
@@ -61,7 +61,7 @@ def walk(g, theme):
     p.get_by_role("button", name="Set out →").click(); p.wait_for_timeout(400)
     p.reload(); p.wait_for_function("window.homaLoaded===true"); p.wait_for_timeout(300); take(p, "05_continue_screen", found)
     (p.locator(".hub-home").count() or p.get_by_role("button", name="Continue", exact=False).click()); p.wait_for_timeout(300)
-    save_edit(g, lambda s: s.update({"storyCleared": True, "essence": 30, "resetPills": 2, "cl": 10, "huntClears": {"hunt_atk": 2},
+    save_edit(g, lambda s: s.update({"storyCleared": True, "endlessAt": 1, "essence": 30, "resetPills": 2, "cl": 10, "huntClears": {"hunt_atk": 2},
                                      "pills": [{"id": "pl", "type": "special", "subtype": "pill", "name": "Foundation Pill", "icon": "💊", "rarity": "uncommon", "rank": 0, "desc": "", "cp": 0}],
                                      "inventory": [RING, {"id": "st1", "type": "special", "subtype": "enhance_stone", "stackable": True, "name": "Enhance Stone", "icon": "\ue05f", "rarity": "epic", "desc": "", "cp": 0, "count": 2}]}))
     take(p, "10_hub", found)
@@ -83,7 +83,8 @@ def walk(g, theme):
     p.locator(".set-links button", has_text="Change Logs").click(); p.wait_for_timeout(300); take(p, "17_changelog", found); esc(p)
     p.get_by_text("Dragon's Lair", exact=True).click(); p.wait_for_timeout(300); take(p, "18_hunt_prep", found)
     p.locator(".hp-seal").first.click(); p.locator(".hunt-prep .seg button", has_text="Insane").click(); p.wait_for_timeout(150); take(p, "18b_hunt_prep_sel", found); esc(p)
-    p.get_by_text("Story", exact=True).click(); p.wait_for_timeout(500); take(p, "20a_stage_banner", found); p.wait_for_timeout(1300); take(p, "20_battle", found)
+    save_edit(g, lambda s: s.update({"storyCleared": False})); p.wait_for_timeout(300)   # the first stage of Story is the gentlest fight
+    p.locator(".hub-cta").first.click(); p.wait_for_timeout(500); take(p, "20a_stage_banner", found); p.wait_for_timeout(1300); take(p, "20_battle", found)
     nav = p.locator("nav.hub-nav button")
     if p.locator("button.ctl", has_text="Breakthrough").count():
         p.locator("button.ctl", has_text="Breakthrough").click(); p.wait_for_timeout(300); take(p, "21_breakthrough", found)
@@ -106,6 +107,7 @@ def walk(g, theme):
     p.keyboard.press("w"); p.wait_for_timeout(400); take(p, "29b_hub_note", found)
     p.keyboard.press("q"); p.wait_for_timeout(400)
     # death and its dialog: Insane hunt with a fresh character
+    save_edit(g, lambda s: s.update({"storyCleared": True}))
     p.get_by_text("Phoenix Spire", exact=True).click(); p.wait_for_timeout(250)
     p.locator(".hunt-prep .seg button", has_text="Insane").click(); p.get_by_role("button", name="Start Hunt").click(); p.wait_for_timeout(800)
     try: p.get_by_role("button", name="Auto", exact=True).click(timeout=1500)

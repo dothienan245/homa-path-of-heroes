@@ -27,22 +27,11 @@
 .ht-i{font-size:1.375rem;line-height:1}.ht-l{font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em}
 .hub-tab .nav-k{position:absolute;top:4px;right:6px}
 .dot-new{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--panel)}
-.hub-cta{width:100%;min-height:64px;font-size:var(--fs-xl);font-weight:600;margin-bottom:var(--sp-3);background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold-lo)}
 .hub-cta:hover:not(:disabled){background:var(--gold-fill);filter:brightness(1.06);border-color:var(--gold)}
-.hub-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--sp-2)}
-.mode-card{justify-content:flex-start;gap:12px;min-height:92px;padding:var(--sp-2) var(--sp-3);text-align:left;border-left:4px solid color-mix(in srgb,var(--cat) 70%,var(--btn-line))}
-.mode-card.locked{opacity:.55}
-.mc-i{font-size:2.125rem;line-height:1;color:var(--text)}
-.mc-b{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.mc-n{font-size:var(--fs-lg);font-weight:600;color:var(--text)}.mc-d{font-size:var(--fs-sm);color:var(--text-2)}
-.mc-x{font-size:var(--fs-xs);color:var(--text-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.mc-sets{display:inline-flex;gap:4px;font-size:0.9375rem;color:var(--text)}
-.mc-w{display:flex;flex-direction:column;gap:4px;min-width:0}.mc-w>.mode-card{flex:1;width:100%}.mc-best{justify-content:center;flex:none}
-.mc-go{font-size:1.375rem;color:var(--text-2)}
 @media(max-width:720px){.hub-view>.menu-body{flex:none;overflow:visible}.hub .menu-modes{order:-1}.hub .menu-top{gap:var(--sp-2)}.hub .menu-top .nav-end{margin-left:auto;order:2}.hub .cur-bar{order:3}
   .hub .menu-title{font-size:var(--fs-md)}}
 @media(max-width:720px){.hub-nav{padding:var(--sp-1)}.ht-l{font-size:var(--fs-2xs)}.hub-tab{min-height:48px;padding:0 2px}.hub-tab .nav-k{display:none}
-  .cur-l{display:none}.cur-bar{margin-left:0;width:100%}.hub-view>*{margin:var(--sp-2)!important}.hub-modes{grid-template-columns:1fr}.hub-cta{font-size:var(--fs-lg)}}
+  .cur-l{display:none}.cur-bar{margin-left:0;width:100%}.hub-view>*{margin:var(--sp-2)!important}}
 /* ---- hunt preparation */
 .hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);text-align:left}
 .hp-sets,.hp-seals{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1)}
@@ -50,7 +39,7 @@
 /* v1.1.4c: the chosen set with all its steps, 6 pieces included, in a box that keeps its height from set to set */
 .hp-steps{margin-top:6px;padding:8px 12px;font-size:var(--fs-sm);line-height:1.4;min-height:8.6em;box-sizing:border-box}.hp-steps .ss-r{padding:3px 0;gap:14px}
 .hp-seal b{display:block;font-size:var(--fs-sm)}
-.hp-rar{display:flex;flex-wrap:wrap;gap:4px}
+.hp-rar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .hp-r{display:inline-flex;gap:6px;align-items:center;font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--rad-s);background:var(--inset);border:1px solid var(--cat);color:var(--text)}
 .btn:has(>.hp-bf){min-height:44px;padding-left:6px}.hp-bf{display:inline-block;flex:none;width:36px;height:36px;margin-right:2px;vertical-align:middle;border-radius:50%;overflow:hidden;background:var(--inset);border:1px solid var(--line-strong)}
 .hp-boss{padding:var(--sp-2);display:flex;flex-direction:column;gap:var(--sp-2)}
@@ -60,19 +49,20 @@
 .hunt-prep{display:flex;flex-direction:column;overflow:hidden}.hunt-prep>.modal-h,.hp-foot{flex:none}.hunt-prep>.hp-grid{overflow:auto;min-height:0}   /* v1.1.4c: the Start button is always in sight, the choices scroll above it */
 @media(max-width:720px) and (orientation:portrait){.hp-grid{grid-template-columns:1fr}}
 @media(max-height:660px){.hp-foot{margin-top:8px;padding-top:8px}}
-@media(max-height:500px) and (orientation:landscape){.hunt-prep{padding:8px 12px}.hunt-prep>.modal-h{margin-bottom:2px}.hp-steps{font-size:var(--fs-xs);padding:4px 10px}.hp-foot{flex-wrap:nowrap;margin-top:4px;padding-top:5px}.hp-foot>.row{flex:none}.hp-rew{font-size:var(--fs-xs)}.hp-foot .btn-lg{min-height:40px;padding:0 14px}}
+@media(max-height:500px) and (orientation:landscape){.hunt-prep{padding:8px 12px}.hunt-prep>.modal-h{margin-bottom:2px}.hp-steps{font-size:var(--fs-xs);padding:4px 10px}.hp-foot{flex-wrap:nowrap;margin-top:4px;padding-top:5px}.hp-foot>.row{flex:none}.hp-rew{font-size:var(--fs-xs)}.hp-foot .btn-lg{min-height:40px;padding:0 14px}
+  .hp-boss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:6px 8px}.hp-sp{gap:6px;font-size:var(--fs-xs);line-height:1.3}.hp-set.btn{min-height:36px}.hp-grid .mt-3{margin-top:7px}.hp-seal.btn{min-height:38px;padding:2px 8px;line-height:1.2}}
 /* ---- factions (Warframe Syndicates-style) */
-/* ---- shop */
-.shop{display:flex;flex-direction:column;gap:var(--sp-3)}
-.shop-head{display:flex;gap:var(--sp-4);align-items:center}
-.shop-ess{font-size:var(--fs-2xl);color:var(--gold);white-space:nowrap}
-.shop-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--sp-3);align-items:start}
-.shop-sets{display:flex;flex-wrap:wrap;gap:var(--sp-1)}.shop-set{gap:6px}
-.shop-rar{border-color:var(--cat)}
-.shop-sum{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-3);flex-wrap:wrap}
-.shop-mats{display:flex;flex-direction:column;gap:var(--sp-1)}
-.shop-mat{display:flex;gap:var(--sp-2);align-items:center;padding:6px 10px;font-size:var(--fs-sm)}
-@media(max-width:900px){.shop-grid{grid-template-columns:1fr}.shop-head{flex-wrap:wrap}}
+/* ---- shop (v1.1.5): pictures of the sets, the chosen piece beside its price, materials under both */
+.shop{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);grid-template-rows:auto auto;gap:var(--sp-3);align-items:stretch}
+.shop-t{display:flex;align-items:center;gap:8px;margin-bottom:var(--sp-2)}.shop-t .panel-t{margin:0}.shop-ess{margin-left:auto;font-size:var(--fs-lg);color:var(--gold);white-space:nowrap}
+.shop-sets{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.shop-set.btn{flex-direction:column;gap:4px;height:auto;min-height:0;padding:8px 4px;white-space:normal;line-height:1.15}.shop-set .gear-pic,.shop-set img{width:min(72px,82%);height:auto;aspect-ratio:1;object-fit:contain}.shop-sn{font-size:var(--fs-sm)}
+.shop-ch{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:var(--sp-3)}.shop-ch .seg{display:flex;flex-wrap:wrap}.shop-ch .btn{gap:6px}.shop-rar{border-color:var(--cat)}
+.shop-sum{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center}.shop-big{flex:1;display:grid;place-items:center;min-height:150px}.shop-big .icell{--cell:150px;width:150px;height:150px;cursor:default}.shop-n{display:flex;flex-direction:column;line-height:1.3}.shop-n b{font-size:var(--fs-lg)}.shop-st{text-align:left}.shop-sum>.btn{min-height:44px}
+.shop-m{grid-column:1/-1}.shop-mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.shop-mat{display:flex;gap:10px;align-items:center;padding:6px 10px;font-size:var(--fs-sm)}.shop-mat>.f1{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+@media(max-width:900px) and (min-height:501px){.shop{grid-template-columns:minmax(0,1fr)}.shop-sets{grid-template-columns:repeat(5,minmax(0,1fr))}.shop-mats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:500px) and (orientation:landscape){.shop{gap:6px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.hub-view>.shop{margin:4px 6px}.shop-gear.panel,.shop-sum.panel{padding:6px 8px}.shop-t{margin-bottom:4px}.shop-ess{font-size:var(--fs-md)}
+  .shop-sets{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.shop-set.btn{padding:3px 2px;gap:1px;min-height:0!important}.shop-set .gear-pic,.shop-set img{width:44px}.shop-sn{font-size:var(--fs-2xs)}.shop-ch{margin-top:6px;gap:5px;flex-wrap:nowrap;justify-content:space-between}.shop-ch .seg{flex-wrap:nowrap}.shop-ch .btn{padding:0 7px;min-width:0;font-size:var(--fs-xs)}.shop-sl{display:none}
+  .shop-sum{gap:4px}.shop-big{min-height:80px}.shop-big .icell{--cell:80px;width:80px;height:80px}.shop-n b{font-size:var(--fs-sm)}.shop-n span,.shop-st{font-size:var(--fs-xs)}.shop-sum>.btn{min-height:36px!important}.shop-mats{gap:5px}.shop-mat{padding:3px 8px;font-size:var(--fs-xs);gap:6px}}
 /* ---- battle additions: enemy intent, HP ghost, wave banner, milestone tag */
 .intent{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:600;padding:1px 8px;border-radius:10px;background:var(--panel-raised);border:1px solid var(--danger);color:var(--text);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .cx-open{margin-top:6px;width:100%;pointer-events:auto}

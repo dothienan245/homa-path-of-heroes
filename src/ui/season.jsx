@@ -12,22 +12,22 @@ const SEASON_TEXT={
     ["Growing","Its damage rises 12% with every turn it takes."]]};
 const SEASON_WHAT=["Attack ×1","Attack ×0.8, 60% chance of SPD Down","Attack ×1","Does not attack. Takes 50% more damage until its next turn","Attack ×1.5, ignores DEF"];
 function SeasonOrder({at}){return <ol className="so-l">{SEASON_ORDER.map((s,i)=><li key={i} className={at===i?"on":s===2?"open":""}><b>{SEASON_SKILLS[s].name}</b><span>{SEASON_WHAT[i]}</span></li>)}</ol>}
-function SeasonDetail({player,onFight,canFight,locked,why,me,over,firstName,onClose}){
-  // onClose: the window of a phone. Docked under the bar of the boss, its name, its time and the Fight button already stand there
+function SeasonDetail({player,onFight,canFight,locked,why,me,over,firstName,onClose,paused}){
+  const reward=<div className="sea-w"><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><div><b>Reward for first place</b>
+      <div className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture made for the winner. The ranking closes at the end of 15 January 2027."}</div></div></div>;
+  const how=<dl className="sea-r">{SEASON_TEXT.how.map(([t,d])=><React.Fragment key={t}><dt>{t}</dt><dd>{d}</dd></React.Fragment>)}</dl>;
+  // v1.1.5: beside the table the boss stands in its own place; onClose = the window of a phone
+  if(!onClose)return <div className="panel sea-p"><div className="sea-sc" style={placeBg("abyss")}><div className="sea-t"><b>{SEASON.name}</b><span className="fs-sm"><span>Season boss</span> · <SeasonLeft/></span></div><img src={`${foeSrc(SEASON.boss,"void")}.webp`} alt="" draggable={false}/></div>
+    <div className="sea-bd"><SeasonOrder/>{how}{reward}</div><SeasonFight {...{onFight,canFight,locked,me,why:paused?null:why}}/></div>;
   return <div className="hb-det sea-d"><div className="sea-1">
     <div className="sea-h"><span className="sea-pic"><img src={`${foeSrc(SEASON.boss,"void")}.webp`} alt="" draggable={false}/></span>
-      <div className="hb-dm">{onClose&&<React.Fragment><b className="fs-lg">{SEASON.name}</b>
-        <div className="fs-sm c-2"><span>Season boss</span> · <SeasonLeft/></div></React.Fragment>}
-        <p className="fs-sm">{SEASON_TEXT.who}</p></div></div>
-    <dl className="sea-r">{SEASON_TEXT.how.map(([t,d])=><React.Fragment key={t}><dt>{t}</dt><dd>{d}</dd></React.Fragment>)}</dl></div>
-    <div className="sea-2">{onClose&&<button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button>}<div className="panel-t">Skills, always in this order</div><SeasonOrder/>
-    <div className="sea-w"><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><div><b>Reward for first place</b>
-      <div className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture made for the winner. The ranking closes at the end of 15 January 2027."}</div></div></div>
-    {onClose?<SeasonFight {...{onFight,canFight,locked,why,me}}/>:<div className="fs-xs c-2">Others can watch your best battle.</div>}</div>
+      <div className="hb-dm"><b className="fs-lg">{SEASON.name}</b><div className="fs-sm c-2"><span>Season boss</span> · <SeasonLeft/></div><p className="fs-sm">{SEASON_TEXT.who}</p></div></div>
+    {how}</div>
+    <div className="sea-2"><button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button><div className="panel-t">Skills, always in this order</div><SeasonOrder/>{reward}<SeasonFight {...{onFight,canFight,locked,why,me}}/></div>
   </div>}
 function SeasonFight({onFight,canFight,locked,why,me}){return <div className="row gap-2 ai-c hb-dact"><span className="fs-sm f1">{me?<React.Fragment><span>Your best:</span> <b className="c-g" data-notr>{me.best.toLocaleString("en-US")}</b>{me.rank?<span>{` · rank ${me.rank}`}</span>:null}</React.Fragment>:"No battle recorded yet."}<span className="fs-xs c-2 sea-pub">{why||"Others can watch your best battle."}</span></span>
     <button className="btn btn--primary hb-fight" disabled={!canFight||locked} onClick={onFight}>{locked||!canFight?"🔒 Fight":"⚔ Fight"}</button></div>}
-const SEASON_CHECK={wait:"The server is checking this battle…",ok:"✓ Checked by the server and recorded",no:"This battle could not be checked, so it was not recorded",off:"Practice battle: not recorded",
+const SEASON_CHECK={wait:"The server is checking this battle…",ok:"✓ Checked by the server and recorded",no:"This battle could not be checked, so it was not recorded",off:"Practice battle: not recorded",keep:"Kept on this device: the server cannot be reached now, it is sent again on its own",
   same:"✓ Fought again on this device: the same damage as on the board",diff:"⚠ Fought again on this device: the damage is not the one on the board"};
 const SEASON_OFF={l2:"Share play data to have battles recorded.",entry:"Battles are recorded once your hero stands on the Hero Board.",gear:"New gear or skills count after they have cleared an Endless stage.",over:"The season is over.",net:"The Hero Board cannot be reached.",version:"Reload the page to get the newest version.",held:"Several battles could not be checked today. They are recorded again tomorrow.",late:"A battle has to end within three hours.",closed:"Another battle was started before this one was sent."};
 function SeasonResultModal({run,check,why,saved,onAgain,onBoard,onMenu}){const r=run.seaResult||{};const f=run._fx||newFx();const[tab,setTab]=useState("sum");

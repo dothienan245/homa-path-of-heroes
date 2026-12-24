@@ -37,6 +37,11 @@ const TALLEST=4.6;   // metres; --tall in foe.css. A new picture must not be hig
 const picM=id=>{const a=FOE_ART[id];return a.m/(a.b||1)};   // height of the whole picture in metres
 const foeVars=e=>{if(isRival(e))return null;const a=FOE_ART[e.defId];if(!a)return{"--m":e.isBoss?4:e.isElite?1.75:1};   // an enemy without a picture keeps its sign
   const R=x=>Math.round(x*1000)/1000,h=picM(e.defId);return{"--m":R(h),"--ar":a.r,"--fx":a.f,"--hx":a.h,"--lf":R((a.l||0)/h)}};
+// v1.1.5: the size of the field in pixels, for arena.css. Measured here because not every tablet browser recounts container units when it is turned
+const useFieldSize=()=>{const ref=useRef(null);useLayoutEffect(()=>{const el=ref.current;if(!el)return;
+  const set=()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h){el.style.setProperty("--cwp",`${w/100}px`);el.style.setProperty("--chp",`${h/100}px`)}};set();
+  if(typeof ResizeObserver==="undefined"){window.addEventListener("resize",set);return()=>window.removeEventListener("resize",set)}
+  const o=new ResizeObserver(set);o.observe(el);return()=>o.disconnect()},[]);return ref};
 // the painted ground of each mode: one ink picture by day (Giấy Dó) and one by night (Kim Dạ), only the one in use is loaded
 const FIELD_BG={normal:"story",endless:"endless",hunt_atk:"lair",hunt_def:"palace",hunt_spd:"spire",hunt_mix:"abyss",pvp:"duel",season:"abyss"};
 const ArenaGround=React.memo(function ArenaGround({mode}){const b=FIELD_BG[mode]||"story";

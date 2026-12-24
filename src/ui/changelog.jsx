@@ -1,5 +1,16 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.5",date:"24/12/2026",changes:[
+    {cat:"Adventure",items:["Endless is a road painted in ink: the milestones behind you, your hero, the next boss and what lies ahead. The other modes are places under it, with the difficulties you have cleared"]},
+    {cat:"Story",items:["Story is played through once. After its last stage is won it closes and the other modes stay open"]},
+    {cat:"Martial Arts",items:["The three skills are three flows, inked as far as their level goes. They part at +5, +10 and +15: click a milestone to read its branches"]},
+    {cat:"Factions",items:["The five factions stand in the ring of the elements, with arrows for who counters whom, and the ten steps of a faction grow on one stem"]},
+    {cat:"Hero Board",items:["The board shows the 20 heroes with the most damage to the season boss and is renewed every five minutes. Everyone else is still recorded and sees their own line under it","The season boss stands beside the board. A hero you open takes its place","A battle with the season boss is kept on your device and sent again if the connection is lost"]},
+    {cat:"Battle",items:["On tablets and other nearly square screens enemies stand together on the ground instead of drifting apart, and nobody is cut off at the edge"]},
+    {cat:"Shop",items:["Sets are chosen by their pictures, and the piece you are buying stands beside its price"]},
+    {cat:"Hunt",items:["Difficulty comes first when you prepare for a Hunt"]},
+    {cat:"Equipment",items:["Lines of a piece have their numbers on the right edge, and reforging only shows what a stat can become","Names of stats are no longer cut off"]},
+    {cat:"Look",items:["New signs drawn for the game: the tabs, the six slots, the common buttons, the five factions and the thirteen sets"]}]},
   {ver:"v1.1.4e",date:"24/12/2026",changes:[
     {cat:"Season boss",items:["Watching a battle again is only watching: skills, targets, Auto and the other tabs are gone, 1× and 2× stay"]},
     {cat:"Settings",items:["A character can be deleted: it leaves this browser, the Hero Board and the season boss ranking"]},

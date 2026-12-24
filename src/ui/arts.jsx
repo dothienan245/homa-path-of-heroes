@@ -1,27 +1,40 @@
-// v1.1.4 — the Martial Arts screen, rebuilt after the approved mock-up. Left: the store. Right: one art, its three skills and, for the chosen skill, all six
-// upgrade branches before they are reached. The Auto order and Fusion are tabs of their own. On phones the store is a tab too, and nothing scrolls but the store.
+// v1.1.4 — the Martial Arts screen. Left: the store. Right: one art. v1.1.5: its three skills are three flows of khí, inked as far as their level goes; at +5,
+// +10 and +15 a flow parts and runs on through the branch that was chosen. Under them the chosen skill and one milestone in words. The Auto order and Fusion are tabs of their own. On phones the store is a tab too, and nothing scrolls but the store.
 const BR_LV=[5,10,15];
 const artMeta=(a,power)=>[SCALE_DESC[a.scaleStat],(a.tier||1)>=2?"Fused":null].filter(Boolean);
-function SkillPick({art,sel,onSel}){return <div className="ma-sk" role="tablist" aria-label="Skills">{art.moves.map((m,i)=><button key={m.id||i} role="tab" aria-selected={sel===i} className={`btn ma-s${sel===i?" is-sel":""}`} onClick={()=>onSel(i)}>
-  <span className="ma-si">{m.icon}</span><span className="ma-sn"><b className="cut">{m.name}</b><span className="fs-xs c-2">{m.cd?`S${i+1} · cooldown ${m.cd}`:`S${i+1} · no cooldown`}</span></span><b className="ma-lv" data-notr>{`+${m.skillLv||0}`}</b></button>)}</div>}
-// the chosen skill: what it does, what the next level brings, and the two branches of the next milestone, each with its own effect only (v1.1.4c)
-function SkillPage({run,art,i,worn,locked,onRead,use}){
-  const m=art.moves[i],lv=m.skillLv||0,tb=martialBranches(art)?.[i]||{},n=bookCount(run.inventory,i+1),nx=BR_LV.find(l=>l>lv);
+const FL_SP=1.5,flX=l=>.03+l/15*.9;   // how far before and after a milestone the flow is parted; where a level lies on the box
+function SkillFlow({art,i,sel,look,onSel}){
+  const m=art.moves[i],lv=m.skillLv||0,tb=martialBranches(art)?.[i]||{},nx=BR_LV.find(l=>l>lv);const[ref,b]=useBox();
+  const side=L=>(tb[L]||[]).findIndex(o=>o.n===m.br?.[L]),up=b?Math.min(b.h*(b.h<110?.21:.245),74):0,mid=b?b.h/2:0;   // the chosen branch: 0 above, 1 below, -1 none yet
+  const d=useMemo(()=>{if(!b)return null;const x=l=>b.w*flX(l),f=Math.max(.5,Math.min(1.1,b.h/170)),wob=l=>mid+Math.sin(l*1.1+i)*1.8;
+    const y=(l,ch)=>{for(const G of BR_LV)if(l>G-FL_SP&&l<G+FL_SP){const u=(l-G+FL_SP)/(2*FL_SP),c=ch(G);return c<0?wob(l):wob(l)*(1-Math.sin(Math.PI*u))+(mid+(c?1:-1)*up)*Math.sin(Math.PI*u)}return wob(l)};
+    const line=(p,q,ch,w0,w1,s)=>{const P=[],n=Math.max(6,Math.round((q-p)*14));for(let k=0;k<=n;k++){const l=p+(q-p)*k/n;P.push([x(l),y(l,ch)])}return inkBrush(P,w0*f,w1*f,s,.4,9)};
+    const bed=[line(0,15,()=>0,4.5,4.5,2+i),...BR_LV.map(G=>line(G-FL_SP,G===15?15:G+FL_SP,()=>1,4,4,G+i))];
+    // a milestone passed without a choice (old saves) runs through the upper branch
+    const ch=G=>Math.max(0,side(G));return{bed,ink:lv>0?line(0,lv,ch,7,15,4+i):null,tip:[x(lv),y(lv,ch),7.2*f]}},[b&&b.w,b&&b.h,art.id,lv,JSON.stringify(m.br||{})]);
+  return <div className={`ma-fl${sel?" is-sel":""}`} onClick={()=>onSel(i)}>
+    <button role="tab" aria-selected={sel} className={`btn ma-s${sel?" is-sel":""}`} onClick={e=>{e.stopPropagation();onSel(i)}}><span className="ma-si">{m.icon}</span>
+      <span className="ma-sn"><b>{m.name}</b><span className="fs-xs c-2">{m.cd?`cooldown ${m.cd}`:"no cooldown"}</span></span></button>
+    <div className="ma-cv" ref={ref}>{d&&<Ink>{d.bed.map((x,k)=><path key={k} className="ink-1" d={x}/>)}{d.ink&&<path className="ink-c" d={d.ink}/>}{lv>0&&<circle className="ink-c" cx={d.tip[0]} cy={d.tip[1]} r={d.tip[2]}/>}</Ink>}
+      {b&&BR_LV.map(L=>{const st=lv>=L?"got":nx===L?"next":"far",c=side(L);return <button key={L} className={`ma-gate ${st}${sel&&look===L?" on":""}`} style={{left:`${flX(L)*100}%`}} disabled={st==="far"} title={st==="far"?`Shown once the skill reaches +${L-5}`:undefined}
+          aria-label={`+${L}`} onClick={e=>{e.stopPropagation();onSel(i,L)}}><span className="ma-gl" data-notr>{`+${L}`}</span>
+        {[0,1].map(k=>{const o=(tb[L]||[])[k];return <React.Fragment key={k}><i className={`ma-nd${c===k?" on":""}`} style={{top:mid+(k?up:-up)}}/>
+          {o&&st!=="far"&&<span className={`ma-nn${c===k?" on":""}${k?" dn":""}`} style={{top:mid+(k?up:-up)}}>{o.n}</span>}</React.Fragment>})}</button>})}</div>
+    <b className="ma-lv" data-notr>{`+${lv}`}</b></div>}
+// the chosen skill: what it does, what the next level brings, and the two branches of one milestone (the next one, or a passed one that was clicked), each with its own effect only
+function SkillPage({run,art,i,look,worn,locked,onRead,use}){
+  const m=art.moves[i],lv=m.skillLv||0,tb=martialBranches(art)?.[i]||{},n=bookCount(run.inventory,i+1),nx=BR_LV.find(l=>l>lv),L=look||nx||15,past=lv>=L;
   const pw=v=>String(Math.round(v*100)/100);
   // a branch already passed is described from the skill as it was when it was chosen, the others from the skill as it is
-  const before=useMemo(()=>{const b=baseMoveFor({s:art.schoolId,a:art.schoolIdA},i,moveKeyOf(m,i)),o={};if(b)BR_LV.forEach(L=>{if(lv>=L)o[L]=levelMove(b,i,L,Object.fromEntries(Object.entries(m.br||{}).filter(([k])=>+k<L)),martialBranches(art))});return o},[m,art.id]);
-  const next=useMemo(()=>{if(!nx)return null;let b={...m};for(let L=lv+1;L<=nx;L++)b={...b,skillLv:L,...(b.power?{power:+(b.power*1.08).toFixed(3)}:{})};return b},[m,nx,art.id]);
+  const from=useMemo(()=>{if(past){const b=baseMoveFor({s:art.schoolId,a:art.schoolIdA},i,moveKeyOf(m,i));return b?levelMove(b,i,L,Object.fromEntries(Object.entries(m.br||{}).filter(([k])=>+k<L)),martialBranches(art)):m}
+    let b={...m};for(let l=lv+1;l<=L;l++)b={...b,skillLv:l,...(b.power?{power:+(b.power*1.08).toFixed(3)}:{})};return b},[m,L,art.id]);
   return <div className="ma-pg">
     <div className="ma-in"><p className="ma-tx">{skillText(m,art)}</p>
-      <dl className="ma-dl">{m.power>0&&<div><dt>Power</dt><dd data-notr>{`×${pw(m.power)}`}{worn&&lv<15&&<span className="up">{` → ×${pw(m.power*1.08)}`}</span>}</dd></div>}
-        <div><dt>Target</dt><dd>{m.aoe?"All enemies":m.semiAoe?`Up to ${m.semiAoe} enemies`:m.type==="buff_def"||m.type==="def_shield"?"Yourself":"One enemy"}</dd></div>
-        <div><dt>Cooldown</dt><dd>{m.cd?`${m.cd} turns`:"None"}</dd></div></dl>
+      {m.power>0&&lv<15&&worn&&<div className="ma-dl fs-sm"><span className="c-2">Power</span> <b data-notr>{`×${pw(m.power)}`}<span className="up">{` → ×${pw(m.power*1.08)}`}</span></b></div>}
       {worn?<div className="ma-rd"><button className="btn btn--primary mv-book" disabled={!n||locked||lv>=15} onClick={()=>onRead(i+1)}>{lv>=15?"This skill is at +15":`Read a manual: +${lv} → +${lv+1}`}</button>
           <span className="fs-xs c-2">{lv>=15?"":nx===lv+1&&n>0?`${n} manuals for S${i+1} · a branch comes with +${nx}`:n?`${n} manuals for S${i+1}`:`No manuals for S${i+1}. Taking arts apart gives manuals.`}</span></div>:use}</div>
-    <div className="ma-br" role="group" aria-label="Upgrade branches">{BR_LV.map(L=>{const st=lv>=L?"got":nx===L?"next":"far";return <div key={L} className={`ma-row ${st}`}><span className="ma-l" data-notr>{`+${L}`}</span>
-      {st==="far"?<div className="ma-far"><span aria-hidden="true">🔒</span><span>{`Shown once the skill reaches +${L-5}`}</span></div>
-      :(tb[L]||[]).filter(o=>st==="next"||!m.br?.[L]||m.br[L]===o.n).map((o,k)=>{const on=m.br?.[L]===o.n;return <div key={o.n} className={`ma-o${on?" on":""}`}><b>{o.n}</b><span>{branchText(o,st==="next"?next:before[L]||m)}</span>
-        {on&&<span className="ma-ok">Chosen</span>}</div>})}</div>})}</div></div>}
+    <div className={`ma-row ${past?"got":"next"}`} role="group" aria-label="Upgrade branches">{(tb[L]||[]).map(o=>{const on=m.br?.[L]===o.n;return <div key={o.n} className={`ma-o${on?" on":past?" no":""}`}><b><span className="ma-l" data-notr>{`+${L}`}</span><span>{o.n}</span></b><span>{branchText(o,from)}</span>
+        {on&&<span className="ma-ok">Chosen</span>}</div>})}</div></div>}
 // Fusion: what may come out, with the real chances. Skill k is replaced with the chance that it is among the 1–3 new ones, then one of its list at random
 const FUSE_NEW=(.55*1+.35*2+.10*3)/3;
 function FusionPage({run,locked,onSelMerge,onMerge,onCancelMerge,picker}){
@@ -34,13 +47,13 @@ function FusionPage({run,locked,onSelMerge,onMerge,onCancelMerge,picker}){
     <div className="fu-o">{sel!=null&&picker?picker:pool?pool.map((L,k)=><div key={k} className="fu-k"><div className="fs-sm"><b data-notr>{`S${k+1}`}</b> <span className="c-2">{`${Math.round(FUSE_NEW*100)}% to become one of these`}</span></div>
         {L.map(s=><button key={s.id} className="btn fu-c" onClick={()=>openCodex("sk:"+s.id)} title={trText(skillText(s,A))}><span className="ma-si">{s.icon}</span><span className="fs-xs">{`Power ×${(s.power||0).toFixed(2)}`}{s.aoe?<span> · All</span>:null}</span></button>)}</div>):<div className="ma-none">Choose two arts to see what can come out.</div>}</div></div>}
 function ArtsView({run,locked,tip,onEquip,onUneq,onLock,onLockInv,onRead,onPickMerge,onSelMerge,onMerge,onCancelMerge,onPlan,onBulkSell,onAutoDis,onDismantle,ctx}){
-  const phone=useMedia(PHONE_Q),inv=run.inventory||[],worn=run.martial;const[tab,setTab]=useState("skill");const[selId,setSelId]=useState(null);const[sk,setSk]=useState(0);const[clean,setClean]=useState(false);
+  const phone=useMedia(PHONE_Q),inv=run.inventory||[],worn=run.martial;const[tab,setTab]=useState("skill");const[selId,setSelId]=useState(null);const[sk,setSk]=useState(0),[look,setLook]=useState(null);const[clean,setClean]=useState(false);
   const[school,setSchool]=useState(""),[tier,setTier]=useState(""),[rar,setRar]=useState("");const pick=run.selMergeSlot;
   const all=inv.filter(x=>x.type==="martial"),F={school:a=>!school||a.schoolId===school||a.schoolIdA===school||a.schoolIdB===school,tier:a=>!tier||String(a.tier||1)===tier,rar:a=>!rar||a.rarity===rar};
   const pass=(a,but)=>Object.keys(F).every(k=>k===but||F[k](a)),tally=(but,of)=>{const c={};all.forEach(a=>{if(pass(a,but))c[of(a)]=(c[of(a)]||0)+1});return c};
   const list=all.filter(a=>pass(a)&&(pick==null||!fusionBlock(a))).sort((a,b)=>RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity)||(b.tier||1)-(a.tier||1)||String(a.name).localeCompare(String(b.name)));
   const idx=inv.findIndex(x=>x.id===selId&&x.type==="martial"),shown=idx>=0?inv[idx]:null,art=!phone&&shown||worn;const rarN=tally("rar",a=>a.rarity);
-  useEffect(()=>{if(pick!=null)setTab("fuse")},[pick]);useEffect(()=>{setSk(0)},[art?.id]);
+  useEffect(()=>{if(pick!=null)setTab("fuse")},[pick]);useEffect(()=>{setSk(0);setLook(null)},[art?.id]);
   const tabs=[["skill","Raise skills"],["auto","Auto order"],["fuse","Fusion"],...(phone?[["store",`Store ${all.length}/${BAG_CAP.martial}`]]:[])];
   const dirty=school||tier||rar,cell=a=>{const i=inv.indexOf(a);return <ItemCell key={a.id} item={a} sel={selId===a.id} pick={pick!=null} hold={()=>itemSheet(a)} onEnter={e=>tip.show(e,a)} onLeave={tip.hide}
       onDouble={()=>{if(!locked&&pick==null)onEquip(i)}} onContext={e=>{e.preventDefault();if(!locked)onDismantle(i)}} onClick={()=>{tip.hide();if(pick!=null){if(!locked)onPickMerge(i);return}setSelId(selId===a.id?null:a.id);if(!phone)setTab("skill")}}/>};
@@ -58,13 +71,15 @@ function ArtsView({run,locked,tip,onEquip,onUneq,onLock,onLockInv,onRead,onPickM
       <div className="fs-sm ma-m"><RarTag r={art.rarity}/>{artMeta(art).map(t=><span key={t}>{t}</span>)}</div></div></div>;
   const seg=<div className="seg ma-tabs" role="tablist">{(shown&&!phone?tabs.slice(0,1):tabs).map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn${tab===k?" is-sel":""}`} onClick={()=>{setTab(k);if(k!=="fuse"&&pick!=null)onSelMerge(null)}}>{l}</button>)}<HelpBtn k={{auto:"b:auto",fuse:"c:fusion",store:"b:bag"}[tab]||"b:arts"}/></div>;
   const acts=!phone&&art&&(shown?<button className="btn" onClick={()=>setSelId(null)}>← Worn art</button>:<div className="row gap-2"><button className={`btn${art.locked?" c-hp":""}`} onClick={onLock}>{art.locked?"🔓 Unlock":"🔒 Lock"}</button><button className="btn btn--danger" disabled={locked} onClick={onUneq}>✕ Unequip</button></div>);
+  const at=Math.min(sk,(art?.moves.length||1)-1);
   const body=tab==="store"?<div className="ma-st"><div className="ma-sl">{filters}{cleaner||<div className="ma-sc">{grid}</div>}</div><div className="well ma-det">{shown?<React.Fragment><div className="ma-n"><b className="cut">{shown.name}</b></div><div className="fs-xs ma-m"><RarTag r={shown.rarity}/>{artMeta(shown).map(t=><span key={t}>{t}</span>)}</div>
           <div className="ma-mv">{shown.moves.map((m,i)=><div key={i}><span className="ma-si">{m.icon}</span><span className="cut">{m.name}</span><b data-notr>{`+${m.skillLv||0}`}</b></div>)}</div>{use}</React.Fragment>:<React.Fragment><div className="ma-none">Choose an art to see it here.</div>{!clean&&<button className="btn" onClick={()=>setClean(true)}>🗑 Bulk dismantle</button>}</React.Fragment>}</div></div>
     :tab==="fuse"?<FusionPage run={run} locked={locked} onSelMerge={onSelMerge} onMerge={onMerge} onCancelMerge={onCancelMerge} picker={phone?<div className="ma-sc">{grid}</div>:null}/>
     :!art?<div className="ma-none">{phone?"No martial art worn. Pick one from the store.":"No martial art worn. Pick one on the left."}</div>
     :tab==="auto"?<SkillPlan art={worn} onChange={onPlan} ctx={ctx}/>
-    :<div className="ma-bd"><SkillPick art={art} sel={Math.min(sk,art.moves.length-1)} onSel={setSk}/><SkillPage run={run} art={art} i={Math.min(sk,art.moves.length-1)} worn={!shown||phone} locked={locked} onRead={onRead} use={use}/></div>;
-  return <div className={`ma${phone?" ph":""}`}>
+    :<div className="ma-bd"><div className="ma-sk" role="tablist" aria-label="Skills">{art.moves.map((m,i)=><SkillFlow key={i} art={art} i={i} sel={i===at} look={look||BR_LV.find(l=>l>(m.skillLv||0))||15} onSel={(k,L)=>{setSk(k);setLook(L||null)}}/>)}</div>
+        <SkillPage run={run} art={art} i={at} look={look} worn={!shown||phone} locked={locked} onRead={k=>{setLook(null);onRead(k)}} use={use}/></div>;
+  return <div className={`ma el--${run.elemId}${phone?" ph":""}`}>
     {!phone&&<div className="panel ma-left"><div className="ma-lh"><b className="panel-t">Art store</b><span className="fs-sm" data-notr><b>{all.length}</b>{` / ${BAG_CAP.martial}`}</span></div><span className="bar"><i style={{width:`${Math.min(100,all.length/BAG_CAP.martial*100)}%`}}/></span>
       {filters}{pick!=null&&<div className="ma-pk fs-sm" role="status">Choose the art to fuse.</div>}{cleaner}<div className="ma-sc">{grid}</div>
       <div className="ma-lf"><span className="fs-sm c-2"><span>Manuals</span> {[1,2,3].map(t=><b key={t} className="c-1" data-notr>{` S${t} ×${bookCount(inv,t)}`}</b>)}</span>{!clean&&<button className="btn btn--sm" onClick={()=>setClean(true)}>🗑 Bulk dismantle</button>}</div></div>}

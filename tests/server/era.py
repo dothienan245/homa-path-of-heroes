@@ -26,7 +26,7 @@ try:
       INSERT INTO reports VALUES ('{A}','oldbrowser0002','x',1); INSERT INTO pvp (season, atk, def, win) VALUES ('1.1.3','{A}','{B}',1);
       INSERT INTO events (pid, seq, k, lvl, rcv) VALUES ('oldbrowser0001', 1, 'consent', 2, 1);""")
     out = []; th = [threading.Thread(target=lambda: out.append(call("/b/board", method="GET"))) for _ in range(6)]; [t.start() for t in th]; [t.join() for t in th]   # several requests at once
-    check("the board opens empty", all(s == 200 and b["total"] == 0 and b["season"] == "1.1.4" for s, b in out), out)
+    check("the board opens empty", all(s == 200 and b["top"] == [] and b["season"] == "1.1.4" for s, b in out), out)
     n = {t: q(f"SELECT COUNT(*) n FROM {t}")[0]["n"] for t in ("heroes", "saves", "clears", "reports", "duels", "heroes_1_1_3", "saves_1_1_3", "clears_1_1_3", "reports_1_1_3", "duels_1_1_3", "pvp", "events")}
     check("old rows are in the archive, whole", [n[t + "_1_1_3"] for t in ("heroes", "saves", "clears", "reports", "duels")] == [2, 1, 3, 1, 0], n)
     check("the new tables are empty; duel results and play data stay", [n[t] for t in ("heroes", "saves", "clears", "reports", "duels")] == [0] * 5 and n["pvp"] == 1 and n["events"] == 1, n)
