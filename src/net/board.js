@@ -10,7 +10,7 @@ const BOARD=(()=>{
   // v1.1.5b: the lists begin again with the new balance. Codes and copies of saves stay; clears still waiting go out as usual, so the chain is not broken
   if(st.sn!==PVP_SEASON){st.sn=PVP_SEASON;st.pub={};st.sent={};st.bad={};st.sea={};st.hits=[];save()}
   const hidOf=cid=>hash28("poh-hero:"+cid);
-  const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,era:ERA,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
+  const post=(path,o)=>fetch(TEL_URL+path,{method:"POST",body:JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),...o}),headers:{"content-type":"text/plain"}})
     .then(r=>r.json().catch(()=>({})).then(j=>({...j,_status:r.status}))).catch(()=>({ok:0,error:"net"}));
   const get=path=>fetch(TEL_URL+path).then(r=>r.json()).catch(()=>null);
   const GAP=10*60e3,FRESH=5*60e3;
@@ -21,15 +21,18 @@ const BOARD=(()=>{
   let inflightB=null;let holdB=0,missB=0;   // v1.1.4e: clears wait as well when the server cannot take them; none is lost
   const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes"||Date.now()<holdB)return Promise.resolve();busy=true;
     const by={};st.out.forEach(e=>{(by[e.hid]=by[e.hid]||[]).push(e)});const[hid,ev]=Object.entries(by)[0];
-    return inflightB=TEL.flushAll().then(()=>post("/b/log",{hid,ev:ev.slice(0,10).map(({hid:_,...e})=>e)})).then(j=>{if(j&&j.error!=="l2"&&(j.ok!==undefined||j._status===400)){const ss=new Set(ev.slice(0,10).map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));missB=0;save()}
-        else if(!j||j.error!=="l2"){missB++;holdB=Date.now()+Math.min(15*60e3,Math.max(j&&j.wait||0,30e3*2**Math.min(5,missB-1)))}})
+    return inflightB=(TEL.owes()?TEL.flushAll():Promise.resolve()).then(()=>post("/b/log",{hid,ev:ev.slice(0,50).map(({hid:_,...e})=>e)})).then(j=>{if(j&&j.error!=="l2"&&(j.ok!==undefined||j._status===400)){const ss=new Set(ev.slice(0,50).map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));missB=0;save()}
+        else{if(j&&j.error==="l2")TEL.tellAgain();missB++;   // v1.1.5c: "no agreement known" waits as well; it was asked again after every stage
+          holdB=Date.now()+Math.min(15*60e3,Math.max(j&&j.wait||0,30e3*2**Math.min(5,missB-1)))}})
       .finally(()=>{busy=false;inflightB=null})};
   const flushAll=async()=>{for(let i=0;i<24&&st.out.length;i++){const n=st.out.length;await flush();if(st.out.length>=n)break}};
   // v1.1.5: clears stay in the browser and go out together: ten of them, or what there is after ten minutes. Entering or updating the hero, a battle with
   // the season boss and the copy of the save send them first
-  const due=()=>st.out.length>=10||st.out.length>0&&Date.now()-st.out[0].t>=GAP;
+  let dueT=0;const due=()=>st.out.length>=10&&Date.now()-dueT>=60e3||st.out.length>0&&Date.now()-st.out[0].t>=GAP;   // v1.1.5c: at most one parcel a minute, also at a stage a second
   // v1.1.5: the result of a battle with the season boss is kept until the server has answered, so a lost connection or a closed page does not lose it
   st.hits=st.hits||[];let hitting=null;
+  // v1.1.5c: an entry that was refused is not sent again after the very next stage: one minute, then longer, at most 15 minutes
+  let holdP=0,missP=0;const pubAnswer=j=>{if(j&&j.ok){missP=0;holdP=0}else{if(j&&j.error==="l2")TEL.tellAgain();holdP=Date.now()+Math.min(15*60e3,Math.max(j&&j.wait||0,60e3*2**Math.min(4,missP++)))}return j};
   const later=j=>!j||j.error==="net"||j._status>=500;   // no answer, or a server that is busy: ask again
   const sendHits=()=>hitting||(hitting=(async()=>{let last=null;while(st.hits.length){const v=st.hits[0],j=await post("/b/strike",{sid:v.sid,acts:v.acts,dmg:v.dmg,eng:ENGINE_VER});
       if(later(j)){last={sid:v.sid,j:{...(j||{}),ok:0,kept:1}};break}
@@ -45,7 +48,7 @@ const BOARD=(()=>{
     // a logged Endless clear: returns the new chain to keep in the save
     clear:(p,stage)=>{const hid=hidOf(p.charId);const ch=p.boardChain||{seq:0,head:""};const seq=(ch.seq||0)+1;const t=Date.now();
       const card=heroCard(p);const gh=cardHash(card);const gi=cardFps(card);const pw=powerOf(p)|0;const h=hash28(`${ch.head||""}|${hid}|${seq}|endless|${stage}|${t}|${gh}|${pw}|${gi.join(",")}`);
-      st.out.push({hid,seq,st:stage,t,gh,gi,pw,h,ph:ch.head||""});if(st.out.length>200)st.out=st.out.slice(-200);save();if(due())flushAll();
+      st.out.push({hid,seq,st:stage,t,gh,gi,pw,h,ph:ch.head||""});if(st.out.length>200)st.out=st.out.slice(-200);save();if(due()){dueT=Date.now();flushAll()}
       return{seq,head:h,best:Math.max(ch.best||0,stage),season:PVP_SEASON}},
     flush,due,waiting:()=>st.out.length,hits:()=>st.hits.length,
     gone:cid=>!!(st.gone||{})[hidOf(cid)],
@@ -55,9 +58,9 @@ const BOARD=(()=>{
       st.del=[...(st.del||[]).filter(x=>x!==hid),hid];save();return drop(hid,yes&&!st.cloudOff?JSON.stringify({...p,era:ERA,bal:BAL,saveVersion:SAVE_VERSION}):undefined)},
     // v1.1.2: the consent event and the logged clears reach the server before the hero does (it answered "l2" when they were still queued)
     publish:(p)=>{const hid=hidOf(p.charId);return TEL.flushAll().then(flushAll).then(()=>post("/b/publish",{hid,card:heroCard(p),head:p.boardChain?.head||"",imp:p._imported?1:0}))
-      .then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};st.sent[hid]=sig(p);delete st.bad[hid];seen=null;save()}
+      .then(pubAnswer).then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};st.sent[hid]=sig(p);delete st.bad[hid];seen=null;save()}
         else if(j&&j.error==="card"){st.bad[hid]=String(j.why||"");save()}return j})},   // a refused build used to stay silent while the stage went on
-    bad:cid=>st.bad[hidOf(cid)]??null,
+    pubHeld:()=>Date.now()<holdP,bad:cid=>st.bad[hidOf(cid)]??null,
     // the Hero Board tab brings the own entry up to date without waiting for a new best (the server takes one such update every 10 minutes)
     refresh(p){const hid=hidOf(p.charId);if(!this.on()||!this.published(p.charId)||!p.boardChain?.head||st.sent[hid]===sig(p))return Promise.resolve(null);
       return TEL.flushAll().then(flushAll).then(()=>st.out.some(e=>e.hid===hid)?null:this.publish(p))},

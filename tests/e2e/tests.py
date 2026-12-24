@@ -858,6 +858,7 @@ def t_v109b(g):
     for _ in range(400):
         seen.add(P.evaluate(js))
         if P.locator(".ctl.go").count(): break
+        if P.locator(".ovl", has_text="Wave Cleared").count(): P.locator(".ovl .btn", has_text="Collect").last.click(); P.wait_for_timeout(150); continue   # a rare piece fell: its window waits for a click
         P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")   # straight on the skill: a mouse press can land on Next when the wave ends in between
         P.wait_for_timeout(120)
     seen.add(P.evaluate(js))
@@ -1835,7 +1836,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.5b"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.5c"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}

@@ -535,7 +535,7 @@ function App(){
       const pub=BOARD.published(run.charId);const isNew=!pub||pub.season!==PVP_SEASON;
       // v1.1.5: a new hero and a new faction go up at once, new bests at most every ten minutes; opening the board always brings the entry up to date
       const since=Date.now()-BOARD.lastPub(run.charId);
-      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0)&&since>600e3||pub.elem!==run.elemId)&&since>3e3)
+      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0)&&since>600e3||pub.elem!==run.elemId)&&since>3e3&&!BOARD.pubHeld())
         {const pp={...runToPlayer(run),boardChain:ch};
         setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("🏆 Your hero now stands on the Hero Board");
           else if(j?.error==="rate"&&j.wait<15e3)setTimeout(()=>BOARD.publish(pp),j.wait+300)}),1500)}}
@@ -666,7 +666,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.5b</span>
+        <span className="c-2 fs-sm ls-2">v1.1.5c</span>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
           <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>

@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.5b</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.5c</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -14434,6 +14434,11 @@ Object.assign(I18N_VI_NUM, {
   "#% to be fused": "#% được dung hợp",
   "Fused arts: #. Each became the two arts it was made of, at its own rarity. Of the one you wore, the main art is still worn.": "Công pháp dung hợp: #. Mỗi công pháp trở lại thành hai công pháp tạo ra nó, giữ nguyên phẩm chất. Với công pháp đang dùng, công pháp chính vẫn được mang."
 });
+Object.assign(I18N_VI, {
+  "Connection": "Kết nối",
+  "Some heroes whose players share play data were refused by the server and never entered the board. They are entered again on their own after the next Endless clear": "Một số nhân vật dù đã chia sẻ dữ liệu chơi vẫn bị máy chủ từ chối nên không vào được bảng. Họ sẽ tự được ghi danh lại sau lần vượt ải Vô Tận tiếp theo",
+  "The game asks the server far less often after a refusal, so the board and the season boss stay reachable for everyone": "Game hỏi lại máy chủ thưa hơn nhiều sau khi bị từ chối, để ai cũng vào được bảng và Boss mùa"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -14821,7 +14826,7 @@ function SettingsMenu({
     className: "set-row"
   }, React.createElement("span", null, "Version"), React.createElement("span", {
     className: "c-2"
-  }, "v1.1.5b")), React.createElement("div", {
+  }, "v1.1.5c")), React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Copyright"), React.createElement("span", {
     className: "c-2",
@@ -16042,6 +16047,7 @@ const TEL = (() => {
     const batch = st.out.slice(0, 50);
     const body = JSON.stringify({
       v: TEL_VER,
+      g: CHANGE_LOGS[0].ver,
       id: st.id,
       ev: batch
     });
@@ -16068,7 +16074,9 @@ const TEL = (() => {
       keepalive: true
     }).then(r => r.json().catch(() => ({})).then(j => {
       if (j && j.pause) paused = true;
-      if (r.ok || r.status === 400) {
+      if (j && j.error === "l2") {
+        if (!tellAgain()) wait(10 * 60e3);
+      } else if (r.ok || r.status === 400) {
         drop();
         miss = 0;
       } else wait(j && j.wait);
@@ -16088,6 +16096,31 @@ const TEL = (() => {
       if (!ok) break;
     }
   };
+  let told = 0;
+  const trim = () => {
+    if (st.out.length > 300) {
+      const n = st.out.length - 300;
+      let k = 0;
+      st.out = st.out.filter(e => e.k === "consent" || k++ >= n);
+    }
+  };
+  const tellAgain = () => {
+    if (!on(2) || Date.now() - told < 10 * 60e3) return false;
+    told = Date.now();
+    if (!st.out.slice(0, 50).some(e => e.k === "consent" && e.lvl === 2)) {
+      st.seq = (st.seq || 0) + 1;
+      st.out.unshift({
+        s: st.seq,
+        t: Date.now(),
+        lvl: 2,
+        k: "consent",
+        best: 0,
+        again: 1
+      });
+      save();
+    }
+    return true;
+  };
   const push = (lvl, k, data, force) => {
     if (!force && !on(lvl)) return;
     st.seq = (st.seq || 0) + 1;
@@ -16098,7 +16131,7 @@ const TEL = (() => {
       k,
       ...data
     });
-    if (st.out.length > 300) st.out = st.out.slice(-300);
+    trim();
     save();
     if (st.out.length >= 40) send();
   };
@@ -16248,6 +16281,8 @@ const TEL = (() => {
         }
       }).then(r => r.ok).catch(() => false);
     },
+    owes: () => st.out.some(e => e.k === "consent"),
+    tellAgain,
     flush: () => send(),
     flushAll,
     held: () => Date.now() < hold
@@ -16303,6 +16338,7 @@ const BOARD = (() => {
     method: "POST",
     body: JSON.stringify({
       v: TEL_VER,
+      g: CHANGE_LOGS[0].ver,
       era: ERA,
       id: TEL.id(),
       ...o
@@ -16336,19 +16372,20 @@ const BOARD = (() => {
       (by[e.hid] = by[e.hid] || []).push(e);
     });
     const [hid, ev] = Object.entries(by)[0];
-    return inflightB = TEL.flushAll().then(() => post("/b/log", {
+    return inflightB = (TEL.owes() ? TEL.flushAll() : Promise.resolve()).then(() => post("/b/log", {
       hid,
-      ev: ev.slice(0, 10).map(({
+      ev: ev.slice(0, 50).map(({
         hid: _,
         ...e
       }) => e)
     })).then(j => {
       if (j && j.error !== "l2" && (j.ok !== undefined || j._status === 400)) {
-        const ss = new Set(ev.slice(0, 10).map(e => e.seq));
+        const ss = new Set(ev.slice(0, 50).map(e => e.seq));
         st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
         missB = 0;
         save();
-      } else if (!j || j.error !== "l2") {
+      } else {
+        if (j && j.error === "l2") TEL.tellAgain();
         missB++;
         holdB = Date.now() + Math.min(15 * 60e3, Math.max(j && j.wait || 0, 30e3 * 2 ** Math.min(5, missB - 1)));
       }
@@ -16364,9 +16401,22 @@ const BOARD = (() => {
       if (st.out.length >= n) break;
     }
   };
-  const due = () => st.out.length >= 10 || st.out.length > 0 && Date.now() - st.out[0].t >= GAP;
+  let dueT = 0;
+  const due = () => st.out.length >= 10 && Date.now() - dueT >= 60e3 || st.out.length > 0 && Date.now() - st.out[0].t >= GAP;
   st.hits = st.hits || [];
   let hitting = null;
+  let holdP = 0,
+    missP = 0;
+  const pubAnswer = j => {
+    if (j && j.ok) {
+      missP = 0;
+      holdP = 0;
+    } else {
+      if (j && j.error === "l2") TEL.tellAgain();
+      holdP = Date.now() + Math.min(15 * 60e3, Math.max(j && j.wait || 0, 60e3 * 2 ** Math.min(4, missP++)));
+    }
+    return j;
+  };
   const later = j => !j || j.error === "net" || j._status >= 500;
   const sendHits = () => hitting || (hitting = (async () => {
     let last = null;
@@ -16469,7 +16519,10 @@ const BOARD = (() => {
       });
       if (st.out.length > 200) st.out = st.out.slice(-200);
       save();
-      if (due()) flushAll();
+      if (due()) {
+        dueT = Date.now();
+        flushAll();
+      }
       return {
         seq,
         head: h,
@@ -16516,7 +16569,7 @@ const BOARD = (() => {
         card: heroCard(p),
         head: p.boardChain?.head || "",
         imp: p._imported ? 1 : 0
-      })).then(j => {
+      })).then(pubAnswer).then(j => {
         if (j && j.ok) {
           if (j.rc) st.rc[hid] = j.rc;
           st.pub[hid] = {
@@ -16538,6 +16591,7 @@ const BOARD = (() => {
         return j;
       });
     },
+    pubHeld: () => Date.now() < holdP,
     bad: cid => st.bad[hidOf(cid)] ?? null,
     refresh(p) {
       const hid = hidOf(p.charId);
@@ -24124,6 +24178,16 @@ function CharSelectModal({
   }, "Restore a hero with a code")))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.5c",
+  date: "24/12/2026",
+  changes: [{
+    cat: "Hero Board",
+    items: ["Some heroes whose players share play data were refused by the server and never entered the board. They are entered again on their own after the next Endless clear"]
+  }, {
+    cat: "Connection",
+    items: ["The game asks the server far less often after a refusal, so the board and the season boss stay reachable for everyone"]
+  }]
+}, {
   ver: "v1.1.5b",
   date: "24/12/2026",
   changes: [{
@@ -31887,7 +31951,7 @@ function App() {
       const pub = BOARD.published(run.charId);
       const isNew = !pub || pub.season !== PVP_SEASON;
       const since = Date.now() - BOARD.lastPub(run.charId);
-      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0) && since > 600e3 || pub.elem !== run.elemId) && since > 3e3) {
+      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0) && since > 600e3 || pub.elem !== run.elemId) && since > 3e3 && !BOARD.pubHeld()) {
         const pp = {
           ...runToPlayer(run),
           boardChain: ch
@@ -32504,7 +32568,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.5b"), React.createElement(CurrencyBar, {
+    }, "v1.1.5c"), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

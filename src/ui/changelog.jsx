@@ -1,5 +1,8 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.5c",date:"24/12/2026",changes:[
+    {cat:"Hero Board",items:["Some heroes whose players share play data were refused by the server and never entered the board. They are entered again on their own after the next Endless clear"]},
+    {cat:"Connection",items:["The game asks the server far less often after a refusal, so the board and the season boss stay reachable for everyone"]}]},
   {ver:"v1.1.5b",date:"24/12/2026",changes:[
     {cat:"Martial Arts",items:["A fused skill is now the main art's skill, whole: stronger, with a shorter cooldown and one effect taken from the second art. Which art is the main one now counts, and none comes out weaker than the skill it was made from","Fused arts from before came apart into the two arts they were made of, at their own rarity, and every manual read on them is back in your bag. Gear, stones, levels and blessings are untouched","Fused skills keep the branches of the main art. At +10 the second branch is Resonance: the added effect is doubled"]},
     {cat:"Balance",items:["Branches that bring a mechanic were raised to stand beside those that only bring power. Many now bring some power too","Iron Skin: the first branches add up to a DEF Up twice as strong. Fortify: they raise the Shield instead of Reflect. Ignition sets off the Burn that is left, once instead of twice","Phantom Severance: the bomb of Cataclysm Burst goes off in full and stronger; the Shield of Phantom Inheritance is at most 10% of max HP","Skill texts say that a skill on all enemies deals 70% to each of them"]},
