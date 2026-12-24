@@ -41,7 +41,7 @@ function Road({story,at,elem,children}){
     <span className="rd-l" style={px(5.4)}><b>{`Stage ${next}`}</b><span>{boss.name}</span></span>
     <span className="rd-h" style={px(here)}><span className="rd-f">{`Stage ${at}`}</span><HeroPic elem={elem}/></span>
     {children}</section>}
-function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
+function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const from=endlessFrom(player),sAt=storyFrom(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:sAt>1?`Continue Story · Stage ${sAt}`:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,f:e=>onMode("endless",e)};
@@ -87,7 +87,7 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onHunt,onSave
         <div className="rd-c">
           {hasPausedRun?<div className="rd-w fs-sm"><span className="c-2">An unfinished battle is waiting.</span>{at&&<span className="rd-wa"><b>{`Stage ${at.stage}`}</b> <span>·</span> <b>{MODES[at.mode]?.name}</b></span>}
               <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>
-            :player.storyCleared&&from<best&&<button className="btn btn--sm mc-best" onClick={e=>onMode("endless",e,{best:true})}>{`Continue from the best stage · Stage ${best}`}</button>}
+            :player.storyCleared&&<button className="btn btn--sm mc-best" onClick={onPick}>Choose a stage</button>}
           <button className="btn hub-cta" data-mode={hasPausedRun?"resume":player.storyCleared?"endless":"normal"} onClick={e=>cta.f(e)} data-vt="mode">{cta.t}</button></div>
       </Road>
       <div className="hub-modes">

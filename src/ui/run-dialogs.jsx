@@ -18,14 +18,15 @@ function LootModal({elem,loots,expGain,masteryGain,essence,onCollect,report}){
   </div></div>)}
 
 // v1.0.9b: each choice says what it does; starting again from Stage 1 asks first
-function DeathModal({elem,stage,onMenu,onRetry,onRetryStage,report}){
+function DeathModal({elem,stage,farm,onMenu,onRetry,onRetryStage,onPick,report}){
   return(<div className="ovl"><div className="panel panel--main modal ev fade-in death-m" role="alertdialog" aria-modal="true" aria-label="Fallen">
     <div className="death-top"><div className="fs-2xl mb-1">💀</div>
       <div className="modal-t c-d mb-1">Fallen</div>
-      <div className="c-1 fs-md mb-3">Your level, gear and items are kept.</div></div>
+      <div className="c-1 fs-md mb-3">{farm?`The series stopped after ${farm.done} of ${farm.n} wins`:"Your level, gear and items are kept."}</div>{farm&&<FarmHaul got={farm.got}/>}</div>
     <div className="death-ch">
-      <button onClick={onRetryStage} className="btn btn--primary dc-b"><b>{`🔄 Retry Stage ${stage}`}</b><span>Fight this stage again from wave 1</span></button>
-      <button onClick={onRetry} className="btn dc-b"><b>⏮ Start from Stage 1</b><span>End this run and begin the mode again</span></button>
+      <button onClick={onRetryStage} className="btn btn--primary dc-b"><b>{`🔄 Retry Stage ${stage}`}</b><span>{farm?"Go on with the series":"Fight this stage again from wave 1"}</span></button>
+      {farm?<button onClick={onPick} className="btn dc-b"><b> Another stage</b><span>Choose an easier one or climb on</span></button>
+        :<button onClick={onRetry} className="btn dc-b"><b>⏮ Start from Stage 1</b><span>End this run and begin the mode again</span></button>}
       <button onClick={onMenu} className="btn dc-b"><b>☰ Main menu</b><span>Leave the battle for now</span></button>
     </div>
     {report&&<div className="inset death-rep"><div className="panel-t">{`Report · Wave ${report.wave}/${report.tw}`}</div><WaveReport r={report} elem={elem}/></div>}

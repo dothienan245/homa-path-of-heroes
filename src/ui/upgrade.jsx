@@ -20,7 +20,7 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
       {lv<max?<div className="upb-b">{steps.map(to=>{const c=costTo(to);return <button key={to} className="btn btn--sm" disabled={locked||dust<c} onClick={()=>goTo(to)}><b data-notr>{`+${to}`}</b><span className="fs-xs c-2" data-notr>{` ${c}💠`}</span></button>})}</div>
         :<div className="upb-e"><div className="mw0"><b className="fs-sm">{item.enhanced?"Enhanced ✦":"Enhance"}</b><span className="fs-xs c-2">{item.enhanced?"Every line is 8% higher":"Every line +8%, once"}</span></div>
           {!item.enhanced&&is15&&<button className="btn btn--sm" disabled={locked||nE<cost} onClick={()=>onEnhance(eq,inv)}><span className="item-ic">{"\uE05F"}</span> <span>Enhance</span> <b data-notr>{`${nE}/${cost}`}</b></button>}</div>}
-      {is15&&<div className="upb-r fs-xs c-2">{taken?"Only the line you already reforged can change again.":"Pick a line on the right to reforge it. One line per piece."}</div>}
+      {is15&&<div className="upb-r fs-xs c-2">{item.rfK?`This line changes only between ${STAT_LABEL[item.rfK[0]]} and ${STAT_LABEL[item.rfK[1]]}`:line>=0&&item.allSubStats[line]?`Choose with care: later the line only changes between ${STAT_LABEL[item.allSubStats[line].key]} and the stat you pick now.`:taken?"Only the line you already reforged can change again.":"Pick a line on the right to reforge it. One line per piece."}</div>}
     </div>
     <div className="upb-s">
       <div className="wb-m"><span>{STAT_LABEL[item.mainStat]}</span><b data-notr>{r1(mainStatValue(item))}</b></div>

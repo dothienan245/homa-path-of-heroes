@@ -99,7 +99,7 @@ function wipeHero(cid){try{[SAVE_KEY,backupKey(),brokenKey(),RUN_KEY].forEach(k=
 const saveRun=run=>{const{hero,r}=heroOfRun(run);return saveGame(hero,r,true)};
 // the battle that belongs to this hero, ready to go on; null when there is none or it does not fit
 function readRun(p){try{const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");if(!d||!p)return null;const r=d.run;
-  if(d.at!==p.savedAt||d.cid!==p.charId||d.eng!==ENGINE_VER||!ownRun(r)||storyShut(p,r.mode)||!RUN_LIVE.includes(r.phase)||!MODES[r.mode]||!(r.stage>0)||!(r.maxHp>0)||!Array.isArray(r.enemies)||!r.enemies.length)return null;
+  if(d.at!==p.savedAt||d.cid!==p.charId||d.eng!==ENGINE_VER||!ownRun(r)||storyShut(p,r.mode)||!RUN_LIVE.includes(r.phase)||!MODES[r.mode]||!(r.stage>0)||r.farm&&!(r.farm.n>0&&r.farm.done>=0)||!(r.maxHp>0)||!Array.isArray(r.enemies)||!r.enemies.length)return null;
   const{savedAt,saveVersion,era,bal,...hero}=p;const m=hero.martial;
   return{...r,...hero,martial:m&&m.moves?{...m,moves:m.moves.map((x,i)=>x&&{...x,currentCd:d.cds?.[i]||0})}:m,_seed:d.seed>>>0}}catch(e){return null}}
 function readBackupSave(){try{const b=localStorage.getItem(backupKey());if(!b)return null;const p=migrateSave(JSON.parse(b));return isPlayerSave(p)?p:null}catch(e){return null}}

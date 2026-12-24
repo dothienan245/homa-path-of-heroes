@@ -39,7 +39,7 @@ const CODEX_BASICS=[
   {k:"reforge",n:"Reforging",i:"\uE060",body:[
     ["What it does","Turns one line of a +15 piece into the stat you choose. Costs one Reforge Stone."],
     ["How much","Each stat shows the range it can land in. The new line is never worth more than the line was at first."],
-    ["One line","Only one line per piece can be reforged, but that line as often as you like."],
+    ["One line","Only one line per piece can be reforged. The first time you choose any stat; after that the line changes only between the stat it had and the one you chose, as often as you like."],
     ["What to reforge","A line with a high number and many growths, but a stat you do not need."]],links:["b:enhance","b:upgrade"]},
   {k:"arts",n:"Martial arts and skills",i:"\uE0A1",body:[
     ["Three skills","S1 is always ready. S2 and S3 are stronger and need turns to come back."],
@@ -48,8 +48,8 @@ const CODEX_BASICS=[
     ["Branches","At +5, +10 and +15 you choose one of two upgrades for that skill."]],
     tb:()=>({h:["Rarity","Skill power"],r:Object.entries(RARITY_MULT).map(([r,m])=>[R_NAME[r],`×${m}`])}),links:["b:auto","c:fusion","c:damage","cat:arts"]},
   {k:"auto",n:"Auto",i:"⏩",body:[
-    ["What it does","Auto picks a skill and a target every turn, and goes on from wave to wave."],
-    ["Auto order","You can give each skill a rule, such as “when HP is below 50%”. The first ready skill whose rule is met is used; without a rule the AI decides."]],links:["b:arts","c:turns"]},
+    ["What it does","Auto picks a skill and a target every turn. In a series of repeats it also goes on from wave to wave."],
+    ["Auto order","A skill left to the AI is used when it is worth most. You can give a skill a rule instead, such as “when HP is below 50%”: skills with a rule go first, in the order you set."]],links:["b:arts","c:turns"]},
   {k:"prof",n:"Faction and proficiency",i:"\uE0A2",body:[
     ["Element",`You hit the faction yours counters ${Math.round((ELEM_UP-1)*100)}% harder, and the one that counters you ${Math.round((1-ELEM_DOWN)*100)}% weaker. Monsters hit you equally hard whatever their faction.`],
     ["Proficiency","Every wave raises it, more at higher stages. Every 10th level gives a bonus for good, up to level 100."],
@@ -61,15 +61,17 @@ const CODEX_BASICS=[
     ["At once","In the clean-up box you can have new finds up to a rarity taken apart as they drop."]],links:["b:upgrade","b:loot"]},
   {k:"loot",n:"What drops",i:"\uE053",body:[
     ["Every wave","One item, sometimes two (35%). Of 100 items about 66 are gear, 22 martial arts, 6 manuals, 5 Reforge Stones and 1 or 2 Enhance Stones."],
-    ["Bosses","Also a rank crest, and an Attunement Stone 8% of the time."],
+    ["Bosses","Also a rank crest, and an Attunement Stone 8% of the time. From Endless 50 on the last digit of the stage says what the boss always drops:"],
     ["Hunts","Only the boss drops: gear of the set you picked."]],
-    tb:()=>{const row=(m,s)=>{const b=(m==="endless"?3:0)+Math.floor((s-1)/3);const w=[0,24+b,18+b,11+b,5+b*.5,2+b*.1].map(v=>Math.min(v,45));w[0]=Math.max(6,100-w.reduce((x,y)=>x+y,0));const t=w.reduce((x,y)=>x+y,0);return w.slice(2).map(v=>bsPct(v,t))};
+    pre:()=>({h:["Last digit","The boss always drops"],r:[1,2,3,4,5,6,7,9,0].map(d=>[d===7?"7, 8":d,MAIN_DROPS.find(x=>x.k===lootMain("endless",50+d)).n])}),
+    tb:()=>{const row=(m,s,a)=>rarityRow(s,m,a).slice(2).map(v=>bsPct(v,100)),two=(l,m,s)=>[[`${l} · gear`,...row(m,s)],[`${l} · arts`,...row(m,s,true)]];
       const hr=i=>{const w=HUNT_RARITY[i],t=w.reduce((x,y)=>x+y,0);return w.slice(2).map(v=>bsPct(v,t))};
-      return{h:["Rarity","Rare","Epic","Legendary","Mythic"],r:[["Story 1",...row("normal",1)],["Story 10",...row("normal",10)],["Endless 20",...row("endless",20)],["Endless 50",...row("endless",50)],...HUNT_DIFF.map((d,i)=>[`Hunt, ${d.name}`,...hr(i)])]}},links:["c:hunt","c:endless","b:rank"]},
+      return{h:["Rarity","Rare","Epic","Legendary","Mythic"],r:[...two("Story 1","normal",1),...two("Story 10","normal",10),...two("Endless 50","endless",50),...two("Endless 100","endless",100),...HUNT_DIFF.map((d,i)=>[`Hunt, ${d.name}`,...hr(i)])]}},links:["c:hunt","c:endless","b:rank"]},
 ];
-function BasicsPage({c}){const t=c.tb&&c.tb();
-  return <React.Fragment>{c.body.map(([h,d])=><CxSec key={h} t={h}><p>{d}</p></CxSec>)}
-    {t&&<table className="cx-tbl cx-tb"><thead><tr>{t.h.map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{t.r.map((r,i)=><tr key={i}>{r.map((x,j)=><td key={j}>{x}</td>)}</tr>)}</tbody></table>}</React.Fragment>}
+const BsTable=({t})=><table className="cx-tbl cx-tb"><thead><tr>{t.h.map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{t.r.map((r,i)=><tr key={i}>{r.map((x,j)=><td key={j}>{x}</td>)}</tr>)}</tbody></table>;
+function BasicsPage({c}){const t=c.tb&&c.tb(),p=c.pre&&c.pre();
+  return <React.Fragment>{c.body.map(([h,d],i)=><React.Fragment key={h}><CxSec t={h}><p>{d}</p></CxSec>{p&&i===1&&<BsTable t={p}/>}</React.Fragment>)}
+    {t&&<BsTable t={t}/>}</React.Fragment>}
 // "?" on a screen: the page about it opens on top, without leaving the screen
 function openHelp(k){try{window.dispatchEvent(new CustomEvent("homa:help",{detail:k}))}catch(e){}}
 function HelpBtn({k}){return <button type="button" className="btn hq" onClick={e=>{e.stopPropagation();openHelp(k)}} title="Help" aria-label="Help">?</button>}

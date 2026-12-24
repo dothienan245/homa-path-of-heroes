@@ -10,8 +10,9 @@ function SkillFlow({art,i,sel,look,onSel}){
     const y=(l,ch)=>{for(const G of BR_LV)if(l>G-FL_SP&&l<G+FL_SP){const u=(l-G+FL_SP)/(2*FL_SP),c=ch(G);return c<0?wob(l):wob(l)*(1-Math.sin(Math.PI*u))+(mid+(c?1:-1)*up)*Math.sin(Math.PI*u)}return wob(l)};
     const line=(p,q,ch,w0,w1,s)=>{const P=[],n=Math.max(6,Math.round((q-p)*14));for(let k=0;k<=n;k++){const l=p+(q-p)*k/n;P.push([x(l),y(l,ch)])}return inkBrush(P,w0*f,w1*f,s,.4,9)};
     const bed=[line(0,15,()=>0,4.5,4.5,2+i),...BR_LV.map(G=>line(G-FL_SP,G===15?15:G+FL_SP,()=>1,4,4,G+i))];
-    // a milestone passed without a choice (old saves) runs through the upper branch
-    const ch=G=>Math.max(0,side(G));return{bed,ink:lv>0?line(0,lv,ch,7,15,4+i):null,tip:[x(lv),y(lv,ch),7.2*f]}},[b&&b.w,b&&b.h,art.id,lv,JSON.stringify(m.br||{})]);
+    // v1.1.6: up to a milestone without a choice the ink stays in the middle, between the two branches (at +4, +9 and +14 it already ran up the first one).
+    // Only a milestone long passed without a choice (old saves) runs through the upper branch
+    const ch=G=>{const c=side(G);return c>=0||lv<=G?c:0};return{bed,ink:lv>0?line(0,lv,ch,7,15,4+i):null,tip:[x(lv),y(lv,ch),7.2*f]}},[b&&b.w,b&&b.h,art.id,lv,JSON.stringify(m.br||{})]);
   return <div className={`ma-fl${sel?" is-sel":""}`} onClick={()=>onSel(i)}>
     <button role="tab" aria-selected={sel} className={`btn ma-s${sel?" is-sel":""}`} onClick={e=>{e.stopPropagation();onSel(i)}}><span className="ma-si">{m.icon}</span>
       <span className="ma-sn"><b>{m.name}</b><span className="fs-xs c-2">{m.cd?`cooldown ${m.cd}`:"no cooldown"}</span></span></button>
@@ -46,7 +47,7 @@ function FusionPage({run,locked,onSelMerge,onMerge,onCancelMerge,picker}){
       <div className="row gap-2">{A&&B&&(ask?<React.Fragment><button className="btn btn--danger f1" disabled={locked} onClick={()=>{setAsk(false);onMerge()}}>Yes, use up both arts</button><button className="btn" onClick={()=>setAsk(false)}>No</button></React.Fragment>:<button className="btn btn--primary f1" disabled={locked} onClick={()=>setAsk(true)}>Fuse</button>)}{(A||B)&&!ask&&<button className="btn" onClick={onCancelMerge}>Put back</button>}</div></div>
     <div className="fu-o">{sel!=null&&picker?picker:pool?pool.map((L,k)=><div key={k} className="fu-k"><div className="fs-sm"><b data-notr>{`S${k+1}`}</b> <span className="ma-si">{L[0]?.icon}</span> <span className="c-2">{`${Math.round(FUSE_NEW*100)}% to be fused`}</span>{L[0]?.power>0&&<span className="fu-w"><span className="c-2">Power</span> <b data-notr>{`${SCHOOL_MAP[A.schoolId].moves[k].power>0?`×${pw2(SCHOOL_MAP[A.schoolId].moves[k].power)} → `:""}×${pw2(L[0].power)}`}</b></span>}</div>
         {L.map(s=><button key={s.id} className="btn fu-c" onClick={()=>openCodex("t2:"+s.id)} title={trText(skillText(s,A))}><span className="ma-si">{MARTIAL_SCHOOLS[s.parentB.school].moves[s.parentB.slot].icon}</span><span className="fs-xs">{riderText(s)||"More power, no added effect"}</span></button>)}</div>):<div className="ma-none">Choose two arts to see what can come out.</div>}</div></div>}
-function ArtsView({run,locked,tip,onEquip,onUneq,onLock,onLockInv,onRead,onPickMerge,onSelMerge,onMerge,onCancelMerge,onPlan,onBulkSell,onAutoDis,onDismantle,ctx}){
+function ArtsView({run,locked,tip,onEquip,onUneq,onLock,onLockInv,onRead,onPickMerge,onSelMerge,onMerge,onCancelMerge,onPlan,onBulkSell,onAutoDis,onDismantle}){
   const phone=useMedia(PHONE_Q),inv=run.inventory||[],worn=run.martial;const[tab,setTab]=useState("skill");const[selId,setSelId]=useState(null);const[sk,setSk]=useState(0),[look,setLook]=useState(null);const[clean,setClean]=useState(false);
   const[school,setSchool]=useState(""),[tier,setTier]=useState(""),[rar,setRar]=useState("");const pick=run.selMergeSlot;
   const all=inv.filter(x=>x.type==="martial"),F={school:a=>!school||a.schoolId===school||a.schoolIdA===school||a.schoolIdB===school,tier:a=>!tier||String(a.tier||1)===tier,rar:a=>!rar||a.rarity===rar};
@@ -76,7 +77,7 @@ function ArtsView({run,locked,tip,onEquip,onUneq,onLock,onLockInv,onRead,onPickM
           <div className="ma-mv">{shown.moves.map((m,i)=><div key={i}><span className="ma-si">{m.icon}</span><span className="cut">{m.name}</span><b data-notr>{`+${m.skillLv||0}`}</b></div>)}</div>{use}</React.Fragment>:<React.Fragment><div className="ma-none">Choose an art to see it here.</div>{!clean&&<button className="btn" onClick={()=>setClean(true)}>🗑 Bulk dismantle</button>}</React.Fragment>}</div></div>
     :tab==="fuse"?<FusionPage run={run} locked={locked} onSelMerge={onSelMerge} onMerge={onMerge} onCancelMerge={onCancelMerge} picker={phone?<div className="ma-sc">{grid}</div>:null}/>
     :!art?<div className="ma-none">{phone?"No martial art worn. Pick one from the store.":"No martial art worn. Pick one on the left."}</div>
-    :tab==="auto"?<SkillPlan art={worn} onChange={onPlan} ctx={ctx}/>
+    :tab==="auto"?<SkillPlan art={worn} onChange={onPlan} run={run}/>
     :<div className="ma-bd"><div className="ma-sk" role="tablist" aria-label="Skills">{art.moves.map((m,i)=><SkillFlow key={i} art={art} i={i} sel={i===at} look={look||BR_LV.find(l=>l>(m.skillLv||0))||15} onSel={(k,L)=>{setSk(k);setLook(L||null)}}/>)}</div>
         <SkillPage run={run} art={art} i={at} look={look} worn={!shown||phone} locked={locked} onRead={k=>{setLook(null);onRead(k)}} use={use}/></div>;
   return <div className={`ma el--${run.elemId}${phone?" ph":""}`}>

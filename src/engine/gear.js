@@ -1,12 +1,21 @@
 // EQUIPMENT CREATION
-function rollRarity(stage=1,mode="normal"){
+// v1.1.6: the chances in percent, Common first. Gear and martial arts have a table each; the Encyclopedia and the stage window read the same ones.
+// Gear follows DEEP_GEAR from Endless 50 on, straight lines between its rows. Arts keep the Legendary and Mythic share they always had;
+// half of what used to be Common or Uncommon comes as Rare or Epic
+const DEEP_GEAR=[[50,4.5,32,27.5,22.3,10.8,2.9],[75,2,23,28,28,15,4],[100,0,13,28,35,19,5],[150,0,0,22,44,27,7]];
+function rarityRow(stage=1,mode="normal",art=false){
   // v1.1.4: Legendary and Mythic grow much more slowly with the stage (about 25 Mythic pieces an hour late in Endless, it was about 100)
   const boost=(mode==="endless"?3:0)+Math.floor((stage-1)/3);
-  const w=[0,24+boost,18+boost,11+boost,5+boost*.5,2+boost*.1].map(v=>Math.min(v,45));
+  let w=[0,24+boost,18+boost,11+boost,5+boost*.5,2+boost*.1].map(v=>Math.min(v,45));
   w[0]=Math.max(6,100-w.reduce((a,b)=>a+b,0));
-  const tot=w.reduce((a,b)=>a+b,0);let r=_globalRng.next()*tot;
-  for(let i=0;i<RARITIES.length;i++){r-=w[i];if(r<=0)return RARITIES[i]}
-  return RARITIES[0];
+  if(art){const cut=(w[0]+w[1])/2,up=w[2]+w[3];w=[w[0]/2,w[1]/2,w[2]+cut*w[2]/up,w[3]+cut*w[3]/up,w[4],w[5]]}
+  else if(mode==="endless"&&stage>50){const s=Math.min(stage,150),i=Math.max(1,DEEP_GEAR.findIndex(r=>s<=r[0])),a=DEEP_GEAR[i-1],b=DEEP_GEAR[i],k=(s-a[0])/(b[0]-a[0]);w=a.slice(1).map((v,j)=>v+(b[j+1]-v)*k)}
+  const tot=w.reduce((a,b)=>a+b,0);return w.map(v=>v/tot*100);
+}
+function rollRarity(stage=1,mode="normal",art=false){
+  const w=rarityRow(stage,mode,art);let r=_globalRng.next()*100;
+  for(let i=0;i<RARITIES.length;i++){r-=w[i];if(r<0)return RARITIES[i]}
+  return RARITIES[RARITIES.length-1];
 }
 // v6.6.5: Equipment creation with new per-slot stat tables
 function makeEquip(stage=1,mode="normal",opt={}){
@@ -44,7 +53,7 @@ function calcGearScore(e){
 
 function makeMartialItem(stage=1,mode="normal"){
   const pool=MARTIAL_SCHOOLS;const sc=_globalRng.pick(pool);
-  let rarity=rollRarity(stage,mode);
+  let rarity=rollRarity(stage,mode,true);
   return{id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity,scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],
     moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:R_CP[rarity]*4};
 }
@@ -66,9 +75,11 @@ function lineRange(rarity,key,rolls){const b=BASE_SUB[rarity]?.[key],i=STAT_INCR
 function lineQuality(rarity,sub){const[lo,hi]=lineRange(rarity,sub.key,sub.rolls||0);return hi>lo?clamp((sub.val-lo)/(hi-lo),0,1):1}
 const reforgeCeil=(e,i)=>e.reforgedSub===i&&typeof e.rfQ==="number"?e.rfQ:lineQuality(e.rarity,e.allSubStats[i]);
 function reforgeRange(e,i,key){const[lo,hi]=lineRange(e.rarity,key,e.allSubStats[i].rolls||0);return[lo,Math.floor(lo+(hi-lo)*reforgeCeil(e,i))]}
-function canReforge(e,i,key){return!!(e&&e.type==="equip"&&e.level>=15&&e.allSubStats?.[i]&&(e.reforgedSub==null||e.reforgedSub===i)&&key!==e.mainStat&&STAT_INCREASE[key]&&!e.allSubStats.some((s,j)=>j!==i&&s.key===key))}
+// v1.1.6: the first reforge that changes the stat is a free choice; from then on the line only moves between the stat it had and the one it was given (rfK).
+// Pieces reforged before v1.1.6 have no rfK yet, so they get that free choice once more
+function canReforge(e,i,key){return!!(e&&(!e.rfK||e.rfK.includes(key))&&e.type==="equip"&&e.level>=15&&e.allSubStats?.[i]&&(e.reforgedSub==null||e.reforgedSub===i)&&key!==e.mainStat&&STAT_INCREASE[key]&&!e.allSubStats.some((s,j)=>j!==i&&s.key===key))}
 function reforgeLine(e,i,key,rnd){const q=reforgeCeil(e,i),[lo,hi]=lineRange(e.rarity,key,e.allSubStats[i].rolls||0);
-  return{...e,reforgedSub:i,rfQ:q,allSubStats:e.allSubStats.map((s,j)=>j===i?{...s,key,val:Math.floor(lo+(hi-lo)*q*rnd)}:s)}}
+  return{...e,reforgedSub:i,rfQ:q,...(!e.rfK&&key!==e.allSubStats[i].key?{rfK:[e.allSubStats[i].key,key]}:{}),allSubStats:e.allSubStats.map((s,j)=>j===i?{...s,key,val:Math.floor(lo+(hi-lo)*q*rnd)}:s)}}
 function makeBreakthroughPill(stage){
   const rank=clamp(Math.floor((stage-1)/2),0,8);
   return{id:uid(),type:"special",subtype:"pill",name:PILL_NAMES[rank],icon:PILL_ICONS[rank],rarity:RARITIES[Math.min(rank+1,5)],rank,desc:`Rank-up: ${REALMS[rank]} → ${REALMS[rank+1]||"???"}`,cp:0};
