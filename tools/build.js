@@ -27,4 +27,7 @@ html=put(html,'<script type="text/babel">\n/*{{js}}*/\n',"<script>\n"+out+"\n");
 html=html.replace(/<script src="https:\/\/unpkg\.com\/@babel\/standalone@[^"]+"><\/script>\n?/,"");
 html=html.replace("<!DOCTYPE html>","<!DOCTYPE html>\n<!-- Built by tools/build.js from src/ — edit the source, not this file. -->");
 fs.writeFileSync(path.join(root,"index.html"),html);
+// v1.1.6c: the version by itself: an open tab reads it to learn that there is a newer one (src/net/update.js)
+const ver=(/CHANGE_LOGS=\[\s*\{ver:"(v[\d.]+[a-z]?)"/.exec(read("ui/changelog.jsx"))||[])[1];if(!ver)throw new Error("changelog.jsx: no version found");
+fs.writeFileSync(path.join(root,"version.json"),JSON.stringify({v:ver})+"\n");
 console.log(`built index.html: ${(html.length/1024).toFixed(0)} KB from ${files.js.length} scripts and ${files.css.length} style sheets, compiled in ${Date.now()-t0} ms`);

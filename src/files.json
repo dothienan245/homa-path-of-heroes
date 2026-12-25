@@ -40,13 +40,16 @@
   "i18n/vi-1.1.4.js",
   "i18n/vi-1.1.4b.js",
   "i18n/vi-1.1.4c.js",   "i18n/vi-1.1.4d.js",   "i18n/vi-1.1.4e.js",   "i18n/vi-1.1.5.js",   "i18n/vi-1.1.5b.js",   "i18n/vi-1.1.5c.js", "i18n/vi-1.1.5d.js", "i18n/vi-1.1.6.js", "i18n/vi-1.1.6b.js",
+  "i18n/vi-1.1.6c.js",
   "ui/settings.jsx",
   "audio/audio.js",
   "net/telemetry.js",
   "net/board.js",
+  "net/update.js",
   "state/advisor.js",
   "state/rebalance.js",
   "state/save.js",
+  "state/check.js",
   "ui/win.jsx",   "ui/sheet.jsx",
   "ui/tooltip.jsx",
   "ui/character.jsx",
@@ -110,6 +113,7 @@
   "engine/loot.js",
   "engine/pvp.js",
   "engine/season.js",
+  "engine/check.js",
   "engine/auto.js"
  ]
 }

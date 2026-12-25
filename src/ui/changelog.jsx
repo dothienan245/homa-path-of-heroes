@@ -1,5 +1,10 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.6c",date:"25/12/2026",changes:[
+    {cat:"Save",items:["The recovery code brings back your newest progress. The copy on the server could be ten minutes old, and a stage or two went missing on the new device", "The copy is also sent when you leave the page, and when you open the Recovery code window", "A hero that was taken to another device says so when the game opens, and you choose which one to go on with","An imported file is checked part by part: level, blessings, gear, skills, bag. A lawful one is loaded with no Unverified mark. When only a few things are wrong you can load the rest without them"]},
+    {cat:"Connection",items:["An open tab brings itself up to date: on the main menu after a minute without a touch, or while the tab is out of sight. Never during a battle, and your hero stays as it is"]},
+    {cat:"Interface",items:["What's new keeps descriptions for the newest version and the main ones; small versions in between are only listed"]},
+    {cat:"Hero Board",items:["A battle with the season boss that the server has checked always puts your name on the board. Some heroes were left out because they had no entry yet","Everyone sees the same board at the same time. It could be up to ten minutes behind, and different for each player","Clears on the new device count for the Hero Board at once. They used to be passed over, and the entry could be marked Unverified", "Entries marked Unverified because of an imported save are checked automatically, those already on the board too. A lawful hero loses the mark; for any other one the board says why"]}]},
   {ver:"v1.1.6b",date:"25/12/2026",changes:[
     {cat:"Season boss",items:["New gear and skills count at once. They no longer have to clear an Endless stage first","A battle that will not be recorded now says so, and why, before it begins. It used to be told only after the last blow","The result screen no longer says a battle could not be checked when the server had in fact recorded it"]},
     {cat:"Battle",items:["A flag beside Auto gives up the battle. What you have earned stays"]},
@@ -259,12 +264,13 @@ const CHANGE_LOGS=[
     ]},
   ];
 function ChangelogModal({onClose}){
-  const LOGS=CHANGE_LOGS;
+  // v1.1.6c: of the versions with a letter only the newest is described; the others stand together on one line
+  const LOGS=[];CHANGE_LOGS.forEach((l,i)=>{if(!i||!/[a-z]$/.test(l.ver))LOGS.push(l);else{const q=LOGS[LOGS.length-1];q.small?q.small.push(l.ver):LOGS.push({ver:l.ver,small:[l.ver]})}});
   // v1.0.5: left-aligned list; the newest version is open, older ones fold
   const[open,setOpen]=useState(()=>new Set([LOGS[0].ver]));
   const tog=v=>setOpen(o=>{const n=new Set(o);n.has(v)?n.delete(v):n.add(v);return n});
   return(<Win title="What's new" size="l" cls="log-m" onClose={onClose}>
-    {LOGS.map(log=><React.Fragment key={log.ver}>
+    {LOGS.map(log=>log.small?<div key={log.ver} className="fs-xs c-2 cl-small" data-notr>{log.small.join(" · ")}</div>:<React.Fragment key={log.ver}>
     {log.ver==="v6.6.7"&&<div className="fs-xs c-2 my-2">Older developer history (English only)</div>}
     <div className="inset cl-ver" data-notr={log.ver.startsWith("v6")?"":undefined}>
       <button className={`sect-h cl-h${open.has(log.ver)?" open":""}`} onClick={()=>tog(log.ver)} aria-expanded={open.has(log.ver)}>

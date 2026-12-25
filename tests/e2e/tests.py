@@ -787,6 +787,7 @@ def t_v109(g):
     r["adv_apply_undo"] = ("t_r1" in worn1 or "t_r2" in worn1, worn1 != worn0, worn2 == worn0)
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
     # battle: loot is collected without a window; the report is kept
+    P.evaluate("()=>localStorage.setItem('homa_lootpop','never')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)   # a rare find opens a window that waits for a click: once in a while this item stopped there
     P.keyboard.press("q"); P.wait_for_timeout(300)
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1900)
     for _ in range(300):
@@ -1834,7 +1835,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6b"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6c"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2481,6 +2482,124 @@ def t_v116(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
 
+def t_v116c_files(g):
+    """v1.1.6c — an imported file is checked part by part: what the game exports passes with no mark, what the game cannot make is named and not loaded."""
+    import tempfile
+    g.create_char(); P = g.page; r = {}
+    P.evaluate(r"""()=>{window._homaSetSeed(77);const p=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")||newPlayer("fire");
+      const up=e=>{const n=e.level+1,u={...e,level:n,allSubStats:[...e.allSubStats]};if(RARITY_CONFIG[e.rarity].milestones.includes(n)){const x=u.allSubStats[0],q=STAT_INCREASE[x.key];u.allSubStats[0]={...x,val:x.val+q[0],rolls:(x.rolls||0)+1}}return u};
+      let h={...newPlayer("fire"),charId:p.charId||newCharId(),cl:42,buffs:["b1.1","b2.11","b3.1","b4.1"].map(id=>({id})),storyCleared:true,endlessAt:30};h.achievements={...h.achievements,endlessBest:31};
+      h.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(60,"endless",{slot:sl.id,rarity:"mythic",setId:"shadow"});while(e.level<9)e=up(e);return e});
+      h.inventory=[makeEquip(60,"endless",{slot:"ring",rarity:"legend"}),makeMartialItem(60,"endless"),makeSkillBook(1)];
+      const f=fuseSchools(makeMartialItem(60,"endless"),makeMartialItem(60,"endless"));h.martial=f.success?f.result:makeMartialItem(60,"endless");window.__h=h}""")
+    # the file the Export button writes
+    text = P.evaluate("""async()=>{let b=null;const c=URL.createObjectURL,k=HTMLAnchorElement.prototype.click;URL.createObjectURL=x=>{b=x;return c.call(URL,x)};HTMLAnchorElement.prototype.click=function(){};
+      try{exportJSON(window.__h)}finally{URL.createObjectURL=c;HTMLAnchorElement.prototype.click=k}return await b.text()}""")
+    path = os.path.join(tempfile.gettempdir(), "homa_file_test.json")
+    def load(obj):
+        open(path, "w").write(obj if isinstance(obj, str) else json.dumps(obj)); P.locator(".hc-io input[type=file]").set_input_files(path); P.wait_for_timeout(500)
+    load(text); p = g.state()["player"]
+    r["valid"] = p["cl"] == 42 and P.locator(".badf-m").count() == 0 and "checked" in P.locator(".toast").inner_text()
+    base = json.loads(text); base.pop("sum")
+    def cut(f):
+        q = json.loads(json.dumps(base)); f(q); return q
+    def st(q, **k): q["equips"][0].update(k)
+    def sub(q, **k): q["equips"][0]["allSubStats"][1].update(k)
+    def twin(q): q["inventory"].append({**q["equips"][0], "id": "copy"})
+    cases = {
+        "level": (lambda q: q.update(cl=400), ("hero", "level")), "blessings": (lambda q: q.update(cl=12), ("hero", "blessings")),
+        "essence": (lambda q: q.update(essence=-5), ("bag", "amount")), "progress": (lambda q: q.update(endlessAt=900), ("hero", "progress")),
+        "gear level": (lambda q: st(q, level=30), ("gear", "level")), "rarity": (lambda q: st(q, rarity="divine"), ("gear", "rarity")), "main": (lambda q: st(q, mainStat="spd"), ("gear", "main")),
+        "set": (lambda q: st(q, setId="godly"), ("gear", "set")), "enhanced": (lambda q: st(q, enhanced=True), ("gear", "enhanced")),
+        "value": (lambda q: sub(q, val=999), ("gear", "value")), "too low": (lambda q: sub(q, val=0), ("gear", "value")), "rolls": (lambda q: sub(q, rolls=5), ("gear", None)), "twin": (twin, ("gear", "twin")),
+        "power": (lambda q: q["martial"]["moves"][0].update(power=50), ("art", "numbers")), "skill level": (lambda q: q["martial"]["moves"][0].update(skillLv=40), ("art", "made")),
+        "school": (lambda q: q["inventory"][1].update(schoolId="none"), ("art", "made")), "item": (lambda q: q["inventory"].append({"id": "z", "type": "special", "subtype": "wish", "name": "Wish"}), ("bag", "unknown")),
+        "junk": (lambda q: q["inventory"].append(7), ("bag", "unknown"))}
+    miss = []
+    for k, (f, (what, why)) in cases.items():
+        bad = P.evaluate("q=>{const r=readFile(q);return r.bad||[]}", cut(f))
+        if not any(b["what"] == what and (why is None or b["why"].split(":")[0] == why) for b in bad): miss.append((k, [(b["what"], b["why"]) for b in bad]))
+    r["cases"] = not miss
+    r["sum"] = P.evaluate("t=>{const q=JSON.parse(t);q.essence=9999;return readFile(q).bad.map(b=>b.why).join()}", text) == "sum"
+    # a file without a sum (exported by an older version) passes as well; so does the older half-filled one
+    r["old file"] = P.evaluate("q=>readFile(q).bad.length", base) == 0
+    r["not a save"] = P.evaluate("""()=>[null,7,[],{a:1},{elemId:"x"}].every(x=>readFile(x).none==="save")&&readFile({elemId:"fire",era:1}).none==="era"&&readFile({elemId:"fire",era:ERA,bal:99}).none==="newer" """)
+    # a hero whose level is wrong is refused as a whole; the one that was there stays
+    q = cut(cases["value"][0]); q["cl"] = 300; load(q); w = P.locator(".badf-m")
+    r["refused"] = w.count() == 1 and "Level is not possible" in w.locator(".badf-r").first.inner_text() and w.locator(".win-f .btn").count() == 1 and g.state()["player"]["cl"] == 42
+    w.locator(".win-f .btn").click(); P.wait_for_timeout(250); r["closed"] = P.locator(".badf-m").count() == 0
+    # single wrong things are left out, worked out again or set to 0, and nothing else changes
+    def many(q):
+        q["cl"] = 60; sub(q, val=999); twin(q); q["inventory"][-1] = {**q["equips"][1], "id": "copy"}; q["martial"]["moves"][0]["power"] = 50; q["essence"] = -5; q["inventory"].append({"id": "z", "type": "special", "subtype": "wish", "name": "Wish"})
+    q = cut(many); load(q); t = w.inner_text(); r["window"] = w.locator(".badf-r").count() == 5 and all(x in t for x in ("Left out", "Worked out again", "Set to 0", "outside the possible range"))
+    w.locator(".win-f .btn").first.click(); P.wait_for_timeout(250); r["cancel"] = g.state()["player"]["cl"] == 42
+    load(q); w.locator(".win-f .btn--primary").click(); P.wait_for_timeout(600); p = g.state()["player"]
+    r["mended"] = p["cl"] == 60 and p["equips"][0] is None and all(p["equips"][1:]) and p["essence"] == 0 and abs(p["martial"]["moves"][0]["power"] - base["martial"]["moves"][0]["power"]) < .02 and sorted(x["id"] for x in p["inventory"]) == sorted(x["id"] for x in base["inventory"])
+    r["mended all"] = P.evaluate("""qs=>qs.map(q=>{const r=readFile(q);if(!mendable(r.bad))return null;const m=readFile(mendFile(q,r.bad));return m.p&&m.bad.length===0}).every(x=>x!==false)""", [cut(f) for f, _ in cases.values()])
+    load(text)
+    # the change log: the newest version and the main ones are described, small ones are only named, none is lost
+    P.evaluate("()=>document.querySelector('.hc-news').click()"); P.wait_for_timeout(400)
+    r["log"] = P.evaluate("""()=>{const h=[...document.querySelectorAll('.log-m .cl-ver .sect-n')].map(x=>x.textContent),s=[...document.querySelectorAll('.log-m .cl-small')].flatMap(x=>x.textContent.split(' · '));
+      return h[0]===CHANGE_LOGS[0].ver&&h.slice(1).every(v=>!/[a-z]$/.test(v))&&s.every(v=>/[a-z]$/.test(v))&&h.length+s.length===CHANGE_LOGS.length}"""); P.keyboard.press("Escape"); P.wait_for_timeout(250)
+    # and from the screen of a damaged save
+    P.evaluate("()=>{localStorage.setItem(SAVE_KEY,'{broken');localStorage.removeItem(SAVE_KEY+':backup')}"); P.evaluate("()=>{window.__stop=1}")
+    P.add_init_script("if(!sessionStorage.getItem('b1')){sessionStorage.setItem('b1',1);localStorage.setItem('homa_save','{broken');localStorage.removeItem('homa_save:backup')}")
+    P.reload(); P.wait_for_timeout(1500); inp = P.locator(".modal input[type=file]")
+    if inp.count():
+        open(path, "w").write(json.dumps(q)); inp.set_input_files(path); P.wait_for_timeout(500); a = P.locator(".badf-m").count() == 1; P.locator(".badf-m .win-f .btn--primary").click(); P.wait_for_timeout(700)
+        r["damaged screen"] = a and g.state()["player"]["cl"] == 60 and P.evaluate("()=>loadFromLS()?.cl") == 60
+    else: r["damaged screen"] = False
+    return {"pass": all(r.values()), "detail": f"{r} missed={miss}"}
+
+
+def t_v116c_update(g):
+    """v1.1.6c — an open tab loads the newer version by itself, only on the main menu and only when nobody can lose anything."""
+    P = g.page; r = {}; g.create_char(); own = P.evaluate("()=>CHANGE_LOGS[0].ver"); new = "v7.0.0"; old_html = g.html; out = {"v": own, "page": 0, "ask": 0, "ok": True}
+    new_html = old_html.replace(f'ver: "{own}"'.encode(), f'ver: "{new}"'.encode(), 1); assert new_html != old_html
+    def page(rt):
+        if rt.request.resource_type != "document": out["page"] += 1
+        if not out["ok"]: return rt.abort()
+        rt.fulfill(status=200, content_type="text/html; charset=utf-8", body=new_html if out["v"] == new else old_html)
+    def ver(rt): out["ask"] += 1; rt.fulfill(status=200, content_type="application/json", body=json.dumps({"v": out["v"]}))
+    P.route("**/index.html*", page); P.route("**/version.json", ver)
+    HIDE = "h=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});document.dispatchEvent(new Event('visibilitychange'))}"
+    quick = lambda **k: P.evaluate("k=>Object.assign(UPDATE.T,{ask:1e9,back:1e9,still:1200,away:900,beat:200,again:600,...k})", k)
+    is_new = lambda: P.evaluate("()=>window.homaLoaded===true&&CHANGE_LOGS[0].ver") == new
+    def stays(ms=2500): P.wait_for_timeout(ms); return not is_new()
+    def comes():
+        try: P.wait_for_function("v=>window.homaLoaded===true&&CHANGE_LOGS[0].ver===v", arg=new, timeout=8000); return True
+        except Exception: return False
+    def back():   # the old page again, as a tab that was left open
+        out["v"] = own; P.evaluate("()=>sessionStorage.removeItem('homa_up')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(700); P.evaluate("()=>{window.__old=1}")
+    P.evaluate("()=>{window.__old=1}"); quick(ask=300); P.wait_for_timeout(6500); r["same version: asks, does nothing"] = out["ask"] >= 2 and out["page"] == 0 and P.evaluate("()=>window.__old") == 1
+    # in a battle, visible or not; then with a window open; then while somebody uses the page
+    out["v"] = new; P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); quick(ask=300); r["not in a battle"] = stays(); r["the button is there"] = P.locator(".new-ver").count() == 1
+    P.evaluate(HIDE, True); r["nor in a battle out of sight"] = stays(); P.evaluate(HIDE, False)
+    st = g.state()["run"]; P.evaluate("()=>[...document.querySelectorAll('button')].find(b=>/Main menu/.test(b.textContent+b.title+(b.ariaLabel||'')))?.click()"); P.wait_for_timeout(500)
+    if P.locator("[role=alertdialog]").count(): P.locator("[role=alertdialog] .btn").last.click(); P.wait_for_timeout(500)
+    back(); r["paused battle on the menu"] = P.get_by_role("button", name="Resume Battle").count() == 1
+    P.evaluate("()=>document.querySelector('.hc-news').click()"); out["v"] = new; quick(ask=300); r["not with a window open"] = stays(); P.keyboard.press("Escape"); P.wait_for_timeout(100)
+    for _ in range(12): P.mouse.move(300 + _ * 9, 300); P.wait_for_timeout(250)
+    r["not while the page is used"] = not is_new()
+    # no connection: nothing happens, the page stays
+    out["ok"] = False; r["not without a connection"] = stays(3000) and P.evaluate("()=>window.__old") == 1; out["ok"] = True
+    r["left alone on the main menu it comes"] = comes(); P.wait_for_timeout(500)
+    r["and says so"] = P.locator(".toast").count() == 1 and P.locator(".toast").inner_text() == f"Updated to {new}"; r["battle kept"] = P.get_by_role("button", name="Resume Battle").count() == 1
+    P.get_by_role("button", name="Resume Battle").click(); P.wait_for_timeout(900); n = g.state()["run"]; r["the same one"] = bool(n) and (n["stage"], n["wave"], n["charId"]) == (st["stage"], st["wave"], st["charId"])
+    # another tab of the menu: only out of sight, and the same tab is open afterwards
+    back(); P.keyboard.press("y"); P.wait_for_timeout(500); out["v"] = new; quick(ask=300); r["not while a page is read"] = stays()
+    P.evaluate("()=>{const i=document.createElement('input');i.type='file';document.body.appendChild(i);i.addEventListener('click',e=>e.preventDefault());i.click();i.remove()}"); P.evaluate(HIDE, True); r["not while a file is chosen"] = stays(); P.evaluate(HIDE, False)
+    back(); P.keyboard.press("y"); P.wait_for_timeout(500); out["v"] = new; quick(ask=300); P.evaluate(HIDE, True); r["out of sight it comes"] = comes(); P.wait_for_timeout(700)
+    r["the same tab"] = P.locator(".hub-tab[aria-current=page]").get_attribute("aria-label") == "Encyclopedia"
+    # a page that stays old (a cache in between) is not loaded again and again
+    back(); keep = new_html; out["v"] = new; P.unroute("**/index.html*"); loads = []
+    P.route("**/index.html*", lambda rt: (loads.append(rt.request.resource_type), rt.fulfill(status=200, content_type="text/html; charset=utf-8", body=keep if rt.request.resource_type != "document" else old_html))[1])
+    quick(ask=300); P.wait_for_timeout(9000); P.wait_for_function("window.homaLoaded===true"); quick(ask=300); P.wait_for_timeout(7000); r["tried once"] = loads.count("document") == 1 and P.locator(".new-ver").count() == 1
+    r["vi"] = P.evaluate("()=>{applyLang('vi');const t=trText('Updated to v1.1.6c');applyLang('en');return t}") == "Đã cập nhật lên v1.1.6c"
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2]) + str(loads)}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -2489,7 +2608,8 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
          ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
-         ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116)]
+         ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116),
+         ("v1.1.6c Imported files are checked", t_v116c_files), ("v1.1.6c An open tab updates itself", t_v116c_update)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
