@@ -80,7 +80,7 @@ def walk(g, theme):
     p.locator(".set-links button", has_text="Credits").click(); p.wait_for_timeout(250); take(p, "16b_credits", found)
     p.locator(".cl-h").nth(1).click(); p.wait_for_timeout(150); take(p, "16c_credits_open", found); esc(p)
     p.locator(".hub [data-menu-btn]").click(); p.wait_for_timeout(200)
-    p.locator(".set-links button", has_text="Change Logs").click(); p.wait_for_timeout(300); take(p, "17_changelog", found); esc(p)
+    p.locator(".set-links button", has_text="What's new").click(); p.wait_for_timeout(300); take(p, "17_changelog", found); esc(p)
     p.get_by_text("Dragon's Lair", exact=True).click(); p.wait_for_timeout(300); take(p, "18_hunt_prep", found)
     p.locator(".hp-seal").first.click(); p.locator(".hunt-prep .seg button", has_text="Insane").click(); p.wait_for_timeout(150); take(p, "18b_hunt_prep_sel", found); esc(p)
     save_edit(g, lambda s: s.update({"storyCleared": False})); p.wait_for_timeout(300)   # the first stage of Story is the gentlest fight

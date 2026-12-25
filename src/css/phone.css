@@ -51,7 +51,7 @@
   .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 44px)!important;overflow:auto;min-height:0}
   .menu-body{padding:4px 6px;gap:6px}.sect-h{min-height:26px;font-size:var(--fs-xs)}.sect{padding:2px 0}
 }
-.up-modal{max-width:560px;width:94%;max-height:92dvh;overflow:auto;text-align:left}
+
 
 /* v1.1.2b: branch options line up; the Shadow's HP; Tab bar modes (Settings) */
 .br-opt{padding:10px 12px;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;width:100%}

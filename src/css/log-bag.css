@@ -1,6 +1,5 @@
 /* ===== v1.0.9 ===== */
 .jc-e{justify-content:flex-end}
-.set-danger{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line);flex-wrap:wrap}
 /* must-fix 2: the next-turn tag wraps under its label instead of being cut; enemies stay on one row on phones so no intent tag is pushed above the frame */
 .intent.full{flex-wrap:wrap;max-width:100%;row-gap:0}
 /* must-fix 4: every control is at least 44 px tall on phones and touch screens */
@@ -53,20 +52,16 @@
 .mv-book{padding:0 6px;gap:2px}
 @media(max-width:720px){.item-row{grid-template-columns:auto minmax(0,1fr) auto}.item-row>.btn{grid-column:2/-1;justify-self:start}.item-row .dust-row{grid-column:1/-1;justify-content:flex-start}}
 /* v1.0.9: Gear Advisor */
-.adv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--sp-4)}
-.adv-presets{display:flex;flex-wrap:wrap;gap:var(--sp-1)}.adv-presets .btn{gap:4px}.adv-rec{color:var(--gold);font-size:var(--fs-xs)}
-.adv-custom{display:inline-flex;gap:2px}
 .adv-sliders{display:grid;gap:2px}.adv-sl{display:grid;grid-template-columns:3rem minmax(0,1fr) 1.5rem;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs)}
 .adv-sl input{width:100%;accent-color:var(--gold)}.adv-sl b{color:var(--gold);text-align:center}
 .adv-mins{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.adv-mins label{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-xs);color:var(--text-2)}.adv-mins .sel{min-width:7rem}
+.adv-rec{color:var(--gold);font-size:var(--fs-xs)}
 .adv-name{flex:1;min-height:var(--h-ctl-s);background:var(--inset);border:1px solid var(--line);color:var(--text);border-radius:var(--rad-s);padding:0 8px;font-size:var(--fs-xs)}
-.adv-res{margin-top:var(--sp-2)}.adv-ch{display:flex;flex-direction:column;gap:var(--sp-1)}
+.adv-ch{display:flex;flex-direction:column;gap:var(--sp-1)}
 .adv-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px var(--sp-2);align-items:center;padding:6px 8px}
 .adv-sw{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;font-size:var(--fs-sm)}.adv-why{grid-column:2;font-size:var(--fs-xs);color:var(--hp)}
-.adv-tab td:first-child,.adv-tab th:first-child{text-align:left}
 .up{color:var(--hp)}.dn{color:var(--danger)}
 [data-theme="giay-do"] .up,[data-theme="giay-do"] .adv-why{color:#2f6b33}
-@media(max-width:720px){.adv-grid{grid-template-columns:1fr}}
 @media(max-width:720px),(pointer:coarse){
   .btn--icon,.nav-btn.btn--icon{min-width:44px}
   .mv-book,.ctl,.cx-chip{min-width:44px;min-height:44px}
@@ -93,12 +88,11 @@
   html[lang="en"] .hub-tab .ht-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   html[lang="en"] .hub-tab .ht-s{display:block;font-size:var(--fs-xs);font-weight:600;letter-spacing:.02em;line-height:1.2;white-space:nowrap}}
 /* 6: the Fallen dialog says what each choice does */
-.death-ch{display:flex;flex-direction:column;gap:var(--sp-2);text-align:left}
+
 .dc-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;min-height:52px;width:100%}
 .dc-b b{font-size:var(--fs-md)}.dc-b span{font-size:var(--fs-xs);color:var(--text-2);font-weight:400}
 .btn--primary.dc-b span{color:inherit;opacity:.85}
 /* 1: Settings in battle: way back to the main menu */
-.set-home{width:100%;margin-top:var(--sp-1)}
 /* phones: the card's next-turn tag drops the words that the icons already say (DMG, effect name); the full text stays in its label */
 
 @media(max-width:400px){.hub-nav{gap:3px;padding-left:4px;padding-right:4px}.hub-tab{padding:0 1px}.ht-l{font-size:var(--fs-2xs);letter-spacing:-.01em}}

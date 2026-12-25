@@ -5,11 +5,7 @@
 .rep-w{text-align:left}
 .rep-cut td{border-top:2px solid var(--line-strong)}
 .rep-h .c-d{font-size:var(--fs-xs)}
-.death-m{max-width:560px;max-height:94vh;overflow:auto}
 .death-rep{margin-top:var(--sp-3);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-2,8px);text-align:left}
 .pvp-chk{margin-top:var(--sp-2);font-size:var(--fs-xs);color:var(--text-2)}.pvp-chk.ok{color:var(--ok,var(--hp))}
 .pvp-sk .panel-t{margin-bottom:0}
-@media (max-height:500px) and (orientation:landscape){
-  .death-m{max-width:min(860px,96vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:14px;align-content:start}
-  .death-m>.death-top,.death-m>.death-ch{grid-column:1}.death-m>.death-rep{grid-column:2;grid-row:1/span 2;margin-top:0}
-}
+

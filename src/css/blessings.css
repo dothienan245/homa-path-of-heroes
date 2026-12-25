@@ -2,7 +2,7 @@
 :root{--bt-ink:#a8935c;--bt-far:#6d6a86;--bt-paper:#2f3352;--bt-on:#16182a}
 :root[data-theme="giay-do"]{--bt-ink:#30261a;--bt-far:#8b7a58;--bt-paper:#f3ead6;--bt-on:#f8f0de}
 .bl-modal,.bl-mini,.bl-opt{--pc:var(--gold)}.bp1{--pc:var(--el-fire)!important}.bp2{--pc:var(--el-wood)!important}.bp3{--pc:var(--el-water)!important}
-.bl-modal{max-width:1080px;text-align:left;overflow-x:hidden}.bl-modal .modal-h{margin-bottom:0}
+
 .bt{position:relative;height:min(46vh,372px);--nz:76px}
 .bt-ink{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .bt-main{fill:var(--bt-ink)}.bt-twig{fill:var(--bt-ink);opacity:.62}.bt-main path,.bt-twig path{transition:d .38s cubic-bezier(.3,.7,.2,1),opacity .2s}.bt-twig .is-on{opacity:0}.bt-buds circle{transition:transform .38s cubic-bezier(.3,.7,.2,1),fill .3s}
@@ -37,10 +37,7 @@
 .bt.mini .bt-n:not(.on)::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--panel);border:1.5px solid var(--bt-ink)}.bt.mini .bt-n.shut::after{border-color:var(--bt-far)}
 .hc-bless{width:100%}
 @media (max-height:500px) and (orientation:landscape){
-  .bl-modal{width:calc(100% - 12px);max-width:none;padding:6px 10px 8px}.bl-modal .modal-h{position:absolute;right:8px;top:6px;z-index:3;gap:10px}
-  .bl-modal .modal-h .modal-t{display:none}
-  .bl-modal>.bt,.bl-modal>.bl-ranks{margin-right:26px}.bl-modal>.bt{width:calc(100% - 26px)}.bl-modal>.bl-ranks{width:calc((100% - 26px)*9/9.4);margin-left:calc((100% - 26px)*.28/9.4)}
-  .bt{height:164px;--nz:50px}.bt-n.peak{--nz:52px}
+  .bt{height:150px;--nz:46px}.bt-n.peak{--nz:50px}
   .bl-ranks{margin-bottom:4px}.bl-rk{padding:2px 1px 3px;gap:0}.bl-nm,.bl-lv{line-height:1.25}
-  .bl-q{margin-bottom:4px}.bl-opts{gap:8px}.btn.bl-opt{min-height:78px;padding:7px 9px;gap:8px}.bl-ic{flex-basis:32px;height:32px;font-size:18px}.bl-tx{gap:1px}.bl-ot{line-height:1.3}
+  .bl-q{margin-bottom:4px}.bl-opts{gap:8px}.btn.bl-opt{min-height:64px;padding:7px 9px;gap:8px}.bl-ic{flex-basis:32px;height:32px;font-size:18px}.bl-tx{gap:1px}.bl-ot{line-height:1.3}
 }

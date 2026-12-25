@@ -1,57 +1,36 @@
 function LootModal({elem,loots,expGain,masteryGain,essence,onCollect,report}){
   const[showSummary,setShowSummary]=useState(false);
-  return(<div className="ovl"><div className="panel panel--main modal ev fade-in mw-620">
-    <div className="modal-t mb-1">⚔ Wave Cleared</div>
+  return(<Win title="Wave cleared" foot={<React.Fragment>{report&&<button aria-expanded={showSummary} onClick={()=>setShowSummary(!showSummary)} className="btn">Battle report</button>}
+      <button onClick={()=>{SFX.loot();onCollect()}} className="btn btn--primary">Collect</button></React.Fragment>}>
     <div className="c-1 fs-sm mb-3">+{expGain} EXP · +{masteryGain||0} Proficiency{essence>0&&<b className="c-g">{` · +${essence} Trophies`}</b>}</div>
-    <div className="row gap-1 jc-c wrap mb-3">
+    <div className="row gap-1 wrap">
       {loots.map(item=>{
         const tip=item.type==="equip"&&item.mainStat?`${STAT_LABEL[item.mainStat]} ${r1(mainStatValue(item))}`:"";
         return(<div key={item.id} className={`pop-in well ta-c cat-b r--${item.rarity||"common"}`} title={tip}>
         <div className="fs-lg">{item.type==="martial"?(item.moves?.[0]?.icon||"📜"):<GearPic it={item} size={40} glyph={item.icon||SLOT_ICON[item.slot]||"?"}/>}</div>
         <div className="fs-xs c-1">{gearLabel(item)}</div>
       </div>)})}</div>
-    {showSummary&&report&&<WaveReport r={report} elem={elem}/>}
-    <div className="row gap-2 jc-c">
-      {report&&<button aria-label="Battle report" aria-expanded={showSummary} onClick={()=>setShowSummary(!showSummary)} className="btn btn--m">📊</button>}
-      <button onClick={()=>{SFX.loot();onCollect()}} className="btn btn--primary btn--l">Collect →</button>
-    </div>
-  </div></div>)}
+    {showSummary&&report&&<div className="mt-3"><WaveReport r={report} elem={elem}/></div>}</Win>)}
 
 // v1.0.9b: each choice says what it does; starting again from Stage 1 asks first
 function DeathModal({elem,stage,farm,onMenu,onRetry,onRetryStage,onPick,report}){
-  return(<div className="ovl"><div className="panel panel--main modal ev fade-in death-m" role="alertdialog" aria-modal="true" aria-label="Fallen">
-    <div className="death-top"><div className="fs-2xl mb-1">💀</div>
-      <div className="modal-t c-d mb-1">Fallen</div>
-      <div className="c-1 fs-md mb-3">{farm?`The series stopped after ${farm.done} of ${farm.n} wins`:"Your level, gear and items are kept."}</div>{farm&&<FarmHaul got={farm.got}/>}</div>
-    <div className="death-ch">
-      <button onClick={onRetryStage} className="btn btn--primary dc-b"><b>{`🔄 Retry Stage ${stage}`}</b><span>{farm?"Go on with the series":"Fight this stage again from wave 1"}</span></button>
-      {farm?<button onClick={onPick} className="btn dc-b"><b> Another stage</b><span>Choose an easier one or climb on</span></button>
-        :<button onClick={onRetry} className="btn dc-b"><b>⏮ Start from Stage 1</b><span>End this run and begin the mode again</span></button>}
-      <button onClick={onMenu} className="btn dc-b"><b>☰ Main menu</b><span>Leave the battle for now</span></button>
-    </div>
-    {report&&<div className="inset death-rep"><div className="panel-t">{`Report · Wave ${report.wave}/${report.tw}`}</div><WaveReport r={report} elem={elem}/></div>}
-  </div></div>)}
+  const foot=<React.Fragment><button onClick={onMenu} className="btn">Main menu</button>
+      {farm?<button onClick={onPick} className="btn">Another stage</button>:<button onClick={onRetry} className="btn">Start from Stage 1</button>}
+      <button onClick={onRetryStage} className="btn btn--primary">{`Retry Stage ${stage}`}</button></React.Fragment>;
+  return(<Win title={farm?`Fallen after ${farm.done} of ${farm.n} wins`:"Fallen"} label="Fallen" cls="death-m" role="alertdialog" foot={foot}>
+    <p>Your level, gear and items are kept.</p>{farm&&<FarmHaul got={farm.got}/>}
+    {report&&<div className="inset death-rep"><div className="panel-t">{`Report · Wave ${report.wave}/${report.tw}`}</div><WaveReport r={report} elem={elem}/></div>}</Win>)}
 
 function VictoryModal({onMenu,onEndless}){
-  return(<div className="ovl"><div className="panel panel--main modal ev fade-in mw-520">
-    <div className="fs-2xl mb-1">🏆</div>
-    <div className="modal-t mb-1 pulse">Immortality Achieved</div>
-    <div className="row gap-2 jc-c">
-      <button onClick={onEndless} className="btn btn-lg btn--l">♾ Endless</button>
-      <button onClick={onMenu} className="btn btn--primary btn-lg btn--l">☰ Menu</button>
-    </div>
-  </div></div>)}
+  return(<Win title="Story cleared" size="s" role="alertdialog" foot={<React.Fragment><button onClick={onMenu} className="btn">Main menu</button><button onClick={onEndless} className="btn btn--primary">Play Endless</button></React.Fragment>}>
+    <p>Endless and the Hunts are open now. Endless has no last stage: see how far you can go.</p></Win>)}
 
 function SkillBranchModal({skillName,level,branches,base,art,onPick}){
-  return(<div className="ovl"><div className="panel panel--main modal ev fade-in mw-620">
-    <div className="fs-2xl mb-1">⚡</div>
-    <div className="modal-t mb-1">{`Skill Branch +${level}`}</div>
-    <div className="c-1 fs-sm mb-3"><b>{skillName}</b> <span>{`reached +${level}!`}</span></div>
+  return(<Win title={<React.Fragment><span>{skillName}</span>{` +${level}`}</React.Fragment>} label="Skill branch">
+    <p>Choose how this skill grows.</p>
     <div className="g-1">
       {base&&<div className="fs-xs c-2 ta-l"><b>Now:</b> <span>{skillText(base,art)}</span></div>}
       {branches.map((b,i)=>(<button key={i} onClick={()=>onPick(b)} className="btn br-opt">
-        <span className="fs-xl" aria-hidden="true">🔀</span>
         <div className="f1 mw0"><div className="c-g fs-lg b">{b.n}</div><div className="c-1 fs-sm">{branchText(b,base,true)}</div></div>
-      </button>))}</div>
-  </div></div>)}
+      </button>))}</div></Win>)}
 

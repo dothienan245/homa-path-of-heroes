@@ -16,7 +16,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.6";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.6b";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 // v1.1.4 — the new start: every hero begins again once. The first request after this code is pasted moves the tables of v1.1.3 aside as they are
 // (they are only renamed: heroes_1_1_3, saves_1_1_3, clears_1_1_3, reports_1_1_3, duels_1_1_3) and makes empty ones. All of it or nothing: D1 runs a batch as one transaction.
@@ -9118,6 +9118,13 @@ const cardFps = c => [...(c.eq || []).map(e => e ? hash28(JSON.stringify(e)).sli
 const okGi = g => Array.isArray(g) && g.length === 7 && g.every(x => typeof x === "string" && /^([0-9a-f]{12}|-)$/.test(x));
 const unseen = (c, set) => cardFps(c).filter(f => f !== "-" && !set.has(f)).length;
 // v1.1.4: every question to D1 is a trip over the network, so questions that do not wait for each other go together
+// a card waiting on the board (heroes.nxt) takes its place once every piece of it is known; null = nothing to do
+function promote(env, hid, nxt, gi, now) {
+  let n = null; try { n = JSON.parse(nxt || "null") } catch { }
+  if (!n || !n.card || unseen(n.card, fpSet({ gi }))) return null; const c = n.card;
+  return env.DB.prepare("UPDATE heroes SET card = ?, gh = ?, pw = ?, name = ?, code = ?, elem = ?, art = ?, cl = ?, nxt = NULL, status = CASE WHEN status = 'wait' THEN 'ok' ELSE status END, why = CASE WHEN status = 'wait' THEN NULL ELSE why END, upd = ? WHERE hid = ?")
+    .bind(JSON.stringify(c), cardHash(c), n.pw | 0, c.name, String(c.code), c.elem, c.art.s, c.cl, now, hid);
+}
 const ask = async (env, ...q) => (await env.DB.batch(q)).map(r => r.results || []);
 const fpSet = x => new Set(x && x.gi ? x.gi.split(",") : []);
 async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("") }
@@ -9345,14 +9352,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (listed) {
       {
         // v1.1.2: a published card waiting for its new pieces goes up once every piece has been seen in a clean clear
-        if (hero.nxt && added) {
-          let n = null; try { n = JSON.parse(hero.nxt) } catch { }
-          if (n && n.card && unseen(n.card, fpSet({ gi })) === 0) {
-            const c = n.card;
-            await env.DB.prepare("UPDATE heroes SET card = ?, gh = ?, pw = ?, name = ?, code = ?, elem = ?, art = ?, cl = ?, nxt = NULL, status = CASE WHEN status = 'wait' THEN 'ok' ELSE status END, why = CASE WHEN status = 'wait' THEN NULL ELSE why END, upd = ? WHERE hid = ?")
-              .bind(JSON.stringify(c), cardHash(c), n.pw | 0, c.name, String(c.code), c.elem, c.art.s, c.cl, now, hid).run();
-          }
-        }
+        const up = added && promote(env, hid, hero.nxt, gi, now); if (up) await up.run();
       }
     }
     return json({ ok: added, head: last ? last.h : null }, origin);
@@ -9404,21 +9404,21 @@ async function boardPost(path, d, env, origin, now, ver) {
       .bind(hid, d.id, SEASON, ver, c.name, String(c.code), c.elem, c.art.s, c.cl, score, pw, JSON.stringify(c), gh, status, why, rcHash, lastC ? lastC.h : null, d.imp ? 1 : 0, now, now, now, nxt).run(); list = null;
     return json({ ok: 1, status, why, wait: nNew, best: score, rc }, origin);
   }
-  // v1.1.4: the season boss. A battle counts for a hero who stands on the board, with gear and an art that a logged clear has shown
+  // v1.1.4: the season boss. A battle counts for a hero who stands on the board
   if (path === "/b/boss") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
     if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
     await runsReady(env);
     const bad = cardProblem(d.card);
-    const [[h], [row], , [n]] = await ask(env, env.DB.prepare("SELECT pid, status, season FROM heroes WHERE hid = ?").bind(hid), HEAD(env, hid),
+    const [[h], , [n]] = await ask(env, env.DB.prepare("SELECT pid, status, season FROM heroes WHERE hid = ?").bind(hid),
       // a new battle closes the one left open: it can no longer be sent. Leaving battles until the dice look good stops after ten in an hour
       env.DB.prepare("UPDATE bossruns SET st = 3, note = 'left', card = NULL WHERE pid = ? AND st = 0").bind(d.id),
       env.DB.prepare("SELECT COUNT(CASE WHEN t > ?1 THEN 1 END) AS n, COUNT(CASE WHEN st = 3 AND t > ?1 THEN 1 END) AS l, COUNT(CASE WHEN st = 2 THEN 1 END) AS no FROM bossruns WHERE pid = ?2 AND t > ?3").bind(now - HOUR, d.id, now - 24 * HOUR));
     if (!h || h.season !== SEASON || h.status !== "ok") return json({ ok: 0, error: "entry" }, origin, 404);
     if (h.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);
     if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
-    if (unseen(d.card, fpSet(await headOf(env, hid, row)))) return json({ ok: 0, error: "gear" }, origin, 409);
+    // v1.1.6b: gear and arts no longer have to clear an Endless stage first. The game itself reports what a clear was won with, so that rule never kept an edited piece out; cardProblem checks the card here
     if (n && n.n >= RUNS_HOUR) return json({ ok: 0, error: "rate" }, origin, 429);
     if (n && n.l >= LEFT_HOUR) return json({ ok: 0, error: "left" }, origin, 429);
     if (n && n.no >= REFUSED_DAY) return json({ ok: 0, error: "held" }, origin, 429);
@@ -9430,7 +9430,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (typeof d.sid !== "string" || !/^[0-9a-f]{24}$/.test(d.sid)) return json({ ok: 0, error: "input" }, origin, 400);
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
     await runsReady(env);
-    const q = await env.DB.prepare("SELECT b.hid, b.card, b.seed, b.st, b.t, b.dmg, h.sea FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ? WHERE b.sid = ? AND b.pid = ?").bind(SEASON, d.sid, d.id).first();
+    const q = await env.DB.prepare("SELECT b.hid, b.card, b.seed, b.st, b.t, b.dmg, h.sea, h.nxt, e.gi, e.season AS es FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ?1 LEFT JOIN heads e ON e.hid = b.hid WHERE b.sid = ?2 AND b.pid = ?3").bind(SEASON, d.sid, d.id).first();
     if (!q) return json({ ok: 0, error: "none" }, origin, 404);
     if (q.st === 1) {   // v1.1.5: sent before, but the answer was lost on the way: tell it again
       const h = await env.DB.prepare(RANK).bind(SEASON, q.hid).first(); return json({ ok: 1, dup: 1, dmg: q.dmg, best: h ? h.sea : q.dmg, rank: h ? h.rank : null }, origin);
@@ -9444,8 +9444,14 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (!out.ok || out.res.dmg !== d.dmg) { await close(2, null, null, out.error || "damage").run(); return json({ ok: 0, error: "mismatch", why: out.error || "damage" }, origin) }
     // the best battle of a hero is kept whole (card, seed, skills pressed): everyone can fight it again with /b/run and find the same number
     const top = q.sea != null && out.res.dmg > q.sea;
+    // v1.1.6b: what the hero wore in a checked battle is known from now on, so the card on the board can follow it
+    const learn = [], worn = JSON.parse(q.card);
+    if (q.es === SEASON && unseen(worn, fpSet({ gi: q.gi }))) {
+      const gi = addFps(q.gi, [cardFps(worn).join(",")]), up = promote(env, q.hid, q.nxt, gi, now);
+      learn.push(env.DB.prepare("UPDATE heads SET gi = ? WHERE hid = ?").bind(gi, q.hid)); if (up) { learn.push(up); list = null }
+    }
     const [h] = (await ask(env, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(q.hid),
-      env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 0").bind(out.res.dmg, out.res.turns, d.acts, d.sid)] : [close(1, out.res.dmg, out.res.turns, null)]),
+      env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 0").bind(out.res.dmg, out.res.turns, d.acts, d.sid)] : [close(1, out.res.dmg, out.res.turns, null)]), ...learn,
       env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND sea < ?").bind(out.res.dmg, now, q.hid, SEASON, out.res.dmg),
       env.DB.prepare(RANK).bind(SEASON, q.hid))).pop();
     if (top) list = null;

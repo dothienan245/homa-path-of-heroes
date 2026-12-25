@@ -1,0 +1,18 @@
+/* v1.1.6b: the one frame of every window (ui/win.jsx) */
+.modal.win{--wp:16px;display:flex;flex-direction:column;overflow:hidden;text-align:left;padding:0;width:calc(100% - 32px);max-height:calc(100dvh - 32px)}
+.modal.win-s{max-width:440px}.modal.win-m{max-width:600px}.modal.win-l{max-width:840px}.modal.win-xl{max-width:1080px}
+.win>.modal-h{flex:none;margin:0;padding:12px var(--wp) 10px;min-height:36px;gap:var(--sp-2);justify-content:flex-start}
+.win>.modal-h .modal-t{margin:0;min-width:0;font-size:var(--fs-lg);line-height:1.25;font-weight:600}.win>.modal-h .hq{margin:0}.win>.modal-h .win-x{margin-left:auto;flex:none}
+.win>.win-b{flex:0 1 auto;min-height:0;overflow:auto;padding:2px var(--wp) var(--wp);overscroll-behavior:contain}.win-b>p{margin:0 0 var(--sp-2);line-height:1.5}.win-b>p:last-child,.win-b>:last-child{margin-bottom:0}
+.win>.win-f{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:10px var(--wp);border-top:1px solid var(--line)}
+.win-f .btn{min-height:40px;padding:0 16px;font-size:var(--fs-md)}.win-f .win-n{flex:1 1 200px;min-width:0;font-size:var(--fs-sm)}
+.win-lead{display:flex;align-items:center;gap:12px}.win-lead>.win-i{flex:none;font-size:2rem;line-height:1}
+.set-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;align-items:start}.set-2 .seg{display:flex;gap:4px}
+.pvp-2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+/* v1.1.6b: what a phone leaves out; the Encyclopedia says it instead */
+@media (max-height:500px) and (orientation:landscape){.ph-x{display:none!important}}
+@media (max-width:700px) and (orientation:portrait){.set-2,.pvp-2{grid-template-columns:minmax(0,1fr)}}
+/* phones: 440 and 600 stay, the two wide steps take the whole width */
+@media (max-height:500px) and (orientation:landscape){.modal.win{--wp:12px;width:calc(100% - 16px);max-height:calc(100dvh - 12px)}.modal.win-l,.modal.win-xl{max-width:none}
+  .set-2{gap:0 20px}.set-modal .set-row{padding:2px 0;font-size:var(--fs-sm)}.set-modal .btn{min-height:38px;padding:0 10px;font-size:var(--fs-sm)}.set-modal .set-vol{min-height:38px}.set-modal .set-links{margin-top:6px;gap:6px}
+  .death-m .win-b{padding-bottom:4px}.death-m .death-rep{padding-top:4px;padding-bottom:4px}.tel-m .tel-row{padding:4px 10px}.tel-m .tel-ul,.tel-m p{margin-bottom:4px}.fb-text{min-height:5.4rem}.fb-m .fb-chk{margin-top:2px}.win>.modal-h{padding:6px 12px 4px}.win>.win-f{padding:6px 12px}.win-f .btn{min-height:40px;padding:0 14px;font-size:var(--fs-sm)}.win-b>p{line-height:1.4;font-size:var(--fs-sm)}}

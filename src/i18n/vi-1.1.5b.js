@@ -4,7 +4,7 @@ Object.assign(I18N_VI,{
   "Fused arts came apart":"Công pháp dung hợp đã tách ra",
   "Fused skills and upgrade branches follow new rules, so fused arts from before no longer exist.":"Chiêu dung hợp và nhánh nâng cấp theo luật mới, nên công pháp dung hợp cũ không còn nữa.",
   "Every manual read on them is back in your bag:":"Mọi sách võ đã đọc cho chúng đã trở lại túi đồ:",
-  "The Hero Board and the season boss ranking begin again. The season still ends on 15 January 2027.":"Bảng Anh Hùng và bảng xếp hạng Boss mùa bắt đầu lại từ đầu. Mùa vẫn kết thúc ngày 15/01/2027.",
+  "The Hero Board and the season boss ranking begin again. The season still ends on 15 January 2027.":"Bảng Anh Hùng và bảng xếp hạng boss mùa bắt đầu lại từ đầu. Mùa vẫn kết thúc ngày 15/01/2027.",
   "A fused skill hits harder and takes one effect from the second art. Its branches stay those of the main art.":"Chiêu dung hợp đánh mạnh hơn và nhận một hiệu ứng của công pháp phụ. Nhánh nâng cấp vẫn theo công pháp chính.",
   "More power, no added effect":"Mạnh hơn, không thêm hiệu ứng",
   "Fuse two martial arts to make a T2 art. It keeps the main art's skills; one to three of them become fused skills.":"Dung hợp hai công pháp để tạo công pháp T2. Kết quả giữ chiêu của công pháp chính; một đến ba chiêu trở thành chiêu dung hợp.",
@@ -24,4 +24,4 @@ Object.assign(I18N_VI,{
   "The board and the ranking of the season boss begin again, because battles under the old rules cannot be compared. The season still ends on 15 January 2027. Clear an Endless stage from 20 up to enter":"Bảng và xếp hạng Boss mùa bắt đầu lại, vì trận đấu theo luật cũ không còn so được. Mùa vẫn kết thúc ngày 15/01/2027. Vượt một ải Vô Tận từ ải 20 để vào bảng"
 });
 Object.assign(I18N_VI_NUM,{"Season #":"Mùa #","Manual #":"Sách võ #","#% to be fused":"#% được dung hợp",
-  "Fused arts: #. Each became the two arts it was made of, at its own rarity. Of the one you wore, the main art is still worn.":"Công pháp dung hợp: #. Mỗi công pháp trở lại thành hai công pháp tạo ra nó, giữ nguyên phẩm chất. Với công pháp đang dùng, công pháp chính vẫn được mang."});
+  "Fused arts: #. Each became the two arts it was made of, at its own rarity. Of the one you wore, the main art is still worn.":"Công pháp dung hợp: #. Mỗi công pháp trở lại thành hai công pháp tạo ra nó, giữ nguyên độ hiếm. Với công pháp đang dùng, công pháp chính vẫn được mang."});

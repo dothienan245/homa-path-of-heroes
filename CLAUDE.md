@@ -32,7 +32,7 @@ cd tests/e2e && npm install && pip install playwright && python3 -m playwright i
 python3 tests/e2e/tests.py              # toàn bộ, khoảng 15 phút: chạy nền, ghi ra file
 python3 tests/e2e/tests.py "1.1.5b"     # chỉ các mục có tên chứa chuỗi này
 python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang mới
-cd tests/server && for t in lean era reset retire restore duels season; do python3 $t.py; done
+cd tests/server && for t in lean era reset retire restore duels season record; do python3 $t.py; done
 python3 joined.py                       # trang + máy chủ + Worker chuyển tiếp, chạy bằng wrangler như trên Cloudflare
 ```
 
@@ -78,7 +78,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Cloudflare dựng cả nhánh `dev` thành bản xem thử, cố ý **không nối D1** (`previews` trong `wrangler.jsonc`); máy chủ cũng chỉ trả lời ở các địa chỉ trong `HOSTS`. Khối `previews` phải có, thiếu thì `dev` dựng lỗi.
 - Từng có hai sự cố: đếm sự kiện quét cả bảng (v1.1.4e), và vòng lặp gọi lại khi máy chủ không nhận ra sự đồng ý (v1.1.5c).
 
-**Chống gian lận.** Không tin con số trình duyệt gửi lên. Thẻ nhân vật được kiểm ở `cardProblem`; trang bị và công pháp phải từng xuất hiện trong một lần vượt ải đã ghi.
+**Chống gian lận.** Không tin con số trình duyệt gửi lên. Thẻ nhân vật được kiểm ở `cardProblem`; để lên bảng, trang bị và công pháp phải từng xuất hiện trong một lần vượt ải đã ghi hoặc một trận boss mùa đã kiểm tra. Mã nhận dạng trang bị trong lượt vượt ải do trình duyệt gửi, nên quy tắc này không chặn được save bị sửa.
 
 **Trang công khai** phục vụ cả thư mục gốc, trừ những gì có trong `.assetsignore`. Thêm thư mục không thuộc game thì phải ghi vào đó.
 
@@ -89,6 +89,9 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - **Không đổi tên công pháp và chiêu thức.** Hỏi trước khi tạo hiệu ứng mới.
 - Game khác (Vạn Kiếp Tu Tiên, Epic Seven, Civilization VI…) chỉ để học nguyên tắc, không chép chữ, hình hay số.
 - Hai giao diện màu: Giấy Dó (mặc định, sáng) và Kim Dạ (tối). Màu lấy từ biến trong `src/css/tokens.css` và `theme.css`.
+- **Cửa sổ (từ v1.1.6b):** mọi cửa sổ dựng bằng `Win` (`src/ui/win.jsx`, `src/css/win.css`), không tự viết `.modal`. Bốn cỡ: `s` 440 (câu hỏi, ghi chú ngắn), `m` 600 (biểu mẫu, kết quả), `l` 840 (hai cột, danh sách dài), `xl` 1080 (cả một hệ thống). Trên điện thoại `s` và `m` giữ nguyên, `l` và `xl` rộng hết màn hình. Tiêu đề bên trái, nút ? cạnh nó, ✕ góc phải, nút bấm ở chân bên phải, nút chính đứng cuối. Ở 844×390 chỉ Nhật ký, Ghi công và Trợ giúp được phép cuộn.
+- **Mô tả trên điện thoại:** bỏ bằng lớp `ph-x`, nhưng nội dung đó phải có trong Bách khoa.
+- **Chữ tiếng Việt:** viết cho người chưa biết gì về game, câu ngắn, nói việc cần làm. Viết hoa đầu câu và tên riêng, không viết hoa giữa câu (Vô tận, boss, boss mùa, đá hoán hệ). Một từ cho một thứ: boss (không dùng trùm), phân rã, phúc tinh, chiêu, độ hiếm, chỉ số, màn chính. Không đặt biểu tượng cảm xúc ở tiêu đề, thông báo (`flash`) hay nút điều hướng.
 - Phẩm chất chỉ thể hiện bằng màu và nhãn. Hệ số chất lượng của từng dòng trang bị là số ẩn, không hiện.
 - Hình nhân vật và quái là ảnh tĩnh phong cách thuỷ mặc, không vẽ nét mặt. Chiều cao trên sân theo mét thật (`PERSON_M` trong `ui/field.jsx`).
 - Phúc tinh chỉ đổi chỉ số và cơ chế riêng, không đổi chiêu. Không có yếu tố may rủi, nên dùng được trong song đấu.
@@ -107,14 +110,15 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (25/12/2026, v1.1.6)
+## Hiện trạng (25/12/2026, v1.1.6b)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
 - v1.1.6: chọn ải Vô tận để đánh lại tối đa 20 lượt (`run.farm`, `farmRun` trong `src/engine/run.js`, màn chọn ở `src/ui/stage-pick.jsx`); tiến độ leo ải `endlessAt` không đổi theo chuỗi đánh lại. Bảng độ hiếm riêng cho trang bị và công pháp (`rarityRow` trong `gear.js`), món boss luôn rơi từ ải 50 (`lootMain` trong `loot.js`): Bách khoa và màn chọn ải đọc thẳng hai hàm này, đừng chép số. Chỉ còn một AI chiêu thức là `autoChoose`. Luật chiến đấu không đổi nên `ENGINE_VER` vẫn là 1.1.5b.
+- v1.1.6b: boss mùa nhận mọi thẻ nhân vật đúng luật, không cần vượt ải trước; trận được ghi thì máy chủ nhớ luôn trang bị đó (`learn`, `promote` trong `worker.src.js`). Trận sẽ không được ghi thì hỏi trước khi vào (`askSea` trong `app.jsx`, lý do ở `SEASON_OFF`). Nút lá cờ để bỏ cuộc (`giveUp`). Chuỗi đánh lại ghi hai lượt thắng đầu của mỗi bộ trang bị, vì máy chủ bỏ qua lượt đầu sau khi chuỗi bị đứt (`brk`). Mọi cửa sổ dùng chung khung `Win`; Bách khoa thêm trang Từ hay gặp và Boss mùa.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
-- v1.1.6b (tên cũ v1.1.5e): tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.6c (tên cũ v1.1.5f): gộp các lệnh gửi thành một gói. v1.1.7: trạm. v1.1.8: chợ, xe hàng, bản đồ lục địa. v1.1.9: quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực (luật đấu chờ Ân duyệt). Đã trao đổi hướng làm ngày 24/12, **chờ Ân duyệt từng bản**.
+- v1.1.6c (tên cũ v1.1.5e): tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.6d (tên cũ v1.1.5f): gộp các lệnh gửi thành một gói. v1.1.7: RES và EFF cho quái, tinh anh, boss, chống choáng liên tục (đã đề xuất, chưa duyệt). v1.1.8: trạm. Sau đó: chợ, xe hàng, bản đồ lục địa; quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực (luật đấu chờ Ân duyệt). Đã trao đổi hướng làm ngày 24/12, **chờ Ân duyệt từng bản**.
 - Cần Ân quyết: đặt lịch dọn dữ liệu cũ (hàm `scheduled` có sẵn nhưng chưa bao giờ chạy; xoá hẳn song đấu quá 7 ngày, trận boss quá 60 ngày, dữ liệu quá 330 ngày).
 - Đuôi chữ: 36 biểu tượng chiêu thức vẽ riêng; thay dần biểu tượng mượn.
 - Sau khi mùa 1 kết thúc (15/01/2027), vì phải đổi luật đấu: AI đang chấm thấp công pháp phân thân ở boss mùa.

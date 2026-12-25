@@ -154,7 +154,8 @@ function BossBar({e,run,target,ghost,onPick,lethal}){
     </div>
   </div>}
 const AUTO_ICON=<svg className="auto-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.2-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.2 4L20 15"/><path d="M20 20v-5h-5"/></svg>;
-function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
+const FLAG_ICON=<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5c4-2.4 7 2.4 12 0v8c-5 2.4-8-2.4-12 0"/></svg>;
+function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
   const fieldRef=useFieldSize();
   const watch=!!run.replay;   // v1.1.4e: a battle being watched can only be watched: no skills, no targets, no Auto; the speed is all there is to choose
@@ -211,6 +212,7 @@ function BattleView({run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAu
           <div className="controls" role="group" aria-label="Battle controls">
             {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Rank-up" title="Rank-up">{pillForRank.icon}</button>}
             {!watch&&<button onClick={onAutoToggle} className={`btn ctl auto${autoMode?" on":""}`} aria-pressed={!!autoMode} aria-label="Auto" aria-keyshortcuts="A" title={autoMode?"Auto is on":"Auto is off"}>{AUTO_ICON}<kbd className="ctl-k" data-notr aria-hidden="true">A</kbd></button>}
+            {!watch&&onGiveUp&&["combat","loot_ready"].includes(phase)&&<button onClick={onGiveUp} className="btn ctl quit" aria-label="Give up" title="Give up">{FLAG_ICON}</button>}
             {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl spd${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
           </div>
           {bossU&&<BossBar e={bossU} run={run} target={tgt===bossU} ghost={tgt===bossU?ghost:0} lethal={inFight&&!!enemyIntent(bossU,run)?.lethal} onPick={()=>watch||onTarget(run.enemies.indexOf(bossU))}/>}

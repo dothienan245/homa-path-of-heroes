@@ -6,7 +6,15 @@ const CODEX_BASICS=[
     ["Fight","A stage is a few waves of monsters, and a boss waits in the last one. Every wave won gives EXP and items."],
     ["Grow","Wear better gear and raise it with dust. Read manuals to raise your skills. Rank up every 10 levels."],
     ["Losing","Everything you have found stays with you. Get stronger, then try again."],
-    ["Modes","Story: 10 stages, played through once; clearing it opens the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes."]],links:["b:level","b:gear","b:arts","b:loot"]},
+    ["Modes","Story: 10 stages, played through once; clearing it opens the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes."]],links:["b:words","b:level","b:gear","b:arts","b:loot"]},
+  {k:"words",n:"Words you will meet",i:"\uE0A1",body:[
+    ["S1, S2, S3","The three skills of your martial art. S1 needs no rest; S2 and S3 rest for a few turns after use."],
+    ["CR","The gauge that decides whose turn it is. Faster units fill it sooner, and act at 100."],
+    ["CRT and CDM","How often a hit is critical, and how much harder it then lands."],
+    ["EFF and RES","EFF helps your effects, such as Burn or Stun, take hold. RES helps you shake off those of the enemy."],
+    ["T1 and T2","T1 is an art as you find it. T2 is made by fusing two of them."],
+    ["Dust","What gear leaves when it is taken apart. It raises other gear of the same slot."],
+    ["Trophies","What Hunt bosses leave. Spend them in the Shop."]],links:["b:start","c:turns","c:damage"]},
   {k:"level",n:"Level",i:"\uE057",body:[
     ["EXP","Every wave gives EXP, more at higher stages. The highest level is 100."],
     ["What a level gives","Base HP, ATK and DEF. Percent bonuses from gear multiply them."],
@@ -59,6 +67,10 @@ const CODEX_BASICS=[
     ["Lock","A locked piece is never taken apart."],
     ["Taking apart","Gear gives dust, more for higher rarity and level. Arts give two manuals."],
     ["At once","In the clean-up box you can have new finds up to a rarity taken apart as they drop."]],links:["b:upgrade","b:loot"]},
+  {k:"season",n:"Season boss",i:"\uE053",body:[
+    ["Who it is",SEASON_TEXT.who],["The aim",SEASON_TEXT.how[0][1]],["Element",SEASON_TEXT.how[1][1]],["Control",SEASON_TEXT.how[2][1]],["Its strength",SEASON_TEXT.how[3][1]],
+    ["Recording","The server fights every battle again before it goes on the board. Your best one can be watched by others."]],
+    tb:()=>({h:["Turn","Skill","What it does"],r:SEASON_ORDER.map((s,i)=>[i+1,SEASON_SKILLS[s].name,SEASON_WHAT[i]])}),links:["c:turns","fx:def_break"]},
   {k:"loot",n:"What drops",i:"\uE053",body:[
     ["Every wave","One item, sometimes two (35%). Of 100 items about 66 are gear, 22 martial arts, 6 manuals, 5 Reforge Stones and 1 or 2 Enhance Stones."],
     ["Bosses","Also a rank crest, and an Attunement Stone 8% of the time. From Endless 50 on the last digit of the stage says what the boss always drops:"],
@@ -79,7 +91,5 @@ function HelpHost(){const[h,setH]=useState([]);const cur=h[h.length-1],box=useRe
   useEffect(()=>{const f=e=>setH([e.detail]),x=()=>setH([]);window.addEventListener("homa:help",f);window.addEventListener("homa:codex",x);return()=>{window.removeEventListener("homa:help",f);window.removeEventListener("homa:codex",x)}},[]);
   useEffect(()=>{if(box.current)box.current.scrollTop=0},[cur]);
   if(!cur)return null;const close=()=>setH([]);
-  return <div className="ovl hq-o" onClick={e=>{if(e.target===e.currentTarget)close()}}><div className="panel panel--main modal fade-in hq-m" role="dialog" aria-modal="true" aria-label="Help">
-    <div className="hq-h">{h.length>1&&<button className="btn btn--icon" onClick={()=>setH(h.slice(0,-1))} aria-label="Back">←</button>}<button className="btn btn--sm" onClick={()=>openCodex(cur)}>📖 Encyclopedia</button><button className="btn btn--icon" data-close onClick={close} aria-label="Close">✕</button></div>
-    <div className="hq-b" ref={box}><CodexCtx.Provider value={{go:k=>k.startsWith("cat:")?openCodex(k):setH([...h,k])}}><CodexPage k={cur}/></CodexCtx.Provider></div>
-  </div></div>}
+  return <Win title="Help" over="hq-o" cls="hq-m" onClose={close} foot={<React.Fragment>{h.length>1&&<button className="btn" onClick={()=>setH(h.slice(0,-1))}>← Back</button>}<button className="btn" onClick={()=>openCodex(cur)}>Open in the Encyclopedia</button></React.Fragment>}>
+    <div className="hq-b" ref={box}><CodexCtx.Provider value={{go:k=>k.startsWith("cat:")?openCodex(k):setH([...h,k])}}><CodexPage k={cur}/></CodexCtx.Provider></div></Win>}

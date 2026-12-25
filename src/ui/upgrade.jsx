@@ -13,9 +13,8 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
   const goTo=to=>{for(let i=lv;i<to;i++)onUpgrade(eq,inv)};
   const taken=item.reforgedSub!=null,rf=i=>is15&&!locked&&i<vis&&(!taken||item.reforgedSub===i);
   const reforge=k=>{const s=item.allSubStats[line];setLast({i:line,key:s.key,val:subStatValue(item,s)});onReforge(eq,line,k,inv)};
-  return <div className="upb">
-    <button onClick={onClose} className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close">✕</button>
-    <div className="upb-l"><div className="upb-h"><DetHead it={item} worn={source==="equip"}/><HelpBtn k={is15?(line>=0||item.enhanced?"b:reforge":"b:enhance"):"b:upgrade"}/></div>
+  return <Win title={is15?"Enhance and reforge":"Upgrade"} label="Upgrade" size="l" cls="up-modal" help={is15?(line>=0||item.enhanced?"b:reforge":"b:enhance"):"b:upgrade"} onClose={onClose}><div className="upb">
+    <div className="upb-l"><div className="upb-h"><DetHead it={item} worn={source==="equip"}/></div>
       <div className="upb-lv"><span className="fs-sm">{`Level ${lv} / ${max}`}</span><span className="bar"><i style={{width:`${lv/max*100}%`}}/></span><span className="fs-xs c-2"><span>Dust</span> <b data-notr>{dust}</b></span></div>
       {lv<max?<div className="upb-b">{steps.map(to=>{const c=costTo(to);return <button key={to} className="btn btn--sm" disabled={locked||dust<c} onClick={()=>goTo(to)}><b data-notr>{`+${to}`}</b><span className="fs-xs c-2" data-notr>{` ${c}💠`}</span></button>})}</div>
         :<div className="upb-e"><div className="mw0"><b className="fs-sm">{item.enhanced?"Enhanced ✦":"Enhance"}</b><span className="fs-xs c-2">{item.enhanced?"Every line is 8% higher":"Every line +8%, once"}</span></div>
@@ -32,4 +31,4 @@ function UniversalUpgradeBox({item,source,idx,run,onUpgrade,onEnhance,onReforge,
         <div className="fs-sm row jc-sb gap-2 wrap"><b>Turn it into</b><span><span className="item-ic">{"\uE060"}</span> <b data-notr>{nR}</b></span></div>
         {last&&last.i===line&&<div className="fs-sm" role="status"><span data-notr>{`${STAT_LABEL[last.key]} ${r1(last.val)} → `}</span><b data-notr>{`${STAT_LABEL[s.key]} ${r1(subStatValue(item,s))}`}</b></div>}
         <div className="upr-g">{ALL_STATS.filter(k=>canReforge(item,line,k)).map(k=>{const[lo,hi]=reforgeRange(item,line,k),e=item.enhanced?ENHANCE_K:1;return <button key={k} className={`btn btn--sm${k===s.key?" is-same":""}`} disabled={locked||nR<1} onClick={()=>reforge(k)}><span data-notr>{STAT_LABEL[k]}</span><span className="fs-xs c-2" data-notr>{lo===hi?r1(lo*e):`${r1(lo*e)}–${r1(hi*e)}`}</span></button>})}</div></div>})()}
-    </div></div>}
+    </div></div></Win>}

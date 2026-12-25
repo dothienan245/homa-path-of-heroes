@@ -6,13 +6,15 @@ function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
   const togSeal=id=>setSeals(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
   const b=g.bosses[boss];const w=HUNT_RARITY[diff];const tot=w.reduce((a,x)=>a+x,0);
   const ess=HUNT_ESSENCE[diff]+seals.length;const cnt=diff>=2?"2–3":"1–2";
-  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in hunt-prep mw-860" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">{`${m.name} · Preparation`}</span><HelpBtn k="c:hunt"/><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
+  const foot=<React.Fragment><button className="btn" onClick={onGear}>Check gear</button>
+        <button className="btn btn--primary" data-vt="mode" onClick={e=>onStart({diff,set,boss,seals},e)}>Start Hunt</button></React.Fragment>;
+  return <Win title={m.name} size="l" cls="hunt-prep" help="c:hunt" onClose={onClose} foot={foot} note={<span className="hp-rew"><span>Reward on victory:</span> <b>{`${cnt} items`}</b> · <b>{`${SET_MAP[set].name} set`}</b> · <b className="c-g">{`+${ess} Trophies`}</b></span>}>
     <div className="hp-grid">
       <section>
         <div className="panel-t">1 · Difficulty</div>
         <div className="seg wrap">{HUNT_DIFF.map((d,i)=><button key={d.id} className={`btn${diff===i?" is-sel":""}`} onClick={()=>setDiff(i)}>{d.name}</button>)}</div>
-        <div className="hp-rar mt-2"><span className="fs-xs c-2">{`Enemies ${HUNT_DIFF[diff].desc}`}</span>{RARITIES.map((r,i)=>w[i]>0&&<span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b>{`${Math.round(w[i]/tot*100)}%`}</b></span>)}</div>
+        <div className="hp-pw"><div className="mt-2"><RecPw pw={powerOf(player)} rec={recPower("endless",HUNT_DIFF[diff].eqStage)}/></div>
+        <div className="hp-rar mt-2"><span className="fs-xs c-2 ph-x">{`Enemies ${HUNT_DIFF[diff].desc}`}</span>{RARITIES.map((r,i)=>w[i]>0&&<span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b>{`${Math.round(w[i]/tot*100)}%`}</b></span>)}</div></div>
         <div className="panel-t mt-3">2 · Set to hunt</div>
         <div className="hp-sets">{g.sets.map(sid=>{const st=SET_MAP[sid];return <button key={sid} className={`btn hp-set${set===sid?" is-sel":""}`} aria-pressed={set===sid} onClick={()=>setSet(sid)}>
           <span className="fs-lg">{st.icon}</span><b>{st.name}</b></button>})}</div>
@@ -22,20 +24,13 @@ function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
         <div className="panel-t">3 · Boss</div>
         <div className="seg wrap mb-2">{g.bosses.map((x,i)=><button key={x.id} className={`btn${boss===i?" is-sel":""}`} onClick={()=>setBoss(i)}><span className="hp-bf">{foeIcon({defId:x.id})}</span><span>{x.name}</span></button>)}</div>
         <div className="inset hp-boss">{(b.specials||[]).map(sp=>{const d=BOSS_SPECIALS[sp];return <div key={sp} className="hp-sp">
-          <EffectChip fx={{id:d.fx,turns:0,desc:d.desc}}/><div><b>{d.name}</b><div className="fs-xs c-2">{d.desc}</div><div className="fs-xs"><span className="c-g">Prepare: </span>{d.prep}</div></div></div>})}</div>
+          <EffectChip fx={{id:d.fx,turns:0,desc:d.desc}}/><div><b>{d.name}</b><div className="fs-xs c-2">{d.desc}</div><div className="fs-xs ph-x"><span className="c-g">Prepare: </span>{d.prep}</div></div></div>})}</div>
         <div className="panel-t mt-3">4 · Trial seals (optional)</div>
         <div className="hp-seals">{HUNT_SEALS.map(sl=><button key={sl.id} className={`btn hp-seal${seals.includes(sl.id)?" is-sel":""}`} onClick={()=>togSeal(sl.id)} aria-pressed={seals.includes(sl.id)}>
           <span className="fs-md">{sl.icon}</span><span className="ta-l"><b>{sl.name}</b><span className="fs-xs c-2 hp-sd">{sl.desc}</span></span></button>)}</div>
-        <div className="fs-xs c-2 mt-1">Each seal: +1 Trophies and +4% to raise each drop one rarity.</div>
+        <div className="fs-xs c-2 mt-1 ph-x">Each seal: +1 Trophies and +4% to raise each drop one rarity.</div>
       </section>
     </div>
-    <div className="hp-foot">
-      <div className="hp-rew"><RecPw pw={powerOf(player)} rec={recPower("endless",HUNT_DIFF[diff].eqStage)}/><span>Reward on victory:</span> <b>{`${cnt} items`}</b> · <b>{`${SET_MAP[set].name} set`}</b> · <b className="c-g">{`+${ess} Trophies`}</b></div>
-      <div className="row gap-2">
-        <button className="btn" onClick={onGear}>Check gear</button>
-        <button className="btn btn--primary btn-lg" data-vt="mode" onClick={e=>onStart({diff,set,boss,seals},e)}>Start Hunt</button>
-      </div>
-    </div>
-  </div></div>;
+  </Win>;
 }
 

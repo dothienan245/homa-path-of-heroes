@@ -1,5 +1,10 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.6b",date:"25/12/2026",changes:[
+    {cat:"Season boss",items:["New gear and skills count at once. They no longer have to clear an Endless stage first","A battle that will not be recorded now says so, and why, before it begins. It used to be told only after the last blow","The result screen no longer says a battle could not be checked when the server had in fact recorded it"]},
+    {cat:"Battle",items:["A flag beside Auto gives up the battle. What you have earned stays"]},
+    {cat:"Hero Board",items:["Gear worn while repeating a stage is recognised even after the log of clears was interrupted"]},
+    {cat:"Interface",items:["Windows share one frame: the title, the ✕ and the buttons are always in the same place, and each fits a phone","Shorter texts, written for people who have never played. Phones show fewer descriptions; the Encyclopedia has them all, with two new pages: Words you will meet, and Season boss","Notices no longer start with a symbol, and the Gear Advisor and the opening screens look the same on computers and phones"]}]},
   {ver:"v1.1.6",date:"25/12/2026",changes:[
     {cat:"Endless",items:["Choose a stage: go back to any stage you have reached and repeat it up to 20 times in a row. The series stops when you fall, and your climb waits where you left it", "From stage 50 on the boss always drops one known thing, set by the last digit of the stage. The stage window shows which", "Gear from stages above 50 is of higher rarity the further you get", "A stage no longer gives the same kinds of items every time it is repeated"]},
     {cat:"Martial Arts",items:["One AI for all skills: the button now hands every skill to the AI that already played them best. Orders written by the old button were switched to it", "The preview of the next turns asks the same AI", "Martial arts have their own drop chances: fewer Common and Uncommon, more Rare and Epic. Legendary and Mythic stay as they were", "At +4, +9 and +14 the ink no longer runs up the first branch by itself. It waits in the middle until you have chosen","On low screens the names of the branches no longer lie on top of each other"]},
@@ -258,8 +263,7 @@ function ChangelogModal({onClose}){
   // v1.0.5: left-aligned list; the newest version is open, older ones fold
   const[open,setOpen]=useState(()=>new Set([LOGS[0].ver]));
   const tog=v=>setOpen(o=>{const n=new Set(o);n.has(v)?n.delete(v):n.add(v);return n});
-  return(<div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in mw-720 ta-l" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">📋 Change Logs</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
+  return(<Win title="What's new" size="l" cls="log-m" onClose={onClose}>
     {LOGS.map(log=><React.Fragment key={log.ver}>
     {log.ver==="v6.6.7"&&<div className="fs-xs c-2 my-2">Older developer history (English only)</div>}
     <div className="inset cl-ver" data-notr={log.ver.startsWith("v6")?"":undefined}>
@@ -269,6 +273,5 @@ function ChangelogModal({onClose}){
         <div className="fs-sm c-1 b mb-1">{c.cat}</div>
         <ul className="cl-list">{c.items.map((item,i)=><li key={i}>{item}</li>)}</ul>
       </div>)}
-    </div></React.Fragment>)}
-  </div></div>)}
+    </div></React.Fragment>)}</Win>)}
 

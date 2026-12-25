@@ -5,12 +5,10 @@ const LANG_PICK_TXT={en:{t:"Language",d:"Choose a language. You can change it la
 function LangPickModal({onPick}){
   const[ui,setUi]=useState(()=>/^vi/i.test(navigator.language||"")?"vi":"en");
   const tx=LANG_PICK_TXT[ui];
-  return <div className="ovl"><div className="fade-in mod mw-420" data-notr>
-    <div className="fs-lg c-g mb-2">{tx.t}</div>
-    <div className="fs-sm c-1 mb-4">{tx.d}</div>
-    <div className="lang-pick jc-c">
-      {LANGS.map(x=><button key={x.k} className={`btn${x.k===ui?" btn--primary":""}`} onMouseEnter={()=>setUi(x.k)} onFocus={()=>setUi(x.k)} onClick={()=>onPick(x.k)}>{tx.b[x.k]}</button>)}</div>
-  </div></div>;
+  return <Win title={tx.t} size="s"><div data-notr>
+    <p className="mb-3">{tx.d}</p>
+    <div className="lang-pick">
+      {LANGS.map(x=><button key={x.k} className={`btn${x.k===ui?" btn--primary":""}`} onMouseEnter={()=>setUi(x.k)} onFocus={()=>setUi(x.k)} onClick={()=>onPick(x.k)}>{tx.b[x.k]}</button>)}</div></div></Win>;
 }
 
 const ICON_CREDITS=[{"a": "Lorc", "n": 77, "icons": ["angel-wings", "ankh", "aura", "big-wave", "black-hole-bolas", "bleeding-heart", "bleeding-wound", "body-swapping", "bolt-shield", "brain", "brain-freeze", "bright-explosion", "bubbling-flask", "burning-embers", "burning-meteor", "chained-heart", "checked-shield", "cracked-shield", "crystal-growth", "curled-tentacle", "cycle", "dervish-swords", "evil-bat", "evil-moon", "fanged-skull", "fire-punch", "fire-wave", "fist", "fizzing-flask", "gems", "ghost-ally", "grim-reaper", "ground-sprout", "hawk-emblem", "hazard-sign", "heart-drop", "hourglass", "imp", "implosion", "lightning-arc", "lightning-branches", "lightning-slashes", "lightning-storm", "magic-portal", "mailed-fist", "marrow-drain", "meditation", "mountains", "open-book", "pill", "pill-drop", "poison-bottle", "potion-ball", "scroll-unfurled", "shadow-follower", "shadow-grasp", "shield-reflect", "shouting", "snail", "snake-bite", "snowflake-1", "spark-spirit", "spiral-bloom", "split-cross", "sprint", "standing-potion", "star-swirl", "stone-block", "sword-clash", "syringe", "turtle-shell", "unstable-orb", "volcano", "vortex", "walking-boot", "wind-slap", "wolf-head"]}, {"a": "Delapouite", "n": 53, "icons": ["ancient-columns", "armor-downgrade", "armor-punch", "armor-upgrade", "backward-time", "biceps", "book-cover", "chart", "check-mark", "detonator", "devil-mask", "dragon-orb", "dragon-shield", "dream-catcher", "eagle-head", "eye-of-horus", "falcon-moon", "falling-rocks", "falling-star", "fast-forward-button", "galaxy", "hamburger-menu", "healing", "health-potion", "heart-armor", "hole", "knocked-out-stars", "magic-potion", "medicine-pills", "night-sleep", "oak-leaf", "pagoda", "rolling-dices", "running-shoe", "scroll-quill", "secret-book", "shield-impact", "sparkles", "speaker", "speaker-off", "spell-book", "spiked-shield", "split-arrows", "star-medal", "stone-pile", "stone-wall", "swords-power", "templar-shield", "tiger-head", "upgrade", "vibrating-shield", "wooden-crate", "yin-yang"]}, {"a": "badges", "n": 4, "icons": ["anvil", "cog", "moon", "shield"]}, {"a": "Sbed", "n": 4, "icons": ["cancel", "death-skull", "poison-cloud", "regeneration"]}, {"a": "Skoll", "n": 1, "icons": ["drop-weapon"]}, {"a": "DarkZaitzev", "n": 1, "icons": ["hooded-assassin"]}, {"a": "Felbrigg", "n": 1, "icons": ["dodge"]}, {"a": "Various artists", "n": 1, "icons": ["infinity"]}, {"a": "starseeker", "n": 1, "icons": ["potion-of-madness"]}, {"a": "Caro Asercion", "n": 1, "icons": ["round-potion"]}];
@@ -61,37 +59,32 @@ function VolNum({v,label,onSet}){const[d,setD]=useState(String(v));const focused
     onBlur={()=>{focused.current=false;if(!commit(d))setD(String(v));else setD(String(Math.max(0,Math.min(100,Math.round(+d)))))}}
     onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}}/><span aria-hidden="true">%</span></span>}
 function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onReturnMenu,onChangelog,onCredits,onClose,logNew,onNewChar,onDelChar}){
-  return <div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in set-modal mw-480 ta-l" role="dialog" aria-modal="true" aria-label="Settings" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">⚙ Settings</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
+  // v1.1.6b: two columns, so that nothing scrolls on a phone; version and copyright stand at the foot
+  const seg=(L,v,set,raw)=><div className="seg" {...(raw?{"data-notr":true}:{})}>{L.map(x=><button key={x.k} className={`btn${v===x.k?" is-sel":""}`} onClick={()=>set(x.k)}>{x.l}</button>)}</div>;
+  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.6b · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
+    <div className="set-2"><div>
     <div className="set-row"><span>Language</span>
       {/* v1.0.6: each language is named in itself and never translated */}
       <div className="seg" data-notr>{[["en","English"],["vi","Tiếng Việt"]].map(([k,l])=><button key={k} lang={k} className={`btn${lang===k?" is-sel":""}`} onClick={()=>setLang(k)}>{l}</button>)}</div></div>
+    {setTheme&&<div className="set-row"><span>Colours</span>{seg(THEMES,theme,setTheme,true)}</div>}
+    {setMotion&&<div className="set-row"><span>Animations</span>{seg(MOTIONS,motion,setMotion)}</div>}
+    <TabModeRow/>
+    {setLootPop&&<div className="set-row"><span>Loot window</span>{seg(LOOT_POPS,lootPop,setLootPop)}</div>}
+    {(onNewChar||onDelChar)&&<div className="set-row set-danger"><span>Character</span><div className="row gap-2">
+      {onNewChar&&<button className="btn btn--danger" onClick={()=>{onClose();onNewChar()}}>New…</button>}
+      {onDelChar&&<button className="btn btn--danger" onClick={()=>{onClose();onDelChar()}}>Delete…</button>}</div></div>}
+    </div><div>
     {/* v1.1.0: sound — one switch and a volume for each layer */}
     <div className="set-row"><span>Sound</span>
-      <button className={`btn${aud.on?" is-sel":""}`} aria-pressed={aud.on} onClick={()=>setAud({on:!aud.on})}>{aud.on?"🔊 On":"🔇 Off"}</button></div>
+      <button className={`btn${aud.on?" is-sel":""}`} aria-pressed={aud.on} onClick={()=>setAud({on:!aud.on})}>{aud.on?"On":"Off"}</button></div>
     {aud.on&&<div className="set-vols">{[["music","Music"],["sfx","Battle effects"],["ui","Interface"]].map(([k,l])=><label key={k} className="set-vol">
       <span>{l}</span><input type="range" min="0" max="100" step="1" value={Math.round(aud[k]*100)} onChange={e=>setAud({[k]:+e.target.value/100})} aria-label={`${l} volume`}/>
       <VolNum v={Math.round(aud[k]*100)} label={`${l} volume`} onSet={n=>setAud({[k]:n/100})}/></label>)}</div>}
-    {setTheme&&<div className="set-row"><span>Colours</span>
-      <div className="seg" data-notr>{THEMES.map(t=><button key={t.k} className={`btn${theme===t.k?" is-sel":""}`} onClick={()=>setTheme(t.k)}>{t.l}</button>)}</div></div>}
-    {setMotion&&<div className="set-row"><span>Animations</span>
-      <div className="seg">{MOTIONS.map(x=><button key={x.k} className={`btn btn--sm${motion===x.k?" is-sel":""}`} onClick={()=>setMotion(x.k)}>{x.l}</button>)}</div></div>}
-    <TabModeRow/>
-    {setLootPop&&<div className="set-row"><span>Loot window</span>
-      <div className="seg">{LOOT_POPS.map(x=><button key={x.k} className={`btn btn--sm${lootPop===x.k?" is-sel":""}`} onClick={()=>setLootPop(x.k)}>{x.l}</button>)}</div></div>}
-    <div className="set-row"><span>Version</span><span className="c-2">v1.1.6</span></div>
-    <div className="set-row"><span>Copyright</span><span className="c-2" data-notr>© 2026 Đỗ Thiên Ân</span></div>
-    {TEL.ready()&&<div className="set-row"><span>Play data</span><button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>{"Manage…"}</button></div>}
-    {TEL.ready()&&<div className="set-row"><span>Feedback</span><button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>{"💬 Send feedback"}</button></div>}
-    <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>📋 Change Logs{logNew&&<span className="dot-new" aria-label="New"/>}</button>
-      <button className="btn" onClick={()=>{onClose();onCredits&&onCredits()}}>📜 Credits</button></div>
-    {/* v1.0.9b: the battle screen shows the same Settings as the main menu, plus a way back to it (not red: nothing is lost) */}
-    {onReturnMenu&&<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>☰ Back to the main menu</button>}
-    {onNewChar&&<div className="set-danger"><span className="fs-xs c-2">Replaces the character saved in this browser.</span>
-      <button className="btn btn--danger" onClick={()=>{onClose();onNewChar()}}>New character…</button></div>}
-    {onDelChar&&<div className="set-danger"><span className="fs-xs c-2">Erases this character and takes it off the Hero Board.</span>
-      <button className="btn btn--danger" onClick={()=>{onClose();onDelChar()}}>Delete character…</button></div>}
-  </div></div>;
+    <div className="set-links"><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>What's new{logNew&&<span className="dot-new" aria-label="New"/>}</button>
+      <button className="btn" onClick={()=>{onClose();onCredits&&onCredits()}}>Credits</button>
+      {TEL.ready()&&<button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>Play data</button>}
+      {TEL.ready()&&<button className="btn" data-act="feedback" onClick={()=>{onClose();onFeedback()}}>Feedback</button>}</div>
+    </div></div></Win>;
 }
 // v1.0.8: Credits as a dialog built like Change Logs (folding sections)
 function CreditsModal({onClose}){
@@ -112,13 +105,11 @@ function CreditsModal({onClose}){
     :x.k==="sfx"?<div className="mt-2 fs-sm"><span>Interface Sounds, UI Audio, RPG Audio and Impact Sounds by</span> <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> — CC0. <span>The element layer of each martial school's skill sounds was made for Path of Heroes.</span></div>
     :x.k==="fonts"?<div className="mt-2 fs-sm">Noto Serif, Noto Sans — SIL Open Font License 1.1.</div>
     :<div className="mt-2 fs-sm"><a href="https://react.dev" target="_blank" rel="noopener">React</a> 18 — MIT, © Meta Platforms, Inc.</div>;
-  return(<div className="ovl" onClick={onClose}><div className="panel panel--main modal fade-in mw-720 ta-l" role="dialog" aria-modal="true" aria-label="Credits" onClick={e=>e.stopPropagation()}>
-    <div className="modal-h"><span className="modal-t">📜 Credits</span><button onClick={onClose} data-close className="btn btn--icon" aria-label="Close">✕</button></div>
+  return(<Win title="Credits" size="l" cls="log-m" onClose={onClose}>
     {secs.map(x=><div className="inset cl-ver" key={x.k}>
       <button className={`sect-h cl-h${open.has(x.k)?" open":""}`} onClick={()=>tog(x.k)} aria-expanded={open.has(x.k)}>
         <span><span className="sect-n" data-notr={x.a?"":undefined}>{x.t}</span> <span className="sect-s">{x.sub}</span></span><span className="chev"/></button>
-      {open.has(x.k)&&body(x)}</div>)}
-  </div></div>)}
+      {open.has(x.k)&&body(x)}</div>)}</Win>)}
 
 
 

@@ -31,13 +31,13 @@ const BOARD=(()=>{
   // the season boss and the copy of the save send them first
   let dueT=0;const due=()=>st.out.length>=10&&Date.now()-dueT>=60e3||st.out.length>0&&Date.now()-st.out[0].t>=GAP;   // v1.1.5c: at most one parcel a minute, also at a stage a second
   // v1.1.5: the result of a battle with the season boss is kept until the server has answered, so a lost connection or a closed page does not lose it
-  st.hits=st.hits||[];let hitting=null;
+  st.hits=st.hits||[];let hitting=null;const told={};   // v1.1.6b: the answer for each battle, whoever sent it: the beat below may send it while strike() waits to try again
   // v1.1.5c: an entry that was refused is not sent again after the very next stage: one minute, then longer, at most 15 minutes
   let holdP=0,missP=0;const pubAnswer=j=>{if(j&&j.ok){missP=0;holdP=0}else{if(j&&j.error==="l2")TEL.tellAgain();holdP=Date.now()+Math.min(15*60e3,Math.max(j&&j.wait||0,60e3*2**Math.min(4,missP++)))}return j};
   const later=j=>!j||j.error==="net"||j._status>=500;   // no answer, or a server that is busy: ask again
   const sendHits=()=>hitting||(hitting=(async()=>{let last=null;while(st.hits.length){const v=st.hits[0],j=await post("/b/strike",{sid:v.sid,acts:v.acts,dmg:v.dmg,eng:ENGINE_VER});
       if(later(j)){last={sid:v.sid,j:{...(j||{}),ok:0,kept:1}};break}
-      st.hits=st.hits.filter(x=>x.sid!==v.sid);if(j.ok){const k=hidOf(v.cid);st.sea=st.sea||{};if(j.best!==(st.sea[k]||{}).best)seen=null;st.sea[k]={best:j.best,rank:j.rank}}save();last={sid:v.sid,j}}return last})().finally(()=>{hitting=null}));
+      st.hits=st.hits.filter(x=>x.sid!==v.sid);if(j.ok){const k=hidOf(v.cid);st.sea=st.sea||{};if(j.best!==(st.sea[k]||{}).best)seen=null;st.sea[k]={best:j.best,rank:j.rank}}save();told[v.sid]=j;last={sid:v.sid,j}}return last})().finally(()=>{hitting=null}));
   if(typeof document!=="undefined"){const beat=()=>{if(due())flushAll();if(st.hits.length)sendHits()};setTimeout(beat,5e3);setInterval(beat,60e3)}
   let seen=null;   // v1.1.5: the list as it was fetched last; it is asked for again after five minutes
   // v1.1.4e: a deleted hero leaves the board. If the server cannot be reached now, it is asked again on the next start and every ten minutes
@@ -51,7 +51,7 @@ const BOARD=(()=>{
       const card=heroCard(p);const gh=cardHash(card);const gi=cardFps(card);const pw=powerOf(p)|0;const h=hash28(`${ch.head||""}|${hid}|${seq}|endless|${stage}|${t}|${gh}|${pw}|${gi.join(",")}`);
       st.out.push({hid,seq,st:stage,t,gh,gi,pw,h,ph:ch.head||""});if(st.out.length>200)st.out=st.out.slice(-200);save();if(due()){dueT=Date.now();flushAll()}
       return{seq,head:h,best:Math.max(ch.best||0,stage),season:PVP_SEASON}},
-    flush,due,waiting:()=>st.out.length,hits:()=>st.hits.length,
+    flush,due,waiting:()=>st.out.length,hits:()=>st.hits.length,sendHits,
     gone:cid=>!!(st.gone||{})[hidOf(cid)],
     retire(p){const hid=hidOf(p.charId),yes=TEL.state(2)==="yes",known=st.pub[hid]||st.rc[hid]||st.cl[hid];st.gone={...(st.gone||{}),[hid]:1};
       ["rc","pub","sent","bad","cl","sea","won","moved"].forEach(k=>{if(st[k])delete st[k][hid]});
@@ -77,9 +77,9 @@ const BOARD=(()=>{
     // v1.1.4: the season boss. The server starts the battle (seed), then fights it again from the skills pressed and records its own damage
     boss:p=>TEL.flushAll().then(flushAll).then(sendHits).then(()=>st.hits.length?{ok:0,error:"net"}:post("/b/boss",{hid:hidOf(p.charId),card:heroCard(p),eng:ENGINE_VER}).then(j=>{if(j&&j.error==="entry"){delete st.pub[hidOf(p.charId)];save()}return j})),   // v1.1.5b: not on the server's list (any more): the next clear enters the hero again
     // answers {kept:1} when the server cannot be reached: the result waits here and is sent again every minute and on the next start
-    async strike(v,dmg){st.hits=[...st.hits.filter(x=>x.sid!==v.sid),{sid:v.sid,acts:v.acts,dmg,cid:v.cid,t:Date.now()}].slice(-5);save();let r=null;
-      for(let i=0;i<3;i++){r=await sendHits();if(!r||r.sid===v.sid&&!r.j.kept)break;if(i<2)await new Promise(d=>setTimeout(d,4000))}
-      return r&&r.sid===v.sid?r.j:st.hits.some(x=>x.sid===v.sid)?{ok:0,kept:1}:{ok:0,error:"none"}},
+    async strike(v,dmg){delete told[v.sid];st.hits=[...st.hits.filter(x=>x.sid!==v.sid),{sid:v.sid,acts:v.acts,dmg,cid:v.cid,t:Date.now()}].slice(-5);save();let r=null;
+      for(let i=0;i<3;i++){r=await sendHits();if(told[v.sid]||!r)break;if(i<2)await new Promise(d=>setTimeout(d,4000))}
+      return told[v.sid]?told[v.sid]:r&&r.sid===v.sid?r.j:st.hits.some(x=>x.sid===v.sid)?{ok:0,kept:1}:{ok:0,error:"none"}},
     run:hid=>post("/b/run",{hid}),   // the best battle of a hero: card, seed and skills pressed
     sea:cid=>(st.sea||{})[hidOf(cid)]||null,
     won:cid=>!!(st.won||{})[hidOf(cid)],setWon:hid=>{st.won=st.won||{};if(!st.won[hid]){st.won[hid]=1;save()}},
