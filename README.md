@@ -30,7 +30,7 @@ Current version: **1.1.6d** (26 December 2026).
 - Keys: **1 2 3** use skills, **Space** goes to the next wave, **Q W E R T Y U** open the seven tabs.
 
 ### Your hero and your save
-- Your progress is kept in your browser, for this address only. **Export** and **Import** on the main menu save it to a file and bring it back.
+- Your progress is kept in your browser, for this address only. **Export save** and **Import save** in Settings on the main menu save it to a file and bring it back.
 - If you share play data, the server also keeps a copy of your save, and your **recovery code** brings the hero back on another device. Nothing is sent unless you agree; you can stop, or delete everything you sent, in **Settings → Play data**.
 - **The game has moved.** The old address (`dothienan245.github.io/homa-path-of-heroes`) opens the new one by itself and takes your 1.1.4 hero and settings along. Use the same browser as before.
 - **1.1.4 is a new start.** Heroes from before 1.1.4, with their names and achievements, are deleted from your browser; your settings stay. If you shared play data, the server keeps it to balance the game, and you can delete it in **Settings → Play data**.
@@ -81,7 +81,7 @@ Phiên bản hiện tại: **1.1.6d** (26/12/2026).
 - Phím tắt: **1 2 3** dùng chiêu, **Space** sang đợt kế, **Q W E R T Y U** mở bảy thẻ.
 
 ### Nhân vật và bản lưu
-- Tiến trình nằm trong trình duyệt của bạn, riêng cho địa chỉ này. **Xuất** và **Nhập** ở menu chính để lưu ra file và lấy lại.
+- Tiến trình nằm trong trình duyệt của bạn, riêng cho địa chỉ này. **Xuất tệp lưu** và **Nhập tệp lưu** trong Cài đặt ở màn chính để lưu ra tệp và lấy lại.
 - Nếu bạn chia sẻ dữ liệu chơi, máy chủ giữ thêm một bản lưu, và **mã khôi phục** đưa nhân vật về trên máy khác. Không có gì được gửi khi bạn chưa đồng ý; muốn dừng hoặc xóa hết dữ liệu đã gửi thì vào **Cài đặt → Dữ liệu chơi**.
 - **Game đã chuyển nhà.** Địa chỉ cũ (`dothienan245.github.io/homa-path-of-heroes`) tự mở địa chỉ mới và mang nhân vật 1.1.4 cùng cài đặt của bạn theo. Hãy dùng đúng trình duyệt bạn vẫn chơi.
 - **Bản 1.1.4 là một khởi đầu mới.** Nhân vật từ trước 1.1.4, cùng tên và thành tựu, được xóa khỏi trình duyệt của bạn; cài đặt được giữ nguyên. Nếu bạn từng chia sẻ dữ liệu chơi, máy chủ giữ lại để cân bằng game, và bạn xóa được trong **Cài đặt → Dữ liệu chơi**.
