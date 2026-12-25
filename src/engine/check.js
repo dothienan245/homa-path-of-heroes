@@ -18,3 +18,12 @@ function gearProblem(e){
 function cardDoubt(c){for(const e of c&&c.eq||[]){if(!e)continue;const L=(e.sub||[]).map(([key,val,rolls])=>({key,val,rolls})),odd=L.findIndex(x=>!(SLOT_SUBS[e.sl]||[]).includes(x.key));
     const w=gearProblem({slot:e.sl,rarity:e.r,mainStat:e.ms,level:e.lv,enhanced:!!e.en,setId:e.set,allSubStats:L,reforgedSub:odd<0?null:odd});if(w)return`${e.sl} ${w}`}
   return null}
+// v1.1.6d — experience and proficiency come from won waves alone, and a wave of the best stage a hero has reached gives the most. So level and proficiency say how many
+// foes must have fallen at the very least (one a wave). Real heroes lie far above it. p: cl, ml, exp, mx (what is left over), fl (proficiency by faction), k foes, s stages, b best stage
+function progressDoubt(p){
+  const n=v=>typeof v==="number"&&isFinite(v)&&v>=0;if(!p||![p.k,p.s].every(n))return null;const b=n(p.b)?p.b:0;
+  let e=p.cl>=MAX_CHAR_LV?0:n(p.exp)?p.exp:0,m=0;for(let i=1;i<p.cl;i++)if(i%10)e+=EXP_FOR(i);
+  const own=Math.max(0,Math.min(MAX_MASTERY,p.ml|0)),fl=Object.values(p.fl||{}).filter(v=>v>0).map(v=>Math.min(v,MAX_MASTERY));if(!fl.some(v=>v>=own))fl.push(own);
+  fl.forEach(v=>{for(let i=0;i<v;i++)m+=MASTERY_EXP_FOR(i)});
+  const most=Math.max(126,Math.floor((25+8*b)*MODES.endless.expMult)),need=Math.ceil(Math.max(e/most,m/(8+3*Math.max(10,b))));
+  return need>p.k||p.s>p.k||b-1>p.s?"progress":null}

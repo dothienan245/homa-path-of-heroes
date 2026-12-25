@@ -31,7 +31,6 @@
 .unit.player .an-idle,.unit.clone .u-sprite,.unit.rival .an-idle{animation:heroBreath 3.2s ease-in-out infinite}
 /* the hero on the home page and between the gear slots */
 .hc-sprite:has(.hero-pic){font-size:0;display:flex;justify-content:center;min-height:0}
-.hc-io>.hc-rc{grid-column:1/-1}
 /* ===== v1.1.3d battle layout: the field fills the screen; your card, the skills and the log lie on its lower edge (--base is their height) ===== */
 .battle-left{display:contents}
 .battle-main{--base:128px;position:relative;flex:1;min-height:0;display:grid;grid-template:"arena" minmax(0,1fr) / minmax(0,1fr)}

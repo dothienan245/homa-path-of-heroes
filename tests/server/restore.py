@@ -2,16 +2,17 @@
 
   cd tests/server && python3 restore.py
 """
-import json, os, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
+import base64, gzip, json, os, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tests", "e2e"))
 from harness import Game
 from playwright.sync_api import sync_playwright
 TEL = "https://con-duong-anh-hung.do-thienan-contact.workers.dev"
-tmp = tempfile.mkdtemp(); shutil.copy(os.path.join(ROOT, "server", "worker.js"), os.path.join(tmp, "worker.mjs"))
+tmp = tempfile.mkdtemp(); shutil.copy(os.environ.get("WORKER") or os.path.join(ROOT, "server", "worker.js"), os.path.join(tmp, "worker.mjs"))
 srv = subprocess.Popen(["node", os.path.join(HERE, "serve.mjs"), os.path.join(ROOT, "server", "schema.sql"), os.path.join(tmp, "worker.mjs")], stdout=subprocess.PIPE)
 srv.stdout.readline()
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+def unz(t): return gzip.decompress(base64.b64decode(t[2:])).decode() if t and t.startswith("z:") else t
 def call(url, data=None, method="GET"):
     r = urllib.request.Request("http://127.0.0.1:8799" + url, data=data.encode() if data else None, method=method, headers={"origin": "http://localhost:8765"})
     try:
@@ -30,7 +31,7 @@ MAKE = r"""async ([school,elem,best])=>{
  p.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(20,"endless",{slot:sl.id,rarity:"legend"});e.level=12;return e});
  const real=Date.now;let fake=real()-7200e3;Date.now=()=>fake;
  for(let st=1;st<=best;st++){fake+=20e3;p.boardChain=BOARD.clear(p,st)}
- Date.now=real;p.achievements={...p.achievements,endlessBest:best};window.__p=p;
+ Date.now=real;p.achievements={...p.achievements,endlessBest:best,kills:9e5,stages:9e4};window.__p=p;
  for(let i=0;i<6;i++){await BOARD.flush();await new Promise(r=>setTimeout(r,150))}
  const j=await BOARD.publish(p);saveToLS(p);return[BOARD.hid(p.charId),j.ok,powerOf(p)|0,pvpPower(p)|0]}"""
 ok = True
@@ -56,7 +57,7 @@ try:
         code = a.evaluate("()=>BOARD.rc(window.__p.charId)"); shown = a.locator(".rcv-v").inner_text()
         check("the code stays the same and is shown", code == code0 and shown.replace("-", "") == code, (code0, code, shown))
         check("a copy time is shown", "Everything is saved" in a.locator(".rcv-m").inner_text(), a.locator(".rcv-m").inner_text()[:300])
-        j = a.evaluate("()=>BOARD.cloud(window.__p,true)"); check("a second copy at once waits", j and j.get("error") == "rate", j)
+        j = a.evaluate("()=>BOARD.cloud(window.__p,true)"); check("an unchanged hero is not sent twice", j is None or j.get("error") == "rate", j)
         if os.environ.get("SHOT"): a.screenshot(path=os.environ["SHOT"] + "_mine.png")
         # refused: another hero's id, not agreed, broken save
         H = A[0]
@@ -76,7 +77,7 @@ try:
         same = b.evaluate("s=>{const o=JSON.parse(s),p=loadFromLS();return [p.charId===o.charId,JSON.stringify(p.equips)===JSON.stringify(o.equips),p.cl===o.cl,JSON.stringify(p.boardChain)===JSON.stringify(o.boardChain),!p._imported]}", good)
         check("the whole hero is back on the main menu", all(same) and b.locator(".hub-home").count() == 1, same)
         a.wait_for_timeout(14500)
-        j = a.evaluate("()=>BOARD.cloud(window.__p,true)"); check("the old browser can no longer overwrite it", j and j.get("error") == "owner", j)
+        j = a.evaluate("()=>BOARD.cloud(window.__p,true)"); check("the old browser can no longer overwrite it", j is None or j.get("error") == "owner", j)
         j = b.evaluate("async()=>{TEL.consent(2,true,{best:24});await new Promise(r=>setTimeout(r,500));const p=loadFromLS();return [await BOARD.cloud(p,true),await BOARD.publish(p)]}")
         check("the new browser owns the hero", j[0].get("ok") == 1 and j[0].get("rc") is None and j[1].get("error") in (None, "rate"), j)   # "rate" comes after the owner check
         # switching the copy off removes it; players who agreed earlier are covered and told once

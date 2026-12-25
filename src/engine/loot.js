@@ -49,14 +49,14 @@ function genLoot(s){
 }
 // v1.1.6: what a series of repeats has brought so far: wins, and items by kind and rarity
 const lootKind=it=>it.type==="equip"||it.type==="martial"?it.type:it.subtype;
-function farmCount(s,loots){const f=s.farm,got={...f.got};loots.forEach(it=>{const k=lootKind(it),r=it.type==="equip"||it.type==="martial"?it.rarity:"n";got[k]={...got[k],[r]:(got[k]?.[r]||0)+(it.count||1)}});
-  return{...f,got,done:f.done+(s.wave===s.tw?1:0)}}
+function farmCount(s,loots,ess=0){const f=s.farm,got={...f.got};loots.forEach(it=>{const k=lootKind(it),r=it.type==="equip"||it.type==="martial"?it.rarity:"n";got[k]={...got[k],[r]:(got[k]?.[r]||0)+(it.count||1)}});
+  return{...f,got,ess:(f.ess||0)+ess,best:[...(f.best||[]),...loots.filter(it=>["legend","mythic"].includes(it.rarity)&&(it.type==="equip"||it.type==="martial")).map(it=>({n:gearLabel(it),r:it.rarity}))].slice(-6),done:f.done+(s.wave===s.tw?1:0)}}
 function waveCleared(s){
   // v6.4: Track achievements
   const kills=s.enemies.filter(e=>e.hp<=0).length;
   const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};
   ach.kills+=kills;if(s.wave===s.tw){ach.stages++;if(s.mode==='endless')ach.endlessBest=Math.max(ach.endlessBest||0,s.stage)}
-  const{loots,gold,expGain,masteryGain}=genLoot(s);
+  const{loots,gold,expGain,masteryGain,tk}=lootOf(s);
   // v1.0.7 (D8/D9): Hunt Essence for a Hunt boss; one-time rewards for an Endless milestone boss
   let essence=s.essence||0,essGain=0,huntClears=s.huntClears||{},endlessMilestone=s.endlessMilestone||0;const extraLog=[];
   if(s.wave===s.tw&&s.mode?.startsWith?.("hunt_")){const d=s.huntDiff||0;
@@ -71,8 +71,8 @@ function waveCleared(s){
   const martial=s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:s.martial;
   // v1.0.9: the wave report is kept with the run (last 10 waves), so collecting loot no longer throws it away
   const report=waveReport(s,{loot:loots.map(l=>({n:gearLabel(l),r:l.rarity||null})),exp:expGain,mastery:masteryGain,ess:essGain});
-  let ns=applyExp({...s,...(s.farm?{farm:farmCount(s,loots)}:{}),phase:"loot",pendingLoot:loots,reports:[...(s.reports||[]).slice(-9),report],_lootExp:expGain,_lootMastery:masteryGain,_lootEssence:essGain,martial,
-    essence,huntClears,endlessMilestone,
+  let ns=applyExp({...s,...(s.farm?{farm:farmCount(s,loots,essGain)}:{}),phase:"loot",pendingLoot:loots,reports:[...(s.reports||[]).slice(-9),report],_lootExp:expGain,_lootMastery:masteryGain,_lootEssence:essGain,martial,
+    essence,huntClears,endlessMilestone,tk,
     achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`✅ Wave ${s.wave} cleared! +${gold}💠 +${expGain}EXP`,cls:"sys"},
       ...loots.map(l=>({id:uid(),msg:`💎 ${gearLabel(l)}`,cls:"loot"})),...extraLog]},expGain);
   ns=applyMasteryExp(ns,masteryGain);

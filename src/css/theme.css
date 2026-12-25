@@ -26,4 +26,4 @@
 [data-theme="giay-do"] .fxc{background:#f3ead6}
 .btn--primary{background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important}
 .btn--primary:hover:not(:disabled){background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important;filter:brightness(1.07)}
-.set-modal .set-row{padding:6px 0;border-bottom:1px solid var(--line)}.set-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.set-modal .set-row{padding:6px 0;border-bottom:1px solid var(--line)}.set-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.set-links.set-3{grid-template-columns:repeat(3,minmax(0,1fr))}

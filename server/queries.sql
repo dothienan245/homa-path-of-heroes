@@ -8,19 +8,16 @@ SELECT (json_extract(data,'$.best') / 10) * 10 AS endless_from, COUNT(*) AS char
 FROM (SELECT pid, json_extract(data,'$.c') AS c, data, MAX(t) FROM events_all WHERE k = 'sum' GROUP BY pid, c)
 GROUP BY endless_from ORDER BY endless_from;
 
--- Endless stages (level 2): median-ish time and HP lost per stage band, and how often players fall there
-SELECT (json_extract(data,'$.stage') / 5) * 5 AS stage_from, COUNT(*) AS clears,
-       ROUND(AVG(json_extract(data,'$.sec')),1) AS avg_sec, ROUND(AVG(json_extract(data,'$.hpLost')),1) AS avg_hp_lost,
-       ROUND(AVG(json_extract(data,'$.tries')),2) AS avg_falls_before
-FROM events_all WHERE k = 'stage' AND json_extract(data,'$.mode') = 'endless' GROUP BY stage_from ORDER BY stage_from;
+-- Endless stages (level 2): time and HP lost per stage band, and how often players fall there
+SELECT (stage / 5) * 5 AS stage_from, SUM(times) AS clears, ROUND(AVG(sec),1) AS avg_sec, ROUND(AVG(hpLost),1) AS avg_hp_lost, ROUND(AVG(tries),2) AS avg_falls_before
+FROM stages WHERE mode = 'endless' GROUP BY stage_from ORDER BY stage_from;
 
 -- Falls by stage and boss / minion
 SELECT json_extract(data,'$.stage') AS stage, SUM(json_extract(data,'$.boss')) AS by_boss, COUNT(*) AS falls
 FROM events_all WHERE k = 'death' AND json_extract(data,'$.mode') = 'endless' GROUP BY stage ORDER BY falls DESC LIMIT 30;
 
 -- Martial arts: highest stage cleared per art
-SELECT json_extract(data,'$.art') AS art, COUNT(DISTINCT pid) AS browsers, MAX(json_extract(data,'$.stage')) AS best
-FROM events_all WHERE k = 'stage' AND json_extract(data,'$.mode') = 'endless' GROUP BY art ORDER BY best DESC;
+SELECT art, COUNT(DISTINCT pid) AS browsers, MAX(stage) AS best FROM stages WHERE mode = 'endless' GROUP BY art ORDER BY best DESC;
 
 -- Newest feedback
 SELECT id, datetime(rcv/1000,'unixepoch') AS at, ver, kind, text, info FROM feedback ORDER BY id DESC LIMIT 50;
@@ -28,11 +25,8 @@ SELECT id, datetime(rcv/1000,'unixepoch') AS at, ver, kind, text, info FROM feed
 -- ===== v1.1.1 Hero Board and PvP =====
 -- The board as players see it (top 10 of the season)
 SELECT name, code, elem, art, best, pw, status, why, datetime(upd/1000,'unixepoch') AS updated FROM heroes
-WHERE season = '1.1.1' AND status = 'ok' ORDER BY best DESC, pw DESC LIMIT 10;
+WHERE season = '1.1.5b' AND status = 'ok' ORDER BY best DESC, pw DESC LIMIT 10;
 
--- Entries waiting for review, with the reason; approve one with the UPDATE below
-SELECT hid, name, code, best, pw, why, reports, imp FROM heroes WHERE status = 'pending' ORDER BY best DESC;
--- UPDATE heroes SET status = 'ok', why = NULL WHERE hid = '...';
 -- Remove an entry by hand:  UPDATE heroes SET status = 'removed', why = 'manual' WHERE hid = '...';
 
 -- PvP balance per season and version: first mover, defender and turns
@@ -45,3 +39,11 @@ FROM pvp GROUP BY season, ver ORDER BY season, ver;
 SELECT season, art, SUM(w) AS wins, COUNT(*) AS battles, ROUND(1.0 * SUM(w) / COUNT(*), 3) AS win_rate FROM (
   SELECT season, atk_art AS art, win AS w FROM pvp UNION ALL SELECT season, def_art, 1 - win FROM pvp)
 GROUP BY season, art HAVING battles >= 20 ORDER BY season, win_rate DESC;
+
+-- ===== v1.1.6d =====
+-- Browsers that ran faster than time, and their heroes. To put one back after a mistake: DELETE FROM clocks WHERE pid = '...'; UPDATE heroes SET status = 'ok', why = NULL WHERE hid = '...';
+SELECT h.hid, h.name, h.code, h.cl, h.sea, c.up, ROUND(c.gain / 60000.0) AS minutes_gained, ROUND(c.lead / 60000.0) AS minutes_ahead FROM clocks c LEFT JOIN heroes h ON h.pid = c.pid WHERE c.bad = 1;
+-- Where gear comes from: heroes with battles that ended differently when fought again (bad), or tickets that do not count (st: form, fast, jump, battle)
+SELECT h.name, h.code, h.status, h.why, s.k, s.ok, s.bad, s.note FROM sources s LEFT JOIN heroes h ON h.hid = s.hid WHERE s.bad > 0 OR s.note IS NOT NULL ORDER BY s.bad DESC;
+SELECT hid, k, datetime(t/1000,'unixepoch') AS at, n, st, substr(log, 1, 120) AS what FROM tickets WHERE st IS NOT NULL ORDER BY t DESC LIMIT 50;
+-- A hero taken off because of its battles (why = 'replay') and put back after a mistake: UPDATE sources SET bad = 0, note = NULL WHERE hid = '...'; UPDATE heroes SET status = 'ok', why = NULL WHERE hid = '...';

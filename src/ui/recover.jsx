@@ -32,7 +32,7 @@ function RecoverModal({player,replaces,onRestored,onClose,onAskData,onMoved,flas
       {err&&<div className="fs-sm c-d mt-2" role="alert">{RESTORE_ERR[err]}</div>}
       {hit&&<div className="rcv-hit mt-2"><span className="rcv-face"><HeroFace elem={hit.p.elemId}/></span><div className="f1 mw0"><b data-notr>{hit.p.heroName} <span className="c-2">{`#${hit.p.heroCode}`}</span></b>
           <div className="fs-sm c-2">{`${REALMS[REALM_RANK(hit.p.cl||1)]} · Lv.${hit.p.cl||1} · Power ${powerOf(hit.p)}`}</div><div className="fs-xs c-2">{`Saved: ${saveTime(hit.t)}`}</div></div></div>}
-      {hit&&(player||replaces)&&<div className="fs-sm c-w mt-2">{hit.p.charId===(player||replaces).charId?"The hero in this browser goes back to that copy.":"This replaces the hero in this browser. Export it first if you want to keep it."}</div>}
+      {hit&&(player||replaces)&&<div className="fs-sm c-w mt-2">{hit.p.charId===(player||replaces).charId?"The hero in this browser goes back to that copy.":"This replaces the hero in this browser. To keep it, export it first in Settings."}</div>}
       {hit&&<button className="btn btn--primary w-full mt-2" disabled={busy} onClick={take}>Bring this hero back</button>}
     </section></Win>}
 // v1.1.6c: the hero was taken to another device with its code. Two devices cannot both write to one hero, so the player says which state goes on

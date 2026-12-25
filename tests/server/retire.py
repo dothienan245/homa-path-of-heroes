@@ -10,6 +10,8 @@ def check(name, cond, info=""):
 sql = lambda q: json.loads(call("/__all", q, "POST")[1])
 def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testretire{i}aaaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}}))"
 def up(P): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
+import base64, gzip
+def unz(t): return gzip.decompress(base64.b64decode(t[2:])).decode() if t and t.startswith("z:") else t
 def delete(P):
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.get_by_role("button", name="Delete…").click(); P.wait_for_timeout(300)
 def posts(g):
@@ -33,9 +35,9 @@ try:
         P.keyboard.press("q"); P.wait_for_timeout(500); delete(P); d = P.get_by_role("button", name="Delete for good"); check("asks", d.is_disabled() and "One copy of its play data" in P.locator(".modal").inner_text())
         P.get_by_role("button", name="Cancel").click(); P.wait_for_timeout(200); check("cancel keeps", P.locator(".hub-home").count() == 1); delete(P); P.locator(".modal input[type=checkbox]").check(); d.click(); P.wait_for_timeout(2500)
         ls = g.ls(); check("browser is empty", P.locator(".hub-home").count() == 0 and not [k for k in ls if k.startswith(("homa_save", "homa_run"))] and cid not in ls.get("homa_seen", "") and cid not in ls["homa_tel"], list(ls))
-        check("off the board", json.loads(call("/b/board?by=sea")[1])["top"] == [] and call("/b/hero?hid=" + hid)[0] == 404 and json.loads(call("/b/run", json.dumps({"id": "testretire1aaaaa", "era": 2, "hid": hid}), "POST")[1]).get("error") == "none")
-        r = sql("SELECT * FROM retired")[0]; data = json.loads(r["data"]); check("one copy, no name", r["best"] == 24 and r["sea"] > 0 and data["martial"]["schoolId"] == "flame" and len(data["equips"]) == 6 and "heroName" not in data and "charId" not in data and "name" not in json.loads(r["card"]))
-        allrows = json.dumps([sql(f"SELECT * FROM {t}") for t in ("heroes", "saves", "bossruns", "clears", "retired", "events", "evb")], ensure_ascii=False); check("the name is nowhere", name not in allrows); check("clears stay", sql("SELECT COUNT(*) n FROM clears")[0]["n"] == 24 and sql("SELECT COUNT(*) n FROM saves")[0]["n"] == 0)
+        call("/__tick", "300000", "POST"); check("off the board", json.loads(call("/b/board?by=sea")[1])["top"] == [] and call("/b/hero?hid=" + hid)[0] == 404 and json.loads(call("/b/run", json.dumps({"id": "testretire1aaaaa", "era": 2, "hid": hid}), "POST")[1]).get("error") == "none")
+        r = sql("SELECT * FROM retired")[0]; data = json.loads(unz(r["data"])); check("one copy, no name", r["best"] == 24 and r["sea"] > 0 and data["martial"]["schoolId"] == "flame" and len(data["equips"]) == 6 and "heroName" not in data and "charId" not in data and "name" not in json.loads(r["card"]))
+        allrows = json.dumps([sql(f"SELECT * FROM {t}") for t in ("heroes", "saves", "bossruns", "retired", "evb")], ensure_ascii=False); check("the name is nowhere", name not in allrows); check("its copy and its tickets are gone", sql("SELECT COUNT(*) n FROM saves")[0]["n"] == 0 and sql("SELECT COUNT(*) n FROM sources")[0]["n"] == 0)
         check("the code is dead", json.loads(call("/b/restore", json.dumps({"id": "testretire1aaaaa", "rc": rc}), "POST")[1])["error"] == "code"); check("cannot be asked for again", P.evaluate("()=>(JSON.parse(localStorage.homa_board).del||[]).length") == 0)
         body = {"id": "testretire1aaaaa", "era": 2, "v": "1.1.3c", "hid": hid, "save": json.dumps({"era": 2, "charId": cid, "elemId": "fire"})}; check("no way back", json.loads(call("/b/save", json.dumps(body), "POST")[1])["error"] == "deleted")
         n = sql("SELECT COUNT(*) n FROM retired")[0]["n"]; call("/b/retire", json.dumps({**body, "save": None, "id": "somebodyelse0000", "hid": "0" * 28}), "POST"); check("an unknown hero leaves no row", sql("SELECT COUNT(*) n FROM retired")[0]["n"] == n)
@@ -46,7 +48,7 @@ try:
         check("told", "as soon as the server can be reached" in P.locator(".toast").inner_text() and sql("SELECT COUNT(*) n FROM heroes WHERE status='ok'")[0]["n"] == 1); P.unroute(TEL + "/**"); wire(g); up(P); P.wait_for_timeout(7500); check("asked again", sql("SELECT COUNT(*) n FROM heroes WHERE status='ok'")[0]["n"] == 0 and sql(f"SELECT COUNT(*) n FROM retired WHERE hid='{hid2}'")[0]["n"] == 1)
         # sharing was switched off before: the hero goes without a copy
         g.create_char(); P.wait_for_timeout(500); up(P); hid3, okp, *_ = P.evaluate(MAKE, ["flame", "fire", 21]); up(P); P.evaluate("()=>TEL.consentAll(false)"); P.wait_for_timeout(500); delete(P); check("no copy is announced", "One copy" not in P.locator(".modal").inner_text()); P.locator(".modal input[type=checkbox]").check(); P.get_by_role("button", name="Delete for good").click(); P.wait_for_timeout(2000)
-        r = sql(f"SELECT * FROM retired WHERE hid='{hid3}'")[0]; check("no copy", r["data"] is None and r["card"] is None and r["best"] is None and sql(f"SELECT COUNT(*) n FROM heroes WHERE hid='{hid3}'")[0]["n"] == 0 and sql(f"SELECT COUNT(*) n FROM clears WHERE hid='{hid3}'")[0]["n"] == 0)
+        r = sql(f"SELECT * FROM retired WHERE hid='{hid3}'")[0]; check("no copy", r["data"] is None and r["card"] is None and r["best"] is None and sql(f"SELECT COUNT(*) n FROM heroes WHERE hid='{hid3}'")[0]["n"] == 0)
         # deleting the shared data takes the copies along
         call("/forget", json.dumps({"id": "testretire1aaaaa"}), "POST"); check("forget", sql("SELECT COUNT(*) n FROM retired WHERE pid='testretire1aaaaa'")[0]["n"] == 0)
         check("no errors", not [e for e in g.errors if "Failed to load" not in e], g.errors[:3]); g.close()

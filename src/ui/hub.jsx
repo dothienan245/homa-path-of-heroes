@@ -41,7 +41,7 @@ function Road({story,at,elem,children}){
     <span className="rd-l" style={px(5.4)}><b>{`Stage ${next}`}</b><span>{boss.name}</span></span>
     <span className="rd-h" style={px(here)}><span className="rd-f">{`Stage ${at}`}</span><HeroPic elem={elem}/></span>
     {children}</section>}
-function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt,onSave,onImport,onExport,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
+function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt,onSave,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const from=endlessFrom(player),sAt=storyFrom(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:sAt>1?`Continue Story · Stage ${sAt}`:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,f:e=>onMode("endless",e)};
@@ -69,8 +69,6 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
       <div className="ph-x"><StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/></div>
       <div className="hc-io">
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>
-        <FileButton label="📥 Import" onText={t=>{let p=null;try{p=JSON.parse(t)}catch(ex){}onImport(p)}}/>
-        <button onClick={onExport} className="btn btn--sm">📤 Export</button>
         <button onClick={onRecover} className="btn btn--sm hc-rc">Recovery code</button>
       </div>
       <button className="btn btn--sm hc-news ph-x" onClick={onChangelog}>{`What's new · ${latest.ver}`}</button>

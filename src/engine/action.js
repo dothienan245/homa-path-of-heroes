@@ -34,7 +34,9 @@ const cloneBombMult=(mart,s3)=>(s3.bombMult||1.6)*(1+CLONE_BOMB_LV*(s3.skillLv||
 function executeSkill(s,mi){
   if(s.mode==="season"){if(s.phase!=="combat")return s;_battleSeed=s.sea.seed;
     const r=withFx(s,s0=>{const y=retarget(s0),z=_executeSkill(y,mi);return z===y?s0:retarget(z)});return r===s?s:seasonStep({...r,sea:{...r.sea,acts:(s.sea.acts||"")+mi}})}
-  if(s.mode!=="pvp")return withFx(s,x=>retarget(_executeSkill(retarget(x),mi)));
+  if(s.mode!=="pvp"){if(!s.bt)return withFx(s,x=>retarget(_executeSkill(retarget(x),mi)));
+    _battleSeed=s.bt.sd;const y0=retarget(s),y={...y0,bt:{...s.bt,a:s.bt.a+actKey(mi,Math.max(0,y0.targetIdx||0))}};   // the skill is noted first: the action itself may end the battle
+    const r=withFx(s,s0=>{const z=_executeSkill(y,mi);return z===y?s0:retarget(z)});return r===s?s:r}
   if(s.phase!=="combat")return s;_battleSeed=s.pvp.seed;
   const r=withFx(s,s0=>{const x={...s0,pvp:{...s0.pvp,first:s0.pvp?.first||"atk"}};
     const y=retarget(x),z=_executeSkill(y,mi);return z===y?s0:retarget(z)});

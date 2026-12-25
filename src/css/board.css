@@ -10,10 +10,10 @@
 @container (max-width:350px){.hb-gd{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .hb-colh,.hb-row{display:grid;grid-template-columns:2rem 2.4rem minmax(0,1.2fr) 3rem minmax(0,1.5fr) 3.4rem 4.6rem 4.4rem;gap:.6rem;align-items:center}
 .hb-art{gap:3px}.hb-arts .rar-tag{flex:none}.hb-row .hb-sets{flex-wrap:wrap;white-space:normal;overflow:visible;gap:3px 4px}
-/* the columns follow the width of the list itself: first the level goes (the rank says it), then the gaps shrink; the sets are always shown whole */
-@container (max-width:760px){.hb-colh,.hb-row{grid-template-columns:1.6rem 2.3rem minmax(0,1fr) minmax(8.6rem,1.15fr) 2.9rem 4.1rem 4rem;gap:.4rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
-@container (max-width:560px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) minmax(6.6rem,1fr) 2.5rem 3.4rem 3.2rem;gap:.3rem}.hb-row{padding:.35rem .4rem}.hb-colh{padding-left:.4rem;padding-right:.4rem}.hb-row .hb-who b{white-space:normal;line-height:1.2}}
-@container (max-width:460px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) minmax(5.2rem,.9fr) 3.4rem 3.2rem}.hb-colh>span:nth-child(6),.hb-row>.hb-num:nth-child(6){display:none}}
+/* the columns follow the width of the list itself: the gaps shrink, but every device shows the same columns (v1.1.6d); the sets are always shown whole */
+@container (max-width:760px){.hb-colh,.hb-row{grid-template-columns:1.6rem 2.3rem minmax(0,1fr) 2rem minmax(8.6rem,1.15fr) 2.9rem 4.1rem 4rem;gap:.4rem}.hb-row .hb-who b,.hb-row .hb-artn{white-space:normal;line-height:1.2}.hb-colh>span{line-height:1.15}}
+@container (max-width:560px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) 1.8rem minmax(6.6rem,1fr) 2.5rem 3.4rem 3.2rem;gap:.3rem}.hb-row{padding:.35rem .4rem}.hb-colh{padding-left:.4rem;padding-right:.4rem}.hb-row .hb-who b{white-space:normal;line-height:1.2}}
+@container (max-width:460px){.hb-colh,.hb-row{grid-template-columns:1.2rem 1.9rem minmax(0,1fr) 1.7rem minmax(5rem,.9fr) 2.1rem 3.1rem 2.9rem;gap:.25rem}}
 .hb-colh{padding:0 .6rem .25rem}.hb-colh>span:nth-child(6){white-space:nowrap}.hb-list{display:flex;flex-direction:column;gap:4px;overflow:auto}
 .hb-row{width:100%;text-align:left;padding:.4rem .6rem;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--inset)}
 .hb-row.sel{border-color:var(--gold);background:var(--gold-wash)}.hb-row.mine{box-shadow:inset 3px 0 0 var(--gold)}

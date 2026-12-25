@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6c</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6d</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -485,7 +485,7 @@ input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(-
 [data-theme="giay-do"] .fxc{background:#f3ead6}
 .btn--primary{background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important}
 .btn--primary:hover:not(:disabled){background:var(--gold-fill)!important;color:var(--on-gold-fill)!important;border-color:var(--gold-lo)!important;filter:brightness(1.07)}
-.set-modal .set-row{padding:6px 0;border-bottom:1px solid var(--line)}.set-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.set-modal .set-row{padding:6px 0;border-bottom:1px solid var(--line)}.set-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.set-links.set-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* ---- v1.0.8 Encyclopedia: top bar, list column, page column (one column on phones) */
 .enc{text-align:left}
 .cx-top{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2);flex-shrink:0;flex-wrap:wrap}
@@ -669,7 +669,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .stl-k{color:var(--text-2);min-width:0;line-height:1.2;overflow-wrap:break-word}.stl-v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .stl-d{font-size:var(--fs-xs);margin-left:4px}.stl-h{grid-column:1/-1;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
 .hc-v{font-size:var(--fs-md);font-weight:600;color:var(--text)}
-.hc-io{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-1)}.hc-io .btn{padding:0 4px;white-space:nowrap}
+.hc-io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-1)}.hc-io .btn{padding:0 4px;white-space:nowrap}
 .hc-news{width:100%}
 .hub-nav{padding:var(--sp-2) max(var(--sp-4),calc((100% - 960px) / 2))}
 @media(max-width:720px){
@@ -677,7 +677,6 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   .hub-adv{order:-1;overflow:visible}.hub-char{overflow:visible}
   .hc-top{flex-direction:row;text-align:left;align-items:center}
   .hc-fig{flex:0 0 96px;width:96px;min-height:96px;height:96px}.hc-sprite{font-size:3.25rem}
-  .hc-io{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 /* ===== v1.0.9 ===== */
 .jc-e{justify-content:flex-end}
@@ -847,10 +846,10 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 @container (max-width:350px){.hb-gd{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .hb-colh,.hb-row{display:grid;grid-template-columns:2rem 2.4rem minmax(0,1.2fr) 3rem minmax(0,1.5fr) 3.4rem 4.6rem 4.4rem;gap:.6rem;align-items:center}
 .hb-art{gap:3px}.hb-arts .rar-tag{flex:none}.hb-row .hb-sets{flex-wrap:wrap;white-space:normal;overflow:visible;gap:3px 4px}
-/* the columns follow the width of the list itself: first the level goes (the rank says it), then the gaps shrink; the sets are always shown whole */
-@container (max-width:760px){.hb-colh,.hb-row{grid-template-columns:1.6rem 2.3rem minmax(0,1fr) minmax(8.6rem,1.15fr) 2.9rem 4.1rem 4rem;gap:.4rem}.hb-colh>span:nth-child(4),.hb-row>.hb-lv{display:none}.hb-colh>span{line-height:1.15}}
-@container (max-width:560px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) minmax(6.6rem,1fr) 2.5rem 3.4rem 3.2rem;gap:.3rem}.hb-row{padding:.35rem .4rem}.hb-colh{padding-left:.4rem;padding-right:.4rem}.hb-row .hb-who b{white-space:normal;line-height:1.2}}
-@container (max-width:460px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) minmax(5.2rem,.9fr) 3.4rem 3.2rem}.hb-colh>span:nth-child(6),.hb-row>.hb-num:nth-child(6){display:none}}
+/* the columns follow the width of the list itself: the gaps shrink, but every device shows the same columns (v1.1.6d); the sets are always shown whole */
+@container (max-width:760px){.hb-colh,.hb-row{grid-template-columns:1.6rem 2.3rem minmax(0,1fr) 2rem minmax(8.6rem,1.15fr) 2.9rem 4.1rem 4rem;gap:.4rem}.hb-row .hb-who b,.hb-row .hb-artn{white-space:normal;line-height:1.2}.hb-colh>span{line-height:1.15}}
+@container (max-width:560px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) 1.8rem minmax(6.6rem,1fr) 2.5rem 3.4rem 3.2rem;gap:.3rem}.hb-row{padding:.35rem .4rem}.hb-colh{padding-left:.4rem;padding-right:.4rem}.hb-row .hb-who b{white-space:normal;line-height:1.2}}
+@container (max-width:460px){.hb-colh,.hb-row{grid-template-columns:1.2rem 1.9rem minmax(0,1fr) 1.7rem minmax(5rem,.9fr) 2.1rem 3.1rem 2.9rem;gap:.25rem}}
 .hb-colh{padding:0 .6rem .25rem}.hb-colh>span:nth-child(6){white-space:nowrap}.hb-list{display:flex;flex-direction:column;gap:4px;overflow:auto}
 .hb-row{width:100%;text-align:left;padding:.4rem .6rem;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--inset)}
 .hb-row.sel{border-color:var(--gold);background:var(--gold-wash)}.hb-row.mine{box-shadow:inset 3px 0 0 var(--gold)}
@@ -1034,7 +1033,6 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 .unit.player .an-idle,.unit.clone .u-sprite,.unit.rival .an-idle{animation:heroBreath 3.2s ease-in-out infinite}
 /* the hero on the home page and between the gear slots */
 .hc-sprite:has(.hero-pic){font-size:0;display:flex;justify-content:center;min-height:0}
-.hc-io>.hc-rc{grid-column:1/-1}
 /* ===== v1.1.3d battle layout: the field fills the screen; your card, the skills and the log lie on its lower edge (--base is their height) ===== */
 .battle-left{display:contents}
 .battle-main{--base:128px;position:relative;flex:1;min-height:0;display:grid;grid-template:"arena" minmax(0,1fr) / minmax(0,1fr)}
@@ -1692,6 +1690,17 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .cl-small{padding:2px 12px 8px}
 .badf-l{display:flex;flex-direction:column;gap:5px}.badf-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:5px 12px}.badf-r.fix{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px}.badf-r.fix>:last-child{text-align:right}.badf-n{margin-top:5px}
 .mv-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mv-r{display:flex;flex-direction:column;gap:3px;padding:10px 12px}
+/* v1.1.6d: a series of repeats in the background (ui/series.jsx) */
+.sv-w{flex:1;min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:12px;background:var(--night) 50% 34%/cover no-repeat}[data-theme="giay-do"] .sv-w{background-image:var(--day)}
+.sv{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;padding:16px 18px;overflow:auto}
+.sv-h{display:flex;align-items:baseline;gap:10px;font-size:1.1rem}.sv-c{margin-left:auto;font-weight:700;white-space:nowrap}
+.sv-bar{height:8px;border-radius:4px;background:var(--line,rgba(0,0,0,.15));overflow:hidden}.sv-bar i,.sv-dock>i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.sv-got{min-height:104px;display:flex;flex-direction:column;gap:8px}.sv-best{display:flex;flex-wrap:wrap;gap:6px}
+.sv-f{display:flex;align-items:center;justify-content:space-between}
+.sv-dock{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.sv-dock>i{position:absolute;left:0;bottom:0;height:3px}.sv-dl{font-weight:700}
+.hp-lap{margin-right:auto}
+@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}.sv-dock{bottom:8px;right:8px;padding:5px 10px}}
 </style>
 </head>
 <body>
@@ -1743,6 +1752,15 @@ function setEngineSfx(f) {
 }
 function sfx(name, arg) {
   if (_engineSfx) _engineSfx(name, arg);
+}
+function hush(fn) {
+  const f = _engineSfx;
+  _engineSfx = null;
+  try {
+    return fn();
+  } finally {
+    _engineSfx = f;
+  }
 }
 const RARITIES = ["common", "uncommon", "rare", "epic", "legend", "mythic"];
 const R_NAME = {
@@ -1886,7 +1904,7 @@ function combatInt(a, b) {
   return _combatRng.int(a, b);
 }
 function equipRNG(dropId) {
-  return createRNG(hash32(`${_battleSeed}:equip:${dropId || uid()}`));
+  return _drop ? createRNG(seedOf(_drop.seed, "e", _drop.j++)) : createRNG(hash32(`${_battleSeed}:equip:${dropId || uid()}`));
 }
 const EFFECTS = {
   burn: {
@@ -6362,7 +6380,7 @@ function retarget(s) {
 function resolveEnemyPhase(state) {
   if (state._mirror) return state;
   if (!_fx) {
-    if (state.pvp?.seed) _battleSeed = state.pvp.seed;
+    if (state.pvp?.seed) _battleSeed = state.pvp.seed;else if (state.bt) _battleSeed = state.bt.sd;
     freezeCombatRng(`${state.combatSeq || 0}:e`);
   }
   return withFx(state, _enemyPhase);
@@ -7641,6 +7659,7 @@ function runToPlayer(run0) {
     essence: run.essence || 0,
     huntClears: run.huntClears || {},
     endlessMilestone: run.endlessMilestone || 0,
+    tk: run.tk || null,
     endlessAt: run.mode === "endless" && !run.farm ? run.stage : run.endlessAt,
     storyAt: run.mode === "normal" ? storyNow(run) : run.storyAt,
     autoDis: run.autoDis || {},
@@ -7681,91 +7700,143 @@ function campRun(p) {
   };
 }
 function newRun(player, mode = "normal", startStage = 1) {
-  seedBattle(hash32(`HOMA:${_userDefinedSeed}:${player.elemId || "x"}:${mode}:${startStage}:${player.cl || 1}:${(player.equips || []).filter(Boolean).length}`));
-  const hunt = mode.startsWith("hunt_") ? {
-    ...(player._hunt || {
-      seals: []
-    }),
-    el: _globalRng.pick(BOSS_ELEMS)
-  } : player._hunt || null;
-  const stage = startStage,
-    wave = 1,
-    tw = stageWaves(mode, stage);
-  const enemies = makeWave(stage, wave, tw, mode, player._huntDiff || 0, hunt);
-  const mastery = getMasteryBonuses(player.elemId, player.masteryLv || 0);
-  const pSpd = playerSpdOf(player.equips, player.buffs, mastery, player.martial);
-  const {
-    adjustedPSpd,
-    enemies: spdEnemies
-  } = applyWaveSpdVariance(enemies, pSpd);
-  const {
-    pCR,
-    enemies: crE
-  } = initCR(adjustedPSpd, spdEnemies);
-  const maxHp = calcMaxHp(player.equips, stage, player.cl, player.buffs, mastery);
-  const cs0 = combatStats(player.equips, player.buffs, mastery);
-  const shieldAmt = cs0.shieldPct ? Math.floor(maxHp * cs0.shieldPct / 100) : 0;
-  const run = {
-    ...player,
-    mode,
-    stage,
-    wave,
-    tw,
-    hp: maxHp,
-    maxHp,
-    enemies: crE,
-    pCR,
-    phase: "combat",
-    mastery,
-    clone: null,
-    martial: player.martial ? {
-      ...player.martial,
-      moves: player.martial.moves.map(m => m && {
-        ...m,
-        currentCd: 0
-      })
-    } : player.martial,
-    pendingLoot: [],
-    mergeA: null,
-    mergeB: null,
-    selMergeSlot: null,
-    defBuff: 0,
-    defBuffAmt: 0,
-    reflectActive: false,
-    dodge: false,
-    targetIdx: 0,
-    shield: shieldAmt,
-    maxShield: shieldAmt,
-    huntDiff: player._huntDiff || 0,
-    hunt,
-    combatSeq: 0,
-    _roundNum: 0,
-    _lastActor: null,
-    pfx: makePfx(cs0),
-    _adjustedPSpd: adjustedPSpd,
+  const h0 = player._hunt || null,
+    {
+      tk,
+      bt
+    } = openBattle(player, mode, startStage, mode.startsWith("hunt_") ? h0?.fix : null);
+  return waveDice({
+    bt
+  }, 1, () => {
+    const hunt = mode.startsWith("hunt_") ? {
+      ...(h0 || {
+        seals: []
+      }),
+      fix: undefined,
+      el: h0?.fix || _globalRng.pick(BOSS_ELEMS)
+    } : h0;
+    const stage = startStage,
+      wave = 1,
+      tw = stageWaves(mode, stage);
+    const enemies = makeWave(stage, wave, tw, mode, player._huntDiff || 0, hunt);
+    const mastery = getMasteryBonuses(player.elemId, player.masteryLv || 0);
+    const pSpd = playerSpdOf(player.equips, player.buffs, mastery, player.martial);
+    const {
+      adjustedPSpd,
+      enemies: spdEnemies
+    } = applyWaveSpdVariance(enemies, pSpd);
+    const {
+      pCR,
+      enemies: crE
+    } = initCR(adjustedPSpd, spdEnemies);
+    const maxHp = calcMaxHp(player.equips, stage, player.cl, player.buffs, mastery);
+    const cs0 = combatStats(player.equips, player.buffs, mastery);
+    const shieldAmt = cs0.shieldPct ? Math.floor(maxHp * cs0.shieldPct / 100) : 0;
+    const run = {
+      ...player,
+      tk,
+      bt,
+      _undyingStage: null,
+      _reviveStage: null,
+      mode,
+      stage,
+      wave,
+      tw,
+      hp: maxHp,
+      maxHp,
+      enemies: crE,
+      pCR,
+      phase: "combat",
+      mastery,
+      clone: null,
+      martial: player.martial ? {
+        ...player.martial,
+        moves: player.martial.moves.map(m => m && {
+          ...m,
+          currentCd: 0
+        })
+      } : player.martial,
+      pendingLoot: [],
+      mergeA: null,
+      mergeB: null,
+      selMergeSlot: null,
+      defBuff: 0,
+      defBuffAmt: 0,
+      reflectActive: false,
+      dodge: false,
+      targetIdx: 0,
+      shield: shieldAmt,
+      maxShield: shieldAmt,
+      huntDiff: player._huntDiff || 0,
+      hunt,
+      combatSeq: 0,
+      _roundNum: 0,
+      _lastActor: null,
+      pfx: makePfx(cs0),
+      _adjustedPSpd: adjustedPSpd,
+      log: [{
+        id: uid(),
+        msg: `✦ ${MODES[mode]?.name} begins — Stage ${stage}`,
+        cls: "sys"
+      }],
+      autoMode: false,
+      autoSpeed: 1,
+      ...freshCounts(crE)
+    };
+    return resolveEnemyPhase(run);
+  });
+}
+function retryRun(s) {
+  const r = newRun({
+    ...runToPlayer(s),
+    _huntDiff: s.huntDiff || 0,
+    _hunt: s.hunt ? {
+      ...s.hunt,
+      fix: s.hunt.el
+    } : null
+  }, s.mode, s.stage);
+  return {
+    ...r,
+    reports: s.reports || [],
+    autoMode: s.autoMode,
+    autoSpeed: s.autoSpeed,
+    _playedStage: 1,
     log: [{
       id: uid(),
-      msg: `✦ ${MODES[mode]?.name} begins — Stage ${stage}`,
+      msg: `🔄 Retry Stage ${s.stage}`,
       cls: "sys"
-    }],
-    autoMode: false,
-    autoSpeed: 1,
-    ...freshCounts(crE)
+    }]
   };
-  return resolveEnemyPhase(run);
 }
 const FARM_MAX = 20;
 const farmTop = p => Math.max(1, p.achievements?.endlessBest || 1, p.endlessAt || 1);
+const farmMark = laps => ({
+  id: uid(),
+  n: clamp(laps | 0, 1, FARM_MAX),
+  done: 0,
+  got: {},
+  ess: 0,
+  best: []
+});
 function farmRun(p, stage, laps) {
-  const r = newRun(p, "endless", clamp(stage | 0, 1, farmTop(p)));
   return {
-    ...r,
-    farm: {
-      id: uid(),
-      n: clamp(laps | 0, 1, FARM_MAX),
-      done: 0,
-      got: {}
-    }
+    ...newRun(p, "endless", clamp(stage | 0, 1, farmTop(p))),
+    farm: farmMark(laps)
+  };
+}
+const huntOpen = (p, mode, diff) => (p.huntClears?.[mode] ?? -1) >= diff;
+function huntFarm(p, mode, opt, laps) {
+  return {
+    ...newRun({
+      ...p,
+      _huntDiff: opt.diff || 0,
+      _hunt: {
+        set: opt.set,
+        boss: opt.boss,
+        seals: opt.seals || []
+      }
+    }, mode, 1),
+    farm: farmMark(laps)
   };
 }
 const WAVE_REST = 0.5;
@@ -7774,12 +7845,18 @@ function nextWave(s) {
     stage,
     wave,
     tw,
-    mode
+    mode,
+    hunt
   } = s;
   const cl = s.cl || 1;
   wave++;
   const newStage = wave > tw;
-  if (newStage && mode?.startsWith?.("hunt_")) return {
+  if (newStage && s.farm && s.farm.done >= s.farm.n) return {
+    ...s,
+    phase: "farm_done",
+    wave: tw
+  };
+  if (newStage && !s.farm && mode?.startsWith?.("hunt_")) return {
     ...s,
     phase: "hunt_complete",
     wave: tw,
@@ -7795,27 +7872,54 @@ function nextWave(s) {
     storyCleared: true
   };
   const lap = newStage && s.farm;
-  if (lap && lap.done >= lap.n) return {
-    ...s,
-    phase: "farm_done",
-    wave: tw
-  };
-  if (lap) {
-    wave = 1;
-    tw = stageWaves(mode, stage);
-    seedBattle(_globalRng.int(1, 2e9));
-  } else if (newStage) {
-    stage++;
+  if (newStage) {
+    if (!lap) stage++;
     wave = 1;
     tw = stageWaves(mode, stage);
   }
+  let {
+    tk,
+    bt
+  } = s;
+  if (newStage) {
+    ({
+      tk,
+      bt
+    } = openBattle(s, mode, stage));
+    s = {
+      ...s,
+      _undyingStage: null,
+      _reviveStage: null
+    };
+  } else if (!bt) {
+    bt = {
+      sd: _globalRng.int(1, 2e9),
+      a: "",
+      w: 0
+    };
+    seedBattle(bt.sd);
+  } else if (bt.i != null && !bt.x && buildSig(s) !== bt.sig) bt = {
+    ...bt,
+    x: 1
+  };
   const cs = combatStats(s.equips, s.buffs, s.mastery),
     maxHp = calcMaxHp(s.equips, stage, cl, s.buffs, s.mastery);
-  const v = applyWaveSpdVariance(makeWave(stage, wave, tw, mode, s.huntDiff || 0, s.hunt || null), playerSpdOf(s.equips, s.buffs, s.mastery, s.martial));
+  const v = waveDice({
+    bt
+  }, wave, () => {
+    if (lap && mode.startsWith("hunt_")) hunt = {
+      ...hunt,
+      el: _globalRng.pick(BOSS_ELEMS)
+    };
+    return applyWaveSpdVariance(makeWave(stage, wave, tw, mode, s.huntDiff || 0, hunt || null), playerSpdOf(s.equips, s.buffs, s.mastery, s.martial));
+  });
   const c = initCR(v.adjustedPSpd, v.enemies),
     sh = cs.shieldPct ? Math.floor(maxHp * cs.shieldPct / 100) : 0;
   const ns = {
     ...s,
+    tk,
+    bt,
+    hunt,
     stage,
     wave,
     tw,
@@ -8058,7 +8162,23 @@ function executeSkill(s, mi) {
       }
     });
   }
-  if (s.mode !== "pvp") return withFx(s, x => retarget(_executeSkill(retarget(x), mi)));
+  if (s.mode !== "pvp") {
+    if (!s.bt) return withFx(s, x => retarget(_executeSkill(retarget(x), mi)));
+    _battleSeed = s.bt.sd;
+    const y0 = retarget(s),
+      y = {
+        ...y0,
+        bt: {
+          ...s.bt,
+          a: s.bt.a + actKey(mi, Math.max(0, y0.targetIdx || 0))
+        }
+      };
+    const r = withFx(s, s0 => {
+      const z = _executeSkill(y, mi);
+      return z === y ? s0 : retarget(z);
+    });
+    return r === s ? s : r;
+  }
   if (s.phase !== "combat") return s;
   _battleSeed = s.pvp.seed;
   const r = withFx(s, s0 => {
@@ -9359,7 +9479,7 @@ function genLoot(s) {
   };
 }
 const lootKind = it => it.type === "equip" || it.type === "martial" ? it.type : it.subtype;
-function farmCount(s, loots) {
+function farmCount(s, loots, ess = 0) {
   const f = s.farm,
     got = {
       ...f.got
@@ -9375,6 +9495,11 @@ function farmCount(s, loots) {
   return {
     ...f,
     got,
+    ess: (f.ess || 0) + ess,
+    best: [...(f.best || []), ...loots.filter(it => ["legend", "mythic"].includes(it.rarity) && (it.type === "equip" || it.type === "martial")).map(it => ({
+      n: gearLabel(it),
+      r: it.rarity
+    }))].slice(-6),
     done: f.done + (s.wave === s.tw ? 1 : 0)
   };
 }
@@ -9400,8 +9525,9 @@ function waveCleared(s) {
     loots,
     gold,
     expGain,
-    masteryGain
-  } = genLoot(s);
+    masteryGain,
+    tk
+  } = lootOf(s);
   let essence = s.essence || 0,
     essGain = 0,
     huntClears = s.huntClears || {},
@@ -9455,7 +9581,7 @@ function waveCleared(s) {
   let ns = applyExp({
     ...s,
     ...(s.farm ? {
-      farm: farmCount(s, loots)
+      farm: farmCount(s, loots, essGain)
     } : {}),
     phase: "loot",
     pendingLoot: loots,
@@ -9467,6 +9593,7 @@ function waveCleared(s) {
     essence,
     huntClears,
     endlessMilestone,
+    tk,
     achievements: ach,
     log: [...s.log.slice(-60), {
       id: uid(),
@@ -10510,6 +10637,569 @@ function cardDoubt(c) {
     if (w) return `${e.sl} ${w}`;
   }
   return null;
+}
+function progressDoubt(p) {
+  const n = v => typeof v === "number" && isFinite(v) && v >= 0;
+  if (!p || ![p.k, p.s].every(n)) return null;
+  const b = n(p.b) ? p.b : 0;
+  let e = p.cl >= MAX_CHAR_LV ? 0 : n(p.exp) ? p.exp : 0,
+    m = 0;
+  for (let i = 1; i < p.cl; i++) if (i % 10) e += EXP_FOR(i);
+  const own = Math.max(0, Math.min(MAX_MASTERY, p.ml | 0)),
+    fl = Object.values(p.fl || {}).filter(v => v > 0).map(v => Math.min(v, MAX_MASTERY));
+  if (!fl.some(v => v >= own)) fl.push(own);
+  fl.forEach(v => {
+    for (let i = 0; i < v; i++) m += MASTERY_EXP_FOR(i);
+  });
+  const most = Math.max(126, Math.floor((25 + 8 * b) * MODES.endless.expMult)),
+    need = Math.ceil(Math.max(e / most, m / (8 + 3 * Math.max(10, b))));
+  return need > p.k || p.s > p.k || b - 1 > p.s ? "progress" : null;
+}
+let _drop = null;
+function withDice(seed, fn) {
+  const g = _globalRng;
+  _globalRng = createRNG(seed >>> 0);
+  try {
+    return fn();
+  } finally {
+    _globalRng = g;
+  }
+}
+function withDrop(seed, fn) {
+  const d = _drop;
+  _drop = {
+    seed: seed >>> 0,
+    j: 0
+  };
+  try {
+    return withDice(seed, fn);
+  } finally {
+    _drop = d;
+  }
+}
+const seedOf = (...a) => parseInt(cyrb53(a.join(":"), 11).slice(-8), 16) >>> 0;
+const diceOf = (q, what) => createRNG(seedOf(q, what));
+const battleKey = (mode, stage, diff, h) => mode.startsWith("hunt_") ? [mode, stage, diff || 0, h?.set || "", h?.boss || 0, (h?.seals || []).join("+")].join("|") : `${mode}|${stage}`;
+function readKey(t) {
+  const [mode, st, d, set, boss, seals] = t.split("|"),
+    stage = +st;
+  if (!MODES[mode] || mode === "pvp" || !whole(stage, 1, 1e5) || mode === "normal" && stage > 10) return null;
+  if (!mode.startsWith("hunt_")) return {
+    mode,
+    stage,
+    diff: 0,
+    hunt: null
+  };
+  const g = HUNT_GROUPS.find(x => x.id === mode),
+    sl = seals ? seals.split("+") : [];
+  if (!g || stage !== 1 || !whole(+d, 0, 3) || set && !g.sets.includes(set) || !g.bosses[+boss] || new Set(sl).size !== sl.length || sl.some(x => !HUNT_SEALS.some(y => y.id === x))) return null;
+  return {
+    mode,
+    stage,
+    diff: +d,
+    hunt: {
+      set: set || null,
+      boss: +boss,
+      seals: sl
+    }
+  };
+}
+function readLog(log) {
+  const out = [];
+  let n = 0;
+  if (!Array.isArray(log) || log.length > 4000) return null;
+  for (const t of log) {
+    const m = /^(\$)?([a-z0-9_|+]+?)(?::(\d+)-(\d+))?(?:\*(\d+))?$/i.exec(String(t));
+    if (!m) return null;
+    const x = +(m[5] || 1);
+    if (!whole(x, 1, 1e5)) return null;
+    if (m[1]) {
+      const [r, sl, set] = m[2].split("|");
+      if (!["epic", "legend", "mythic"].includes(r) || !EQUIP_SLOTS.some(s => s.id === sl) || !SET_MAP[set]) return null;
+      out.push({
+        buy: {
+          rarity: r,
+          slot: sl,
+          setId: set
+        },
+        c: 1,
+        x,
+        n
+      });
+      n += x;
+      continue;
+    }
+    const b = readKey(m[2]),
+      a = +m[3],
+      z = +m[4];
+    if (!b || !whole(a, 1, 9) || !whole(z, a, stageWaves(b.mode, b.stage))) return null;
+    out.push({
+      b,
+      w: a,
+      c: z - a + 1,
+      x,
+      n
+    });
+    n += (z - a + 1) * x;
+  }
+  return {
+    list: out,
+    n
+  };
+}
+const SRC_VER = 1,
+  ticketVer = () => `${ENGINE_VER}/${SRC_VER}`;
+const newTicket = (k, s) => ({
+  k,
+  s,
+  v: ticketVer(),
+  n: 0,
+  b: 0,
+  log: [],
+  bs: [],
+  cs: []
+});
+const thisVer = t => t && t.s && t.v !== ticketVer() && t.v !== "mix" ? {
+  ...t,
+  v: "mix",
+  bs: [],
+  cs: []
+} : t;
+function takeTicket(t, j, sent) {
+  if (!j || !j.ok || !j.s) return t;
+  if (!t || !t.s) return newTicket(j.k, j.s);
+  if (t.pv && t.pv.k === sent) return {
+    ...t,
+    pv: null
+  };
+  return t.k !== sent || t.k === j.k ? t : {
+    ...t,
+    nx: {
+      k: j.k,
+      s: j.s
+    },
+    told: j.done === sent ? j.n || 0 : t.n,
+    bs: [],
+    cs: []
+  };
+}
+function turnTicket(t0) {
+  const t = thisVer(t0);
+  if (!t || !t.nx) return t;
+  const {
+    nx,
+    told
+  } = t;
+  return {
+    ...newTicket(nx.k, nx.s),
+    pv: t.n > (told || 0) ? {
+      k: t.k,
+      n: t.n,
+      log: t.log
+    } : null
+  };
+}
+const BATTLES_KEPT = 12;
+const buildSig = s => {
+  const c = heroCard(s);
+  return `${cardHash(c)}:${c.buffs.join()}:${c.elem}`;
+};
+let _plainKey = null,
+  _plain = true;
+function plainHero(s, c) {
+  const key = JSON.stringify([c, (s.martial?.moves || []).map(m => MOVE_CMP.map(k => m?.[k]))]);
+  if (key === _plainKey) return _plain;
+  _plainKey = key;
+  let h = null;
+  try {
+    h = heroFromCard(JSON.parse(c));
+  } catch (e) {}
+  return _plain = !!h?.martial && !!s.martial && s.martial.moves.length === h.martial.moves.length && s.martial.moves.every((m, i) => MOVE_CMP.every(k => {
+    const x = m[k],
+      y = h.martial.moves[i][k];
+    return typeof x === "number" || typeof y === "number" ? Math.abs((+x || 0) - (+y || 0)) < 1e-6 : !x && !y || JSON.stringify(x) === JSON.stringify(y);
+  }));
+}
+function openBattle(s, mode, stage, fix) {
+  const t = turnTicket(s.tk),
+    sd = t && t.s ? seedOf(t.s, "b", t.b) : _globalRng.int(1, 2e9);
+  const c = t && t.s ? JSON.stringify({
+      ...heroCard(s),
+      name: undefined,
+      code: undefined,
+      av: undefined
+    }) : null,
+    bt = {
+      sd,
+      a: "",
+      w: 0,
+      ...(t && t.s ? {
+        i: t.b,
+        n0: t.n,
+        c,
+        l: [s.cl || 1, s.exp || 0, s.masteryLv || 0, s.masteryExp || 0],
+        sig: buildSig(s),
+        f: fix || null,
+        ...(plainHero(s, c) ? null : {
+          x: 2
+        })
+      } : {})
+    };
+  seedBattle(sd);
+  return {
+    tk: t && t.s ? {
+      ...t,
+      b: t.b + 1
+    } : t || null,
+    bt
+  };
+}
+const waveDice = (s, w, fn) => withDice(seedOf(s.bt.sd, "w", w), fn);
+const actKey = (mi, t) => (mi + 3 * t).toString(36);
+function drawDrop(t, fn) {
+  const n = t.n,
+    g = withDrop(seedOf(t.s, "d", n), fn);
+  const mark = (it, j) => it.type === "equip" || it.type === "martial" ? {
+    ...it,
+    o: `${t.k}.${n}.${j}`,
+    q: seedOf(t.s, "d", n, j)
+  } : it;
+  return {
+    ...g,
+    loots: g.loots.map(mark)
+  };
+}
+function addLog(log, key, w) {
+  const L = [...log],
+    last = L[L.length - 1];
+  if (w == null) {
+    const m = last && /^(\$[^*]+)(?:\*(\d+))?$/.exec(last);
+    if (m && m[1] === `$${key}`) L[L.length - 1] = `$${key}*${+(m[2] || 1) + 1}`;else L.push(`$${key}`);
+    return L;
+  }
+  const m = last && /^(.+):(\d+)-(\d+)(?:\*(\d+))?$/.exec(last);
+  if (m && m[1] === key && !m[4] && +m[3] === w - 1) {
+    L[L.length - 1] = `${key}:${m[2]}-${w}`;
+    const p = L.length > 1 && /^(.+?)(?:\*(\d+))?$/.exec(L[L.length - 2]);
+    if (p && p[1] === L[L.length - 1] && w >= LOG_TW(key)) {
+      L.pop();
+      L[L.length - 1] = `${p[1]}*${+(p[2] || 1) + 1}`;
+    }
+    return L;
+  }
+  L.push(`${key}:${w}-${w}`);
+  if (w >= LOG_TW(key)) {
+    const p = L.length > 1 && /^(.+?)(?:\*(\d+))?$/.exec(L[L.length - 2]);
+    if (p && p[1] === L[L.length - 1]) {
+      L.pop();
+      L[L.length - 1] = `${p[1]}*${+(p[2] || 1) + 1}`;
+    }
+  }
+  return L;
+}
+const LOG_TW = key => {
+  const b = readKey(key);
+  return b ? stageWaves(b.mode, b.stage) : 1;
+};
+function lootOf(s) {
+  const t = thisVer(s.tk);
+  if (!t || !t.s) return {
+    ...genLoot(s),
+    tk: t || null
+  };
+  const key = battleKey(s.mode, s.stage, s.huntDiff, s.hunt),
+    g = drawDrop(t, () => genLoot(s));
+  let bt = s.bt,
+    bs = t.bs,
+    cs = t.cs;
+  if (bt && bt.i != null && s.wave === s.tw && t.v !== "mix") {
+    const r = bt.x || buildSig(s) !== bt.sig ? {
+      i: bt.i,
+      x: bt.x || 1
+    } : {
+      i: bt.i,
+      n0: bt.n0,
+      k: key,
+      l: bt.l,
+      a: bt.a,
+      f: bt.f || undefined
+    };
+    if (!r.x) {
+      let ci = cs.findIndex(c => c.i === bt.c);
+      if (ci < 0) {
+        cs = [...cs, {
+          h: seedOf(bt.c),
+          i: bt.c
+        }];
+        ci = cs.length - 1;
+      }
+      r.c = cs[ci].h;
+    }
+    bs = [...bs, r].slice(-BATTLES_KEPT);
+    const used = new Set(bs.map(x => x.c));
+    cs = cs.filter(c => used.has(c.h));
+  }
+  return {
+    ...g,
+    tk: {
+      ...t,
+      n: t.n + 1,
+      log: addLog(t.log, key, s.wave),
+      bs,
+      cs
+    }
+  };
+}
+function buyGear(p, o) {
+  const t = turnTicket(p.tk),
+    make = () => ({
+      loots: [makeEquip(1, "endless", o)]
+    });
+  if (!t || !t.s) return {
+    item: make().loots[0],
+    tk: t || null
+  };
+  return {
+    item: drawDrop(t, make).loots[0],
+    tk: {
+      ...t,
+      n: t.n + 1,
+      log: addLog(t.log, `${o.rarity}|${o.slot}|${o.setId}`)
+    }
+  };
+}
+function stepRun(s, pick, collect) {
+  if (s.phase === "loot") return collect(s);
+  if (s.phase === "loot_ready" || s.phase === "transition") return s.phase === "transition" ? resolveEnemyPhase({
+    ...s,
+    phase: "combat"
+  }) : nextWave(s);
+  if (s.phase !== "combat") return s;
+  if (!s.enemies.some(e => e.hp > 0)) return checkCleared(s);
+  if (s.pCR < 100) {
+    const r = resolveEnemyPhase(s);
+    return r.phase === "combat" ? checkCleared(r) : r;
+  }
+  const c = pick(s);
+  return c ? executeSkill({
+    ...s,
+    targetIdx: c.targetIdx
+  }, c.mi) : s;
+}
+function replayBattle(ts, r, card) {
+  const k = readKey(String(r.k || ""));
+  if (!k || typeof r.a !== "string" || !/^[0-9a-z]{0,3000}$/.test(r.a) || !Array.isArray(r.l) || r.l.length !== 4 || !r.l.every(v => typeof v === "number" && v >= 0 && v < 1e9) || !whole(r.i, 0, 1e6) || !whole(r.n0, 0, 1e6)) return {
+    ok: false,
+    w: 0,
+    why: "form"
+  };
+  const h = heroFromCard({
+    ...card,
+    cl: r.l[0],
+    ml: r.l[2]
+  });
+  if (!h || !h.martial) return {
+    ok: false,
+    w: 0,
+    why: "card"
+  };
+  let s = newRun({
+      ...h,
+      exp: r.l[1],
+      masteryExp: r.l[3],
+      tk: {
+        ...newTicket(0, ts),
+        n: r.n0,
+        b: r.i
+      },
+      _huntDiff: k.diff,
+      _hunt: k.hunt && {
+        ...k.hunt,
+        ...(BOSS_ELEMS.includes(r.f) ? {
+          fix: r.f
+        } : {})
+      }
+    }, k.mode, k.stage),
+    at = 0,
+    w = 0;
+  const tw = s.tw;
+  for (let g = 0; g < 20000; g++) {
+    if (s.phase === "loot") {
+      w++;
+      if (w >= tw) return {
+        ok: at === r.a.length,
+        w,
+        why: at === r.a.length ? null : "extra"
+      };
+      s = {
+        ...s,
+        phase: "loot_ready",
+        pendingLoot: []
+      };
+      continue;
+    }
+    if (s.phase !== "combat" && s.phase !== "loot_ready") return {
+      ok: false,
+      w,
+      why: s.phase
+    };
+    let no = false;
+    const n = stepRun(s, () => {
+      const c = parseInt(r.a[at++], 36);
+      if (!(c >= 0)) {
+        no = true;
+        return null;
+      }
+      return {
+        mi: c % 3,
+        targetIdx: Math.floor(c / 3)
+      };
+    }, x => x);
+    if (no || n === s) return {
+      ok: false,
+      w,
+      why: "skill"
+    };
+    s = n;
+  }
+  return {
+    ok: false,
+    w,
+    why: "long"
+  };
+}
+function upGear(e) {
+  const cfg = RARITY_CONFIG[e.rarity];
+  if (!cfg || (e.level || 0) >= cfg.maxLv) return null;
+  const nLv = (e.level || 0) + 1,
+    d = e.q != null ? diceOf(e.q, `u${nLv}`) : {
+      int: rng
+    };
+  const u = {
+      ...e,
+      level: nLv,
+      cp: Math.round(e.cp * 1.07)
+    },
+    vis = getVisibleSubCount(u);
+  if (e.rarity === "epic" && nLv === 12) {
+    if (u.allSubStats.length >= 4) {
+      const sr = BASE_SUB[e.rarity][u.allSubStats[3]?.key] || [5, 9];
+      u.allSubStats = [...u.allSubStats];
+      u.allSubStats[3] = {
+        ...u.allSubStats[3],
+        val: d.int(sr[0], sr[1]),
+        rolls: 0
+      };
+    }
+  } else if (cfg.milestones.includes(nLv) && vis > 0 && u.allSubStats.length > 0) {
+    const i = d.int(0, Math.min(vis, u.allSubStats.length) - 1),
+      x = u.allSubStats[i],
+      sr = STAT_INCREASE[x?.key] || [5, 9];
+    u.allSubStats = [...u.allSubStats];
+    u.allSubStats[i] = {
+      ...x,
+      val: x.val + d.int(sr[0], sr[1]),
+      rolls: (x.rolls || 0) + 1
+    };
+  }
+  return u;
+}
+function rfGear(e, i, key) {
+  const n = (e.rfN || 0) + 1;
+  return {
+    ...reforgeLine(e, i, key, e.q != null ? diceOf(e.q, `r${n}`).next() : _globalRng.next()),
+    ...(e.q != null ? {
+      rfN: n
+    } : {})
+  };
+}
+function fuseArts(a, b) {
+  if (a?.q == null || b?.q == null || fusionBlock(a) || fusionBlock(b)) {
+    const r = fuseSchools(a, b);
+    return r.success ? {
+      ...r,
+      result: {
+        ...r.result,
+        o: undefined,
+        q: undefined,
+        from: [originOf(a), originOf(b)]
+      }
+    } : r;
+  }
+  const q = seedOf(a.q, b.q, "f"),
+    r = withDice(q, () => fuseSchools(a, b));
+  return r.success ? {
+    ...r,
+    result: {
+      ...r.result,
+      o: undefined,
+      q,
+      from: [originOf(a), originOf(b)]
+    }
+  } : r;
+}
+const oldKey = it => it ? seedOf("old", it.id, it.rarity, it.type === "equip" ? `${it.slot}|${it.mainStat}|${it.setId || ""}` : `${it.schoolId}|${it.tier || 1}`).toString(36) : "-";
+const originOf = it => it?.from ? {
+  f: it.from
+} : it?.o ? it.o : "~" + oldKey(it);
+const sourceOf = it => !it ? null : it.type === "equip" ? {
+  o: originOf(it),
+  i: it.reforgedSub ?? undefined,
+  r: it.rfN || undefined,
+  k: it.o && it.reforgedSub != null ? it.rfK : undefined
+} : {
+  o: originOf(it)
+};
+function pieceOf(ts, log, n, j) {
+  const x = log.list.find(e => n >= e.n && n < e.n + e.c * e.x);
+  if (!x) return null;
+  const make = x.buy ? () => ({
+    loots: [makeEquip(1, "endless", x.buy)]
+  }) : () => {
+    const w = x.w + (n - x.n) % x.c;
+    return genLoot({
+      mode: x.b.mode,
+      stage: x.b.stage,
+      wave: w,
+      tw: stageWaves(x.b.mode, x.b.stage),
+      huntDiff: x.b.diff,
+      hunt: x.b.hunt,
+      cl: 1
+    });
+  };
+  return drawDrop({
+    k: 0,
+    s: ts,
+    n
+  }, make).loots[j] || null;
+}
+function sameGear(e, src, b) {
+  if (!b || b.type !== "equip" || e.sl !== b.slot || e.r !== b.rarity || e.ms !== b.mainStat || (e.set || null) !== (b.setId || null)) return false;
+  let u = b;
+  for (let L = 0; L < e.lv; L++) {
+    u = upGear(u);
+    if (!u) return false;
+  }
+  if (!Array.isArray(e.sub) || e.sub.length !== u.allSubStats.length) return false;
+  if (src.i != null) {
+    const x = u.allSubStats[src.i],
+      s = e.sub[src.i];
+    if (!x || !s || e.lv < 15 || !whole(src.r, 1, 2000)) return false;
+    const [lo, hi] = lineRange(e.r, s[0], x.rolls || 0),
+      q = lineQuality(e.r, x);
+    u = {
+      ...u,
+      allSubStats: u.allSubStats.map((y, i) => i === src.i ? {
+        ...y,
+        key: s[0],
+        val: Math.floor(lo + (hi - lo) * q * diceOf(b.q, `r${src.r}`).next())
+      } : y)
+    };
+  }
+  return u.allSubStats.every((y, i) => {
+    const s = e.sub[i];
+    return s[0] === y.key && s[1] === y.val && (s[2] || 0) === (y.rolls || 0);
+  });
 }
 function autoChoose(s) {
   const aliveIdx = s.enemies.map((e, i) => e.hp > 0 ? i : -1).filter(i => i >= 0);
@@ -14884,6 +15574,53 @@ Object.assign(I18N_VI_NUM, {
   "And # more": "Và # mục khác"
 });
 I18N_VI_PAT.push([/^Updated to (v[\d.]+[a-z]?)$/, m => `Đã cập nhật lên ${m[1]}`]);
+Object.assign(I18N_VI, {
+  "Phones show the level of each hero as well": "Điện thoại cũng hiện cấp của từng nhân vật",
+  "When the server cannot be reached the board says so, instead of quietly showing an older list": "Khi không kết nối được máy chủ, bảng nói rõ thay vì lặng lẽ hiện danh sách cũ",
+  "The level of a hero must fit the battles it has won, on the board and in imported files": "Cấp của nhân vật phải khớp với số trận đã thắng, cả trên bảng lẫn trong tệp nhập",
+  "A hero who came by a boss battle is marked Unverified until its first logged clear of Endless stage 20 or higher": "Nhân vật lên bảng nhờ trận boss được ghi Chưa xác minh cho tới khi có ải Vô tận từ 20 trở lên được ghi",
+  "The clock of this browser ran faster than time, so this hero is not on the Hero Board.": "Đồng hồ của trình duyệt này chạy nhanh hơn thời gian thật, nên nhân vật không được lên Bảng Anh Hùng.",
+  "The level of this hero does not match the battles it has won, so it is not on the Hero Board.": "Cấp của nhân vật không khớp với số trận đã thắng, nên nhân vật không được lên Bảng Anh Hùng.",
+  "no Endless clear on record yet": "chưa có ải Vô tận nào được ghi",
+  "The mark goes with the next logged clear of Endless stage 20 or higher.": "Nhãn mất khi vượt một ải Vô tận từ 20 trở lên.",
+  "the server cannot be reached now": "chưa kết nối được máy chủ",
+  "A Hunt can be repeated up to 20 times in a row, like an Endless stage, once its difficulty has been won": "Săn boss lặp lại được tối đa 20 lần liền như ải Vô tận, khi đã thắng độ khó đó một lần",
+  "A series of repeats runs in the background. A small window shows how far it is, what dropped and the best finds; the other tabs stay open": "Chuỗi lặp lại chạy ngầm. Một cửa sổ nhỏ cho biết đã lặp bao nhiêu lần, rơi những gì và món tốt nhất; các mục khác vẫn mở được",
+  "A series goes on while the tab is out of sight": "Chuỗi lặp lại vẫn chạy khi bạn chuyển sang tab khác",
+  "Undying and Rebirth are ready again in every battle of a series": "Bất tử và Hồi sinh dùng lại được ở mỗi trận trong chuỗi",
+  "Every new piece keeps where it came from: the battle it dropped in or the shop. The server can check it, so gear written into a save shows on the Hero Board as Unverified": "Mỗi món mới nhớ nơi nó đến từ: trận đã rơi ra nó hay cửa hàng. Máy chủ kiểm được, nên trang bị viết thêm vào bản lưu sẽ hiện Chưa xác minh trên Bảng Anh Hùng",
+  "The outcome of an upgrade, a reforge or a fusion is fixed with the piece. Loading the page again no longer changes it": "Kết quả nâng cấp, tẩy luyện và dung hợp gắn sẵn với từng món. Tải lại trang không đổi được kết quả",
+  "Each hero is shown with the gear of its best battle against the season boss. The board used to show what it wore when its player last looked, even nothing at all": "Bảng hiện trang bị trong trận boss mùa tốt nhất của mỗi nhân vật. Trước đây bảng hiện đồ đang mặc lúc người chơi mở bảng, kể cả khi đã tháo hết",
+  "The board is renewed every five minutes, the same on every device and for every player": "Bảng đổi mới mỗi 5 phút, giống nhau trên mọi thiết bị và với mọi người chơi",
+  "Heroes raised with tools that speed up the page do not stand on the board. The game says why, and a new hero can begin": "Nhân vật cày bằng công cụ tăng tốc trang không được đứng trên bảng. Game báo lý do và cho bắt đầu lại với nhân vật mới",
+  "The game talks to the server about once in ten minutes instead of after every stage": "Game gửi dữ liệu khoảng 10 phút một lần, không còn gửi sau từng ải",
+  "gear that did not drop in the game": "có trang bị không rơi trong game",
+  "gear from an imported file": "có trang bị từ tệp nhập",
+  "The mark goes with a better battle against the season boss, fought with gear from the game.": "Nhãn mất khi đánh boss mùa được điểm cao hơn bằng trang bị rơi trong game.",
+  "The mark goes with a better battle against the season boss, fought with gear won in this browser.": "Nhãn mất khi đánh boss mùa được điểm cao hơn bằng trang bị kiếm được sau khi nhập tệp.",
+  "Battles of this hero ended differently when the server fought them again, so it is not on the Hero Board.": "Máy chủ đánh lại các trận của nhân vật này và ra kết quả khác, nên nhân vật không được lên Bảng Anh Hùng.",
+  "Win this difficulty once first": "Cần thắng độ khó này một lần trước",
+  "Repeat this Hunt": "Lặp lại màn săn",
+  "Change the Hunt": "Đổi màn săn",
+  "Series stopped": "Đã dừng chuỗi",
+  "No battle of this series was won.": "Chưa thắng trận nào trong chuỗi này.",
+  "Series": "Chuỗi lặp lại",
+  "The first battle is under way": "Đang đánh trận đầu tiên",
+  "Stop here": "Dừng tại đây",
+  "Back to the series": "Về chuỗi lặp lại",
+  "The clock of this browser ran much faster than real time, as it does with tools that speed up a page.": "Đồng hồ của trình duyệt này chạy nhanh hơn thời gian thật rất nhiều, giống như khi dùng công cụ tăng tốc trang.",
+  "Battles of this hero ended differently when the server fought them again.": "Máy chủ đánh lại các trận của nhân vật này và ra kết quả khác.",
+  "This hero has been taken off the Hero Board": "Nhân vật đã bị loại khỏi Bảng Anh Hùng",
+  "Play on without the board": "Chơi tiếp, không lên bảng",
+  "Export save": "Xuất tệp lưu",
+  "Import save": "Nhập tệp lưu",
+  "This replaces the hero in this browser. To keep it, export it first in Settings.": "Nhân vật đang có trong trình duyệt này sẽ bị thay. Muốn giữ thì xuất ra tệp trước, trong Cài đặt.",
+  "Import and Export of save files moved to Settings. The main menu keeps Save and Recovery code": "Nút Nhập và Xuất tệp lưu chuyển vào Cài đặt. Màn chính giữ lại Lưu và Mã khôi phục",
+  "Delete and start again": "Xoá và làm lại từ đầu",
+  "This is a mistake": "Báo nhầm lẫn",
+  "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can.": "Nhân vật này không lên bảng và không tranh hạng boss mùa được nữa. Nhân vật mới thì được."
+});
+_R(/^(Dragon's Lair|Jade Palace|Phoenix Spire|Shadow Abyss) won(?: (\d+) times)?$/, ([, a, n]) => `${I18N_VI[a] || a}: thắng ${n || 1} lượt`);
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -15181,7 +15918,9 @@ function SettingsMenu({
   onClose,
   logNew,
   onNewChar,
-  onDelChar
+  onDelChar,
+  onImport,
+  onExport
 }) {
   const seg = (L, v, set, raw) => React.createElement("div", _extends({
     className: "seg"
@@ -15200,7 +15939,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.6c \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.6d \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -15272,7 +16011,7 @@ function SettingsMenu({
       [k]: n / 100
     })
   })))), React.createElement("div", {
-    className: "set-links"
+    className: `set-links${onExport ? " set-3" : ""}`
   }, React.createElement("button", {
     className: "btn has-dot",
     onClick: () => {
@@ -15302,7 +16041,22 @@ function SettingsMenu({
       onClose();
       onFeedback();
     }
-  }, "Feedback")))));
+  }, "Feedback"), onExport && React.createElement("button", {
+    className: "btn",
+    "data-act": "export",
+    onClick: onExport
+  }, "Export save"), onImport && React.createElement(FileButton, {
+    className: "btn",
+    label: "Import save",
+    onText: t => {
+      let p = null;
+      try {
+        p = JSON.parse(t);
+      } catch (e) {}
+      onClose();
+      onImport(p);
+    }
+  })))));
 }
 function CreditsModal({
   onClose
@@ -16461,15 +17215,45 @@ const TEL = (() => {
     miss++;
     hold = Date.now() + Math.min(15 * 60e3, Math.max(ms || 0, 30e3 * 2 ** Math.min(5, miss - 1)));
   };
+  const SAME = ["lvl", "c", "n", "mode", "art", "cl", "auto", "sp", "diff"];
+  const fold = ev => {
+    const out = [];
+    ev.forEach(e => {
+      const l = out[out.length - 1];
+      if (e.k === "stage" && !e.farm) {
+        const row = [e.stage || 0, e.sec || 0, e.hpLost || 0, e.cp || 0, e.tries || 0];
+        if (l && l.k === "run" && l.rows.length < 150 && SAME.every(f => l[f] === e[f])) {
+          l.rows.push(row);
+          l.s1 = e.s;
+          l.t1 = e.t;
+          return;
+        }
+        const h = {
+          s: e.s,
+          t: e.t,
+          k: "run",
+          rows: [row],
+          s1: e.s,
+          t1: e.t
+        };
+        SAME.forEach(f => {
+          if (e[f] !== undefined) h[f] = e[f];
+        });
+        out.push(h);
+      } else out.push(e);
+    });
+    return out;
+  };
   const send = beacon => {
     if (!TEL_URL || paused || !st.out.length || Date.now() < hold) return Promise.resolve(false);
     if (busy) return inflight || Promise.resolve(false);
-    const batch = st.out.slice(0, 50);
+    const batch = st.out.slice(0, 200);
     const body = JSON.stringify({
       v: TEL_VER,
       g: CHANGE_LOGS[0].ver,
       id: st.id,
-      ev: batch
+      n: Date.now(),
+      ev: fold(batch)
     });
     const drop = () => {
       const ss = new Set(batch.map(e => e.s));
@@ -16517,6 +17301,8 @@ const TEL = (() => {
       if (!ok) break;
     }
   };
+  let joinedAt = 0;
+  const joined = () => Date.now() - joinedAt < 30 * 60e3;
   let told = 0;
   const trim = () => {
     if (st.out.length > 300) {
@@ -16528,7 +17314,7 @@ const TEL = (() => {
   const tellAgain = () => {
     if (!on(2) || Date.now() - told < 10 * 60e3) return false;
     told = Date.now();
-    if (!st.out.slice(0, 50).some(e => e.k === "consent" && e.lvl === 2)) {
+    if (!st.out.slice(0, 200).some(e => e.k === "consent" && e.lvl === 2)) {
       st.seq = (st.seq || 0) + 1;
       st.out.unshift({
         s: st.seq,
@@ -16554,7 +17340,7 @@ const TEL = (() => {
     });
     trim();
     save();
-    if (st.out.length >= 40) send();
+    if (st.out.length >= (joined() ? 250 : 40)) send();
   };
   const again = (k, cid, data) => {
     if (!on(2)) return;
@@ -16572,9 +17358,9 @@ const TEL = (() => {
     } else push(2, k, o);
   };
   if (typeof document !== "undefined") {
-    const beat = () => st.out.length && Date.now() - st.out[0].t >= 10 * 60e3;
+    const beat = () => st.out.length && Date.now() - st.out[0].t >= (joined() ? 25 : 10) * 60e3;
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && (beat() || st.out.length >= 20)) send(true);
+      if (document.hidden && (beat() || !joined() && st.out.length >= 20)) send(true);
     });
     setInterval(() => {
       if (beat()) send();
@@ -16668,6 +17454,7 @@ const TEL = (() => {
     l1: p => {
       if (!on(1) || !p) return;
       const c = charOf(p.charId);
+      if (!busy) st.out = st.out.filter(e => !(e.k === "sum" && e.n === c.n));
       push(1, "sum", {
         c: c.c,
         n: c.n,
@@ -16702,6 +17489,29 @@ const TEL = (() => {
         }
       }).then(r => r.ok).catch(() => false);
     },
+    parcel() {
+      if (paused || busy || !st.out.length || Date.now() < hold) return null;
+      joinedAt = Date.now();
+      const batch = st.out.slice(0, 200);
+      busy = true;
+      return {
+        ev: fold(batch),
+        done(j) {
+          busy = false;
+          const code = j && j._status;
+          if (j && j.pause) paused = true;
+          if (j && j.error === "l2") {
+            if (!tellAgain()) wait(10 * 60e3);
+          } else if (code === 200 || code === 400) {
+            const ss = new Set(batch.map(e => e.s));
+            st.out = st.out.filter(e => !ss.has(e.s));
+            miss = 0;
+            save();
+          } else wait(j && j.wait);
+        }
+      };
+    },
+    count: () => st.out.length,
     owes: () => st.out.some(e => e.k === "consent"),
     tellAgain,
     flush: () => send(),
@@ -16762,6 +17572,7 @@ const BOARD = (() => {
       g: CHANGE_LOGS[0].ver,
       era: ERA,
       id: TEL.id(),
+      n: Date.now(),
       ...o
     });
     return fetch(TEL_URL + path, {
@@ -16770,7 +17581,7 @@ const BOARD = (() => {
       headers: {
         "content-type": "text/plain"
       },
-      ...(leaving && body.length < 4e4 ? {
+      ...(leaving && body.length < 6e4 ? {
         keepalive: true
       } : {})
     }).then(r => r.json().catch(() => ({})).then(j => ({
@@ -16781,6 +17592,7 @@ const BOARD = (() => {
       error: "net"
     }));
   };
+  const offTold = new Set();
   const movedTold = new Set();
   const setMoved = hid => {
     if (!st.moved[hid]) {
@@ -16804,6 +17616,10 @@ const BOARD = (() => {
     };
     return JSON.stringify(Object.fromEntries(Object.keys(q).sort().map(k => [k, q[k]])));
   };
+  const stateOf = p => hash28(bodyOf({
+    ...p,
+    tk: null
+  }));
   const hold = (p, ms) => {
     late = p;
     const at = Date.now() + Math.max(1e3, ms);
@@ -16819,14 +17635,50 @@ const BOARD = (() => {
   };
   const get = path => fetch(TEL_URL + path).then(r => r.json()).then(NEWER.see).catch(() => null);
   const GAP = 10 * 60e3,
-    MIN = 60e3;
+    MIN = 5 * 60e3;
   const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   let cloudBusy = false;
   const sig = p => `${cardHash(heroCard(p)).slice(0, 14)}:${p.cl || 1}:${p.masteryLv || 0}:${(p.buffs || []).map(b => b.id).join()}:${p.av || ""}`;
+  const prog = p => ({
+    exp: p.exp || 0,
+    fl: p.factionLevels || {},
+    k: p.achievements?.kills || 0,
+    s: p.achievements?.stages || 0,
+    b: p.achievements?.endlessBest || 0
+  });
+  st.off = st.off || {};
+  const heed = (hid, j) => {
+    const w = j && ["clock", "replay", "progress"].includes(j.error) ? j.error : null;
+    if (w) {
+      const was = st.off[hid];
+      st.off[hid] = w;
+      delete st.pub[hid];
+      save();
+      if (was !== w) offTold.forEach(f => f(hid));
+    } else if (j && j.ok && st.off[hid]) {
+      delete st.off[hid];
+      save();
+    }
+    return j;
+  };
   let busy = false;
   let inflightB = null;
   let holdB = 0,
     missB = 0;
+  const logged = (hid, sent, j) => {
+    if (j && j.error !== "l2" && j.error !== "net" && (j.ok !== undefined || j._status === 400)) {
+      if (j.error === "owner") setMoved(hid);
+      heed(hid, j.error ? j : null);
+      const ss = new Set(sent.map(e => e.seq));
+      st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
+      missB = 0;
+      save();
+    } else {
+      if (j && j.error === "l2") TEL.tellAgain();
+      missB++;
+      holdB = Date.now() + Math.min(15 * 60e3, Math.max(j && j.wait || 0, 30e3 * 2 ** Math.min(5, missB - 1)));
+    }
+  };
   const flush = () => {
     if (busy) return inflightB || Promise.resolve();
     if (!st.out.length || TEL.state(2) !== "yes" || Date.now() < holdB) return Promise.resolve();
@@ -16836,25 +17688,14 @@ const BOARD = (() => {
       (by[e.hid] = by[e.hid] || []).push(e);
     });
     const [hid, ev] = Object.entries(by)[0];
+    const sent = ev.slice(0, 50);
     return inflightB = (TEL.owes() ? TEL.flushAll() : Promise.resolve()).then(() => post("/b/log", {
       hid,
-      ev: ev.slice(0, 50).map(({
+      ev: sent.map(({
         hid: _,
         ...e
       }) => e)
-    })).then(j => {
-      if (j && j.error !== "l2" && j.error !== "net" && (j.ok !== undefined || j._status === 400)) {
-        if (j.error === "owner") setMoved(hid);
-        const ss = new Set(ev.slice(0, 50).map(e => e.seq));
-        st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
-        missB = 0;
-        save();
-      } else {
-        if (j && j.error === "l2") TEL.tellAgain();
-        missB++;
-        holdB = Date.now() + Math.min(15 * 60e3, Math.max(j && j.wait || 0, 30e3 * 2 ** Math.min(5, missB - 1)));
-      }
-    }).finally(() => {
+    })).then(j => logged(hid, sent, j)).finally(() => {
       busy = false;
       inflightB = null;
     });
@@ -16867,7 +17708,7 @@ const BOARD = (() => {
     }
   };
   let dueT = 0;
-  const due = () => st.out.length >= 10 && Date.now() - dueT >= 60e3 || st.out.length > 0 && Date.now() - st.out[0].t >= GAP;
+  const due = () => st.out.length >= 60 && Date.now() - dueT >= 60e3 || st.out.length > 0 && Date.now() - st.out[0].t >= GAP * 1.5;
   st.hits = st.hits || [];
   let hitting = null;
   const told = {};
@@ -16894,7 +17735,175 @@ const BOARD = (() => {
       why: j.on.why || null,
       season: PVP_SEASON
     };
+    if (j.on && j.on.sea > 0) {
+      st.sea = st.sea || {};
+      st.sea[hid] = {
+        best: j.on.sea,
+        rank: j.on.rank
+      };
+    }
     save();
+  };
+  const b64 = u => {
+    let t = "";
+    for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192));
+    return btoa(t);
+  };
+  const pack = async t => typeof CompressionStream === "undefined" ? null : b64(new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()));
+  const unpack = async z => new Response(new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  const opened = async j => {
+    if (j && j.ok && j.z) try {
+      return {
+        ...j,
+        save: await unpack(j.z),
+        z: undefined
+      };
+    } catch (e) {
+      return {
+        ok: 0,
+        error: "save"
+      };
+    }
+    return j;
+  };
+  const ticketTold = new Set();
+  let syncing = null,
+    syncT = 0,
+    syncHold = 0;
+  const LONG = 110;
+  const oldTk = p => {
+    const t = p.tk;
+    return !!(t && t.s && Number.isInteger(t.k) && (t.nx ? t.nx.k : t.k) < ((st.top || {})[hidOf(p.charId)] || 0));
+  };
+  const ticketParts = p => {
+    const t = p.tk,
+      hid = hidOf(p.charId),
+      q = [];
+    if (st.off[hid] === "clock" || st.off[hid] === "replay") return q;
+    if (t && t.pv) q.push({
+      p: "/b/ticket",
+      hid,
+      k: t.pv.k,
+      log: t.pv.log
+    });
+    if (!t || !t.s) q.push({
+      p: "/b/ticket",
+      hid,
+      best: p.achievements?.endlessBest || 0,
+      imp: p._imported ? 1 : 0,
+      old: [...(p.equips || []), p.martial, ...(p.inventory || [])].filter(x => x && (x.type === "equip" || x.type === "martial")).map(oldKey)
+    });else if (oldTk(p) || !t.nx && (t.n > 0 || !Number.isInteger(t.k))) q.push({
+      p: "/b/ticket",
+      hid,
+      k: t.k,
+      tv: t.v,
+      log: t.log,
+      bs: t.bs,
+      cs: t.cs
+    });
+    return q;
+  };
+  const syncDue = p => {
+    if (Date.now() < syncHold) return false;
+    const t = p.tk;
+    return !t || !t.s || oldTk(p) || !t.nx && t.n >= LONG || Date.now() - syncT >= GAP && (t.n > 0 || st.out.length > 0 || TEL.count() > 0 || (st.cl[hidOf(p.charId)] || {}).h !== stateOf(p));
+  };
+  const runSync = async (p, o) => {
+    const hid = hidOf(p.charId),
+      q = [],
+      use = [],
+      put = (x, f) => {
+        q.push(x);
+        use.push(f);
+      };
+    const ev = TEL.parcel();
+    if (ev) put({
+      p: "/e",
+      ev: ev.ev
+    }, ev.done);
+    const mine = busy || Date.now() < holdB ? [] : st.out.filter(e => e.hid === hid).slice(0, 50);
+    if (mine.length) put({
+      p: "/b/log",
+      hid,
+      ev: mine.map(({
+        hid: _,
+        ...e
+      }) => e)
+    }, j => logged(hid, mine, j));
+    ticketParts(p).forEach(x => put(x, j => {
+      heed(hid, j && j.error ? j : null);
+      if (j && j.error === "owner") setMoved(hid);
+      if (j && j.ok && j.k) st.top = {
+        ...st.top,
+        [hid]: j.k
+      };
+      if (j && j.ok) ticketTold.forEach(f => f(p.charId, j, x.k));
+    }));
+    const cl = st.cl[hid] || {},
+      body = !st.moved[hid] && !st.cloudOff && o.save !== false ? bodyOf(p) : null,
+      h = body && stateOf(p);
+    if (body && (h !== cl.h || !st.rc[hid])) {
+      const z = await pack(body).catch(() => null);
+      late = null;
+      st.cl[hid] = {
+        ...cl,
+        tryT: Date.now()
+      };
+      put({
+        p: "/b/save",
+        hid,
+        ...(z ? {
+          z,
+          cid: p.charId
+        } : {
+          save: body
+        }),
+        need: st.rc[hid] ? 0 : 1
+      }, j => copied(p, hid, h, j));
+    }
+    if (!q.length) return {
+      ok: 1,
+      a: []
+    };
+    syncT = Date.now();
+    const j = await post("/sync", {
+        q
+      }),
+      a = j && Array.isArray(j.a) ? j.a : null;
+    if (!a) {
+      syncHold = Date.now() + Math.max(60e3, j && j.wait || 0);
+    }
+    use.forEach((f, i) => f(a ? a[i] : {
+      ok: 0,
+      error: j && j.error || "net",
+      wait: j && j.wait,
+      _status: j && j._status || 0
+    }));
+    return a ? {
+      ok: 1,
+      a
+    } : {
+      ok: 0,
+      error: "net"
+    };
+  };
+  const copied = (p, hid, h, j) => {
+    if (j && j.ok) {
+      if (j.rc) st.rc[hid] = j.rc;
+      st.cl[hid] = {
+        t: j.t || Date.now(),
+        h,
+        tryT: Date.now()
+      };
+    } else if (j && j.error === "owner") setMoved(hid);else if (later(j) || j.error === "rate") hold(p, Math.max(j && j.wait || 0, j && j.error === "rate" ? 1e3 : 5 * 60e3) + 300);
+    save();
+  };
+  const sync = (p, o = {}) => {
+    if (!p || !p.charId || TEL.state(2) !== "yes" || !TEL_URL) return Promise.resolve(null);
+    if (syncing) return o.now ? syncing.then(() => sync(p, o)) : syncing;
+    return syncing = runSync(p, o).finally(() => {
+      syncing = null;
+    });
   };
   const later = j => !j || j.error === "net" || j._status >= 500;
   const sendHits = () => hitting || (hitting = (async () => {
@@ -16925,7 +17934,8 @@ const BOARD = (() => {
         if (j.best !== (st.sea[k] || {}).best) seen = null;
         st.sea[k] = {
           best: j.best,
-          rank: j.rank
+          rank: j.rank,
+          card: j.best === j.dmg && j.best !== (st.sea[k] || {}).best ? v.card || null : (st.sea[k] || {}).card || null
         };
       }
       if (j.on) st.pub[hidOf(v.cid)] = {
@@ -16955,6 +17965,11 @@ const BOARD = (() => {
     setTimeout(beat, 5e3);
     setInterval(beat, 60e3);
   }
+  let skew = 0,
+    lag = 1 / 0,
+    behind = 0;
+  const clock = () => Date.now() + skew,
+    minute = () => Math.floor(clock() / MIN) * MIN;
   let seen = null;
   const ownBrowser = j => j && (j.ok || j.error === "owner");
   const drop = (hid, body) => TEL.flushAll().then(flushAll).then(() => post("/b/retire", {
@@ -16981,6 +17996,14 @@ const BOARD = (() => {
   return {
     hid: hidOf,
     on: () => TEL.state(2) === "yes" && TEL.agreedVer(2) >= "1.1.1" && !!TEL_URL,
+    sync,
+    tick(p) {
+      if (p && p.charId && this.on() && !st.moved[hidOf(p.charId)] && syncDue(p)) return sync(p);
+    },
+    onTicket(f) {
+      ticketTold.add(f);
+      return () => ticketTold.delete(f);
+    },
     clear: (p, stage) => {
       const hid = hidOf(p.charId);
       const ch = p.boardChain || {
@@ -17058,8 +18081,9 @@ const BOARD = (() => {
         hid,
         card: heroCard(p),
         head: p.boardChain?.head || "",
-        imp: p._imported ? 1 : 0
-      })).then(pubAnswer).then(j => {
+        imp: p._imported ? 1 : 0,
+        prog: prog(p)
+      })).then(pubAnswer).then(j => heed(hid, j)).then(j => {
         if (j && j.ok) {
           if (j.rc) st.rc[hid] = j.rc;
           st.pub[hid] = {
@@ -17081,6 +18105,7 @@ const BOARD = (() => {
         return j;
       });
     },
+    off: cid => st.off[hidOf(cid)] || null,
     pubHeld: () => Date.now() < holdP,
     bad: cid => st.bad[hidOf(cid)] ?? null,
     refresh(p) {
@@ -17095,21 +18120,35 @@ const BOARD = (() => {
     rc: cid => st.rc[hidOf(cid)] || null,
     lastPub: cid => (st.pub[hidOf(cid)] || {}).t || 0,
     board() {
-      if (seen && Math.floor(seen.at / MIN) === Math.floor(Date.now() / MIN)) return Promise.resolve(seen.d);
+      if (seen && seen.d.t >= minute()) return Promise.resolve(seen.d);
+      const a = Date.now();
       return get(`/b/board?season=${PVP_SEASON}&by=sea&n=20`).then(d => {
         if (d && Array.isArray(d.top)) {
+          const b = Date.now(),
+            w = b - a;
+          if (typeof d.now === "number") {
+            if (w <= Math.max(lag, 500)) {
+              lag = w;
+              skew = Math.round(d.now - (a + b) / 2);
+            } else lag *= 1.3;
+          }
+          behind = d.late ? 2 : (d.t || 0) < minute() ? behind + 1 : 0;
           seen = {
-            at: Date.now(),
             d: {
               ...d,
-              t: d.t || Date.now()
+              late: behind > 1 ? 1 : 0
             }
           };
           return seen.d;
         }
-        return seen ? seen.d : d;
+        behind = 2;
+        return seen ? {
+          ...seen.d,
+          late: 1
+        } : d;
       });
     },
+    boardNext: () => behind > 1 ? 3e4 : behind ? 2e3 : minute() + MIN - clock() + 800 + Math.random() * 1200,
     hero: hid => get(`/b/hero?hid=${hid}`),
     duel: (atkCid, def) => post("/b/duel", {
       atk: hidOf(atkCid),
@@ -17126,15 +18165,21 @@ const BOARD = (() => {
       eng: ENGINE_VER
     }),
     boss(p) {
-      return TEL.flushAll().then(flushAll).then(sendHits).then(() => st.hits.length ? {
+      return (this.on() ? sync(p, {
+        now: 1
+      }) : TEL.flushAll()).then(flushAll).then(sendHits).then(() => st.hits.length ? {
         ok: 0,
         error: "net"
       } : post("/b/boss", {
         hid: hidOf(p.charId),
         card: heroCard(p),
+        src: [...Array.from({
+          length: 6
+        }, (_, i) => sourceOf((p.equips || [])[i])), sourceOf(p.martial)],
         eng: ENGINE_VER,
-        agree: this.on() ? 1 : 0
-      }).then(j => {
+        agree: this.on() ? 1 : 0,
+        prog: prog(p)
+      }).then(j => heed(hidOf(p.charId), j)).then(j => {
         if (j && j.error === "entry") {
           delete st.pub[hidOf(p.charId)];
           save();
@@ -17149,6 +18194,7 @@ const BOARD = (() => {
         acts: v.acts,
         dmg,
         cid: v.cid,
+        card: v.card,
         t: Date.now()
       }].slice(-5);
       save();
@@ -17208,7 +18254,11 @@ const BOARD = (() => {
       t: (st.cl[hidOf(cid)] || {}).t || 0,
       moved: !!st.moved[hidOf(cid)]
     }),
-    cloudFresh: p => (st.cl[hidOf(p.charId)] || {}).h === hash28(bodyOf(p)),
+    cloudFresh: p => (st.cl[hidOf(p.charId)] || {}).h === stateOf(p),
+    onOff(f) {
+      offTold.add(f);
+      return () => offTold.delete(f);
+    },
     onMoved(f) {
       movedTold.add(f);
       return () => movedTold.delete(f);
@@ -17219,6 +18269,14 @@ const BOARD = (() => {
       return post("/b/where", {
         hid
       }).then(j => {
+        if (j && j.ok && (j.off || ["clock", "replay"].includes(st.off[hid]))) {
+          heed(hid, j.off ? {
+            error: j.off
+          } : {
+            ok: 1
+          });
+          offTold.forEach(f => f(hid));
+        }
         if (j && j.ok && j.mine === 0) setMoved(hid);else if (j && j.ok && j.mine === 1 && st.moved[hid]) {
           delete st.moved[hid];
           save();
@@ -17227,29 +18285,26 @@ const BOARD = (() => {
       });
     },
     leave(p) {
-      if (!p || !p.charId || !this.cloudOn()) return;
+      if (!p || !p.charId || !this.on()) return;
       const hid = hidOf(p.charId),
         c = st.cl[hid] || {};
-      if (st.moved[hid] || c.h === hash28(bodyOf(p))) return;
+      if (st.moved[hid] || c.h === stateOf(p)) return;
       const w = 60e3 - (Date.now() - (c.tryT || 0));
       if (w > 0) {
         hold(p, w);
         return;
       }
       leaving = true;
-      flushAll();
-      this.cloud(p, "late");
-      setTimeout(() => {
+      sync(p).finally(() => {
         leaving = false;
-      }, 0);
+      });
     },
     cloud(p, force, play) {
       if (!p || !p.charId || !this.cloudOn()) return Promise.resolve(null);
       const hid = hidOf(p.charId);
       const c = st.cl[hid] || {};
       if (st.moved[hid]) return Promise.resolve(null);
-      const body = bodyOf(p);
-      const h = hash28(body);
+      const h = stateOf(p);
       if (force !== true && c.h === h && st.rc[hid]) {
         late = null;
         return Promise.resolve(null);
@@ -17258,44 +18313,29 @@ const BOARD = (() => {
         hold(p, 3e3);
         return Promise.resolve(null);
       }
-      const w = (play ? 180e3 : 120e3) - (Date.now() - (c.tryT || 0));
-      if (!force && w > 0) {
+      const w = GAP - (Date.now() - (c.tryT || 0));
+      if (!force && c.t && w > 0) {
         hold(p, w);
         return Promise.resolve(null);
       }
       late = null;
       cloudBusy = true;
-      st.cl[hid] = {
-        ...c,
-        tryT: Date.now()
-      };
       save();
-      return (leaving && !TEL.owes() ? Promise.resolve() : TEL.flushAll().then(flushAll)).then(() => post("/b/save", {
-        hid,
-        save: body,
-        need: st.rc[hid] ? 0 : 1
-      })).then(j => {
-        if (j && j.ok) {
-          if (j.rc) st.rc[hid] = j.rc;
-          st.cl[hid] = {
-            t: j.t || Date.now(),
-            h,
-            tryT: Date.now()
-          };
-        } else if (j && j.error === "owner") setMoved(hid);else if (later(j) || j.error === "rate") hold(p, Math.max(j && j.wait || 0, j && j.error === "rate" ? 1e3 : 5 * 60e3) + 300);
-        save();
-        return j;
-      }).finally(() => {
+      return sync(p, {
+        now: force === true
+      }).then(x => x && x.a ? x.a.find(j => j && j.t) || x.a[x.a.length - 1] || null : x).finally(() => {
         cloudBusy = false;
       });
     },
     find: code => post("/b/restore", {
-      rc: normCode(code)
-    }),
+      rc: normCode(code),
+      z: 1
+    }).then(opened),
     take: code => flushAll().then(() => post("/b/restore", {
       rc: normCode(code),
-      take: 1
-    })).then(j => {
+      take: 1,
+      z: 1
+    })).then(opened).then(j => {
       if (j && j.ok) {
         st.rc[j.hid] = normCode(code);
         st.cl[j.hid] = {
@@ -18574,6 +19614,15 @@ function saveProblems(raw, p) {
   Object.entries(raw.dustStore || {}).forEach(([k, v]) => n0(v) || add("bag", "amount", "dust", false, "zero", ["dustStore", k]));
   const ac = raw.achievements || {};
   if (Object.values(ac).some(v => !n0(v)) || (ac.endlessBest || 0) > 1e5 || raw.endlessAt != null && !whole(raw.endlessAt, 1, (ac.endlessBest || 0) + 1)) add("hero", "progress");
+  if (progressDoubt({
+    cl,
+    ml,
+    exp: raw.exp,
+    fl: raw.factionLevels,
+    k: ac.kills,
+    s: ac.stages,
+    b: ac.endlessBest
+  })) add("hero", "progress");
   if (Object.entries(raw.huntClears || {}).some(([k, v]) => !HUNT_GROUPS.some(g => g.id === k) || !whole(v, -1, 3))) add("hero", "progress");
   (raw.pills || []).forEach((x, i) => x && whole(x.rank, 0, 8) || add("bag", "unknown", x, false, "drop", ["pills", i]));
   const eq = raw.equips || [],
@@ -24771,7 +25820,7 @@ function RecoverModal({
     className: "fs-xs c-2"
   }, `Saved: ${saveTime(hit.t)}`))), hit && (player || replaces) && React.createElement("div", {
     className: "fs-sm c-w mt-2"
-  }, hit.p.charId === (player || replaces).charId ? "The hero in this browser goes back to that copy." : "This replaces the hero in this browser. Export it first if you want to keep it."), hit && React.createElement("button", {
+  }, hit.p.charId === (player || replaces).charId ? "The hero in this browser goes back to that copy." : "This replaces the hero in this browser. To keep it, export it first in Settings."), hit && React.createElement("button", {
     className: "btn btn--primary w-full mt-2",
     disabled: busy,
     onClick: take
@@ -25325,6 +26374,28 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.6d",
+  date: "26/12/2026",
+  changes: [{
+    cat: "Hunts",
+    items: ["A Hunt can be repeated up to 20 times in a row, like an Endless stage, once its difficulty has been won"]
+  }, {
+    cat: "Battle",
+    items: ["A series of repeats runs in the background. A small window shows how far it is, what dropped and the best finds; the other tabs stay open", "A series goes on while the tab is out of sight", "Undying and Rebirth are ready again in every battle of a series"]
+  }, {
+    cat: "Gear",
+    items: ["Every new piece keeps where it came from: the battle it dropped in or the shop. The server can check it, so gear written into a save shows on the Hero Board as Unverified", "The outcome of an upgrade, a reforge or a fusion is fixed with the piece. Loading the page again no longer changes it"]
+  }, {
+    cat: "Hero Board",
+    items: ["Each hero is shown with the gear of its best battle against the season boss. The board used to show what it wore when its player last looked, even nothing at all", "The board is renewed every five minutes, the same on every device and for every player", "Phones show the level of each hero as well", "When the server cannot be reached the board says so, instead of quietly showing an older list", "Heroes raised with tools that speed up the page do not stand on the board. The game says why, and a new hero can begin", "The level of a hero must fit the battles it has won, on the board and in imported files", "A hero who came by a boss battle is marked Unverified until its first logged clear of Endless stage 20 or higher"]
+  }, {
+    cat: "Connection",
+    items: ["The game talks to the server about once in ten minutes instead of after every stage"]
+  }, {
+    cat: "Interface",
+    items: ["Import and Export of save files moved to Settings. The main menu keeps Save and Recovery code"]
+  }]
+}, {
   ver: "v1.1.6c",
   date: "25/12/2026",
   changes: [{
@@ -26344,6 +27415,7 @@ function DeathModal({
   elem,
   stage,
   farm,
+  mode,
   onMenu,
   onRetry,
   onRetryStage,
@@ -26356,7 +27428,7 @@ function DeathModal({
   }, "Main menu"), farm ? React.createElement("button", {
     onClick: onPick,
     className: "btn"
-  }, "Another stage") : React.createElement("button", {
+  }, mode === "endless" ? "Another stage" : "Change the Hunt") : React.createElement("button", {
     onClick: onRetry,
     className: "btn"
   }, "Start from Stage 1"), React.createElement("button", {
@@ -26370,7 +27442,8 @@ function DeathModal({
     role: "alertdialog",
     foot: foot
   }, React.createElement("p", null, "Your level, gear and items are kept."), farm && React.createElement(FarmHaul, {
-    got: farm.got
+    got: farm.got,
+    ess: farm.ess
   }), report && React.createElement("div", {
     className: "inset death-rep"
   }, React.createElement("div", {
@@ -28751,13 +29824,14 @@ function StagePick({
   }, `From stage ${LOOT_MAIN_FROM} on`))));
 }
 function FarmHaul({
-  got
+  got,
+  ess
 }) {
   const g = got || {},
     sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
   const kinds = [["equip", "Gear"], ["martial", "Martial arts"]].filter(([k]) => sum(g[k]) > 0),
     mats = [["skillbook", "Manuals"], ["enhance_stone", "Enhance Stone"], ["reforge_stone", "Reforge Stone"]].filter(([k]) => sum(g[k]) > 0);
-  if (!kinds.length && !mats.length) return null;
+  if (!kinds.length && !mats.length && !ess) return null;
   return React.createElement("div", {
     className: "inset fh"
   }, kinds.map(([k, l]) => React.createElement("div", {
@@ -28770,15 +29844,24 @@ function FarmHaul({
     className: `hp-r r--${r}`
   }, React.createElement("span", null, R_NAME[r]), React.createElement("b", {
     "data-notr": true
-  }, g[k][r]))))), mats.length > 0 && React.createElement("div", {
+  }, g[k][r]))))), (mats.length > 0 || ess > 0) && React.createElement("div", {
     className: "fh-r"
-  }, mats.map(([k, l]) => React.createElement("span", {
+  }, ess > 0 && React.createElement("span", {
+    className: "fs-sm"
+  }, React.createElement("span", null, "Trophies"), " ", React.createElement("b", {
+    className: "c-g",
+    "data-notr": true
+  }, ess)), mats.map(([k, l]) => React.createElement("span", {
     key: k,
     className: "fs-sm"
   }, React.createElement("span", null, l), " ", React.createElement("b", {
     "data-notr": true
   }, sum(g[k]))))));
 }
+const farmPlace = (run, n) => {
+  const p = run.mode === "endless" ? `Stage ${run.stage}` : MODES[run.mode].name;
+  return n === 0 ? p : n === 1 ? `${p} won` : `${p} won ${n} times`;
+};
 function FarmDoneModal({
   run,
   onAgain,
@@ -28787,7 +29870,7 @@ function FarmDoneModal({
 }) {
   const f = run.farm;
   return React.createElement(Win, {
-    title: f.done === 1 ? `Stage ${run.stage} won` : `Stage ${run.stage} won ${f.done} times`,
+    title: f.done ? farmPlace(run, f.done) : "Series stopped",
     label: "Series finished",
     cls: "fd",
     role: "alertdialog",
@@ -28797,14 +29880,126 @@ function FarmDoneModal({
     }, "Main menu"), React.createElement("button", {
       className: "btn",
       onClick: onPick
-    }, "Another stage"), React.createElement("button", {
+    }, run.mode === "endless" ? "Another stage" : "Change the Hunt"), React.createElement("button", {
       className: "btn btn--primary",
       autoFocus: true,
       onClick: onAgain
     }, f.n === 1 ? "Repeat once more" : `Repeat ${f.n} more`))
+  }, f.done ? React.createElement(FarmHaul, {
+    got: f.got,
+    ess: f.ess
+  }) : React.createElement("p", null, "No battle of this series was won."));
+}
+const seriesNow = f => Math.min(f.n, f.done + 1);
+function SeriesView({
+  run,
+  onStop
+}) {
+  const f = run.farm,
+    over = ["farm_done", "dead"].includes(run.phase);
+  return React.createElement("div", {
+    className: "sv-w",
+    style: placeBg(FIELD_BG[run.mode] || "endless")
+  }, React.createElement("section", {
+    className: "panel sv",
+    "aria-label": "Series"
+  }, React.createElement("div", {
+    className: "sv-h"
+  }, React.createElement("b", null, farmPlace(run, 0)), run.mode.startsWith("hunt_") && React.createElement("span", {
+    className: "c-2"
+  }, HUNT_DIFF[run.huntDiff || 0].name), React.createElement("span", {
+    className: "sv-c",
+    "aria-live": "polite"
+  }, `Repeat ${seriesNow(f)}/${f.n}`)), React.createElement("div", {
+    className: "sv-bar",
+    role: "progressbar",
+    "aria-valuemin": "0",
+    "aria-valuemax": f.n,
+    "aria-valuenow": f.done
+  }, React.createElement("i", {
+    style: {
+      width: `${f.done / f.n * 100}%`
+    }
+  })), React.createElement("div", {
+    className: "sv-got"
   }, React.createElement(FarmHaul, {
-    got: f.got
+    got: f.got,
+    ess: f.ess
+  }), !f.done && React.createElement("div", {
+    className: "fs-sm c-2"
+  }, "The first battle is under way"), (f.best || []).length > 0 && React.createElement("div", {
+    className: "sv-best"
+  }, [...f.best].reverse().slice(0, 4).map((x, i) => React.createElement("span", {
+    key: f.best.length - i,
+    className: `hp-r r--${x.r}`
+  }, React.createElement("span", null, x.n))))), React.createElement("div", {
+    className: "sv-f"
+  }, React.createElement("span", {
+    className: "fs-sm c-2"
+  }, `Lv.${run.cl || 1}`), React.createElement("button", {
+    className: "btn",
+    disabled: over,
+    onClick: onStop
+  }, "Stop here"))));
+}
+function SeriesDock({
+  run,
+  onOpen
+}) {
+  const f = run.farm,
+    c = r => ["equip", "martial"].reduce((a, k) => a + ((f.got?.[k] || {})[r] || 0), 0);
+  return React.createElement("button", {
+    className: "btn sv-dock",
+    onClick: onOpen,
+    title: "Back to the series"
+  }, React.createElement("span", {
+    className: "sv-dl"
+  }, `Repeat ${seriesNow(f)}/${f.n}`), ["mythic", "legend"].filter(r => c(r)).map(r => React.createElement("span", {
+    key: r,
+    className: `hp-r r--${r}`
+  }, React.createElement("span", null, R_NAME[r]), React.createElement("b", {
+    "data-notr": true
+  }, c(r)))), React.createElement("i", {
+    style: {
+      width: `${f.done / f.n * 100}%`
+    },
+    "aria-hidden": "true"
   }));
+}
+const BAR_WHY = {
+  clock: "The clock of this browser ran much faster than real time, as it does with tools that speed up a page.",
+  replay: "Battles of this hero ended differently when the server fought them again."
+};
+function BarredModal({
+  why,
+  player,
+  onStay,
+  onNew,
+  onSay
+}) {
+  return React.createElement(Win, {
+    title: "This hero has been taken off the Hero Board",
+    size: "s",
+    role: "alertdialog",
+    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      onClick: onStay
+    }, "Play on without the board"), React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onNew
+    }, "Delete and start again"))
+  }, React.createElement("p", {
+    className: "mb-2"
+  }, React.createElement("b", {
+    "data-notr": true
+  }, `${player.heroName} #${player.heroCode}`)), React.createElement("p", {
+    className: "mb-2"
+  }, BAR_WHY[why] || BAR_WHY.replay), React.createElement("p", {
+    className: "mb-2"
+  }, "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can."), React.createElement("button", {
+    className: "btn btn--sm",
+    onClick: onSay
+  }, "This is a mistake"));
 }
 function placeGear(s, loc, upd) {
   if (loc.source === "equip") {
@@ -29150,6 +30345,9 @@ const SEASON_CHECK = {
 const SEASON_OFF = {
   l2: "Share play data to have battles recorded.",
   entry: "This hero was taken off the Hero Board.",
+  replay: "Battles of this hero ended differently when the server fought them again, so it is not on the Hero Board.",
+  clock: "The clock of this browser ran faster than time, so this hero is not on the Hero Board.",
+  progress: "The level of this hero does not match the battles it has won, so it is not on the Hero Board.",
   over: "The season is over.",
   net: "The Hero Board cannot be reached.",
   owner: "This hero is kept by another browser. Take it back with the recovery code.",
@@ -29755,8 +30953,6 @@ function HubHome({
   onPick,
   onHunt,
   onSave,
-  onImport,
-  onExport,
   onChangelog,
   onBoard,
   onRecover,
@@ -29868,19 +31064,7 @@ function HubHome({
   }, React.createElement("button", {
     onClick: onSave,
     className: "btn btn--sm"
-  }, "\uD83D\uDCBE Save"), React.createElement(FileButton, {
-    label: "\uD83D\uDCE5 Import",
-    onText: t => {
-      let p = null;
-      try {
-        p = JSON.parse(t);
-      } catch (ex) {}
-      onImport(p);
-    }
-  }), React.createElement("button", {
-    onClick: onExport,
-    className: "btn btn--sm"
-  }, "\uD83D\uDCE4 Export"), React.createElement("button", {
+  }, "\uD83D\uDCBE Save"), React.createElement("button", {
     onClick: onRecover,
     className: "btn btn--sm hc-rc"
   }, "Recovery code")), React.createElement("button", {
@@ -30334,11 +31518,17 @@ function HeroDetail({
 }
 const badPart = w => /skill|martial/.test(w) ? "Martial Art" : /gear|stat|enhance/.test(w) ? "Gear" : "Hero";
 const BOARD_NEXT = {
+  "source": "The mark goes with a better battle against the season boss, fought with gear from the game.",
+  "file": "The mark goes with a better battle against the season boss, fought with gear won in this browser.",
+  "no clears": "The mark goes with the next logged clear of Endless stage 20 or higher.",
   "older save": "The mark goes when the next Endless clears are logged.",
   "imported save": "It is being checked automatically.",
   "failed check": "The mark goes once that gear is replaced."
 };
 const BOARD_WHY = {
+  "source": "gear that did not drop in the game",
+  "file": "gear from an imported file",
+  "no clears": "no Endless clear on record yet",
   "older save": "an older save",
   "imported save": "an imported save",
   "failed check": "gear that cannot exist in the game",
@@ -30371,6 +31561,7 @@ function HeroBoardView({
   const oldAgree = TEL.state(2) === "yes" && !l2;
   const pw = pvpPower(player);
   const myHid = BOARD.hid(player.charId);
+  const off = BOARD.off(player.charId);
   const canFight = l2 && best >= PVP_RULES.boardFrom;
   const auto = TEL.agreedVer(2) >= "1.1.2c";
   const load = useCallback(() => {
@@ -30385,21 +31576,39 @@ function HeroBoardView({
     load();
   }, [load]);
   useEffect(() => {
-    let n = 0,
-      t = 0;
+    let t = 0,
+      touch = Date.now(),
+      rest = false;
     const next = () => {
+        clearTimeout(t);
         t = setTimeout(() => {
-          if (!document.hidden && n++ < 30) load();
+          rest = document.hidden || Date.now() - touch > 18e5;
+          if (!rest) load();
           next();
-        }, 60e3 - Date.now() % 60e3 + 400);
+        }, BOARD.boardNext());
+      },
+      wake = () => {
+        touch = Date.now();
+        if (rest && !document.hidden) {
+          rest = false;
+          load();
+        }
       },
       vis = () => {
-        if (!document.hidden) load();
-      };
+        if (!document.hidden) {
+          rest = true;
+          wake();
+        }
+      },
+      ev = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
     next();
+    ev.forEach(k => document.addEventListener(k, wake, {
+      passive: true
+    }));
     document.addEventListener("visibilitychange", vis);
     return () => {
       clearTimeout(t);
+      ev.forEach(k => document.removeEventListener(k, wake));
       document.removeEventListener("visibilitychange", vis);
     };
   }, [load]);
@@ -30439,22 +31648,30 @@ function HeroBoardView({
   const showBoss = sel === "boss",
     why = shut ? "Locked during another battle." : best < SEASON.from ? `Opens when you clear Endless stage ${SEASON.from}.` : !player.martial ? "Wear a martial art first." : null;
   const seaRow = rows.findIndex(x => x.hid === myHid),
-    own = BOARD.sea(player.charId),
+    own0 = BOARD.sea(player.charId),
+    own = own0 && BOARD.off(player.charId) ? {
+      ...own0,
+      rank: null
+    } : own0,
     seaMe = seaRow >= 0 ? {
       best: Math.max(rows[seaRow].sea, own?.best || 0),
       rank: seaRow + 1
     } : own;
   const me = useMemo(() => {
     if (seaRow >= 0 || !seaMe || !l2) return null;
-    const c = heroCard(player);
+    const b = seaMe.card,
+      c = b ? {
+        ...b,
+        av: player.av || null
+      } : heroCard(player);
     return {
       hid: myHid,
       name: player.heroName,
       code: player.heroCode,
-      elem: player.elemId,
-      cl: player.cl || 1,
+      elem: c.elem,
+      cl: c.cl || 1,
       best,
-      pw,
+      pw: b ? pvpPower(heroFromCard(b)) : pw,
       sea: seaMe.best,
       rank: seaMe.rank > 20 ? seaMe.rank : null,
       card: c
@@ -30495,7 +31712,7 @@ function HeroBoardView({
     className: "fs-xl"
   }, "Hero Board"), React.createElement("span", {
     className: "fs-xs c-2 f1"
-  }, `Season ${SEASON.id.slice(1)}`), l2 && !oldAgree && best >= PVP_RULES.boardFrom && React.createElement("span", {
+  }, `Season ${SEASON.id.slice(1)}`), l2 && !oldAgree && !off && best >= PVP_RULES.boardFrom && React.createElement("span", {
     className: "hb-mine"
   }, React.createElement("span", {
     className: "fs-sm"
@@ -30527,7 +31744,14 @@ function HeroBoardView({
     onClick: onAskData
   }, "Share play data")) : best < PVP_RULES.boardFrom ? React.createElement("span", {
     className: "fs-sm"
-  }, `Clear Endless stage ${PVP_RULES.boardFrom} to join the board, duel and fight the season boss. Your best: ${best}.`) : null), (bad != null || waits) && React.createElement("div", {
+  }, `Clear Endless stage ${PVP_RULES.boardFrom} to join the board, duel and fight the season boss. Your best: ${best}.`) : null), off && React.createElement("div", {
+    className: "inset hb-me fs-sm",
+    role: "status"
+  }, React.createElement("span", {
+    className: "f1"
+  }, React.createElement("b", {
+    className: "c-w"
+  }, "\u26A0 "), React.createElement("span", null, SEASON_OFF[off]))), !off && (bad != null || waits) && React.createElement("div", {
     className: "inset hb-me fs-sm",
     role: "status"
   }, bad != null ? React.createElement("span", {
@@ -30587,7 +31811,9 @@ function HeroBoardView({
     className: "hb-cap fs-sm"
   }, React.createElement("b", null, "The 20 heroes with the most damage to the season boss"), seaT?.t && React.createElement("span", {
     className: "c-2"
-  }, `Updated at ${new Date(seaT.t).toTimeString().slice(0, 5)}`)), React.createElement("div", {
+  }, `Updated at ${new Date(seaT.t).toTimeString().slice(0, 5)}`, !!seaT.late && React.createElement("span", {
+    className: "c-w"
+  }, " · ", React.createElement("span", null, "the server cannot be reached now")))), React.createElement("div", {
     className: "hb-colh fs-xs c-2",
     "aria-hidden": "true"
   }, React.createElement("span", {
@@ -30610,10 +31836,7 @@ function HeroBoardView({
     className: "c-2 fs-sm ta-c hb-empty"
   }, "Nobody has fought the season boss yet."), rows.map(x => React.createElement(BoardRow, {
     key: x.hid,
-    x: x.hid === myHid && seaMe ? {
-      ...x,
-      sea: seaMe.best
-    } : x,
+    x: x,
     rank: rankOf(x),
     sel: cur && cur.hid === x.hid,
     mine: x.hid === myHid,
@@ -30773,10 +31996,12 @@ function PvpResultModal({
     role: "status"
   }, DUEL_CHECK[check]));
 }
+let _huntLaps = FARM_MAX;
 function HuntPrepModal({
   groupId,
   player,
   onStart,
+  onRepeat,
   onClose,
   onGear
 }) {
@@ -30786,6 +32011,8 @@ function HuntPrepModal({
   const [set, setSet] = useState(g.sets[0]);
   const [boss, setBoss] = useState(0);
   const [seals, setSeals] = useState([]);
+  const [laps, setLaps] = useState(_huntLaps),
+    open = huntOpen(player, groupId, diff);
   const togSeal = id => setSeals(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
   const b = g.bosses[boss];
   const w = HUNT_RARITY[diff];
@@ -30795,8 +32022,23 @@ function HuntPrepModal({
   const foot = React.createElement(React.Fragment, null, React.createElement("button", {
     className: "btn",
     onClick: onGear
-  }, "Check gear"), React.createElement("button", {
-    className: "btn btn--primary",
+  }, "Check gear"), React.createElement("div", {
+    className: "stp-x hp-lap"
+  }, React.createElement("span", {
+    className: "fs-sm c-2"
+  }, "Repeats"), React.createElement("div", {
+    className: "seg",
+    role: "group",
+    "aria-label": "Repeats"
+  }, FARM_LAPS.map(n => React.createElement("button", {
+    key: n,
+    className: `btn${laps === n ? " is-sel" : ""}`,
+    "aria-pressed": laps === n,
+    disabled: !open,
+    onClick: () => setLaps(_huntLaps = n),
+    "data-notr": true
+  }, n)))), React.createElement("button", {
+    className: `btn${open ? "" : " btn--primary"}`,
     "data-vt": "mode",
     onClick: e => onStart({
       diff,
@@ -30804,7 +32046,17 @@ function HuntPrepModal({
       boss,
       seals
     }, e)
-  }, "Start Hunt"));
+  }, "Start Hunt"), React.createElement("button", {
+    className: `btn${open ? " btn--primary" : ""}`,
+    disabled: !open,
+    title: open ? undefined : "Win this difficulty once first",
+    onClick: e => onRepeat({
+      diff,
+      set,
+      boss,
+      seals
+    }, laps, e)
+  }, "Repeat this Hunt"));
   return React.createElement(Win, {
     title: m.name,
     size: "l",
@@ -31299,11 +32551,13 @@ function ShopView({
   }, `Locked: ${lock}`), React.createElement("button", {
     className: "btn btn--primary",
     disabled: !!lock || ess < price,
-    onClick: () => onBuy(makeEquip(1, "endless", {
-      rarity: rar,
-      slot,
-      setId: set
-    }), price)
+    onClick: () => onBuy({
+      buy: {
+        rarity: rar,
+        slot,
+        setId: set
+      }
+    }, price)
   }, `Buy · ✦${price}`)), React.createElement("div", {
     className: "panel shop-m"
   }, React.createElement("div", {
@@ -31644,10 +32898,7 @@ function App() {
       cur = own ? heroOfRun(run).hero : hubPlayer;
     if (!cur) return;
     const r = laps ? farmRun(cur, stage, laps) : startRun(cur, "endless", stage);
-    if (laps) {
-      r.autoSpeed = getSpeedPref();
-      r.autoMode = true;
-    }
+    if (laps) r.autoMode = true;
     withTransition(own ? "fade" : "zoom", () => {
       setStagePick(false);
       setPlayer(cur);
@@ -31660,6 +32911,50 @@ function App() {
     }, own ? null : ev?.currentTarget);
     SFX.boss();
   }, [hubPlayer, run]);
+  const startHunts = useCallback((mode, opt, laps, ev) => {
+    const own = run && ownRun(run),
+      cur = own ? heroOfRun(run).hero : hubPlayer;
+    if (!cur) return;
+    const r = huntFarm(cur, mode, opt, laps);
+    r.autoMode = true;
+    withTransition(own ? "fade" : "zoom", () => {
+      setHuntPrep(null);
+      setPlayer(cur);
+      setPausedRun(null);
+      setRun(r);
+      setScreen("run");
+      setTab("battle");
+      setHubTab("home");
+      setShowMenu(false);
+    }, own ? null : ev?.currentTarget);
+    SFX.boss();
+  }, [hubPlayer, run]);
+  const farmAgain = ev => {
+    const n = run.farm.n;
+    run.mode === "endless" ? startStageAt(run.stage, n, ev) : startHunts(run.mode, {
+      diff: run.huntDiff || 0,
+      set: run.hunt?.set,
+      boss: run.hunt?.boss || 0,
+      seals: run.hunt?.seals || []
+    }, n, ev);
+  };
+  const farmOther = () => {
+    if (run.mode === "endless") {
+      setStagePick(true);
+      return;
+    }
+    const g = run.mode;
+    onReturnMenu("drop");
+    setTimeout(() => setHuntPrep(g), 450);
+  };
+  const stopFarm = () => setRun(s => s && s.farm && !["dead", "farm_done"].includes(s.phase) ? {
+    ...(s.phase === "loot" ? takeLoot(s) : s),
+    phase: "farm_done",
+    farm: {
+      ...s.farm,
+      off: 1
+    }
+  } : s);
   useEffect(() => {
     setUpgradeTarget(null);
   }, [tab, hubTab]);
@@ -31965,56 +33260,7 @@ function App() {
       mode: run.mode,
       stage: run.stage
     });
-    const enemies = makeWave(run.stage, 1, stageWaves(run.mode, run.stage), run.mode, run.huntDiff || 0, run.hunt || null);
-    const pSpd = playerSpdOf(run.equips, run.buffs, run.mastery, run.martial);
-    const {
-      adjustedPSpd,
-      enemies: spdEn
-    } = applyWaveSpdVariance(enemies, pSpd);
-    const {
-      pCR,
-      enemies: crE
-    } = initCR(adjustedPSpd, spdEn);
-    const maxHp = calcMaxHp(run.equips, run.stage, run.cl, run.buffs, run.mastery);
-    const martial = run.martial ? {
-      ...run.martial,
-      moves: run.martial.moves.map(m => ({
-        ...m,
-        currentCd: 0
-      }))
-    } : null;
-    const csR = combatStats(run.equips, run.buffs, run.mastery);
-    const shAmt = csR.shieldPct ? Math.floor(maxHp * csR.shieldPct / 100) : 0;
-    setRun(resolveEnemyPhase({
-      ...run,
-      wave: 1,
-      tw: stageWaves(run.mode, run.stage),
-      hp: maxHp,
-      maxHp,
-      enemies: crE,
-      pCR,
-      phase: "combat",
-      martial,
-      shield: shAmt,
-      maxShield: shAmt,
-      _roundNum: 0,
-      _lastActor: null,
-      pfx: makePfx(csR),
-      clone: null,
-      combatSeq: 0,
-      _adjustedPSpd: adjustedPSpd,
-      ...freshCounts(crE),
-      pendingLoot: [],
-      defBuff: 0,
-      reflectActive: false,
-      dodge: 0,
-      targetIdx: 0,
-      log: [{
-        id: uid(),
-        msg: `🔄 Retry Stage ${run.stage}`,
-        cls: "sys"
-      }]
-    }));
+    setRun(s => retryRun(s));
   }, [run]);
   const onVictoryEndless = useCallback(() => {
     if (!run) return;
@@ -32207,12 +33453,17 @@ function App() {
     });
     flash("Faction changed");
   }, [flash]);
-  const shopGive = (p, item, price) => {
+  const shopGive = (p, what, price) => {
     if (!p || (p.essence || 0) < price) return p;
-    const e = {
-      ...p,
-      essence: (p.essence || 0) - price
-    };
+    const b = what.buy ? buyGear(p, what.buy) : null,
+      item = b ? b.item : what,
+      e = {
+        ...p,
+        ...(b ? {
+          tk: b.tk
+        } : {}),
+        essence: (p.essence || 0) - price
+      };
     if (item.subtype === "reset_pill") return {
       ...e,
       resetPills: (p.resetPills || 0) + 1
@@ -32237,12 +33488,20 @@ function App() {
     setPlayer(give);
     setPausedRun(pr => pr ? give(pr) : pr);
     SFX.equip();
-    flash(`${gearLabel(item)}`);
+    flash(`${item.buy ? gearLabel({
+      type: "equip",
+      slot: item.buy.slot,
+      setId: item.buy.setId
+    }) : gearLabel(item)}`);
   }, [flash]);
   const buyRun = useCallback((item, price) => {
     setRun(r => shopGive(r, item, price));
     SFX.equip();
-    flash(`${gearLabel(item)}`);
+    flash(`${item.buy ? gearLabel({
+      type: "equip",
+      slot: item.buy.slot,
+      setId: item.buy.setId
+    }) : gearLabel(item)}`);
   }, [flash]);
   const snap = useRef({
     t: 0,
@@ -32492,35 +33751,9 @@ function App() {
     if (!cfg || e.level >= cfg.maxLv) return s;
     const cost = DUST_COST[e.level + 1];
     if ((s.dustStore[e.slot] || 0) < cost) return s;
-    const nLv = e.level + 1;
-    const upd = {
-      ...e,
-      level: nLv,
-      cp: Math.round(e.cp * 1.07)
-    };
-    const vis = getVisibleSubCount(upd);
-    const isEpicReveal = e.rarity === "epic" && nLv === 12;
-    if (isEpicReveal) {
-      if (upd.allSubStats.length >= 4) {
-        upd.allSubStats = [...upd.allSubStats];
-        const sr = BASE_SUB[e.rarity][upd.allSubStats[3]?.key] || [5, 9];
-        upd.allSubStats[3] = {
-          ...upd.allSubStats[3],
-          val: rng(sr[0], sr[1]),
-          rolls: 0
-        };
-      }
-    } else if (cfg.milestones.includes(nLv) && vis > 0 && upd.allSubStats.length > 0) {
-      const bi = rng(0, Math.min(vis, upd.allSubStats.length) - 1);
-      const sr = STAT_INCREASE[upd.allSubStats[bi]?.key] || [5, 9];
-      const rollVal = rng(sr[0], sr[1]);
-      upd.allSubStats = [...upd.allSubStats];
-      upd.allSubStats[bi] = {
-        ...upd.allSubStats[bi],
-        val: upd.allSubStats[bi].val + rollVal,
-        rolls: (upd.allSubStats[bi].rolls || 0) + 1
-      };
-    }
+    const upd = upGear(e),
+      nLv = e.level + 1;
+    if (!upd) return s;
     const equips = [...s.equips];
     equips[si] = upd;
     const dustStore = {
@@ -32589,7 +33822,7 @@ function App() {
     const e = loc.source === "equip" ? s.equips[loc.idx] : s.inventory[loc.idx];
     if (!canReforge(e, subIdx, newKey)) return s;
     if (!s.inventory.some(x => x.subtype === "reforge_stone")) return s;
-    const upd = reforgeLine(e, subIdx, newKey, _globalRng.next());
+    const upd = rfGear(e, subIdx, newKey);
     const placed = placeGear(s, loc, upd);
     const inv = consumeStack(placed.inventory, "reforge_stone");
     SFX.fuse();
@@ -32623,34 +33856,9 @@ function App() {
     if (!cfg || item.level >= cfg.maxLv) return s;
     const cost = DUST_COST[item.level + 1];
     if ((s.dustStore[item.slot] || 0) < cost) return s;
-    const nLv = item.level + 1;
-    const upd = {
-      ...item,
-      level: nLv,
-      cp: Math.round(item.cp * 1.07)
-    };
-    const vis = getVisibleSubCount(upd);
-    const isEpicReveal = item.rarity === "epic" && nLv === 12;
-    if (isEpicReveal) {
-      if (upd.allSubStats.length >= 4) {
-        upd.allSubStats = [...upd.allSubStats];
-        const sr = BASE_SUB[item.rarity][upd.allSubStats[3]?.key] || [5, 9];
-        upd.allSubStats[3] = {
-          ...upd.allSubStats[3],
-          val: rng(sr[0], sr[1]),
-          rolls: 0
-        };
-      }
-    } else if (cfg.milestones.includes(nLv) && vis > 0 && upd.allSubStats.length > 0) {
-      const bi = rng(0, Math.min(vis, upd.allSubStats.length) - 1);
-      const sr = STAT_INCREASE[upd.allSubStats[bi]?.key] || [5, 9];
-      upd.allSubStats = [...upd.allSubStats];
-      upd.allSubStats[bi] = {
-        ...upd.allSubStats[bi],
-        val: upd.allSubStats[bi].val + rng(sr[0], sr[1]),
-        rolls: (upd.allSubStats[bi].rolls || 0) + 1
-      };
-    }
+    const upd = upGear(item),
+      nLv = item.level + 1;
+    if (!upd) return s;
     const inv = [...s.inventory];
     inv[invIdx] = upd;
     const dustStore = {
@@ -32775,7 +33983,7 @@ function App() {
   }), []);
   const doFuse = useCallback(() => setRun(s => {
     if (s.phase === "combat" || !s.mergeA || !s.mergeB) return s;
-    const r = fuseSchools(s.mergeA, s.mergeB);
+    const r = fuseArts(s.mergeA, s.mergeB);
     if (!r.success && !r.failed) return {
       ...returnMergeSlots(s),
       log: [...s.log.slice(-60), {
@@ -33049,19 +34257,18 @@ function App() {
     return n;
   }), []);
   useEffect(() => {
-    if (run && (run.mode?.startsWith?.("hunt_") || run.farm && run.farm.done >= run.farm.n) && run.phase === "loot_ready" && run.wave >= run.tw) doNext();
+    if (run && run.mode?.startsWith?.("hunt_") && !run.farm && run.phase === "loot_ready" && run.wave >= run.tw) doNext();
   }, [run?.phase, run?.wave, doNext]);
   const collectLoot = useCallback(() => setRun(s => s.phase === "loot" ? takeLoot(s) : s), []);
-  const lootWin = !!run && run.phase === "loot" && lootNeedsWindow(run.pendingLoot, lootPop) && screen === "run" && tab === "battle" && !run.autoMode;
+  const lootWin = !!run && run.phase === "loot" && lootNeedsWindow(run.pendingLoot, lootPop) && !run.farm && screen === "run" && tab === "battle" && !run.autoMode;
   useEffect(() => {
-    if (!run || run.phase !== "loot" || lootWin) return;
+    if (!run || run.phase !== "loot" || lootWin || run.farm) return;
     const n = (run.pendingLoot || []).length;
     const best = [...(run.pendingLoot || [])].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity))[0];
     const rare = best && RARITIES.indexOf(best.rarity) >= RARITIES.indexOf("legend");
     const cut = (run.pendingLoot || []).filter(x => autoApart(run, x)).length;
     collectLoot();
     if (rare) SFX.rare();else if (n) SFX.loot();
-    if (run.farm && run.autoMode && !(run.pendingLoot || []).some(x => (x.type === "equip" || x.type === "martial") && RARITIES.indexOf(x.rarity) >= RARITIES.indexOf("legend"))) return;
     flash(`+${run._lootExp || 0} EXP${n ? ` · ${n} item${n > 1 ? "s" : ""}` : ""}${cut ? ` · ${cut} taken apart` : ""}${rare ? ` · ★ ${gearLabel(best)}` : ""}`);
   }, [run?.phase, run?.pendingLoot, lootWin, collectLoot, flash]);
   useEffect(() => {
@@ -33075,8 +34282,33 @@ function App() {
     }, run.autoSpeed === 2 ? 150 : 300);
     return () => clearTimeout(t);
   }, [run?.phase, run?.pCR, run?.autoMode]);
+  const farmOn = !!run && !!run.farm && screen === "run" && !["farm_done", "dead"].includes(run.phase);
   useEffect(() => {
-    if (!run?.autoMode) return;
+    if (!farmOn) return;
+    let t = Date.now();
+    const id = setInterval(() => {
+      const now = Date.now(),
+        n = Math.min(1600, Math.floor((now - t) / 180));
+      if (n < 1) return;
+      t = now - t > 3e5 ? now : t + n * 180;
+      setRun(s => {
+        if (!s || !s.farm) return s;
+        let x = s;
+        _battleSeed = s.bt ? s.bt.sd : _battleSeed;
+        hush(() => {
+          for (let i = 0; i < n && x.phase !== "farm_done" && x.phase !== "dead";) {
+            const free = x.phase === "loot";
+            x = stepRun(x, autoChoose, takeLoot);
+            if (!free) i++;
+          }
+        });
+        return x;
+      });
+    }, 200);
+    return () => clearInterval(id);
+  }, [farmOn]);
+  useEffect(() => {
+    if (!run?.autoMode || run.farm) return;
     const delay = run?.autoSpeed === 2 ? 180 : 400;
     let pending = false;
     const id = setInterval(() => {
@@ -33086,7 +34318,6 @@ function App() {
         pending = false;
         if (!s || !s.autoMode || s.phase === "transition") return s;
         if (s.phase === "loot") return takeLoot(s);
-        if (s.phase === "loot_ready" && s.farm) return nextWave(s);
         if (s.phase !== "combat") return s;
         if (s.pCR < 100) {
           var er = resolveEnemyPhase(s);
@@ -33115,7 +34346,7 @@ function App() {
       });
     }, delay);
     return () => clearInterval(id);
-  }, [run?.autoMode, run?.autoSpeed]);
+  }, [run?.autoMode, run?.autoSpeed, !!run?.farm]);
   const isHunt = !!run && String(run.mode).startsWith("hunt");
   const musPiece = screen !== "run" || !run || run.mode === "camp" ? "menu" : run.mode === "pvp" ? "pvp" : isHunt || run.mode === "season" ? "hunt" : run.mode === "endless" ? "endless" : "story";
   useEffect(() => {
@@ -33133,7 +34364,7 @@ function App() {
   const farmTold = f => {
     if (!f.n) return;
     TEL.l2("stage", f.cid, {
-      mode: "endless",
+      mode: f.mode || "endless",
       stage: f.stage,
       sec: Math.max(1, Math.round(f.sec / f.n)),
       hpLost: Math.round(100 * (1 - f.low)),
@@ -33152,12 +34383,13 @@ function App() {
       return;
     }
     const o = sndRef.current;
-    if (o.wave != null && run.stage === o.stage && run.wave !== o.wave && run.wave === run.tw) SFX.boss();
-    if (o.hp != null && run.hp < o.hp && run.stage === o.stage && run.wave === o.wave) SFX.hurt();
+    const loud = !run.farm;
+    if (loud && o.wave != null && run.stage === o.stage && run.wave !== o.wave && run.wave === run.tw) SFX.boss();
+    if (loud && o.hp != null && run.hp < o.hp && run.stage === o.stage && run.wave === o.wave) SFX.hurt();
     const dead = (run.enemies || []).filter(e => e.hp <= 0).length;
-    if (o.dead != null && dead > o.dead && run.wave === o.wave) SFX.kill();
+    if (loud && o.dead != null && dead > o.dead && run.wave === o.wave) SFX.kill();
     if (o.phase !== run.phase) {
-      if (run.phase === "dead") SFX.die();else if (run.phase === "loot" || run.phase === "loot_ready" && o.phase === "combat") SFX.wave();else if (run.phase === "transition") SFX.stage();else if (run.phase === "victory") SFX.levelUp();
+      if (run.phase === "dead") SFX.die();else if (run.phase === "farm_done") SFX.wave();else if (!loud) ;else if (run.phase === "loot" || run.phase === "loot_ready" && o.phase === "combat") SFX.wave();else if (run.phase === "transition") SFX.stage();else if (run.phase === "victory") SFX.levelUp();
     }
     if (o.cl != null && run.cl > o.cl) SFX.levelUp();
     const tel = o.tel || {};
@@ -33178,12 +34410,13 @@ function App() {
       } : runToPlayer(run);
       setTimeout(() => BOARD.cloud(cp, false, true), 4000);
     };
-    const lap = run.farm && o.stc != null && stc > o.stc;
+    const lap = run.farm && o.stc != null && stc > o.stc ? stc - o.stc : 0;
     if (o.farm && (o.farm.id !== run.farm?.id || run.phase === "dead")) farmTold(o.farm);
     const fm = run.farm ? o.farm && o.farm.id === run.farm.id ? o.farm : {
       id: run.farm.id,
       cid: run.charId,
       stage: run.stage,
+      mode: run.mode,
       n: 0,
       sec: 0,
       low: 1,
@@ -33195,7 +34428,7 @@ function App() {
         if (!fm.t0) fm.t0 = Date.now();
       }
       if (lap) {
-        fm.n++;
+        fm.n += lap;
         fm.sec += (Date.now() - fm.t0) / 1000;
         fm.t0 = 0;
         fm.info = {
@@ -33203,7 +34436,10 @@ function App() {
           cl: run.cl || 1,
           cp: powerOf(run),
           auto: !!run.autoMode,
-          sp: run.autoSpeed || 1
+          sp: 2,
+          ...(run.mode.startsWith("hunt_") ? {
+            diff: run.huntDiff || 0
+          } : {})
         };
         if (run.farm.done >= run.farm.n) farmTold(fm);
       }
@@ -33226,7 +34462,7 @@ function App() {
       const pub = BOARD.published(run.charId);
       const isNew = !pub || pub.season !== PVP_SEASON;
       const since = Date.now() - BOARD.lastPub(run.charId);
-      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : tel.stage > (pub.best || 0) && since > 600e3 || pub.elem !== run.elemId) && since > 3e3 && !BOARD.pubHeld()) {
+      if (tel.stage >= PVP_RULES.boardFrom && (isNew ? TEL.agreedVer(2) >= "1.1.2c" : pub.elem !== run.elemId) && since > 3e3 && !BOARD.pubHeld()) {
         const pp = {
           ...runToPlayer(run),
           boardChain: ch
@@ -33306,6 +34542,39 @@ function App() {
       document.removeEventListener("visibilitychange", vis);
     };
   }, []);
+  useEffect(() => BOARD.onTicket((cid, j, sent) => {
+    const put = p => p && p.charId === cid ? {
+      ...p,
+      tk: takeTicket(p.tk, j, sent)
+    } : p;
+    setPlayer(put);
+    setPausedRun(put);
+    setRun(r => r && (r.mode === "pvp" || r.mode === "season") ? r : put(r));
+    if (pvpHome.current) pvpHome.current = put(pvpHome.current);
+  }), []);
+  useEffect(() => {
+    const go = () => BOARD.tick(telP.current),
+      a = setTimeout(go, 2500),
+      id = setInterval(go, 30e3);
+    return () => {
+      clearTimeout(a);
+      clearInterval(id);
+    };
+  }, []);
+  const [barred, setBarred] = useState(null);
+  const barSeen = useRef(null);
+  useEffect(() => {
+    const see = () => {
+      const cid = telP.current?.charId,
+        w = cid && BOARD.off(cid);
+      if (w && w !== "progress" && barSeen.current !== cid) {
+        barSeen.current = cid;
+        setBarred(w);
+      }
+    };
+    see();
+    return BOARD.onOff(see);
+  }, [player?.charId]);
   const [telAsk, setTelAsk] = useState(false);
   const askData = useCallback(() => setTelAsk(true), []);
   const [showData, setShowData] = useState(false);
@@ -33834,6 +35103,18 @@ function App() {
       movedNo.current = true;
       setMoved(false);
     }
+  }), barred && screen === "menu" && hubPlayer && !telAsk && !askDel && React.createElement(BarredModal, {
+    why: barred,
+    player: hubPlayer,
+    onStay: () => setBarred(null),
+    onNew: () => {
+      setBarred(null);
+      setAskDel(true);
+    },
+    onSay: () => {
+      setBarred(null);
+      setShowFb(true);
+    }
   }), showFb && React.createElement(FeedbackModal, {
     onClose: () => setShowFb(false),
     flash: flash,
@@ -33923,7 +35204,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.6c"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
+    }, "v1.1.6d"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -33949,8 +35230,6 @@ function App() {
       onPick: () => setStagePick(true),
       onHunt: id => setHuntPrep(id),
       onSave: doSave,
-      onImport: applyLoadedSave,
-      onExport: doExport,
       onChangelog: () => setShowChangelog(true),
       onBoard: () => goHub("board"),
       onRecover: () => setShowRcv(true),
@@ -34042,7 +35321,8 @@ function App() {
       onStart: (opt, e) => {
         setHuntPrep(null);
         onSelectMode(huntPrep, e, opt);
-      }
+      },
+      onRepeat: (opt, n, e) => startHunts(huntPrep, opt, n, e)
     }), sharedModals, showAv && React.createElement(AvatarModal, {
       player: hp,
       flash: flash,
@@ -34050,7 +35330,9 @@ function App() {
       onClose: () => setShowAv(false)
     }), showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
       onNewChar: () => setAskNewChar(true),
-      onDelChar: () => setAskDel(true)
+      onDelChar: () => setAskDel(true),
+      onImport: applyLoadedSave,
+      onExport: doExport
     })), newCharConfirm, seaConfirm, askDel && React.createElement(DeleteCharModal, {
       p: hp,
       shares: TEL.state(2) === "yes",
@@ -34072,7 +35354,7 @@ function App() {
       className: "rp-t"
     }, "Replay"), React.createElement("span", null, " \xB7 "), React.createElement("span", {
       "data-notr": true
-    }, run.replay.name)) : run.mode === "season" ? "Season boss" : run.mode === "pvp" ? "Duel" : React.createElement(React.Fragment, null, `Stage ${run.stage}`, React.createElement("span", null, " \xB7 "), MODES[run.mode]?.name, run.farm && React.createElement(React.Fragment, null, React.createElement("span", null, " \xB7 "), React.createElement("b", {
+    }, run.replay.name)) : run.mode === "season" ? "Season boss" : run.mode === "pvp" ? "Duel" : React.createElement(React.Fragment, null, !run.mode.startsWith("hunt_") && React.createElement(React.Fragment, null, `Stage ${run.stage}`, React.createElement("span", null, " \xB7 ")), MODES[run.mode]?.name, run.farm && React.createElement(React.Fragment, null, React.createElement("span", null, " \xB7 "), React.createElement("b", {
       className: "c-g"
     }, `Repeat ${Math.min(run.farm.n, run.farm.done + 1)}/${run.farm.n}`)))), !run.replay && run.mode !== "pvp" && run.mode !== "season" && React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: run
@@ -34117,7 +35399,10 @@ function App() {
       key: tab
     }, React.createElement("div", {
       className: "view"
-    }, tab === "battle" && React.createElement(BattleView, {
+    }, tab === "battle" && run.farm && React.createElement(SeriesView, {
+      run: run,
+      onStop: stopFarm
+    }), tab === "battle" && !run.farm && React.createElement(BattleView, {
       run: run,
       anim: anim,
       castFx: castFx,
@@ -34160,16 +35445,20 @@ function App() {
       essence: run._lootEssence || 0,
       onCollect: collectLoot,
       report: (run.reports || []).slice(-1)[0]
+    }), farmOn && tab !== "battle" && React.createElement(SeriesDock, {
+      run: run,
+      onOpen: () => goTab("battle")
     }), run.phase === "farm_done" && !stagePick && React.createElement(FarmDoneModal, {
       run: run,
       onMenu: onReturnMenu,
-      onPick: () => setStagePick(true),
-      onAgain: ev => startStageAt(run.stage, run.farm.n, ev)
+      onPick: farmOther,
+      onAgain: farmAgain
     }), run.phase === "dead" && !askRestart && !stagePick && React.createElement(DeathModal, {
       elem: run.elem?.id,
       stage: run.stage,
       farm: run.farm,
-      onPick: () => setStagePick(true),
+      mode: run.mode,
+      onPick: farmOther,
       onMenu: () => {
         TEL.l2("choice", run.charId, {
           c: "menu",

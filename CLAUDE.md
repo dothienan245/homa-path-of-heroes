@@ -32,7 +32,7 @@ cd tests/e2e && npm install && pip install playwright && python3 -m playwright i
 python3 tests/e2e/tests.py              # toàn bộ, khoảng 15 phút: chạy nền, ghi ra file
 python3 tests/e2e/tests.py "1.1.5b"     # chỉ các mục có tên chứa chuỗi này
 python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang mới
-cd tests/server && for t in lean era reset retire restore duels season record devices verify board; do python3 $t.py; done
+cd tests/server && for t in lean retire restore duels season record devices verify board clock source nightly; do python3 $t.py; done
 python3 joined.py                       # trang + máy chủ + Worker chuyển tiếp, chạy bằng wrangler như trên Cloudflare
 ```
 
@@ -47,6 +47,8 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 | `src/engine/` | Luật chiến đấu, dùng chung cho trình duyệt và máy chủ |
 | `src/ui/`, `src/css/` | Giao diện React 18 (JSX, không có router hay thư viện khác). `ui/app.jsx` giữ trạng thái chung |
 | `src/state/` | Bản lưu, túi đồ, chuyển đổi save cũ |
+| `src/engine/source.js` | Vé: máy chủ cấp hạt giống, mọi trận và món rơi suy ra từ đó; máy chủ rút lại món đồ và đánh lại trận |
+| `src/ui/series.jsx` | Chuỗi đánh lại chạy ngầm: cửa sổ nhỏ, dòng thu gọn, thông báo bị gỡ khỏi bảng |
 | `src/net/` | `telemetry.js` (dữ liệu chơi, sự đồng ý), `board.js` (bảng, boss mùa, bản sao save) |
 | `src/i18n/` | Bản dịch. Chữ trong mã viết bằng tiếng Anh, tiếng Anh là khoá |
 | `wrangler.jsonc` | Khai báo Worker: tệp tĩnh, `server/worker.js`, D1, nhật ký. Sửa trên Cloudflare sẽ bị lần dựng sau ghi đè |
@@ -65,6 +67,8 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 2. cân nhắc làm trống bảng: `PVP_SEASON` (pvp.js) và `SEASON` (worker.src.js) phải giống nhau; cất bảng cũ sang bảng khác tên theo mẫu `resetReady`, không xoá;
 3. đóng gói lại `server/worker.js`. Chỉ đổi giao diện thì không cần tăng `ENGINE_VER`.
 
+**Đổi vật phẩm rơi, nâng cấp, tẩy dòng, dung hợp hay số lượt quái** thì tăng `SRC_VER` trong `src/engine/source.js`. Quên tăng thì máy chủ rút lại ra món khác và đánh dấu nhầm người chơi thật. Vé đang dở qua bản mới mang dấu `mix`: chỉ tra có trong sổ, không rút lại.
+
 **Bản lưu.** Mọi đường nạp save đều qua `migrateSave` (`src/state/save.js`). Cần đổi save thì thêm một dấu riêng như `bal` trong `rebalance.js` (nay là 2). **Không tăng `ERA`**: nó xoá toàn bộ nhân vật của người chơi. Phải thử với save cũ thật.
 
 **Chữ mới** phải có bản tiếng Việt trong `src/i18n/vi-<phiên bản>.js` (nhớ thêm vào `files.json`). Chuỗi có số thì dùng `I18N_VI_NUM` với `#`. Mô tả chiêu và nhánh được sinh từ con số trong `ui/skill-text.js`, không viết tay.
@@ -78,7 +82,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Cloudflare dựng cả nhánh `dev` thành bản xem thử, cố ý **không nối D1** (`previews` trong `wrangler.jsonc`); máy chủ cũng chỉ trả lời ở các địa chỉ trong `HOSTS`. Khối `previews` phải có, thiếu thì `dev` dựng lỗi.
 - Từng có hai sự cố: đếm sự kiện quét cả bảng (v1.1.4e), và vòng lặp gọi lại khi máy chủ không nhận ra sự đồng ý (v1.1.5c).
 
-**Chống gian lận.** Không tin con số trình duyệt gửi lên. Thẻ nhân vật được kiểm ở `cardProblem`; để lên bảng, trang bị và công pháp phải từng xuất hiện trong một lần vượt ải đã ghi hoặc một trận boss mùa đã kiểm tra. Mã nhận dạng trang bị trong lượt vượt ải do trình duyệt gửi, nên quy tắc này không chặn được save bị sửa.
+**Chống gian lận.** Không tin con số trình duyệt gửi lên. Thẻ nhân vật được kiểm ở `cardProblem`. Từ v1.1.6d mỗi món mới mang `o` (vé.lượt rơi.vị trí) và `q` (hạt giống nâng cấp); máy chủ rút lại từ vé để biết món đó có thật rơi trong game không. Đồ có trước vé đầu tiên được ghi nhận một lần là đồ cũ, không chứng minh được nguồn. Khoá sinh hạt giống nằm ở bảng `vault` trong D1: **không in ra, không chép đi đâu**.
 
 **Trang công khai** phục vụ cả thư mục gốc, trừ những gì có trong `.assetsignore`. Thêm thư mục không thuộc game thì phải ghi vào đó.
 
@@ -110,7 +114,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (25/12/2026, v1.1.6c)
+## Hiện trạng (26/12/2026, v1.1.6d)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
@@ -119,14 +123,22 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - v1.1.6c: một nhân vật, nhiều thiết bị. Lấy bằng mã thì nối tiếp chuỗi vượt ải của máy chủ (`handOver` trong `worker.src.js`). Chỉ trình duyệt đang giữ nhân vật (`saves.pid`, nếu không có thì `heroes.pid`) mới ghi được `/b/log`. Game hỏi `/b/where` lúc mở và sau 5 phút vắng; bị chuyển đi thì hiện `MovedModal`. Bản lưu bị hoãn thì gửi bù (`hold` trong `board.js`), rời trang cũng gửi (`leave`). Nhãn do bản lưu cũ mất ở lần vượt ải Vô tận kế tiếp nối đúng chuỗi. `tests/server/devices.py` canh các việc này.
 - v1.1.6c: tệp nhập được kiểm từng phần (`readFile`, `saveProblems` trong `src/state/check.js`), tệp sai thì hiện `FileReport`: sai cả nhân vật hay cả tệp thì từ chối, chỉ sai vài món thì cho nạp phần còn lại (`mendable`, `mendFile`; Ân duyệt 25/12). Chiêu được dựng lại từ bảng (`trueArt`), không tin số trong tệp. **Đổi bảng trang bị, công thức nâng cấp hay nhánh thì phải xem lại tệp này**, kẻo tệp cũ hợp lệ bị báo sai. Tệp xuất có dấu `sum`; mã công khai nên dấu này chỉ bắt được việc sửa tay đơn giản, máy chủ vẫn là nơi kiểm cuối.
 - v1.1.6c: nhân vật từ tệp nhập (`imp`, nhãn cũ `imported save`) được **máy chủ tự kiểm** bằng `verdict` (`cardProblem` + `cardDoubt` trong `src/engine/check.js`, luật trang bị dùng chung với tệp nhập). `settle` kiểm các mục đang mang nhãn khi bảng hay trang nhân vật được đọc, ghi kết quả một lần. Đạt thì mất nhãn, không đạt thì `failed check`: nhãn ở lại tới khi thẻ mới đạt. `tests/server/verify.py` canh việc này.
-- v1.1.6c: Cloudflare chạy nhiều bản sao của Worker cùng lúc, nên **không giữ danh sách bảng trong biến toàn cục**: mỗi bản sao từng nhớ riêng 5 phút, người chơi thấy bảng khác nhau. `/b/board` nay đọc D1 mỗi lần (20 dòng, theo chỉ mục `heroes_sea`); trình duyệt hỏi lại khi đồng hồ sang phút mới, bảng đang mở tự cập nhật tối đa 30 phút.
+- v1.1.6d: **một bảng cho mỗi 5 phút, giống nhau với mọi người.** Cloudflare chạy nhiều bản sao của Worker cùng lúc; bản sao nào được hỏi đầu tiên trong lượt thì lập danh sách và ghi vào bảng `boards`, các bản sao khác đọc lại đúng dòng đó (`boardList`). Cùng giờ cập nhật phải là cùng nội dung: **không nhớ danh sách quá một lượt cập nhật, không trộn số của máy người xem vào hàng trên bảng**. Trình duyệt canh giờ theo đồng hồ máy chủ (`skew` trong `board.js`, máy chủ gửi `now`), bảng đang mở tự lấy bản mới mỗi lượt, nghỉ sau 30 phút không ai chạm. Danh sách cũ thì có dấu `late` và bảng nói rõ. Mọi cỡ màn hình hiện cùng các cột. `tests/server/board.py` đặt năm thiết bị lệch giờ cạnh nhau và so từng ô.
+- v1.1.6d: **chặn nhân vật cày bằng công cụ tăng tốc trang.** Mỗi lệnh gửi kèm giờ của trình duyệt (`n`); `fastClock` trong `worker.src.js` so với giờ máy chủ, nhớ ở bảng `clocks`. Chỉ tính khi độ lệch **tăng liên tục** (4 lần liền, tổng từ 10 phút): đồng hồ sai cố định, chỉnh giờ một lần, máy ngủ dậy đều không bị. Bị bắt thì nhân vật thành `removed` với lý do `clock` (không xoá gì, cách gỡ ở cuối `queries.sql`), và trình duyệt đó không ghi được ải hay trận boss nữa. `progressDoubt` (`src/engine/check.js`) so cấp và tinh thông với số quái đã hạ, dùng cho bảng lẫn tệp nhập: **đổi công thức kinh nghiệm thì phải xem lại hàm này**. Lên bảng nhờ trận boss mà chưa có ải ghi nhận từ 20 trở lên thì mang nhãn `no clears`. `tests/server/clock.py` canh các việc này.
 - v1.1.6c: trận boss mùa đã được kiểm tra **tự đưa nhân vật lên bảng** (`enter` trong `worker.src.js`), không cần có mục trước. Ải cao nhất vẫn chỉ tính ải đã ghi, chưa có thì hiện "—". Chỉ nhân vật bị gỡ bằng tay mới bị từ chối (`entry`). Chưa chia sẻ dữ liệu chơi thì game hỏi trước khi vào trận. `tests/server/board.py` canh hai việc này, với hai bản sao Worker.
+- v1.1.6d: **vé** (`ticket` trong `worker.src.js`, bảng `sources`, `tickets`). Mỗi lần gửi gói, game báo đã thắng gì; máy chủ kiểm thời gian, ải nhảy cóc, và đánh lại ngẫu nhiên một trận. Sai 3 lần **liền** thì gỡ khỏi bảng (`replay`), đúng một lần là xoá đếm. Trận có kỹ năng khác bảng (`x: 2`) không bị tính là sai. Món không rõ nguồn chỉ mang nhãn `source`, không bị chặn. Không tự xoá nhân vật: người bị gỡ thấy lý do ở `BarredModal`, tự chọn chơi tiếp hoặc xoá làm lại.
+- v1.1.6d: **một gói mỗi 10 phút** (`/sync`, `sync` trong `board.js`) thay cho bốn, năm lệnh rời. Bản lưu nén gzip (`z:`). Lượt vượt ải không lưu từng dòng nữa, chỉ còn `heads`. Dữ liệu chơi gộp thành sự kiện `run`; xem qua `events_all` và `stages`.
+- v1.1.6d: **dọn hằng đêm lúc 03:17** (`scheduled`, `triggers` trong `wrangler.jsonc`). Đêm đầu xoá hẳn các bảng cũ trong `OLD_TABLES` và dữ liệu chơi trước v1.1.5b. `tests/server/nightly.py` canh việc này.
+- v1.1.6d: bảng đổi mỗi **5 phút** (`MINUTE`, `MIN` ở trình duyệt phải khớp) và hiện nhân vật **như trong trận boss mùa tốt nhất**, không phải trang bị đang mặc.
+- v1.1.6d: nút Xuất và Nhập tệp lưu nằm trong **Cài đặt** (chỉ ở màn chính); màn sửa bản lưu hỏng và hộp xoá nhân vật vẫn giữ nút tệp. Ở 844×390 cửa sổ Cài đặt đã đầy, thêm dòng mới là phải cuộn.
+- v1.1.6d: chuỗi đánh lại (Vô tận và màn săn đã thắng) **chạy ngầm** qua `stepRun`, không vẽ sân đấu.
 - v1.1.6c: trang đang mở **tự lên bản mới** (`src/net/update.js`). `version.json` do `tools/build.js` ghi, là tệp tĩnh nên không tốn lượt gọi; hỏi mỗi 15 phút và khi quay lại tab. Chỉ nạp khi đang ở màn chính, không có cửa sổ mở, không gõ dở: để yên 1 phút ở Phiêu lưu, hoặc tab bị khuất 20 giây. Không bao giờ giữa trận. Mỗi bản thử một lần, không được thì còn nút "Có bản mới". **Commit cả `version.json`.**
 - Nhật ký trong game chỉ mô tả bản mới nhất và các bản không có đuôi chữ (`ChangelogModal`); vẫn viết đủ mục cho bản đuôi chữ trong `CHANGE_LOGS`, nó tự thu gọn khi có bản mới hơn.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
-- v1.1.6d (tên cũ v1.1.5e): tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.6e (tên cũ v1.1.5f): gộp các lệnh gửi thành một gói. v1.1.7: RES và EFF cho quái, tinh anh, boss, chống choáng liên tục (đã đề xuất, chưa duyệt). v1.1.8: trạm. Sau đó: chợ, xe hàng, bản đồ lục địa; quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực (luật đấu chờ Ân duyệt). Đã trao đổi hướng làm ngày 24/12, **chờ Ân duyệt từng bản**.
-- Cần Ân quyết: đặt lịch dọn dữ liệu cũ (hàm `scheduled` có sẵn nhưng chưa bao giờ chạy; xoá hẳn song đấu quá 7 ngày, trận boss quá 60 ngày, dữ liệu quá 330 ngày).
+- v1.1.6e, chờ Ân duyệt: nâng giới hạn đánh lại trận (`REPLAY_ACTS` = 45 chiêu, kiểm được khoảng 68% số trận). Cách A: tách thành lượt gọi riêng, nâng lên 90 chiêu (90%). Cách B: chia trận dài thành nhiều đoạn, máy chủ ký trạng thái giữa các đoạn. Trận boss mùa luôn được đánh lại trọn vẹn, không dính giới hạn này.
+- v1.1.6e: tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.8: RES và EFF cho quái, tinh anh, boss, chống choáng liên tục; giấu xúc xắc boss mùa (sau 15/01/2027). v1.1.9: trạm. Sau đó: chợ, xe hàng, bản đồ lục địa; quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực. **Chờ Ân duyệt từng bản**.
+- Sang mùa mới: kho đồ đặt lại (Ân đã quyết 26/12, chưa làm). Khi đó cân nhắc chặn hẳn đồ không rõ nguồn thay vì chỉ gắn nhãn. Nhân vật nạp từ tệp chỉ lên bảng nếu máy chủ đã biết nhân vật đó: hỏi lại Ân trước khi làm.
 - Đuôi chữ: 36 biểu tượng chiêu thức vẽ riêng; thay dần biểu tượng mượn.
 - Sau khi mùa 1 kết thúc (15/01/2027), vì phải đổi luật đấu: AI đang chấm thấp công pháp phân thân ở boss mùa.
 - Cần Ân quyết: chiêu Kích nổ không mạnh lên theo phẩm chất công pháp.

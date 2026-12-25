@@ -33,7 +33,7 @@ MAKE = r"""async ([school,elem,best])=>{
  p.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(20,"endless",{slot:sl.id,rarity:"legend"});e.level=12;return e});
  const real=Date.now;let fake=real()-7200e3;Date.now=()=>fake;
  for(let st=1;st<=best;st++){fake+=20e3;p.boardChain=BOARD.clear(p,st)}
- Date.now=real;p.achievements={...p.achievements,endlessBest:best};window.__p=p;
+ Date.now=real;p.achievements={...p.achievements,endlessBest:best,kills:9e5,stages:9e4};window.__p=p;
  for(let i=0;i<6;i++){await BOARD.flush();await new Promise(r=>setTimeout(r,150))}
  const j=await BOARD.publish(p);saveToLS(p);return[BOARD.hid(p.charId),j.ok,powerOf(p)|0,pvpPower(p)|0]}"""
 FIGHT = """async def=>{const j=await BOARD.duel(window.__p.charId,def);if(!j.ok)return j;let s=newDuel(window.__p,j.card,{did:j.did,seed:j.seed,hid:def});let g=0;

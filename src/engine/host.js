@@ -4,3 +4,4 @@
 let _engineSfx=null;
 function setEngineSfx(f){_engineSfx=f}
 function sfx(name,arg){if(_engineSfx)_engineSfx(name,arg)}
+function hush(fn){const f=_engineSfx;_engineSfx=null;try{return fn()}finally{_engineSfx=f}}   // v1.1.6d: battles in the background make no sound

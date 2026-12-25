@@ -81,7 +81,7 @@ function reviveBosses(enemies,log){
 function heroDebTick(v){const r={...v};if(r.defBreakTurns)r.defBreakTurns--;if(r.defDownTurns){r.defDownTurns--;if(!r.defDownTurns)r.defDown=0}return r}
 function retarget(s){if(!s||!s.enemies?.length)return s;if(s.enemies[s.targetIdx]?.hp>0)return s;const i=s.enemies.findIndex(e=>e.hp>0);return i>=0&&i!==s.targetIdx?{...s,targetIdx:i}:s}
 function resolveEnemyPhase(state){if(state._mirror)return state;
-  if(!_fx){if(state.pvp?.seed)_battleSeed=state.pvp.seed;freezeCombatRng(`${state.combatSeq||0}:e`)}   // called on its own (start of a wave): its rolls depend on the state only
+  if(!_fx){if(state.pvp?.seed)_battleSeed=state.pvp.seed;else if(state.bt)_battleSeed=state.bt.sd;freezeCombatRng(`${state.combatSeq||0}:e`)}   // called on its own (start of a wave): its rolls depend on the state only
   return withFx(state,_enemyPhase)}
 function _enemyPhase(state){
   if(state.mode==="pvp"){if(state.phase!=="combat")return state;

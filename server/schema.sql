@@ -1,16 +1,4 @@
--- HoMa telemetry (v1.1.0). Run once in the D1 console of the "homa-telemetry" database.
-CREATE TABLE IF NOT EXISTS events (
-  pid  TEXT    NOT NULL,          -- random id made by the browser (not linked to a person)
-  seq  INTEGER NOT NULL,          -- per-browser counter: a resent batch is ignored
-  ver  TEXT,                      -- game version
-  lvl  INTEGER,                   -- 1 = summary, 2 = detailed
-  t    INTEGER,                   -- when it happened (ms, browser clock)
-  k    TEXT,                      -- event kind
-  data TEXT,                      -- the event as JSON
-  rcv  INTEGER,                   -- when the server got it (ms)
-  PRIMARY KEY (pid, seq)
-);
-CREATE INDEX IF NOT EXISTS ev_kind ON events (k, rcv);
+-- Path of Heroes: the tables of the server (v1.1.6d). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
 CREATE TABLE IF NOT EXISTS feedback (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   pid  TEXT, ver TEXT, kind TEXT, text TEXT, info TEXT, save TEXT, rcv INTEGER
@@ -34,12 +22,6 @@ CREATE TABLE IF NOT EXISTS heroes (
 );
 CREATE INDEX IF NOT EXISTS heroes_board ON heroes (season, status, best DESC, pw DESC);
 CREATE INDEX IF NOT EXISTS heroes_pid ON heroes (pid);
--- hash-chained Endless clears: every clear points to the one before it; rcv is the server's own clock
-CREATE TABLE IF NOT EXISTS clears (
-  hid TEXT, seq INTEGER, season TEXT, ver TEXT, st INTEGER, t INTEGER, gh TEXT, gi TEXT, pw INTEGER, h TEXT, ph TEXT, brk INTEGER DEFAULT 0, fast INTEGER DEFAULT 0, rcv INTEGER,
-  PRIMARY KEY (hid, h)              -- an older save starts a branch: same seq, another hash
-);
-CREATE INDEX IF NOT EXISTS clears_head ON clears (hid, rcv);
 -- PvP battles: kept for balance work by season and version (no browser id is stored here; not removed by the 12-month clean-up)
 CREATE TABLE IF NOT EXISTS pvp (
   id INTEGER PRIMARY KEY AUTOINCREMENT, season TEXT, ver TEXT, atk TEXT, def TEXT,
@@ -58,13 +40,11 @@ CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t);
 CREATE TABLE IF NOT EXISTS saves (hid TEXT PRIMARY KEY, pid TEXT, rc TEXT, data TEXT, ver TEXT, t INTEGER);
 CREATE INDEX IF NOT EXISTS saves_rc ON saves (rc);
 CREATE INDEX IF NOT EXISTS saves_pid ON saves (pid, t);
--- v1.1.4: the era of the tables above. Era 2 = after the one new start. The Worker makes this table itself when it moves the v1.1.3 tables aside (heroes_1_1_3 and so on).
 -- battles against the season boss (v1.1.4; also made by the Worker on first use)
 CREATE TABLE IF NOT EXISTS bossruns (sid TEXT PRIMARY KEY, pid TEXT, hid TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, dmg INTEGER, turns INTEGER, note TEXT, acts TEXT);
 CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st);
 CREATE INDEX IF NOT EXISTS bossruns_pid ON bossruns (pid, t);
 CREATE TABLE IF NOT EXISTS eras (n INTEGER PRIMARY KEY, t INTEGER);
-INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0);
 -- v1.1.4e: heroes deleted by their players; one copy without a name for balance work (made by the Worker on first use)
 CREATE TABLE IF NOT EXISTS retired (hid TEXT PRIMARY KEY, pid TEXT, ver TEXT, t INTEGER, elem TEXT, cl INTEGER, best INTEGER, sea INTEGER, card TEXT, data TEXT);
 -- v1.1.4e: one row for what is asked often (made by the Worker on first use). New events are in evb, one row per parcel; read them with the view events_all
@@ -74,11 +54,20 @@ CREATE TABLE IF NOT EXISTS evb (pid TEXT NOT NULL, s0 INTEGER NOT NULL, s1 INTEG
 CREATE INDEX IF NOT EXISTS evb_rcv ON evb (rcv);
 CREATE INDEX IF NOT EXISTS heroes_sea ON heroes (season, status, sea DESC, seat);
 CREATE INDEX IF NOT EXISTS feedback_pid ON feedback (pid, rcv);
-CREATE VIEW IF NOT EXISTS events_all AS SELECT pid, seq, ver, lvl, t, k, data, rcv FROM events UNION ALL SELECT b.pid, json_extract(e.value, '$.s'), b.ver, json_extract(e.value, '$.lvl'), json_extract(e.value, '$.t'), json_extract(e.value, '$.k'), e.value, b.rcv FROM evb b, json_each(b.data) e;
--- v1.1.5b: the lists began again (new rules for fused skills). A new database starts after that, with empty archives.
-CREATE TABLE IF NOT EXISTS heroes_1_1_5 AS SELECT * FROM heroes WHERE 0;
-CREATE TABLE IF NOT EXISTS clears_1_1_5 AS SELECT * FROM clears WHERE 0;
-CREATE TABLE IF NOT EXISTS reports_1_1_5 AS SELECT * FROM reports WHERE 0;
-CREATE TABLE IF NOT EXISTS duels_1_1_5 AS SELECT * FROM duels WHERE 0;
-CREATE TABLE IF NOT EXISTS bossruns_1_1_5 AS SELECT * FROM bossruns WHERE 0;
-INSERT OR IGNORE INTO eras (n, t) VALUES (3, 0);
+CREATE VIEW IF NOT EXISTS events_all AS SELECT b.pid, json_extract(e.value, '$.s') AS seq, b.ver, json_extract(e.value, '$.lvl') AS lvl, json_extract(e.value, '$.t') AS t, json_extract(e.value, '$.k') AS k, e.value AS data, b.rcv FROM evb b, json_each(b.data) e;
+-- every cleared stage as one line, whether it came alone or in a row of stages (k = 'run')
+CREATE VIEW IF NOT EXISTS stages AS SELECT pid, t, json_extract(data, '$.mode') AS mode, json_extract(data, '$.stage') AS stage, json_extract(data, '$.sec') AS sec, json_extract(data, '$.hpLost') AS hpLost, json_extract(data, '$.cp') AS cp, json_extract(data, '$.tries') AS tries, json_extract(data, '$.art') AS art, json_extract(data, '$.cl') AS cl, json_extract(data, '$.auto') AS auto, COALESCE(json_extract(data, '$.farm'), 1) AS times FROM events_all WHERE k = 'stage' UNION ALL SELECT a.pid, a.t, json_extract(a.data, '$.mode'), json_extract(r.value, '$[0]'), json_extract(r.value, '$[1]'), json_extract(r.value, '$[2]'), json_extract(r.value, '$[3]'), json_extract(r.value, '$[4]'), json_extract(a.data, '$.art'), json_extract(a.data, '$.cl'), json_extract(a.data, '$.auto'), 1 FROM events_all a, json_each(json_extract(a.data, '$.rows')) r WHERE a.k = 'run';
+-- >>> new in v1.1.6d (the Worker runs this part once)
+-- v1.1.6d: the Hero Board of every five minutes, the same for everybody; the last five are kept
+CREATE TABLE IF NOT EXISTS boards (season TEXT, m INTEGER, j TEXT, PRIMARY KEY (season, m)) WITHOUT ROWID;
+-- v1.1.6d: browsers whose clock is ahead (lead) and how often the lead has grown; bad = 1: a sped-up page
+CREATE TABLE IF NOT EXISTS clocks (pid TEXT PRIMARY KEY, t INTEGER, lead INTEGER, up INTEGER DEFAULT 0, gain INTEGER DEFAULT 0, bad INTEGER DEFAULT 0) WITHOUT ROWID;
+-- where every piece comes from (src/engine/source.js). vault: the key the seeds of all tickets are made from; it never leaves the server
+CREATE TABLE IF NOT EXISTS vault (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
+-- one row per hero: k = the open ticket and t = since when; far = best Endless stage told; old = keys of the pieces it had before its first ticket; ok / bad = battles fought again
+CREATE TABLE IF NOT EXISTS sources (hid TEXT PRIMARY KEY, pid TEXT, k INTEGER, t INTEGER, far INTEGER DEFAULT 0, old TEXT, imp INTEGER DEFAULT 0, ok INTEGER DEFAULT 0, bad INTEGER DEFAULT 0, note TEXT, made INTEGER) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS sources_pid ON sources (pid);
+-- one row per ticket: what was won with it (log). st = why it does not count: form, fast, jump, battle; v = the rules it was drawn by
+CREATE TABLE IF NOT EXISTS tickets (hid TEXT, k INTEGER, t INTEGER, n INTEGER, log TEXT, st TEXT, v TEXT, PRIMARY KEY (hid, k)) WITHOUT ROWID;
+-- <<<
+INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0), (3, 0);

@@ -31,7 +31,7 @@ try:
         for i, x in enumerate(g): wire(x); x.open(); x.page.evaluate(tel(i)); fresh(x.page)
         a, b = g[0].page, g[1].page
         H = a.evaluate(MAKE, ["flame", "fire", 24])[0]; fresh(a); a.wait_for_timeout(1500); code = a.evaluate("()=>BOARD.rc(loadFromLS().charId)"); age()
-        copy = lambda: json.loads(sql(f"SELECT data FROM saves WHERE hid = '{H}'")[0]["data"]); check("a copy is on the server", copy()["cl"] == 40)
+        copy = lambda: json.loads(unz(sql(f"SELECT data FROM saves WHERE hid = '{H}'")[0]["data"])); check("a copy is on the server", copy()["cl"] == 40)
         # the first device plays on inside the waiting time of the copy, then its player opens the window to read the code
         a.evaluate(CLEAR, [3, 25]); fresh(a); a.locator(".hc-rc").click(); a.wait_for_function("()=>/Everything is saved/.test(document.querySelector('.rcv-m').textContent)", timeout=20000)
         check("opening the window sends the newest progress", copy()["cl"] == 43, copy()["cl"]); pic(a, "code"); a.keyboard.press("Escape")
@@ -40,16 +40,16 @@ try:
         a.evaluate("()=>{const p=loadFromLS();p.cl++;p.essence=(p.essence||0)+77;saveToLS(p)}"); a.reload(); a.wait_for_function("window.homaLoaded===true"); a.wait_for_timeout(1800); check("opening the game sends what is new", copy()["cl"] == n0 + 1 or copy()["cl"] == 45, (n0, copy()["cl"]))
         r = a.evaluate("""async()=>{const p=loadFromLS();const s=Date.now;let off=0;Date.now=()=>s()+off;off=61e3;const o=window.fetch,u=[];window.fetch=(x,y)=>{u.push([String(x).split('.dev')[1],!!y.keepalive]);return o(x,y)};
           BOARD.leave({...p,essence:(p.essence||0)+1});BOARD.leave({...p,essence:(p.essence||0)+2});const now=u.length;await new Promise(r=>setTimeout(r,600));window.fetch=o;Date.now=s;return [now,u]}""")
-        check("leaving the page sends it, once", sum(1 for x in r[1] if x[0] == "/b/save") == 1, r); a.wait_for_timeout(500); age()
+        check("leaving the page sends it, once", sum(1 for x in r[1] if x[0] == "/sync") == 1, r); a.wait_for_timeout(500); age()
         # the other device takes the hero
         fresh(a); a.wait_for_timeout(1200); before = a.evaluate(ST); age(); a.locator(".hc-rc").click(); a.wait_for_timeout(900); a.wait_for_function("()=>/Everything is saved/.test(document.querySelector('.rcv-m').textContent)", timeout=20000); a.keyboard.press("Escape")
         take(b, code, True); got = b.evaluate(ST); check("the other device gets the newest progress", got == before, (got, before))
         check("and is asked to share, or nothing would be saved from there", b.locator(".tel-ask").count() == 1); pic(b, "ask"); b.locator(".tel-ask .btn--primary").click(); b.wait_for_timeout(900)
-        b.evaluate(CLEAR, [2, 29]); h = hero(H); check("its clears count at once", h["best"] == 30 and h["why"] is None and not sql(f"SELECT 1 x FROM clears WHERE hid = '{H}' AND brk = 1"), h)
+        b.evaluate(CLEAR, [2, 29]); h = hero(H); check("its clears count at once", h["best"] == 30 and h["why"] is None, h)
         j = b.evaluate("()=>BOARD.publish(loadFromLS())"); check("and the entry is not marked", j.get("error") == "rate" or j.get("ok") == 1 and j.get("why") is None, j); fresh(b); age(); b.locator(".hc-rc").click(); b.wait_for_function("()=>/Everything is saved/.test(document.querySelector('.rcv-m').textContent)", timeout=20000); b.keyboard.press("Escape")
         # the first device is still open and plays on: it cannot spoil the chain any more, and it says so
-        n = sql(f"SELECT COUNT(*) n FROM clears WHERE hid = '{H}'")[0]["n"]; a.evaluate(CLEAR, [1, 29]); a.wait_for_timeout(500)
-        check("the first device no longer writes into the chain", sql(f"SELECT COUNT(*) n FROM clears WHERE hid = '{H}'")[0]["n"] == n); a.wait_for_timeout(700)
+        n = sql(f"SELECT seq n FROM heads WHERE hid = '{H}'")[0]["n"]; a.evaluate(CLEAR, [1, 29]); a.wait_for_timeout(500)
+        check("the first device no longer writes into the chain", sql(f"SELECT seq n FROM heads WHERE hid = '{H}'")[0]["n"] == n); a.wait_for_timeout(700)
         w = a.locator(".mv-m"); check("it says where the hero is and shows both", w.count() == 1 and w.locator(".mv-r").count() == 2, w.count()); t = w.inner_text() if w.count() else ""; check("with level and best stage of each", "Endless best: 30" in t and "Endless best: 28" in t, t.replace("\n", " | ")); pic(a, "moved")
         a.locator(".mv-m button", has_text="Take the other one").click(); a.wait_for_timeout(1500); check("one press takes the newest one back", a.evaluate(ST) == b.evaluate(ST) and a.locator(".mv-m").count() == 0, (a.evaluate(ST), b.evaluate(ST)))
         a.evaluate(CLEAR, [1, 31]); check("and it counts here again", hero(H)["best"] == 31 and hero(H)["why"] is None, hero(H))

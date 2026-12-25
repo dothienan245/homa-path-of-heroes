@@ -60,9 +60,10 @@ try:
                 st, body, hd = call(route.request.url.split(".dev", 1)[1], route.request.post_data, port, method=route.request.method); (bad.append((route.request.url, st, body[:200])) if st >= 400 else None)
                 route.fulfill(status=st, body=body, headers={"content-type": "application/json", "access-control-allow-origin": "*"})
             P.route(host + "/**", wire); g.open(); g.create_char(); P.wait_for_timeout(800)
-            r = P.evaluate("""async()=>{TEL.consent(2,true,{best:25});await new Promise(r=>setTimeout(r,900));const p={...JSON.parse(localStorage.homa_save),storyCleared:true,cl:40,boardChain:null};
-              for(let i=0;i<4;i++)p.boardChain=BOARD.clear(p,20+i);const j=await BOARD.publish(p),b=await BOARD.board(),s=await BOARD.cloud(p,true);const f=await BOARD.find(j.rc);
-              return{j,n:b&&b.total,s:s&&s.ok,f:!!(f&&f.save)}}""")
+            r = P.evaluate("""async()=>{TEL.consent(2,true,{best:25});await new Promise(r=>setTimeout(r,900));const p={...JSON.parse(localStorage.homa_save),storyCleared:true,cl:40,boardChain:null};p.achievements={...p.achievements,kills:9e5,stages:9e4};
+              for(let i=0;i<4;i++)p.boardChain=BOARD.clear(p,20+i);const j=await BOARD.publish(p),b=await BOARD.board(),s=await BOARD.cloud(p,true);const f=await BOARD.find(Object.values(JSON.parse(localStorage.homa_board).rc)[0]);   // the game may have sent the copy by itself a moment ago: then the second one waits
+              
+              return{j,n:b&&b.total,s:s&&(s.ok===1||s.error==='rate')?1:0,f:!!(f&&f.save)}}""")
             return g, r, bad
         g, r, bad = play(os.path.join(ROOT, "index.html"), "new", 8765, TEL)
         check("a hero enters the board, its copy is kept and found again", r["j"].get("ok") == 1 and r["j"]["status"] == "ok" and r["s"] == 1 and r["f"] and not bad, (r, bad))
