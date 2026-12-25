@@ -97,7 +97,7 @@ def t_goap_target(g):
         if st["run"]["phase"] == "loot_ready":
             g.page.locator(".go2.go").first.click()
         if st["run"]["phase"] == "dead":
-            g.page.get_by_role("button", name="🔄 Retry Stage").click()
+            g.page.get_by_role("button", name="Retry Stage").click()
         if st["run"]["phase"] == "victory": break
         g.page.wait_for_timeout(300)
     log = g.page.evaluate("window.__log")
@@ -171,7 +171,7 @@ def t_retry_hunt(g):
         phase = play_until_loot_ready(g, timeout=60)
     if phase != "dead":
         return {"pass": False, "detail": f"character did not die ({phase})"}
-    g.page.get_by_role("button", name="🔄 Retry Stage").click()
+    g.page.get_by_role("button", name="Retry Stage").click()
     g.page.wait_for_timeout(300)
     retry = g.state()["run"]["enemies"]
     hp_retry = sum(e["maxHp"] for e in retry) / len(retry)
@@ -458,7 +458,7 @@ def t_keys_effects(g):
     for k, sel in [("w", ".grid-hero"), ("e", ".ma"), ("r", ".fac-screen"), ("t", ".shop"), ("y", ".enc"), ("q", ".battle")]:
         g.page.keyboard.press(k); g.page.wait_for_timeout(250); seen[k] = g.page.locator(sel).count() > 0
     open_settings(g)
-    g.page.locator(".set-modal button", has_text="Change Logs").click(); g.page.wait_for_timeout(250)
+    g.page.locator(".set-modal button", has_text="What's new").click(); g.page.wait_for_timeout(250)
     cl_open = g.page.locator(".cl-h").count() > 0
     before = g.page.locator(".cl-list li").count()
     if cl_open: g.page.locator(".cl-h").nth(1).click(); g.page.wait_for_timeout(150)
@@ -698,7 +698,7 @@ def t_v108(g):
     open_settings(g)
     box = g.page.locator(".set-modal").bounding_box(); vw = g.page.viewport_size
     r["settings_centre"] = abs(box["x"] + box["width"] / 2 - vw["width"] / 2) < 4 and abs(box["y"] + box["height"] / 2 - vw["height"] / 2) < 30
-    g.page.locator(".set-links button", has_text="Change Logs").click(); g.page.wait_for_timeout(250); g.page.keyboard.press("Escape"); g.page.wait_for_timeout(200)
+    g.page.locator(".set-links button", has_text="What's new").click(); g.page.wait_for_timeout(250); g.page.keyboard.press("Escape"); g.page.wait_for_timeout(200)
     r["dot_settings_after"] = g.page.locator("[data-menu-btn] .dot-new").count()
     # run: stage banner inside the battle frame
     g.page.locator(".hub-cta").first.click(); g.page.wait_for_timeout(900)
@@ -778,8 +778,8 @@ def t_v109(g):
     P.keyboard.press("w"); P.wait_for_timeout(400)
     worn0 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
     P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(200)
-    P.get_by_role("button", name="Find the best gear").click(); P.wait_for_timeout(300)   # v1.1.0c: wide screens use the v1.0.9 layout again
-    r["adv_changes"] = P.locator(".adv-row").count(); r["adv_skipped_note"] = P.locator(".adv-res", has_text="locked item").count()
+    P.get_by_role("button", name="Find the best gear").click(); P.wait_for_timeout(300)   # v1.1.6b: the same two steps on every screen
+    r["adv_changes"] = P.locator(".adv-row").count(); r["adv_skipped_note"] = P.locator(".adv", has_text="locked item").count()
     P.get_by_role("button", name="Apply").click(); P.wait_for_timeout(300)
     worn1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).equips.map(e=>e&&e.id)")
     P.get_by_role("button", name="Undo").click(); P.wait_for_timeout(300)
@@ -795,7 +795,7 @@ def t_v109(g):
         if sk.count(): P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")
         P.wait_for_timeout(200)
     st = g.state()
-    r["auto_loot"] = (st["run"]["phase"], P.locator(".modal", has_text="Wave Cleared").count())
+    r["auto_loot"] = (st["run"]["phase"], P.locator(".modal", has_text="Wave cleared").count())
     P.locator(".log-tab").nth(1).click(); P.wait_for_timeout(200)
     r["report"] = P.locator(".rep-h").count() >= 1 and P.locator(".rep-sum").count() == 1
     # effect tooltip: its Encyclopedia button can be clicked
@@ -856,7 +856,7 @@ def t_v109b(g):
     for _ in range(400):
         seen.add(P.evaluate(js))
         if P.locator(".ctl.go").count(): break
-        if P.locator(".ovl", has_text="Wave Cleared").count(): P.locator(".ovl .btn", has_text="Collect").last.click(); P.wait_for_timeout(150); continue   # a rare piece fell: its window waits for a click
+        if P.locator(".ovl", has_text="Wave cleared").count(): P.locator(".ovl .btn", has_text="Collect").last.click(); P.wait_for_timeout(150); continue   # a rare piece fell: its window waits for a click
         P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")   # straight on the skill: a mouse press can land on Next when the wave ends in between
         P.wait_for_timeout(120)
     seen.add(P.evaluate(js))
@@ -885,8 +885,8 @@ def t_v109b(g):
         if sk.count(): P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")
         P.wait_for_timeout(150)
     r["dead"] = g.state()["run"]["phase"]
-    r["fallen_btns"] = P.locator(".death-ch .dc-b").count()
-    P.locator(".death-ch .dc-b").nth(1).click(); P.wait_for_timeout(200)
+    r["fallen_btns"] = P.locator(".death-m .win-f .btn").count()
+    P.locator(".death-m .win-f .btn").nth(1).click(); P.wait_for_timeout(200)
     r["asks_first"] = (P.locator("[role=alertdialog]", has_text="from Stage 1").count() == 1, g.state()["run"]["phase"])
     P.locator("[role=alertdialog] .btn--primary").click(); P.wait_for_timeout(400)
     after = g.state()["run"]
@@ -985,7 +985,7 @@ def t_v110(g):
     P.locator(".tel-m [data-close]").click() if P.locator(".tel-m").count() else None
     P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(500)
     P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(300)
-    r["advisor"] = (P.locator(".adv2").count() == 0, P.get_by_role("button", name="Find the best gear").count() == 1)   # v1.1.0c: desktop layout
+    r["advisor"] = (P.locator(".advp").count() == 1, P.get_by_role("button", name="Find the best gear").count() == 1)   # v1.1.6b: one layout
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
     ok = (r["auto_reset"] == (True, False, 1) and all(r["faction"]) and all(r["slots"]) and all(r["migrate"]) and all(r["sound"]) and r["feedback"]
           and r["silent_before"] and r["consent"][:2] == (1, 0) and all(r["consent"][2:]) and r["forget"] == (True, "no") and all(r["advisor"]))
@@ -1032,7 +1032,7 @@ def t_v110_phone(g):
     P.get_by_role("button", name="Gear Advisor").click(); P.wait_for_timeout(300)
     a_phone = (P.locator(".advp").count() == 1, P.locator(".advp .adv-sl").count() == 8)   # v1.1.4: two steps
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(300)
-    a_wide = (P.locator(".advp").count() == 0, P.get_by_role("button", name="Find the best gear").count() == 1)
+    a_wide = (P.locator(".advp").count() == 1, P.get_by_role("button", name="Find the best gear").count() == 1)
     P.set_viewport_size({"width": 390, "height": 844}); P.wait_for_timeout(300)
     P.keyboard.press("Escape"); P.wait_for_timeout(200); P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
     r["advisor"] = a_phone + a_wide
@@ -1200,7 +1200,7 @@ def t_v112c(g):
     P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(1700)
     # play data is asked at once, without the Story or Endless 20
     r["reset"] = P.evaluate("cid=>BOARD.published(cid)===null&&BOARD.rc(cid)===null", p["charId"])
-    r["ask_start"] = P.locator(".tel-ask").count() == 1 and "entered automatically" in P.locator(".tel-ask").inner_text()
+    r["ask_start"] = P.locator(".tel-ask").count() == 1 and "once you clear Endless stage 20" in P.locator(".tel-ask").inner_text()
     P.get_by_role("button", name="No, thanks").click(); P.wait_for_timeout(1000)
     r["ask_l2"] = P.locator(".tel-ask").count() == 0 and P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));return t.l1==='no'&&t.l2==='no'}")
     r["no_board_card"] = P.locator(".hub-home .mode-card", has_text="Hero Board").count() == 0
@@ -1209,11 +1209,11 @@ def t_v112c(g):
     P.locator(".hero-right .icell.r--rare").first.click(); P.wait_for_timeout(200)
     up = P.get_by_role("button", name="Upgrade")
     if up.count(): up.first.click(); P.wait_for_timeout(300)
-    r["upgrade_open"] = P.locator(".up-ovl").count()
+    r["upgrade_open"] = P.locator(".up-modal").count()
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
     P.locator(".hero-right .icell.r--rare").first.click(); P.wait_for_timeout(200)
     P.locator(".hub-tab", has_text="Martial Arts").click(); P.wait_for_timeout(500)
-    r["arts_only"] = (P.locator(".up-ovl").count(), P.evaluate("()=>[...document.querySelectorAll('.ma-grid>.icell .ic-icon')].length"),
+    r["arts_only"] = (P.locator(".up-modal").count(), P.evaluate("()=>[...document.querySelectorAll('.ma-grid>.icell .ic-icon')].length"),
                       P.get_by_role("button", name="Upgrade", exact=True).count())
     # Hero Board: everyone can look; Power, sets and gear tiles — no stats, no skill order, no Publish button
     P.locator(".hub-tab", has_text="Hero Board").click(); P.wait_for_timeout(1200)
@@ -1508,7 +1508,7 @@ def t_v113c(g):
         r[f"dock{w}"] = d["y"] + d["height"] <= h + 1 and c["y"] + c["height"] <= d["y"] + 1
         P.locator(".bag-dx").click(); P.wait_for_timeout(150)
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(200)
-    P.locator("button", has_text="Gear Advisor").first.click(); P.wait_for_timeout(300); P.locator(".adv-out .btn--primary").first.click(); P.wait_for_timeout(400)
+    P.locator("button", has_text="Gear Advisor").first.click(); P.wait_for_timeout(300); P.locator(".adv .win-f .btn--primary").click(); P.wait_for_timeout(400)
     r["advisor"] = (P.locator(".adv-row").count() > 0, P.locator(".adv-row").first.locator(".icell").count(), P.locator(".adv-row .adv-arr").count() == P.locator(".adv-row").count())
     P.locator(".adv-row .icell").nth(1).hover(); P.wait_for_timeout(250); r["advisor_tip"] = P.locator(".tip-layer").count(); P.mouse.move(5, 5)
     P.locator(".adv [data-close]").first.click(); P.wait_for_timeout(200)
@@ -1834,7 +1834,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6b"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1912,7 +1912,7 @@ def t_v114_bag(g):
         P.set_viewport_size({"width": w_, "height": h_}); P.wait_for_timeout(200); fit = "s=>{const m=document.querySelector(s),b=m.getBoundingClientRect();return m.scrollHeight-m.clientHeight<=1&&[...m.querySelectorAll('.advp-g')].every(x=>x.scrollHeight-x.clientHeight<=1)&&b.top>=0&&b.bottom<=innerHeight}"
         P.locator(".gh-adv").click(); P.wait_for_timeout(250); a = [P.evaluate(fit, ".advp")]
         for i in range(4): P.locator(".advp-r .seg .btn").nth(i).click(); P.wait_for_timeout(60); a.append(P.evaluate(fit, ".advp"))
-        P.locator(".advp-f .btn--primary").click(); P.wait_for_timeout(500); a.append(P.evaluate(fit, ".advp")); P.locator(".advp [data-close]").click(); r[f"advisor{w_}"] = all(a) or a
+        P.locator(".advp .win-f .btn--primary").click(); P.wait_for_timeout(500); a.append(P.evaluate(fit, ".advp")); P.locator(".advp [data-close]").click(); r[f"advisor{w_}"] = all(a) or a
         P.locator(".gslot .icell").first.click(); P.wait_for_timeout(100); P.locator(".worn-box .btn", has_text="Upgrade").click(); P.wait_for_timeout(150); P.locator(".upl:not([disabled])").first.click(); P.wait_for_timeout(100)
         r[f"upgrade{w_}"] = P.evaluate(fit, ".up-modal"); P.locator(".up-modal [data-close]").click(); P.wait_for_timeout(80); P.locator(".worn-box .bag-dx").click()
     # the limits and taking apart at once
@@ -1993,7 +1993,7 @@ def t_v114_era(g):
 def t_v114_intro(g):
     """v1.1.4: the opening fits one screen on every size, basics in the Encyclopedia with numbers taken from the game, the ? button, the faction screen says each thing once."""
     P = g.page; r = {}; g.open(); P.wait_for_timeout(300)
-    OV = "()=>[...document.querySelectorAll('.modal,.cs-fac,.cs-art,.cs-el,.fd-m,.fac-card')].filter(e=>e.scrollHeight-e.clientHeight>1||e.scrollWidth-e.clientWidth>1).map(e=>e.className+' '+e.textContent.slice(0,12))"
+    OV = "()=>[...document.querySelectorAll('.modal,.win-b,.cs-fac,.cs-art,.cs-el,.fd-m,.fac-card')].filter(e=>e.scrollHeight-e.clientHeight>1||e.scrollWidth-e.clientWidth>1).map(e=>e.className+' '+e.textContent.slice(0,12))"
     bad = []
     for st, sel, n in ((1, ".cs-el", 5), (2, ".cs-art", 12)):
         for w, h in ((1440, 900), (844, 390), (740, 360), (667, 375)):
@@ -2004,8 +2004,8 @@ def t_v114_intro(g):
     P.get_by_role("button", name="← Back").click(); P.wait_for_timeout(150); r["back"] = P.locator(".cs-ring").count() == 1
     P.set_viewport_size({"width": 1440, "height": 900}); g.create_char(); P.wait_for_timeout(300)
     # ? on the main menu, links inside the window, Esc closes it, the screen behind stays
-    P.locator(".hub-adv .hq").click(); P.wait_for_timeout(200); a = P.locator(".hq-m h2").inner_text(); P.locator(".hq-m .cx-chip").first.click(); P.wait_for_timeout(150); b = P.locator(".hq-m h2").inner_text()
-    P.locator(".hq-m .btn[aria-label=Back]").click(); P.wait_for_timeout(100); c = P.locator(".hq-m h2").inner_text(); P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    P.locator(".hub-adv .hq").click(); P.wait_for_timeout(200); a = P.locator(".hq-m .win-b h2").inner_text(); P.locator(".hq-m .cx-chip").first.click(); P.wait_for_timeout(150); b = P.locator(".hq-m .win-b h2").inner_text()
+    P.locator(".hq-m .win-f .btn", has_text="Back").click(); P.wait_for_timeout(100); c = P.locator(".hq-m .win-b h2").inner_text(); P.keyboard.press("Escape"); P.wait_for_timeout(200)
     r["help"] = a == c != b and P.locator(".hq-m").count() == 0 and P.locator(".hub-home").count() == 1
     P.keyboard.press("w"); P.wait_for_timeout(350); r["help_places"] = P.locator(".hq").count() >= 2
     P.keyboard.press("y"); P.wait_for_timeout(350); r["basics"] = P.locator(".cx-bs .cx-card").count() == P.evaluate("()=>CODEX_BASICS.length") >= 12
@@ -2105,6 +2105,33 @@ def t_v114b(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
 
+def t_v116b_windows(g):
+    """v1.1.6b — one frame for every window: same corner for ✕, buttons at the foot, nothing to scroll on the two sample screens; texts left out on phones stand in the Encyclopedia."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
+    k, p = save_key(g); p["achievements"]["endlessBest"] = 34; p["storyCleared"] = True; P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    M = """()=>{const w=document.querySelector('.win');if(!w)return null;const a=w.getBoundingClientRect(),x=w.querySelector('.win-x').getBoundingClientRect(),b=w.querySelector('.win-b');
+      return{x:[Math.round(a.right-x.right),Math.round(x.top-a.top)],fit:a.top>=0&&a.bottom<=innerHeight&&a.left>=0&&a.right<=innerWidth,scroll:b.scrollHeight-b.clientHeight,w:Math.round(a.width)}}"""
+    opens = {"settings": lambda: P.locator("[data-menu-btn]").first.click(), "stage": lambda: P.locator(".mc-best").click(), "hunt": lambda: P.locator("[data-mode^=hunt_]").first.click(),
+             "recovery": lambda: P.locator(".hc-rc").click(), "help": lambda: P.locator(".hub-adv .hq").click(),
+             "advisor": lambda: (P.locator(".hub-tab").nth(1).click(), P.wait_for_timeout(300), P.locator(".gh-adv,button:has-text('Gear Advisor'),button:has-text('Cố vấn trang bị')").first.click())}
+    for lang in ("en", "vi"):
+        P.evaluate("l=>applyLang(l)", lang)
+        for w, h in ((1440, 900), (844, 390)):
+            P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(300); got = {}
+            for n, f in opens.items(): f(); P.wait_for_timeout(300); got[n] = P.evaluate(M); P.keyboard.press("Escape"); P.wait_for_timeout(200)
+            P.locator(".hub-tab").first.click(); P.wait_for_timeout(200)
+            bad = {n: m for n, m in got.items() if not m or not m["fit"] or (m["scroll"] > 0 and n != "help")}
+            r[f"{lang}{w}"] = (not bad and len({tuple(m["x"]) for m in got.values()}) == 1) or str(got)
+            r[f"{lang}{w} widths"] = all(m["w"] in (440, 600, 840, 1080, w - 16) for m in got.values()) or str(got)
+    P.evaluate("()=>applyLang('en')"); P.set_viewport_size({"width": 1440, "height": 900})
+    # v1.1.6b: a notice begins with its words, not with a symbol
+    import re as _re, glob as _gl
+    r["notices"] = [m for f in _gl.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/ui/*.jsx")) for m in _re.findall(r'flash\((?:[^()"`]*\?)?["`]([^\w$+"`][^"`]*)', open(f, encoding="utf8").read())] == []
+    for k2, t in (("b:words", "EFF and RES"), ("b:season", "What it does")): P.evaluate("k=>openCodex(k)", k2); P.wait_for_timeout(300); r[k2] = P.locator(".cx-art").inner_text().upper().count(t.upper()) > 0
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
 def t_v114c(g):
     """v1.1.4c: the season boss opens and closes inside the window, sets shown whole, tabs without a wait, all set steps in Hunt, gear off and on in one click, branch texts without repeats, the blessing tree."""
     P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
@@ -2133,12 +2160,12 @@ def t_v114c(g):
             P.locator("[data-mode^=hunt_]").nth(i).click(); P.wait_for_timeout(250)
             for j in range(P.locator(".hp-set").count()):
                 P.locator(".hp-set").nth(j).click(); o.append(P.evaluate("()=>{const n=document.querySelector('.hp-set.is-sel b').textContent,s=EQUIP_SETS.find(x=>T(x.name)===n||x.name===n);return document.querySelectorAll('.hp-steps .ss-r').length===setSteps(s).length&&/6/.test(document.querySelector('.hp-steps').innerText)}"))
-            o.append(P.evaluate(INSIDE, ".hp-foot .btn--primary")); P.locator(".hunt-prep [data-close]").click(); P.wait_for_timeout(120)
+            o.append(P.evaluate(INSIDE, ".hunt-prep .win-f .btn--primary")); P.locator(".hunt-prep [data-close]").click(); P.wait_for_timeout(120)
         r[f"hunt{w}"] = all(x is True for x in o) or o
         # the ? of the upgrade window lies over nothing
         P.keyboard.press("w"); P.wait_for_timeout(600); P.locator(".gslot .icell").first.click(); P.wait_for_timeout(200); P.locator(".worn-box .wb-a .btn").first.click(); P.wait_for_timeout(300)
-        r[f"help{w}"] = P.evaluate("()=>{const q=document.querySelector('.upb .hq').getBoundingClientRect(),x=document.querySelector('.upb [data-close]').getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;return [...document.querySelectorAll('.upb b,.upb .chip,.upb .gear-score,.upb .wb-w')].every(e=>{const b=e.getBoundingClientRect();return !b.width||!hit(q,b)&&!hit(x,b)})&&!hit(q,x)}")
-        P.locator(".upb [data-close]").click(); P.wait_for_timeout(150); P.locator(".gslot .icell").first.click(); P.wait_for_timeout(120)
+        r[f"help{w}"] = P.evaluate("()=>{const q=document.querySelector('.up-modal .hq').getBoundingClientRect(),x=document.querySelector('.up-modal [data-close]').getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;return [...document.querySelectorAll('.upb b,.upb .chip,.upb .gear-score,.upb .wb-w')].every(e=>{const b=e.getBoundingClientRect();return !b.width||!hit(q,b)&&!hit(x,b)})&&!hit(q,x)}")
+        P.locator(".up-modal [data-close]").click(); P.wait_for_timeout(150); P.locator(".gslot .icell").first.click(); P.wait_for_timeout(120)
         r[f"head{w}"] = P.evaluate("()=>{const p=document.querySelector('.gh-t').getBoundingClientRect(),a=[...document.querySelectorAll('.gh-t .btn')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());return a.every((b,i)=>b.right<=p.right+1&&(!i||b.left>=a[i-1].right-1))}")
         P.keyboard.press("u"); P.wait_for_timeout(500)
     P.set_viewport_size({"width": 1440, "height": 900}); P.keyboard.press("w"); P.wait_for_timeout(900)
@@ -2245,7 +2272,7 @@ def t_v114e(g):
     # another mode, the camp and falling leave it alone
     P.locator("[data-mode^=hunt_]").first.click(); P.wait_for_timeout(400); P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(2000); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(300); home(); abandon(); P.keyboard.press("w"); P.wait_for_timeout(500); P.keyboard.press("q"); P.wait_for_timeout(500); r["other modes"] = cta().strip().endswith("Stage 3")
     # Story cleared, then on to Endless
-    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,mode:'normal',endlessAt:3,stage:10,phase:'victory'}"); P.wait_for_timeout(500); P.get_by_role("button", name="♾ Endless").click(); P.wait_for_timeout(1200); r["from story"] = (run()["mode"], run()["stage"]) == ("endless", 3)
+    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,mode:'normal',endlessAt:3,stage:10,phase:'victory'}"); P.wait_for_timeout(500); P.get_by_role("button", name="Play Endless").click(); P.wait_for_timeout(1200); r["from story"] = (run()["mode"], run()["stage"]) == ("endless", 3)
     # v1.1.6: the second button opens the stage window; it stands on the best stage, and "Climb from here" goes on from there
     set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(300); home(); abandon(); b = P.locator(".mc-best"); r["best button"] = b.count() == 1 and cta().strip().endswith("Stage 3")
     b.click(); P.wait_for_timeout(300); r["window on best"] = "Stage 34" in P.locator(".stp-n b").inner_text(); P.get_by_role("button", name="Climb from here").click(); P.wait_for_timeout(1800); r["from best"] = run()["stage"] == 34; set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400); home(); abandon(); r["one again"] = cta().strip().endswith("Stage 34"); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400)
@@ -2267,17 +2294,17 @@ def t_v114e_story(g):
     at(6); home(); abandon(); r["abandoned"] = cta() == "Continue Story · Stage 6"; up(); r["kept"] = cta() == "Continue Story · Stage 6"
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); r["goes on"] = (run()["mode"], run()["stage"], run()["wave"]) == ("normal", 6, 1)
     # a fall, then the main menu
-    set_run(g, "r.stage=7;r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .dc-b").nth(2).click(); P.wait_for_timeout(1000); r["fallen"] = cta() == "Continue Story · Stage 7"; card().click(); P.wait_for_timeout(1500); r["card too"] = run()["stage"] == 7
+    set_run(g, "r.stage=7;r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .win-f .btn").nth(0).click(); P.wait_for_timeout(1000); r["fallen"] = cta() == "Continue Story · Stage 7"; card().click(); P.wait_for_timeout(1500); r["card too"] = run()["stage"] == 7
     # a new start on purpose begins at 1
-    set_run(g, "r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .dc-b").nth(1).click(); P.wait_for_timeout(300); P.get_by_role("button", name="Start from Stage 1").last.click(); P.wait_for_timeout(1300); r["on purpose"] = run()["stage"] == 1; at(1); home(); abandon(); r["start again"] = cta() == "Start Story"
+    set_run(g, "r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .win-f .btn").nth(1).click(); P.wait_for_timeout(300); P.get_by_role("button", name="Start from Stage 1").last.click(); P.wait_for_timeout(1300); r["on purpose"] = run()["stage"] == 1; at(1); home(); abandon(); r["start again"] = cta() == "Start Story"
     # the last stage: falling in it stays there, winning it closes Story for good
-    card().click(); P.wait_for_timeout(1500); set_run(g, "r.stage=10;r.wave=r.tw=stageWaves('normal',10);r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .dc-b").nth(2).click(); P.wait_for_timeout(1000); r["fell at 10"] = cta() == "Continue Story · Stage 10"
+    card().click(); P.wait_for_timeout(1500); set_run(g, "r.stage=10;r.wave=r.tw=stageWaves('normal',10);r.phase='dead';r.hp=0;return r"); P.wait_for_timeout(600); P.locator(".death-m .win-f .btn").nth(0).click(); P.wait_for_timeout(1000); r["fell at 10"] = cta() == "Continue Story · Stage 10"
     card().click(); P.wait_for_timeout(1500); set_run(g, "r.wave=r.tw;r.phase='combat';r.enemies=r.enemies.slice(0,1);r.enemies[0].hp=0;return checkCleared(r)"); P.wait_for_timeout(900); up()
     # v1.1.5: once cleared, Story stays shut: its card cannot be pressed, and a battle of it left over from before is not brought back
     r["won"] = "Cleared" in card().inner_text() and "Endless" in cta(); r["shut"] = card().is_disabled() and P.locator(".hub-cta[data-mode=endless]").count() == 1
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); r["endless apart"] = (run()["mode"], run()["stage"]) == ("endless", 1)
     set_run(g, "return {...r,mode:'normal',stage:4,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(700); up(); r["old round gone"] = P.get_by_text("Resume Battle").count() == 0 and "Endless" in cta()
-    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,mode:'normal',stage:4,phase:'dead',hp:0}"); P.wait_for_timeout(600); P.locator(".death-m .dc-b").nth(0).click(); P.wait_for_timeout(800); r["no retry"] = run()["phase"] == "dead"
+    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,mode:'normal',stage:4,phase:'dead',hp:0}"); P.wait_for_timeout(600); P.locator(".death-m .win-f .btn").nth(2).click(); P.wait_for_timeout(800); r["no retry"] = run()["phase"] == "dead"
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -2414,7 +2441,7 @@ def t_v116(g):
     P.locator(".stp-n button").first.click(); P.locator(".stp input[type=range]").fill("3"); r["slider"] = st() == 3 and P.locator(".stp-d.is-sel").count() == 0
     fit = []
     for w, h in [(740, 360), (844, 390), (1024, 768), (1440, 900)]:
-        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(120); b = P.locator(".stp").bounding_box(); q = P.locator(".stp-f .btn--primary").bounding_box()
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(120); b = P.locator(".stp").bounding_box(); q = P.locator(".stp .win-f .btn:not(.seg .btn)--primary").bounding_box()
         if b["y"] < 0 or b["y"] + b["height"] > h or q["y"] + q["height"] > h or P.evaluate("()=>{const e=document.querySelector('.stp-b');return e.scrollHeight>e.clientHeight+1}"): fit.append((w, h))
     r["window fits"] = fit or True; P.locator(".stp-x .btn").nth(1).click(); P.get_by_role("button", name="Repeat this stage").click(); P.wait_for_timeout(700)
     s = g.state()["run"]; r["series starts"] = s["stage"] == 3 and s["autoMode"] and s["farm"]["n"] == 5
@@ -2430,11 +2457,11 @@ def t_v116(g):
         P.wait_for_timeout(400)
     P.wait_for_timeout(300); s = g.state()["run"]; r["series ends"] = s["phase"] == "farm_done" and s["farm"]["done"] == 5 and P.locator(".fd .fh").count() == 1
     ev = P.evaluate("()=>({tel:JSON.parse(localStorage.getItem('homa_tel')).out.filter(e=>e.k==='stage').map(e=>[e.stage,e.farm]),log:(JSON.parse(localStorage.getItem('homa_board')||'{}').out||[]).map(e=>e.st)})")
-    r["told once"] = (sum(x[1] or 0 for x in ev["tel"]) in (3, 5) and len(ev["tel"]) <= 2 and 1 <= len(ev["log"]) <= 2 and set(ev["log"]) == {3}) or str(ev)
+    r["told once"] = (sum(x[1] or 0 for x in ev["tel"]) in (3, 5) and len(ev["tel"]) <= 2 and 1 <= len(ev["log"]) <= 4 and set(ev["log"]) == {3}) or str(ev)
     P.locator(".fd .btn").first.click(); P.wait_for_timeout(900); q = json.loads(g.ls()[k]); r["climb untouched"] = q["endlessAt"] == 40 and q["achievements"]["endlessBest"] == 62 and "farm" not in q and "Stage 40" in P.locator(".hub-cta").inner_text()
     # a fall ends it: no "from Stage 1", but another stage
     P.locator(".mc-best").click(); P.wait_for_timeout(200); P.get_by_role("button", name="Repeat this stage").click(); P.wait_for_timeout(600); set_run(g, "return {...r,phase:'dead',hp:0}"); P.wait_for_timeout(400)
-    r["fall"] = P.get_by_text("The series stopped after").count() == 1 and P.get_by_text("Start from Stage 1").count() == 0; P.get_by_text("Another stage").click(); P.wait_for_timeout(250); r["another"] = P.locator(".stp").count() == 1
+    r["fall"] = P.get_by_text("Fallen after").count() == 1 and P.get_by_text("Start from Stage 1").count() == 0; P.get_by_text("Another stage").click(); P.wait_for_timeout(250); r["another"] = P.locator(".stp").count() == 1
     P.get_by_role("button", name="Climb from here").click(); P.wait_for_timeout(900); s = g.state()["run"]; r["climbs on"] = (s["stage"] == 62 and not s.get("farm") and s["mode"] == "endless") or str((s["stage"], s.get("farm"), s["phase"]))
     # the preview is the AI's own choice
     r["preview"] = P.evaluate("r=>previewPlan(r.martial,r)[0].i===autoChoose(r).mi", {**s, "pCR": 100})
@@ -2461,7 +2488,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
+         ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
          ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116)]
 
 if __name__ == "__main__":

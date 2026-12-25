@@ -1,5 +1,4 @@
 /* ===== v1.1.6: the stage window and the series of repeats ===== */
-.stp{max-width:760px;text-align:left;display:flex;flex-direction:column;overflow:hidden}.stp>.modal-h,.stp-f{flex:none}
 .stp-b{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--sp-5);min-height:0;overflow:auto}.stp-b:not(:has(.stp-m)){grid-template-columns:1fr}
 .stp-l{display:flex;flex-direction:column;gap:12px;align-items:stretch}.stp-l .mc-rec{align-self:center;margin:0}
 .stp-n{display:flex;align-items:center;gap:6px}.stp-n b{flex:1;text-align:center;font-size:var(--fs-xl);white-space:nowrap}.stp-n .sp-st{min-width:44px;min-height:44px;padding:0 6px;font-weight:600}
@@ -7,7 +6,6 @@
 .stp-r{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}.stp-r th{font-weight:400;text-align:left;padding:5px 0;color:var(--text)}.stp-r th:not(:first-child),.stp-r td{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.stp-r tbody tr{border-top:1px solid var(--line)}
 .stp-m .panel-t{margin-bottom:8px}.stp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .btn.stp-d{flex-direction:column;gap:2px;min-height:64px;height:auto;padding:6px 4px;font-size:var(--fs-sm);line-height:1.15;white-space:normal}.stp-d .item-ic{font-size:1.5rem;line-height:1.2}
-.stp-f{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--line)}
 .stp-x{display:flex;align-items:center;gap:10px}.stp-x .seg .btn{min-width:44px;min-height:40px}
 .fh{display:flex;flex-direction:column;gap:8px;padding:10px 14px;text-align:left}.fh-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.fh-r>b:first-child{min-width:9.5em}
 .death-top .fh{margin-bottom:var(--sp-3)}
@@ -15,9 +13,9 @@
 .err-pg button+button{margin-left:8px}.err-pg button:disabled{opacity:.6}
 @media(max-width:720px) and (orientation:portrait){.stp-b{grid-template-columns:1fr}}
 @media(max-height:500px) and (orientation:landscape){
-  .stp.panel{max-width:min(820px,96vw);padding:8px 14px}.stp>.modal-h{margin-bottom:4px}.stp-b{gap:18px}.stp-l{gap:6px}.stp-n b{font-size:var(--fs-lg)}.stp-n .sp-st{min-height:40px}
+  .stp-b{gap:18px}.stp-l{gap:6px}.stp-n b{font-size:var(--fs-lg)}.stp-n .sp-st{min-height:40px}
   .stp-r th,.stp-r td{padding:3px 0}.stp-g{gap:5px}.btn.stp-d{min-height:52px;padding:3px;font-size:var(--fs-xs)}.stp-d .item-ic{font-size:1.2rem}.stp-m .panel-t{margin-bottom:4px}
-  .stp-f{margin-top:8px;padding-top:8px;flex-wrap:nowrap}.stp-f .btn-lg{min-height:40px;padding:0 16px}
+  
   .fh{padding:6px 10px;gap:5px;font-size:var(--fs-sm)}}
 /* low computer screens: a branch is named beside its point, not over it, so the names of two skills no longer meet, and the three flows leave room for the page under them */
 @media(min-width:1101px) and (min-height:501px) and (max-height:880px){.ma .ma-bd{overflow-y:auto}.ma-sk{flex:1 0 auto}.ma-nn,.ma-nn.dn{left:auto;right:calc(50% + 15px);transform:translate(0,-50%);padding:0 5px;border-radius:3px;background:color-mix(in srgb,var(--panel) 82%,transparent)}

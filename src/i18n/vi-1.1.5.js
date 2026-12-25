@@ -1,11 +1,11 @@
 // v1.1.5
 Object.assign(I18N_VI,{
-  "The 20 heroes with the most damage to the season boss":"20 anh hùng gây sát thương cao nhất lên Boss mùa","Nobody has fought the season boss yet.":"Chưa ai giao đấu Boss mùa.",
-  "not yet in the ranking: fight the season boss":"chưa có hạng: hãy giao đấu Boss mùa",
+  "The 20 heroes with the most damage to the season boss":"20 anh hùng gây sát thương cao nhất lên boss mùa","Nobody has fought the season boss yet.":"Chưa ai giao đấu boss mùa.",
+  "not yet in the ranking: fight the season boss":"chưa có hạng: hãy giao đấu boss mùa",
   "Kept on this device: the server cannot be reached now, it is sent again on its own":"Đã lưu trên máy này: chưa kết nối được máy chủ, game sẽ tự gửi lại",
   "How much":"Mức chỉ số","Each stat shows the range it can land in. The new line is never worth more than the line was at first.":"Mỗi chỉ số hiện khoảng giá trị có thể nhận. Dòng mới không bao giờ đáng giá hơn dòng ban đầu.",
   "A line with a high number and many growths, but a stat you do not need.":"Dòng có số cao, đã tăng nhiều lần, nhưng là chỉ số bạn không cần.",
-  "Story: 10 stages, played through once; clearing it opens the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes.":"Cốt truyện: 10 ải, chơi trọn một lần; vượt xong thì mở các chế độ khác. Vô Tận: không có ải cuối. Săn: rơi bộ trang bị bạn chọn. Bảng Anh Hùng: Boss mùa và giao đấu với anh hùng khác.",
+  "Story: 10 stages, played through once; clearing it opens the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes.":"Cốt truyện: 10 ải, chơi trọn một lần; vượt xong thì mở các chế độ khác. Vô tận: không có ải cuối. Săn: rơi bộ trang bị bạn chọn. Bảng Anh Hùng: Boss mùa và giao đấu với anh hùng khác.",
   "no cooldown":"không hồi chiêu","1 · Difficulty":"1 · Độ khó","2 · Set to hunt":"2 · Bộ muốn săn"
 });
 Object.assign(I18N_VI_NUM,{"Updated at #:#":"Cập nhật lúc #:#","Best Stage #":"Cao nhất: ải #","cooldown #":"hồi chiêu #","Recommended ~# · you #":"Khuyên dùng ~# · bạn #"});

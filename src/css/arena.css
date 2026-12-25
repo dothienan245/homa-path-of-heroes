@@ -133,8 +133,8 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-height:500px) and (orientation:landscape){.hero-right .bag-det{bottom:-6px}.bag-det{max-height:58dvh;padding:6px 8px;font-size:var(--fs-xs)}.bag-det .up-pic{flex-basis:44px;width:44px;height:44px}.bag-det .mb-2{margin-bottom:2px}.bag-det .mt-2{margin-top:4px}.bag-det .sub-l{display:inline-block;width:49%;box-sizing:border-box}
   .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 60px)!important}}
 /* v1.1.3c: gear advisor — worn → suggested, as pictures */
-.adv .adv-ch,.adv2 .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
-.adv .adv-row,.adv2 .adv-row{display:flex;align-items:center;gap:7px;padding:6px;min-width:0}
+.adv .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
+.adv .adv-row{display:flex;align-items:center;gap:7px;padding:6px;min-width:0}
 .adv-swap{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}.adv-swap .icell{--cell:42px;width:42px;height:42px}.adv-arr{font-size:1.1rem;color:var(--gold);line-height:1}
 .adv .adv-why{display:flex;flex-direction:column;gap:1px;font-size:var(--fs-xs);line-height:1.3;color:inherit;font-weight:600;min-width:0;white-space:nowrap}
 /* rarity tags */
@@ -142,10 +142,10 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .hb-arts{display:flex;align-items:center;gap:5px;min-width:0}.hb-arts .hb-sets{min-width:0}
 [data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .hb-unvb.c-w{color:#7a4a00}
 /* v1.1.3c: recovery code window */
-.rcv-m{display:flex;flex-direction:column;gap:var(--sp-3)}.rcv-s{padding:10px 12px}.rcv-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rcv-m .win-b{display:flex;flex-direction:column;gap:var(--sp-3)}.rcv-s{padding:10px 12px}.rcv-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rcv-v{font-size:1.5rem;letter-spacing:.12em;font-variant-numeric:tabular-nums}.rcv-in{letter-spacing:.1em;font-size:var(--fs-md)!important;min-height:var(--h-ctl);min-width:0}
 .rcv-hit{display:flex;align-items:center;gap:10px}.rcv-face{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);display:grid;place-items:center;overflow:hidden}
-@media (max-height:500px) and (orientation:landscape){.rcv-m{gap:6px;max-width:min(720px,94vw)!important}}
+@media (max-height:500px) and (orientation:landscape){.rcv-m .win-b{gap:6px}}
 /* v1.1.3c: the main menu shows the hero in an upright frame, name and rank beside it */
 .hub-char .hc-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--sp-3);align-items:center;text-align:left;flex:1 0 auto;min-height:0}
 .hub-char .hc-fig{width:100%;height:auto;min-height:0;max-height:none;flex:none;aspect-ratio:3/4;padding:6px;gap:0;overflow:hidden;position:relative;border:1px solid var(--line-strong);

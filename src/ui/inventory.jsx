@@ -26,7 +26,7 @@ function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose})
     <DetHead it={it} worn/>
     <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{r1(mainStatValue(it))}</b></div>
     <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{r1(subStatValue(it,x))}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
-    <div className="wb-a"><button className="btn btn--s" disabled={locked} onClick={()=>onSelectForUpgrade(it,fi)}>⚒ Upgrade</button>
+    <div className="wb-a"><button className="btn btn--s" disabled={locked} onClick={()=>onSelectForUpgrade(it,fi)}><span className="ph-x">⚒ </span>Upgrade</button>
       <button className={`btn btn--s ${it.locked?"c-hp":""}`} disabled={locked} onClick={()=>onToggleLock(fi)}>{it.locked?"🔓 Unlock":"🔒 Lock"}</button>
       <button className="btn btn--s btn--danger" disabled={locked} onClick={()=>onUneq(fi)}>✕ Unequip</button></div>
   </div>}
@@ -43,7 +43,7 @@ function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgra
       onDouble={()=>{if(e&&!locked)onUneq(i)}} onClick={()=>{tip.hide();setShown(e&&shown!==id?id:null)}}
       onEnter={ev=>e&&fi!==i&&tip.show(ev,e)} onLeave={tip.hide}/><span className="gs-l">{slot.name}</span></div>};
   return <div className={`gear-doll${fi>=0?" has-sel":""}`}>
-    {locked&&<div className="fs-xs c-2">🔒 In combat — gear changes wait until the wave ends</div>}
+    {locked&&<div className="fs-xs c-2">In combat — gear changes wait until the wave ends</div>}
     <div className="gd-main">
       <div className="gd-col">{PD_L.map(cell)}</div>
       <div className="gd-fig"><HeroPic elem={run.elemId}/></div>
@@ -69,18 +69,18 @@ function ItemsList({run,onUse,locked}){
   const idxOf=pred=>inv.findIndex(pred);const rows=[];
   [1,2,3].forEach(t=>{const n=bookCount(inv,t);const mv=m?.moves?.[t-1];const lv=mv?.skillLv||0;
     rows.push({k:"sb"+t,icon:SKILLBOOK_ICONS[t-1],name:`Manual ${t}`,n,
-      where:mv?`Raises ${mv.name} by +1 (now +${lv}/15)`:"Raises a skill of the equipped art by +1",
+      where:mv?`${mv.name} · +${lv}/15`:"Raises one skill",
       act:n>0&&mv&&lv<15&&!locked?{l:"Read",f:()=>onUse(idxOf(x=>x.subtype==="skillbook"&&x.tier===t))}:null})});
-  rows.push({k:"enh",icon:"\uE05F",name:"Enhance Stone",n:invCount(inv,"enhance_stone"),where:"Upgrade box of a +15 item: every line +8%, once"});
-  rows.push({k:"rf",icon:"\uE060",name:"Reforge Stone",n:invCount(inv,"reforge_stone"),where:"Upgrade box of a +15 item: changes one line"});
-  PILL_NAMES.forEach((nm,r)=>{const n=pillCount(run,r);if(n>0||r===rr)rows.push({k:"pill"+r,icon:PILL_ICONS[r],name:nm,n,where:`Rank-up at Lv.${(r+1)*10} (Rank panel)`})});
-  rows.push({k:"reset",icon:"🔮",name:"Attunement Stone",n:run.resetPills||0,where:"Changes your faction (Factions tab)"});
+  rows.push({k:"enh",icon:"\uE05F",name:"Enhance Stone",n:invCount(inv,"enhance_stone"),where:"+8% to every stat of a +15 piece"});
+  rows.push({k:"rf",icon:"\uE060",name:"Reforge Stone",n:invCount(inv,"reforge_stone"),where:"Swaps one stat of a +15 piece"});
+  PILL_NAMES.forEach((nm,r)=>{const n=pillCount(run,r);if(n>0||r===rr)rows.push({k:"pill"+r,icon:PILL_ICONS[r],name:nm,n,where:`Rank-up at Lv.${(r+1)*10}`})});
+  rows.push({k:"reset",icon:"🔮",name:"Attunement Stone",n:run.resetPills||0,where:"Joins another faction"});
   return <div className="items-list">
     {rows.map(r=><div key={r.k} className={`inset item-row${r.n?"":" none"}`}>
       <span className="item-ic big">{r.icon}</span><span className="item-n"><b>{r.name}</b><span className="fs-xs c-2">{r.where}</span></span>
       <span className="item-c">{`×${r.n}`}</span>{r.act?<button className="btn btn--sm" onClick={r.act.f}>{r.act.l}</button>:<span className="item-pad"/>}
     </div>)}
-    <div className="inset item-row"><span className="item-ic big">⚒</span><span className="item-n"><b>Upgrade dust</b><span className="fs-xs c-2">Levels gear of the same slot</span></span>
+    <div className="inset item-row"><span className="item-ic big">⚒</span><span className="item-n"><b>Upgrade dust</b><span className="fs-xs c-2">Raises gear</span></span>
       <span className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore?.[sl.id]||0}</span>)}</span></div>
   </div>;
 }
@@ -236,7 +236,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
         </React.Fragment>}
         <div className="row gap-1 mt-2">
           {isEq&&<button onClick={()=>{onEquip(si);setSelInvIdx(-1)}} className="btn btn--s f1">Equip</button>}
-          {isEq&&<button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(it,si);setSelInvIdx(-1)}} className="btn btn--s f1">⚒ Upgrade</button>}
+          {isEq&&<button onClick={()=>{if(onSelectForUpgrade)onSelectForUpgrade(it,si);setSelInvIdx(-1)}} className="btn btn--s f1"><span className="ph-x">⚒ </span>Upgrade</button>}
           {isEq&&<button onClick={()=>onToggleLockInv(si)} className={`btn btn--s f1 ${it.locked?"c-hp":"c-2"}`}>
             {it.locked?"🔓":"🔒"}</button>}
           {(()=>{const ck=it.setId?"set:"+it.setId:null;

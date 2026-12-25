@@ -1,14 +1,14 @@
 // v1.1.3c: strings that were still shown in English
 Object.assign(I18N_VI,{
   "Auto is on":"Tự động đang bật","Auto is off":"Tự động đang tắt","Battle controls":"Điều khiển trận đấu",
-  "Not now":"Để sau","These three blessings are kept until you rank up.":"Ba phúc lành này được giữ nguyên cho tới khi bạn thăng bậc.",
-  "Main stat":"Chỉ số chính","Any":"Bất kỳ","Clear the search":"Xoá ô tìm kiếm","Make the log large":"Phóng to nhật ký","Make the log small":"Thu nhỏ nhật ký",
+  "Not now":"Để sau","These three blessings are kept until you rank up.":"Ba phúc tinh này được giữ nguyên cho tới khi bạn thăng bậc.",
+  "Main stat":"Chỉ số chính","Any":"Bất kỳ","Clear the search":"Xóa ô tìm kiếm","Make the log large":"Phóng to nhật ký","Make the log small":"Thu nhỏ nhật ký",
   "Filter by school":"Lọc theo lưu phái","Filter by tier":"Lọc theo bậc","Filter by rarity":"Lọc theo độ hiếm","Filter by type":"Lọc theo loại","Filter by set":"Lọc theo bộ",
   "New: the server keeps a copy of your save, so your recovery code brings this hero back on any device. It is part of the play data you share.":"Mới: máy chủ giữ một bản lưu của bạn, nhờ đó mã khôi phục lấy lại được nhân vật này trên mọi thiết bị. Bản lưu nằm trong dữ liệu chơi bạn đã chia sẻ.",
-  "See my code":"Xem mã của tôi","The copy is off":"Đã tắt bản lưu máy chủ","The copy was removed from the server":"Đã xoá bản lưu khỏi máy chủ",
+  "See my code":"Xem mã của tôi","The copy is off":"Đã tắt bản lưu máy chủ","The copy was removed from the server":"Đã xóa bản lưu khỏi máy chủ",
   "The copy on the server is off, so the code cannot bring this hero back.":"Bản lưu máy chủ đang tắt nên mã không lấy lại được nhân vật này.",
   "Equip":"Trang bị","Reforge to:":"Rèn lại thành:","Reroll":"Quay lại chỉ số","Also:":"Thêm:","Immortality Achieved":"Chứng thành Bất tử",
-  "☰ Menu":"☰ Menu chính","This skill is at +15":"Chiêu này đã đạt +15","No martial art":"Chưa có công pháp","Need 2+ martial arts to fuse":"Cần ít nhất 2 công pháp để dung hợp",
+  "☰ Menu":"☰ Màn chính","This skill is at +15":"Chiêu này đã đạt +15","No martial art":"Chưa có công pháp","Need 2+ martial arts to fuse":"Cần ít nhất 2 công pháp để dung hợp",
   "Select an art from inventory →":"Chọn một công pháp trong túi →","Choose a language. You can change it later from the ⚙ icon at the top right.":"Chọn ngôn ngữ. Có thể đổi lại ở biểu tượng ⚙ góc trên bên phải.",
   "Neutral faction":"Phe trung lập","Favor — no milestones reached yet":"Thiện cảm — chưa đạt mốc nào","Rivalry — no penalties yet":"Kình địch — chưa có bất lợi nào",
   "School to dismantle":"Lưu phái cần phân rã","Tier to dismantle":"Bậc cần phân rã","Gear type to sell":"Loại trang bị cần dọn","Set to sell":"Bộ cần dọn","Highest rarity to remove":"Độ hiếm cao nhất sẽ dọn",
@@ -30,7 +30,7 @@ Object.assign(I18N_VI,{
   "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device":"Một bản lưu của bạn, cập nhật khi bạn chơi, để mã khôi phục lấy lại được nhân vật trên thiết bị khác",
 });
 Object.assign(I18N_VI_NUM,{
-  "Manual #: raises this skill by #":"Sách võ #: tăng chiêu này #","→ # Dust":"→ # Bụi","Step # of #":"Bước # trên #","reached #!":"đạt #!","# locked item stayed in the bag.":"# món đã khóa vẫn ở trong túi.","# locked items stayed in the bag.":"# món đã khóa vẫn ở trong túi.",
+  "Manual #: raises this skill by #":"Sách võ #: tăng chiêu này #","→ # Dust":"→ # bụi","Step # of #":"Bước # trên #","reached #!":"đạt #!","# locked item stayed in the bag.":"# món đã khóa vẫn ở trong túi.","# locked items stayed in the bag.":"# món đã khóa vẫn ở trong túi.",
   "# locked item in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).":"# món đã khóa trong túi không được tính (đồ khóa không di chuyển; mở khóa để trợ lý dùng tới).",
   "# locked items in the bag stayed out (locked gear does not move — unlock it to let the advisor use it).":"# món đã khóa trong túi không được tính (đồ khóa không di chuyển; mở khóa để trợ lý dùng tới).",
 });

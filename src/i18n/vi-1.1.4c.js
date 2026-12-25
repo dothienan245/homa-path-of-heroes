@@ -14,5 +14,5 @@ Object.assign(I18N_VI,{
   "An upgrade branch says only what it gives at +5, +10 or +15":"Nhánh nâng cấp chỉ ghi hiệu quả nhận được ở mốc +5, +10 hoặc +15",
   "The tree answers at once: flowers open and close, the branch bends to its new place, and a second click on the tree picks what you point at":"Cây phúc tinh phản hồi ngay: hoa nở và khép, cành uốn sang chỗ mới, và bấm lần nữa ngay trên cây là chọn",
   "A new path at Lv.10 starts its own branches at Lv.20 and Lv.90 again":"Đổi hướng ở Cấp 10 thì hai nhánh riêng ở Cấp 20 và Cấp 90 được chọn lại từ đầu",
-  "Speed":"Tốc độ","A new path clears the picks of Lv.20 and Lv.90; choose them again on that path.":"Đổi hướng sẽ xóa lựa chọn ở Cấp 20 và Cấp 90; hãy chọn lại theo hướng mới."
+  "Speed":"Tốc độ","A new path clears the picks of Lv.20 and Lv.90; choose them again on that path.":"Đổi hướng sẽ xóa lựa chọn ở cấp 20 và cấp 90; hãy chọn lại theo hướng mới."
 });

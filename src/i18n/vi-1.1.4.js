@@ -3,7 +3,7 @@ Object.assign(I18N_VI,{
   "Blessing tree":"Cây phúc tinh","Blessings":"Phúc tinh","Choose":"Chọn","Duels":"Song đấu",
   "You are on another path":"Bạn đang theo hướng khác",
   "Blessings cannot be changed during a battle":"Không đổi được phúc tinh khi đang giao đấu",
-  "Choose a path at Lv.10 first.":"Hãy chọn hướng ở mốc Cấp 10 trước.",
+  "Choose a path at Lv.10 first.":"Hãy chọn hướng ở mốc cấp 10 trước.",
   "Path":"Hướng","School":"Lưu phái","When a battle starts":"Khi vào trận","Foundation":"Nền tảng","When you are below half HP":"Khi máu dưới một nửa",
   "Against which enemy":"Mạnh hơn trước ai","Tempo":"Nhịp trận","Peak":"Đỉnh",
   "Assault":"Công","Guard":"Thủ","Haste":"Tốc","Keen Edge":"Bạo Kích","Armor Breaker":"Xuyên Giáp","Battle Trance":"Chiến Ý","Riposte":"Phản Đòn","Evergreen":"Trường Sinh",
@@ -15,15 +15,15 @@ Object.assign(I18N_VI,{
   "Blessings count in duels":"Phúc tinh có tính trong song đấu",
   "Rank-up":"Thăng bậc",
   "How it works":"Cách hoạt động",
-  "Each rank-up, from Lv.10 to Lv.90, gives one blessing out of three. Everybody gets the same choices; nothing is drawn by luck.":"Mỗi lần thăng bậc, từ Cấp 10 tới Cấp 90, bạn chọn một trong ba phúc tinh. Ai cũng có cùng lựa chọn, không có may rủi.",
-  "Lv.10 picks a path. Lv.20 and Lv.90 belong to that path; the ranks between are the same for all paths.":"Cấp 10 chọn hướng. Cấp 20 và Cấp 90 thuộc riêng hướng đó; các mốc ở giữa dùng chung cho mọi hướng.",
+  "Each rank-up, from Lv.10 to Lv.90, gives one blessing out of three. Everybody gets the same choices; nothing is drawn by luck.":"Mỗi lần thăng bậc, từ cấp 10 tới cấp 90, bạn chọn một trong ba phúc tinh. Ai cũng có cùng lựa chọn, không có may rủi.",
+  "Lv.10 picks a path. Lv.20 and Lv.90 belong to that path; the ranks between are the same for all paths.":"Cấp 10 chọn hướng. Cấp 20 và cấp 90 thuộc riêng hướng đó; các mốc ở giữa dùng chung cho mọi hướng.",
   "New path":"Đổi hướng","Changing":"Thay đổi","Free, at any time outside a battle.":"Miễn phí, bất cứ lúc nào ngoài trận.",
-  "A new path moves the Lv.20 and Lv.90 picks to the same place on that path.":"Khi đổi hướng, lựa chọn ở Cấp 20 và Cấp 90 chuyển sang ô cùng vị trí của hướng mới.",
+  "A new path moves the Lv.20 and Lv.90 picks to the same place on that path.":"Khi đổi hướng, lựa chọn ở cấp 20 và cấp 90 chuyển sang ô cùng vị trí của hướng mới.",
   "What they do":"Tác dụng","Blessings change stats or add a mechanic of their own. They never change a skill.":"Phúc tinh tăng chỉ số hoặc thêm cơ chế riêng, không bao giờ thay đổi chiêu thức."
 });
 Object.assign(I18N_VI_NUM,{
   "# blessings to choose":"Còn # phúc tinh chưa chọn",
-  "Opens with the rank-up at Lv.#":"Mở khi thăng bậc ở Cấp #",
+  "Opens with the rank-up at Lv.#":"Mở khi thăng bậc ở cấp #",
   "#% DMG":"#% sát thương","#% DMG taken":"#% sát thương nhận","# SPD":"# SPD","#% ATK":"#% ATK","#% HP":"#% HP","#% DEF":"#% DEF","#% EFF":"#% EFF","#% RES":"#% RES",
   "#% CRT, #% CDM":"#% CRT, #% CDM","#% pierce, #% DMG":"#% xuyên giáp, #% sát thương",
   "Each turn you take adds #% DMG, up to # times per battle":"Mỗi lượt bạn đánh cộng thêm #% sát thương, tối đa # lần mỗi trận",
@@ -38,7 +38,7 @@ Object.assign(I18N_VI_NUM,{
   "Debuffs cannot land on you in the first # turns of a battle, # SPD":"Miễn hiệu ứng xấu trong # lượt đầu trận, # SPD","#% EFF, #% DMG":"#% EFF, #% sát thương","#% RES, #% DMG taken":"#% RES, #% sát thương nhận",
   "#% DMG to enemies above #% HP":"#% sát thương lên kẻ địch còn trên #% HP",
   "#% DMG to enemies below #% HP":"#% sát thương lên kẻ địch còn dưới #% HP",
-  "#% DMG to elites, bosses and other heroes":"#% sát thương lên tinh anh, trùm và người chơi khác",
+  "#% DMG to elites, bosses and other heroes":"#% sát thương lên tinh anh, boss và người chơi khác",
   "#% CR each time you are hit":"#% CR mỗi khi bị đánh trúng","#% CR after a turn with a critical hit":"#% CR sau lượt có đòn bạo kích",
   "Your first attack in each battle always crits and deals #% DMG":"Đòn đầu tiên mỗi trận luôn bạo kích, #% sát thương",
   "The less HP you have, the harder you hit: up to #% DMG":"HP càng thấp đánh càng mạnh, tối đa #% sát thương",
@@ -76,8 +76,8 @@ Object.assign(I18N_VI,{
   "The higher the rarity, the higher the main stat: Common 60%, Uncommon 68%, Rare 76%, Epic 84%, Legendary 92%, Mythic 100%.":"Phẩm càng cao, chỉ số chính càng lớn: Phổ thông 60%, Ưu tú 68%, Hiếm 76%, Sử thi 84%, Huyền thoại 92%, Thần thoại 100%.",
   "Once per +15 piece: every line, the main stat included, becomes exactly 8% higher. Costs 4 stones for Mythic, 2 for Legendary, 1 for the rest.":"Mỗi món +15 dùng được một lần: mọi dòng, kể cả chỉ số chính, tăng đúng 8%. Tốn 4 viên cho Thần thoại, 2 viên cho Huyền thoại, 1 viên cho các phẩm còn lại.",
   "Turns one line of a +15 piece into the stat you choose. Its quality is drawn anew, from the lowest up to the quality the line had before its first reforge. Only one line per piece.":"Đổi một dòng của món +15 thành chỉ số bạn chọn. Chất lượng được quay lại, từ thấp nhất tới mức dòng đó có trước lần tẩy đầu tiên. Mỗi món chỉ một dòng.",
-  "The ten bosses take turns, each round with another element.":"Mười trùm thay phiên nhau, mỗi vòng mang một nguyên tố khác.",
-  "Every stage has five waves. From stage 30 bosses carry a regenerating shield.":"Mỗi ải có năm đợt. Từ ải 30, trùm mang khiên tự hồi.",
+  "The ten bosses take turns, each round with another element.":"Mười boss thay phiên nhau, mỗi vòng mang một nguyên tố khác.",
+  "Every stage has five waves. From stage 30 bosses carry a regenerating shield.":"Mỗi ải có năm đợt. Từ ải 30, boss mang khiên tự hồi.",
   "Makes every line of a +15 piece exactly 8% higher, once. Mythic takes 4 stones, Legendary 2, the rest 1.":"Tăng đúng 8% mọi dòng của một món +15, chỉ một lần. Thần thoại tốn 4 viên, Huyền thoại 2, còn lại 1.",
   "Turns one line of a +15 piece into the stat you choose. It is never worth more than the original line.":"Đổi một dòng của món +15 thành chỉ số bạn chọn. Dòng mới không bao giờ tốt hơn dòng gốc.",
   "Upgrade box of a +15 item: every line +8%, once":"Khung nâng cấp của món +15: mọi dòng +8%, một lần",
@@ -120,7 +120,7 @@ Object.assign(I18N_VI_NUM,{
 });
 // ---- Factions
 Object.assign(I18N_VI,{"Your hits +12%":"Bạn đánh +12%","Your hits −8%":"Bạn đánh −8%","Your hits −20%":"Bạn đánh −20%","Each faction keeps the level you reached in it.":"Mỗi phe giữ nguyên cấp bạn đã đạt ở đó."});
-Object.assign(I18N_VI_NUM,{"Proficiency Lv.#":"Thành thạo cấp #","Join · # Attunement Stone (have #)":"Gia nhập · # Đá Hoán Hệ (có #)"});
+Object.assign(I18N_VI_NUM,{"Proficiency Lv.#":"Thành thạo cấp #","Join · # Attunement Stone (have #)":"Gia nhập · # Đá hoán hệ (có #)"});
 _R(/^Counters (Fire|Water|Wood|Metal|Earth)$/,m=>`Khắc ${T(m[1])}`);
 _R(/^Weak to (Fire|Water|Wood|Metal|Earth)$/,m=>`Bị ${T(m[1])} khắc`);
 // ---- Opening
@@ -128,15 +128,15 @@ Object.assign(I18N_VI,{"You find more arts on the road and can change at any tim
 // ---- Encyclopedia: basics and the ? button
 Object.assign(I18N_VI,{
   "Basics":"Cơ bản","Battle and modes":"Giao tranh và chế độ","Look up":"Tra cứu","Help":"Trợ giúp",
-  "How to play":"Cách chơi","Fight":"Giao tranh","A stage is a few waves of monsters, and a boss waits in the last one. Every wave won gives EXP and items.":"Mỗi ải gồm vài đợt quái, đợt cuối có trùm. Thắng mỗi đợt được EXP và vật phẩm.",
+  "How to play":"Cách chơi","Fight":"Giao tranh","A stage is a few waves of monsters, and a boss waits in the last one. Every wave won gives EXP and items.":"Mỗi ải gồm vài đợt quái, đợt cuối có boss. Thắng mỗi đợt được EXP và vật phẩm.",
   "Grow":"Mạnh lên","Wear better gear and raise it with dust. Read manuals to raise your skills. Rank up every 10 levels.":"Mặc trang bị tốt hơn và nâng cấp bằng bụi. Đọc sách để nâng chiêu. Cứ 10 cấp thăng bậc một lần.",
   "Losing":"Khi thua","Everything you have found stays with you. Get stronger, then try again.":"Mọi thứ đã nhặt vẫn còn. Mạnh lên rồi thử lại.",
-  "Story: 10 stages, clear it to open the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes.":"Cốt truyện: 10 ải, qua hết để mở các chế độ khác. Vô Tận: không có ải cuối. Săn: rơi bộ trang bị bạn chọn. Bảng Anh Hùng: đánh boss mùa và song đấu với anh hùng khác.",
+  "Story: 10 stages, clear it to open the rest. Endless: no last stage. Hunts: drop the sets you pick. Hero Board: the season boss, and duels against other heroes.":"Cốt truyện: 10 ải, qua hết để mở các chế độ khác. Vô tận: không có ải cuối. Săn: rơi bộ trang bị bạn chọn. Bảng Anh Hùng: đánh boss mùa và song đấu với anh hùng khác.",
   "Every wave gives EXP, more at higher stages. The highest level is 100.":"Mỗi đợt cho EXP, ải càng cao càng nhiều. Cấp cao nhất là 100.",
   "What a level gives":"Mỗi cấp cho gì","Base HP, ATK and DEF. Percent bonuses from gear multiply them.":"HP, ATK và DEF gốc. Các dòng phần trăm của trang bị nhân lên từ đây.",
   "Every 10 levels":"Cứ 10 cấp","Levelling stops until you rank up. EXP you earn meanwhile is kept.":"Cấp dừng lại tới khi bạn thăng bậc. EXP nhận trong lúc đó vẫn được giữ.",
-  "When":"Khi nào","At level 10, 20, 30 and so on up to 90.":"Ở cấp 10, 20, 30… tới 90.","What it takes":"Cần gì","One crest of your current rank. Stage bosses drop it every time, at the stages below.":"Một huy hiệu của bậc hiện tại. Trùm ở các ải dưới đây luôn rơi huy hiệu đó.",
-  "What it gives":"Được gì","Levels rise again, and you choose one blessing out of three.":"Cấp lại tăng tiếp, và bạn chọn một trong ba phúc tinh.","Crest":"Huy hiệu","Boss of stage":"Trùm ải",
+  "When":"Khi nào","At level 10, 20, 30 and so on up to 90.":"Ở cấp 10, 20, 30… tới 90.","What it takes":"Cần gì","One crest of your current rank. Stage bosses drop it every time, at the stages below.":"Một huy hiệu của bậc hiện tại. Boss ở các ải dưới đây luôn rơi huy hiệu đó.",
+  "What it gives":"Được gì","Levels rise again, and you choose one blessing out of three.":"Cấp lại tăng tiếp, và bạn chọn một trong ba phúc tinh.","Crest":"Huy hiệu","Boss of stage":"Boss ải",
   "What it is":"Là gì","One number for how strong the hero is: how hard you hit, how often, and how much you can take.":"Một con số cho biết nhân vật mạnh đến đâu: đánh đau thế nào, bao lâu một đòn, và chịu được bao nhiêu.",
   "Recommended Power":"Lực chiến đề xuất","The Power at which most heroes clear that stage. Green: you have it. Red: more than 15% short.":"Mức mà đa số nhân vật qua được ải đó. Xanh: bạn đã đạt. Đỏ: còn thiếu hơn 15%.",
   "Gear and rarity":"Trang bị và độ hiếm","Six slots":"Sáu ô","Sword always has ATK, Helmet HP, Armor DEF. Ring, Amulet and Boots can have other main stats; only Boots can have SPD.":"Kiếm luôn có ATK, Mũ có HP, Giáp có DEF. Nhẫn, Bùa hộ mệnh và Giày có thể có chỉ số chính khác; chỉ Giày có SPD.",
@@ -146,7 +146,7 @@ Object.assign(I18N_VI,{
   "Upgrading gear":"Nâng cấp trang bị","Taking a piece apart gives dust for its slot: a Sword gives dust for Swords only.":"Phân rã một món cho bụi của đúng ô đó: Kiếm chỉ cho bụi Kiếm.",
   "Every level":"Mỗi cấp","The main stat grows.":"Chỉ số chính tăng.","Every 3 levels":"Cứ 3 cấp","One substat, drawn by luck, grows too. The dots behind a substat count how often it grew.":"Thêm một chỉ số phụ ngẫu nhiên tăng. Số chấm sau chỉ số phụ là số lần đã tăng.",
   "Dust in all":"Tổng bụi","Substat growths":"Số lần tăng chỉ số phụ",
-  "Enhancing":"Cường hóa","Every line of a +15 piece becomes 8% higher, the main stat too. Once per piece.":"Mọi dòng của món +15 tăng 8%, kể cả chỉ số chính. Mỗi món một lần.","Drops from waves, from Endless milestones and in the Shop.":"Rơi trong các đợt, ở mốc Vô Tận và có bán trong Cửa hàng.","Stones":"Số đá",
+  "Enhancing":"Cường hóa","Every line of a +15 piece becomes 8% higher, the main stat too. Once per piece.":"Mọi dòng của món +15 tăng 8%, kể cả chỉ số chính. Mỗi món một lần.","Drops from waves, from Endless milestones and in the Shop.":"Rơi trong các đợt, ở mốc Vô tận và có bán trong Cửa hàng.","Stones":"Số đá",
   "Reforging":"Tẩy luyện","Turns one line of a +15 piece into the stat you choose. Costs one Reforge Stone.":"Đổi một dòng của món +15 thành chỉ số bạn chọn. Tốn một Đá tẩy luyện.","Quality":"Chất lượng",
   "Shows where a line lies between the least and the most it could be. A reforge draws a new quality, never above the one the line had at first.":"Cho biết dòng nằm ở đâu giữa mức thấp nhất và cao nhất có thể. Mỗi lần tẩy rút lại chất lượng, không bao giờ vượt mức ban đầu của dòng.",
   "One line":"Một dòng","Only one line per piece can be reforged, but that line as often as you like.":"Mỗi món chỉ tẩy được một dòng, nhưng dòng đó tẩy bao nhiêu lần cũng được.",
@@ -159,17 +159,17 @@ Object.assign(I18N_VI,{
   "You can give each skill a rule, such as “when HP is below 50%”. The first ready skill whose rule is met is used; without a rule the AI decides.":"Bạn có thể đặt luật cho từng chiêu, ví dụ “khi HP dưới 50%”. Chiêu sẵn sàng đầu tiên đúng luật sẽ được dùng; không có luật thì máy tự quyết.",
   "Faction and proficiency":"Phe phái và thành thạo","You hit the faction yours counters 12% harder, and the one that counters you 8% weaker. Monsters hit you equally hard whatever their faction.":"Bạn đánh phe mình khắc mạnh hơn 12%, đánh phe khắc mình yếu đi 8%. Quái đánh bạn mạnh như nhau, bất kể phe nào.",
   "Every wave raises it, more at higher stages. Every 10th level gives a bonus for good, up to level 100.":"Mỗi đợt đều tăng thành thạo, ải càng cao càng nhiều. Cứ 10 cấp được một thưởng vĩnh viễn, tới cấp 100.",
-  "Changing faction":"Đổi phe","Takes one Attunement Stone. Each faction keeps the level you reached in it.":"Tốn một Đá Hoán Hệ. Mỗi phe giữ nguyên cấp bạn đã đạt ở đó.",
+  "Changing faction":"Đổi phe","Takes one Attunement Stone. Each faction keeps the level you reached in it.":"Tốn một Đá hoán hệ. Mỗi phe giữ nguyên cấp bạn đã đạt ở đó.",
   "Bag and taking apart":"Túi đồ và phân rã","Room":"Sức chứa","Lock":"Khóa","A locked piece is never taken apart.":"Món đã khóa không bao giờ bị phân rã.","Taking apart":"Phân rã","Gear gives dust, more for higher rarity and level. Arts give two manuals.":"Trang bị cho bụi, độ hiếm và cấp càng cao càng nhiều. Công pháp cho hai cuốn sách.",
   "At once":"Tự phân rã","In the clean-up box you can have new finds up to a rarity taken apart as they drop.":"Trong Dọn túi, bạn có thể cho đồ mới tới một độ hiếm nào đó tự phân rã ngay khi rơi.",
   "What drops":"Tỉ lệ rơi","One item, sometimes two (35%). Of 100 items about 66 are gear, 22 martial arts, 6 manuals, 5 Reforge Stones and 1 or 2 Enhance Stones.":"Một món, có khi hai (35%). Trong 100 món có khoảng 66 trang bị, 22 công pháp, 6 sách, 5 Đá tẩy luyện và 1–2 Đá cường hóa.",
-  "Also a rank crest, and an Attunement Stone 8% of the time.":"Có thêm một huy hiệu thăng bậc, và 8% rơi Đá Hoán Hệ.","Only the boss drops: gear of the set you picked.":"Chỉ trùm rơi đồ: trang bị thuộc bộ bạn đã chọn.",
-  "Your hero as of its last logged clear.":"Nhân vật của bạn ở lần qua ải gần nhất được ghi nhận.","Your faction can be changed later with an Attunement Stone.":"Có thể đổi phe về sau bằng Đá Hoán Hệ.",
+  "Also a rank crest, and an Attunement Stone 8% of the time.":"Có thêm một huy hiệu thăng bậc, và 8% rơi Đá hoán hệ.","Only the boss drops: gear of the set you picked.":"Chỉ boss rơi đồ: trang bị thuộc bộ bạn đã chọn.",
+  "Your hero as of its last logged clear.":"Nhân vật của bạn ở lần qua ải gần nhất được ghi nhận.","Your faction can be changed later with an Attunement Stone.":"Có thể đổi phe về sau bằng Đá hoán hệ.",
   "Raises one skill of the martial art you wear by 1 level, up to 15 (the book's tier picks S1, S2 or S3). Levels 5, 10 and 15 let you choose an upgrade. Use it in the Martial Arts tab.":"Nâng một chiêu của công pháp đang dùng thêm 1 cấp, tối đa 15 (số trên sách cho biết S1, S2 hay S3). Ở cấp 5, 10 và 15 bạn chọn một nhánh nâng cấp. Dùng trong tab Công pháp."
 });
 Object.assign(I18N_VI_NUM,{
   "# pieces of gear and # martial arts. When it is full, the weakest piece that is neither locked nor worn is taken apart.":"# trang bị và # công pháp. Khi đầy, món yếu nhất chưa khóa và không mặc sẽ bị phân rã.",
-  "Boss of Story stage #, and of Endless stages #, #, # and so on.":"Trùm ải # Cốt truyện, và các ải Vô Tận #, #, #…"
+  "Boss of Story stage #, and of Endless stages #, #, # and so on.":"Boss ải # Cốt truyện, và các ải Vô tận #, #, #…"
 });
 _R(/^Hunt, (Easy|Medium|Hard|Insane)$/,m=>`Săn, ${T(m[1])}`);
 // ---- The new start
@@ -195,7 +195,7 @@ Object.assign(I18N_VI,{
   "Skills, always in this order":"Chiêu thức, luôn theo thứ tự này","Reward for first place":"Phần thưởng hạng nhất","A profile picture made for the winner. The ranking closes at the end of 15 January 2027.":"Một ảnh hồ sơ vẽ riêng cho người thắng. Bảng xếp hạng khép lại khi hết ngày 15/01/2027.",
   "First place:":"Hạng nhất:","Nobody fought it this season.":"Mùa này chưa ai đánh.","Your best:":"Tốt nhất:","No battle recorded yet.":"Chưa ghi nhận trận nào.",
   "The server is checking this battle…":"Máy chủ đang kiểm tra trận này…","This battle could not be checked, so it was not recorded":"Không kiểm tra được trận này nên không ghi nhận","Practice battle: not recorded":"Trận tập: không ghi nhận",
-  "Share play data to have battles recorded.":"Chia sẻ dữ liệu chơi để trận đấu được ghi nhận.","Battles are recorded once your hero stands on the Hero Board.":"Trận đấu được ghi nhận khi anh hùng của bạn đã có tên trên Bảng Anh Hùng.","New gear or skills count after they have cleared an Endless stage.":"Trang bị hoặc chiêu mới được tính sau khi đã vượt một ải Vô Tận.","The Hero Board cannot be reached.":"Không kết nối được Bảng Anh Hùng.","Reload the page to get the newest version.":"Tải lại trang để có phiên bản mới nhất.",
+  "Share play data to have battles recorded.":"Chia sẻ dữ liệu chơi để trận đấu được ghi nhận.","Battles are recorded once your hero stands on the Hero Board.":"Trận đấu được ghi nhận khi anh hùng của bạn đã có tên trên Bảng Anh Hùng.","New gear or skills count after they have cleared an Endless stage.":"Trang bị hoặc chiêu mới được tính sau khi đã vượt một ải Vô tận.","The Hero Board cannot be reached.":"Không kết nối được Bảng Anh Hùng.","Reload the page to get the newest version.":"Tải lại trang để có phiên bản mới nhất.",
   "Battle over":"Kết thúc trận","Burn and poison":"Thiêu đốt và độc","Counter and reflect":"Phản kích và phản đòn","New best":"Kỷ lục mới",
   "Boss damage":"ST boss mùa","Nobody has fought the season boss yet. Be the first.":"Chưa ai đánh boss mùa. Hãy là người đầu tiên.",
   "⏳ Too many battles this hour — try again later":"⏳ Đã đánh quá nhiều trận trong giờ này, hãy thử lại sau","❌ Wear a martial art first":"❌ Hãy mang một công pháp trước","(takes 50% more damage)":"(nhận thêm 50% sát thương)",

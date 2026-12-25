@@ -10,6 +10,6 @@ Object.assign(I18N_VI,{
   "A lock only protects from being dismantled. Locked gear can be worn, taken off, upgraded and used by the Gear Advisor; a locked martial art can be swapped":"Khóa chỉ chặn phân rã. Trang bị đã khóa vẫn mặc, tháo, nâng cấp được và Cố vấn trang bị vẫn dùng tới; công pháp đã khóa vẫn đổi được",
   "Gear is upgraded only in the upgrade window; the quick buttons in the bag are gone":"Trang bị chỉ nâng cấp trong cửa sổ nâng cấp; các nút nâng nhanh trong túi đã bỏ",
   "The Wood and Metal heroes no longer show faint facial features":"Nhân vật hệ Mộc và hệ Kim không còn nét mặt mờ",
-  "This is your hero as it was at the last logged clear. The entry follows after your next Endless best.":"Đây là nhân vật của bạn ở lần vượt ải được ghi nhận gần nhất. Mục này cập nhật khi bạn lập kỷ lục Vô Tận mới.",
+  "This is your hero as it was at the last logged clear. The entry follows after your next Endless best.":"Đây là nhân vật của bạn ở lần vượt ải được ghi nhận gần nhất. Mục này cập nhật khi bạn lập kỷ lục Vô tận mới.",
   "Cannot be dismantled":"Không thể phân rã",
 });

@@ -48,8 +48,11 @@ try:
         j = a.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("a battle counts once: sent again it answers the same", j.get("dup") == 1 and j["best"] == f["r"]["dmg"], j)
         f = a.evaluate(FIGHT); age(); j = a.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"] * 2]); check("a changed number is refused", j.get("error") == "mismatch", j)
         f = a.evaluate(FIGHT); age(); j = b.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("another browser cannot send it", j.get("error") == "none", j)
-        j = b.evaluate("async()=>{const q=JSON.parse(JSON.stringify(window.__p));q.equips[0].allSubStats[0].val=Math.max(1,q.equips[0].allSubStats[0].val-1);return BOARD.boss(q)}"); check("gear no clear has shown is refused", j.get("error") == "gear", j)
-        f = b.evaluate(FIGHT); age(); j = b.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("the second hero is recorded", j.get("ok") == 1, j); bb = f["r"]["dmg"]
+        j = b.evaluate("async()=>{const q=JSON.parse(JSON.stringify(window.__p));q.equips[0].allSubStats[0].val=9999;return BOARD.boss(q)}"); check("gear the game cannot make is refused", j.get("error") == "card", j)
+        j = b.evaluate("""async()=>{const q=JSON.parse(JSON.stringify(window.__p));q.equips[0].allSubStats[0].val=Math.max(1,q.equips[0].allSubStats[0].val-1);const j=await BOARD.boss(q);if(!j.ok)return j;let s=newSeason(q,{sid:j.sid,seed:j.seed}),g=0;s.sea.cid=q.charId;
+          while(s.phase==="combat"&&g++<400)s=executeSkill(s,autoChoose(s).mi);return{ok:1,v:s.sea,r:s.seaResult,fp:cardFps(heroCard(q))[0],hid:BOARD.hid(q.charId)}}"""); check("new gear needs no Endless clear first", j.get("ok") == 1, j); age()
+        known = lambda: j["fp"] in allq(f"SELECT gi FROM heads WHERE hid = '{j['hid']}'")[0]["gi"]; k0 = known(); r = b.evaluate("([v,d])=>BOARD.strike(v,d)", [j["v"], j["r"]["dmg"]]); check("and is known once the battle was checked", not k0 and r.get("ok") == 1 and known(), (k0, r)); b1 = j["r"]["dmg"]
+        f = b.evaluate(FIGHT); age(); j = b.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("the second hero is recorded", j.get("ok") == 1, j); bb = max(b1, f["r"]["dmg"])   # the second hero fought twice: the better one counts
         d = a.evaluate("async()=>BOARD.board('sea')"); check("the board ranks by damage", [x["sea"] for x in d["top"]] == sorted([best, bb], reverse=True) and d["first"] is None, d)
         e = a.evaluate("async()=>BOARD.board()"); check("one list, ranked by the damage dealt to the boss", [x["sea"] for x in e["top"]] == sorted([x["sea"] for x in e["top"]], reverse=True) and e["top"][0]["sea"] > 0, e)
         # basic protection against cheating

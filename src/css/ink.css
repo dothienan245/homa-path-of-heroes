@@ -90,11 +90,11 @@
 .sea-p.panel{display:flex;flex-direction:column;padding:0;overflow:hidden;min-height:0}
 .sea-sc{position:relative;flex:1 1 200px;min-height:120px;overflow:hidden;background-position:50% 0}.sea-sc>img{position:absolute;right:6%;bottom:-2%;height:94%;max-width:88%;object-fit:contain;object-position:50% 100%}
 .sea-t{position:absolute;left:14px;top:10px;z-index:1;display:flex;flex-direction:column;text-shadow:0 0 4px var(--panel),0 0 8px var(--panel),0 0 12px var(--panel)}.sea-t b{font-size:var(--fs-xl);line-height:1.15}
-.sea-bd{flex:0 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 14px 4px}.sea-bd .sea-r{font-size:var(--fs-xs);gap:3px 10px;color:var(--text-2)}.sea-bd .sea-r dt{color:var(--text)}
+.sea-bd{flex:0 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 14px 4px}
 .sea-bd .so-l{gap:0}.sea-bd .so-l li{grid-template-columns:1.1rem minmax(0,.75fr) minmax(0,1.25fr);padding:5px 6px;border-radius:0;background:none;border-bottom:1px solid var(--line)}.sea-bd .so-l li.open{background:var(--gold-wash)}
 .sea-bd .sea-w{padding:6px 8px}.sea-bd .sea-w .fs-sm{font-size:var(--fs-xs)}.sea-bd .sea-wp{width:40px}.sea-p>.hb-dact{padding:8px 14px 12px;margin:0;border-top:1px solid var(--line)}
 .hb-cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 .6rem .5rem;flex-wrap:wrap}.hb-listp>.hb-list{flex:0 1 auto}.hb-own{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line-strong)}
-@media(max-height:780px) and (min-height:501px){.sea-bd .sea-r{display:none}.sea-sc{min-height:90px;flex-basis:130px}}
+@media(max-height:780px) and (min-height:501px){.sea-sc{min-height:90px;flex-basis:130px}}
 @media(max-width:1100px) and (min-width:701px) and (min-height:501px){.hb-grid.two{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}}
 @media(max-height:500px),(max-width:700px){.hb-cap{padding:0 .4rem .3rem;font-size:var(--fs-xs)}}
 @media(min-width:1101px) and (max-width:1200px){.mc-sets{gap:5px;font-size:1.05rem}}

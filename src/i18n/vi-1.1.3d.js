@@ -2,7 +2,7 @@
 Object.assign(I18N_VI,{
   "Worn now":"Đang mặc","Worn":"Đang mặc","No set pieces worn":"Chưa mặc món nào thuộc bộ","Gear sets":"Bộ trang bị",
   "If worn":"Nếu mặc món này","Power rating":"Lực chiến","No change":"Không đổi","Its next hit can defeat you":"Đòn kế tiếp của nó đủ hạ gục bạn","Next turn:":"Lượt tới:",
-  "Next wave":"Đợt tiếp","Next stage":"Ải tiếp","Boss Wave":"Đợt trùm","Clone":"Phân thân",
+  "Next wave":"Đợt tiếp","Next stage":"Ải tiếp","Boss Wave":"Đợt boss","Clone":"Phân thân",
   "Text size":"Cỡ chữ",
   "The six slots now show pictures only, large: the whole cell carries the rarity colour, the set icon stands bottom left, the level top right. The bag uses the same cells":"Sáu ô trang bị giờ chỉ còn hình, cỡ lớn: cả ô mang màu độ hiếm, icon bộ ở góc dưới trái, cấp cường hoá ở góc trên phải. Túi đồ dùng cùng kiểu ô",
   "Slots with a fixed main stat stand on the left (sword, helmet, armor), slots where it varies on the right (amulet, ring, boots)":"Các ô có chỉ số chính cố định đứng bên trái (kiếm, mũ, giáp), các ô có chỉ số chính thay đổi đứng bên phải (bùa hộ mệnh, nhẫn, giày)",

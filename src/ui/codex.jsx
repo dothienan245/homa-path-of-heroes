@@ -264,7 +264,7 @@ function EncyclopediaModal({onClose,run,inline,openKey}){
           <label><span>Effect</span><select className="sel" value={fFx} onChange={e=>setFFx(e.target.value)}><option value="">Any effect</option>{fxOpts.map(f=><option key={f.id} value={f.id}>{`${f.icon} ${f.name}`}</option>)}</select></label>
           <div className="row ai-c gap-2"><span className="fs-xs c-2 f1">{`${list.length} results`}</span><button className="btn btn--sm cx-reset" disabled={!filtering&&!q} onClick={resetAll}>↺ Reset filters</button></div>
         </div>}
-        <div className="cx-items">{!catK?<div className="fs-sm c-2 p-2">Pick a section above, or search.</div>
+        <div className="cx-items">{!catK?null
           :groups.map(gr=>{const fold=gr.raw==="T2"&&!filtering;const open=!fold||openGrp.T2;
             return <div key={gr.g} className="cx-grp">{gr.g&&<button className="sect-h cx-gh" onClick={()=>fold&&setOpenGrp(o=>({...o,T2:!o.T2}))} aria-expanded={open}><span>{`${gr.g} (${gr.items.length})`}</span>{fold&&<span className={`chev${open?" open":""}`}/>}</button>}
               {open&&gr.items.map(e=><button key={e.key} className={`btn btn--ghost cx-it${e.key===cur?" on":""}`} onClick={()=>go(e.key)} aria-current={e.key===cur?"page":undefined}>

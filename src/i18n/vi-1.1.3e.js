@@ -1,6 +1,6 @@
 // v1.1.3e
 Object.assign(I18N_VI,{
-  "Go back to the main menu":"Về màn hình chính","Next turn":"Lượt tới","Gear · the colour shows rarity · stats stay hidden until you fight":"Trang bị · màu ô thể hiện độ hiếm · chỉ số được ẩn cho tới khi giao đấu",
+  "Go back to the main menu":"Về màn chính","Next turn":"Lượt tới","Gear · the colour shows rarity · stats stay hidden until you fight":"Trang bị · màu ô thể hiện độ hiếm · chỉ số được ẩn cho tới khi giao đấu",
   "Choosing a slot no longer filters the bag: the worn piece and the piece from the bag stand side by side, and you filter the bag yourself. A piece chosen in the bag still brings up the one you wear in that slot":"Bấm một ô trang bị không còn tự lọc túi: món đang mặc và món trong túi nằm song song, còn lọc túi là do bạn. Bấm một món trong túi vẫn mở món đang mặc cùng loại để so sánh",
   "Your faction and the Gear Advisor stand in the title line: nothing lies on the hero, and the advisor is there whichever box is open":"Phe của bạn và nút Cố vấn trang bị nằm ở dòng tiêu đề: không gì đè lên nhân vật, và mở hộp nào thì nút Cố vấn vẫn ở đó",
   "The equipped martial art and the arts in Fusion carry the rarity colour like every other cell":"Công pháp đang trang bị và công pháp trong khung Dung hợp mang màu độ hiếm như mọi ô khác",

@@ -5,26 +5,6 @@
 /* 4: your faction: a badge in the corner instead of a gold frame */
 .fc-own{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:var(--fs-xs);font-weight:700;background:var(--text);color:var(--panel);line-height:1}
-/* 7: Gear Advisor — one column on every device */
-.adv2{max-width:560px;width:100%;text-align:left;display:flex;flex-direction:column;gap:var(--sp-2)}
-.adv2 .adv-presets{display:flex;flex-wrap:wrap;gap:6px}
-.adv2 .adv-presets .btn{gap:4px}.adv2 .adv-rec{color:var(--gold)}
-/* v1.1.1b: build presets as one even grid — same width and height, the ★ for the art's suggested build sits in the corner */
-.adv-presets,.adv2 .adv-presets{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:6px}
-.adv-presets>.btn,.adv-presets .adv-custom{position:relative;width:100%;min-height:38px;justify-content:flex-start;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adv-presets .adv-custom{display:flex;gap:2px}.adv-presets .adv-custom>.btn:first-child{flex:1;min-width:0;justify-content:flex-start}
-.adv-presets .adv-rec{position:absolute;top:2px;right:6px}
-.adv2 .adv-hint{margin-top:-2px}
-.adv2 .adv-ch{display:flex;flex-direction:column;gap:4px;max-height:38vh;overflow:auto}
-.adv2 .adv-row{display:flex;gap:var(--sp-2);align-items:center;padding:6px 8px}
-.adv2 .adv-sw{display:flex;flex-direction:column;min-width:0}
-.adv2 .adv-sw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.adv2 .adv-sum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-sm);margin-top:var(--sp-1)}
-.adv2 .adv-apply{width:100%;margin-top:var(--sp-2)}
-.adv2 .adv-done{display:flex;justify-content:space-between;align-items:center;padding:8px 10px}
-.adv2 .adv-more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.adv2 .adv-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
-.adv2 .adv-more summary::before{content:"▸";margin-right:8px;transition:transform var(--t-fast)}.adv2 .adv-more[open] summary::before{transform:rotate(90deg)}
 /* 10: sound settings */
 .set-vols{display:flex;flex-direction:column;gap:4px;padding:0 0 var(--sp-1) var(--sp-3)}
 .set-vol{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,2fr) 4.5rem;gap:var(--sp-2);align-items:center;font-size:var(--fs-sm);min-height:44px}
@@ -65,12 +45,13 @@
 .vol-num{display:inline-flex;align-items:center;gap:2px;justify-self:end}.vol-num input{width:3.4rem;min-height:36px;text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .vol-num input::-webkit-outer-spin-button,.vol-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 /* play data and feedback */
-.tel-ask,.tel-m,.fb-m{max-width:520px;width:100%;text-align:left}
+
 .tel-ul{margin:0 0 var(--sp-2) 1.2rem;padding:0;font-size:var(--fs-sm);display:flex;flex-direction:column;gap:2px}
 .tel-row{display:flex;gap:var(--sp-2);align-items:center;padding:10px 12px;margin-bottom:var(--sp-1)}
-.tel-m details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.tel-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 24px}@media(max-width:600px){.tel-2{grid-template-columns:minmax(0,1fr)}}
+.tel-m .tel-row{margin-bottom:8px}.tel-m details summary,.tel-ask details summary{text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px;display:flex;align-items:center}
 .fb-text{width:100%;min-height:8rem;resize:vertical;padding:8px 10px;font:inherit;font-size:var(--fs-md);color:var(--text);background:var(--inset);border:1px solid var(--line);border-radius:var(--r-sm,6px)}
-.fb-chk{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-sm);margin-top:6px;min-height:32px}.fb-chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold)}
+.fb-chk{display:flex;gap:8px;align-items:center;font-size:var(--fs-sm);margin-top:6px;min-height:32px}.fb-chk input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--gold)}
 .fb-m .seg{display:flex;flex-wrap:wrap;gap:4px}
 /* v1.1.0 END */
 /* v1.0.9 END */

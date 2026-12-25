@@ -56,28 +56,24 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
         <div className="hc-fig"><Avatar av={myAvatar(player)} elem={player.elemId}/><button className="btn btn--icon hc-av" onClick={onAvatar} aria-label="Change picture" title="Change picture"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V6.500A2.500 2.500 0 0 1 6.500 4H18M15 1l3 3-3 3M20 15v2.500a2.500 2.500 0 0 1-2.500 2.500H6M9 23l-3-3 3-3"/><circle cx="12" cy="10.500" r="2.200"/><path d="M8 16.200c.6-2 2-3 4-3s3.400 1 4 3"/></svg></button></div>
         <div className="hc-info">
           <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
-          <div className="fs-sm c-1 hc-title"><HeroTitle cl={player.cl} elem={player.elemId}/></div>
+          <div className="fs-sm c-1 hc-title ph-x"><HeroTitle cl={player.cl} elem={player.elemId}/></div>
           <div className="fs-sm c-2">{`Lv.${player.cl}`}</div>
           <div className="fs-sm c-2"><b className="c-g">{`Power ${powerOf(player)}`}</b></div>
-          <div className="fs-sm c-2">{`Proficiency Lv.${player.masteryLv||0}`}</div>
+          <div className="fs-sm c-2 ph-x">{`Proficiency Lv.${player.masteryLv||0}`}</div>
           <div className="mt-1"><ElemBadge elemId={player.elemId}/></div>
           {player.martial&&<div className="fs-sm c-1 mt-1 hc-artl">{player.martial.moves?.[0]?.icon} {player.martial.name} <RarTag r={player.martial.rarity}/></div>}
         </div>
       </div>
       {blessMissing(player)>0&&!hasPausedRun&&<button className="btn btn--sm btn--primary hc-bless" onClick={onBless}>{`${blessMissing(player)} blessings to choose`}</button>}
       <CloudNote cid={player.charId} onOpen={onRecover} flash={flash}/>
-      <StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/>
+      <div className="ph-x"><StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/></div>
       <div className="hc-io">
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>
         <FileButton label="📥 Import" onText={t=>{let p=null;try{p=JSON.parse(t)}catch(ex){}onImport(p)}}/>
         <button onClick={onExport} className="btn btn--sm">📤 Export</button>
         <button onClick={onRecover} className="btn btn--sm hc-rc">Recovery code</button>
       </div>
-      <div className="hc-news inset">
-        <span className="fs-xs c-g b">{`What's new · ${latest.ver}`}</span>
-        <span className="fs-xs c-1 hc-news-t">{latest.changes[0].items[0]}</span>
-        <button className="btn btn--sm" onClick={onChangelog}>All versions</button>
-      </div>
+      <button className="btn btn--sm hc-news ph-x" onClick={onChangelog}>{`What's new · ${latest.ver}`}</button>
     </aside>
     <main className="hub-adv">
       <Road story={!player.storyCleared} at={player.storyCleared?from:sAt} elem={player.elemId}>
@@ -104,19 +100,18 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
 
 // v1.1.1b: the first time a kind of item is found, a short card says what it is for (once per browser)
 const FIRST_FIND={
-  equip:{icon:"⚔",t:"Gear",d:"Six slots: helmet, weapon, armour, ring, amulet and boots. Higher rarity means more substats. Double-click an item to wear it, right-click to dismantle it. ▲ marks gear that is better for your Gear Advisor build."},
-  set:{icon:"◈",t:"Set gear",d:"Gear with a set icon. Wearing 2 or 4 pieces of the same set adds the set bonus. The Encyclopedia lists every set."},
-  martial:{icon:"📜",t:"Martial art",d:"A spare martial art. Wear it in the Martial Arts tab, or fuse two T1 arts into a T2 art there."},
-  skillbook:{icon:"📗",t:"Manual",d:"Raises one skill of the martial art you wear by 1 level, up to 15 (the book's tier picks S1, S2 or S3). Levels 5, 10 and 15 let you choose an upgrade. Use it in the Martial Arts tab."},
-  pill:{icon:"🏅",t:"Rank crest",d:"Needed to rank up at Lv.10, 20, 30 and so on: at that level, use the crest of your current rank to rise one rank and choose a blessing. Crests for ranks you have passed no longer drop."},
-  reset_pill:{icon:"🔮",t:"Attunement Stone",d:"Changes your element and faction. It is kept with your hero; use it with 🔮 Change on the Character tab."},
-  enhance_stone:{icon:"🔨",t:"Enhance Stone",d:"Makes every line of a +15 piece exactly 8% higher, once. Mythic takes 4 stones, Legendary 2, the rest 1."},
-  reforge_stone:{icon:"🔁",t:"Reforge Stone",d:"Turns one line of a +15 piece into the stat you choose. It is never worth more than the original line."},
+  equip:{icon:"⚔",t:"Gear",d:"Your hero wears six pieces: helmet, sword, armour, ring, amulet and boots. Open the Character tab, pick a piece and press Equip. ▲ means it suits you better than what you wear."},
+  set:{icon:"◈",t:"Set gear",d:"This piece belongs to a set. Two pieces of one set already give a bonus; the more you wear, the stronger it gets."},
+  martial:{icon:"📜",t:"Martial art",d:"Three new skills to fight with. Try the art in the Martial Arts tab, or fuse two arts there into a stronger one."},
+  skillbook:{icon:"📗",t:"Manual",d:"Read it and one of your skills grows stronger. The number on the book says which skill it is for. You read it in the Martial Arts tab."},
+  pill:{icon:"🏅",t:"Rank crest",d:"Every 10 levels your hero stops growing until you rank up, and this crest is what it takes. Each rank-up also lets you choose a blessing."},
+  reset_pill:{icon:"🔮",t:"Attunement Stone",d:"Use it when you want to join another faction. You do that in the Factions tab."},
+  enhance_stone:{icon:"🔨",t:"Enhance Stone",d:"For gear that has reached +15: every stat on it grows by 8%. Each piece takes this only once."},
+  reforge_stone:{icon:"🔁",t:"Reforge Stone",d:"For gear that has reached +15: swap a stat you do not need for one you do."},
 };
 function findKey(it){if(!it)return null;if(it.type==="equip")return it.setId?"set":"equip";if(it.type==="martial")return"martial";return FIRST_FIND[it.subtype]?it.subtype:null}
 function FirstFindModal({k,onClose}){const f=FIRST_FIND[k];if(!f)return null;
-  return <div className="ovl" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="panel panel--main modal fade-in mw-420" role="dialog" aria-modal="true" aria-label={f.t}>
-    <div className="fs-xs c-2 mb-1">New find</div><div className="fs-2xl mb-1" aria-hidden="true">{f.icon}</div><div className="modal-t mb-2">{f.t}</div>
-    <div className="fs-sm c-1 mb-3 ta-l lh-15">{f.d}</div><button className="btn btn--primary" onClick={onClose} autoFocus>Got it</button></div></div>}
+  return <Win title={<React.Fragment><span>New find:</span> <span>{f.t}</span></React.Fragment>} label={f.t} size="s" onClose={onClose} foot={<button className="btn btn--primary" onClick={onClose} autoFocus>Got it</button>}>
+    <div className="win-lead"><span className="win-i" aria-hidden="true">{f.icon}</span><div className="lh-15">{f.d}</div></div></Win>}
 function RecPw({pw,rec}){const c=pw>=rec?"ok":pw>=rec*0.85?"near":"low";
   return <span className={`mc-rec ${c}`}>{`Recommended ~${rec} · you ${pw}`}</span>}

@@ -11,7 +11,7 @@ sql = lambda q: json.loads(call("/__all", q, "POST")[1])
 def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testretire{i}aaaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}}))"
 def up(P): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
 def delete(P):
-    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.get_by_role("button", name="Delete character…").click(); P.wait_for_timeout(300)
+    P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.get_by_role("button", name="Delete…").click(); P.wait_for_timeout(300)
 def posts(g):
     seen = []; g.page.on("request", lambda r: seen.append(r.url.split(".dev")[-1]) if r.url.startswith(TEL) else None); return seen
 try:

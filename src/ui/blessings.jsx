@@ -50,16 +50,14 @@ function BlessModal({run,rankUp,locked,onPick,onClose}){
   // a new path starts its own branches again
   const turns=sel===1&&!!own&&!locked&&!!(picks[1]||picks[8]);
   const note=sel>open?`Opens with the rank-up at Lv.${tier.lv}`:shut?"Blessings cannot be changed during a battle":other?(own?"You are on another path":"Choose a path at Lv.10 first."):turns?"Another path starts its own two branches again":sel===rankUp?"Your choice completes the rank-up":null;
-  return(<div className="ovl" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className={`panel panel--main modal fade-in bl-modal${pathCls(look)}`} role="dialog" aria-modal="true" aria-label="Blessing tree">
-    <div className="modal-h"><div className="modal-t">Blessing tree</div><HelpBtn k="c:blessings"/><button className="btn btn--icon" data-close onClick={onClose} aria-label="Close">✕</button></div>
+  return(<Win title="Blessing tree" size="xl" cls={`bl-modal${pathCls(look)}`} help="c:blessings" onClose={onClose}>
     <BlessTree picks={picks} open={open} look={look} sel={sel} focus={aim} onNode={(t,n)=>{if(t===sel&&aim===n.id&&can){pick(n);return}setSel(t,n.id);if(t===1)setPeek(n.n===own?0:n.n)}}/>
     <div className="bl-ranks">{BLESS_TIERS.map((t,i)=>{const n=picks[i];return <button key={t.lv} className={`bl-rk${sel===i+1?" is-sel":""}${i<open?"":" shut"}`} aria-pressed={sel===i+1} onClick={()=>setSel(i+1)}>
       <span className="bl-lv">{`Lv.${t.lv}`}</span><span className={`bl-nm${i<open&&!n?" todo":""}`}>{n?n.name:i<open?"Choose":"🔒"}</span></button>})}</div>
     <div className="bl-q"><b>{tier.q}</b>{note&&<span className="fs-xs c-2">{note}</span>}</div>
     {opts.length?<div className="bl-opts" key={sel+"."+(sel===2||sel===9?look:0)}>{opts.map(n=><button key={n.id} className={`btn bl-opt${pathCls(sel===1?n.n:look)}${cur?.id===n.id?" on":""}${aim===n.id&&cur?.id!==n.id?" is-peek":""}`} disabled={!can} aria-pressed={cur?.id===n.id} onClick={()=>pick(n)}>
         <span className="bl-ic" aria-hidden="true">{n.icon}</span><span className="bl-tx"><b className="bl-on">{n.name}</b><span className="bl-ot">{blessText(n)}</span></span></button>)}</div>
-      :<div className="inset fs-sm">Choose a path at Lv.10 first.</div>}
-  </div></div>)}
+      :<div className="inset fs-sm">Choose a path at Lv.10 first.</div>}</Win>)}
 // Character tab: the whole branch in small; it opens the window
 function BlessSummary({run,onOpen}){const picks=blessPicks(run.buffs),miss=blessMissing(run);
   return <div className="bl-sum"><button className={`bl-mini${pathCls(blessPath(picks))}`} onClick={onOpen} aria-label="Blessing tree" title="Blessing tree"><BlessTree picks={picks} open={blessOpen(run.cl)} look={blessPath(picks)} mini/></button>

@@ -67,10 +67,10 @@ function App(){
   const tip=useTip();
 
   const flash=useCallback((msg,ms=1800)=>{setToast(msg);setTimeout(()=>setToast(t=>t===msg?null:t),ms)},[]);
-  useEffect(()=>{try{if(!window.homaMoving&&sessionStorage.getItem("homa_moved_in")){sessionStorage.removeItem("homa_moved_in");flash(boot.player?"📌 The game has a new address. Your hero came along; save this page":"📌 The game has a new address. Save this page",7000)}}catch(e){}},[]);
+  useEffect(()=>{try{if(!window.homaMoving&&sessionStorage.getItem("homa_moved_in")){sessionStorage.removeItem("homa_moved_in");flash(boot.player?"The game has a new address. Your hero came along; save this page":"The game has a new address. Save this page",7000)}}catch(e){}},[]);
   // v1.1.3: told once, on the first touch of a screen that has something to hold
   useEffect(()=>{const f=e=>{if(e.pointerType!=="touch"||!e.target.closest(".icell,.skill2,.unit,.actor-card"))return;document.removeEventListener("pointerdown",f);
-    try{if(localStorage.getItem("homa_hold"))return;localStorage.setItem("homa_hold","1")}catch(e){return}flash("👆 Press and hold gear, a skill, an effect or an enemy to read about it",4200)};
+    try{if(localStorage.getItem("homa_hold"))return;localStorage.setItem("homa_hold","1")}catch(e){return}flash("Press and hold gear, a skill, an effect or an enemy to read about it",4200)};
     document.addEventListener("pointerdown",f);return()=>document.removeEventListener("pointerdown",f)},[flash]);
   const playAnim=useCallback(type=>{setAnim(type);setTimeout(()=>setAnim(null),400/getSpeedPref())},[]);
 
@@ -130,14 +130,16 @@ function App(){
   // v1.1.3: the server gives the seed and the opponent's card, then fights the duel again from the skills pressed and records its own result
   const[duelCheck,setDuelCheck]=useState(null);   // null | "wait" | "ok" | "no" | "off"
   // v1.1.4: the season boss works the same way: a copy of the hero fights, the server gives the seed and checks the result. Without the server it is practice
-  const[showAv,setShowAv]=useState(false);const[sea,setSea]=useState(null);   // {check:"wait"|"ok"|"no"|"off", why, saved}
-  const startSeason=useCallback(async ev=>{const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
-    if(pausedRun){flash("🔒 Finish or abandon the unfinished battle first");return}   // v1.1.4b
-    if(!base.martial){flash("❌ Wear a martial art first");return}
-    const j=!BOARD.on()?{error:"l2"}:seaLeft()<=0?{error:"over"}:await BOARD.boss(base);if(j?.error==="rate"){flash("⏳ Too many battles this hour — try again later");return}
-    if(j?.error==="left"){flash("⏳ Too many battles left unfinished this hour — try again later",4200);return}
-    const r=newSeason(base,{sid:j?.ok?j.sid:null,seed:j?.ok?j.seed:(Date.now()>>>0)});if(!r){flash("❌ This hero card cannot be rebuilt");return}
-    r.autoSpeed=getSpeedPref();r.sea.cid=base.charId;r.sea.why=j?.ok?null:j?.error||"net";setSea(null);pvpHome.current=base;pvpSent.current=null;
+  const[showAv,setShowAv]=useState(false);const[askSea,setAskSea]=useState(null);const[askQuit,setAskQuit]=useState(null);const[sea,setSea]=useState(null);   // {check:"wait"|"ok"|"no"|"off", why, saved}
+  const startSeason=useCallback(async(ev,anyway)=>{setAskSea(null);const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
+    if(pausedRun){flash("Finish or abandon the unfinished battle first");return}   // v1.1.4b
+    if(!base.martial){flash("Wear a martial art first");return}
+    const j=!BOARD.on()?{error:"l2"}:seaLeft()<=0?{error:"over"}:await BOARD.boss(base);if(j?.error==="rate"){flash("Too many battles this hour — try again later");return}
+    if(j?.error==="left"){flash("Too many battles left unfinished this hour — try again later",4200);return}
+    // v1.1.6b: a battle that will not be recorded says so before it begins (it used to be told after the last blow). Without shared data the board says it already
+    const why=j?.ok?null:j?.error||"net";if(why&&anyway!==true&&why!=="l2"&&why!=="over"){setAskSea(why);return}
+    const r=newSeason(base,{sid:j?.ok?j.sid:null,seed:j?.ok?j.seed:(Date.now()>>>0)});if(!r){flash("This hero card cannot be rebuilt");return}
+    r.autoSpeed=getSpeedPref();r.sea.cid=base.charId;r.sea.why=why;setSea(null);pvpHome.current=base;pvpSent.current=null;
     withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,pausedRun,flash]);
   useEffect(()=>{if(run?.mode!=="season"||run.phase!=="season_end"||pvpSent.current===run)return;pvpSent.current=run;const v=run.sea,r=run.seaResult;SFX.levelUp();
     if(run.replay){setSea({check:r.dmg===run.replay.dmg&&v.acts===run.replay.acts?"same":"diff"});return}
@@ -145,16 +147,16 @@ function App(){
     setSea({check:"wait"});BOARD.strike(v,r.dmg).then(j=>setSea(j?.ok?{check:"ok",saved:j}:j?.kept?{check:"keep"}:{check:"no",why:j?.error}))},[run]);
   // watch the best battle of a hero again: this browser fights it itself from the same card, seed and skills, so the number on the board can be checked by anyone
   const watchSeason=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
-    const j=await BOARD.run(x.hid);if(!j?.ok){flash(j?.error==="l2"?"❌ Watching battles needs shared play data (Settings → Play data)":j?.error==="none"?"No battle has been kept for this hero":"❌ The Hero Board cannot be reached");return}
-    if(j.eng!==ENGINE_VER){flash("🔄 Reload the page to get the newest version");return}
-    const r=newSeason({...base,heroName:x.name,heroCode:x.code,av:x.card?.av||null},{card:j.card,seed:j.seed});if(!r){flash("❌ This hero card cannot be rebuilt");return}
+    const j=await BOARD.run(x.hid);if(!j?.ok){flash(j?.error==="l2"?"Watching battles needs shared play data (Settings → Play data)":j?.error==="none"?"No battle has been kept for this hero":"The Hero Board cannot be reached");return}
+    if(j.eng!==ENGINE_VER){flash("Reload the page to get the newest version");return}
+    const r=newSeason({...base,heroName:x.name,heroCode:x.code,av:x.card?.av||null},{card:j.card,seed:j.seed});if(!r){flash("This hero card cannot be rebuilt");return}
     r.autoSpeed=getSpeedPref();r.autoMode=true;r.replay={acts:j.acts,dmg:j.dmg,name:x.name,code:x.code,hid:x.hid,x};setSea(null);pvpHome.current=base;pvpSent.current=null;
     withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
   const pickAvatar=useCallback(id=>{const a=AVATAR_MAP[id];if(!a)return;const put=p=>p&&a.ok(p)?{...p,av:id}:p;setPlayer(put);setPausedRun(put);setRun(r=>r?.mode==="camp"?put(r):r);SFX.equip()},[]);
-  const startDuel=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="pvp"?pvpHome.current:hubPlayer;if(!base)return;if(pausedRun){flash("🔒 Finish or abandon the unfinished battle first");return}
+  const startDuel=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="pvp"?pvpHome.current:hubPlayer;if(!base)return;if(pausedRun){flash("Finish or abandon the unfinished battle first");return}
     const j=await BOARD.duel(base.charId,x.hid);
-    if(!j?.ok||!j.card){flash(j?.error==="l2"?"❌ Duels need shared play data (Settings → Play data)":j?.error==="rate"?"⏳ Too many duels this hour — try again later":j?.error==="version"?"🔄 Reload the page to get the newest version":"❌ The Hero Board cannot be reached");return}
-    const r=newDuel(base,j.card,{hid:x.hid,did:j.did||null,seed:j.seed||(Date.now()>>>0),now:Date.now()});if(!r){flash("❌ This hero card cannot be rebuilt");return}
+    if(!j?.ok||!j.card){flash(j?.error==="l2"?"Duels need shared play data (Settings → Play data)":j?.error==="rate"?"Too many duels this hour — try again later":j?.error==="version"?"Reload the page to get the newest version":"The Hero Board cannot be reached");return}
+    const r=newDuel(base,j.card,{hid:x.hid,did:j.did||null,seed:j.seed||(Date.now()>>>0),now:Date.now()});if(!r){flash("This hero card cannot be rebuilt");return}
     r.autoSpeed=getSpeedPref();
     setDuelCheck(null);
     pvpHome.current=base;pvpSent.current=null;
@@ -166,13 +168,17 @@ function App(){
     if(!run.pvp?.did)setDuelCheck("off");
     else{setDuelCheck("wait");BOARD.battle(run.pvp,r.win).then(j=>setDuelCheck(j?.ok?"ok":"no"))}
     r.win?SFX.levelUp():SFX.die()},[run]);
-  const onReturnMenu=useCallback(()=>{if(run?.mode==="pvp"||run?.mode==="season"){leaveDuel(false);return}if(run){
+  const onReturnMenu=useCallback(drop=>{if(run?.mode==="pvp"||run?.mode==="season"){leaveDuel(false);return}if(run){
     // v1.1.4d: loot still on the table comes along, and a stage whose last wave has fallen is finished: the next one waits, and after the last stage of Story the other modes open
     let r=run.phase==="loot"?takeLoot(run):run;if(r.phase==="loot_ready"&&r.wave>=r.tw)r=nextWave(r);
     const isResumable=r.phase==="combat"||r.phase==="loot_ready"||r.phase==="transition";   // v1.1.3e: a finished hunt has nothing left to resume
     
     const p=runToPlayer(r);
-    withTransition("back",()=>{setPausedRun(isResumable?{...returnMergeSlots(r),_seed:_battleSeed}:null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
+    withTransition("back",()=>{setPausedRun(isResumable&&drop!=="drop"?{...returnMergeSlots(r),_seed:_battleSeed}:null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
+  // v1.1.6b: giving up ends the battle at once. What was earned stays, as with "Abandon it" on the main menu; a duel or a season battle ends without a result. Auto rests while the question stands
+  const askGiveUp=()=>{setAskQuit({auto:!!run?.autoMode});setRun(r=>r&&r.autoMode?{...r,autoMode:false}:r)};
+  const keepOn=()=>{const a=askQuit?.auto;setAskQuit(null);if(a)setRun(r=>r&&r.phase!=="dead"&&r.phase!=="season_end"&&r.phase!=="pvp_end"?{...r,autoMode:true}:r)};
+  const giveUp=()=>{setAskQuit(null);if(run?.mode==="pvp"||run?.mode==="season")leaveDuel(true);else onReturnMenu("drop")};
   const onResumeGame=useCallback(ev=>{if(pausedRun){const{_seed,...r}=pausedRun;if(_seed!=null)seedBattle(_seed);
     withTransition("zoom",()=>{setRun(r);setPausedRun(null);if(r.phase==="transition")setShowTransition({stage:r.stage,mode:r.mode});setScreen("run");setTab("battle");setHubTab("home")},ev?.currentTarget)}},[pausedRun]);
   // v1.0.9b: starting again from Stage 1 keeps everything this run earned (it used to fall back to the character as it was when the run began)
@@ -197,16 +203,16 @@ function App(){
   const onVictoryEndless=useCallback(()=>{if(!run)return;const p=runToPlayer({...run,storyCleared:true});
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
     setPlayer(p);const r=startRun(p,"endless",endlessFrom(p));setRun(r)},[run]);
-  const doSave=useCallback(()=>{if(player){saveGame(player,pausedRun);flash("💾 Saved!");SFX.save()}},[player,pausedRun,flash]);
+  const doSave=useCallback(()=>{if(player){saveGame(player,pausedRun);flash("Saved!");SFX.save()}},[player,pausedRun,flash]);
   // v1.0.1: one entry point for save files (Load button and Import button)
-  const applyLoadedSave=useCallback(raw=>{if(oldEra(raw)&&raw.elemId){flash("❌ This save is from before v1.1.4 and can no longer be loaded",3600);return false}const p=migrateSave(raw);
-    if(!isPlayerSave(p)){flash("❌ Invalid save file");return false}
+  const applyLoadedSave=useCallback(raw=>{if(oldEra(raw)&&raw.elemId){flash("This save is from before v1.1.4 and can no longer be loaded",3600);return false}const p=migrateSave(raw);
+    if(!isPlayerSave(p)){flash("Invalid save file");return false}
     if(BOARD.gone(p.charId)){p.charId=newCharId();p.boardChain=null}   // v1.1.4e: a deleted hero brought back from a file is a new hero to the board
     p._imported=true;   // v1.1.1: an imported save is checked by hand before it can stand on the Hero Board
-    setPausedRun(null);setPlayer(p);setBalNote(takeBalNote());setScreen("menu");flash("📂 Loaded!");return true},[flash]);
+    setPausedRun(null);setPlayer(p);setBalNote(takeBalNote());setScreen("menu");flash("Loaded!");return true},[flash]);
   // v1.1.3c: a hero brought back with its recovery code (not an imported file: it is the server's own copy)
   const[showRcv,setShowRcv]=useState(false);
-  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setBalNote(takeBalNote());setHubTab("home");setScreen("menu");flash("✅ Your hero is back")},[flash]);
+  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setBalNote(takeBalNote());setHubTab("home");setScreen("menu");flash("Your hero is back")},[flash]);
   const doExport=useCallback(()=>{if(hubPlayer)exportJSON(hubPlayer)},[hubPlayer]);
   // v1.0.7: hub tabs — Character / Martial Arts open a camp run; leaving them writes it back to the character
   const goHub=useCallback(k=>{if(k===hubTab)return;tip.hide();const order=HUB_TABS.map(t=>t.k);
@@ -224,15 +230,15 @@ function App(){
     const fl={...(p.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};const lv=Math.max(0,fl[newElemId]||0);
     return{...p,elemId:newElemId,elem:ELEM_MAP[newElemId],masteryLv:lv,masteryExp:0,factionLevels:fl,resetPills:(p.resetPills||0)-1}};
     setPlayer(turn);setPausedRun(pr=>{if(!pr)return pr;const n=turn(pr);return n===pr?pr:{...n,mastery:getMasteryBonuses(n.elemId,n.masteryLv)}});
-    flash("🔮 Faction changed")},[flash]);
+    flash("Faction changed")},[flash]);
   const shopGive=(p,item,price)=>{if(!p||(p.essence||0)<price)return p;const e={...p,essence:(p.essence||0)-price};
       if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
       return item.stackable?{...e,inventory:addToInv(p.inventory||[],item)}:capBag({...e,inventory:[...(p.inventory||[]),item]},[item.id])};
   const setAutoDis=useCallback((type,v)=>setRun(s=>s&&({...s,autoDis:{...(s.autoDis||{}),[type]:v}})),[]);
   const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
-    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
+    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`${gearLabel(item)}`)},[flash]);
   // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
-  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`✦ ${gearLabel(item)}`)},[flash]);
+  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`${gearLabel(item)}`)},[flash]);
   // the camp run is saved like the character
   // v1.1.4d: and so is every battle, all the time: at most 0.4 s after a change, and at once when the page is hidden or closed
   const snap=useRef({t:0,run:null});
@@ -542,7 +548,7 @@ function App(){
     const fm=run.farm?(o.farm&&o.farm.id===run.farm.id?o.farm:{id:run.farm.id,cid:run.charId,stage:run.stage,n:0,sec:0,low:1,t0:Date.now()}):null;
     if(fm){if(run.phase==="combat"){fm.low=Math.min(fm.low,run.hp/Math.max(1,run.maxHp));if(!fm.t0)fm.t0=Date.now()}
       if(lap){fm.n++;fm.sec+=(Date.now()-fm.t0)/1000;fm.t0=0;fm.info={art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:run.autoSpeed||1};if(run.farm.done>=run.farm.n)farmTold(fm)}}
-    const build=lap?cardHash(heroCard(runToPlayer(run))):null,newBuild=!!build&&build!==fm.build;if(newBuild)fm.build=build;
+    const build=lap?cardHash(heroCard(runToPlayer(run))):null,newBuild=!!build&&(build!==fm.build||fm.bn<2);if(newBuild){fm.bn=build===fm.build?fm.bn+1:1;fm.build=build}   // v1.1.6b: the first two wins, not one: when the chain of clears was broken the server passes over the first one, and the gear stayed unknown for the whole series
     const doneOne=doneStage&&!run.farm;
     if(doneOne&&run.mode!=="pvp"&&run.mode!=="season"&&!(tel.mode==="endless"&&BOARD.on()))sendCopy();
     if((doneOne||newBuild)&&tel.mode==="endless"&&BOARD.on()&&run.mode==="endless"){const ch=BOARD.clear(runToPlayer(run),tel.stage);setRun(s=>s&&s.charId===run.charId?{...s,boardChain:ch}:s);sendCopy(ch);
@@ -553,7 +559,7 @@ function App(){
       const since=Date.now()-BOARD.lastPub(run.charId);
       if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0)&&since>600e3||pub.elem!==run.elemId)&&since>3e3&&!BOARD.pubHeld())
         {const pp={...runToPlayer(run),boardChain:ch};
-        setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("🏆 Your hero now stands on the Hero Board");
+        setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("Your hero now stands on the Hero Board");
           else if(j?.error==="rate"&&j.wait<15e3)setTimeout(()=>BOARD.publish(pp),j.wait+300)}),1500)}}
     if(doneOne){TEL.l2("stage",run.charId,{mode:tel.mode,stage:tel.stage,sec:Math.round((Date.now()-tel.t0)/1000),hpLost:Math.round(100*(1-(tel.minHp||0)/Math.max(1,run.maxHp||1))),
         art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:run.autoSpeed||1,tries:tel.tries||0,...(run.mode.startsWith("hunt_")?{diff:run.huntDiff||0}:{})});tel.t0=0}
@@ -608,7 +614,7 @@ function App(){
 
   if(screen==="save_error"&&saveIssue)return<><SaveErrorScreen broken={saveIssue.broken} backup={saveIssue.backup}
     onRestore={()=>{const p=saveIssue.backup;try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")}}
-    onImport={raw=>{const p=migrateSave(raw);if(!isPlayerSave(p)){flash("❌ Invalid save file");return}p._imported=true;
+    onImport={raw=>{const p=migrateSave(raw);if(!isPlayerSave(p)){flash("Invalid save file");return}p._imported=true;
       try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")}}
     onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
   const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}}/>;
@@ -629,12 +635,11 @@ function App(){
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
               </div>
               {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
-              {liveUpgradeTarget&&<div className="up-ovl ovl" onClick={e=>{if(e.target===e.currentTarget)setUpgradeTarget(null)}}><div className="panel panel--main modal fade-in up-modal" role="dialog" aria-modal="true" aria-label="Upgrade">
-                <UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
+              {liveUpgradeTarget&&<UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
                 onClose={()=>setUpgradeTarget(null)}
                 onUpgrade={(eqIdx,invIdx)=>{if(eqIdx!==null)doUpgradeEquip(eqIdx);else if(invIdx!==null)doUpgradeInv(invIdx)}}
                 onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
-                onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/></div></div>}
+                onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/>}
             </div>
             <div className="panel hero-right"><div className="panel-t">Inventory</div>
               <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
@@ -668,11 +673,14 @@ function App(){
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
   </React.Fragment>;
   // v1.0.9b: one confirmation for New character, used by the main menu and the battle screen
+  const seaConfirm=askSea&&<ConfirmModal title="This battle will not be recorded" danger={false} confirmLabel="Fight for practice" onCancel={()=>setAskSea(null)} onConfirm={ev=>startSeason(ev,true)}><p>{SEASON_OFF[askSea]||SEASON_OFF.net}</p></ConfirmModal>;
+  const pve=run&&run.mode!=="pvp"&&run.mode!=="season";
+  const quitConfirm=askQuit&&run&&["combat","loot","loot_ready","transition"].includes(run.phase)&&<ConfirmModal title="Give up this battle?" confirmLabel="Give up" onCancel={keepOn} onConfirm={giveUp}><p>{pve?"Your level, gear and items are kept.":run.mode==="season"?"The damage of this battle will not be recorded.":"The duel ends without a result."}</p></ConfirmModal>;
   const newCharConfirm=askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" onCancel={()=>setAskNewChar(false)}
     onConfirm={()=>{setAskNewChar(false);setShowMenu(false);setRun(null);setPlayer(null);setPausedRun(null);setScreen("char_select")}}>
     <p className="mb-2">The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it.</p>
     {run&&run.mode!=="camp"&&<p className="mb-2">The battle in progress ends too.</p>}
-    <button className="btn btn--sm" onClick={doExport}>📤 Export the current save</button></ConfirmModal>;
+    <button className="btn btn--sm" onClick={doExport}>Export the current save</button></ConfirmModal>;
   const settingsProps={onData:()=>setShowData(true),onFeedback:()=>setShowFb(true),lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onChangelog:()=>setShowChangelog(true),onCredits:()=>setShowCredits(true),onClose:()=>setShowMenu(false),logNew:news.log};
 
   // v1.0.7: the hub (main menu)
@@ -682,7 +690,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.6</span>
+        <span className="c-2 fs-sm ls-2">v1.1.6b</span>
         <NewVer/>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
@@ -713,7 +721,7 @@ function App(){
       {sharedModals}
       {showAv&&<AvatarModal player={hp} flash={flash} onPick={pickAvatar} onClose={()=>setShowAv(false)}/>}
       {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)} onDelChar={()=>setAskDel(true)}/>}
-      {newCharConfirm}
+      {newCharConfirm}{seaConfirm}
       {askDel&&<DeleteCharModal p={hp} shares={TEL.state(2)==="yes"} onExport={doExport} onCancel={()=>setAskDel(false)} onConfirm={doDeleteChar}/>}
     </div>);
   }
@@ -738,7 +746,7 @@ function App(){
       <div className={`hub-view rv-${tab}`} key={tab}>
         <div className="view">
           {tab==="battle"&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget} onMenu={onReturnMenu}
-            onBreakthrough={doBreakthrough} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
+            onBreakthrough={doBreakthrough} onGiveUp={askGiveUp} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
             onHuntReplay={doHuntReplay} onPreviewSkill={setPreviewMove} previewMove={previewMove}
             onShowSkillPlan={()=>setShowSkillPlan(v=>!v)} stageBanner={showTransition}/>}
           {/* v1.0.5: Character and Gear are one screen — stats once (left), equipped (middle), bag (right) */}
@@ -759,7 +767,7 @@ function App(){
       {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}
       {sharedModals}
       {showMenu&&<SettingsMenu {...settingsProps} onReturnMenu={onReturnMenu} onNewChar={()=>setAskNewChar(true)}/>}
-      {newCharConfirm}
+      {newCharConfirm}{seaConfirm}{quitConfirm}
       {askRestart&&<ConfirmModal title={`Start ${MODES[run.mode]?.name||""} again from Stage 1?`} danger={false} confirmLabel="Start from Stage 1"
         onCancel={()=>setAskRestart(false)} onConfirm={()=>{setAskRestart(false);TEL.l2("choice",run.charId,{c:"restart",mode:run.mode,stage:run.stage});onRetry()}}>
         <p className="mb-2">{`You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`}</p>

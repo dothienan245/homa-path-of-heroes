@@ -47,4 +47,4 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 .controls .ctl.on,.controls .ctl.auto.on{background:linear-gradient(var(--gold-wash),var(--gold-wash)),var(--panel);border-color:var(--gold);color:var(--gold-hi);box-shadow:none}
 @media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
 /* v1.1.3b: the play-data form keeps its three answers in view on short screens */
-.tel-ask{display:flex;flex-direction:column;overflow:hidden!important}.tel-ask>.tel-scroll{overflow:auto;min-height:0;flex:0 1 auto}
+
