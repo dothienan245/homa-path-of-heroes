@@ -22,6 +22,23 @@ function DeleteCharModal({p,shares,onExport,onConfirm,onCancel}){const[sure,setS
     <label className="fb-chk"><input type="checkbox" checked={sure} onChange={e=>setSure(e.target.checked)}/><span>I understand that this cannot be undone</span></label>
   </Win>}
 function downloadText(text,name){const b=new Blob([text],{type:"text/plain"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+// v1.1.6c: what the check of an imported file found (state/check.js). Same reason on the same thing is said once
+const FILE_WHY={file:{sum:"Changed after it was exported",shape:"Parts are missing"},
+  hero:{level:"Level is not possible",blessings:"Blessings do not match the level",proficiency:"Proficiency is not possible",exp:"EXP is not possible",progress:"Progress is not possible"},
+  bag:{amount:"Amount is not possible",unknown:"Not an item of this game"},
+  art:{made:"No such art in the game",numbers:"Skill numbers do not match its level"},
+  gear:{rarity:"Rarity does not exist",slot:"Wrong slot",main:"Main stat not possible in this slot",level:"Level above the limit of its rarity",enhanced:"Enhanced before +15",set:"Set does not exist",lines:"Substats not possible on this piece",reforge:"Reforged before +15",rolls:"Substats raised too often for its level",value:"Substat outside the possible range",twin:"Copy of another piece"}};
+const FILE_FIX={drop:"Left out",redo:"Worked out again",zero:"Set to 0"},FILE_SUM={essence:"Trophies",resetPills:"Attunement Stone",dust:"Dust"};
+function FileReport({bad,onClose,onMend}){
+  const WHAT={file:"The file",hero:"The hero",bag:"The bag"},ok=mendable(bad),rows=[],seen=new Map();
+  // what stops the file comes first
+  [...bad].sort((a,b)=>!!a.fix-!!b.fix).forEach(b=>{const w=b.why.split(":"),it=b.name&&typeof b.name==="object"?b.name:null,t=FILE_SUM[b.name]||(it?gearLabel(it)||WHAT[b.what]||"Item":WHAT[b.what]||"Item"),why=w[1]?`${STAT_LABEL[w[1]]||w[1]}: ${FILE_WHY.gear.value}`:FILE_WHY[b.what][w[0]],k=t+(it&&it.rarity||"")+why;
+    if(seen.has(k))seen.get(k).n++;else{const r={t,why,n:1,it,fix:b.fix};seen.set(k,r);rows.push(r)}});
+  const top=rows.slice(0,5);
+  return <Win title={ok?"Parts of this file are not valid":"This file cannot be loaded"} cls="badf-m" role="alertdialog" onClose={onClose} foot={ok?<React.Fragment><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn--primary" onClick={onMend}>Load the rest</button></React.Fragment>:<button className="btn btn--primary" onClick={onClose}>Close</button>}>
+    <p>{ok?"The parts below cannot exist in the game. Everything else can be loaded.":"The parts below cannot exist in the game. Nothing has been loaded or changed."}</p>
+    <div className="badf-l">{top.map((r,i)=><div key={i} className={`inset badf-r${ok?" fix":""}`}><b>{r.t}{r.n>1&&<span className="c-2">{` ×${r.n}`}</span>}{r.it&&RARITY_CONFIG[r.it.rarity]&&<> <RarTag r={r.it.rarity}/></>}</b><span className="fs-sm">{r.why.includes(": ")?<>{r.why.split(": ")[0]} · <span>{r.why.split(": ")[1]}</span></>:r.why}</span>{ok&&<span className="fs-sm b">{FILE_FIX[r.fix]}</span>}</div>)}</div>
+    {rows.length>5&&<p className="fs-sm c-2 badf-n">{`And ${rows.length-5} more`}</p>}</Win>}
 // v1.0.9: shown when the save in this browser is damaged — nothing is deleted until the player chooses
 function SaveErrorScreen({broken,backup,onRestore,onImport,onNew}){
   const[ask,setAsk]=useState(false);

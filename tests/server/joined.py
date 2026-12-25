@@ -37,6 +37,7 @@ try:
     ver = re.search(r'CHANGE_LOGS=\[\s*\{ver:"(v[\d.]+[a-z]?)"', open(os.path.join(ROOT, "src/ui/changelog.jsx"), encoding="utf-8").read())[1]
     s, b, h = call("/"); check("the game's page", s == 200 and b == open(os.path.join(ROOT, "index.html"), "rb").read() and h.get("x-content-type-options") == "nosniff", (s, len(b), h))
     s, b, h = call("/assets/lib/react-18.3.1.min.js"); check("libraries are kept for a year", s == 200 and h["cache-control"] == "public, max-age=31536000, immutable" and "javascript" in h["content-type"], h)
+    s, b, h = call("/version.json"); check("the version file, never kept", s == 200 and json.loads(b)["v"] == ver and h.get("cache-control") == "no-store", (s, b, h))
     s, b, h = call("/assets/lib/noto-serif-vietnamese-400-normal.woff2"); check("the font", s == 200 and b[:4] == b"wOF2", (s, h))
     s, b, h = call("/here.json"); check("the old page still finds the new one", s == 200 and json.loads(b)["game"] == "path-of-heroes" and h.get("access-control-allow-origin") == "https://dothienan245.github.io", (s, h))
     for x in ["/server/worker.js", "/server/worker.src.js", "/src/files.json", "/CLAUDE.md", "/wrangler.jsonc", "/tests/server/joined.py", "/nothing", "/.git/config", "/package.json"]:

@@ -55,7 +55,7 @@ try:
         a.locator(".rcv-m button", has_text="Save a copy now").click(); a.wait_for_timeout(900)
         code = a.evaluate("()=>BOARD.rc(window.__p.charId)"); shown = a.locator(".rcv-v").inner_text()
         check("the code stays the same and is shown", code == code0 and shown.replace("-", "") == code, (code0, code, shown))
-        check("a copy time is shown", "Last copy:" in a.locator(".rcv-m").inner_text(), a.locator(".rcv-m").inner_text()[:300])
+        check("a copy time is shown", "Everything is saved" in a.locator(".rcv-m").inner_text(), a.locator(".rcv-m").inner_text()[:300])
         j = a.evaluate("()=>BOARD.cloud(window.__p,true)"); check("a second copy at once waits", j and j.get("error") == "rate", j)
         if os.environ.get("SHOT"): a.screenshot(path=os.environ["SHOT"] + "_mine.png")
         # refused: another hero's id, not agreed, broken save

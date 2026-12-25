@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6b</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6c</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1688,6 +1688,10 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-height:500px) and (orientation:landscape){.modal.win{--wp:12px;width:calc(100% - 16px);max-height:calc(100dvh - 12px)}.modal.win-l,.modal.win-xl{max-width:none}
   .set-2{gap:0 20px}.set-modal .set-row{padding:2px 0;font-size:var(--fs-sm)}.set-modal .btn{min-height:38px;padding:0 10px;font-size:var(--fs-sm)}.set-modal .set-vol{min-height:38px}.set-modal .set-links{margin-top:6px;gap:6px}
   .death-m .win-b{padding-bottom:4px}.death-m .death-rep{padding-top:4px;padding-bottom:4px}.tel-m .tel-row{padding:4px 10px}.tel-m .tel-ul,.tel-m p{margin-bottom:4px}.fb-text{min-height:5.4rem}.fb-m .fb-chk{margin-top:2px}.win>.modal-h{padding:6px 12px 4px}.win>.win-f{padding:6px 12px}.win-f .btn{min-height:40px;padding:0 14px;font-size:var(--fs-sm)}.win-b>p{line-height:1.4;font-size:var(--fs-sm)}}
+/* v1.1.6c: one hero, two devices */
+.cl-small{padding:2px 12px 8px}
+.badf-l{display:flex;flex-direction:column;gap:5px}.badf-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:5px 12px}.badf-r.fix{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px}.badf-r.fix>:last-child{text-align:right}.badf-n{margin-top:5px}
+.mv-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mv-r{display:flex;flex-direction:column;gap:3px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -10455,6 +10459,58 @@ function replaySeason({
     error: "unfinished"
   };
 }
+const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const gearRolls = (r, lv) => RARITY_CONFIG[r].milestones.filter(L => L <= lv && !(r === "epic" && L === 12)).length;
+function gearProblem(e) {
+  const cfg = RARITY_CONFIG[e.rarity];
+  if (!cfg) return "rarity";
+  if (!SLOT_MAIN[e.slot]) return "slot";
+  if (!SLOT_MAIN[e.slot].includes(e.mainStat)) return "main";
+  const lv = e.level || 0;
+  if (!whole(lv, 0, cfg.maxLv)) return "level";
+  if (e.enhanced && lv < 15) return "enhanced";
+  if (e.setId != null && !(SET_MAP[e.setId] && e.setId !== "vitality")) return "set";
+  const L = e.allSubStats,
+    rf = e.reforgedSub;
+  if (!Array.isArray(L) || L.length !== (e.rarity === "epic" ? 4 : cfg.subCount)) return "lines";
+  if (rf != null && (lv < 15 || !whole(rf, 0, L.length - 1))) return "reforge";
+  const keys = new Set([e.mainStat]);
+  let rolls = 0;
+  for (const [i, x] of L.entries()) {
+    if (!x || !STAT_INCREASE[x.key] || keys.has(x.key)) return "lines";
+    keys.add(x.key);
+    if (!SLOT_SUBS[e.slot].includes(x.key) && rf !== i) return "lines";
+    const n = x.rolls || 0;
+    if (!whole(n, 0, 5)) return "rolls";
+    rolls += n;
+    const [lo, hi] = lineRange(e.rarity, x.key, n);
+    if (typeof x.val !== "number" || !(x.val >= lo && x.val <= hi)) return "value:" + x.key;
+  }
+  return rolls === gearRolls(e.rarity, lv) ? null : "rolls";
+}
+function cardDoubt(c) {
+  for (const e of c && c.eq || []) {
+    if (!e) continue;
+    const L = (e.sub || []).map(([key, val, rolls]) => ({
+        key,
+        val,
+        rolls
+      })),
+      odd = L.findIndex(x => !(SLOT_SUBS[e.sl] || []).includes(x.key));
+    const w = gearProblem({
+      slot: e.sl,
+      rarity: e.r,
+      mainStat: e.ms,
+      level: e.lv,
+      enhanced: !!e.en,
+      setId: e.set,
+      allSubStats: L,
+      reforgedSub: odd < 0 ? null : odd
+    });
+    if (w) return `${e.sl} ${w}`;
+  }
+  return null;
+}
 function autoChoose(s) {
   const aliveIdx = s.enemies.map((e, i) => e.hp > 0 ? i : -1).filter(i => i >= 0);
   if (!aliveIdx.length) return {
@@ -14753,6 +14809,81 @@ Object.assign(I18N_VI, {
   "In combat — gear changes wait until the wave ends": "Đang chiến đấu — đổi trang bị sau khi hết đợt",
   "Notices no longer start with a symbol, and the Gear Advisor and the opening screens look the same on computers and phones": "Thông báo không còn biểu tượng ở đầu; Cố vấn trang bị và màn tạo nhân vật giống nhau trên máy tính và điện thoại"
 });
+Object.assign(I18N_VI, {
+  "Everything is saved": "Đã lưu đủ",
+  "Play on here": "Chơi tiếp ở đây",
+  "This hero is on another device now. What you do here is not saved to the server.": "Nhân vật này đang ở thiết bị khác. Những gì bạn làm ở đây không được lưu lên máy chủ.",
+  "This hero is on another device now. What you do here is not saved to the server": "Nhân vật này đang ở thiết bị khác. Những gì bạn làm ở đây không được lưu lên máy chủ",
+  "This hero is on another device": "Nhân vật đang ở thiết bị khác",
+  "One hero can be played on one device at a time. Choose the one to go on with here; the other one is replaced.": "Mỗi lúc chỉ chơi được một nhân vật trên một thiết bị. Hãy chọn bản để chơi tiếp ở đây; bản còn lại sẽ bị thay.",
+  "On this device": "Ở thiết bị này",
+  "On the other device": "Ở thiết bị kia",
+  "Keep the one here": "Giữ bản ở đây",
+  "Take the other one": "Lấy bản ở thiết bị kia",
+  "The other device keeps no copy on the server.": "Thiết bị kia không lưu bản nào lên máy chủ.",
+  "Enter the recovery code to play this hero here again.": "Nhập mã khôi phục để chơi lại nhân vật này ở đây.",
+  "An imported file is checked part by part: level, blessings, gear, skills, bag. A lawful one is loaded with no Unverified mark. When only a few things are wrong you can load the rest without them": "Tệp nhập vào được kiểm tra từng phần: cấp, phúc tinh, trang bị, chiêu, túi đồ. Tệp hợp lệ được nạp và không bị ghi Chưa xác minh. Nếu chỉ vài món sai, bạn có thể bỏ chúng và nạp phần còn lại",
+  "File checked and loaded": "Đã kiểm tra và nạp tệp",
+  "This file is from a newer version. Reload the page first": "Tệp này thuộc bản mới hơn. Hãy tải lại trang trước",
+  "This file cannot be loaded": "Không nạp được tệp này",
+  "The parts below cannot exist in the game. Nothing has been loaded or changed.": "Những phần dưới đây không thể có trong game. Game chưa nạp hay thay đổi gì.",
+  "Parts of this file are not valid": "Tệp có phần không hợp lệ",
+  "The parts below cannot exist in the game. Everything else can be loaded.": "Những phần dưới đây không thể có trong game. Phần còn lại vẫn nạp được.",
+  "Load the rest": "Nạp phần còn lại",
+  "Left out": "Bỏ",
+  "Worked out again": "Tính lại",
+  "Set to 0": "Đưa về 0",
+  "The file": "Tệp",
+  "The hero": "Nhân vật",
+  "The bag": "Túi đồ",
+  "Item": "Vật phẩm",
+  "Changed after it was exported": "Đã bị sửa sau khi xuất",
+  "Parts are missing": "Thiếu dữ liệu",
+  "Level is not possible": "Cấp không thể có",
+  "Blessings do not match the level": "Phúc tinh không khớp với cấp",
+  "Proficiency is not possible": "Độ thành thạo không thể có",
+  "EXP is not possible": "Kinh nghiệm không thể có",
+  "Progress is not possible": "Tiến trình không thể có",
+  "Amount is not possible": "Số lượng không thể có",
+  "Not an item of this game": "Không phải vật phẩm của game",
+  "No such art in the game": "Game không có công pháp này",
+  "Skill numbers do not match its level": "Chỉ số chiêu không khớp với cấp chiêu",
+  "Rarity does not exist": "Độ hiếm không tồn tại",
+  "Wrong slot": "Sai ô trang bị",
+  "Main stat not possible in this slot": "Ô này không có chỉ số chính đó",
+  "Level above the limit of its rarity": "Cấp vượt giới hạn của độ hiếm",
+  "Enhanced before +15": "Cường hóa khi chưa tới +15",
+  "Set does not exist": "Bộ trang bị không tồn tại",
+  "Substats not possible on this piece": "Món này không thể có các chỉ số phụ đó",
+  "Reforged before +15": "Tẩy luyện khi chưa tới +15",
+  "Substats raised too often for its level": "Chỉ số phụ tăng quá số lần cho phép",
+  "Substat outside the possible range": "Chỉ số phụ nằm ngoài khoảng cho phép",
+  "Copy of another piece": "Bản sao của một món khác",
+  "A battle with the season boss that the server has checked always puts your name on the board. Some heroes were left out because they had no entry yet": "Trận boss mùa đã được máy chủ kiểm tra luôn đưa tên bạn lên bảng. Trước đây một số nhân vật bị bỏ sót vì chưa có mục trên bảng",
+  "Everyone sees the same board at the same time. It could be up to ten minutes behind, and different for each player": "Mọi người xem cùng lúc đều thấy cùng một bảng. Trước đây bảng có thể chậm tới mười phút và mỗi người thấy một khác",
+  "Share play data": "Chia sẻ dữ liệu chơi",
+  "Your name goes on the Hero Board only when you share play data.": "Tên bạn chỉ lên Bảng Anh Hùng khi bạn chia sẻ dữ liệu chơi.",
+  "This hero was taken off the Hero Board.": "Nhân vật này đã bị gỡ khỏi Bảng Anh Hùng.",
+  "An open tab brings itself up to date: on the main menu after a minute without a touch, or while the tab is out of sight. Never during a battle, and your hero stays as it is": "Trang đang mở tự lên bản mới: khi màn chính để yên một phút, hoặc khi bạn chuyển sang tab khác. Không bao giờ giữa trận, và nhân vật giữ nguyên",
+  "You go on with this device": "Bạn chơi tiếp trên thiết bị này",
+  "What you do on this device stays in this browser; the code does not get it": "Tiến trình trên thiết bị này chỉ nằm trong trình duyệt; mã khôi phục không lấy được",
+  "The recovery code brings back your newest progress. The copy on the server could be ten minutes old, and a stage or two went missing on the new device": "Mã khôi phục lấy về đúng tiến trình mới nhất. Trước đây bản trên máy chủ có thể cũ tới mười phút, nên sang máy mới bị mất vài ải",
+  "The copy is also sent when you leave the page, and when you open the Recovery code window": "Bản lưu cũng được gửi khi bạn rời trang và khi bạn mở cửa sổ Mã khôi phục",
+  "Clears on the new device count for the Hero Board at once. They used to be passed over, and the entry could be marked Unverified": "Ải vượt trên máy mới được tính ngay cho Bảng Anh Hùng. Trước đây chúng bị bỏ qua, và nhân vật có thể bị ghi Chưa xác minh",
+  "A hero that was taken to another device says so when the game opens, and you choose which one to go on with": "Nhân vật đã chuyển sang thiết bị khác thì game báo khi mở, và bạn chọn bản để chơi tiếp",
+  "Entries marked Unverified because of an imported save are checked automatically, those already on the board too. A lawful hero loses the mark; for any other one the board says why": "Nhân vật bị ghi Chưa xác minh do nhập tệp được kiểm tra tự động, kể cả nhân vật đang ở trên bảng. Hợp lệ thì mất nhãn; không hợp lệ thì bảng nói rõ lý do",
+  "What's new keeps descriptions for the newest version and the main ones; small versions in between are only listed": "Nhật ký cập nhật chỉ mô tả bản mới nhất và các bản chính; các bản nhỏ ở giữa chỉ còn tên",
+  "gear that cannot exist in the game": "có trang bị không thể có trong game",
+  "The mark goes when the next Endless clears are logged.": "Nhãn mất sau vài lần vượt ải Vô tận tiếp theo.",
+  "It is being checked automatically.": "Đang được kiểm tra tự động.",
+  "The mark goes once that gear is replaced.": "Nhãn mất khi nhân vật thay món đó."
+});
+Object.assign(I18N_VI_NUM, {
+  "Saving the newest progress… Last copy: #:# #/#/#": "Đang lưu tiến trình mới nhất… Bản gần nhất: #:# #/#/#",
+  "Endless best: #": "Vô tận cao nhất: #",
+  "And # more": "Và # mục khác"
+});
+I18N_VI_PAT.push([/^Updated to (v[\d.]+[a-z]?)$/, m => `Đã cập nhật lên ${m[1]}`]);
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -15069,7 +15200,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.6b \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.6c \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -16624,28 +16755,71 @@ const BOARD = (() => {
     save();
   }
   const hidOf = cid => hash28("poh-hero:" + cid);
-  const post = (path, o) => fetch(TEL_URL + path, {
-    method: "POST",
-    body: JSON.stringify({
+  let leaving = false;
+  const post = (path, o) => {
+    const body = JSON.stringify({
       v: TEL_VER,
       g: CHANGE_LOGS[0].ver,
       era: ERA,
       id: TEL.id(),
       ...o
-    }),
-    headers: {
-      "content-type": "text/plain"
+    });
+    return fetch(TEL_URL + path, {
+      method: "POST",
+      body,
+      headers: {
+        "content-type": "text/plain"
+      },
+      ...(leaving && body.length < 4e4 ? {
+        keepalive: true
+      } : {})
+    }).then(r => r.json().catch(() => ({})).then(j => ({
+      ...NEWER.see(j),
+      _status: r.status
+    }))).catch(() => ({
+      ok: 0,
+      error: "net"
+    }));
+  };
+  const movedTold = new Set();
+  const setMoved = hid => {
+    if (!st.moved[hid]) {
+      st.moved[hid] = 1;
+      save();
     }
-  }).then(r => r.json().catch(() => ({})).then(j => ({
-    ...NEWER.see(j),
-    _status: r.status
-  }))).catch(() => ({
-    ok: 0,
-    error: "net"
-  }));
+    movedTold.forEach(f => f(hid));
+  };
+  let late = null,
+    lateT = 0,
+    lateAt = 0;
+  const bodyOf = p => {
+    const {
+      savedAt,
+      ...q
+    } = {
+      ...p,
+      era: ERA,
+      bal: BAL,
+      saveVersion: SAVE_VERSION
+    };
+    return JSON.stringify(Object.fromEntries(Object.keys(q).sort().map(k => [k, q[k]])));
+  };
+  const hold = (p, ms) => {
+    late = p;
+    const at = Date.now() + Math.max(1e3, ms);
+    if (lateT && lateAt <= at) return;
+    clearTimeout(lateT);
+    lateAt = at;
+    lateT = setTimeout(() => {
+      lateT = 0;
+      const x = late;
+      late = null;
+      if (x) BOARD.cloud(x, "late");
+    }, at - Date.now());
+  };
   const get = path => fetch(TEL_URL + path).then(r => r.json()).then(NEWER.see).catch(() => null);
   const GAP = 10 * 60e3,
-    FRESH = 5 * 60e3;
+    MIN = 60e3;
   const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   let cloudBusy = false;
   const sig = p => `${cardHash(heroCard(p)).slice(0, 14)}:${p.cl || 1}:${p.masteryLv || 0}:${(p.buffs || []).map(b => b.id).join()}:${p.av || ""}`;
@@ -16670,6 +16844,7 @@ const BOARD = (() => {
       }) => e)
     })).then(j => {
       if (j && j.error !== "l2" && j.error !== "net" && (j.ok !== undefined || j._status === 400)) {
+        if (j.error === "owner") setMoved(hid);
         const ss = new Set(ev.slice(0, 50).map(e => e.seq));
         st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
         missB = 0;
@@ -16708,6 +16883,19 @@ const BOARD = (() => {
     }
     return j;
   };
+  const held = (hid, j) => {
+    delete st.moved[hid];
+    st.out = st.out.filter(e => e.hid !== hid);
+    if (j.on) st.pub[hid] = {
+      t: 0,
+      best: j.on.best || 0,
+      elem: j.on.elem,
+      status: j.on.status,
+      why: j.on.why || null,
+      season: PVP_SEASON
+    };
+    save();
+  };
   const later = j => !j || j.error === "net" || j._status >= 500;
   const sendHits = () => hitting || (hitting = (async () => {
     let last = null;
@@ -16740,6 +16928,14 @@ const BOARD = (() => {
           rank: j.rank
         };
       }
+      if (j.on) st.pub[hidOf(v.cid)] = {
+        t: Date.now(),
+        best: j.on.best || 0,
+        elem: j.on.elem,
+        status: j.on.status,
+        why: j.on.why || null,
+        season: PVP_SEASON
+      }, seen = null;
       save();
       told[v.sid] = j;
       last = {
@@ -16829,6 +17025,7 @@ const BOARD = (() => {
     sendHits,
     gone: cid => !!(st.gone || {})[hidOf(cid)],
     retire(p) {
+      late = null;
       const hid = hidOf(p.charId),
         yes = TEL.state(2) === "yes",
         known = st.pub[hid] || st.rc[hid] || st.cl[hid];
@@ -16880,7 +17077,7 @@ const BOARD = (() => {
         } else if (j && j.error === "card") {
           st.bad[hid] = String(j.why || "");
           save();
-        }
+        } else if (j && j.error === "owner") setMoved(hid);
         return j;
       });
     },
@@ -16888,7 +17085,7 @@ const BOARD = (() => {
     bad: cid => st.bad[hidOf(cid)] ?? null,
     refresh(p) {
       const hid = hidOf(p.charId);
-      if (!this.on() || !this.published(p.charId) || !p.boardChain?.head || st.sent[hid] === sig(p)) return Promise.resolve(null);
+      if (!this.on() || !this.published(p.charId) || !p.boardChain?.head || st.sent[hid] === sig(p) && (st.pub[hid] || {}).why !== "imported save") return Promise.resolve(null);
       return TEL.flushAll().then(flushAll).then(() => st.out.some(e => e.hid === hid) ? null : this.publish(p));
     },
     published: cid => {
@@ -16898,7 +17095,7 @@ const BOARD = (() => {
     rc: cid => st.rc[hidOf(cid)] || null,
     lastPub: cid => (st.pub[hidOf(cid)] || {}).t || 0,
     board() {
-      if (seen && Date.now() - seen.at < FRESH) return Promise.resolve(seen.d);
+      if (seen && Math.floor(seen.at / MIN) === Math.floor(Date.now() / MIN)) return Promise.resolve(seen.d);
       return get(`/b/board?season=${PVP_SEASON}&by=sea&n=20`).then(d => {
         if (d && Array.isArray(d.top)) {
           seen = {
@@ -16928,20 +17125,23 @@ const BOARD = (() => {
       win: win ? 1 : 0,
       eng: ENGINE_VER
     }),
-    boss: p => TEL.flushAll().then(flushAll).then(sendHits).then(() => st.hits.length ? {
-      ok: 0,
-      error: "net"
-    } : post("/b/boss", {
-      hid: hidOf(p.charId),
-      card: heroCard(p),
-      eng: ENGINE_VER
-    }).then(j => {
-      if (j && j.error === "entry") {
-        delete st.pub[hidOf(p.charId)];
-        save();
-      }
-      return j;
-    })),
+    boss(p) {
+      return TEL.flushAll().then(flushAll).then(sendHits).then(() => st.hits.length ? {
+        ok: 0,
+        error: "net"
+      } : post("/b/boss", {
+        hid: hidOf(p.charId),
+        card: heroCard(p),
+        eng: ENGINE_VER,
+        agree: this.on() ? 1 : 0
+      }).then(j => {
+        if (j && j.error === "entry") {
+          delete st.pub[hidOf(p.charId)];
+          save();
+        }
+        return j;
+      }));
+    },
     async strike(v, dmg) {
       delete told[v.sid];
       st.hits = [...st.hits.filter(x => x.sid !== v.sid), {
@@ -17008,26 +17208,69 @@ const BOARD = (() => {
       t: (st.cl[hidOf(cid)] || {}).t || 0,
       moved: !!st.moved[hidOf(cid)]
     }),
+    cloudFresh: p => (st.cl[hidOf(p.charId)] || {}).h === hash28(bodyOf(p)),
+    onMoved(f) {
+      movedTold.add(f);
+      return () => movedTold.delete(f);
+    },
+    where(cid) {
+      const hid = hidOf(cid);
+      if (!this.cloudOn() || !st.rc[hid] && !st.pub[hid] && !st.cl[hid]) return Promise.resolve(null);
+      return post("/b/where", {
+        hid
+      }).then(j => {
+        if (j && j.ok && j.mine === 0) setMoved(hid);else if (j && j.ok && j.mine === 1 && st.moved[hid]) {
+          delete st.moved[hid];
+          save();
+        }
+        return j;
+      });
+    },
+    leave(p) {
+      if (!p || !p.charId || !this.cloudOn()) return;
+      const hid = hidOf(p.charId),
+        c = st.cl[hid] || {};
+      if (st.moved[hid] || c.h === hash28(bodyOf(p))) return;
+      const w = 60e3 - (Date.now() - (c.tryT || 0));
+      if (w > 0) {
+        hold(p, w);
+        return;
+      }
+      leaving = true;
+      flushAll();
+      this.cloud(p, "late");
+      setTimeout(() => {
+        leaving = false;
+      }, 0);
+    },
     cloud(p, force, play) {
       if (!p || !p.charId || !this.cloudOn()) return Promise.resolve(null);
       const hid = hidOf(p.charId);
       const c = st.cl[hid] || {};
-      if (st.moved[hid] || cloudBusy) return Promise.resolve(null);
-      const body = JSON.stringify({
-        ...p,
-        era: ERA,
-        bal: BAL,
-        saveVersion: SAVE_VERSION
-      });
+      if (st.moved[hid]) return Promise.resolve(null);
+      const body = bodyOf(p);
       const h = hash28(body);
-      if (!force && (c.h === h && st.rc[hid] || Date.now() - (c.tryT || 0) < (play ? GAP : 120e3))) return Promise.resolve(null);
+      if (force !== true && c.h === h && st.rc[hid]) {
+        late = null;
+        return Promise.resolve(null);
+      }
+      if (cloudBusy) {
+        hold(p, 3e3);
+        return Promise.resolve(null);
+      }
+      const w = (play ? 180e3 : 120e3) - (Date.now() - (c.tryT || 0));
+      if (!force && w > 0) {
+        hold(p, w);
+        return Promise.resolve(null);
+      }
+      late = null;
       cloudBusy = true;
       st.cl[hid] = {
         ...c,
         tryT: Date.now()
       };
       save();
-      return TEL.flushAll().then(flushAll).then(() => post("/b/save", {
+      return (leaving && !TEL.owes() ? Promise.resolve() : TEL.flushAll().then(flushAll)).then(() => post("/b/save", {
         hid,
         save: body,
         need: st.rc[hid] ? 0 : 1
@@ -17039,7 +17282,7 @@ const BOARD = (() => {
             h,
             tryT: Date.now()
           };
-        } else if (j && j.error === "owner") st.moved[hid] = 1;
+        } else if (j && j.error === "owner") setMoved(hid);else if (later(j) || j.error === "rate") hold(p, Math.max(j && j.wait || 0, j && j.error === "rate" ? 1e3 : 5 * 60e3) + 300);
         save();
         return j;
       }).finally(() => {
@@ -17049,20 +17292,34 @@ const BOARD = (() => {
     find: code => post("/b/restore", {
       rc: normCode(code)
     }),
-    take: code => post("/b/restore", {
+    take: code => flushAll().then(() => post("/b/restore", {
       rc: normCode(code),
       take: 1
-    }).then(j => {
+    })).then(j => {
       if (j && j.ok) {
         st.rc[j.hid] = normCode(code);
-        delete st.moved[j.hid];
         st.cl[j.hid] = {
           t: j.t
         };
-        save();
+        held(j.hid, j);
       }
       return j;
     }),
+    claim(cid) {
+      const hid = hidOf(cid),
+        rc = st.rc[hid];
+      if (!rc) return Promise.resolve({
+        ok: 0,
+        error: "code"
+      });
+      return this.take(rc).then(j => j && j.error === "nosave" ? post("/b/recover", {
+        hid,
+        rc
+      }).then(k => {
+        if (k && k.ok) held(hid, k);
+        return k;
+      }) : j);
+    },
     forgetLocal: () => {
       st.rc = {};
       st.pub = {};
@@ -17102,6 +17359,135 @@ if (typeof document !== "undefined") document.addEventListener("click", ev => {
   }
   if (b.classList.contains("hub-tab") || b.getAttribute("role") === "tab") SFX.ui("tab");else if (b.hasAttribute("data-close")) SFX.ui("close");else if (b.closest(".seg") || b.hasAttribute("aria-pressed")) SFX.ui("toggle");else SFX.ui("click");
 }, true);
+const UPDATE = (() => {
+  const KEY = "homa_up",
+    T = {
+      ask: 15 * 60e3,
+      back: 2 * 60e3,
+      still: 60e3,
+      away: 20e3,
+      file: 5 * 60e3,
+      again: 10 * 60e3,
+      beat: 5e3
+    };
+  let last = Date.now(),
+    touch = Date.now(),
+    hidden = 0,
+    going = false,
+    next = 0,
+    app = null;
+  const tried = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  };
+  const mark = o => {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(o));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  const ask = () => {
+    last = Date.now();
+    return fetch("version.json", {
+      cache: "no-store"
+    }).then(r => r.ok ? r.json() : null).then(j => {
+      NEWER.see({
+        gv: j && j.v
+      });
+    }).catch(() => {});
+  };
+  const typing = () => {
+    const e = document.activeElement;
+    return !!e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.type !== "range" && !!e.value;
+  };
+  const safe = () => {
+    if (!app || typing() || document.querySelector('[aria-modal="true"]')) return false;
+    const w = app();
+    if (!w) return false;
+    const now = Date.now();
+    return document.hidden ? !!hidden && now - hidden >= T.away && now >= touch : w === "home" && now - touch >= T.still;
+  };
+  const step = () => {
+    const v = NEWER.get();
+    if (!v || going || Date.now() < next || !safe()) return;
+    const t = tried();
+    if (t && t.v === v) return;
+    going = true;
+    next = Date.now() + T.again;
+    fetch(location.pathname + location.search, {
+      cache: "reload"
+    }).then(r => r.ok ? r.text() : "").then(h => {
+      if (h.includes(`ver:"${v}"`) || h.includes(`ver: "${v}"`)) {
+        if (safe() && mark({
+          v,
+          from: CHANGE_LOGS[0].ver,
+          tab: app()
+        })) location.reload();else next = 0;
+      }
+    }).catch(() => {}).finally(() => {
+      setTimeout(() => {
+        going = false;
+      }, T.beat * 6);
+    });
+  };
+  const beat = () => {
+    if (Date.now() - last >= T.ask) ask();
+    step();
+  };
+  if (typeof document !== "undefined") {
+    ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(k => document.addEventListener(k, () => {
+      touch = Math.max(touch, Date.now());
+    }, {
+      passive: true,
+      capture: true
+    }));
+    document.addEventListener("click", e => {
+      if (e.target && e.target.type === "file") touch = Date.now() + T.file;
+    }, true);
+    document.addEventListener("change", e => {
+      if (e.target && e.target.type === "file") touch = Date.now();
+    }, true);
+    document.addEventListener("visibilitychange", () => {
+      hidden = document.hidden ? Date.now() : 0;
+      if (!document.hidden) {
+        touch = Math.max(touch, Date.now());
+        if (Date.now() - last >= T.back) ask();
+      }
+    });
+    if (document.hidden) hidden = Date.now();
+    const run = () => setTimeout(() => {
+      beat();
+      run();
+    }, T.beat);
+    run();
+  }
+  return {
+    T,
+    ask,
+    step,
+    watch(f) {
+      app = f;
+    },
+    done() {
+      const t = tried();
+      const own = CHANGE_LOGS[0].ver;
+      if (!t || t.told || t.from === own) return null;
+      mark({
+        v: t.v,
+        told: 1
+      });
+      return {
+        tab: t.tab,
+        v: own
+      };
+    }
+  };
+})();
 const STAT_PRESETS = [{
   id: "speed_pierce",
   name: "Speed Pierce",
@@ -18011,14 +18397,18 @@ function loadFromLS() {
   return null;
 }
 function exportJSON(p) {
-  const b = new Blob([JSON.stringify({
-    ...p,
-    era: ERA,
-    bal: BAL,
-    saveVersion: SAVE_VERSION
-  }, null, 2)], {
-    type: "application/json"
-  });
+  const q = {
+      ...p,
+      era: ERA,
+      bal: BAL,
+      saveVersion: SAVE_VERSION
+    },
+    b = new Blob([JSON.stringify({
+      ...q,
+      sum: fileSum(q)
+    }, null, 2)], {
+      type: "application/json"
+    });
   const u = URL.createObjectURL(b);
   const a = document.createElement("a");
   a.href = u;
@@ -18099,6 +18489,200 @@ function newPlayer(elemId, hero) {
     essence: 0,
     huntClears: {},
     endlessMilestone: 0
+  };
+}
+const fileSum = p => {
+  const {
+    sum,
+    ...q
+  } = JSON.parse(JSON.stringify(p));
+  return hash28("poh-file:" + JSON.stringify(Object.fromEntries(Object.keys(q).sort().map(k => [k, q[k]]))));
+};
+function trueArt(a) {
+  try {
+    const sc = SCHOOL_MAP[a.schoolId],
+      t2 = (a.tier || 1) >= 2,
+      A = SCHOOL_MAP[a.schoolIdA || a.schoolId],
+      B = SCHOOL_MAP[a.schoolIdB];
+    if (!sc || !RARITIES.includes(a.rarity) || ![1, 2].includes(a.tier || 1) || !Array.isArray(a.moves) || a.moves.length !== 3 || t2 && (!A || !B || A.id !== sc.id)) return null;
+    const key = artKey(a),
+      own = a.moves.map((m, i) => {
+        const k = moveKeyOf(m, i);
+        if (k.startsWith("t2:")) {
+          const [, x, y] = k.split(":").map(Number);
+          if (!t2 || MARTIAL_SCHOOLS[x] !== A || MARTIAL_SCHOOLS[y] !== B || m.parentA.slot !== i) return null;
+        }
+        return baseMoveFor(key, i, k);
+      });
+    if (own.some(m => !m)) return null;
+    const tb = martialBranches({
+      ...a,
+      moves: own
+    });
+    const moves = own.map((b, i) => {
+      const m = a.moves[i],
+        lv = m.skillLv || 0,
+        br = m.br || {};
+      if (!whole(lv, 0, 15) || Object.keys(br).some(L => +L > lv || !tb?.[i]?.[L]?.some(o => o.n === br[L]))) throw 0;
+      return {
+        ...levelMove(b, i, lv, br, tb),
+        id: m.id || uid(),
+        currentCd: 0
+      };
+    });
+    return {
+      ...a,
+      scaleStat: sc.scaleStat,
+      desc: sc.desc,
+      tags: sc.tags || [],
+      moves,
+      baseMoves: own.map((m, i) => ({
+        ...m,
+        currentCd: 0,
+        skillLv: 0,
+        id: a.baseMoves?.[i]?.id || m.id
+      }))
+    };
+  } catch (e) {
+    return null;
+  }
+}
+const sameSkills = (a, b) => a.moves.every((m, i) => MOVE_CMP.every(k => {
+  const x = m[k],
+    y = b.moves[i][k];
+  return typeof x === "number" || typeof y === "number" ? Math.abs((+x || 0) - (+y || 0)) < .02 : JSON.stringify(x ?? null) === JSON.stringify(y ?? null) || !x && !y;
+}));
+const SPECIALS = ["skillbook", "enhance_stone", "reforge_stone", "reset_pill", "pill"];
+function saveProblems(raw, p) {
+  const out = [],
+    add = (what, why, name, on, fix, at) => out.push({
+      what,
+      why,
+      name: name || null,
+      on: !!on,
+      fix: fix || null,
+      at
+    }),
+    n0 = v => v == null || whole(v, 0, 1e9);
+  if (raw.sum != null && raw.sum !== fileSum(raw)) add("file", "sum");
+  const cl = raw.cl ?? 1,
+    ml = raw.masteryLv ?? 0;
+  if (!whole(cl, 1, MAX_CHAR_LV)) add("hero", "level");else if (blessProblem((raw.buffs || []).map(b => b && b.id), cl)) add("hero", "blessings");
+  if (!whole(ml, 0, MAX_MASTERY) || Object.values(raw.factionLevels || {}).some(v => !whole(v, -MAX_MASTERY, MAX_MASTERY))) add("hero", "proficiency");
+  if ([raw.exp, raw.masteryExp].some(v => v != null && !(typeof v === "number" && v >= 0 && v < 1e9))) add("hero", "exp");
+  ["essence", "resetPills"].forEach(k => n0(raw[k]) || add("bag", "amount", k, false, "zero", [k]));
+  Object.entries(raw.dustStore || {}).forEach(([k, v]) => n0(v) || add("bag", "amount", "dust", false, "zero", ["dustStore", k]));
+  const ac = raw.achievements || {};
+  if (Object.values(ac).some(v => !n0(v)) || (ac.endlessBest || 0) > 1e5 || raw.endlessAt != null && !whole(raw.endlessAt, 1, (ac.endlessBest || 0) + 1)) add("hero", "progress");
+  if (Object.entries(raw.huntClears || {}).some(([k, v]) => !HUNT_GROUPS.some(g => g.id === k) || !whole(v, -1, 3))) add("hero", "progress");
+  (raw.pills || []).forEach((x, i) => x && whole(x.rank, 0, 8) || add("bag", "unknown", x, false, "drop", ["pills", i]));
+  const eq = raw.equips || [],
+    inv = raw.inventory || [];
+  if (!Array.isArray(eq) || eq.length > 6 || !Array.isArray(inv) || inv.length > 5000) {
+    add("file", "shape");
+    return out;
+  }
+  const twins = new Map(),
+    gear = (e, on, at) => {
+      let w = null;
+      try {
+        w = on && EQUIP_SLOTS[at[1]]?.id !== e.slot ? "slot" : gearProblem(e);
+      } catch (x) {
+        w = "lines";
+      }
+      if (w) {
+        add("gear", w, e, on, "drop", at);
+        return;
+      }
+      if (gearRolls(e.rarity, e.level || 0) >= 3) {
+        const k = [e.slot, e.rarity, e.mainStat, e.setId, ...e.allSubStats.map(s => `${s.key}:${s.val}:${s.rolls || 0}`)].join("|");
+        if (twins.has(k)) add("gear", "twin", e, on, "drop", at);
+        twins.set(k, 1);
+      }
+    };
+  const A = (raw.bal || 0) < 1 ? p : raw,
+    own = A === raw,
+    art = (a, on, at) => {
+      const t = trueArt(a);
+      if (!t) add("art", "made", a, on, own && "drop", at);else if (!sameSkills(a, t)) add("art", "numbers", a, on, own && "redo", at);
+    };
+  eq.forEach((e, i) => e && gear(e, true, ["equips", i]));
+  if (A.martial) art(A.martial, true, ["martial"]);
+  if (!own) (p.inventory || []).forEach(it => it && it.type === "martial" && art(it));
+  inv.forEach((it, i) => {
+    const at = ["inventory", i];
+    if (!it || typeof it !== "object") {
+      add("bag", "unknown", null, false, "drop", at);
+      return;
+    }
+    if (it.type === "equip") gear(it, false, at);else if (it.type === "martial") {
+      if (own) art(it, false, at);
+    } else if (!SPECIALS.includes(it.subtype) || it.subtype === "skillbook" && !whole(it.tier, 1, 3)) add("bag", "unknown", it, false, "drop", at);else if (it.count != null && !whole(it.count, 1, 1e6)) add("bag", "amount", it, false, "drop", at);
+  });
+  return out;
+}
+const mendable = bad => bad.length > 0 && bad.every(b => b.fix);
+function mendFile(raw, bad) {
+  const q = JSON.parse(JSON.stringify(raw)),
+    gone = {
+      equips: null,
+      inventory: undefined,
+      pills: undefined,
+      martial: null
+    };
+  delete q.sum;
+  bad.forEach(({
+    fix,
+    at: [k, i]
+  }) => {
+    const deep = i != null;
+    if (fix === "zero") deep ? q[k][i] = 0 : q[k] = 0;else if (fix === "redo") deep ? q[k][i] = trueArt(q[k][i]) : q[k] = trueArt(q[k]);else deep ? q[k][i] = gone[k] : q[k] = gone[k];
+  });
+  ["inventory", "pills"].forEach(k => {
+    if (Array.isArray(q[k])) q[k] = q[k].filter(x => x != null);
+  });
+  return q;
+}
+function readFile(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || !raw.elemId || !ELEM_MAP[raw.elemId]) return {
+    none: "save"
+  };
+  if (oldEra(raw)) return {
+    none: "era"
+  };
+  if ((raw.saveVersion || 0) > SAVE_VERSION || (raw.bal || 0) > BAL || (raw.era || 1) > ERA) return {
+    none: "newer"
+  };
+  let bad,
+    p = null;
+  try {
+    const {
+      sum,
+      _imported,
+      ...q
+    } = JSON.parse(JSON.stringify(raw));
+    p = migrateSave(q);
+    bad = saveProblems(raw, p);
+  } catch (e) {
+    return {
+      none: "save"
+    };
+  }
+  if (!isPlayerSave(p)) return {
+    none: "save"
+  };
+  if (!bad.length) {
+    const f = a => a && a.type === "martial" ? trueArt(a) || a : a;
+    p.martial = f(p.martial);
+    p.inventory = (p.inventory || []).map(f);
+  }
+  return {
+    p,
+    bad,
+    n: {
+      gear: [...(p.equips || []), ...(p.inventory || [])].filter(x => x && x.type === "equip").length,
+      arts: [p.martial, ...(p.inventory || [])].filter(x => x && x.type === "martial").length
+    }
   };
 }
 function Win({
@@ -23652,6 +24236,114 @@ function downloadText(text, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
+const FILE_WHY = {
+  file: {
+    sum: "Changed after it was exported",
+    shape: "Parts are missing"
+  },
+  hero: {
+    level: "Level is not possible",
+    blessings: "Blessings do not match the level",
+    proficiency: "Proficiency is not possible",
+    exp: "EXP is not possible",
+    progress: "Progress is not possible"
+  },
+  bag: {
+    amount: "Amount is not possible",
+    unknown: "Not an item of this game"
+  },
+  art: {
+    made: "No such art in the game",
+    numbers: "Skill numbers do not match its level"
+  },
+  gear: {
+    rarity: "Rarity does not exist",
+    slot: "Wrong slot",
+    main: "Main stat not possible in this slot",
+    level: "Level above the limit of its rarity",
+    enhanced: "Enhanced before +15",
+    set: "Set does not exist",
+    lines: "Substats not possible on this piece",
+    reforge: "Reforged before +15",
+    rolls: "Substats raised too often for its level",
+    value: "Substat outside the possible range",
+    twin: "Copy of another piece"
+  }
+};
+const FILE_FIX = {
+    drop: "Left out",
+    redo: "Worked out again",
+    zero: "Set to 0"
+  },
+  FILE_SUM = {
+    essence: "Trophies",
+    resetPills: "Attunement Stone",
+    dust: "Dust"
+  };
+function FileReport({
+  bad,
+  onClose,
+  onMend
+}) {
+  const WHAT = {
+      file: "The file",
+      hero: "The hero",
+      bag: "The bag"
+    },
+    ok = mendable(bad),
+    rows = [],
+    seen = new Map();
+  [...bad].sort((a, b) => !!a.fix - !!b.fix).forEach(b => {
+    const w = b.why.split(":"),
+      it = b.name && typeof b.name === "object" ? b.name : null,
+      t = FILE_SUM[b.name] || (it ? gearLabel(it) || WHAT[b.what] || "Item" : WHAT[b.what] || "Item"),
+      why = w[1] ? `${STAT_LABEL[w[1]] || w[1]}: ${FILE_WHY.gear.value}` : FILE_WHY[b.what][w[0]],
+      k = t + (it && it.rarity || "") + why;
+    if (seen.has(k)) seen.get(k).n++;else {
+      const r = {
+        t,
+        why,
+        n: 1,
+        it,
+        fix: b.fix
+      };
+      seen.set(k, r);
+      rows.push(r);
+    }
+  });
+  const top = rows.slice(0, 5);
+  return React.createElement(Win, {
+    title: ok ? "Parts of this file are not valid" : "This file cannot be loaded",
+    cls: "badf-m",
+    role: "alertdialog",
+    onClose: onClose,
+    foot: ok ? React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      onClick: onClose
+    }, "Cancel"), React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onMend
+    }, "Load the rest")) : React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onClose
+    }, "Close")
+  }, React.createElement("p", null, ok ? "The parts below cannot exist in the game. Everything else can be loaded." : "The parts below cannot exist in the game. Nothing has been loaded or changed."), React.createElement("div", {
+    className: "badf-l"
+  }, top.map((r, i) => React.createElement("div", {
+    key: i,
+    className: `inset badf-r${ok ? " fix" : ""}`
+  }, React.createElement("b", null, r.t, r.n > 1 && React.createElement("span", {
+    className: "c-2"
+  }, ` ×${r.n}`), r.it && RARITY_CONFIG[r.it.rarity] && React.createElement(React.Fragment, null, " ", React.createElement(RarTag, {
+    r: r.it.rarity
+  }))), React.createElement("span", {
+    className: "fs-sm"
+  }, r.why.includes(": ") ? React.createElement(React.Fragment, null, r.why.split(": ")[0], " \xB7 ", React.createElement("span", null, r.why.split(": ")[1])) : r.why), ok && React.createElement("span", {
+    className: "fs-sm b"
+  }, FILE_FIX[r.fix])))), rows.length > 5 && React.createElement("p", {
+    className: "fs-sm c-2 badf-n"
+  }, `And ${rows.length - 5} more`));
+}
 function SaveErrorScreen({
   broken,
   backup,
@@ -23892,6 +24584,17 @@ const saveTime = t => {
     z = n => String(n).padStart(2, "0");
   return `${z(d.getHours())}:${z(d.getMinutes())} ${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}`;
 };
+const takenHero = j => {
+  try {
+    const p = migrateSave(JSON.parse(j.save));
+    return p && j.chain ? {
+      ...p,
+      boardChain: j.chain
+    } : p;
+  } catch (e) {
+    return null;
+  }
+};
 const RESTORE_ERR = {
   era: "This code belongs to a hero from before v1.1.4. Every hero has begun again since.",
   code: "No hero matches this code. Check each letter.",
@@ -23905,6 +24608,7 @@ function RecoverModal({
   onRestored,
   onClose,
   onAskData,
+  onMoved,
   flash
 }) {
   const [code, setCode] = useState("");
@@ -23928,9 +24632,14 @@ function RecoverModal({
       if (j && j.ok) flash("A copy of your save is on the server");else if (j && j.error === "rate") flash("The copy is up to date");else if (j && j.error !== "owner") flash(j.error === "route" ? RESTORE_ERR.route : RESTORE_ERR.net);
     });
   };
+  const fresh = cid && on && !!info.t && BOARD.cloudFresh(player);
   useEffect(() => {
-    if (cid && on && !rc && !info.moved) saveNow();
-  }, [on]);
+    if (!cid || !on || info.moved || fresh && rc) return;
+    const go = () => BOARD.cloud(player, "late").then(() => bump(v => v + 1));
+    go();
+    const id = setInterval(go, 4e3);
+    return () => clearInterval(id);
+  }, [on, cid, fresh, !!rc, info.moved]);
   const find = () => {
     setBusy(true);
     setErr(null);
@@ -23952,9 +24661,7 @@ function RecoverModal({
     BOARD.take(code).then(j => {
       setBusy(false);
       let p = null;
-      if (j && j.ok) try {
-        p = migrateSave(JSON.parse(j.save));
-      } catch (e) {}
+      if (j && j.ok) p = takenHero(j);
       if (isPlayerSave(p)) onRestored(p);else setErr("net");
     });
   };
@@ -23972,9 +24679,12 @@ function RecoverModal({
     className: "inset rcv-s"
   }, React.createElement("div", {
     className: "panel-t"
-  }, "This hero"), info.moved ? React.createElement("div", {
-    className: "fs-sm"
-  }, "This hero was brought back in another browser. The copy here can still be played, but it is no longer saved to the server.") : !l2 ? React.createElement(React.Fragment, null, React.createElement("div", {
+  }, "This hero"), info.moved ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "fs-sm mb-2"
+  }, "This hero is on another device now. What you do here is not saved to the server."), rc && React.createElement("button", {
+    className: "btn btn--primary btn--sm",
+    onClick: onMoved
+  }, "Play on here")) : !l2 ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "fs-sm mb-2"
   }, "Share your play data to keep a copy of your save on the server. You then get a code that brings this hero back on any device."), React.createElement("button", {
     className: "btn btn--primary btn--sm",
@@ -23998,7 +24708,7 @@ function RecoverModal({
     className: "row gap-2 ai-c wrap mt-2"
   }, React.createElement("span", {
     className: "fs-xs c-2 f1"
-  }, info.t ? `Last copy: ${saveTime(info.t)}` : "No copy yet"), React.createElement("button", {
+  }, fresh ? `Everything is saved · ${saveTime(info.t)}` : info.t ? `Saving the newest progress… Last copy: ${saveTime(info.t)}` : "No copy yet"), React.createElement("button", {
     className: "btn btn--sm",
     disabled: busy,
     onClick: saveNow
@@ -24066,6 +24776,102 @@ function RecoverModal({
     disabled: busy,
     onClick: take
   }, "Bring this hero back")));
+}
+function MovedModal({
+  player,
+  onTaken,
+  onKeep,
+  onCode,
+  onClose,
+  flash
+}) {
+  const cid = player.charId,
+    rc = BOARD.rc(cid);
+  const [there, setThere] = useState(null);
+  const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let on = true;
+    if (!rc) {
+      setErr("code");
+      return;
+    }
+    BOARD.find(rc).then(j => {
+      if (!on) return;
+      let p = null;
+      if (j && j.ok) try {
+        p = migrateSave(JSON.parse(j.save));
+      } catch (e) {}
+      if (isPlayerSave(p)) setThere({
+        p,
+        t: j.t
+      });else setErr(j && j.error || "net");
+    });
+    return () => {
+      on = false;
+    };
+  }, []);
+  const fail = () => {
+    setBusy(false);
+    flash(RESTORE_ERR.net);
+  };
+  const take = () => {
+    setBusy(true);
+    BOARD.take(rc).then(j => {
+      const p = j && j.ok ? takenHero(j) : null;
+      if (isPlayerSave(p)) onTaken(p);else fail();
+    });
+  };
+  const keep = () => {
+    setBusy(true);
+    BOARD.claim(cid).then(j => {
+      if (j && j.ok) onKeep(j.chain);else fail();
+    });
+  };
+  const Row = ({
+    t,
+    p,
+    at
+  }) => React.createElement("div", {
+    className: "inset mv-r"
+  }, React.createElement("b", null, t), React.createElement("div", {
+    className: "fs-sm"
+  }, `Lv.${p.cl || 1} · Power ${powerOf(p)}`), React.createElement("div", {
+    className: "fs-sm"
+  }, `Endless best: ${p.achievements?.endlessBest || 0}`), at && React.createElement("div", {
+    className: "fs-xs c-2"
+  }, `Saved: ${saveTime(at)}`));
+  const nosave = err === "nosave";
+  return React.createElement(Win, {
+    title: "This hero is on another device",
+    cls: "mv-m",
+    onClose: onClose,
+    foot: there || nosave ? React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      disabled: busy,
+      onClick: keep
+    }, "Keep the one here"), there && React.createElement("button", {
+      className: "btn btn--primary",
+      disabled: busy,
+      onClick: take
+    }, "Take the other one")) : err && React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onCode
+    }, "Recovery code")
+  }, React.createElement("p", null, "One hero can be played on one device at a time. Choose the one to go on with here; the other one is replaced."), there ? React.createElement("div", {
+    className: "mv-2"
+  }, React.createElement(Row, {
+    t: "On this device",
+    p: player
+  }), React.createElement(Row, {
+    t: "On the other device",
+    p: there.p,
+    at: there.t
+  })) : err ? React.createElement("p", {
+    className: "fs-sm"
+  }, nosave ? "The other device keeps no copy on the server." : err === "code" ? "Enter the recovery code to play this hero here again." : RESTORE_ERR.net) : React.createElement("p", {
+    className: "fs-sm c-2"
+  }, "Searching\u2026"));
 }
 function CloudNote({
   cid,
@@ -24519,6 +25325,22 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.6c",
+  date: "25/12/2026",
+  changes: [{
+    cat: "Save",
+    items: ["The recovery code brings back your newest progress. The copy on the server could be ten minutes old, and a stage or two went missing on the new device", "The copy is also sent when you leave the page, and when you open the Recovery code window", "A hero that was taken to another device says so when the game opens, and you choose which one to go on with", "An imported file is checked part by part: level, blessings, gear, skills, bag. A lawful one is loaded with no Unverified mark. When only a few things are wrong you can load the rest without them"]
+  }, {
+    cat: "Connection",
+    items: ["An open tab brings itself up to date: on the main menu after a minute without a touch, or while the tab is out of sight. Never during a battle, and your hero stays as it is"]
+  }, {
+    cat: "Interface",
+    items: ["What's new keeps descriptions for the newest version and the main ones; small versions in between are only listed"]
+  }, {
+    cat: "Hero Board",
+    items: ["A battle with the season boss that the server has checked always puts your name on the board. Some heroes were left out because they had no entry yet", "Everyone sees the same board at the same time. It could be up to ten minutes behind, and different for each player", "Clears on the new device count for the Hero Board at once. They used to be passed over, and the entry could be marked Unverified", "Entries marked Unverified because of an imported save are checked automatically, those already on the board too. A lawful hero loses the mark; for any other one the board says why"]
+  }]
+}, {
   ver: "v1.1.6b",
   date: "25/12/2026",
   changes: [{
@@ -25269,7 +26091,16 @@ const CHANGE_LOGS = [{
 function ChangelogModal({
   onClose
 }) {
-  const LOGS = CHANGE_LOGS;
+  const LOGS = [];
+  CHANGE_LOGS.forEach((l, i) => {
+    if (!i || !/[a-z]$/.test(l.ver)) LOGS.push(l);else {
+      const q = LOGS[LOGS.length - 1];
+      q.small ? q.small.push(l.ver) : LOGS.push({
+        ver: l.ver,
+        small: [l.ver]
+      });
+    }
+  });
   const [open, setOpen] = useState(() => new Set([LOGS[0].ver]));
   const tog = v => setOpen(o => {
     const n = new Set(o);
@@ -25281,7 +26112,11 @@ function ChangelogModal({
     size: "l",
     cls: "log-m",
     onClose: onClose
-  }, LOGS.map(log => React.createElement(React.Fragment, {
+  }, LOGS.map(log => log.small ? React.createElement("div", {
+    key: log.ver,
+    className: "fs-xs c-2 cl-small",
+    "data-notr": true
+  }, log.small.join(" · ")) : React.createElement(React.Fragment, {
     key: log.ver
   }, log.ver === "v6.6.7" && React.createElement("div", {
     className: "fs-xs c-2 my-2"
@@ -28314,7 +29149,7 @@ const SEASON_CHECK = {
 };
 const SEASON_OFF = {
   l2: "Share play data to have battles recorded.",
-  entry: "Battles are recorded once your hero stands on the Hero Board.",
+  entry: "This hero was taken off the Hero Board.",
   over: "The season is over.",
   net: "The Hero Board cannot be reached.",
   owner: "This hero is kept by another browser. Take it back with the recovery code.",
@@ -29375,7 +30210,7 @@ function BoardRow({
     eq: x.card?.eq
   }))), React.createElement("span", {
     className: "hb-num"
-  }, React.createElement("b", null, x.best)), React.createElement("span", {
+  }, React.createElement("b", null, x.best || "—")), React.createElement("span", {
     className: "hb-num hb-sea"
   }, React.createElement("b", {
     "data-notr": true
@@ -29458,7 +30293,7 @@ function HeroDetail({
     className: "c-g fs-lg"
   }, pw)), React.createElement("div", {
     className: "hb-stats"
-  }, React.createElement("span", null, React.createElement("span", null, "Level"), React.createElement("b", null, x.cl || 1)), React.createElement("span", null, React.createElement("span", null, "Endless best"), React.createElement("b", null, x.best)), React.createElement("span", null, React.createElement("span", null, "Boss damage"), React.createElement("b", {
+  }, React.createElement("span", null, React.createElement("span", null, "Level"), React.createElement("b", null, x.cl || 1)), React.createElement("span", null, React.createElement("span", null, "Endless best"), React.createElement("b", null, x.best || "—")), React.createElement("span", null, React.createElement("span", null, "Boss damage"), React.createElement("b", {
     "data-notr": true
   }, x.sea ? fmtDmg(x.sea) : "—")), React.createElement("span", null, React.createElement("span", null, "Sets"), React.createElement(SetChips, {
     eq: x.card?.eq
@@ -29466,7 +30301,7 @@ function HeroDetail({
     className: "fs-xs c-2 hb-old"
   }, "Your hero as of its last logged clear."), x.why && React.createElement("div", {
     className: "fs-xs c-w hb-unvb"
-  }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, "It stays on the board until it is checked.")), m && React.createElement("div", {
+  }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, BOARD_NEXT[x.why] || "It stays on the board until it is checked.")), m && React.createElement("div", {
     className: "fs-sm hb-dart"
   }, React.createElement("div", {
     className: "row gap-1 ai-c wrap"
@@ -29498,9 +30333,15 @@ function HeroDetail({
   }, body) : body;
 }
 const badPart = w => /skill|martial/.test(w) ? "Martial Art" : /gear|stat|enhance/.test(w) ? "Gear" : "Hero";
+const BOARD_NEXT = {
+  "older save": "The mark goes when the next Endless clears are logged.",
+  "imported save": "It is being checked automatically.",
+  "failed check": "The mark goes once that gear is replaced."
+};
 const BOARD_WHY = {
   "older save": "an older save",
   "imported save": "an imported save",
+  "failed check": "gear that cannot exist in the game",
   "reports": "reports from players",
   "power mismatch": "Power does not match its build"
 };
@@ -29542,6 +30383,25 @@ function HeroBoardView({
   }, [player.charId]);
   useEffect(() => {
     load();
+  }, [load]);
+  useEffect(() => {
+    let n = 0,
+      t = 0;
+    const next = () => {
+        t = setTimeout(() => {
+          if (!document.hidden && n++ < 30) load();
+          next();
+        }, 60e3 - Date.now() % 60e3 + 400);
+      },
+      vis = () => {
+        if (!document.hidden) load();
+      };
+    next();
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener("visibilitychange", vis);
+    };
   }, [load]);
   useEffect(() => {
     if (locked) return;
@@ -30646,6 +31506,9 @@ function App() {
     document.addEventListener("pointerdown", f);
     return () => document.removeEventListener("pointerdown", f);
   }, [flash]);
+  const calm = useRef(null);
+  calm.current = () => screen === "menu" && player && (!run || run.mode === "camp") ? hubTab : null;
+  useEffect(() => UPDATE.watch(() => calm.current()), []);
   const playAnim = useCallback(type => {
     setAnim(type);
     setTimeout(() => setAnim(null), 400 / getSpeedPref());
@@ -30843,7 +31706,7 @@ function App() {
       return;
     }
     const why = j?.ok ? null : j?.error || "net";
-    if (why && anyway !== true && why !== "l2" && why !== "over") {
+    if (why && anyway !== true && why !== "over") {
       setAskSea(why);
       return;
     }
@@ -31177,28 +32040,53 @@ function App() {
       SFX.save();
     }
   }, [player, pausedRun, flash]);
-  const applyLoadedSave = useCallback(raw => {
-    if (oldEra(raw) && raw.elemId) {
-      flash("This save is from before v1.1.4 and can no longer be loaded", 3600);
-      return false;
+  const [badFile, setBadFile] = useState(null);
+  const openFile = useCallback((raw, then) => {
+    const r = readFile(raw);
+    if (r.none || r.bad.length) takeBalNote(), balNoteDone();
+    if (r.none) {
+      flash({
+        era: "This save is from before v1.1.4 and can no longer be loaded",
+        newer: "This file is from a newer version. Reload the page first"
+      }[r.none] || "Invalid save file", 3600);
+      return null;
     }
-    const p = migrateSave(raw);
-    if (!isPlayerSave(p)) {
-      flash("Invalid save file");
-      return false;
+    if (r.bad.length) {
+      setBadFile({
+        bad: r.bad,
+        raw,
+        then
+      });
+      return null;
     }
-    if (BOARD.gone(p.charId)) {
-      p.charId = newCharId();
-      p.boardChain = null;
+    if (BOARD.gone(r.p.charId)) {
+      r.p.charId = newCharId();
+      r.p.boardChain = null;
     }
-    p._imported = true;
+    r.p._imported = true;
+    return r.p;
+  }, [flash]);
+  const mendBad = () => {
+    const {
+      raw,
+      bad,
+      then
+    } = badFile;
+    setBadFile(null);
+    const p = openFile(mendFile(raw, bad), then);
+    if (p) then(p);
+  };
+  const takeFile = p => {
     setPausedRun(null);
     setPlayer(p);
     setBalNote(takeBalNote());
     setScreen("menu");
-    flash("Loaded!");
-    return true;
-  }, [flash]);
+    flash("File checked and loaded");
+  };
+  const applyLoadedSave = raw => {
+    const p = openFile(raw, takeFile);
+    if (p) takeFile(p);
+  };
   const [showRcv, setShowRcv] = useState(false);
   const applyRestored = useCallback(p => {
     setShowRcv(false);
@@ -31210,7 +32098,29 @@ function App() {
     setBalNote(takeBalNote());
     setHubTab("home");
     setScreen("menu");
+    setMoved(false);
     flash("Your hero is back");
+    if (TEL.state(2) !== "yes") {
+      telAsked.current = true;
+      askedBack.current = true;
+      setTimeout(() => setTelAsk(true), 900);
+    }
+  }, [flash]);
+  const [moved, setMoved] = useState(false),
+    movedNo = useRef(false),
+    askedBack = useRef(false);
+  const keepHere = useCallback(chain => {
+    const put = p => p ? {
+      ...p,
+      ...(chain ? {
+        boardChain: chain
+      } : {})
+    } : p;
+    setPlayer(put);
+    setPausedRun(put);
+    setRun(put);
+    setMoved(false);
+    flash("You go on with this device");
   }, [flash]);
   const doExport = useCallback(() => {
     if (hubPlayer) exportJSON(hubPlayer);
@@ -31230,12 +32140,26 @@ function App() {
       setHubTab(k);
     });
   }, [hubTab, run, player, pausedRun]);
+  const goHubRef = useRef(goHub);
+  goHubRef.current = goHub;
   const own = run || hubPlayer || player;
   useEffect(() => {
     if (!own) return;
     const t = setTimeout(() => keepPics([...["idle", "face", "portrait"].map(x => `assets/hero/${own.elemId}_${x}.webp`), `${foeSrc(SEASON.boss, "void")}_face.webp`, `${foeSrc(SEASON.boss, "void")}.webp`, ...[...(own.equips || []), ...(own.inventory || [])].filter(x => x && x.type === "equip").map(gearArt)]), 700);
     return () => clearTimeout(t);
   }, [own?.elemId, own?.equips, own?.inventory]);
+  useEffect(() => {
+    const u = UPDATE.done();
+    if (!u) return;
+    if (u.tab && u.tab !== "home" && player && HUB_TABS.some(t => t.k === u.tab)) setTimeout(() => goHubRef.current(u.tab), 0);
+    const say = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", say);
+      flash(`Updated to ${u.v}`, 3600);
+    };
+    document.addEventListener("visibilitychange", say);
+    say();
+  }, []);
   const goTab = useCallback(k => {
     if (k === tab) return;
     if (run?.replay) {
@@ -32407,6 +33331,8 @@ function App() {
       if (yes) TEL.l1(p);
     }
     setTelAsk(false);
+    if (askedBack.current && !yes) flash("What you do on this device stays in this browser; the code does not get it", 6000);
+    askedBack.current = false;
   };
   const fbCtx = {
     info: {
@@ -32441,8 +33367,42 @@ function App() {
     }
   }, [screen, player, pausedRun]);
   useEffect(() => {
-    if (screen === "menu" && player) BOARD.cloud(player);
-  }, [screen, player]);
+    if (screen === "menu" && hubPlayer) BOARD.cloud(hubPlayer);
+  }, [screen, hubPlayer]);
+  const heroId = (run && run.mode !== "camp" ? run.charId : player?.charId) || null;
+  useEffect(() => {
+    if (!heroId) return;
+    movedNo.current = false;
+    let away = 0;
+    const mine = hid => hid === BOARD.hid(heroId);
+    const off = BOARD.onMoved(hid => {
+      if (!mine(hid) || movedNo.current) return;
+      setMoved(true);
+      if (keyRef.current.screen === "run" && !movedNo.now) {
+        movedNo.now = true;
+        flash("This hero is on another device now. What you do here is not saved to the server", 6000);
+      }
+    });
+    setMoved(BOARD.cloudInfo(heroId).moved);
+    BOARD.where(heroId);
+    const go = () => {
+        const p = telP.current;
+        if (p && p.charId === heroId) BOARD.leave(p);
+      },
+      vis = () => {
+        if (document.hidden) {
+          away = Date.now();
+          go();
+        } else if (away && Date.now() - away >= 300e3) BOARD.where(heroId);
+      };
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("pagehide", go);
+    return () => {
+      off();
+      document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("pagehide", go);
+    };
+  }, [heroId]);
   const doDeleteChar = () => {
     const p = hubPlayer || player;
     if (!p) return;
@@ -32564,6 +33524,11 @@ function App() {
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, []);
+  const badModal = badFile && React.createElement(FileReport, {
+    bad: badFile.bad,
+    onClose: () => setBadFile(null),
+    onMend: mendBad
+  });
   if (screen === "save_error" && saveIssue) return React.createElement(React.Fragment, null, React.createElement(SaveErrorScreen, {
     broken: saveIssue.broken,
     backup: saveIssue.backup,
@@ -32580,21 +33545,19 @@ function App() {
       setScreen("menu");
     },
     onImport: raw => {
-      const p = migrateSave(raw);
-      if (!isPlayerSave(p)) {
-        flash("Invalid save file");
-        return;
-      }
-      p._imported = true;
-      try {
-        localStorage.setItem(brokenKey(), saveIssue.broken);
-      } catch (e) {}
-      saveToLS(p);
-      setSaveIssue(null);
-      setPlayer(p);
-      setSavedPlayer(p);
-      setBalNote(takeBalNote());
-      setScreen("menu");
+      const put = p => {
+        try {
+          localStorage.setItem(brokenKey(), saveIssue.broken);
+        } catch (e) {}
+        saveToLS(p);
+        setSaveIssue(null);
+        setPlayer(p);
+        setSavedPlayer(p);
+        setBalNote(takeBalNote());
+        setScreen("menu");
+      };
+      const p = openFile(raw, put);
+      if (p) put(p);
     },
     onNew: () => {
       try {
@@ -32605,7 +33568,7 @@ function App() {
       setSavedPlayer(null);
       setScreen("char_select");
     }
-  }), toast && React.createElement("div", {
+  }), badModal, toast && React.createElement("div", {
     className: "toast"
   }, toast));
   const rcvModal = showRcv && React.createElement(RecoverModal, {
@@ -32617,6 +33580,10 @@ function App() {
     onAskData: () => {
       setShowRcv(false);
       askData();
+    },
+    onMoved: () => {
+      setShowRcv(false);
+      setMoved(true);
     }
   });
   if (screen === "char_select") return React.createElement(React.Fragment, null, React.createElement(CharSelectModal, {
@@ -32853,7 +33820,21 @@ function App() {
     p: hubPlayer || player,
     onClose: () => setShowData(false),
     flash: flash
-  }), rcvModal, showFb && React.createElement(FeedbackModal, {
+  }), rcvModal, badModal, moved && screen === "menu" && hubPlayer && !showRcv && !telAsk && React.createElement(MovedModal, {
+    player: hubPlayer,
+    flash: flash,
+    onTaken: applyRestored,
+    onKeep: keepHere,
+    onCode: () => {
+      movedNo.current = true;
+      setMoved(false);
+      setShowRcv(true);
+    },
+    onClose: () => {
+      movedNo.current = true;
+      setMoved(false);
+    }
+  }), showFb && React.createElement(FeedbackModal, {
     onClose: () => setShowFb(false),
     flash: flash,
     ctx: fbCtx
@@ -32864,7 +33845,22 @@ function App() {
     pos: tip.pos,
     equipped: tip.tipEq
   }));
-  const seaConfirm = askSea && React.createElement(ConfirmModal, {
+  const seaConfirm = askSea === "l2" ? React.createElement(Win, {
+    title: "This battle will not be recorded",
+    size: "s",
+    role: "alertdialog",
+    onClose: () => setAskSea(null),
+    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      onClick: ev => startSeason(ev, true)
+    }, "Fight for practice"), React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: () => {
+        setAskSea(null);
+        askData();
+      }
+    }, "Share play data"))
+  }, React.createElement("p", null, "Your name goes on the Hero Board only when you share play data.")) : askSea && React.createElement(ConfirmModal, {
     title: "This battle will not be recorded",
     danger: false,
     confirmLabel: "Fight for practice",
@@ -32927,7 +33923,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.6b"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
+    }, "v1.1.6c"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

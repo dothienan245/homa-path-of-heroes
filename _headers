@@ -8,3 +8,5 @@
 /here.json
   Access-Control-Allow-Origin: https://dothienan245.github.io
   Cache-Control: no-store
+/version.json
+  Cache-Control: no-store

@@ -72,6 +72,8 @@ function App(){
   useEffect(()=>{const f=e=>{if(e.pointerType!=="touch"||!e.target.closest(".icell,.skill2,.unit,.actor-card"))return;document.removeEventListener("pointerdown",f);
     try{if(localStorage.getItem("homa_hold"))return;localStorage.setItem("homa_hold","1")}catch(e){return}flash("Press and hold gear, a skill, an effect or an enemy to read about it",4200)};
     document.addEventListener("pointerdown",f);return()=>document.removeEventListener("pointerdown",f)},[flash]);
+  // v1.1.6c: the tab brings itself up to date (net/update.js). Only the main menu is a place where that may happen: which of its tabs is open, or nothing
+  const calm=useRef(null);calm.current=()=>screen==="menu"&&player&&(!run||run.mode==="camp")?hubTab:null;useEffect(()=>UPDATE.watch(()=>calm.current()),[]);
   const playAnim=useCallback(type=>{setAnim(type);setTimeout(()=>setAnim(null),400/getSpeedPref())},[]);
 
   const onCreateChar=useCallback((elemId,art,hero)=>{
@@ -137,7 +139,7 @@ function App(){
     const j=!BOARD.on()?{error:"l2"}:seaLeft()<=0?{error:"over"}:await BOARD.boss(base);if(j?.error==="rate"){flash("Too many battles this hour — try again later");return}
     if(j?.error==="left"){flash("Too many battles left unfinished this hour — try again later",4200);return}
     // v1.1.6b: a battle that will not be recorded says so before it begins (it used to be told after the last blow). Without shared data the board says it already
-    const why=j?.ok?null:j?.error||"net";if(why&&anyway!==true&&why!=="l2"&&why!=="over"){setAskSea(why);return}
+    const why=j?.ok?null:j?.error||"net";if(why&&anyway!==true&&why!=="over"){setAskSea(why);return}   // v1.1.6c: without shared data as well: the result came as a surprise
     const r=newSeason(base,{sid:j?.ok?j.sid:null,seed:j?.ok?j.seed:(Date.now()>>>0)});if(!r){flash("This hero card cannot be rebuilt");return}
     r.autoSpeed=getSpeedPref();r.sea.cid=base.charId;r.sea.why=why;setSea(null);pvpHome.current=base;pvpSent.current=null;
     withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,pausedRun,flash]);
@@ -205,14 +207,25 @@ function App(){
     setPlayer(p);const r=startRun(p,"endless",endlessFrom(p));setRun(r)},[run]);
   const doSave=useCallback(()=>{if(player){saveGame(player,pausedRun);flash("Saved!");SFX.save()}},[player,pausedRun,flash]);
   // v1.0.1: one entry point for save files (Load button and Import button)
-  const applyLoadedSave=useCallback(raw=>{if(oldEra(raw)&&raw.elemId){flash("This save is from before v1.1.4 and can no longer be loaded",3600);return false}const p=migrateSave(raw);
-    if(!isPlayerSave(p)){flash("Invalid save file");return false}
-    if(BOARD.gone(p.charId)){p.charId=newCharId();p.boardChain=null}   // v1.1.4e: a deleted hero brought back from a file is a new hero to the board
-    p._imported=true;   // v1.1.1: an imported save is checked by hand before it can stand on the Hero Board
-    setPausedRun(null);setPlayer(p);setBalNote(takeBalNote());setScreen("menu");flash("Loaded!");return true},[flash]);
+  // v1.1.6c: every file is checked by itself (state/check.js). A lawful one is loaded with no mark; the parts of any other one are listed and nothing is touched
+  const[badFile,setBadFile]=useState(null);
+  const openFile=useCallback((raw,then)=>{const r=readFile(raw);if(r.none||r.bad.length)takeBalNote(),balNoteDone();
+    if(r.none){flash({era:"This save is from before v1.1.4 and can no longer be loaded",newer:"This file is from a newer version. Reload the page first"}[r.none]||"Invalid save file",3600);return null}
+    if(r.bad.length){setBadFile({bad:r.bad,raw,then});return null}
+    if(BOARD.gone(r.p.charId)){r.p.charId=newCharId();r.p.boardChain=null}   // v1.1.4e: a deleted hero brought back from a file is a new hero to the board
+    r.p._imported=true;   // the server looks at its gear once more before it stands on the Hero Board; a lawful one gets no mark
+    return r.p},[flash]);
+  // the rest of a file whose single parts were wrong: made without them, then checked from the start like any other file
+  const mendBad=()=>{const{raw,bad,then}=badFile;setBadFile(null);const p=openFile(mendFile(raw,bad),then);if(p)then(p)};
+  const takeFile=p=>{    setPausedRun(null);setPlayer(p);setBalNote(takeBalNote());setScreen("menu");flash("File checked and loaded")};
+  const applyLoadedSave=raw=>{const p=openFile(raw,takeFile);if(p)takeFile(p)};
   // v1.1.3c: a hero brought back with its recovery code (not an imported file: it is the server's own copy)
   const[showRcv,setShowRcv]=useState(false);
-  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setBalNote(takeBalNote());setHubTab("home");setScreen("menu");flash("Your hero is back")},[flash]);
+  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setBalNote(takeBalNote());setHubTab("home");setScreen("menu");setMoved(false);flash("Your hero is back");
+    if(TEL.state(2)!=="yes"){telAsked.current=true;askedBack.current=true;setTimeout(()=>setTelAsk(true),900)}},[flash]);   // v1.1.6c: without shared data this device saves nothing for the code, and nobody said so
+  // v1.1.6c: the hero was taken to another device
+  const[moved,setMoved]=useState(false),movedNo=useRef(false),askedBack=useRef(false);
+  const keepHere=useCallback(chain=>{const put=p=>p?{...p,...(chain?{boardChain:chain}:{})}:p;setPlayer(put);setPausedRun(put);setRun(put);setMoved(false);flash("You go on with this device")},[flash]);
   const doExport=useCallback(()=>{if(hubPlayer)exportJSON(hubPlayer)},[hubPlayer]);
   // v1.0.7: hub tabs — Character / Martial Arts open a camp run; leaving them writes it back to the character
   const goHub=useCallback(k=>{if(k===hubTab)return;tip.hide();const order=HUB_TABS.map(t=>t.k);
@@ -221,8 +234,12 @@ function App(){
       if(run?.mode==="camp"&&!camp){setPlayer(runToPlayer(run));setRun(null)}
       else if(camp&&!pausedRun&&run?.mode!=="camp"&&player)setRun(campRun(player));
       setHubTab(k)})},[hubTab,run,player,pausedRun]);
+  const goHubRef=useRef(goHub);goHubRef.current=goHub;
   // v1.1.4c: the pictures of this hero, fetched while the game is idle
   const own=run||hubPlayer||player;useEffect(()=>{if(!own)return;const t=setTimeout(()=>keepPics([...["idle","face","portrait"].map(x=>`assets/hero/${own.elemId}_${x}.webp`),`${foeSrc(SEASON.boss,"void")}_face.webp`,`${foeSrc(SEASON.boss,"void")}.webp`,...[...(own.equips||[]),...(own.inventory||[])].filter(x=>x&&x.type==="equip").map(gearArt)]),700);return()=>clearTimeout(t)},[own?.elemId,own?.equips,own?.inventory]);
+  // after an update: the same tab again, and one line that says so as soon as somebody looks
+  useEffect(()=>{const u=UPDATE.done();if(!u)return;if(u.tab&&u.tab!=="home"&&player&&HUB_TABS.some(t=>t.k===u.tab))setTimeout(()=>goHubRef.current(u.tab),0);
+    const say=()=>{if(document.hidden)return;document.removeEventListener("visibilitychange",say);flash(`Updated to ${u.v}`,3600)};document.addEventListener("visibilitychange",say);say()},[]);
   const goTab=useCallback(k=>{if(k===tab)return;if(run?.replay){if(k==="board")leaveDuel(true);return}tip.hide();const order=NAV_TABS.map(t=>t.k);
     withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab,run,leaveDuel]);
   // v1.1.3c: a paused battle changes faction too; it used to bring the old one back when it was resumed
@@ -577,11 +594,18 @@ function App(){
   useEffect(()=>{if(screen!=="menu"||!player||telAsked.current||showMenu)return;
     const t=setTimeout(()=>{if(TEL.shouldAsk()){telAsked.current=true;setTelAsk(true)}},1200);return()=>clearTimeout(t)},[screen,player,showMenu]);
   const telAnswer=(yes,later)=>{const p=hubPlayer||player;if(later)TEL.later();else{TEL.consentAll(yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes)TEL.l1(p)}
-    setTelAsk(false)};
+    setTelAsk(false);if(askedBack.current&&!yes)flash("What you do on this device stays in this browser; the code does not get it",6000);askedBack.current=false};
   const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
     save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
   useEffect(()=>{if(screen==="menu"&&player){clearTimeout(snap.current.t);snap.current.t=0;snap.current.run=null;saveGame(run?.mode==="camp"?runToPlayer(run):player,pausedRun);if(savedPlayer!==player)setSavedPlayer(player)}},[screen,player,pausedRun]);
-  useEffect(()=>{if(screen==="menu"&&player)BOARD.cloud(player)},[screen,player]);
+  useEffect(()=>{if(screen==="menu"&&hubPlayer)BOARD.cloud(hubPlayer)},[screen,hubPlayer]);   // v1.1.6c: what is done on the Character and Martial Arts tabs counts too
+  // v1.1.6c: the newest state goes out when the page is hidden or closed, and the game asks whether the hero is still here when it opens and after five minutes away
+  const heroId=(run&&run.mode!=="camp"?run.charId:player?.charId)||null;
+  useEffect(()=>{if(!heroId)return;movedNo.current=false;let away=0;const mine=hid=>hid===BOARD.hid(heroId);
+    const off=BOARD.onMoved(hid=>{if(!mine(hid)||movedNo.current)return;setMoved(true);if(keyRef.current.screen==="run"&&!movedNo.now){movedNo.now=true;flash("This hero is on another device now. What you do here is not saved to the server",6000)}});
+    setMoved(BOARD.cloudInfo(heroId).moved);BOARD.where(heroId);
+    const go=()=>{const p=telP.current;if(p&&p.charId===heroId)BOARD.leave(p)},vis=()=>{if(document.hidden){away=Date.now();go()}else if(away&&Date.now()-away>=300e3)BOARD.where(heroId)};
+    document.addEventListener("visibilitychange",vis);window.addEventListener("pagehide",go);return()=>{off();document.removeEventListener("visibilitychange",vis);window.removeEventListener("pagehide",go)}},[heroId]);
 
   // v1.1.4e: the hero goes from this browser with its copy, its battle and its achievements, and leaves the Hero Board. Whoever shares play data leaves one nameless copy for the balance
   const doDeleteChar=()=>{const p=hubPlayer||player;if(!p)return;setAskDel(false);clearTimeout(snap.current.t);snap.current={t:0,run:null};
@@ -612,12 +636,12 @@ function App(){
     else if(ev.code==="KeyA"&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!document.querySelector("[data-close]")){ev.preventDefault();k.doAutoToggle()}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
 
+  const badModal=badFile&&<FileReport bad={badFile.bad} onClose={()=>setBadFile(null)} onMend={mendBad}/>;
   if(screen==="save_error"&&saveIssue)return<><SaveErrorScreen broken={saveIssue.broken} backup={saveIssue.backup}
     onRestore={()=>{const p=saveIssue.backup;try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")}}
-    onImport={raw=>{const p=migrateSave(raw);if(!isPlayerSave(p)){flash("Invalid save file");return}p._imported=true;
-      try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")}}
-    onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{toast&&<div className="toast">{toast}</div>}</>;
-  const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}}/>;
+    onImport={raw=>{const put=p=>{try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")};const p=openFile(raw,put);if(p)put(p)}}
+    onNew={()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken);localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{badModal}{toast&&<div className="toast">{toast}</div>}</>;
+  const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onAskData={()=>{setShowRcv(false);askData()}} onMoved={()=>{setShowRcv(false);setMoved(true)}}/>;
   if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&<EraModal onClose={()=>{eraNoteDone();setEraNote(false)}}/>}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
   const heroView=run&&(<div className={`grid-hero gh2${heroPane==="stat"?" pane-stat":""}`}>
@@ -667,13 +691,15 @@ function App(){
       {run&&showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
       {telAsk&&<TelAsk onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)} onLater={()=>telAnswer(false,true)}/>}
       {showData&&<DataModal p={hubPlayer||player} onClose={()=>setShowData(false)} flash={flash}/>}
-      {rcvModal}
+      {rcvModal}{badModal}
+      {moved&&screen==="menu"&&hubPlayer&&!showRcv&&!telAsk&&<MovedModal player={hubPlayer} flash={flash} onTaken={applyRestored} onKeep={keepHere} onCode={()=>{movedNo.current=true;setMoved(false);setShowRcv(true)}} onClose={()=>{movedNo.current=true;setMoved(false)}}/>}
       {showFb&&<FeedbackModal onClose={()=>setShowFb(false)} flash={flash} ctx={fbCtx}/>}
       {toast&&<div className="toast">{toast}</div>}
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
   </React.Fragment>;
   // v1.0.9b: one confirmation for New character, used by the main menu and the battle screen
-  const seaConfirm=askSea&&<ConfirmModal title="This battle will not be recorded" danger={false} confirmLabel="Fight for practice" onCancel={()=>setAskSea(null)} onConfirm={ev=>startSeason(ev,true)}><p>{SEASON_OFF[askSea]||SEASON_OFF.net}</p></ConfirmModal>;
+  const seaConfirm=askSea==="l2"?<Win title="This battle will not be recorded" size="s" role="alertdialog" onClose={()=>setAskSea(null)} foot={<React.Fragment><button className="btn" onClick={ev=>startSeason(ev,true)}>Fight for practice</button><button className="btn btn--primary" onClick={()=>{setAskSea(null);askData()}}>Share play data</button></React.Fragment>}><p>Your name goes on the Hero Board only when you share play data.</p></Win>
+    :askSea&&<ConfirmModal title="This battle will not be recorded" danger={false} confirmLabel="Fight for practice" onCancel={()=>setAskSea(null)} onConfirm={ev=>startSeason(ev,true)}><p>{SEASON_OFF[askSea]||SEASON_OFF.net}</p></ConfirmModal>;
   const pve=run&&run.mode!=="pvp"&&run.mode!=="season";
   const quitConfirm=askQuit&&run&&["combat","loot","loot_ready","transition"].includes(run.phase)&&<ConfirmModal title="Give up this battle?" confirmLabel="Give up" onCancel={keepOn} onConfirm={giveUp}><p>{pve?"Your level, gear and items are kept.":run.mode==="season"?"The damage of this battle will not be recorded.":"The duel ends without a result."}</p></ConfirmModal>;
   const newCharConfirm=askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" onCancel={()=>setAskNewChar(false)}
@@ -690,7 +716,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.6b</span>
+        <span className="c-2 fs-sm ls-2">v1.1.6c</span>
         <NewVer/>
         <CurrencyBar p={hp}/>
         <div className="nav-end">

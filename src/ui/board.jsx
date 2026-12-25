@@ -27,7 +27,7 @@ function BoardRow({x,rank,sel,onOpen,mine}){
       <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/>{mine&&<span>{" · You"}</span>}{x.why?<span className="hb-unv" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span></span>
       <span className="hb-num hb-lv"><b>{x.cl||1}</b></span>
       <span className="hb-art"><span className="hb-arts"><span className="fs-xs c-1 hb-artn">{m?.name}</span><RarTag r={m?.rarity}/></span><span className="hb-arts"><SetChips eq={x.card?.eq}/></span></span>
-      <span className="hb-num"><b>{x.best}</b></span>
+      <span className="hb-num"><b>{x.best||"—"}</b></span>
       <span className="hb-num hb-sea"><b data-notr>{x.sea?fmtDmg(x.sea):"—"}</b></span>
       <span className="hb-num"><b className="c-g">{pw}</b></span>
   </button>}
@@ -45,10 +45,10 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onCl
       <div className="hb-dm">{!win&&<div className="row gap-2 ai-c"><b className="fs-lg can-copy f1 mw0">{name}</b>{onClose&&<button className="btn btn--icon" data-close data-dock="" onClick={onClose} aria-label="Close">✕</button>}</div>}
         <div className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/></div>
         <div className="fs-sm c-2"><span>Total Power</span> <b className="c-g fs-lg">{pw}</b></div>
-        <div className="hb-stats"><span><span>Level</span><b>{x.cl||1}</b></span><span><span>Endless best</span><b>{x.best}</b></span><span><span>Boss damage</span><b data-notr>{x.sea?fmtDmg(x.sea):"—"}</b></span>
+        <div className="hb-stats"><span><span>Level</span><b>{x.cl||1}</b></span><span><span>Endless best</span><b>{x.best||"—"}</b></span><span><span>Boss damage</span><b data-notr>{x.sea?fmtDmg(x.sea):"—"}</b></span>
           <span><span>Sets</span><SetChips eq={x.card?.eq}/></span></div></div></div>
     {old&&<div className="fs-xs c-2 hb-old">Your hero as of its last logged clear.</div>}
-    {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>It stays on the board until it is checked.</span></div>}
+    {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>{BOARD_NEXT[x.why]||"It stays on the board until it is checked."}</span></div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
       <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
     <CardGearDetail eq={x.card?.eq}/>
@@ -57,7 +57,9 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onCl
   return win?<Win title={name} size="l" cls="hb-sheetp" label={x.name} onClose={onClose} foot={acts}>{body}</Win>:body}
 // the part of a build the server refused, in words a player knows
 const badPart=w=>/skill|martial/.test(w)?"Martial Art":/gear|stat|enhance/.test(w)?"Gear":"Hero";
-const BOARD_WHY={"older save":"an older save","imported save":"an imported save","reports":"reports from players","power mismatch":"Power does not match its build"};
+// v1.1.6c: what takes the mark away
+const BOARD_NEXT={"older save":"The mark goes when the next Endless clears are logged.","imported save":"It is being checked automatically.","failed check":"The mark goes once that gear is replaced."};
+const BOARD_WHY={"older save":"an older save","imported save":"an imported save","failed check":"gear that cannot exist in the game","reports":"reports from players","power mismatch":"Power does not match its build"};
 function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,locked,paused,onRecover}){
   const shut=locked||!!paused;   // v1.1.4b: one battle at a time — also when it waits on the main menu
   const[seaT,setSeaT]=useState(null);const[sel,setSel]=useState(null);
@@ -66,9 +68,12 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
   const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));const[bad,setBad]=useState(()=>BOARD.bad(player.charId));const[waits,setWaits]=useState(false);
   const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
   const canFight=l2&&best>=PVP_RULES.boardFrom;const auto=TEL.agreedVer(2)>="1.1.2c";
-  // v1.1.5: the 20 heroes with the most damage; the answer is kept for five minutes (BOARD.board), so opening the tab again asks nothing
+  // v1.1.5: the 20 heroes with the most damage; the answer is kept until the minute is over (BOARD.board), so opening the tab again asks nothing
   const load=useCallback(()=>{BOARD.board().then(d=>{setSeaT(d||{error:true});if(d?.over&&d.first&&d.first===BOARD.hid(player.charId))BOARD.setWon(d.first)})},[player.charId]);
   useEffect(()=>{load()},[load]);
+  // v1.1.6c: the open board follows the clock: a new list every minute while it is looked at, for half an hour at most
+  useEffect(()=>{let n=0,t=0;const next=()=>{t=setTimeout(()=>{if(!document.hidden&&n++<30)load();next()},60e3-Date.now()%60e3+400)},vis=()=>{if(!document.hidden)load()};
+    next();document.addEventListener("visibilitychange",vis);return()=>{clearTimeout(t);document.removeEventListener("visibilitychange",vis)}},[load]);
   // v1.1.3h: opening the tab sends the hero as it is now; new pieces show after they have cleared an Endless stage
   useEffect(()=>{if(locked)return;let on=true;BOARD.refresh(player).then(j=>{if(!on||!j)return;setBad(BOARD.bad(player.charId));setWaits(!!(j.ok&&j.wait));if(j.ok){setMine(BOARD.published(player.charId));load()}});return()=>{on=false}},[player.charId]);
   // v1.1.2c: no Publish button — a hero who shares detailed play data is entered on its first Endless 20 clear and updated after new bests

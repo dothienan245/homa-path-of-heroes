@@ -10,7 +10,7 @@
 
 Path of Heroes (earlier called HoMa) is a turn-based RPG that runs in the browser. Join one of the five factions, learn a martial art, then fight through waves of enemies while you gather gear, fuse martial arts, climb the ranks and pick blessings on the way.
 
-Current version: **1.1.6b** (25 December 2026).
+Current version: **1.1.6c** (25 December 2026).
 
 ### Features
 - **Modes:** Story (10 stages), Endless, 4 Hunt zones with 4 difficulties each, duels against heroes from the Hero Board, and the season boss.
@@ -61,7 +61,7 @@ python3 -m http.server 8765    # then open http://localhost:8765
 
 Con đường Anh Hùng (tên cũ: HoMa) là game nhập vai đánh theo lượt, chơi ngay trên trình duyệt. Bạn gia nhập một trong năm phe, học một môn công pháp, rồi vượt qua từng đợt quái; trên đường đi bạn nhặt trang bị, dung hợp công pháp, thăng bậc và chọn phúc lành.
 
-Phiên bản hiện tại: **1.1.6b** (25/12/2026).
+Phiên bản hiện tại: **1.1.6c** (25/12/2026).
 
 ### Tính năng
 - **Chế độ chơi:** Cốt truyện (10 ải), Vô Tận, 4 vùng Săn với 4 độ khó mỗi vùng, song đấu với anh hùng trên Bảng Anh Hùng, và boss mùa.

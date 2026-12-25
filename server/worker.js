@@ -16,7 +16,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 60, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.6b";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.6c";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 // v1.1.4 — the new start: every hero begins again once. The first request after this code is pasted moves the tables of v1.1.3 aside as they are
 // (they are only renamed: heroes_1_1_3, saves_1_1_3, clears_1_1_3, reports_1_1_3, duels_1_1_3) and makes empty ones. All of it or nothing: D1 runs a batch as one transaction.
@@ -8790,6 +8790,58 @@ function replaySeason({
     error: "unfinished"
   };
 }
+const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const gearRolls = (r, lv) => RARITY_CONFIG[r].milestones.filter(L => L <= lv && !(r === "epic" && L === 12)).length;
+function gearProblem(e) {
+  const cfg = RARITY_CONFIG[e.rarity];
+  if (!cfg) return "rarity";
+  if (!SLOT_MAIN[e.slot]) return "slot";
+  if (!SLOT_MAIN[e.slot].includes(e.mainStat)) return "main";
+  const lv = e.level || 0;
+  if (!whole(lv, 0, cfg.maxLv)) return "level";
+  if (e.enhanced && lv < 15) return "enhanced";
+  if (e.setId != null && !(SET_MAP[e.setId] && e.setId !== "vitality")) return "set";
+  const L = e.allSubStats,
+    rf = e.reforgedSub;
+  if (!Array.isArray(L) || L.length !== (e.rarity === "epic" ? 4 : cfg.subCount)) return "lines";
+  if (rf != null && (lv < 15 || !whole(rf, 0, L.length - 1))) return "reforge";
+  const keys = new Set([e.mainStat]);
+  let rolls = 0;
+  for (const [i, x] of L.entries()) {
+    if (!x || !STAT_INCREASE[x.key] || keys.has(x.key)) return "lines";
+    keys.add(x.key);
+    if (!SLOT_SUBS[e.slot].includes(x.key) && rf !== i) return "lines";
+    const n = x.rolls || 0;
+    if (!whole(n, 0, 5)) return "rolls";
+    rolls += n;
+    const [lo, hi] = lineRange(e.rarity, x.key, n);
+    if (typeof x.val !== "number" || !(x.val >= lo && x.val <= hi)) return "value:" + x.key;
+  }
+  return rolls === gearRolls(e.rarity, lv) ? null : "rolls";
+}
+function cardDoubt(c) {
+  for (const e of c && c.eq || []) {
+    if (!e) continue;
+    const L = (e.sub || []).map(([key, val, rolls]) => ({
+        key,
+        val,
+        rolls
+      })),
+      odd = L.findIndex(x => !(SLOT_SUBS[e.sl] || []).includes(x.key));
+    const w = gearProblem({
+      slot: e.sl,
+      rarity: e.r,
+      mainStat: e.ms,
+      level: e.lv,
+      enhanced: !!e.en,
+      setId: e.set,
+      allSubStats: L,
+      reforgedSub: odd < 0 ? null : odd
+    });
+    if (w) return `${e.sl} ${w}`;
+  }
+  return null;
+}
 function autoChoose(s) {
   const aliveIdx = s.enemies.map((e, i) => e.hp > 0 ? i : -1).filter(i => i >= 0);
   if (!aliveIdx.length) return {
@@ -9016,7 +9068,7 @@ function skillPlanOf(art, n) {
     })
   };
 }
-return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,SEASON,newSeason,replaySeason,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BLESS_NODES,blessProblem,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,skillBranches,getT2Skills,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
+return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,SEASON,newSeason,replaySeason,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BLESS_NODES,blessProblem,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,skillBranches,getT2Skills,cardDoubt,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
 })();
 // what a card may hold, read from the engine's own tables
 const RULES = { RARITY_CONFIG: ENGINE.RARITY_CONFIG, BASE_SUB: ENGINE.BASE_SUB, STAT_INCREASE: ENGINE.STAT_INCREASE, SLOT_MAIN: ENGINE.SLOT_MAIN, SLOT_SUBS: ENGINE.SLOT_SUBS,
@@ -9089,7 +9141,7 @@ const addFps = (gi, more) => { const set = new Set(gi ? gi.split(",") : []); mor
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
 const codeHash = c => sha256(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""));
 const json = (o, origin, status = 200) => new Response(JSON.stringify({ ...o, gv: GAME_VER }), { status,
-  headers: { "content-type": "application/json", "access-control-allow-origin": origin || "*", "vary": "origin" } });
+  headers: { "content-type": "application/json", "access-control-allow-origin": origin || "*", "vary": "origin", "cache-control": "no-store" } });
 const okId = id => typeof id === "string" && /^[a-z0-9]{12,24}$/.test(id);
 const num = (x, lo, hi) => typeof x === "number" && isFinite(x) && x >= lo && x <= hi;
 
@@ -9122,9 +9174,18 @@ const unseen = (c, set) => cardFps(c).filter(f => f !== "-" && !set.has(f)).leng
 function promote(env, hid, nxt, gi, now) {
   let n = null; try { n = JSON.parse(nxt || "null") } catch { }
   if (!n || !n.card || unseen(n.card, fpSet({ gi }))) return null; const c = n.card;
-  return env.DB.prepare("UPDATE heroes SET card = ?, gh = ?, pw = ?, name = ?, code = ?, elem = ?, art = ?, cl = ?, nxt = NULL, status = CASE WHEN status = 'wait' THEN 'ok' ELSE status END, why = CASE WHEN status = 'wait' THEN NULL ELSE why END, upd = ? WHERE hid = ?")
-    .bind(JSON.stringify(c), cardHash(c), n.pw | 0, c.name, String(c.code), c.elem, c.art.s, c.cl, now, hid);
+  return env.DB.prepare("UPDATE heroes SET card = ?, gh = ?, pw = ?, name = ?, code = ?, elem = ?, art = ?, cl = ?, nxt = NULL, status = CASE WHEN status = 'wait' THEN 'ok' ELSE status END, why = CASE WHEN why IN ('imported save', 'failed check') OR imp = 1 AND why IS NULL THEN ? WHEN status = 'wait' THEN NULL ELSE why END, upd = ? WHERE hid = ?")
+    .bind(JSON.stringify(c), cardHash(c), n.pw | 0, c.name, String(c.code), c.elem, c.art.s, c.cl, verdict(c), now, hid);
 }
+// a hero takes its place on the board. One entry per browser and season: another hero of the same browser makes room
+const enter = (env, x) => [env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'replaced' WHERE pid = ? AND season = ? AND hid != ?").bind(x.pid, SEASON, x.hid),
+  env.DB.prepare(`INSERT INTO heroes (hid, pid, season, ver, name, code, elem, art, cl, best, pw, card, gh, status, why, rc, head, imp, pub, upd, created, nxt)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(hid) DO UPDATE SET sea = CASE WHEN heroes.season = excluded.season THEN heroes.sea ELSE 0 END, pid = excluded.pid, season = excluded.season, ver = excluded.ver, name = excluded.name, code = excluded.code, elem = excluded.elem,
+        art = excluded.art, cl = excluded.cl, best = excluded.best, pw = excluded.pw, card = excluded.card, gh = excluded.gh, rc = COALESCE(heroes.rc, excluded.rc),
+        status = CASE WHEN heroes.status = 'removed' AND heroes.why != 'replaced' THEN 'removed' ELSE excluded.status END, why = excluded.why, head = excluded.head, imp = excluded.imp, pub = excluded.pub, upd = excluded.upd, nxt = excluded.nxt`)
+    // v1.1.3: Power is worked out here from the card (without rank blessings), not taken from the browser
+    .bind(x.hid, x.pid, SEASON, x.ver, x.c.name, String(x.c.code), x.c.elem, x.c.art.s, x.c.cl, x.best, ENGINE.pvpPower(ENGINE.heroFromCard(x.c)) | 0, JSON.stringify(x.c), cardHash(x.c), x.status, x.why, x.rc, x.head, x.imp ? 1 : 0, x.now, x.now, x.now, x.nxt)];
 const ask = async (env, ...q) => (await env.DB.batch(q)).map(r => r.results || []);
 const fpSet = x => new Set(x && x.gi ? x.gi.split(",") : []);
 async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("") }
@@ -9176,6 +9237,18 @@ function cardProblem(c) {
   }
   return null;
 }
+// v1.1.6c: an entry that came from an imported save is checked by the server itself, not by hand. What the board shows is covered: the best stage counts logged
+// clears only, the boss damage is fought again here, and the gear is held against the tables it is made from. Lawful: the mark goes. Not lawful: it says why
+const IMPORTED = "imported save", FAILED = "failed check";
+const verdict = c => { try { return cardProblem(c) || ENGINE.cardDoubt(c) ? FAILED : null } catch { return FAILED } };
+const cardOf = t => { try { return JSON.parse(t || "null") } catch { return null } };
+// rows of heroes as they are read: those still marked are checked and the answer is written down once
+async function settle(env, rows) {
+  const old = rows.filter(x => x && x.why === IMPORTED); if (!old.length) return rows;
+  for (const x of old) x.why = verdict(cardOf(x.card));
+  await env.DB.batch(old.map(x => env.DB.prepare("UPDATE heroes SET why = ? WHERE hid = ? AND why = ?").bind(x.why, x.hid, IMPORTED))).catch(() => { });
+  return rows;
+}
 // layer 5 (a stand-in for a fight on the server): Power far below what the bot needed for that stage is looked at by hand
 function recPower(stage) { return 3000 + 55 * stage + 9.7 * stage * stage }
 
@@ -9192,14 +9265,16 @@ const pubRow = (x, first) => { const card = publicCard(JSON.parse(x.card || "nul
 const SEA_ORDER = "sea DESC, seat ASC";
 const RANK = "SELECT a.sea, (SELECT COUNT(*) + 1 FROM heroes b WHERE b.season = ?1 AND b.status = 'ok' AND (b.sea > a.sea OR (b.sea = a.sea AND b.seat < a.seat))) AS rank FROM heroes a WHERE a.hid = ?2";
 const seaFirst = env => env.DB.prepare(`SELECT hid, sea FROM heroes WHERE season = ? AND status = 'ok' AND sea > 0 ORDER BY ${SEA_ORDER} LIMIT 1`).bind(SEASON).first();
-// v1.1.5: the board is the 20 heroes with the most damage. Every other hero is stored as before, only not listed. The list is made at most once in five minutes
-// and again after a change that this copy of the Worker has seen; when the database cannot answer, the last list is shown.
-const TOP = 20, BOARD_LIFE = 5 * 60e3; let list = null;
+// v1.1.5: the board is the 20 heroes with the most damage. Every other hero is stored as before, only not listed.
+// v1.1.6c: the list is read anew for every question. Cloudflare runs many copies of this Worker at once, and each used to keep a list of its own for five minutes:
+// two players saw two boards, and a new name was missing wherever the battle had not been sent to. The index heroes_sea keeps it at twenty rows. Only when the
+// database cannot answer is the last list shown, with the time it was made
+const TOP = 20; let list = null;
 const COLS = "hid, name, code, elem, art, cl, best, pw, sea, card, status, why, upd";
 async function boardList(env) {
-  const now = Date.now(), over = seaOver(); if (list && list.over === over && now - list.t < BOARD_LIFE) return list;
+  const now = Date.now(), over = seaOver();
   try {
-    const r = await env.DB.prepare(`SELECT ${COLS} FROM heroes WHERE season = ? AND status = 'ok' AND sea > 0 ORDER BY ${SEA_ORDER} LIMIT ${TOP}`).bind(SEASON).all(), rows = r.results || [];
+    const r = await env.DB.prepare(`SELECT ${COLS} FROM heroes WHERE season = ? AND status = 'ok' AND sea > 0 ORDER BY ${SEA_ORDER} LIMIT ${TOP}`).bind(SEASON).all(), rows = await settle(env, r.results || []);
     const first = over && rows[0] ? rows[0].hid : null;
     return list = { season: SEASON, t: now, over, first, by: "sea", top: rows.map(x => pubRow(x, first)) };
   } catch (e) { if (list) return list; throw e }
@@ -9207,17 +9282,22 @@ async function boardList(env) {
 const seaOver = () => Date.now() >= ENGINE.SEASON.end;
 async function boardGet(url, env, origin) {
   if (url.pathname === "/b/near") return json({ season: SEASON, near: [] }, origin);   // v1.1.5: gone; games that have not been reloaded still ask
-  if (url.pathname === "/b/board" && list && Date.now() - list.t < BOARD_LIFE && list.over === seaOver()) return json(list, origin);
   await eraReady(env).catch(e => { if (!list) throw e });
   if (url.pathname === "/b/board") return json(await boardList(env), origin);
   if (url.pathname === "/b/hero") {
     const hid = url.searchParams.get("hid"); if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     const x = await env.DB.prepare(`SELECT ${COLS} FROM heroes WHERE hid = ?`).bind(hid).first();
     if (!x || x.why === "deleted") return json({ error: "none" }, origin, 404);
-    const first = seaOver() ? await seaFirst(env) : null;
+    await settle(env, [x]); const first = seaOver() ? await seaFirst(env) : null;
     return json(pubRow(x, first && first.hid), origin);
   }
   return json({ error: "route" }, origin, 404);
+}
+// v1.1.6c: a hero that moves to another browser goes on from the server's last clear, not from the one in its copy: the copy can be some minutes older, and every
+// clear after it used to be passed over as "off the chain". The entry on the board comes along, so the new browser knows about it
+async function handOver(env, hid) {
+  const [[row], [h]] = await ask(env, HEAD(env, hid), env.DB.prepare("SELECT best, elem, status, why, season FROM heroes WHERE hid = ?").bind(hid)), hd = await headOf(env, hid, row);
+  return { chain: hd.h ? { seq: hd.seq, head: hd.h, best: hd.hi || 0, season: SEASON } : null, on: h && h.season === SEASON && h.status !== "removed" ? h : null };
 }
 async function boardPost(path, d, env, origin, now, ver) {
   const hid = d.hid; await eraReady(env);
@@ -9237,7 +9317,14 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (!x || x.rc !== await sha256(d.rc.trim().toUpperCase())) return json({ ok: 0, error: "code" }, origin, 403);
     await savesReady(env);
     await env.DB.batch([env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, hid), env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, hid)]);
-    return json({ ok: 1 }, origin);
+    return json({ ok: 1, ...await handOver(env, hid) }, origin);
+  }
+  // v1.1.6c: whether this browser still holds the hero, asked when the game opens: a hero taken with its code to another device was found out only at the next copy
+  if (path === "/b/where") {
+    if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
+    await savesReady(env);
+    const [[s], [h]] = await ask(env, env.DB.prepare("SELECT pid, t FROM saves WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM heroes WHERE hid = ?").bind(hid)), own = s || h;
+    return json({ ok: 1, mine: !own || own.pid === d.id ? 1 : 0, t: s ? s.t : null }, origin);
   }
   // v1.1.3c: the code alone finds the hero. The first call only shows what was found; with take = 1 the hero moves to this browser
   if (path === "/b/restore") {
@@ -9246,9 +9333,10 @@ async function boardPost(path, d, env, origin, now, ver) {
     const h = await codeHash(d.rc);
     const s = await env.DB.prepare("SELECT hid, data, t FROM saves WHERE rc = ?").bind(h).first();
     if (!s) return json({ ok: 0, error: await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() || await env.DB.prepare(`SELECT 1 FROM heroes${PAST} WHERE rc = ?`).bind(h).first() ? "nosave" : await archived(env, h) ? "era" : "code" }, origin, 404);
-    if (d.take) await env.DB.batch([env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, s.hid),
-      env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, s.hid)]);
-    return json({ ok: 1, hid: s.hid, t: s.t, save: s.data }, origin);
+    let more = null;
+    if (d.take) { await env.DB.batch([env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, s.hid),
+      env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, s.hid)]); more = await handOver(env, s.hid) }
+    return json({ ok: 1, hid: s.hid, t: s.t, save: s.data, ...more }, origin);
   }
   // v1.1.4e: open to everyone, also to players who stopped sharing: a hero can always be taken off the board
   if (path === "/b/retire") {
@@ -9281,9 +9369,10 @@ async function boardPost(path, d, env, origin, now, ver) {
   // v1.1.5c: a browser that waited out an outage could lose its agreement from the queue. It was then refused for ever and asked again after every stage, five
   // questions a time. The game sends clears only after the player has agreed, so a parcel of clears brings the agreement along; it is written down as such.
   if (!(await hasL2(env, d.id))) {
-    if (path !== "/b/log" || !okHid(hid) || !Array.isArray(d.ev) || !d.ev.length) return json({ ok: 0, error: "l2", wait: 10 * 60e3 }, origin, 403);
+    // v1.1.6c: a battle with the season boss as well (agree = the player has said yes in this browser); it used to turn into practice without a word
+    if (!okHid(hid) || !(path === "/b/log" && Array.isArray(d.ev) && d.ev.length || path === "/b/boss" && d.agree === 1)) return json({ ok: 0, error: "l2", wait: 10 * 60e3 }, origin, 403);
     await env.DB.batch([env.DB.prepare("UPDATE meter SET l2 = 1 WHERE pid = ?").bind(d.id),
-      env.DB.prepare("INSERT OR IGNORE INTO evb (pid, s0, s1, ver, n, data, rcv) VALUES (?, 0, 0, ?, 1, ?, ?)").bind(d.id, ver, JSON.stringify([{ s: 0, t: now, lvl: 2, k: "consent", best: 0, by: "clears" }]), now)]);
+      env.DB.prepare("INSERT OR IGNORE INTO evb (pid, s0, s1, ver, n, data, rcv) VALUES (?, 0, 0, ?, 1, ?, ?)").bind(d.id, ver, JSON.stringify([{ s: 0, t: now, lvl: 2, k: "consent", best: 0, by: path === "/b/log" ? "clears" : "boss" }]), now)]);
   }
   if (path === "/b/save") {   // v1.1.3c: a copy of the whole save; the newest one per hero is kept
     if (okHid(hid) && d.drop) {   // the player switched the copy off
@@ -9315,9 +9404,12 @@ async function boardPost(path, d, env, origin, now, ver) {
   }
   if (path === "/b/log") {
     if (!okHid(hid) || !Array.isArray(d.ev)) return json({ error: "input" }, origin, 400);
-    const [[row], old, [hero]] = await ask(env, HEAD(env, hid),
+    await savesReady(env);
+    const [[row], old, [hero], [held]] = await ask(env, HEAD(env, hid),
       env.DB.prepare("SELECT h FROM clears WHERE hid = ? AND h IN (SELECT value FROM json_each(?))").bind(hid, JSON.stringify(d.ev.slice(0, LOG_MAX).map(e => String(e && e.h || "")))),
-      env.DB.prepare("SELECT best, status, why, season, nxt FROM heroes WHERE hid = ?").bind(hid));
+      env.DB.prepare("SELECT pid, best, status, why, season, nxt, card FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid));
+    const owner = held || hero;   // v1.1.6c: two devices with one hero wrote into the same chain and broke it for each other
+    if (owner && owner.pid && owner.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);
     const hd = await headOf(env, hid, row), hr = hourOf(now), inHour = hd.hr === hr ? hd.n || 0 : 0;
     if (inHour >= MAX_CLEARS_HOUR) return json({ error: "rate", wait: (hr + 1) * HOUR - now }, origin, 429);   // without "ok" the game keeps the clears and sends them later
     if (!d.g && inHour >= OLD_CLEARS) return json({ error: "rate", wait: OLD_WAIT }, origin, 429);
@@ -9345,7 +9437,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     // v1.1.2c: clears off the chain are simply not counted; the entry stays on the board with its counted best
     const listed = hero && hero.season === SEASON && hero.status !== "removed";
     // an entry on the board follows its logged season best
-    if (listed) rows.push(env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN ? AND why = 'older save' THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?").bind(top, broke ? 0 : 1, last ? last.h : null, now, hid));
+    if (listed) rows.push(env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN why = 'imported save' THEN ? WHEN ? AND why = 'older save' THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?").bind(top, hero.why === IMPORTED ? verdict(cardOf(hero.card)) : null, broke ? 0 : 1, last ? last.h : null, now, hid));
     const gi = clean.length ? addFps(hd.gi, clean) : hd.gi;
     if (added) rows.push(HEAD_SET(env, hid, { ...last, hi: Math.max(hd.hi || 0, top), hiat: top > (hd.hi || 0) ? now : hd.hiat, good: clean.length ? now : hd.good, gi, hr, n: inHour + added }));
     if (rows.length) await env.DB.batch(rows);
@@ -9362,8 +9454,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (await isGone(env, hid)) return json({ ok: 0, error: "deleted" }, origin, 410);
     const c = d.card; const bad = cardProblem(c);
     if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
-    const gh = cardHash(c);
-    const [[old], [row]] = await ask(env, env.DB.prepare("SELECT pid, pub, rc, status, season, best, elem FROM heroes WHERE hid = ?").bind(hid), HEAD(env, hid));
+    const [[old], [row]] = await ask(env, env.DB.prepare("SELECT pid, pub, rc, status, season, best, elem, why, card FROM heroes WHERE hid = ?").bind(hid), HEAD(env, hid));
     // logged clears this season: the score and the "this build has fought" check
     const hd = await headOf(env, hid, row), best = hd.hi ? { b: hd.hi, rcv: hd.hiat } : null, lastC = hd.h ? { h: hd.h } : null;
     if (old && old.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);               // another browser owns it: use the recovery code
@@ -9375,33 +9466,28 @@ async function boardPost(path, d, env, origin, now, ver) {
     // v1.1.3c: a hero who changed faction is shown with the new one at the next clear
     const gap = newBest || old.elem !== c.elem ? NEW_BEST_GAP : PUB_GAP;
     if (old && old.pub && now - old.pub < gap) return json({ ok: 0, error: "rate", wait: gap - (now - old.pub) }, origin, 429);
-    if (score < BOARD_FROM) return json({ ok: 0, error: "stage", best: score }, origin, 400);
+    const stands = old && old.season === SEASON && old.status === "ok";
+    if (score < BOARD_FROM && !stands) return json({ ok: 0, error: "stage", best: score }, origin, 400);
     // v1.1.2: checked piece by piece — a piece seen in a clean logged clear this season is accepted; unseen pieces wait for the next clear
     const nNew = unseen(c, fpSet(hd));
     const pw = ENGINE.pvpPower(ENGINE.heroFromCard(c)) | 0;   // v1.1.3: worked out here from the card (without rank blessings), not taken from the browser
     // v1.1.2c: nothing waits for review. The best stage comes from counted clears only; gear must be legal (cardProblem) and seen in a
     // clear. An older or imported save is only marked "unverified" on the board. (The recommended-Power check flagged strong real heroes.)
+    const keepOld = nNew > 0 && stands;
     let why = null;
     if (lastC && d.head !== lastC.h) why = "older save";
-    else if (d.imp) why = "imported save";
-    const keepOld = nNew > 0 && old && old.season === SEASON && old.status === "ok";
+    // v1.1.6c: checked at once instead of waiting for somebody. The card that stands on the board is the one that is judged
+    else if (d.imp || old && [IMPORTED, FAILED].includes(old.why)) why = verdict(keepOld ? cardOf(old.card) : c);
     const status = nNew > 0 && !keepOld ? "wait" : "ok";
     const nxt = nNew > 0 ? JSON.stringify({ card: c, pw }) : null;
     if (keepOld) {   // the board keeps the last checked card; the new one replaces it after the next clean clear
-      await env.DB.prepare("UPDATE heroes SET nxt = ?, best = ?, head = ?, why = ?, pub = ?, upd = ? WHERE hid = ?").bind(nxt, score, lastC ? lastC.h : null, why, now, now, hid).run();
+      await env.DB.prepare("UPDATE heroes SET nxt = ?, best = ?, head = ?, why = ?, imp = ?, pub = ?, upd = ? WHERE hid = ?").bind(nxt, score, lastC ? lastC.h : null, why, d.imp ? 1 : 0, now, now, hid).run();
       return json({ ok: 1, status: "ok", why, wait: nNew, best: score }, origin);
     }
-    // one entry per browser and season: publishing another hero replaces it
-    await env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'replaced' WHERE pid = ? AND season = ? AND hid != ?").bind(d.id, SEASON, hid).run();
     let rc = null, rcHash = old ? old.rc : null;
     if (!rcHash) { await savesReady(env); const s = await env.DB.prepare("SELECT rc FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id).first(); if (s) rcHash = s.rc }   // v1.1.3c: one code per hero
     if (!rcHash) { rc = newCode(); rcHash = await codeHash(rc) }
-    await env.DB.prepare(`INSERT INTO heroes (hid, pid, season, ver, name, code, elem, art, cl, best, pw, card, gh, status, why, rc, head, imp, pub, upd, created, nxt)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(hid) DO UPDATE SET sea = CASE WHEN heroes.season = excluded.season THEN heroes.sea ELSE 0 END, pid = excluded.pid, season = excluded.season, ver = excluded.ver, name = excluded.name, code = excluded.code, elem = excluded.elem,
-        art = excluded.art, cl = excluded.cl, best = excluded.best, pw = excluded.pw, card = excluded.card, gh = excluded.gh,
-        status = CASE WHEN heroes.status = 'removed' AND heroes.why != 'replaced' THEN 'removed' ELSE excluded.status END, why = excluded.why, head = excluded.head, imp = excluded.imp, pub = excluded.pub, upd = excluded.upd, nxt = excluded.nxt`)
-      .bind(hid, d.id, SEASON, ver, c.name, String(c.code), c.elem, c.art.s, c.cl, score, pw, JSON.stringify(c), gh, status, why, rcHash, lastC ? lastC.h : null, d.imp ? 1 : 0, now, now, now, nxt).run(); list = null;
+    await env.DB.batch(enter(env, { hid, pid: d.id, ver, c, best: score, status, why, rc: rcHash, head: lastC ? lastC.h : null, imp: d.imp, nxt, now }));
     return json({ ok: 1, status, why, wait: nNew, best: score, rc }, origin);
   }
   // v1.1.4: the season boss. A battle counts for a hero who stands on the board
@@ -9409,14 +9495,16 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
     if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
-    await runsReady(env);
+    await runsReady(env); await savesReady(env); if (await isGone(env, hid)) return json({ ok: 0, error: "deleted" }, origin, 410);
     const bad = cardProblem(d.card);
-    const [[h], , [n]] = await ask(env, env.DB.prepare("SELECT pid, status, season FROM heroes WHERE hid = ?").bind(hid),
+    const [[h], [held], , [n]] = await ask(env, env.DB.prepare("SELECT pid, status, why, season FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid),
       // a new battle closes the one left open: it can no longer be sent. Leaving battles until the dice look good stops after ten in an hour
       env.DB.prepare("UPDATE bossruns SET st = 3, note = 'left', card = NULL WHERE pid = ? AND st = 0").bind(d.id),
       env.DB.prepare("SELECT COUNT(CASE WHEN t > ?1 THEN 1 END) AS n, COUNT(CASE WHEN st = 3 AND t > ?1 THEN 1 END) AS l, COUNT(CASE WHEN st = 2 THEN 1 END) AS no FROM bossruns WHERE pid = ?2 AND t > ?3").bind(now - HOUR, d.id, now - 24 * HOUR));
-    if (!h || h.season !== SEASON || h.status !== "ok") return json({ ok: 0, error: "entry" }, origin, 404);
-    if (h.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);
+    // v1.1.6c: the battle itself brings a hero onto the board (see /b/strike). It used to need an entry already, which a hero did not have who had agreed to share play
+    // data after stage 20, whose newest gear was still waiting for a clear, or whose entry had not reached the server. Only one taken off by hand stays off
+    if (h && h.season === SEASON && h.status === "removed" && h.why !== "replaced") return json({ ok: 0, error: "entry" }, origin, 404);
+    const owner = held || h; if (owner && owner.pid !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);
     if (bad) return json({ ok: 0, error: "card", why: bad }, origin, 400);
     // v1.1.6b: gear and arts no longer have to clear an Endless stage first. The game itself reports what a clear was won with, so that rule never kept an edited piece out; cardProblem checks the card here
     if (n && n.n >= RUNS_HOUR) return json({ ok: 0, error: "rate" }, origin, 429);
@@ -9430,7 +9518,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (typeof d.sid !== "string" || !/^[0-9a-f]{24}$/.test(d.sid)) return json({ ok: 0, error: "input" }, origin, 400);
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
     await runsReady(env);
-    const q = await env.DB.prepare("SELECT b.hid, b.card, b.seed, b.st, b.t, b.dmg, h.sea, h.nxt, e.gi, e.season AS es FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ?1 LEFT JOIN heads e ON e.hid = b.hid WHERE b.sid = ?2 AND b.pid = ?3").bind(SEASON, d.sid, d.id).first();
+    const q = await env.DB.prepare("SELECT b.hid, b.card, b.seed, b.st, b.t, b.dmg, h.sea, h.nxt, h.status, h.rc, h.best, e.gi, e.h AS eh, e.hi, e.season AS es FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ?1 LEFT JOIN heads e ON e.hid = b.hid WHERE b.sid = ?2 AND b.pid = ?3").bind(SEASON, d.sid, d.id).first();
     if (!q) return json({ ok: 0, error: "none" }, origin, 404);
     if (q.st === 1) {   // v1.1.5: sent before, but the answer was lost on the way: tell it again
       const h = await env.DB.prepare(RANK).bind(SEASON, q.hid).first(); return json({ ok: 1, dup: 1, dmg: q.dmg, best: h ? h.sea : q.dmg, rank: h ? h.rank : null }, origin);
@@ -9443,19 +9531,23 @@ async function boardPost(path, d, env, origin, now, ver) {
     const out = ENGINE.replaySeason({ card: JSON.parse(q.card), seed: q.seed, acts: d.acts });
     if (!out.ok || out.res.dmg !== d.dmg) { await close(2, null, null, out.error || "damage").run(); return json({ ok: 0, error: "mismatch", why: out.error || "damage" }, origin) }
     // the best battle of a hero is kept whole (card, seed, skills pressed): everyone can fight it again with /b/run and find the same number
-    const top = q.sea != null && out.res.dmg > q.sea;
+    const top = out.res.dmg > (q.sea || 0), stands = q.status === "ok";
     // v1.1.6b: what the hero wore in a checked battle is known from now on, so the card on the board can follow it
     const learn = [], worn = JSON.parse(q.card);
     if (q.es === SEASON && unseen(worn, fpSet({ gi: q.gi }))) {
-      const gi = addFps(q.gi, [cardFps(worn).join(",")]), up = promote(env, q.hid, q.nxt, gi, now);
-      learn.push(env.DB.prepare("UPDATE heads SET gi = ? WHERE hid = ?").bind(gi, q.hid)); if (up) { learn.push(up); list = null }
+      const gi = addFps(q.gi, [cardFps(worn).join(",")]), up = stands && promote(env, q.hid, q.nxt, gi, now);
+      learn.push(env.DB.prepare("UPDATE heads SET gi = ? WHERE hid = ?").bind(gi, q.hid)); if (up) learn.push(up)
+    }
+    // v1.1.6c: a hero who does not stand on the board yet is entered with the card this battle was won with. The best stage still counts logged clears only
+    if (!stands) {
+      const s = q.rc ? null : await env.DB.prepare("SELECT rc FROM saves WHERE hid = ? AND pid = ?").bind(q.hid, d.id).first(), mine = q.es === SEASON;
+      learn.push(...enter(env, { hid: q.hid, pid: d.id, ver, c: worn, best: Math.max(q.best || 0, mine && q.hi || 0), status: "ok", why: verdict(worn), rc: q.rc || s && s.rc || null, head: mine ? q.eh : null, imp: 0, nxt: null, now }));
     }
     const [h] = (await ask(env, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(q.hid),
       env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 0").bind(out.res.dmg, out.res.turns, d.acts, d.sid)] : [close(1, out.res.dmg, out.res.turns, null)]), ...learn,
-      env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND sea < ?").bind(out.res.dmg, now, q.hid, SEASON, out.res.dmg),
+      env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND COALESCE(sea, 0) < ?").bind(out.res.dmg, now, q.hid, SEASON, out.res.dmg),
       env.DB.prepare(RANK).bind(SEASON, q.hid))).pop();
-    if (top) list = null;
-    return json({ ok: 1, dmg: out.res.dmg, best: h ? h.sea : out.res.dmg, rank: h ? h.rank : null }, origin);
+    return json({ ok: 1, dmg: out.res.dmg, best: h ? h.sea : out.res.dmg, rank: h ? h.rank : null, on: stands ? undefined : { best: Math.max(q.best || 0, q.es === SEASON && q.hi || 0), elem: worn.elem, status: "ok", why: verdict(worn) } }, origin);
   }
   // the best battle of a hero on the board, to be watched and checked
   if (path === "/b/run") {
