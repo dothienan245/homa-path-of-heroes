@@ -25,6 +25,7 @@ function saveProblems(raw,p){
   if([raw.exp,raw.masteryExp].some(v=>v!=null&&!(typeof v==="number"&&v>=0&&v<1e9)))add("hero","exp");
   ["essence","resetPills"].forEach(k=>n0(raw[k])||add("bag","amount",k,false,"zero",[k]));Object.entries(raw.dustStore||{}).forEach(([k,v])=>n0(v)||add("bag","amount","dust",false,"zero",["dustStore",k]));
   const ac=raw.achievements||{};if(Object.values(ac).some(v=>!n0(v))||(ac.endlessBest||0)>1e5||raw.endlessAt!=null&&!whole(raw.endlessAt,1,(ac.endlessBest||0)+1))add("hero","progress");
+  if(progressDoubt({cl,ml,exp:raw.exp,fl:raw.factionLevels,k:ac.kills,s:ac.stages,b:ac.endlessBest}))add("hero","progress");
   if(Object.entries(raw.huntClears||{}).some(([k,v])=>!HUNT_GROUPS.some(g=>g.id===k)||!whole(v,-1,3)))add("hero","progress");
   (raw.pills||[]).forEach((x,i)=>x&&whole(x.rank,0,8)||add("bag","unknown",x,false,"drop",["pills",i]));
   const eq=raw.equips||[],inv=raw.inventory||[];if(!Array.isArray(eq)||eq.length>6||!Array.isArray(inv)||inv.length>5000){add("file","shape");return out}

@@ -26,7 +26,7 @@ function ShopView({player,onBuy}){
       <div className="shop-n"><b>{`${R_NAME[rar]} ${EQUIP_SLOTS.find(x=>x.id===slot).name}`}</b><span className="c-2">{`${SET_MAP[set].name} set`}</span></div>
       <div className="fs-sm shop-st"><SetSteps st={SET_MAP[set]}/></div>
       {lock&&<div className="fs-sm c-d">{`Locked: ${lock}`}</div>}
-      <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy(makeEquip(1,"endless",{rarity:rar,slot,setId:set}),price)}>{`Buy · ✦${price}`}</button></div>
+      <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy({buy:{rarity:rar,slot,setId:set}},price)}>{`Buy · ✦${price}`}</button></div>
     <div className="panel shop-m"><div className="panel-t">Materials</div>
       <div className="shop-mats">{SHOP_MATS.map(x=><div key={x.k} className="inset shop-mat"><span className="fs-lg">{x.i}</span><span className="f1"><span>{x.n}</span><span className="fs-xs c-2">{`Owned ${ownedMat(player,x.k)}`}</span></span>
           <button className="btn btn--sm" disabled={ess<x.p} onClick={()=>onBuy(x.make(),x.p)}>{`Buy · ✦${x.p}`}</button></div>)}</div>

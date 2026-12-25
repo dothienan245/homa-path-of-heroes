@@ -27,11 +27,12 @@ function StagePick({player,at,onRepeat,onClimb,onClose}){
     </div>
   </Win>}
 // what a series brought: pieces by rarity (from Epic up; the rest as one number), manuals and stones
-function FarmHaul({got}){const g=got||{},sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+function FarmHaul({got,ess}){const g=got||{},sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
   const kinds=[["equip","Gear"],["martial","Martial arts"]].filter(([k])=>sum(g[k])>0),mats=[["skillbook","Manuals"],["enhance_stone","Enhance Stone"],["reforge_stone","Reforge Stone"]].filter(([k])=>sum(g[k])>0);
-  if(!kinds.length&&!mats.length)return null;
+  if(!kinds.length&&!mats.length&&!ess)return null;
   return <div className="inset fh">{kinds.map(([k,l])=><div key={k} className="fh-r"><b><span>{l}</span> <span data-notr>{sum(g[k])}</span></b>{["mythic","legend","epic"].filter(r=>g[k][r]).map(r=><span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b data-notr>{g[k][r]}</b></span>)}</div>)}
-    {mats.length>0&&<div className="fh-r">{mats.map(([k,l])=><span key={k} className="fs-sm"><span>{l}</span> <b data-notr>{sum(g[k])}</b></span>)}</div>}</div>}
+    {(mats.length>0||ess>0)&&<div className="fh-r">{ess>0&&<span className="fs-sm"><span>Trophies</span> <b className="c-g" data-notr>{ess}</b></span>}{mats.map(([k,l])=><span key={k} className="fs-sm"><span>{l}</span> <b data-notr>{sum(g[k])}</b></span>)}</div>}</div>}
+const farmPlace=(run,n)=>{const p=run.mode==="endless"?`Stage ${run.stage}`:MODES[run.mode].name;return n===0?p:n===1?`${p} won`:`${p} won ${n} times`};
 function FarmDoneModal({run,onAgain,onPick,onMenu}){const f=run.farm;
-  return <Win title={f.done===1?`Stage ${run.stage} won`:`Stage ${run.stage} won ${f.done} times`} label="Series finished" cls="fd" role="alertdialog" foot={<React.Fragment><button className="btn" onClick={onMenu}>Main menu</button><button className="btn" onClick={onPick}>Another stage</button><button className="btn btn--primary" autoFocus onClick={onAgain}>{f.n===1?"Repeat once more":`Repeat ${f.n} more`}</button></React.Fragment>}>
-    <FarmHaul got={f.got}/></Win>}
+  return <Win title={f.done?farmPlace(run,f.done):"Series stopped"} label="Series finished" cls="fd" role="alertdialog" foot={<React.Fragment><button className="btn" onClick={onMenu}>Main menu</button><button className="btn" onClick={onPick}>{run.mode==="endless"?"Another stage":"Change the Hunt"}</button><button className="btn btn--primary" autoFocus onClick={onAgain}>{f.n===1?"Repeat once more":`Repeat ${f.n} more`}</button></React.Fragment>}>
+    {f.done?<FarmHaul got={f.got} ess={f.ess}/>:<p>No battle of this series was won.</p>}</Win>}

@@ -105,14 +105,20 @@ def t_goap_target(g):
     return {"pass": len(log) >= 30 and not bad, "detail": f"{len(log)} AUTO actions, {len(bad)} not the rule's own choice {bad[:2]}"}
 
 
+def file_in(P):
+    """v1.1.6d — save files are loaded in Settings."""
+    if not P.locator(".set-modal").count(): P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(250)
+    return P.locator(".set-modal input[type=file]")
+
+
 def t_import(g):
-    """#2 — Import button in the main menu."""
+    """#2 — Import button in Settings."""
     g.create_char()
-    st = g.state(); p = st["player"]; p["cl"] = 37
+    st = g.state(); p = st["player"]; p["cl"] = 37; p["achievements"].update(kills=5000, stages=300)
     path = os.path.join(tempfile.gettempdir(), "homa_import_test.json"); json.dump(p, open(path, "w"))
     chooser = []
     g.page.on("filechooser", lambda fc: chooser.append(1))
-    g.page.locator(".hc-io input[type=file]").set_input_files(path)
+    file_in(g.page).set_input_files(path)
     g.page.wait_for_timeout(800)
     cl = g.state()["player"]["cl"]
     return {"pass": cl == 37, "detail": f"level after import = {cl} (file had 37); extra file dialog opened = {bool(chooser)}"}
@@ -223,7 +229,7 @@ def t_save_version(g):
     g.page.locator(".cs-el").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.locator(".cs-art").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.get_by_role("button", name="Set out →").click(); g.page.wait_for_timeout(600)
     new = json.loads(g.ls()["homa_save"])
     with g.page.expect_download() as d:
-        g.page.get_by_role("button", name="📤 Export").click()
+        g.page.locator("[data-menu-btn]").first.click(); g.page.wait_for_timeout(200); g.page.locator(".set-modal").get_by_role("button", name="Export save", exact=True).click()
     exported = json.load(open(d.value.path()))
     ok = gone and note == 1 and new.get("saveVersion") == 1 and new.get("era") == 2 and exported.get("saveVersion") == 1 and exported.get("era") == 2
     return {"pass": ok, "detail": f"old save gone={gone}, notice={note}; new save version={new.get('saveVersion')} era={new.get('era')}; export={exported.get('saveVersion')}/{exported.get('era')}"}
@@ -1277,7 +1283,7 @@ def t_v112d_enroll(g):
     logs = [b for u, b in sent if u == "/b/log"]
     r["logged20"] = any('"st":20' in b for b in logs)
     r["published"] = any(u == "/b/publish" for u, b in sent)
-    r["consent_again"] = any(u == "/e" and '"k":"consent"' in b and '"again":1' in b for u, b in sent)   # a browser that agreed earlier sends its agreement again
+    r["consent_again"] = any(u in ("/e", "/sync") and '"k":"consent"' in b and '"again":1' in b for u, b in sent)   # a browser that agreed earlier sends its agreement again
     ok = r["consent_again"] and r["cleared_at"][0] == 20 and r["logged20"] and r["published"]
     return {"pass": bool(ok), "detail": str(r)}
 
@@ -1835,7 +1841,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6c"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6d"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1983,7 +1989,7 @@ def t_v114_era(g):
     put({"homa_save": json.dumps(me), "homa_save:backup": cur, "homa_save_1_1_3": old, "homa_memento": '{"name":"Tên Cũ Thử"}', "homa_seen": '{"c":{"%s":{"a":1}}}' % cid, "homa_found": '{"set":1}'}, True); up(); ls = g.ls()
     r["mine"] = json.loads(ls["homa_save"])["cl"] == 12 and "homa_save:backup" in ls and "homa_save_1_1_3" not in ls and "homa_memento" not in ls and cid in ls["homa_seen"] and '"set":1' in ls["homa_found"] and P.locator(".hub-home").count() == 1 and P.locator(".era-m").count() == 0
     P.locator(".hc-io button", has_text="Save").click(); P.wait_for_timeout(300); r["no memento"] = "memento" not in save_key(g)[1]
-    P.locator(".hc-io input[type=file]").set_input_files({"name": "old.json", "mimeType": "application/json", "buffer": old.encode()}); P.wait_for_timeout(400)
+    file_in(P).set_input_files({"name": "old.json", "mimeType": "application/json", "buffer": old.encode()}); P.wait_for_timeout(400)
     r["import"] = "before v1.1.4" in P.locator(".toast").inner_text() and save_key(g)[1]["cl"] == 12
     # a damaged save is not judged: it stays, with its backup, for the rescue window
     put({"homa_save": cur[:400], "homa_save:backup": cur}, True); up(); ls = g.ls(); r["damaged"] = ls.get("homa_save") == cur[:400] and ls.get("homa_save:backup") == cur
@@ -2325,7 +2331,7 @@ def t_v114_blessings(g):
       const near=(a,b)=>Math.abs(a-b)<.03;
       out.open=near(ratio('b3.3'),v('b3.3'))&&near(ratio('b3.3',s=>({...s,pfx:{...s.pfx,bt:3}})),1);out.high=near(ratio('b7.1'),v('b7.1'))&&near(ratio('b7.1',hurt),1);out.lowT=near(ratio('b7.2',hurt),v('b7.2'))&&near(ratio('b7.2'),1);
       out.back=near(ratio('b5.3',low),v('b5.3'))&&near(ratio('b5.3'),1);out.ramp=near(ratio('b2.13',s=>({...s,pfx:{...s.pfx,bt:9}})),1+5*(v('b2.13')-1));
-      {let s=mk('b9.21',{stage:12});s={...s,hp:1,shield:0};for(let i=0;i<6&&s.phase==='combat'&&s._undyingStage===undefined;i++)s=act({...s,hp:Math.min(s.hp,1)});out.undying=s._undyingStage===s.stage&&s.hp>0}
+      {let s=mk('b9.21',{stage:12});s={...s,hp:1,shield:0};for(let i=0;i<6&&s.phase==='combat'&&s._undyingStage==null;i++)s=act({...s,hp:Math.min(s.hp,1)});out.undying=s._undyingStage===s.stage&&s.hp>0}
       {let s=lone(mk('b5.1'));s=act({...s,hp:Math.floor(s.maxHp*.4)});out.relief=s.pfx.lowHealed===1}
       {const f=id=>{let s=mk(id,{stage:25});s={...s,hp:s.maxHp};s=act(s);return (s.maxHp-s.hp)/s.maxHp};out.cap=(()=>{let s=lone(mk('b9.23'));let k=0;for(let i=0;i<40&&s.phase==='combat';i++)s=act({...s,hp:s.maxHp});return s.pfx.hitN>6})()}
       {const f=id=>{let s=lone(mk(id));let k=0;for(let i=0;i<60&&s.phase==='combat';i++){const e=s._enemyTurns?.[s.enemies[0].id]||0;s=act({...s,hp:s.maxHp});k+=(s._enemyTurns?.[s.enemies[0].id]||0)-e}return k};out.extra=f('b2.31')<f(null);out.pull=f('b2.32')<f(null)}
@@ -2470,10 +2476,10 @@ def t_v116(g):
     r["errors"] = [e for e in g.errors if "Failed to load resource" not in e and "ERR_FAILED" not in e][:2] or True
     # clears wait for a connection; a refusal by the server ends them
     how = {"net": lambda q: q.abort(), "busy": lambda q: q.fulfill(status=503, body='{"error":"busy"}'), "ok": lambda q: q.fulfill(status=200, body='{"ok":3}')}; got = {}
-    P.route("**/e", lambda q: q.fulfill(status=200, body='{"ok":1}'))
+    P.route("**/e", lambda q: q.fulfill(status=200, body='{"ok":1}')); P.route("**/sync", lambda q: None)   # v1.1.6d: the common parcel stays on its way, only the clears are looked at
     for name, h in how.items():
         P.route("**/b/log", h); up(); got[name] = P.evaluate("async()=>{const p=newPlayer('fire');p.martial=makeMartialItem(1,'normal');let c=null;for(let i=1;i<4;i++)c=BOARD.clear({...p,boardChain:c},20+i);const a=BOARD.waiting();for(let i=0;i<4;i++)await BOARD.flush();return[a>=3,BOARD.waiting()>0]}"); P.unroute("**/b/log")
-    r["clears wait"] = got == {"net": [True, True], "busy": [True, True], "ok": [True, False]} or str(got)
+    r["clears wait"] = got == {"net": [True, True], "busy": [True, True], "ok": [True, False]} or str(got); P.unroute("**/sync")
     if P.get_by_role("button", name="Resume Battle").count(): P.get_by_role("button", name="Resume Battle").first.click(); P.wait_for_timeout(900)
     # the crash screen sends the error when asked to
     sent = []; P.route("**/f", lambda q: (sent.append(q.request.post_data), q.fulfill(status=200, body='{"ok":1}')))
@@ -2488,7 +2494,7 @@ def t_v116c_files(g):
     g.create_char(); P = g.page; r = {}
     P.evaluate(r"""()=>{window._homaSetSeed(77);const p=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")||newPlayer("fire");
       const up=e=>{const n=e.level+1,u={...e,level:n,allSubStats:[...e.allSubStats]};if(RARITY_CONFIG[e.rarity].milestones.includes(n)){const x=u.allSubStats[0],q=STAT_INCREASE[x.key];u.allSubStats[0]={...x,val:x.val+q[0],rolls:(x.rolls||0)+1}}return u};
-      let h={...newPlayer("fire"),charId:p.charId||newCharId(),cl:42,buffs:["b1.1","b2.11","b3.1","b4.1"].map(id=>({id})),storyCleared:true,endlessAt:30};h.achievements={...h.achievements,endlessBest:31};
+      let h={...newPlayer("fire"),charId:p.charId||newCharId(),cl:42,buffs:["b1.1","b2.11","b3.1","b4.1"].map(id=>({id})),storyCleared:true,endlessAt:30};h.achievements={...h.achievements,endlessBest:31,kills:2e4,stages:900};
       h.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(60,"endless",{slot:sl.id,rarity:"mythic",setId:"shadow"});while(e.level<9)e=up(e);return e});
       h.inventory=[makeEquip(60,"endless",{slot:"ring",rarity:"legend"}),makeMartialItem(60,"endless"),makeSkillBook(1)];
       const f=fuseSchools(makeMartialItem(60,"endless"),makeMartialItem(60,"endless"));h.martial=f.success?f.result:makeMartialItem(60,"endless");window.__h=h}""")
@@ -2497,7 +2503,7 @@ def t_v116c_files(g):
       try{exportJSON(window.__h)}finally{URL.createObjectURL=c;HTMLAnchorElement.prototype.click=k}return await b.text()}""")
     path = os.path.join(tempfile.gettempdir(), "homa_file_test.json")
     def load(obj):
-        open(path, "w").write(obj if isinstance(obj, str) else json.dumps(obj)); P.locator(".hc-io input[type=file]").set_input_files(path); P.wait_for_timeout(500)
+        open(path, "w").write(obj if isinstance(obj, str) else json.dumps(obj)); file_in(P).set_input_files(path); P.wait_for_timeout(500)
     load(text); p = g.state()["player"]
     r["valid"] = p["cl"] == 42 and P.locator(".badf-m").count() == 0 and "checked" in P.locator(".toast").inner_text()
     base = json.loads(text); base.pop("sum")
@@ -2512,6 +2518,7 @@ def t_v116c_files(g):
         "gear level": (lambda q: st(q, level=30), ("gear", "level")), "rarity": (lambda q: st(q, rarity="divine"), ("gear", "rarity")), "main": (lambda q: st(q, mainStat="spd"), ("gear", "main")),
         "set": (lambda q: st(q, setId="godly"), ("gear", "set")), "enhanced": (lambda q: st(q, enhanced=True), ("gear", "enhanced")),
         "value": (lambda q: sub(q, val=999), ("gear", "value")), "too low": (lambda q: sub(q, val=0), ("gear", "value")), "rolls": (lambda q: sub(q, rolls=5), ("gear", None)), "twin": (twin, ("gear", "twin")),
+        "level without battles": (lambda q: q["achievements"].update(kills=60), ("hero", "progress")), "best without stages": (lambda q: q["achievements"].update(stages=5), ("hero", "progress")),
         "power": (lambda q: q["martial"]["moves"][0].update(power=50), ("art", "numbers")), "skill level": (lambda q: q["martial"]["moves"][0].update(skillLv=40), ("art", "made")),
         "school": (lambda q: q["inventory"][1].update(schoolId="none"), ("art", "made")), "item": (lambda q: q["inventory"].append({"id": "z", "type": "special", "subtype": "wish", "name": "Wish"}), ("bag", "unknown")),
         "junk": (lambda q: q["inventory"].append(7), ("bag", "unknown"))}

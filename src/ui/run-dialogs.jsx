@@ -13,12 +13,12 @@ function LootModal({elem,loots,expGain,masteryGain,essence,onCollect,report}){
     {showSummary&&report&&<div className="mt-3"><WaveReport r={report} elem={elem}/></div>}</Win>)}
 
 // v1.0.9b: each choice says what it does; starting again from Stage 1 asks first
-function DeathModal({elem,stage,farm,onMenu,onRetry,onRetryStage,onPick,report}){
+function DeathModal({elem,stage,farm,mode,onMenu,onRetry,onRetryStage,onPick,report}){
   const foot=<React.Fragment><button onClick={onMenu} className="btn">Main menu</button>
-      {farm?<button onClick={onPick} className="btn">Another stage</button>:<button onClick={onRetry} className="btn">Start from Stage 1</button>}
+      {farm?<button onClick={onPick} className="btn">{mode==="endless"?"Another stage":"Change the Hunt"}</button>:<button onClick={onRetry} className="btn">Start from Stage 1</button>}
       <button onClick={onRetryStage} className="btn btn--primary">{`Retry Stage ${stage}`}</button></React.Fragment>;
   return(<Win title={farm?`Fallen after ${farm.done} of ${farm.n} wins`:"Fallen"} label="Fallen" cls="death-m" role="alertdialog" foot={foot}>
-    <p>Your level, gear and items are kept.</p>{farm&&<FarmHaul got={farm.got}/>}
+    <p>Your level, gear and items are kept.</p>{farm&&<FarmHaul got={farm.got} ess={farm.ess}/>}
     {report&&<div className="inset death-rep"><div className="panel-t">{`Report · Wave ${report.wave}/${report.tw}`}</div><WaveReport r={report} elem={elem}/></div>}</Win>)}
 
 function VictoryModal({onMenu,onEndless}){

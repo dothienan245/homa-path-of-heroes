@@ -7,7 +7,7 @@ function runToPlayer(run0){
     buffs:run.buffs,storyCleared:run.storyCleared||run.phase==="victory",equips:run.equips,martial:run.martial,
     inventory:run.inventory,dustStore:run.dustStore,masteryLv:run.masteryLv||0,masteryExp:run.masteryExp||0,
     resetPills:run.resetPills||0,lockedGear:run.lockedGear||{},factionLevels:run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0},
-    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,endlessAt:run.mode==="endless"&&!run.farm?run.stage:run.endlessAt,storyAt:run.mode==="normal"?storyNow(run):run.storyAt,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
+    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,tk:run.tk||null,endlessAt:run.mode==="endless"&&!run.farm?run.stage:run.endlessAt,storyAt:run.mode==="normal"?storyNow(run):run.storyAt,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
 }
 // v1.0.7: the hub's Character and Martial Arts tabs work on a "camp" run (no enemies) built from the character
 // v1.1.4e: where Endless goes on: the stage the last Endless battle stood at, also after a new start from Stage 1. The best stage is a record and stays one
@@ -23,10 +23,11 @@ function campRun(p){
     mergeA:null,mergeB:null,selMergeSlot:null,log:[],autoMode:false,autoSpeed:1,targetIdx:0,shield:0,maxShield:0,pfx:makePfx(combatStats(p.equips,p.buffs,mastery))};
 }
 function newRun(player,mode="normal",startStage=1){
-  // v6.6.7: Deterministic seed — same player+mode+stage+userSeed = same RNG sequence
-  seedBattle(hash32(`HOMA:${_userDefinedSeed}:${player.elemId||"x"}:${mode}:${startStage}:${player.cl||1}:${(player.equips||[]).filter(Boolean).length}`));
+  // v1.1.6d: every battle has a seed of its own, from the hero's ticket (source.js); the server can fight it again from there
+  const h0=player._hunt||null,{tk,bt}=openBattle(player,mode,startStage,mode.startsWith("hunt_")?h0?.fix:null);
+  return waveDice({bt},1,()=>{
   // v6.6.5: Allow starting from a specific stage (endless continue)
-  const hunt=mode.startsWith("hunt_")?{...(player._hunt||{seals:[]}),el:_globalRng.pick(BOSS_ELEMS)}:player._hunt||null;   // the boss of a hunt comes in a random element
+  const hunt=mode.startsWith("hunt_")?{...(h0||{seals:[]}),fix:undefined,el:h0?.fix||_globalRng.pick(BOSS_ELEMS)}:h0;   // the boss of a hunt comes in a random element
   const stage=startStage,wave=1,tw=stageWaves(mode,stage);const enemies=makeWave(stage,wave,tw,mode,player._huntDiff||0,hunt);
   const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
   const pSpd=playerSpdOf(player.equips,player.buffs,mastery,player.martial);
@@ -35,7 +36,7 @@ function newRun(player,mode="normal",startStage=1){
   const maxHp=calcMaxHp(player.equips,stage,player.cl,player.buffs,mastery);
   const cs0=combatStats(player.equips,player.buffs,mastery);   // v1.0.2: shield from sets, buffs and Earth mastery
   const shieldAmt=cs0.shieldPct?Math.floor(maxHp*cs0.shieldPct/100):0;
-  const run={...player,mode,stage,wave,tw,hp:maxHp,maxHp,enemies:crE,pCR,phase:"combat",mastery,clone:null,
+  const run={...player,tk,bt,_undyingStage:null,_reviveStage:null,mode,stage,wave,tw,hp:maxHp,maxHp,enemies:crE,pCR,phase:"combat",mastery,clone:null,
     martial:player.martial?{...player.martial,moves:player.martial.moves.map(m=>m&&{...m,currentCd:0})}:player.martial,   // v1.1.1b: every new run (and Try again) starts with all skills ready
     pendingLoot:[],mergeA:null,mergeB:null,selMergeSlot:null,
     defBuff:0,defBuffAmt:0,reflectActive:false,dodge:false,targetIdx:0,
@@ -43,27 +44,35 @@ function newRun(player,mode="normal",startStage=1){
     log:[{id:uid(),msg:`✦ ${MODES[mode]?.name} begins — Stage ${stage}`,cls:"sys"}],autoMode:false,autoSpeed:1, // v1.1.0: each new run starts with Auto off at 1×
     ...freshCounts(crE)};
   // v1.0.3: CR gauge decides who acts first
-  return resolveEnemyPhase(run);
+  return resolveEnemyPhase(run)});
 }
+// v1.1.6d: the same stage once more after a fall: a new battle, the same boss of a Hunt; the reports, Auto and a series stay
+function retryRun(s){const r=newRun({...runToPlayer(s),_huntDiff:s.huntDiff||0,_hunt:s.hunt?{...s.hunt,fix:s.hunt.el}:null},s.mode,s.stage);return{...r,reports:s.reports||[],autoMode:s.autoMode,autoSpeed:s.autoSpeed,_playedStage:1,log:[{id:uid(),msg:`🔄 Retry Stage ${s.stage}`,cls:"sys"}]}}
 // v1.1.6: a cleared Endless stage fought again and again, up to 20 wins in a row. It stands beside the climb: endlessAt stays where it was (see runToPlayer),
 // a fall ends the series, and gear can be changed on the way
 const FARM_MAX=20;
 const farmTop=p=>Math.max(1,p.achievements?.endlessBest||1,p.endlessAt||1);
-function farmRun(p,stage,laps){const r=newRun(p,"endless",clamp(stage|0,1,farmTop(p)));return{...r,farm:{id:uid(),n:clamp(laps|0,1,FARM_MAX),done:0,got:{}}}}
+const farmMark=laps=>({id:uid(),n:clamp(laps|0,1,FARM_MAX),done:0,got:{},ess:0,best:[]});
+function farmRun(p,stage,laps){return{...newRun(p,"endless",clamp(stage|0,1,farmTop(p))),farm:farmMark(laps)}}
+// v1.1.6d: Hunts repeat the same way, at a difficulty that was won before
+const huntOpen=(p,mode,diff)=>(p.huntClears?.[mode]??-1)>=diff;
+function huntFarm(p,mode,opt,laps){return{...newRun({...p,_huntDiff:opt.diff||0,_hunt:{set:opt.set,boss:opt.boss,seals:opt.seals||[]}},mode,1),farm:farmMark(laps)}}
 // v1.1.4: the step to the next wave or stage, moved here from the screen so the game, the tests and the simulations share it.
 // Between two waves the hero rests: half of max HP comes back.
 const WAVE_REST=0.5;
 function nextWave(s){
-  let{stage,wave,tw,mode}=s;const cl=s.cl||1;wave++;const newStage=wave>tw;
-  if(newStage&&mode?.startsWith?.("hunt_"))return{...s,phase:"hunt_complete",wave:tw,log:[...s.log.slice(-60),{id:uid(),msg:`🏆 Hunt Complete! Tap Replay to run again.`,cls:"merge"}]};   // v6.6.5: one repeatable stage
+  let{stage,wave,tw,mode,hunt}=s;const cl=s.cl||1;wave++;const newStage=wave>tw;
+  if(newStage&&s.farm&&s.farm.done>=s.farm.n)return{...s,phase:"farm_done",wave:tw};
+  if(newStage&&!s.farm&&mode?.startsWith?.("hunt_"))return{...s,phase:"hunt_complete",wave:tw,log:[...s.log.slice(-60),{id:uid(),msg:`🏆 Hunt Complete! Tap Replay to run again.`,cls:"merge"}]};   // v6.6.5: one repeatable stage
   if(newStage&&mode==="normal"&&stage>=10)return{...s,phase:"victory",storyCleared:true};
-  const lap=newStage&&s.farm;if(lap&&lap.done>=lap.n)return{...s,phase:"farm_done",wave:tw};
-  if(lap){wave=1;tw=stageWaves(mode,stage);seedBattle(_globalRng.int(1,2e9))}   // the same stage, another battle
-  else if(newStage){stage++;wave=1;tw=stageWaves(mode,stage)}
+  const lap=newStage&&s.farm;if(newStage){if(!lap)stage++;wave=1;tw=stageWaves(mode,stage)}   // lap: the same stage, another battle
+  let{tk,bt}=s;if(newStage){({tk,bt}=openBattle(s,mode,stage));s={...s,_undyingStage:null,_reviveStage:null}}   // v1.1.6d: a saving effect is ready again in every battle of a series
+  else if(!bt){bt={sd:_globalRng.int(1,2e9),a:"",w:0};seedBattle(bt.sd)}   // a battle left open by an older version
+  else if(bt.i!=null&&!bt.x&&buildSig(s)!==bt.sig)bt={...bt,x:1};
   const cs=combatStats(s.equips,s.buffs,s.mastery),maxHp=calcMaxHp(s.equips,stage,cl,s.buffs,s.mastery);
-  const v=applyWaveSpdVariance(makeWave(stage,wave,tw,mode,s.huntDiff||0,s.hunt||null),playerSpdOf(s.equips,s.buffs,s.mastery,s.martial));
+  const v=waveDice({bt},wave,()=>{if(lap&&mode.startsWith("hunt_"))hunt={...hunt,el:_globalRng.pick(BOSS_ELEMS)};return applyWaveSpdVariance(makeWave(stage,wave,tw,mode,s.huntDiff||0,hunt||null),playerSpdOf(s.equips,s.buffs,s.mastery,s.martial))});
   const c=initCR(v.adjustedPSpd,v.enemies),sh=cs.shieldPct?Math.floor(maxHp*cs.shieldPct/100):0;
-  const ns={...s,stage,wave,tw,maxHp,hp:newStage?maxHp:Math.min(maxHp,s.hp+Math.floor(maxHp*WAVE_REST)),enemies:c.enemies,pCR:c.pCR,phase:newStage&&!lap?"transition":"combat",
+  const ns={...s,tk,bt,hunt,stage,wave,tw,maxHp,hp:newStage?maxHp:Math.min(maxHp,s.hp+Math.floor(maxHp*WAVE_REST)),enemies:c.enemies,pCR:c.pCR,phase:newStage&&!lap?"transition":"combat",
     martial:s.martial?{...s.martial,moves:s.martial.moves.map(m=>({...m,currentCd:0}))}:null,   // v6.3: skills are ready at the start of every wave
     shield:sh,maxShield:sh,defBuff:0,defBuffAmt:0,reflectActive:false,dodge:0,targetIdx:0,_roundNum:0,_lastActor:null,pfx:makePfx(cs),combatSeq:0,clone:null,_adjustedPSpd:v.adjustedPSpd,...freshCounts(c.enemies),
     pendingLoot:[],log:[...s.log.slice(-60),{id:uid(),msg:lap?`🔁 Repeat ${lap.done+1}/${lap.n}`:newStage?"--- Stage "+stage+" ---":`⚔ Wave ${wave}`,cls:"sys"}]};

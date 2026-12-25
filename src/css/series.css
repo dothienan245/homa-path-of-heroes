@@ -1,0 +1,11 @@
+/* v1.1.6d: a series of repeats in the background (ui/series.jsx) */
+.sv-w{flex:1;min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:12px;background:var(--night) 50% 34%/cover no-repeat}[data-theme="giay-do"] .sv-w{background-image:var(--day)}
+.sv{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;padding:16px 18px;overflow:auto}
+.sv-h{display:flex;align-items:baseline;gap:10px;font-size:1.1rem}.sv-c{margin-left:auto;font-weight:700;white-space:nowrap}
+.sv-bar{height:8px;border-radius:4px;background:var(--line,rgba(0,0,0,.15));overflow:hidden}.sv-bar i,.sv-dock>i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.sv-got{min-height:104px;display:flex;flex-direction:column;gap:8px}.sv-best{display:flex;flex-wrap:wrap;gap:6px}
+.sv-f{display:flex;align-items:center;justify-content:space-between}
+.sv-dock{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.sv-dock>i{position:absolute;left:0;bottom:0;height:3px}.sv-dl{font-weight:700}
+.hp-lap{margin-right:auto}
+@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}.sv-dock{bottom:8px;right:8px;padding:5px 10px}}

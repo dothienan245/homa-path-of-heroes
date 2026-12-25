@@ -117,8 +117,15 @@ function App(){
   // v1.1.6: an Endless stage chosen in the stage window, from the main menu or after a series: laps = how many wins to repeat it for, 0 = climb on from it
   const[stagePick,setStagePick]=useState(false);
   const startStageAt=useCallback((stage,laps,ev)=>{const own=run&&ownRun(run),cur=own?heroOfRun(run).hero:hubPlayer;if(!cur)return;
-    const r=laps?farmRun(cur,stage,laps):startRun(cur,"endless",stage);if(laps){r.autoSpeed=getSpeedPref();r.autoMode=true}
+    const r=laps?farmRun(cur,stage,laps):startRun(cur,"endless",stage);if(laps)r.autoMode=true
     withTransition(own?"fade":"zoom",()=>{setStagePick(false);setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},own?null:ev?.currentTarget);SFX.boss()},[hubPlayer,run]);
+  // v1.1.6d: a Hunt repeats like an Endless stage, with the same choices (set, boss, seals)
+  const startHunts=useCallback((mode,opt,laps,ev)=>{const own=run&&ownRun(run),cur=own?heroOfRun(run).hero:hubPlayer;if(!cur)return;const r=huntFarm(cur,mode,opt,laps);r.autoMode=true;
+    withTransition(own?"fade":"zoom",()=>{setHuntPrep(null);setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},own?null:ev?.currentTarget);SFX.boss()},[hubPlayer,run]);
+  const farmAgain=ev=>{const n=run.farm.n;run.mode==="endless"?startStageAt(run.stage,n,ev):startHunts(run.mode,{diff:run.huntDiff||0,set:run.hunt?.set,boss:run.hunt?.boss||0,seals:run.hunt?.seals||[]},n,ev)};
+  // another stage of Endless, or the choices of this Hunt once more
+  const farmOther=()=>{if(run.mode==="endless"){setStagePick(true);return}const g=run.mode;onReturnMenu("drop");setTimeout(()=>setHuntPrep(g),450)};
+  const stopFarm=()=>setRun(s=>s&&s.farm&&!["dead","farm_done"].includes(s.phase)?{...(s.phase==="loot"?takeLoot(s):s),phase:"farm_done",farm:{...s.farm,off:1}}:s);
   // v6.6.5: Hunt replay — restart same hunt with same difficulty
   useEffect(()=>{setUpgradeTarget(null)},[tab,hubTab]);   // v1.1.2c: the upgrade window belongs to the page it was opened on
   const doHuntReplay=useCallback(()=>{
@@ -189,18 +196,7 @@ function App(){
     const p={...cur,_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
     const r=startRun(p,run.mode);setRun(r)}},[run]);
   const onRetryStage=useCallback(()=>{if(!run||storyShut(run,run.mode))return;TEL.again("choice",run.charId,{c:"retry",mode:run.mode,stage:run.stage});
-    const enemies=makeWave(run.stage,1,stageWaves(run.mode,run.stage),run.mode,run.huntDiff||0,run.hunt||null); // v1.0.1: keep Hunt difficulty on retry
-    const pSpd=playerSpdOf(run.equips,run.buffs,run.mastery,run.martial);
-    const{adjustedPSpd,enemies:spdEn}=applyWaveSpdVariance(enemies,pSpd);
-    const{pCR,enemies:crE}=initCR(adjustedPSpd,spdEn);
-    const maxHp=calcMaxHp(run.equips,run.stage,run.cl,run.buffs,run.mastery);
-    const martial=run.martial?{...run.martial,moves:run.martial.moves.map(m=>({...m,currentCd:0}))}:null;
-    const csR=combatStats(run.equips,run.buffs,run.mastery);
-    const shAmt=csR.shieldPct?Math.floor(maxHp*csR.shieldPct/100):0;
-    setRun(resolveEnemyPhase({...run,wave:1,tw:stageWaves(run.mode,run.stage),hp:maxHp,maxHp,enemies:crE,pCR,phase:"combat",martial,
-      shield:shAmt,maxShield:shAmt,_roundNum:0,_lastActor:null,pfx:makePfx(csR),clone:null,combatSeq:0,_adjustedPSpd:adjustedPSpd,...freshCounts(crE),
-      pendingLoot:[],defBuff:0,reflectActive:false,dodge:0,targetIdx:0,
-      log:[{id:uid(),msg:`🔄 Retry Stage ${run.stage}`,cls:"sys"}]}))},[run]);
+    setRun(s=>retryRun(s))},[run]);
   // v6.6.5: Reset skill CDs when transitioning to endless
   const onVictoryEndless=useCallback(()=>{if(!run)return;const p=runToPlayer({...run,storyCleared:true});
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
@@ -248,14 +244,14 @@ function App(){
     return{...p,elemId:newElemId,elem:ELEM_MAP[newElemId],masteryLv:lv,masteryExp:0,factionLevels:fl,resetPills:(p.resetPills||0)-1}};
     setPlayer(turn);setPausedRun(pr=>{if(!pr)return pr;const n=turn(pr);return n===pr?pr:{...n,mastery:getMasteryBonuses(n.elemId,n.masteryLv)}});
     flash("Faction changed")},[flash]);
-  const shopGive=(p,item,price)=>{if(!p||(p.essence||0)<price)return p;const e={...p,essence:(p.essence||0)-price};
+  const shopGive=(p,what,price)=>{if(!p||(p.essence||0)<price)return p;const b=what.buy?buyGear(p,what.buy):null,item=b?b.item:what,e={...p,...(b?{tk:b.tk}:{}),essence:(p.essence||0)-price};
       if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
       return item.stackable?{...e,inventory:addToInv(p.inventory||[],item)}:capBag({...e,inventory:[...(p.inventory||[]),item]},[item.id])};
   const setAutoDis=useCallback((type,v)=>setRun(s=>s&&({...s,autoDis:{...(s.autoDis||{}),[type]:v}})),[]);
   const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
-    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`${gearLabel(item)}`)},[flash]);
+    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`${item.buy?gearLabel({type:"equip",slot:item.buy.slot,setId:item.buy.setId}):gearLabel(item)}`)},[flash]);
   // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
-  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`${gearLabel(item)}`)},[flash]);
+  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`${item.buy?gearLabel({type:"equip",slot:item.buy.slot,setId:item.buy.setId}):gearLabel(item)}`)},[flash]);
   // the camp run is saved like the character
   // v1.1.4d: and so is every battle, all the time: at most 0.4 s after a change, and at once when the page is hidden or closed
   const snap=useRef({t:0,run:null});
@@ -319,24 +315,7 @@ function App(){
     if(s.phase==="combat")return s;const e=s.equips[si];if(!e)return s;
     const cfg=RARITY_CONFIG[e.rarity];if(!cfg||e.level>=cfg.maxLv)return s;
     const cost=DUST_COST[e.level+1];if((s.dustStore[e.slot]||0)<cost)return s;
-    const nLv=e.level+1;const upd={...e,level:nLv,cp:Math.round(e.cp*1.07)};
-    const vis=getVisibleSubCount(upd);
-    // v6.4.4.2: Epic lv12 — reveal hidden 4th sub, do NOT count as milestone roll
-    const isEpicReveal=e.rarity==="epic"&&nLv===12;
-    if(isEpicReveal){
-      // Just reveal the hidden sub with a fresh roll value, no rolls++ on existing
-      if(upd.allSubStats.length>=4){
-        upd.allSubStats=[...upd.allSubStats];
-        const sr=BASE_SUB[e.rarity][upd.allSubStats[3]?.key]||[5,9];
-        upd.allSubStats[3]={...upd.allSubStats[3],val:rng(sr[0],sr[1]),rolls:0};
-      }
-    } else if(cfg.milestones.includes(nLv)&&vis>0&&upd.allSubStats.length>0){
-      const bi=rng(0,Math.min(vis,upd.allSubStats.length)-1);
-      // v6.6.5: Universal increase range for all rarities
-      const sr=STAT_INCREASE[upd.allSubStats[bi]?.key]||[5,9];
-      const rollVal=rng(sr[0],sr[1]);
-      upd.allSubStats=[...upd.allSubStats];
-      upd.allSubStats[bi]={...upd.allSubStats[bi],val:upd.allSubStats[bi].val+rollVal,rolls:(upd.allSubStats[bi].rolls||0)+1}}
+    const upd=upGear(e),nLv=e.level+1;if(!upd)return s;   // the rolls: engine/source.js
     const equips=[...s.equips];equips[si]=upd;const dustStore={...s.dustStore,[e.slot]:(s.dustStore[e.slot]||0)-cost};
     const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
     return{...s,equips,dustStore,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),maxHp,
@@ -364,7 +343,7 @@ function App(){
     const e=loc.source==="equip"?s.equips[loc.idx]:s.inventory[loc.idx];
     if(!canReforge(e,subIdx,newKey))return s;
     if(!s.inventory.some(x=>x.subtype==="reforge_stone"))return s;
-    const upd=reforgeLine(e,subIdx,newKey,_globalRng.next());   // v1.1.4: by the quality of the line (see reforgeRange)
+    const upd=rfGear(e,subIdx,newKey);   // v1.1.4: by the quality of the line (see reforgeRange)
     const placed=placeGear(s,loc,upd);const inv=consumeStack(placed.inventory,"reforge_stone");
     SFX.fuse();
     const maxHp=calcMaxHp(placed.equips,s.stage,s.cl||1,s.buffs,s.mastery);
@@ -378,21 +357,7 @@ function App(){
     if(!item||item.type!=="equip")return s;
     const cfg=RARITY_CONFIG[item.rarity];if(!cfg||item.level>=cfg.maxLv)return s;
     const cost=DUST_COST[item.level+1];if((s.dustStore[item.slot]||0)<cost)return s;
-    const nLv=item.level+1;const upd={...item,level:nLv,cp:Math.round(item.cp*1.07)};
-    const vis=getVisibleSubCount(upd);
-    // v6.4.4.2: Epic lv12 — reveal hidden 4th sub, do NOT count as milestone roll
-    const isEpicReveal=item.rarity==="epic"&&nLv===12;
-    if(isEpicReveal){
-      if(upd.allSubStats.length>=4){
-        upd.allSubStats=[...upd.allSubStats];
-        const sr=BASE_SUB[item.rarity][upd.allSubStats[3]?.key]||[5,9];
-        upd.allSubStats[3]={...upd.allSubStats[3],val:rng(sr[0],sr[1]),rolls:0};
-      }
-    } else if(cfg.milestones.includes(nLv)&&vis>0&&upd.allSubStats.length>0){
-      const bi=rng(0,Math.min(vis,upd.allSubStats.length)-1);
-      const sr=STAT_INCREASE[upd.allSubStats[bi]?.key]||[5,9];
-      upd.allSubStats=[...upd.allSubStats];
-      upd.allSubStats[bi]={...upd.allSubStats[bi],val:upd.allSubStats[bi].val+rng(sr[0],sr[1]),rolls:(upd.allSubStats[bi].rolls||0)+1}}
+    const upd=upGear(item),nLv=item.level+1;if(!upd)return s;
     const inv=[...s.inventory];inv[invIdx]=upd;
     const dustStore={...s.dustStore,[item.slot]:(s.dustStore[item.slot]||0)-cost};
     return{...s,inventory:inv,dustStore,log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${gearLabel(upd)} +${nLv}`,cls:"sys"}]};
@@ -432,7 +397,7 @@ function App(){
     return{...s,mergeA:slotIsA?item:s.mergeA,mergeB:slotIsA?s.mergeB:item,inventory,selMergeSlot:null}}),[]);
   const doFuse=useCallback(()=>setRun(s=>{
     if(s.phase==="combat"||!s.mergeA||!s.mergeB)return s;
-    const r=fuseSchools(s.mergeA,s.mergeB);
+    const r=fuseArts(s.mergeA,s.mergeB);
     // v1.0.7: only the 8% roll consumes both arts; a refused fusion puts them back in the library
     if(!r.success&&!r.failed)return{...returnMergeSlots(s),log:[...s.log.slice(-60),{id:uid(),msg:`⚠ ${r.log}`,cls:"sys"}]};
     if(!r.success)return{...s,mergeA:null,mergeB:null,selMergeSlot:null,log:[...s.log.slice(-60),{id:uid(),msg:r.log,cls:"sys"}]};
@@ -494,18 +459,17 @@ function App(){
 
   const doNext=useCallback(()=>setRun(s=>{const n=nextWave(s);if(n.phase==="transition"){setShowTransition({stage:n.stage,mode:n.mode});SFX.boss()}return n}),[]);
   // v1.1.3e: after the boss of a Hunt there is no next wave — the hunt is complete at once, with Replay and Main menu
-  useEffect(()=>{if(run&&(run.mode?.startsWith?.("hunt_")||run.farm&&run.farm.done>=run.farm.n)&&run.phase==="loot_ready"&&run.wave>=run.tw)doNext()},[run?.phase,run?.wave,doNext]);
+  useEffect(()=>{if(run&&(run.mode?.startsWith?.("hunt_")&&!run.farm)&&run.phase==="loot_ready"&&run.wave>=run.tw)doNext()},[run?.phase,run?.wave,doNext]);
 
   const collectLoot=useCallback(()=>setRun(s=>s.phase==="loot"?takeLoot(s):s),[]);
   // v1.0.9: collect without a window unless the drop is rare (see the Loot window setting); a short note says what came in
   // v1.1.0: the window only opens on the Battle tab with Auto off; on other tabs (or with Auto on) loot is collected with a note,
   // so an old wave window can no longer wait behind another tab and pop up later
-  const lootWin=!!run&&run.phase==="loot"&&lootNeedsWindow(run.pendingLoot,lootPop)&&screen==="run"&&tab==="battle"&&!run.autoMode;
-  useEffect(()=>{if(!run||run.phase!=="loot"||lootWin)return;
+  const lootWin=!!run&&run.phase==="loot"&&lootNeedsWindow(run.pendingLoot,lootPop)&&!run.farm&&screen==="run"&&tab==="battle"&&!run.autoMode;
+  useEffect(()=>{if(!run||run.phase!=="loot"||lootWin||run.farm)return;
     const n=(run.pendingLoot||[]).length;const best=[...(run.pendingLoot||[])].sort((a,b)=>RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity))[0];
     const rare=best&&RARITIES.indexOf(best.rarity)>=RARITIES.indexOf("legend");
     const cut=(run.pendingLoot||[]).filter(x=>autoApart(run,x)).length;collectLoot();if(rare)SFX.rare();else if(n)SFX.loot();
-    if(run.farm&&run.autoMode&&!(run.pendingLoot||[]).some(x=>(x.type==="equip"||x.type==="martial")&&RARITIES.indexOf(x.rarity)>=RARITIES.indexOf("legend")))return;   // v1.1.6: in a series only a great find is told, the rest stands in the list at the end
     flash(`+${run._lootExp||0} EXP${n?` · ${n} item${n>1?"s":""}`:""}${cut?` · ${cut} taken apart`:""}${rare?` · ★ ${gearLabel(best)}`:""}`)},[run?.phase,run?.pendingLoot,lootWin,collectLoot,flash]);
 
   // Auto-combat
@@ -517,7 +481,13 @@ function App(){
     })},run.autoSpeed===2?150:300);return()=>clearTimeout(t);   // v1.1.3b: 2× also counts when you fight by hand
   },[run?.phase,run?.pCR,run?.autoMode]);
 
-  useEffect(()=>{if(!run?.autoMode)return;const delay=run?.autoSpeed===2?180:400;
+  // v1.1.6d: a series runs by itself, without the battlefield: as many actions as time has passed for (one every 180 ms, the pace of Auto at 2×). A tab out of sight gets
+  // fewer beats from the browser and catches up at the next one, at most five minutes at a time. No sounds; what it brings stands in the small window (ui/series.jsx)
+  const farmOn=!!run&&!!run.farm&&screen==="run"&&!["farm_done","dead"].includes(run.phase);
+  useEffect(()=>{if(!farmOn)return;let t=Date.now();const id=setInterval(()=>{const now=Date.now(),n=Math.min(1600,Math.floor((now-t)/180));if(n<1)return;t=now-t>3e5?now:t+n*180;
+      setRun(s=>{if(!s||!s.farm)return s;let x=s;_battleSeed=s.bt?s.bt.sd:_battleSeed;hush(()=>{for(let i=0;i<n&&x.phase!=="farm_done"&&x.phase!=="dead";){const free=x.phase==="loot";x=stepRun(x,autoChoose,takeLoot);if(!free)i++}});return x})},200);return()=>clearInterval(id)},[farmOn]);
+
+  useEffect(()=>{if(!run?.autoMode||run.farm)return;const delay=run?.autoSpeed===2?180:400;
     let pending=false;
     const id=setInterval(()=>{
       if(pending)return;pending=true;
@@ -525,14 +495,13 @@ function App(){
       pending=false;
       if(!s||!s.autoMode||s.phase==="transition")return s;
       if(s.phase==="loot")return takeLoot(s);
-      if(s.phase==="loot_ready"&&s.farm)return nextWave(s);   // v1.1.6: a series goes on by itself while Auto is on
       if(s.phase!=="combat")return s;
       if(s.pCR<100){var er=resolveEnemyPhase(s);return er.phase==="combat"?checkCleared(er):er}
       const aliveIdx=s.enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);
       if(aliveIdx.length===0)return checkCleared(s);
       if(s.replay){const mi=+s.replay.acts[(s.sea.acts||"").length],n=mi>=0?executeSkill(s,mi):s;return n===s?{...s,phase:"season_end",autoMode:false,seaResult:{dmg:seasonDmg(s),turns:s._playerTurns||0}}:n}
       const ac=autoChoose(s);
-      return executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)})},delay);return()=>clearInterval(id)},[run?.autoMode,run?.autoSpeed]);
+      return executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)})},delay);return()=>clearInterval(id)},[run?.autoMode,run?.autoSpeed,!!run?.farm]);
 
   // v1.1.1: one piece per mode, chosen by the screen alone; it does not follow the fight
   const isHunt=!!run&&String(run.mode).startsWith("hunt");
@@ -542,12 +511,12 @@ function App(){
   useEffect(()=>{SFX.duck(run&&run.phase==="dead"?0.35:1)},[run?.phase]);
   // v1.1.0: sounds for what happens in a fight, read from the state changes
   const sndRef=useRef({});
-  const farmTold=f=>{if(!f.n)return;TEL.l2("stage",f.cid,{mode:"endless",stage:f.stage,sec:Math.max(1,Math.round(f.sec/f.n)),hpLost:Math.round(100*(1-f.low)),tries:0,...f.info,farm:f.n});f.n=0;f.sec=0;f.low=1};
+  const farmTold=f=>{if(!f.n)return;TEL.l2("stage",f.cid,{mode:f.mode||"endless",stage:f.stage,sec:Math.max(1,Math.round(f.sec/f.n)),hpLost:Math.round(100*(1-f.low)),tries:0,...f.info,farm:f.n});f.n=0;f.sec=0;f.low=1};
   useEffect(()=>{if(!run||run.mode==="camp"){if(sndRef.current.farm)farmTold(sndRef.current.farm);sndRef.current={};return}const o=sndRef.current;
-    if(o.wave!=null&&run.stage===o.stage&&run.wave!==o.wave&&run.wave===run.tw)SFX.boss();
-    if(o.hp!=null&&run.hp<o.hp&&run.stage===o.stage&&run.wave===o.wave)SFX.hurt();
-    const dead=(run.enemies||[]).filter(e=>e.hp<=0).length;if(o.dead!=null&&dead>o.dead&&run.wave===o.wave)SFX.kill();
-    if(o.phase!==run.phase){if(run.phase==="dead")SFX.die();else if(run.phase==="loot"||(run.phase==="loot_ready"&&o.phase==="combat"))SFX.wave();
+    const loud=!run.farm;if(loud&&o.wave!=null&&run.stage===o.stage&&run.wave!==o.wave&&run.wave===run.tw)SFX.boss();
+    if(loud&&o.hp!=null&&run.hp<o.hp&&run.stage===o.stage&&run.wave===o.wave)SFX.hurt();
+    const dead=(run.enemies||[]).filter(e=>e.hp<=0).length;if(loud&&o.dead!=null&&dead>o.dead&&run.wave===o.wave)SFX.kill();
+    if(o.phase!==run.phase){if(run.phase==="dead")SFX.die();else if(run.phase==="farm_done")SFX.wave();else if(!loud);else if(run.phase==="loot"||(run.phase==="loot_ready"&&o.phase==="combat"))SFX.wave();
       else if(run.phase==="transition")SFX.stage();else if(run.phase==="victory")SFX.levelUp()}
     if(o.cl!=null&&run.cl>o.cl)SFX.levelUp();
     // v1.1.0 play data (level 2): a stage's time, HP lost and tries; falls
@@ -561,10 +530,10 @@ function App(){
     const sendCopy=ch=>{const cp=ch?{...runToPlayer(run),boardChain:ch}:runToPlayer(run);setTimeout(()=>BOARD.cloud(cp,false,true),4000)};   // v1.1.3c: the copy for the recovery code, after the board has the clear
     // v1.1.6: a series is told as one line when it ends (farmTold). The clear log of the board gets its first win and the first win after a change of gear or art,
     // so what the hero wears always counts as "seen in a clear"
-    const lap=run.farm&&o.stc!=null&&stc>o.stc;if(o.farm&&(o.farm.id!==run.farm?.id||run.phase==="dead"))farmTold(o.farm);
-    const fm=run.farm?(o.farm&&o.farm.id===run.farm.id?o.farm:{id:run.farm.id,cid:run.charId,stage:run.stage,n:0,sec:0,low:1,t0:Date.now()}):null;
+    const lap=run.farm&&o.stc!=null&&stc>o.stc?stc-o.stc:0;if(o.farm&&(o.farm.id!==run.farm?.id||run.phase==="dead"))farmTold(o.farm);
+    const fm=run.farm?(o.farm&&o.farm.id===run.farm.id?o.farm:{id:run.farm.id,cid:run.charId,stage:run.stage,mode:run.mode,n:0,sec:0,low:1,t0:Date.now()}):null;
     if(fm){if(run.phase==="combat"){fm.low=Math.min(fm.low,run.hp/Math.max(1,run.maxHp));if(!fm.t0)fm.t0=Date.now()}
-      if(lap){fm.n++;fm.sec+=(Date.now()-fm.t0)/1000;fm.t0=0;fm.info={art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:run.autoSpeed||1};if(run.farm.done>=run.farm.n)farmTold(fm)}}
+      if(lap){fm.n+=lap;fm.sec+=(Date.now()-fm.t0)/1000;fm.t0=0;fm.info={art:run.martial?.schoolId||"",cl:run.cl||1,cp:powerOf(run),auto:!!run.autoMode,sp:2,...(run.mode.startsWith("hunt_")?{diff:run.huntDiff||0}:{})};if(run.farm.done>=run.farm.n)farmTold(fm)}}
     const build=lap?cardHash(heroCard(runToPlayer(run))):null,newBuild=!!build&&(build!==fm.build||fm.bn<2);if(newBuild){fm.bn=build===fm.build?fm.bn+1:1;fm.build=build}   // v1.1.6b: the first two wins, not one: when the chain of clears was broken the server passes over the first one, and the gear stayed unknown for the whole series
     const doneOne=doneStage&&!run.farm;
     if(doneOne&&run.mode!=="pvp"&&run.mode!=="season"&&!(tel.mode==="endless"&&BOARD.on()))sendCopy();
@@ -574,7 +543,7 @@ function App(){
       const pub=BOARD.published(run.charId);const isNew=!pub||pub.season!==PVP_SEASON;
       // v1.1.5: a new hero and a new faction go up at once, new bests at most every ten minutes; opening the board always brings the entry up to date
       const since=Date.now()-BOARD.lastPub(run.charId);
-      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":tel.stage>(pub.best||0)&&since>600e3||pub.elem!==run.elemId)&&since>3e3&&!BOARD.pubHeld())
+      if(tel.stage>=PVP_RULES.boardFrom&&(isNew?TEL.agreedVer(2)>="1.1.2c":pub.elem!==run.elemId)&&since>3e3&&!BOARD.pubHeld())
         {const pp={...runToPlayer(run),boardChain:ch};
         setTimeout(()=>BOARD.publish(pp).then(j=>{if(j?.ok&&isNew)flash("Your hero now stands on the Hero Board");
           else if(j?.error==="rate"&&j.wait<15e3)setTimeout(()=>BOARD.publish(pp),j.wait+300)}),1500)}}
@@ -589,6 +558,11 @@ function App(){
   useEffect(()=>{let n=0;const id=setInterval(()=>{const p=telP.current;if(!p||document.hidden)return;TEL.tick(p.charId,30);if(++n%20===0)TEL.l1(p)},30000);
     const vis=()=>{if(document.hidden&&telP.current){TEL.l1(telP.current);TEL.flush()}};document.addEventListener("visibilitychange",vis);
     return()=>{clearInterval(id);document.removeEventListener("visibilitychange",vis)}},[]);
+  // v1.1.6d: the next ticket reaches the hero wherever it is; every half a minute the game asks itself whether the parcel should go
+  useEffect(()=>BOARD.onTicket((cid,j,sent)=>{const put=p=>p&&p.charId===cid?{...p,tk:takeTicket(p.tk,j,sent)}:p;setPlayer(put);setPausedRun(put);setRun(r=>r&&(r.mode==="pvp"||r.mode==="season")?r:put(r));if(pvpHome.current)pvpHome.current=put(pvpHome.current)}),[]);
+  useEffect(()=>{const go=()=>BOARD.tick(telP.current),a=setTimeout(go,2500),id=setInterval(go,30e3);return()=>{clearTimeout(a);clearInterval(id)}},[]);
+  const[barred,setBarred]=useState(null);const barSeen=useRef(null);
+  useEffect(()=>{const see=()=>{const cid=telP.current?.charId,w=cid&&BOARD.off(cid);if(w&&w!=="progress"&&barSeen.current!==cid){barSeen.current=cid;setBarred(w)}};see();return BOARD.onOff(see)},[player?.charId]);
   // v1.1.2c: asked from the start (main menu, once a session). v1.1.3b: one form
   const[telAsk,setTelAsk]=useState(false);const askData=useCallback(()=>setTelAsk(true),[]);const[showData,setShowData]=useState(false);const[showFb,setShowFb]=useState(false);const telAsked=useRef(false);
   useEffect(()=>{if(screen!=="menu"||!player||telAsked.current||showMenu)return;
@@ -693,6 +667,7 @@ function App(){
       {showData&&<DataModal p={hubPlayer||player} onClose={()=>setShowData(false)} flash={flash}/>}
       {rcvModal}{badModal}
       {moved&&screen==="menu"&&hubPlayer&&!showRcv&&!telAsk&&<MovedModal player={hubPlayer} flash={flash} onTaken={applyRestored} onKeep={keepHere} onCode={()=>{movedNo.current=true;setMoved(false);setShowRcv(true)}} onClose={()=>{movedNo.current=true;setMoved(false)}}/>}
+      {barred&&screen==="menu"&&hubPlayer&&!telAsk&&!askDel&&<BarredModal why={barred} player={hubPlayer} onStay={()=>setBarred(null)} onNew={()=>{setBarred(null);setAskDel(true)}} onSay={()=>{setBarred(null);setShowFb(true)}}/>}
       {showFb&&<FeedbackModal onClose={()=>setShowFb(false)} flash={flash} ctx={fbCtx}/>}
       {toast&&<div className="toast">{toast}</div>}
       <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
@@ -716,7 +691,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.6c</span>
+        <span className="c-2 fs-sm ls-2">v1.1.6d</span>
         <NewVer/>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
@@ -727,7 +702,7 @@ function App(){
         {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} at={pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onPick={()=>setStagePick(true)} onHunt={id=>setHuntPrep(id)}
 
-          onSave={doSave} onImport={applyLoadedSave} onExport={doExport} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} onBless={()=>{goHub("hero");setBless({})}} onAvatar={()=>setShowAv(true)} flash={flash}/>}
+          onSave={doSave} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} onBless={()=>{goHub("hero");setBless({})}} onAvatar={()=>setShowAv(true)} flash={flash}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
           <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>{setPausedRun(null);setRun(campRun(player))}}>Abandon it</button></div></div>}
@@ -743,10 +718,10 @@ function App(){
           {news[t.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
       </nav>
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
-        onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}}/>}
+        onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}} onRepeat={(opt,n,e)=>startHunts(huntPrep,opt,n,e)}/>}
       {sharedModals}
       {showAv&&<AvatarModal player={hp} flash={flash} onPick={pickAvatar} onClose={()=>setShowAv(false)}/>}
-      {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)} onDelChar={()=>setAskDel(true)}/>}
+      {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)} onDelChar={()=>setAskDel(true)} onImport={applyLoadedSave} onExport={doExport}/>}
       {newCharConfirm}{seaConfirm}
       {askDel&&<DeleteCharModal p={hp} shares={TEL.state(2)==="yes"} onExport={doExport} onCancel={()=>setAskDel(false)} onConfirm={doDeleteChar}/>}
     </div>);
@@ -757,7 +732,7 @@ function App(){
       {/* v1.0.8: same frame as the main menu: header, then the six tabs (top on computers, bottom on phones) */}
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm run-where">{run.replay?<React.Fragment><b className="rp-t">Replay</b><span> · </span><span data-notr>{run.replay.name}</span></React.Fragment>:run.mode==="season"?"Season boss":run.mode==="pvp"?"Duel":<React.Fragment>{`Stage ${run.stage}`}<span> · </span>{MODES[run.mode]?.name}{run.farm&&<React.Fragment><span> · </span><b className="c-g">{`Repeat ${Math.min(run.farm.n,run.farm.done+1)}/${run.farm.n}`}</b></React.Fragment>}</React.Fragment>}</span>
+        <span className="c-2 fs-sm run-where">{run.replay?<React.Fragment><b className="rp-t">Replay</b><span> · </span><span data-notr>{run.replay.name}</span></React.Fragment>:run.mode==="season"?"Season boss":run.mode==="pvp"?"Duel":<React.Fragment>{!run.mode.startsWith("hunt_")&&<React.Fragment>{`Stage ${run.stage}`}<span> · </span></React.Fragment>}{MODES[run.mode]?.name}{run.farm&&<React.Fragment><span> · </span><b className="c-g">{`Repeat ${Math.min(run.farm.n,run.farm.done+1)}/${run.farm.n}`}</b></React.Fragment>}</React.Fragment>}</span>
         {!run.replay&&run.mode!=="pvp"&&run.mode!=="season"&&<NewVer/>}
         <CurrencyBar p={run}/>
         <div className="nav-end">
@@ -771,7 +746,8 @@ function App(){
       </nav>
       <div className={`hub-view rv-${tab}`} key={tab}>
         <div className="view">
-          {tab==="battle"&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget} onMenu={onReturnMenu}
+          {tab==="battle"&&run.farm&&<SeriesView run={run} onStop={stopFarm}/>}
+          {tab==="battle"&&!run.farm&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget} onMenu={onReturnMenu}
             onBreakthrough={doBreakthrough} onGiveUp={askGiveUp} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
             onHuntReplay={doHuntReplay} onPreviewSkill={setPreviewMove} previewMove={previewMove}
             onShowSkillPlan={()=>setShowSkillPlan(v=>!v)} stageBanner={showTransition}/>}
@@ -785,8 +761,9 @@ function App(){
         </div>
       </div>
       {run.phase==="loot"&&lootWin&&<LootModal elem={run.elem?.id} loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
-      {run.phase==="farm_done"&&!stagePick&&<FarmDoneModal run={run} onMenu={onReturnMenu} onPick={()=>setStagePick(true)} onAgain={ev=>startStageAt(run.stage,run.farm.n,ev)}/>}
-      {run.phase==="dead"&&!askRestart&&!stagePick&&<DeathModal elem={run.elem?.id} stage={run.stage} farm={run.farm} onPick={()=>setStagePick(true)} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={(run.reports||[]).filter(r=>r.lost).slice(-1)[0]}/>}
+      {farmOn&&tab!=="battle"&&<SeriesDock run={run} onOpen={()=>goTab("battle")}/>}
+      {run.phase==="farm_done"&&!stagePick&&<FarmDoneModal run={run} onMenu={onReturnMenu} onPick={farmOther} onAgain={farmAgain}/>}
+      {run.phase==="dead"&&!askRestart&&!stagePick&&<DeathModal elem={run.elem?.id} stage={run.stage} farm={run.farm} mode={run.mode} onPick={farmOther} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={(run.reports||[]).filter(r=>r.lost).slice(-1)[0]}/>}
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
       {run.phase==="season_end"&&<SeasonResultModal run={run} check={sea?.check} why={sea?.why} saved={sea?.saved} onAgain={run.replay?ev=>watchSeason(run.replay.x,ev):startSeason} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)}/>}
       {run.phase==="pvp_end"&&<PvpResultModal run={run} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)} onAgain={()=>startDuel({hid:run.pvp.defHash})} check={duelCheck}/>}

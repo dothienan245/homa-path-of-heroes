@@ -23,5 +23,5 @@ let _combatRng=createRNG(_battleSeed);
 function freezeCombatRng(seq){_combatRng=createRNG(hash32(`${_battleSeed}:combat:${seq}`))}
 function combatChance(pct){return _combatRng.chance(pct)}
 function combatInt(a,b){return _combatRng.int(a,b)}
-function equipRNG(dropId){return createRNG(hash32(`${_battleSeed}:equip:${dropId||uid()}`))}
+function equipRNG(dropId){return _drop?createRNG(seedOf(_drop.seed,"e",_drop.j++)): createRNG(hash32(`${_battleSeed}:equip:${dropId||uid()}`))}
 

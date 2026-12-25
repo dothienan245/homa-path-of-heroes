@@ -1,13 +1,16 @@
 // ---- Hunt preparation (D8 choose set, D10 boss mechanics + trial seals)
-function HuntPrepModal({groupId,player,onStart,onClose,onGear}){
+let _huntLaps=FARM_MAX;   // repeats chosen last, for this visit
+function HuntPrepModal({groupId,player,onStart,onRepeat,onClose,onGear}){
   const g=HUNT_GROUPS.find(x=>x.id===groupId);const m=MODES[groupId];
   const[diff,setDiff]=useState(()=>Math.max(0,Math.min(3,(player.huntClears?.[groupId]??-1)+1)));
   const[set,setSet]=useState(g.sets[0]);const[boss,setBoss]=useState(0);const[seals,setSeals]=useState([]);
-  const togSeal=id=>setSeals(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
+  const[laps,setLaps]=useState(_huntLaps),open=huntOpen(player,groupId,diff);const togSeal=id=>setSeals(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
   const b=g.bosses[boss];const w=HUNT_RARITY[diff];const tot=w.reduce((a,x)=>a+x,0);
   const ess=HUNT_ESSENCE[diff]+seals.length;const cnt=diff>=2?"2–3":"1–2";
   const foot=<React.Fragment><button className="btn" onClick={onGear}>Check gear</button>
-        <button className="btn btn--primary" data-vt="mode" onClick={e=>onStart({diff,set,boss,seals},e)}>Start Hunt</button></React.Fragment>;
+        <div className="stp-x hp-lap"><span className="fs-sm c-2">Repeats</span><div className="seg" role="group" aria-label="Repeats">{FARM_LAPS.map(n=><button key={n} className={`btn${laps===n?" is-sel":""}`} aria-pressed={laps===n} disabled={!open} onClick={()=>setLaps(_huntLaps=n)} data-notr>{n}</button>)}</div></div>
+        <button className={`btn${open?"":" btn--primary"}`} data-vt="mode" onClick={e=>onStart({diff,set,boss,seals},e)}>Start Hunt</button>
+        <button className={`btn${open?" btn--primary":""}`} disabled={!open} title={open?undefined:"Win this difficulty once first"} onClick={e=>onRepeat({diff,set,boss,seals},laps,e)}>Repeat this Hunt</button></React.Fragment>;
   return <Win title={m.name} size="l" cls="hunt-prep" help="c:hunt" onClose={onClose} foot={foot} note={<span className="hp-rew"><span>Reward on victory:</span> <b>{`${cnt} items`}</b> · <b>{`${SET_MAP[set].name} set`}</b> · <b className="c-g">{`+${ess} Trophies`}</b></span>}>
     <div className="hp-grid">
       <section>

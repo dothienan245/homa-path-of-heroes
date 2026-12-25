@@ -50,7 +50,7 @@ try:
         rows=lambda:allq("SELECT COUNT(*) n FROM bossruns WHERE st = 1")[0]["n"]
         w=press(P); check("known gear: no question",w is None,w); t=finish(P); check("and the battle is recorded","recorded · New best" in t and rows()==1,t)
         edit(P); w=press(P); t=finish(P) if w is None else w; check("new gear counts at once",w is None and "Checked by the server" in t and rows()==2,t)
-        edit(P,True); farm(P,3,1); P.evaluate("()=>BOARD.flush()"); P.wait_for_timeout(500); c=allq("SELECT seq, brk FROM clears ORDER BY rowid DESC LIMIT 2"); check("a series is known also after the chain of clears was broken",[x["brk"] for x in c]==[0,1],c)
+        edit(P,True); farm(P,3,1); P.evaluate("()=>BOARD.flush()"); P.wait_for_timeout(500); c=allq("SELECT seq, hi, good FROM heads"); check("a series is known also after the chain of clears was broken",c[0]["good"] and c[0]["seq"]>=2,c)
         FAIL["/b/boss"]=1; w=press(P); check("no answer: the game says so before the battle",w and not P.locator(".battle").count(),w)
         P.locator("[role=alertdialog] .btn",has_text="Cancel").click(); P.wait_for_timeout(300); check("Cancel stays on the board",P.locator("[role=alertdialog]").count()==0 and not P.locator(".battle").count())
         FAIL["/b/boss"]=2; press(P); P.locator("[role=alertdialog] .btn--primary").click(); P.wait_for_timeout(1200); t=finish(P); check("a battle for practice is still possible","Practice battle" in t and rows()==2,t)

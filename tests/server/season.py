@@ -54,7 +54,7 @@ try:
         known = lambda: j["fp"] in allq(f"SELECT gi FROM heads WHERE hid = '{j['hid']}'")[0]["gi"]; k0 = known(); r = b.evaluate("([v,d])=>BOARD.strike(v,d)", [j["v"], j["r"]["dmg"]]); check("and is known once the battle was checked", not k0 and r.get("ok") == 1 and known(), (k0, r)); b1 = j["r"]["dmg"]
         f = b.evaluate(FIGHT); age(); j = b.evaluate("([v,d])=>BOARD.strike(v,d)", [f["v"], f["r"]["dmg"]]); check("the second hero is recorded", j.get("ok") == 1, j); bb = max(b1, f["r"]["dmg"])   # the second hero fought twice: the better one counts
         d = a.evaluate("async()=>BOARD.board('sea')"); check("the board ranks by damage", [x["sea"] for x in d["top"]] == sorted([best, bb], reverse=True) and d["first"] is None, d)
-        e = a.evaluate("async()=>BOARD.board()"); check("one list, ranked by the damage dealt to the boss", [x["sea"] for x in e["top"]] == sorted([x["sea"] for x in e["top"]], reverse=True) and e["top"][0]["sea"] > 0, e)
+        call("/__tick", "300000", "POST"); e = a.evaluate("async()=>BOARD.board()"); check("one list, ranked by the damage dealt to the boss", [x["sea"] for x in e["top"]] == sorted([x["sea"] for x in e["top"]], reverse=True) and e["top"][0]["sea"] > 0, e)
         # basic protection against cheating
         W = "async hid=>{const j=await BOARD.run(hid);if(!j.ok)return j;const x=replaySeason({card:j.card,seed:j.seed,acts:j.acts});return{same:x.ok&&x.res.dmg===j.dmg,dmg:j.dmg}}"
         ha = a.evaluate("()=>BOARD.hid(window.__p.charId)"); hb = b.evaluate("()=>BOARD.hid(window.__p.charId)")
@@ -70,8 +70,8 @@ try:
         n = allq("SELECT COUNT(*) n, SUM(acts IS NOT NULL) k FROM bossruns WHERE st = 1")[0]; check("one battle per hero is kept whole", n["k"] == 2, n)
         # Endless: a jump time does not allow is written down but not counted
         jump = "async n=>{const p=JSON.parse(JSON.stringify(window.__p));p.boardChain=BOARD.clear(p,n);await BOARD.flush();window.__p.boardChain=p.boardChain}"
-        a.evaluate("()=>new Promise(r=>setTimeout(r,300))"); a.evaluate(jump, 400); g0 = allq(f"SELECT st, brk FROM clears WHERE hid = '{ha}' ORDER BY rowid DESC LIMIT 1")[0]; check("a jump of hundreds of stages at once does not count", g0 == {"st": 400, "brk": 1}, g0)
-        a.evaluate(jump, 25); g1 = allq(f"SELECT st, brk FROM clears WHERE hid = '{ha}' ORDER BY rowid DESC LIMIT 1")[0]; check("the next honest clear counts again", g1 == {"st": 25, "brk": 0}, g1)
+        a.evaluate("()=>new Promise(r=>setTimeout(r,300))"); a.evaluate(jump, 400); g0 = allq(f"SELECT st, hi FROM heads WHERE hid = '{ha}'")[0]; check("a jump of hundreds of stages at once does not count", g0["st"] == 400 and g0["hi"] < 100, g0)
+        a.evaluate(jump, 25); g1 = allq(f"SELECT st, hi FROM heads WHERE hid = '{ha}'")[0]; check("the next honest clear counts again", g1 == {"st": 25, "hi": 25}, g1)
         a.evaluate("()=>{window.__p.achievements.endlessBest=25}")
         # the reward picture is only for the winner
         a.evaluate("async()=>{window.__p.av='s:s1';await new Promise(r=>setTimeout(r,3300));const p=window.__p;p.achievements.endlessBest++;p.boardChain=BOARD.clear(p,p.achievements.endlessBest);await BOARD.flush();return BOARD.publish(p)}")
@@ -114,6 +114,7 @@ try:
     for i, h in enumerate(H): call("/__sql", f"INSERT INTO heroes (hid, pid, season, name, card, status, best, sea, seat) VALUES ('{h}','p{i}','1.1.5b','n{i}','{card}','ok',20,500,{100 - i})")
     d = json.loads(call("/b/board?by=sea")[1]); now = time.time() * 1000; check("before the end nobody is named and no picture is shown", now < END and not d["over"] and d["first"] is None and all(not x["card"]["av"] for x in d["top"]), d)
     time.sleep(max(0, (END - time.time() * 1000) / 1000) + .05)
+    call("/__tick", "300000", "POST")   # the real end falls on the turn of a minute, this one does not
     d = json.loads(call("/b/board?by=sea")[1]); check("after the end the earlier of two equal scores wins", d["over"] and d["first"] == H[1], d)
     check("only the winner shows the reward picture", [x["card"]["av"] for x in d["top"]] == ["s:s1", None], d)
 finally: srv.kill(); shutil.rmtree(tmp, ignore_errors=True)

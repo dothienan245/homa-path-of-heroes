@@ -20,7 +20,7 @@ try:
         A, B, C = a.evaluate(MAKE, ["flame", "fire", 24])[0], b.evaluate(MAKE, ["flame", "water", 23])[0], c.evaluate(MAKE, ["flame", "wood", 22])[0]
         # those that stand there today: one lawful, one not, one marked for another reason
         mark(A); mark(B, low); mark(C, None, "reports")
-        top = {x["hid"]: x["why"] for x in json.loads(call("/b/board")[1])["top"]}
+        call("/__tick", "60000", "POST"); top = {x["hid"]: x["why"] for x in json.loads(call("/b/board")[1])["top"]}
         check("the board checks the entries it lists", top == {A: None, B: "failed check", C: "reports"}, top)
         check("and writes the answer down", [row(x)["why"] for x in (A, B, C)] == [None, "failed check", "reports"])
         call("/__seen"); call("/b/board"); check("once: the next look asks and writes nothing", not [q for q in json.loads(call("/__seen")[1]) if "UPDATE" in q])
