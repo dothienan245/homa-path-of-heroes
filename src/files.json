@@ -16,7 +16,7 @@
     "i18n/vi-1.1.3f.js", "i18n/vi-1.1.3g.js", "i18n/vi-1.1.3h.js", "i18n/vi-1.1.4.js",
     "i18n/vi-1.1.4b.js", "i18n/vi-1.1.4c.js", "i18n/vi-1.1.4d.js", "i18n/vi-1.1.4e.js",
     "i18n/vi-1.1.5.js", "i18n/vi-1.1.5b.js", "i18n/vi-1.1.5c.js", "i18n/vi-1.1.5d.js",
-    "i18n/vi-1.1.6.js", "i18n/vi-1.1.6b.js", "i18n/vi-1.1.6c.js", "i18n/vi-1.1.6d.js", "i18n/vi-1.1.6e.js",
+    "i18n/vi-1.1.6.js", "i18n/vi-1.1.6b.js", "i18n/vi-1.1.6c.js", "i18n/vi-1.1.6d.js", "i18n/vi-1.1.6e.js", "i18n/vi-1.1.6f.js",
     "ui/settings.jsx", "audio/audio.js", "net/telemetry.js", "net/board.js",
     "net/update.js", "state/advisor.js", "state/rebalance.js", "state/save.js",
     "state/check.js", "ui/win.jsx", "ui/sheet.jsx", "ui/tooltip.jsx",

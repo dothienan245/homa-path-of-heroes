@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6e</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6f</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -11009,6 +11009,23 @@ function cardDoubt(c) {
   }
   return null;
 }
+function cardForged(c) {
+  if (!c || typeof c !== "object") return null;
+  if (c.cl > MAX_CHAR_LV) return "level";
+  if (c.ml > MAX_MASTERY) return "proficiency";
+  for (const e of Array.isArray(c.eq) ? c.eq : []) {
+    if (!e) continue;
+    if (e.lv > 15) return `${e.sl} level`;
+    const L = Array.isArray(e.sub) ? e.sub : [];
+    if (L.length > 4) return `${e.sl} lines`;
+    for (const x of L) {
+      const k = x && x[0],
+        v = x && x[1];
+      if (typeof v === "number" && v > (STAT_INCREASE[k] ? lineRange("mythic", k, 5)[1] : 100) * 1.5) return `${e.sl} ${k}`;
+    }
+  }
+  return null;
+}
 function progressDoubt(p) {
   const n = v => typeof v === "number" && isFinite(v) && v >= 0;
   if (!p || ![p.k, p.s].every(n)) return null;
@@ -16062,6 +16079,13 @@ Object.assign(I18N_VI, {
   "More Power than what you wear in this slot": "Cho nhiều Lực chiến hơn món đang mặc ở ô này",
   "More Power than equipped": "Nhiều Lực chiến hơn món đang mặc"
 });
+Object.assign(I18N_VI, {
+  "A save in this browser carried gear with numbers that no piece in the game can have.": "Trình duyệt này có bản lưu mang trang bị với chỉ số mà không món nào trong game có thể có.",
+  "A save in this browser carried gear with numbers that no piece in the game can have, so this hero is not on the Hero Board.": "Trình duyệt này có bản lưu mang trang bị với chỉ số mà không món nào trong game có thể có, nên nhân vật không được lên Bảng Anh Hùng.",
+  "A hero whose gear carries numbers no piece in the game can have is taken off the board at once. The game says why, and a new hero can begin": "Nhân vật mặc trang bị có chỉ số không thể có trong game sẽ bị gỡ khỏi bảng ngay. Game nói rõ lý do, và bạn có thể bắt đầu lại bằng nhân vật mới",
+  "The best stage counts only clears the server can check. While a battle fought again ends differently, new clears do not count until one ends as told": "Ải cao nhất chỉ tính những lần vượt ải mà máy chủ kiểm tra được. Nếu máy chủ đánh lại một trận mà ra kết quả khác, các ải mới tạm chưa được tính cho tới khi có trận khớp",
+  "A stage won just as the game spoke to the server is no longer taken for a skipped one. Gear from such battles could be marked Unverified": "Ải thắng đúng lúc game đang gửi dữ liệu không còn bị coi là nhảy ải. Trước đây trang bị rơi ở những trận đó có thể bị ghi là chưa xác minh"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16380,7 +16404,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.6e \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.6f \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -18089,7 +18113,7 @@ const BOARD = (() => {
   });
   st.off = st.off || {};
   const heed = (hid, j) => {
-    const w = j && ["clock", "replay", "progress"].includes(j.error) ? j.error : null;
+    const w = j && ["clock", "replay", "forged", "progress"].includes(j.error) ? j.error : null;
     if (w) {
       const was = st.off[hid];
       st.off[hid] = w;
@@ -18105,7 +18129,8 @@ const BOARD = (() => {
   let busy = false;
   let inflightB = null;
   let holdB = 0,
-    missB = 0;
+    missB = 0,
+    noTk = false;
   const logged = (hid, sent, j) => {
     if (j && j.error !== "l2" && j.error !== "net" && (j.ok !== undefined || j._status === 400)) {
       if (j.error === "owner") setMoved(hid);
@@ -18116,6 +18141,7 @@ const BOARD = (() => {
       save();
     } else {
       if (j && j.error === "l2") TEL.tellAgain();
+      noTk = !!j && j.error === "ticket";
       missB++;
       holdB = Date.now() + Math.min(15 * 60e3, Math.max(j && j.wait || 0, 30e3 * 2 ** Math.min(5, missB - 1)));
     }
@@ -18220,7 +18246,7 @@ const BOARD = (() => {
     const t = p.tk,
       hid = hidOf(p.charId),
       q = [];
-    if (st.off[hid] === "clock" || st.off[hid] === "replay") return q;
+    if (["clock", "replay", "forged"].includes(st.off[hid])) return q;
     if (t && t.pv) q.push({
       p: "/b/ticket",
       hid,
@@ -18291,10 +18317,17 @@ const BOARD = (() => {
     ticketParts(p).forEach(x => put(x, j => {
       heed(hid, j && j.error ? j : null);
       if (j && j.error === "owner") setMoved(hid);
-      if (j && j.ok && j.k) st.top = {
-        ...st.top,
-        [hid]: j.k
-      };
+      if (j && j.ok && j.k) {
+        st.top = {
+          ...st.top,
+          [hid]: j.k
+        };
+        if (noTk) {
+          noTk = false;
+          holdB = 0;
+          missB = 0;
+        }
+      }
       if (j && j.ok) ticketTold.forEach(f => f(p.charId, j, x.k));
       if (j && j.ok && j.prove) setTimeout(() => prove(hid), 1500);
     }));
@@ -18536,7 +18569,9 @@ const BOARD = (() => {
     },
     publish: p => {
       const hid = hidOf(p.charId);
-      return TEL.flushAll().then(flushAll).then(() => post("/b/publish", {
+      return TEL.flushAll().then(() => p.tk && p.tk.s ? null : sync(p, {
+        now: 1
+      })).then(flushAll).then(() => post("/b/publish", {
         hid,
         card: heroCard(p),
         head: p.boardChain?.head || "",
@@ -18728,7 +18763,7 @@ const BOARD = (() => {
       return post("/b/where", {
         hid
       }).then(j => {
-        if (j && j.ok && (j.off || ["clock", "replay"].includes(st.off[hid]))) {
+        if (j && j.ok && (j.off || ["clock", "replay", "forged"].includes(st.off[hid]))) {
           heed(hid, j.off ? {
             error: j.off
           } : {
@@ -26838,6 +26873,16 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.6f",
+  date: "26/12/2026",
+  changes: [{
+    cat: "Hero Board",
+    items: ["A hero whose gear carries numbers no piece in the game can have is taken off the board at once. The game says why, and a new hero can begin", "The best stage counts only clears the server can check. While a battle fought again ends differently, new clears do not count until one ends as told"]
+  }, {
+    cat: "Fixes",
+    items: ["A stage won just as the game spoke to the server is no longer taken for a skipped one. Gear from such battles could be marked Unverified"]
+  }]
+}, {
   ver: "v1.1.6e",
   date: "26/12/2026",
   changes: [{
@@ -30438,7 +30483,8 @@ function SeriesDock({
 }
 const BAR_WHY = {
   clock: "The clock of this browser ran much faster than real time, as it does with tools that speed up a page.",
-  replay: "Battles of this hero ended differently when the server fought them again."
+  replay: "Battles of this hero ended differently when the server fought them again.",
+  forged: "A save in this browser carried gear with numbers that no piece in the game can have."
 };
 function BarredModal({
   why,
@@ -30855,6 +30901,7 @@ const SEASON_OFF = {
   entry: "This hero was taken off the Hero Board.",
   replay: "Battles of this hero ended differently when the server fought them again, so it is not on the Hero Board.",
   clock: "The clock of this browser ran faster than time, so this hero is not on the Hero Board.",
+  forged: "A save in this browser carried gear with numbers that no piece in the game can have, so this hero is not on the Hero Board.",
   progress: "The level of this hero does not match the battles it has won, so it is not on the Hero Board.",
   over: "The season is over.",
   net: "The Hero Board cannot be reached.",
@@ -35784,7 +35831,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.6e"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
+    }, "v1.1.6f"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"

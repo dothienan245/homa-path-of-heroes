@@ -1280,7 +1280,7 @@ def t_v112d_enroll(g):
         P.wait_for_timeout(400)
     r["cleared_at"] = (s["stage"], s["phase"])
     P.wait_for_timeout(2500)   # the clear is flushed at once; the entry 1.5 s later
-    logs = [b for u, b in sent if u == "/b/log"]
+    logs = [b for u, b in sent if u == "/b/log" or u == "/sync" and '"/b/log"' in b]   # v1.1.6f: a hero without a ticket gets one first, and its clears go with that parcel
     r["logged20"] = any('"st":20' in b for b in logs)
     r["published"] = any(u == "/b/publish" for u, b in sent)
     r["consent_again"] = any(u in ("/e", "/sync") and '"k":"consent"' in b and '"again":1' in b for u, b in sent)   # a browser that agreed earlier sends its agreement again
@@ -1841,7 +1841,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6e"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6f"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}

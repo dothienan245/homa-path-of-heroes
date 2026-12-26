@@ -1,5 +1,8 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.6f",date:"26/12/2026",changes:[
+    {cat:"Hero Board",items:["A hero whose gear carries numbers no piece in the game can have is taken off the board at once. The game says why, and a new hero can begin","The best stage counts only clears the server can check. While a battle fought again ends differently, new clears do not count until one ends as told"]},
+    {cat:"Fixes",items:["A stage won just as the game spoke to the server is no longer taken for a skipped one. Gear from such battles could be marked Unverified"]}]},
   {ver:"v1.1.6e",date:"26/12/2026",changes:[
     {cat:"Hero Board",items:["The first three places stand out: on a podium on computers, as rows with a medal and the colour of the place on phones and tablets","The board has a Try again button when the server cannot be reached","The server can check a battle of any length. Until now only the shorter ones, about two in three"]},
     {cat:"Gear",items:["▲ in the bag now always means more Power when worn, the same as in the box of the piece. It followed the Gear Advisor before, and nearly half of those pieces made you weaker"]},
