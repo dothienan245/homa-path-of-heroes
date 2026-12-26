@@ -1,4 +1,4 @@
-// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.6g
+// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.6h
 // v1.1.5d: it is part of the Worker con-duong-anh-hung, together with the game's files (wrangler.jsonc). Cloudflare answers with a file when there is one and
 // asks this code for everything else. The older Worker homa-telemetry only passes on what open tabs of older games still send there (server/forward.js).
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
@@ -6,7 +6,8 @@
 //   POST /b/duel (v1.1.3: starts a duel — the server picks the seed), POST /b/battle (v1.1.3: the skills pressed; the server fights the duel again
 //   and records its own result), POST /b/report, POST /b/recover (move a hero to a new browser with its recovery code),
 //   POST /b/retire (v1.1.4e: a player deleted the hero),
-//   POST /b/save (v1.1.3c: a copy of the save, for players who agreed), POST /b/restore (v1.1.3c: the code alone brings the whole hero back).
+//   POST /b/save (v1.1.3c: a copy of the save, for players who agreed), POST /b/restore (v1.1.3c: the code alone brings the whole hero back),
+//   POST /b/code (v1.1.6h: a new code for the same hero), POST /b/proof (battles to be fought again). POST /x (v1.1.6h: an error of the game in the browser).
 // No IP address or user agent is stored. v1.1.6g: of players who agreed to it, a one-way code of the network address, for 30 days (see netOf).
 const ORIGINS = ["https://con-duong-anh-hung.do-thienan-contact.workers.dev", "https://dothienan245.github.io", "http://localhost:8765"];
 // Cloudflare builds the branch "dev" as well, at an address of its own (…-con-duong-anh-hung…). It has no database (wrangler.jsonc) and answers nobody
@@ -19,10 +20,10 @@ const GAME_VER = /*{{ver}}*/"";           // the version of the game this server
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 const ERA = 2;                          // saves of an earlier era are refused
 // v1.1.6d — one question when a copy of this Worker starts instead of a dozen "create if missing": row 4 of the table eras says that the tables of v1.1.6d are there
-const NEW_SQL = /*{{schema}}*/[], NEW_E = /*{{schema_e}}*/[], NEW_G = /*{{schema_g}}*/[];   // v1.1.6e: row 6; v1.1.6g: row 8
+const NEW_SQL = /*{{schema}}*/[], NEW_E = /*{{schema_e}}*/[], NEW_G = /*{{schema_g}}*/[], NEW_H = /*{{schema_h}}*/[];   // v1.1.6e: row 6; v1.1.6g: row 8; v1.1.6h: row 9
 let made = null;
 const eraReady = env => made || (made = (async () => {
-  const have = new Set(((await env.DB.prepare("SELECT n FROM eras WHERE n IN (4, 6, 7, 8)").all()).results || []).map(x => x.n));
+  const have = new Set(((await env.DB.prepare("SELECT n FROM eras WHERE n IN (4, 6, 7, 8, 9)").all()).results || []).map(x => x.n));
   if (!have.has(4)) await madeD(env); if (!have.has(6)) await env.DB.batch([...NEW_E.map(q => env.DB.prepare(q)), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (6, ?)").bind(Date.now())]);
   // v1.1.6f: tickets of honest heroes that were marked as a jump only because a stage fell between two of them (see ticket): their gear is known again. Once
   if (!have.has(7)) await env.DB.batch([env.DB.prepare("UPDATE tickets SET st = NULL WHERE st = 'jump' AND hid IN (SELECT s.hid FROM sources s JOIN heroes h ON h.hid = s.hid WHERE s.bad = 0 AND s.ok > 0 AND h.status = 'ok')"), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (7, ?)").bind(Date.now())]);
@@ -31,8 +32,17 @@ const eraReady = env => made || (made = (async () => {
   if (!have.has(8)) await env.DB.batch([...NEW_G.map(q => env.DB.prepare(q)), env.DB.prepare("INSERT OR IGNORE INTO fresh (hid, t, has, w) SELECT s.hid, COALESCE(s.made, ?), 200, COALESCE((SELECT SUM(k.n) FROM tickets k WHERE k.hid = s.hid AND (k.st IS NULL OR k.st = 'jump')), 0) FROM sources s WHERE instr(COALESCE(s.old, ','), ',') = 0 AND COALESCE(s.imp, 0) = 0 AND NOT EXISTS (SELECT 1 FROM heroes h WHERE h.hid = s.hid AND h.status = 'ok')").bind(Date.now()),
     env.DB.prepare("UPDATE tickets SET st = NULL WHERE st = 'jump' AND hid IN (SELECT s.hid FROM sources s JOIN fresh f ON f.hid = s.hid WHERE s.bad = 0)"),   // marked so by mistake before v1.1.6f (row 7 mended only those on the board)
     env.DB.prepare("INSERT OR IGNORE INTO elders (hid) SELECT hid FROM (SELECT hid FROM heroes UNION SELECT hid FROM saves UNION SELECT hid FROM sources) WHERE hid NOT IN (SELECT hid FROM fresh)"), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (8, ?)").bind(Date.now())]);
+  if (!have.has(9)) await madeH(env);
   return true;
 })().catch(e => { made = null; throw e }));
+// v1.1.6h: tables for cases, older copies and so on (schema.sql), three indexes less, and a case for every hero punished before there were any
+const madeH = async env => {
+  await env.DB.batch(NEW_H.map(q => env.DB.prepare(q)));
+  const old = (await env.DB.prepare(`SELECT hid, pid, season, why, upd, cl, pw, best, sea, card FROM heroes WHERE status = 'removed' AND why IN (${BARRED.map(() => "?").join(",")})`).bind(...BARRED).all()).results || [];
+  await env.DB.batch([...["heroes_board", "saves_pid", "evb_rcv"].map(x => env.DB.prepare(`DROP INDEX IF EXISTS ${x}`)), env.DB.prepare(EVENTS_ALL), env.DB.prepare(STAGES),
+    env.DB.prepare("UPDATE proofs SET st = 1, miss = 0, r = NULL, c = NULL, s = NULL"),   // s held a battle half done; now it is the list of tickets owed
+    ...old.flatMap(x => caseRows(env, x.hid, x.pid, x.why, x.upd || Date.now(), { cl: x.cl, pw: x.pw, best: x.best, sea: x.sea }, cardOf(x.card))), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (9, ?)").bind(Date.now())]);
+};
 const madeD = async env => {
   const key = [...crypto.getRandomValues(new Uint8Array(24))].map(v => v.toString(16).padStart(2, "0")).join("");
   await env.DB.batch(NEW_SQL.map(q => env.DB.prepare(q)).concat(env.DB.prepare("INSERT OR IGNORE INTO vault (k, v) VALUES ('ticket', ?)").bind(key), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (4, ?)").bind(Date.now())));
@@ -47,7 +57,7 @@ const BOARD_FROM = 20, PUB_GAP = 10 * 60e3, NEW_BEST_GAP = 3e3, MIN_SEC = 15, MA
 const OLD_CLEARS = 60, OLD_EVENTS = 100, OLD_WAIT = 15 * 60e3;
 // season boss, what the server checks besides fighting the battle again: how many battles a browser starts, leaves and gets refused, and how long one took.
 // The game cannot press skills faster than one every 150 ms (2× speed), so less than 120 ms a skill was not played.
-const RUNS_HOUR = 40, LEFT_HOUR = 10, REFUSED_DAY = 5, ACT_MS = 120, RUN_LIFE = 3 * HOUR;
+const RUNS_HOUR = 40, LEFT_HOUR = 10, REFUSED_DAY = 5, FAST_DAY = 5, ACT_MS = 120, RUN_LIFE = 3 * HOUR;
 const STAGE_SEC = 3;                        // Endless: no stage falls faster; a jump of n stages needs at least n times this
 const DUELS_HOUR = 60, DUEL_KEEP = 7 * 24 * HOUR;
 // The battle engine: the same files as the game (src/engine/), put here by tools/build_worker.js.
@@ -76,21 +86,20 @@ const hourOf = t => Math.floor(t / HOUR);
 // The heroes of such a browser are taken off the board (status removed, why clock: nothing is deleted, the owner can put them back) and its battles and clears are not taken
 const CLOCK = "clock", FAKED = "replay", FORGED = "forged", LOCKED = "locked", BARRED = [CLOCK, FAKED, FORGED, LOCKED], CLOCK_STEP = 30e3, CLOCK_UPS = 4, CLOCK_GAIN = 10 * 60e3;
 async function fastClock(env, d, now) { const x = d.$ || (d.$ = {}); return x.fast ??= await clockOf(env, d, now) }   // once for every parcel
+// v1.1.6h: a browser that has been punished is known by one row, and that is all it costs from then on: nothing it sends is looked at or written down (see shut in serve)
+const WHY = [null, CLOCK, FORGED, LOCKED];
+async function shutOf(env, d) { const x = d.$ || (d.$ = {}); if (x.clk === undefined) x.clk = await env.DB.prepare("SELECT t, lead, up, gain, bad FROM clocks WHERE pid = ?").bind(d.id).first() || null; return x.clk && x.clk.bad ? WHY[x.clk.bad] || CLOCK : null }
 async function clockOf(env, d, now) {
   const ts = Array.isArray(d.ev) ? d.ev.map(e => e && e.t).filter(t => typeof t === "number" && isFinite(t)) : [];
   const own = typeof d.n === "number" && isFinite(d.n) ? d.n : ts.length ? Math.max(...ts) : null, lead = own == null ? 0 : Math.round(own - now), known = typeof d.n === "number";
-  const x = await env.DB.prepare("SELECT t, lead, up, gain, bad FROM clocks WHERE pid = ?").bind(d.id).first();
-  if (x && x.bad) return x.bad === 3 ? LOCKED : x.bad === 2 ? FORGED : CLOCK; if (own == null || !known && lead < 60e3) return false;   // events may have waited for a day: only those from the future tell something
+  const shut = await shutOf(env, d), x = d.$.clk; if (shut) return shut; if (own == null || !known && lead < 60e3) return false;   // events may have waited for a day: only those from the future tell something
   if (!x) { if (lead > 60e3) await env.DB.prepare("INSERT OR IGNORE INTO clocks (pid, t, lead) VALUES (?, ?, ?)").bind(d.id, now, lead).run(); return false }
   const more = Math.max(0, lead) - Math.max(0, x.lead);
   if (Math.abs(more) < CLOCK_STEP) { if (x.up && now - x.t > 2 * CLOCK_STEP) await env.DB.prepare("UPDATE clocks SET t = ?, lead = ?, up = 0, gain = 0 WHERE pid = ?").bind(now, lead, d.id).run(); return false }
   const runs = more > 0 && more > (now - x.t) / 4, up = x.up + (runs ? 1 : 0), gain = x.gain + (runs ? more : 0), bad = up >= CLOCK_UPS && gain >= CLOCK_GAIN;
-  await env.DB.batch([env.DB.prepare("UPDATE clocks SET t = ?, lead = ?, up = ?, gain = ?, bad = ? WHERE pid = ?").bind(now, lead, up, gain, bad ? 1 : 0, d.id),
-    ...(bad ? [env.DB.prepare("UPDATE heroes SET status = 'removed', why = ?, upd = ? WHERE pid = ? AND status != 'removed'").bind(CLOCK, now, d.id)] : [])]);
-  return bad ? CLOCK : false;
+  await env.DB.prepare("UPDATE clocks SET t = ?, lead = ?, up = ?, gain = ? WHERE pid = ?").bind(now, lead, up, gain, d.id).run();
+  return bad ? punish(env, d.hid, d, now, CLOCK, `clock ahead by ${Math.round(gain / 60e3)} minutes in ${up} steps`) : false;
 }
-// the hero itself is remembered too, so it does not come back through another browser. Only a hero of this browser: anybody could name the hid of another
-const barHero = (env, hid, pid, now, why = CLOCK) => env.DB.prepare("INSERT INTO heroes (hid, pid, season, status, why, created, upd) VALUES (?, ?, ?, 'removed', ?, ?, ?) ON CONFLICT(hid) DO UPDATE SET status = 'removed', why = excluded.why, upd = excluded.upd WHERE heroes.pid = excluded.pid AND heroes.why IS NOT excluded.why").bind(hid, pid, SEASON, why, now, now).run();
 // v1.1.6f: a save edited by hand climbed the board, because the best stage was taken from the logged clears whatever Power they were fought with. Three things stop that now:
 //   forged  a card with a number no piece of gear can carry (ENGINE.cardForged, half as much again as the most there is) takes the hero off at once, the same way as the clock:
 //           nothing is deleted, the player reads why, the owner can put it back. It is looked for wherever a card comes in: tickets, entries, battles with the season boss.
@@ -101,14 +110,36 @@ const barHero = (env, hid, pid, now, why = CLOCK) => env.DB.prepare("INSERT INTO
 //   doubt   as long as a battle of the hero that ended differently is not made good by one that ends as told, or none could be checked for five tickets, its clears are not counted
 const POWER_MAX = 500000;
 const forged = (...cards) => cards.some(c => { try { return !!ENGINE.cardForged(c) } catch { return false } });
-const barForged = async (env, hid, d, now) => {
+// v1.1.6h — one punishment for everything, and one short record of it. What has to stay so that the same player cannot simply begin again is small: the browser (clocks.bad), a one-way
+// code of the network (pardons, netbars), the hero (cases) and marks of its grown gear (marks). The heavy rows are cleared away after three days (see scheduled).
+//   the first time: the browser and all its heroes are off the board; deleting the hero opens the browser again, once
+//   the second time in a season, on the same browser or network: LOCKED until the season is over, and new browsers of that network wait a week
+//   battles that end differently (FAKED) concern the hero alone
+const GROWN = 9, SAME_GEAR = 3;
+const gearMarks = c => (c && Array.isArray(c.eq) ? c.eq : []).filter(e => e && e.lv >= GROWN && Array.isArray(e.sub) && BEST_R.has(e.r)).map(e => hash28(JSON.stringify([e.sl, e.r, e.ms, e.set || null, e.sub])).slice(0, 20));
+const caseRows = (env, hid, pid, why, now, ev, card) => [env.DB.prepare("INSERT OR IGNORE INTO cases (hid, pid, season, why, t, ev) VALUES (?, ?, ?, ?, ?, ?)").bind(hid, pid, SEASON, why, now, JSON.stringify(ev).slice(0, 600)),
+  ...gearMarks(card).map(m => env.DB.prepare("INSERT OR IGNORE INTO marks (m, hid) VALUES (?, ?)").bind(m, hid))];
+async function punish(env, hid0, d, now, kind, ev, card) {
   // v1.1.6g: the network remembers the first time too (n:code), for a browser is quickly emptied. The second time it is barred for a week: see netOf
-  await netOf(env, d, now); const nets = ((await env.DB.prepare("SELECT nid, t FROM nets WHERE pid = ? AND t > ?").bind(d.id, now - 7 * 24 * HOUR).all()).results || []).slice(0, 8), who = [d.id, ...nets.map(x => "n:" + x.nid)];
-  const why = await env.DB.prepare(`SELECT 1 FROM pardons WHERE season = ? AND pid IN (${who.map(() => "?").join(",")}) LIMIT 1`).bind(SEASON, ...who).first() ? LOCKED : FORGED; if (d.$) d.$.fast = why;
+  await netOf(env, d, now); const nets = kind === FAKED ? [] : ((await env.DB.prepare("SELECT nid, t FROM nets WHERE pid = ? AND t > ?").bind(d.id, now - 7 * 24 * HOUR).all()).results || []).slice(0, 8), who = [d.id, ...nets.map(x => "n:" + x.nid)];
+  const [h] = hid0 ? [{ hid: hid0 }] : (await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ? AND status = 'ok' LIMIT 1").bind(d.id).all()).results || [], hid = h && okHid(h.hid) ? h.hid : null;
+  const [[old], [x], [src]] = await ask(env, env.DB.prepare(`SELECT 1 AS y FROM pardons WHERE season = ? AND pid IN (${who.map(() => "?").join(",")}) LIMIT 1`).bind(SEASON, ...who),
+    env.DB.prepare("SELECT pid, cl, pw, best, sea, card FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT k, ok, bad, note FROM sources WHERE hid = ?").bind(hid));
+  const why = kind !== FAKED && old ? LOCKED : kind, bad = WHY.indexOf(why); if (d.$) { d.$.fast = why; if (bad > 0) d.$.clk = { ...(d.$.clk || {}), bad } }
+  const c = card || x && cardOf(x.card);
   await env.DB.batch([...nets.map(x => env.DB.prepare("INSERT OR IGNORE INTO pardons (pid, season, t) VALUES (?, ?, ?)").bind("n:" + x.nid, SEASON, now)),
     ...(why === LOCKED ? nets.filter(x => x.t > now - 3 * 24 * HOUR).map(x => env.DB.prepare("INSERT INTO netbars (nid, t, until) VALUES (?1, ?2, ?3) ON CONFLICT(nid) DO UPDATE SET until = ?3").bind(x.nid, now, now + NET_BAR)) : []),
-    env.DB.prepare("INSERT INTO clocks (pid, t, lead, bad) VALUES (?1, ?2, 0, ?3) ON CONFLICT(pid) DO UPDATE SET bad = ?3").bind(d.id, now, why === LOCKED ? 3 : 2), env.DB.prepare("UPDATE heroes SET status = 'removed', why = ?, upd = ? WHERE pid = ? AND status != 'removed'").bind(why, now, d.id)]);
-  await barHero(env, hid, d.id, now, why); return why };
+    ...(bad > 0 ? [env.DB.prepare("INSERT INTO clocks (pid, t, lead, bad) VALUES (?1, ?2, 0, ?3) ON CONFLICT(pid) DO UPDATE SET bad = ?3").bind(d.id, now, bad), env.DB.prepare("UPDATE heroes SET status = 'removed', why = ?, upd = ? WHERE pid = ? AND status != 'removed'").bind(why, now, d.id)] : []),
+    // only a hero of this browser: anybody could name the hid of another
+    ...(hid && (!x || x.pid === d.id) ? [env.DB.prepare("INSERT INTO heroes (hid, pid, season, status, why, created, upd) VALUES (?, ?, ?, 'removed', ?, ?, ?) ON CONFLICT(hid) DO UPDATE SET status = 'removed', why = excluded.why, upd = excluded.upd").bind(hid, d.id, SEASON, why, now, now),
+      ...caseRows(env, hid, d.id, why, now, { found: String(ev || kind).slice(0, 200), cl: c && c.cl, ml: c && c.ml, pw: x && x.pw, best: x && x.best, sea: x && x.sea, tickets: src && src.k, ok: src && src.ok, bad: src && src.bad, note: src && src.note }, c)] : [])]);
+  list = null; return why }
+const barForged = (env, hid, d, now, card, ev) => punish(env, hid, d, now, FORGED, ev || (() => { try { return "impossible number: " + ENGINE.cardForged(card) } catch { return "card" } })(), card);
+// the grown gear of a punished hero on another one: no two heroes ever get three pieces alike in every line, so this save was made from that one. Only for heroes made since v1.1.6g:
+// before that a file could be passed on in good faith
+async function carried(env, hid, c) {
+  const m = gearMarks(c); if (m.length < SAME_GEAR) return null;
+  const x = await env.DB.prepare(`SELECT hid, COUNT(*) AS n FROM marks WHERE m IN (${m.map(() => "?").join(",")}) AND hid != ? GROUP BY hid HAVING n >= ${SAME_GEAR} LIMIT 1`).bind(...m, hid).first(); return x ? x.hid : null }
 async function meterOf(env, d) {
   const x = d.$ || (d.$ = {}); if (x.meter) return x.meter;
   const m = await env.DB.prepare("SELECT hr, n, l2 FROM meter WHERE pid = ?").bind(d.id).first(); if (m) return x.meter = m;
@@ -295,7 +326,7 @@ async function handOver(env, hid) {
 // ---- v1.1.6d: tickets (src/engine/source.js). All chance of a hero's battles and drops follows from a number the server hands out; the game reports what was won with it and
 // gets the next one. sources: one row per hero (k = the open ticket, t = since when, far = best Endless stage told so far, old = the pieces it had before its first ticket,
 // ok / bad = battles fought again here with the same / another end). tickets: what was won with each one. The seeds themselves are not stored: they come from the vault key
-const WAVE_MS = 250, SLACK = 5 * 60e3, REPLAY_ACTS = 45, PROOF_ACTS = 90, BAD_MAX = 3, MISS_MAX = 5;
+const WAVE_MS = 250, SLACK = 5 * 60e3, REPLAY_ACTS = 45, PROOF_ACTS = 120, BAD_MAX = 3, MISS_MAX = 5;
 let vault = null;
 const vaultKey = async env => vault = vault || (await env.DB.prepare("SELECT v FROM vault WHERE k = 'ticket'").first()).v;
 const seedFor = async (env, hid, k) => (await sha256(`${await vaultKey(env)}:${hid}:${k}`)).slice(0, 16);
@@ -304,7 +335,7 @@ const rateFor = async (env, hid, k) => { const h = await sha256(`${await vaultKe
 const okKeys = a => Array.isArray(a) ? a.filter(x => typeof x === "string" && /^[0-9a-z]{1,8}$/.test(x)).slice(0, 900) : [];
 async function ticket(env, d, now) {
   const hid = d.hid; if (!okHid(hid)) return { ok: 0, error: "input" };
-  const [[src], [h], [sv], [pf]] = await ask(env, env.DB.prepare(SRC_ROW).bind(hid), env.DB.prepare("SELECT pid, status, why FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid), env.DB.prepare("SELECT k, st, r, c, s, miss FROM proofs WHERE hid = ?").bind(hid)), proof = proofOf(pf);
+  const [[src], [h], [sv], [pf]] = await ask(env, env.DB.prepare(SRC_ROW).bind(hid), env.DB.prepare("SELECT pid, status, why FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid), env.DB.prepare("SELECT miss, s FROM proofs WHERE hid = ?").bind(hid));
   const own = sv || h || src; if (own && own.pid !== d.id) return { ok: 0, error: "owner" };
   if (h && h.status === "removed" && BARRED.includes(h.why)) return { ok: 0, error: h.why };
   const give = async (k, more) => ({ ok: 1, k, s: await seedFor(env, hid, k), rate: await rateFor(env, hid, k), ...more });
@@ -313,14 +344,14 @@ async function ticket(env, d, now) {
     await env.DB.prepare("INSERT OR IGNORE INTO fresh (hid, t) SELECT ?1, ?2 WHERE NOT EXISTS (SELECT 1 FROM elders WHERE hid = ?1)").bind(hid, now).run();
     return give(1, { first: 1 });
   }
-  if (forged(...(Array.isArray(d.cs) ? d.cs.slice(0, 16) : []).map(x => cardOf(x && x.i)))) return { ok: 0, error: await barForged(env, hid, d, now) };
-  if (d.rate !== undefined && Number.isInteger(d.k)) { const a = d.rate || {}, b = await rateFor(env, hid, d.k); if (a.drop !== b.drop || a.rare !== b.rare) return { ok: 0, error: await barForged(env, hid, d, now) } }
+  if (forged(...(Array.isArray(d.cs) ? d.cs.slice(0, 16) : []).map(x => cardOf(x && x.i)))) return { ok: 0, error: await barForged(env, hid, d, now, d.cs.map(x => cardOf(x && x.i)).find(c => forged(c))) };
+  if (d.rate !== undefined && Number.isInteger(d.k)) { const a = d.rate || {}, b = await rateFor(env, hid, d.k); if (a.drop !== b.drop || a.rare !== b.rare) return { ok: 0, error: await barForged(env, hid, d, now, null, "ticket changed") } }
   const log = d.k ? ENGINE.readLog(d.log) : null, next = src.k + 1;
   // v1.1.6g: a rest of an earlier ticket (told without tv) may come later than that: the answer to the parcel that told it was lost, and the ticket after it was in the same parcel.
   // It was taken for an older copy of the hero; the open ticket was closed over its head and what had dropped on it was of unknown origin
   const rest = d.tv === undefined && Number.isInteger(d.k) && d.k > 0 && d.k < src.k - 1;
   // an older copy of the hero, or one without its ticket: it goes on with a new one, so nothing can be drawn twice from the old
-  if (!rest && (!Number.isInteger(d.k) || d.k > src.k || d.k < src.k - 1)) { await env.DB.prepare("UPDATE sources SET k = ?, t = ?, pid = ? WHERE hid = ? AND k = ?").bind(next, now, d.id, hid, src.k).run(); return give(next) }
+  if (!rest && (!Number.isInteger(d.k) || d.k > src.k || d.k < src.k - 1)) { await env.DB.prepare("UPDATE sources SET k = ?, t = ?, pid = ? WHERE hid = ? AND k = ?").bind(next, now, d.id, hid, src.k).run(); return give(next, { prove: await owes(env, hid, src.k, [], null) }) }
   // how far a log leads from the stage known before; jump: it names a stage that had not been reached
   const walk = (l, from) => { let far = from, jump = false; for (const e of l ? l.list : []) if (e.b && e.b.mode === "endless") { if (e.b.stage > far + 1) { jump = true; far = e.b.stage - 1 } if (e.w + e.c > ENGINE.stageWaves("endless", e.b.stage)) far = Math.max(far, e.b.stage) } return { far, jump } };
   if (rest || d.k === src.k - 1) {   // the answer was lost, or something was won with it after it had been told
@@ -329,25 +360,22 @@ async function ticket(env, d, now) {
       // v1.1.6f: the stage that fell between two tickets counts as reached too. It was forgotten, so the next ticket of an honest hero was marked as a jump
       const w = walk(log, src.far || 0); await env.DB.batch([env.DB.prepare("UPDATE tickets SET log = ?, n = ? WHERE hid = ? AND k = ?").bind(JSON.stringify(d.log), log.n, hid, d.k), ...(!w.jump && w.far > (src.far || 0) ? [env.DB.prepare("UPDATE sources SET far = MAX(far, ?) WHERE hid = ?").bind(w.far, hid)] : []), ...purse(env, hid, src, d.k, log, was)]);
     }
-    return give(src.k, { done: d.k, n: log ? log.n : 0, ...(proof && proof.st === 0 ? { prove: 1 } : null) });
+    // the list of battles was in the answer that got lost: the same parcel gets it again
+    return give(src.k, { done: d.k, n: log ? log.n : 0, ...(rest || !x || x.st === "battle" || !Array.isArray(d.bs) ? null : { prove: (await battles(env, hid, d.k, was, d, src, now)).prove }) });
   }
   // what is told must be possible: enough time for so many waves, no stage that was not reached, and the battles end the way they are told when they are fought again
-  let st = !log ? "form" : log.n * WAVE_MS > now - src.t + SLACK ? "fast" : null, ok = 0; const way = walk(log, src.far || 0), far = way.far; if (way.jump) st = st || "jump";
-  const seed = await seedFor(env, hid, src.k); let own2 = null, st2 = null;   // st2: the battle of an earlier ticket did not end as told. own2 "skills": the game itself says that its skills are not those of the card
-  // v1.1.6e: one battle of the ticket, whatever its length, is fought again. A short one here and now; a long one in parts, by the calls of the game to /b/proof and otherwise with
-  // the next tickets. As long as one is open no other is chosen, so not answering helps nobody
-  const run = proof && proof.st === 0 ? await proofPart(env, hid, proof, REPLAY_ACTS) : null; let open = run && !run.done, ask1 = null, miss = proof ? proof.miss || 0 : 0;
-  if (run && run.done) { ok = run.ok ? 1 : 0; if (!run.ok) st2 = "battle" }
-  // v1.1.6f: a ticket that is marked as a jump is checked like any other. It was let through unchecked, so whoever skipped a stage now and then was never found out
-  if ((!st || st === "jump") && !open && d.tv === ENGINE.ticketVer() && Array.isArray(d.bs)) {
-    const whole1 = log.list.some(e => e.b && e.w === 1 && e.c >= ENGINE.stageWaves(e.b.mode, e.b.stage)), can = d.bs.slice(-12).filter(b => b && !b.x && typeof b.a === "string" && b.a.length <= 3000), b = can[crypto.getRandomValues(new Uint8Array(1))[0] % Math.max(1, can.length)];
-    if (b) { miss = 0; let c = null; try { c = JSON.parse((Array.isArray(d.cs) ? d.cs : []).find(x => x && x.h === b.c).i) } catch { }
-      const at = log.list.find(e => e.b && b.n0 >= e.n && b.n0 < e.n + e.c * e.x), k = ENGINE.readKey(String(b.k || ""));
-      const fits = c && k && at && JSON.stringify(at.b) === JSON.stringify(k) && !cardProblem({ ...c, name: "", code: "0000" });
-      if (!fits) st = "battle"; else { ask1 = { hid, k: src.k, st: 0, r: { i: b.i, n0: b.n0, k: b.k, l: b.l, a: b.a, f: b.f }, c, s: null };
-        const e = !run && b.a.length <= REPLAY_ACTS ? await proofRun(env, hid, ask1, REPLAY_ACTS) : null; if (e && e.done) { if (e.ok) ok = 1; else st = "battle"; ask1.st = e.ok ? 1 : 2 } else open = true } }
-    if (st !== "battle" && can.some(b => { let c = null; try { c = JSON.parse(d.cs.find(x => x && x.h === b.c).i) } catch { } return !c || cardProblem({ ...c, name: "", code: "0000" }) })) { st = "battle"; ask1 = null; open = false; ok = 0 }   // v1.1.6f: every card of the ticket must be lawful, not only that of the battle chosen
-    if (!b && whole1 && ++miss >= MISS_MAX && !d.bs.some(b => b && b.x === 2)) st = st || "unproven";   // whole battles were won, time after time, but none can be looked at: what they gave does not count as known
+  let st = !log ? "form" : log.n * WAVE_MS > now - src.t + SLACK ? "fast" : null, ok = 0, bad0 = null; const way = walk(log, src.far || 0), far = way.far; if (way.jump) st = st || "jump";
+  let own2 = null, prove = null, clean = false;   // own2 "skills": the game itself says that its skills are not those of the card
+  // the receipts for earlier tickets. owed: tickets whose battles have not all been handed in; a whole ticket also pays for one that got lost for good
+  const owed0 = pf && pf.s ? String(pf.s).split(",").map(Number) : [], got = new Set(); let owed = owed0;
+  for (const o of Array.isArray(d.done) ? d.done.slice(0, 8) : []) if (o && Number.isInteger(o.k) && (o.k === src.k - 1 || owed0.includes(o.k)) && Array.isArray(o.l) && o.l.length <= 30 && Array.isArray(o.r) && o.own === await sign(env, "own", hid, o.k, o.l.join())
+    && (await Promise.all(o.l.map(async (i, n) => o.r[n] === await sign(env, "ok", hid, o.k, i)))).every(Boolean)) { got.add(o.k); ok += o.l.length; if (o.k === src.k - 1 && o.l.length) clean = true }
+  // a tab of v1.1.6g knows nothing of receipts. For a day after the change nothing is held against it
+  if (src.k > 1 && (Array.isArray(d.done) || !await newDay(env, now))) owed = (got.has(src.k - 1) ? owed0.filter(k => !got.has(k)).slice(1) : [...owed0.filter(k => !got.has(k)), src.k - 1]).slice(-MISS_MAX - 1);
+  if (!st || st === "jump") {
+    const e = d.tv === ENGINE.ticketVer() && Array.isArray(d.bs) ? await battles(env, hid, src.k, log, d, src, now, true) : { prove: await owes(env, hid, src.k, [], null) };
+    prove = e.prove; if (e.bad) { st = "battle"; bad0 = e.bad } else if (e.ok) { ok++; if (!prove || !prove.l.length) clean = true }
+    if (owed.length >= MISS_MAX) st = st || "unproven";   // time after time: what these tickets gave does not count as known
   }
   if ((!st || st === "jump") && !ok && Array.isArray(d.bs) && d.bs.some(b => b && b.x === 2)) own2 = "skills";
   // v1.1.6g: what a hero of today wins while it wears a piece of unknown origin does not count as known either, or edited gear would be exchanged for real gear in an hour
@@ -356,38 +384,75 @@ async function ticket(env, d, now) {
   const busy = src.fresh && log ? Math.max(ENGINE.trophies(log).w * 300, (Array.isArray(d.bs) ? d.bs : []).reduce((n, b) => n + (b && typeof b.a === "string" ? b.a.length * 120 : 0), 0)) : 0;
   if (!st && busy && (src.busy || 0) + busy > now - src.since + 10 * 60e3) st = "rush";
   let odd = null; if (!st && src.fresh) { odd = await worn(env, hid, (Array.isArray(d.cs) ? d.cs : []).map(x => x && { c: cardOf(x.i), s: x.s }), { k: src.k, log, v: String(d.tv || ""), c: {} }, now); if (odd) st = SOURCE }
-  const paid = purse(env, hid, src, src.k, log, null, st); if (busy && st !== "rush") paid.push(env.DB.prepare("UPDATE fresh SET busy = busy + ? WHERE hid = ?").bind(busy, hid));
-  // three in a row take the hero off the board. A battle that was fought again and came out right clears the count: one odd report is no proof of anything
-  const bad = ok && !st2 && st !== "battle" ? 0 : (src.bad || 0) + (st === "battle" || st === "fast" || st2 ? 1 : 0);
+  const paid = purse(env, hid, src, src.k, log, null, st, st === "rush" ? 0 : busy);
+  // three in a row take the hero off the board. A whole ticket that came out right clears the count: one odd report is no proof of anything
+  const bad = st === "battle" || st === "fast" ? (src.bad || 0) + 1 : clean ? 0 : src.bad || 0;
   await env.DB.batch([env.DB.prepare("INSERT OR IGNORE INTO tickets (hid, k, t, n, log, st, v) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(hid, src.k, now, log ? log.n : 0, JSON.stringify(log ? d.log : []), st, String(d.tv || "").slice(0, 20)),
-    env.DB.prepare("UPDATE sources SET k = ?, t = ?, pid = ?, far = ?, ok = ok + ?, bad = ?, note = COALESCE(?, note) WHERE hid = ? AND k = ?").bind(next, now, d.id, far, ok, bad, st || st2 || own2, hid, src.k), ...paid,
-    ...(ask1 ? [env.DB.prepare("INSERT OR REPLACE INTO proofs (hid, k, t, st, r, c, s, miss) VALUES (?, ?, ?, ?, ?, ?, ?, 0)").bind(hid, src.k, now, ask1.st, ask1.st ? null : JSON.stringify(ask1.r), ask1.st ? null : JSON.stringify(ask1.c), null)]
-      : miss !== (proof ? proof.miss || 0 : 0) ? [env.DB.prepare("INSERT INTO proofs (hid, k, t, st, miss) VALUES (?, ?, ?, 1, ?) ON CONFLICT(hid) DO UPDATE SET miss = excluded.miss").bind(hid, src.k, now, miss)] : [])]);
-  if (bad >= BAD_MAX) { await barHero(env, hid, d.id, now, FAKED); return { ok: 0, error: FAKED } }
+    env.DB.prepare(`UPDATE sources SET k = ?1, t = ?2, ${src.pid === d.id ? "" : "pid = ?8, "}far = ?3, ok = ok + ?4, bad = ?5, note = COALESCE(?6, note) WHERE hid = ?7 AND k = ?1 - 1`).bind(next, now, far, ok, bad, bad0 || st || own2, hid, ...(src.pid === d.id ? [] : [d.id])), ...paid,
+    ...(owed.join() !== owed0.join() ? [env.DB.prepare("INSERT INTO proofs (hid, k, t, st, miss, s) VALUES (?, ?, ?, 1, ?, ?) ON CONFLICT(hid) DO UPDATE SET miss = excluded.miss, s = excluded.s").bind(hid, src.k, now, owed.length, owed.join())] : [])]);
+  if (bad >= BAD_MAX) return { ok: 0, error: await punish(env, hid, d, now, FAKED, bad0 || st) };
   const net = src.fresh ? (await netOf(env, d, now)).bar : 0;
-  return give(next, { ...(src.fresh ? { net } : null), done: src.k, n: log ? log.n : 0, st: st ? "no" : null, ...(src.fresh ? odd ? { odd } : st ? null : { odd: 0 } : null), ...(open ? { prove: 1 } : null) });
+  return give(next, { ...(src.fresh ? { net } : null), done: src.k, n: log ? log.n : 0, st: st ? "no" : null, ...(src.fresh ? odd ? { odd } : st ? null : { odd: 0 } : null), ...(prove ? { prove } : null) });
 }
-// one step of the open battle of a hero: at most n skills. The answer is written down; a wrong end also strikes the ticket the battle belongs to
-async function proofRun(env, hid, p, n) {
-  try { let o = p.s ? ENGINE.replayOpenPack(p.s) : ENGINE.replayOpen(await seedFor(env, hid, p.k), p.r, p.c); if (!p.s && !o.s) return { done: 1, ok: false };
-    o = ENGINE.replayPart(o, p.r.a, n); if (!o.done) p.s = ENGINE.replayPack(o); return { done: !!o.done, ok: !!o.ok, at: o.at } } catch (e) { console.error(e); return { done: 1, ok: false } } }
-const proofOf = x => { if (!x) return null; try { return { ...x, r: JSON.parse(x.r || "null"), c: JSON.parse(x.c || "null") } } catch { return { ...x, st: 2 } } };
-async function proofPart(env, hid, p, n) {
-  const e = await proofRun(env, hid, p, n);
-  await env.DB.batch([env.DB.prepare("UPDATE proofs SET st = ?1, s = ?2, r = CASE WHEN ?1 = 0 THEN r ELSE NULL END, c = CASE WHEN ?1 = 0 THEN c ELSE NULL END WHERE hid = ?3 AND k = ?4 AND st = 0").bind(e.done ? e.ok ? 1 : 2 : 0, e.done ? null : p.s, hid, p.k),
-    ...(e.done && !e.ok ? [env.DB.prepare("UPDATE tickets SET st = 'battle' WHERE hid = ? AND k = ?").bind(hid, p.k)] : [])]);
-  return e;
+// v1.1.6h: every battle of a ticket is fought again, not one of them. A short one at once, chosen by chance, so something is checked even if the game never comes back. For the others the
+// game gets a signed list; it hands each battle in at /b/proof and gets a signed receipt, which it shows with the next ticket. Nothing of this is written down as long as all is well: an
+// honest hero costs no row at all. Whoever leaves battles out, or does not hand them in, owes that ticket (proofs.s); five owed tickets and nothing counts any more
+async function battles(env, hid, k, log, d, src, now, look) {
+  const all = d.bs.slice(-30).filter(b => b && typeof b === "object"), can = all.filter(b => !b.x && typeof b.a === "string" && b.a.length <= 3000), cards = new Map();
+  for (const x of Array.isArray(d.cs) ? d.cs : []) if (x && !cards.has(x.h)) { const c = cardOf(x.i); cards.set(x.h, c && !cardProblem({ ...c, name: "", code: "0000" }) ? { c, i: x.i } : null) }
+  // v1.1.6f: every card must be lawful, and every battle has its place in the log
+  const at = b => log.list.find(e => e.b && b.n0 >= e.n && b.n0 < e.n + e.c * e.x), key = b => ENGINE.readKey(String(b.k || "")), fits = b => { const e = at(b), q = key(b); return !!cards.get(b.c) && !!q && !!e && JSON.stringify(e.b) === JSON.stringify(q) };
+  if (!can.every(fits)) return { bad: "a battle without its place or its card" };
+  const short = can.filter(b => b.a.length <= REPLAY_ACTS), one = look && short.length ? short[rand(short.length)] : null, e = one && await proofRun(env, hid, k, one, cards.get(one.c).c, null, REPLAY_ACTS + 1);
+  if (e && !e.ok) return { bad: `battle ${one.k}: ${e.why || "end"} at ${e.at} of ${one.a.length}` };
+  // how many were won from the first wave to the last, and are they all told? A change of gear in the middle (x: 1) happens now and then, not every time. x: 2: an older hero, whose skills
+  // carry numbers of older tables
+  const n = Math.min(30, log.list.reduce((n, e) => n + (e.b && e.w === 1 && e.c >= ENGINE.stageWaves(e.b.mode, e.b.stage) ? e.x : 0), 0)), told = all.length >= n && (n - can.length <= Math.max(2, n / 4) || !src.fresh && all.some(b => b.x === 2));
+  let due = can.filter(b => b !== one);
+  if (due.length > 1 && await loadOf(env, now) > 0 && !(list && list.j.top || []).some(x => x.hid === hid)) {   // a busy day: one by chance, and the one that reached the highest new stage
+    const hi = Math.max(0, ...due.map(b => key(b).mode === "endless" ? key(b).stage : 0)), any = due[rand(due.length)]; due = due.filter(b => b === any || hi > (src.far || 0) && key(b).mode === "endless" && key(b).stage === hi) }
+  return { ok: e ? 1 : 0, prove: told ? await owes(env, hid, k, due, cards) : null };
 }
-// POST /b/proof: the game asks the server to go on with the battle it is fighting again. Nothing but the name of the hero is sent, so there is nothing to forge
+const owes = async (env, hid, k, due, cards) => ({ k, own: await sign(env, "own", hid, k, due.map(b => b.i).join()), l: await Promise.all(due.map(async b => [b.i, await sign(env, "due", hid, k, battleOf(b, cards.get(b.c).i))])) });
+// what the server signs it knows again without having written it down
+const sign = async (env, ...a) => (await sha256(`${await vaultKey(env)}:sign:${a.join(":")}`)).slice(0, 20);
+const battleOf = (b, card) => hash28(JSON.stringify([b.i, b.n0, b.k, b.l, b.a, b.f || 0, card]));
+const rand = n => crypto.getRandomValues(new Uint32Array(1))[0] % Math.max(1, n);
+// a battle of ticket k, fought again from its start or from where the last step stood (s), for at most n skills
+async function proofRun(env, hid, k, b, c, s, n) {
+  try { let o = s ? ENGINE.replayOpenPack(s) : ENGINE.replayOpen(await seedFor(env, hid, k), b, c); if (!s && !o.s) return { done: 1, ok: false, at: 0, why: o.why };
+    const from = o.at; o = ENGINE.replayPart(o, b.a, n); return { done: !!o.done, ok: !!o.ok, at: o.at, why: o.why, used: o.at - from, s: o.done ? null : ENGINE.replayPack(o) } } catch (e) { console.error(e); return { done: 1, ok: false, at: 0, why: "error" } } }
+// POST /b/proof: battles of a ticket, handed in one after the other: k, l: [{b, c, s: signature}] and, for a long battle that was begun, p: {s: where it stands, g: signature}.
+// The signatures say that these are the battles of the ticket and that the state is the one from here, so the database is asked for nothing. Only a battle that ends differently is
+// written down: its ticket does not count, and the third such ticket in a row takes the hero off
 async function proofGo(env, d, now) {
-  const hid = d.hid; if (!okHid(hid)) return { ok: 0, error: "input" };
-  const [[src], [x]] = await ask(env, env.DB.prepare("SELECT pid, bad FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("SELECT k, st, r, c, s, miss FROM proofs WHERE hid = ?").bind(hid));
-  if (!src || src.pid !== d.id) return { ok: 0, error: "owner" }; if (!x || x.st !== 0) return { ok: 1, more: 0 };
-  const e = await proofPart(env, hid, proofOf(x), PROOF_ACTS); if (!e.done) return { ok: 1, more: 1 };
-  const bad = e.ok ? 0 : (src.bad || 0) + 1; await env.DB.prepare("UPDATE sources SET ok = ok + ?, bad = ?, note = COALESCE(?, note) WHERE hid = ?").bind(e.ok ? 1 : 0, bad, e.ok ? null : "battle", hid).run();
-  if (bad >= BAD_MAX) { await barHero(env, hid, d.id, now, FAKED); return { ok: 0, error: FAKED } }
-  return { ok: 1, more: 0 };
+  const hid = d.hid; if (!okHid(hid)) return { ok: 0, error: "input" }; if (!Array.isArray(d.l)) return { ok: 1, more: 0 };   // a tab from before v1.1.6h
+  const r = []; let left = PROOF_ACTS, p = null;
+  for (const [n, x] of d.l.slice(0, 30).entries()) {
+    if (left <= 0) break; const b = x && x.b; if (!b || typeof b !== "object" || typeof x.c !== "string" || typeof b.a !== "string" || x.s !== await sign(env, "due", hid, d.k, battleOf(b, x.c))) return { ok: 0, error: "input" };
+    let from = null; if (n === 0 && d.p) { if (typeof d.p.s !== "string" || d.p.g !== await sign(env, "at", hid, d.k, b.i, hash28(d.p.s))) return { ok: 0, error: "input" }; from = d.p.s }
+    const e = await proofRun(env, hid, d.k, b, cardOf(x.c), from, Math.max(left, 20)); left -= e.used || 0;
+    if (!e.done) { p = { s: e.s, g: await sign(env, "at", hid, d.k, b.i, hash28(e.s)) }; break }
+    if (e.ok) { r.push([b.i, await sign(env, "ok", hid, d.k, b.i)]); continue }
+    // not as told. Once for a ticket, whatever is handed in again
+    const note = `battle ${b.k}: ${e.why || "end"} at ${e.at} of ${b.a.length}`, [, [src]] = await ask(env, env.DB.prepare("UPDATE sources SET bad = bad + 1, note = ?1 WHERE hid = ?2 AND EXISTS (SELECT 1 FROM tickets WHERE hid = ?2 AND k = ?3 AND st IS NOT 'battle')").bind(note, hid, d.k | 0),
+      env.DB.prepare("SELECT pid, bad FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("UPDATE tickets SET st = 'battle' WHERE hid = ? AND k = ?").bind(hid, d.k | 0),
+      env.DB.prepare("INSERT INTO proofs (hid, k, t, st, r, c) VALUES (?, ?, ?, 2, ?, ?) ON CONFLICT(hid) DO UPDATE SET k = excluded.k, t = excluded.t, st = 2, r = excluded.r, c = excluded.c").bind(hid, d.k | 0, now, JSON.stringify(b), x.c));   // kept to be looked at
+    if (src && src.pid === d.id && src.bad >= BAD_MAX) return { ok: 0, error: await punish(env, hid, d, now, FAKED, note) };
+    return { ok: 1, r, bad: 1 };
+  }
+  return { ok: 1, r, ...(p ? { p } : null) };
 }
+// v1.1.6h — how full the day is. The free plan ends at 100,000 rows written and 100,000 calls a day, counted from 00:00 UTC. Every copy of the Worker adds up what it does and writes it down
+// in steps (metered). loadOf: 0 = at ease, 1 = busy: the day would use more than 70% of either at this pace, or has used 80% already, 2 = nearly over (90%): the games send half as often
+const FULL = 1e5, DAY = 24 * HOUR; let count = { w: 0, c: 0 }, level = null;
+const metered = env => { const add = r => { count.w += r && r.meta && (r.meta.rows_written ?? 0) || 0; return r }, of = s => ({ _s: s, bind: (...a) => of(s.bind(...a)), first: () => s.first(), all: () => s.all(), run: async () => add(await s.run()) });
+  return { ...env, DB: { prepare: q => of(env.DB.prepare(q)), batch: async l => { const r = await env.DB.batch(l.map(x => x._s)); r.forEach(add); return r } } } };
+async function tell(env, now) { if (count.w < 150 && count.c < 60) return; const { w, c } = count; count = { w: 0, c: 0 };
+  await env.DB.prepare("INSERT INTO gauge (day, w, c) VALUES (?1, ?2, ?3) ON CONFLICT(day) DO UPDATE SET w = w + ?2, c = c + ?3").bind(Math.floor(now / DAY), w + 1, c).run().catch(() => { count.w += w; count.c += c }) }
+async function gaugeOf(env, now) { const x = await env.DB.prepare("SELECT w, c FROM gauge WHERE day = ?").bind(Math.floor(now / DAY)).first().catch(() => null) || { w: 0, c: 0 }, used = Math.max(x.w, x.c) / FULL, soFar = Math.max(.15, now % DAY / DAY);
+  return { w: x.w, c: x.c, v: used >= .9 ? 2 : used >= .8 || used / soFar > .7 && used > .1 ? 1 : 0 } }
+async function loadOf(env, now) { if (!level || now - level.t > 5 * 60e3 || now < level.t) level = { t: now, ...await gaugeOf(env, now) }; return level.v }
 // the log told first is the beginning of the longer one
 const flat = l => l.list.flatMap(e => e.buy ? Array(Math.min(e.x, 5e3)).fill("$" + JSON.stringify(e.buy)) : Array(Math.min(e.x, 5e3)).fill(0).flatMap(() => Array.from({ length: e.c }, (_, i) => JSON.stringify(e.b) + (e.w + i))));
 const samePart = (a, b) => { if (!a) return false; const x = flat(a), y = flat(b); return x.every((v, i) => v === y[i]) };
@@ -423,11 +488,12 @@ const SOURCE = "source", FILED = "file";   // marks on the board: a piece that d
 // when SRC_VER or ENGINE_VER goes up, the former ticketVer() is added here
 const OLD_RULES = [], ruled = v => v === ENGINE.ticketVer() || OLD_RULES.length > 0 && (v === "mix" || OLD_RULES.includes(v));
 const BEST_R = new Set(["epic", "legend", "mythic"]), SRC_ROW = "SELECT s.pid, s.k, s.t, s.far, s.bad, f.hid AS fresh, f.t AS since, f.busy, f.has, f.ms, f.w, f.over FROM sources s LEFT JOIN fresh f ON f.hid = s.hid WHERE s.hid = ?";
-function purse(env, hid, src, k, log, was, st) {
-  if (!src.fresh || !log || ["form", "fast", "battle", "unproven", "rush"].includes(st)) return [];
+function purse(env, hid, src, k, log, was, st, busy = 0) {
+  if (!src.fresh || !log || ["form", "fast", "battle", "unproven", "rush"].includes(st)) return src.fresh && busy ? [env.DB.prepare("UPDATE fresh SET busy = busy + ? WHERE hid = ?").bind(busy, hid)] : [];
   const a = ENGINE.trophies(log, src.ms || 0), b = was ? ENGINE.trophies(was, src.ms || 0) : { got: 0, spent: 0, w: 0 }, has = (src.has || 0) + (st ? 0 : a.got - b.got) - (a.spent - b.spent);
-  return [env.DB.prepare("UPDATE fresh SET has = ?, ms = ?, w = w + ?, over = CASE WHEN ? THEN COALESCE(over || ',', '') || ? ELSE over END WHERE hid = ?").bind(Math.max(0, has), Math.max(src.ms || 0, a.ms), a.w - b.w, has < 0 ? 1 : 0, String(k), hid)];
+  return [env.DB.prepare("UPDATE fresh SET has = ?, ms = ?, w = w + ?, over = CASE WHEN ? THEN COALESCE(over || ',', '') || ? ELSE over END, busy = busy + ? WHERE hid = ?").bind(Math.max(0, has), Math.max(src.ms || 0, a.ms), a.w - b.w, has < 0 ? 1 : 0, String(k), busy, hid)];
 }
+const newDay = async (env, t) => { const e = await env.DB.prepare("SELECT t FROM eras WHERE n = 9").first(); return !!e && t - e.t < 24 * HOUR };
 const firstDay = async (env, t) => { const e = await env.DB.prepare("SELECT t FROM eras WHERE n = 8").first(); return !!e && t - e.t < 24 * HOUR };
 // what of these builds is of unknown origin? null = nothing. A game from before v1.1.6g tells no origins: for one day such tabs may still be open
 async function worn(env, hid, builds, now, t) {
@@ -447,7 +513,7 @@ const unpack = async t => { if (typeof t !== "string" || !t.startsWith("z:")) re
 // that cannot be turned back (nid, made with the key of the vault); only that is kept, for 30 days, and only of players who agreed to it (nt).
 // Many people share one address (a school, a phone network), so a barred network never touches anybody who was there before: only browsers that appear on it for the first time
 // after the bar, and have no older hero, stay off the board until it is over (a week)
-const NET_BAR = 7 * 24 * HOUR;
+const NET_BAR = 7 * 24 * HOUR, BACK = 7 * 24 * HOUR;
 const netCode = async (env, ip) => (await sha256(`${await vaultKey(env)}:net:${ip.includes(":") ? ip.toLowerCase().split("::")[0].split(":").slice(0, 4).join(":") : ip}`)).slice(0, 20);
 async function netOf(env, d, now) { const x = d.$ || (d.$ = {}); return x.net ??= await netLook(env, d, now, x.ip) }
 async function netLook(env, d, now, ip) {
@@ -468,6 +534,7 @@ const partOf = w => /skill|martial/.test(w) ? "martial art" : /gear|stat|enhance
 async function barFresh(env, hid, c, src, seen, d, now) {
   const [[x], [old]] = await ask(env, env.DB.prepare(SRC_ROW).bind(hid), env.DB.prepare("SELECT 1 AS y FROM elders WHERE hid = ?").bind(hid));
   if (old || x && !x.fresh) return null; if (!x) return { error: "ticket", wait: 30e3 };
+  { const from = await carried(env, hid, c); if (from) return { error: await barForged(env, hid, d, now, c, `gear of ${from.slice(0, 8)}`) } }
   const f = await fair(env, d, now); if (f) return f;
   if (grownBy(x, c)) return { error: "progress" }; if (!Array.isArray(src)) return seen ? null : { error: "version" };
   const r = await strangers(env, hid, c, src); return r.hard.length ? r.wait ? { error: "ticket", wait: 30e3 } : { error: SOURCE, odd: r.hard } : null;
@@ -475,6 +542,7 @@ async function barFresh(env, hid, c, src, seen, d, now) {
 async function boardPost(path, d, env, origin, now, ver) {
   const hid = d.hid; await eraReady(env);
   if (d.era !== ERA && path !== "/b/restore") return json({ ok: 0, error: "version" }, origin, 409);
+  if (path === "/b/proof") { const x = await proofGo(env, d, now); return json(x, origin, x.error ? 403 : 200) }
   if (path === "/b/report") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     await env.DB.prepare("INSERT OR IGNORE INTO reports (hid, pid, why, rcv) VALUES (?, ?, ?, ?)").bind(hid, d.id, String(d.why || "").slice(0, 200), now).run();
@@ -495,18 +563,37 @@ async function boardPost(path, d, env, origin, now, ver) {
   if (path === "/b/where") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     const [[s], [h]] = await ask(env, env.DB.prepare("SELECT pid, t FROM saves WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid, status, why FROM heroes WHERE hid = ?").bind(hid)), own = s || h;
-    return json({ ok: 1, mine: !own || own.pid === d.id ? 1 : 0, t: s ? s.t : null, off: h && h.pid === d.id && h.status === "removed" && BARRED.includes(h.why) ? h.why : null }, origin);
+    // v1.1.6h: back: this browser had the hero until it was taken with the code, and may take it back without one
+    const back = own && own.pid !== d.id ? await env.DB.prepare("SELECT t FROM moves WHERE hid = ? AND was = ? AND t > ?").bind(hid, d.id, now - BACK).first() : null;
+    return json({ ok: 1, mine: !own || own.pid === d.id ? 1 : 0, t: s ? s.t : null, back: back ? back.t + BACK : undefined, off: h && h.pid === d.id && h.status === "removed" && BARRED.includes(h.why) ? h.why : null }, origin);
   }
   // v1.1.3c: the code alone finds the hero. The first call only shows what was found; with take = 1 the hero moves to this browser
+  // v1.1.6h: k = d or w: the copy from yesterday or last week instead of the newest; back = 1 with hid: the browser the hero was taken from fetches it again within seven days, without
+  // the code, and gets a new one, so whoever took it cannot do so twice. A punishment goes along with the hero: the browser that takes it stands off the board as well
   if (path === "/b/restore") {
-    if (typeof d.rc !== "string" || d.rc.length > 40) return json({ error: "input" }, origin, 400);
-    const h = await codeHash(d.rc);
-    const s = await env.DB.prepare("SELECT hid, data, t FROM saves WHERE rc = ?").bind(h).first();
-    if (!s) return json({ ok: 0, error: await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() ? "nosave" : "code" }, origin, 404);
-    let more = null;
-    if (d.take) { await env.DB.batch([env.DB.prepare("UPDATE saves SET pid = ? WHERE hid = ?").bind(d.id, s.hid),
-      env.DB.prepare("UPDATE heroes SET pid = ?, upd = ? WHERE hid = ?").bind(d.id, now, s.hid)]); more = await handOver(env, s.hid) }
-    return json({ ok: 1, hid: s.hid, t: s.t, ...(d.z && s.data.startsWith("z:") ? { z: s.data.slice(2) } : { save: await unpack(s.data) }), ...more }, origin);
+    const back = d.back === 1 && okHid(hid); if (!back && (typeof d.rc !== "string" || d.rc.length > 40)) return json({ error: "input" }, origin, 400);
+    if (back && !await env.DB.prepare("SELECT 1 FROM moves WHERE hid = ? AND was = ? AND t > ?").bind(hid, d.id, now - BACK).first()) return json({ ok: 0, error: "code" }, origin, 403);
+    const h = back ? null : await codeHash(d.rc);
+    const s = await env.DB.prepare(`SELECT hid, pid, data, t FROM saves WHERE ${back ? "hid" : "rc"} = ?`).bind(back ? hid : h).first();
+    if (!s) return json({ ok: 0, error: !back && await env.DB.prepare("SELECT 1 FROM heroes WHERE rc = ?").bind(h).first() ? "nosave" : back ? "nosave" : "code" }, origin, 404);
+    const [marks, [x]] = await ask(env, env.DB.prepare("SELECT k, t FROM copies WHERE hid = ? ORDER BY t DESC").bind(s.hid), env.DB.prepare("SELECT status, why FROM heroes WHERE hid = ?").bind(s.hid));
+    const one = ["d", "w"].includes(d.k) ? await env.DB.prepare("SELECT t, data FROM copies WHERE hid = ? AND k = ?").bind(s.hid, d.k).first() : null, c = one || s, off = x && x.status === "removed" && BARRED.includes(x.why) ? x.why : null;
+    let more = null, rc = null;
+    if (d.take) {
+      if (back) rc = newCode(); const nh = rc && await codeHash(rc), bad = off ? WHY.indexOf(off) : 0;
+      await env.DB.batch([env.DB.prepare("UPDATE saves SET pid = ?1, rc = COALESCE(?3, rc) WHERE hid = ?2").bind(d.id, s.hid, nh), env.DB.prepare("UPDATE heroes SET pid = ?1, upd = ?2, rc = COALESCE(?4, rc) WHERE hid = ?3").bind(d.id, now, s.hid, nh),
+        ...(back ? [env.DB.prepare("DELETE FROM moves WHERE hid = ?").bind(s.hid)] : s.pid && s.pid !== d.id ? [env.DB.prepare("INSERT INTO moves (hid, was, t) VALUES (?1, ?2, ?3) ON CONFLICT(hid) DO UPDATE SET was = ?2, t = ?3").bind(s.hid, s.pid, now)] : []),
+        ...(bad > 0 ? [env.DB.prepare("INSERT INTO clocks (pid, t, lead, bad) VALUES (?1, ?2, 0, ?3) ON CONFLICT(pid) DO UPDATE SET bad = MAX(bad, ?3)").bind(d.id, now, bad)] : [])]);
+      more = await handOver(env, s.hid) }
+    return json({ ok: 1, hid: s.hid, t: c.t, off: off || undefined, rc: rc || undefined, marks: marks.filter(m => m.t < s.t), ...(d.z && c.data.startsWith("z:") ? { z: c.data.slice(2) } : { save: await unpack(c.data) }), ...more }, origin);
+  }
+  // v1.1.6h: a new code for the same hero, for whoever has shown the old one to somebody
+  if (path === "/b/code") {
+    if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
+    const [[s], [h]] = await ask(env, env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM heroes WHERE hid = ?").bind(hid)), own = s || h;
+    if (!own || own.pid !== d.id) return json({ ok: 0, error: own ? "owner" : "none" }, origin, 403);
+    const rc = newCode(), nh = await codeHash(rc); await env.DB.batch([env.DB.prepare("UPDATE saves SET rc = ? WHERE hid = ?").bind(nh, hid), env.DB.prepare("UPDATE heroes SET rc = ? WHERE hid = ?").bind(nh, hid)]);
+    return json({ ok: 1, rc }, origin);
   }
   // v1.1.4e: open to everyone, also to players who stopped sharing: a hero can always be taken off the board
   if (path === "/b/retire") {
@@ -527,8 +614,8 @@ async function boardPost(path, d, env, origin, now, ver) {
       env.DB.prepare("INSERT INTO retired (hid, pid, ver, t, elem, cl, best, sea, card, data) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(hid) DO NOTHING")
         .bind(hid, d.id, ver, now, keep ? (h ? h.elem : p ? p.elemId : null) : null, keep ? (h ? h.cl : p ? p.cl | 0 : null) : null, keep ? (h ? h.best : p && p.achievements ? p.achievements.endlessBest | 0 : null) : null, keep && h ? h.sea : null, keep && h ? nameless(h.card) : null, data),
       env.DB.prepare("DELETE FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heads WHERE hid = ?").bind(hid),
-      env.DB.prepare("DELETE FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM tickets WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM proofs WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM fresh WHERE hid = ?").bind(hid),
-      env.DB.prepare("INSERT OR IGNORE INTO pardons (pid, season, t) SELECT pid, ?, ? FROM clocks WHERE pid = ? AND bad = 2").bind(SEASON, now, d.id), env.DB.prepare("DELETE FROM clocks WHERE pid = ? AND bad < 3").bind(d.id),   // the next hero of this browser begins clean, once
+      env.DB.prepare("DELETE FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM tickets WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM proofs WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM fresh WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM copies WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM moves WHERE hid = ?").bind(hid),
+      env.DB.prepare("INSERT OR IGNORE INTO pardons (pid, season, t) SELECT pid, ?, ? FROM clocks WHERE pid = ? AND bad IN (1, 2)").bind(SEASON, now, d.id), env.DB.prepare("DELETE FROM clocks WHERE pid = ? AND bad < 3").bind(d.id),   // the next hero of this browser begins clean, once
       ...(keep ? [env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'deleted', name = '', code = '', card = NULL, nxt = NULL, rc = NULL, upd = ? WHERE hid = ? AND pid = ?").bind(now, hid, d.id),
         ...runs.map(r => env.DB.prepare("UPDATE bossruns SET card = ? WHERE sid = ?").bind(nameless(r.card), r.sid))]
         : [env.DB.prepare("DELETE FROM bossruns WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heroes WHERE hid = ? AND pid = ?").bind(hid, d.id)])]);
@@ -550,22 +637,33 @@ async function boardPost(path, d, env, origin, now, ver) {
     }
     if (!okHid(hid) || typeof d.save !== "string" && typeof d.z !== "string") return json({ error: "input" }, origin, 400);
     if ((d.z || d.save).length > MAX_CLOUD) return json({ ok: 0, error: "size" }, origin, 413);
-    let data = null;   // v1.1.6d: the copy arrives packed (a fifth of the size) and stays so; it is opened only when it is taken back. hid is the hash of cid, so nobody else can write it
-    if (d.z) { if (typeof d.cid === "string" && hash28("poh-hero:" + d.cid) === hid && /^[A-Za-z0-9+/=]+$/.test(d.z)) data = "z:" + d.z }
-    else { let p = null; try { p = JSON.parse(d.save) } catch { } if (p && typeof p === "object" && p.era === ERA && typeof p.charId === "string" && RULES.ELEMS.includes(p.elemId) && hash28("poh-hero:" + p.charId) === hid) data = d.save }
+    let data = null, p = null;   // v1.1.6d: the copy arrives packed (a fifth of the size) and stays so. hid is the hash of cid, so nobody else can write it
+    // v1.1.6h: it is opened and held against the tables of the game (ENGINE.saveProblems, about 1.5 ms). It used to be kept as it came, so an edited save was brought back as a real one
+    const text = d.z ? /^[A-Za-z0-9+/=]+$/.test(d.z) ? await unpack("z:" + d.z) : "null" : d.save; if (text.length > 8 * MAX_CLOUD) return json({ ok: 0, error: "size" }, origin, 413); try { p = JSON.parse(text) } catch { }
+    if (p && typeof p === "object" && p.era === ERA && typeof p.charId === "string" && RULES.ELEMS.includes(p.elemId) && hash28("poh-hero:" + p.charId) === hid) data = d.z ? "z:" + d.z : d.save;
     if (!data) return json({ ok: 0, error: "save" }, origin, 400);
-    if (await isGone(env, hid)) return json({ ok: 0, error: "deleted" }, origin, 410);
-    const old = await env.DB.prepare("SELECT pid, rc, t FROM saves WHERE hid = ?").bind(hid).first();
-    const hero = await env.DB.prepare("SELECT pid, rc FROM heroes WHERE hid = ?").bind(hid).first();
+    const [[gone], [old], [hero], [elder], marks] = await ask(env, env.DB.prepare("SELECT 1 AS y FROM retired WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid, rc, t FROM saves WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid, rc FROM heroes WHERE hid = ?").bind(hid),
+      env.DB.prepare("SELECT 1 AS y FROM elders WHERE hid = ?").bind(hid), env.DB.prepare("SELECT k, t FROM copies WHERE hid = ?").bind(hid));
+    if (gone) return json({ ok: 0, error: "deleted" }, origin, 410);
     const owner = old ? old.pid : hero ? hero.pid : null;
     if (owner && owner !== d.id) return json({ ok: 0, error: "owner" }, origin, 403);      // the hero was brought back in another browser
-    if (old && now - old.t < SAVE_GAP) return json({ ok: 0, error: "rate", wait: SAVE_GAP - (now - old.t) }, origin, 429);
+    const shut = await shutOf(env, d), gap = shut ? DAY : SAVE_GAP;                         // a punished hero may still be moved to another device; one copy a day is enough for that
+    if (old && now - old.t < gap) return json({ ok: 0, error: "rate", wait: gap - (now - old.t) }, origin, 429);
+    let wrong = []; if (!shut) { let bad = null; try { bad = ENGINE.saveForged(p); wrong = ENGINE.saveProblems(p).filter(x => x !== "art numbers") } catch (e) { wrong = ["file " + String(e && e.message).slice(0, 60)] }
+      if (bad) return json({ ok: 0, error: await barForged(env, hid, d, now, ENGINE.heroCard(p), "impossible number in the save: " + bad) }, origin, 403) }
+    // a hero of today has nothing that did not come out of the game, so such a copy is not taken and the last sound one stays. An older hero may carry something odd from its first weeks:
+    // its copy is taken, but the older copies beside it stay as they are
+    if (wrong.length) { await fault(env, ver, "save", wrong[0], now); if (!elder) return json({ ok: 0, error: "check", why: partOf(wrong[0]), wait: HOUR }, origin, 400) }
     let rc = null, h = (old && old.rc) || (hero && hero.rc) || null;
     if (!h || d.need) { rc = newCode(); h = await codeHash(rc) }                            // need = this browser no longer knows its code
-    await env.DB.batch([env.DB.prepare(`INSERT INTO saves (hid, pid, rc, data, ver, t) VALUES (?,?,?,?,?,?)
+    const at = k => (marks.find(m => m.k === k) || { t: 0 }).t, roll = [];   // the newest becomes that of yesterday once a day, and that one becomes last week's once a week
+    if (old && !wrong.length && now - at("d") >= DAY && now - old.t < 30 * DAY) { const step = (k, sql) => roll.push(env.DB.prepare(`INSERT INTO copies (hid, k, t, data) ${sql} ON CONFLICT(hid, k) DO UPDATE SET t = excluded.t, data = excluded.data`).bind(hid));
+      if (at("d") && now - at("w") >= 7 * DAY) step("w", "SELECT hid, 'w', t, data FROM copies WHERE hid = ? AND k = 'd'"); step("d", "SELECT hid, 'd', t, data FROM saves WHERE hid = ?") }
+    await env.DB.batch([...roll, old && old.pid === d.id && old.rc === h ? env.DB.prepare("UPDATE saves SET data = ?, ver = ?, t = ? WHERE hid = ?").bind(data, ver, now, hid)   // one row; the indexes are left alone
+      : env.DB.prepare(`INSERT INTO saves (hid, pid, rc, data, ver, t) VALUES (?,?,?,?,?,?)
       ON CONFLICT(hid) DO UPDATE SET pid = excluded.pid, rc = excluded.rc, data = excluded.data, ver = excluded.ver, t = excluded.t`).bind(hid, d.id, h, data, ver, now),
-      env.DB.prepare("UPDATE heroes SET rc = ? WHERE hid = ? AND pid = ?").bind(h, hid, d.id),
-      env.DB.prepare("DELETE FROM saves WHERE pid = ? AND hid NOT IN (SELECT hid FROM saves WHERE pid = ? ORDER BY t DESC LIMIT ?)").bind(d.id, d.id, SAVES_KEPT)]);
+      ...(hero && hero.rc !== h ? [env.DB.prepare("UPDATE heroes SET rc = ? WHERE hid = ? AND pid = ?").bind(h, hid, d.id)] : []),
+      ...(old ? [] : [env.DB.prepare("DELETE FROM saves WHERE pid = ? AND hid NOT IN (SELECT hid FROM saves WHERE pid = ? ORDER BY t DESC LIMIT ?)").bind(d.id, d.id, SAVES_KEPT)])]);
     return json({ ok: 1, rc, t: now }, origin);
   }
   if (path === "/b/card") {   // v1.1.2c: the full card, only to fight a duel
@@ -575,10 +673,9 @@ async function boardPost(path, d, env, origin, now, ver) {
     return json({ ok: 1, card: JSON.parse(x.card || "null") }, origin);
   }
   // v1.1.6d: see fastClock. What was logged before stays; nothing more is taken
-  if (["/b/log", "/b/publish", "/b/boss", "/b/strike", "/b/ticket"].includes(path) && await fastClock(env, d, now)) { const w = d.$.fast; if (okHid(hid)) await barHero(env, hid, d.id, now, w); return json({ ok: 0, error: w }, origin, 403) }
+  if (["/b/log", "/b/publish", "/b/boss", "/b/strike", "/b/ticket"].includes(path) && await fastClock(env, d, now)) return json({ ok: 0, error: d.$.fast }, origin, 403);
   // a level that the battles of this hero cannot have given (progressDoubt): not entered, not fought for
   if ((path === "/b/publish" || path === "/b/boss") && d.prog && d.card && ENGINE.progressDoubt({ ...d.prog, cl: d.card.cl, ml: d.card.ml })) return json({ ok: 0, error: "progress" }, origin, 400);
-  if (path === "/b/proof") { const x = await proofGo(env, d, now); return json(x, origin, x.error ? 403 : 200) }
   if (path === "/b/ticket") { const x = await ticket(env, d, now); return json(x, origin, x.error ? 403 : 200) }
   if (path === "/b/log") {
     if (!okHid(hid) || !Array.isArray(d.ev)) return json({ error: "input" }, origin, 400);
@@ -625,7 +722,8 @@ async function boardPost(path, d, env, origin, now, ver) {
     // v1.1.2c: clears off the chain are simply not counted; the entry stays on the board with its counted best
     const listed = hero && hero.season === SEASON && hero.status !== "removed";
     // an entry on the board follows its logged season best
-    if (listed) rows.push(env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN why = 'imported save' THEN ? WHEN ? AND why = 'older save' THEN NULL WHEN why = 'no clears' AND ? >= 20 THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?").bind(top, hero.why === IMPORTED ? verdict(cardOf(hero.card)) : null, broke ? 0 : 1, Math.max(top, hero.best || 0), last ? last.h : null, now, hid));
+    // v1.1.6h: written only when something of it changes
+    if (listed && (top > (hero.best || 0) || hero.why === IMPORTED || !broke && hero.why === "older save" || hero.why === UNSEEN && Math.max(top, hero.best || 0) >= BOARD_FROM)) rows.push(env.DB.prepare("UPDATE heroes SET best = MAX(best, ?), why = CASE WHEN why = 'imported save' THEN ? WHEN ? AND why = 'older save' THEN NULL WHEN why = 'no clears' AND ? >= 20 THEN NULL ELSE why END, head = ?, upd = ? WHERE hid = ?").bind(top, hero.why === IMPORTED ? verdict(cardOf(hero.card)) : null, broke ? 0 : 1, Math.max(top, hero.best || 0), last ? last.h : null, now, hid));
     const gi = clean.length ? addFps(hd.gi, clean) : hd.gi;
     if (added) rows.push(HEAD_SET(env, hid, { ...last, hi: Math.max(hd.hi || 0, top), hiat: top > (hd.hi || 0) ? now : hd.hiat, good: clean.length ? now : hd.good, gi, hr, n: inHour + added }));
     if (rows.length) await env.DB.batch(rows);
@@ -640,7 +738,7 @@ async function boardPost(path, d, env, origin, now, ver) {
   if (path === "/b/publish") {
     if (!okHid(hid)) return json({ error: "hid" }, origin, 400);
     if (await isGone(env, hid)) return json({ ok: 0, error: "deleted" }, origin, 410);
-    const c = d.card; if (forged(c)) return json({ ok: 0, error: await barForged(env, hid, d, now) }, origin, 403);
+    const c = d.card; if (forged(c)) return json({ ok: 0, error: await barForged(env, hid, d, now, c) }, origin, 403);
     const bad = cardProblem(c);
     if (bad) return json({ ok: 0, error: "card", why: partOf(bad) }, origin, 400);
     { const w = await barFresh(env, hid, c, d.src, true, d, now); if (w) return json({ ok: 0, ...w }, origin, w.error === "ticket" ? 409 : 403) }
@@ -689,7 +787,7 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (d.eng !== ENGINE.ENGINE_VER) return json({ ok: 0, error: "version" }, origin, 409);
     if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
     if (await isGone(env, hid)) return json({ ok: 0, error: "deleted" }, origin, 410);
-    if (forged(d.card)) return json({ ok: 0, error: await barForged(env, hid, d, now) }, origin, 403);
+    if (forged(d.card)) return json({ ok: 0, error: await barForged(env, hid, d, now, d.card) }, origin, 403);
     const bad = cardProblem(d.card);
     const [[h], [held], , [n]] = await ask(env, env.DB.prepare("SELECT pid, status, why, season FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid),
       // a new battle closes the one left open: it can no longer be sent. Leaving battles until the dice look good stops after ten in an hour
@@ -720,9 +818,14 @@ async function boardPost(path, d, env, origin, now, ver) {
     }
     if (q.st) return json({ ok: 0, error: q.st === 3 ? "closed" : "dup" }, origin, 409);
     if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
-    const close = (st, dmg, turns, note) => env.DB.prepare("UPDATE bossruns SET st = ?, dmg = ?, turns = ?, note = ?, card = NULL WHERE sid = ? AND st = 0").bind(st, dmg, turns, note, d.sid);
+    // v1.1.6h: a refused battle keeps its card and its skills for three days, so it can be seen what was wrong with it
+    const close = (st, dmg, turns, note) => st === 2 ? env.DB.prepare("UPDATE bossruns SET st = 2, note = ?, acts = ? WHERE sid = ? AND st = 0").bind(note, String(d.acts || "").slice(0, 6000), d.sid) : env.DB.prepare("UPDATE bossruns SET st = ?, dmg = ?, turns = ?, note = ?, card = NULL WHERE sid = ? AND st = 0").bind(st, dmg, turns, note, d.sid);
     if (now - q.t > RUN_LIFE) { await close(3, null, null, "late").run(); return json({ ok: 0, error: "late" }, origin) }
-    if (now - q.t < String(d.acts || "").length * ACT_MS) { await close(2, null, null, "fast").run(); return json({ ok: 0, error: "mismatch", why: "fast" }, origin) }
+    if (now - q.t < String(d.acts || "").length * ACT_MS) {
+      // v1.1.6h: the server's own clock says that this many skills cannot have been pressed since the battle began. Five times in a day is a page that runs faster than time
+      const n = (await ask(env, close(2, null, null, "fast"), env.DB.prepare("SELECT COUNT(CASE WHEN note = 'fast' THEN 1 END) AS n FROM bossruns WHERE pid = ? AND t > ?").bind(d.id, now - DAY)))[1][0];
+      if (n && n.n >= FAST_DAY) return json({ ok: 0, error: await punish(env, q.hid, d, now, CLOCK, `${n.n} season boss battles faster than the game in a day`, cardOf(q.card)) }, origin, 403);
+      return json({ ok: 0, error: "mismatch", why: "fast" }, origin) }
     const out = ENGINE.replaySeason({ card: JSON.parse(q.card), seed: q.seed, acts: d.acts });
     if (!out.ok || out.res.dmg !== d.dmg) { await close(2, null, null, out.error || "damage").run(); return json({ ok: 0, error: "mismatch", why: out.error || "damage" }, origin) }
     // the best battle of a hero is kept whole (card, seed, skills pressed): everyone can fight it again with /b/run and find the same number
@@ -797,7 +900,7 @@ async function serve(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": allowed ? origin : "null", "access-control-allow-methods": "POST, GET",
       "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
-    if (req.method === "GET" && url.pathname === "/config") return json({ pause: PAUSED, eng: ENGINE.ENGINE_VER, season: SEASON }, allowed ? origin : "*");
+    if (req.method === "GET" && url.pathname === "/config") { const u = await gaugeOf(env, Date.now()); return json({ pause: PAUSED, eng: ENGINE.ENGINE_VER, season: SEASON, day: { rows: u.w, calls: u.c, of: FULL, load: u.v } }, allowed ? origin : "*") }
     if (req.method === "GET" && url.pathname.startsWith("/b/")) return boardGet(url, env, allowed ? origin : "*");
     if (req.method === "GET" || req.method === "HEAD") return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });   // an address without a file
     if (req.method !== "POST") return json({ error: "method" }, null, 405);
@@ -809,24 +912,33 @@ async function serve(req, env) {
     if (!okId(d.id)) return json({ error: "id" }, origin, 400);
     const now = Date.now(), ver = String(d.v || "").slice(0, 16), ip = req.headers.get("cf-connecting-ip") || null; d.$ = { ip };
     // v1.1.6d: what used to be four or five calls comes as one: q holds the single questions, a their answers in the same order. The agreement and the clock are looked up once
+    // v1.1.6h: a punished browser is turned away here, for one row read. What it may still do: ask where its hero is, fetch it with the code, keep one copy a day, delete, write to me
+    if (url.pathname === "/sync" || BOARD_ONLY.has(url.pathname)) { await eraReady(env); const off = await shutOf(env, d);
+      if (off && url.pathname !== "/sync") return json({ ok: 0, error: off }, origin, 403);
+      if (off && Array.isArray(d.q)) { const { q, ...all } = d, a = []; for (const x of q.slice(0, 8)) { const p = String(x && x.p || ""); if (p !== "/b/save") { a.push(p === "/e" ? { ok: 1, shut: 1, _status: 200 } : { ok: 0, error: off, _status: 403 }); continue }
+        const r = await one(p, { ...x, ...all, $: d.$ }, env, origin, now, ver); a.push({ ...await r.json(), gv: undefined, _status: r.status }) } return json({ a, shut: 1 }, origin) } }
     if (url.pathname === "/sync") {
-      const { q, ...all } = d, $ = { ip }, a = []; if (!Array.isArray(q) || q.length > 8) return json({ error: "input" }, origin, 400);
+      const { q, ...all } = d, $ = d.$, a = []; if (!Array.isArray(q) || q.length > 8) return json({ error: "input" }, origin, 400);
       // v1.1.6f: what the tickets tell is judged before the clears of the same parcel are counted; the answers keep the order of the questions
       const first = i => q[i] && q[i].p === "/b/log" ? 1 : 0;
       for (const i of q.map((_, i) => i).sort((x, y) => first(x) - first(y) || x - y)) { const x = q[i], p = String(x && x.p || ""); if (!SYNC.has(p)) { a[i] = { error: "route", _status: 404 }; continue }
         const r = await one(p, { ...x, ...all, $ }, env, origin, now, ver); a[i] = { ...await r.json(), gv: undefined, _status: r.status } }
-      return json({ a }, origin);
+      return json({ a, ease: await loadOf(env, now) > 1 ? 1 : undefined }, origin);   // ease: the day is nearly used up; the game sends half as often
     }
     return one(url.pathname, d, env, origin, now, ver);
 }
+const BOARD_ONLY = new Set(["/b/log", "/b/ticket", "/b/publish", "/b/boss", "/b/strike", "/b/duel", "/b/battle", "/b/proof", "/b/card"]);
+const heard = new Map();   // pid -> events of this hour not yet in the table meter
+// v1.1.6h: errors of the game, counted: the same message of the same version and kind of browser is one row
+const fault = (env, ver, br, msg, now) => env.DB.prepare("INSERT INTO faults (k, ver, br, msg, n, first, last) VALUES (?1, ?2, ?3, ?4, 1, ?5, ?5) ON CONFLICT(k) DO UPDATE SET n = n + 1, last = ?5").bind(hash28(`${ver}|${br}|${msg}`).slice(0, 16), ver, br, msg, now).run().catch(() => { });
 const SYNC = new Set(["/e", "/b/log", "/b/ticket", "/b/publish", "/b/save"]);
 async function one(path, d, env, origin, now, ver) {
 
     if (path === "/e") {
       if (!Array.isArray(d.ev)) return json({ error: "ev" }, origin, 400);
       const ev = d.ev.filter(validEvent).slice(0, MAX_EV); if (!ev.length) return json({ ok: 0, pause: PAUSED }, origin);
-      await fastClock(env, d, now).catch(() => { });   // events are kept either way: they are how it is seen
-      const m = await meterOf(env, d), hr = hourOf(now), n = m.hr === hr ? m.n : 0;
+      if (await fastClock(env, d, now).catch(() => false)) return json({ ok: ev.length, shut: 1, pause: PAUSED }, origin);   // v1.1.6h: nothing more is kept of a punished browser
+      const m = await meterOf(env, d), hr = hourOf(now), mine = heard.get(d.id), more = mine && mine.hr === hr ? mine.n : 0, n = (m.hr === hr ? m.n : 0) + more;
       // above the hourly limit the parcel is let go and the game told so: answering "later" made every game send it again and again
       if (n >= EV_HOUR && !ev.some(e => e.k === "consent")) return json({ ok: 0, full: 1, pause: PAUSED }, origin);
       if (!d.g && n >= OLD_EVENTS && !ev.some(e => e.k === "consent")) return json({ error: "rate", wait: OLD_WAIT }, origin, 429);
@@ -841,8 +953,14 @@ async function one(path, d, env, origin, now, ver) {
       const s = ev.map(e => e.s), s0 = Math.min(...s), s1 = Math.max(...s, ...ev.map(e => num(e.s1, 0, 1e9) ? e.s1 : 0));
       await env.DB.batch([env.DB.prepare("INSERT INTO evb (pid, s0, s1, ver, n, data, rcv) VALUES (?,?,?,?,?,?,?) ON CONFLICT(pid, s0) DO UPDATE SET s1 = excluded.s1, n = excluded.n, data = excluded.data WHERE excluded.s1 > evb.s1")
         .bind(d.id, s0, s1, ver, ev.length, JSON.stringify(ev), now),
-        env.DB.prepare("INSERT INTO meter (pid, hr, n, l2) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(pid) DO UPDATE SET n = CASE WHEN hr = ?2 THEN n + ?3 ELSE ?3 END, hr = ?2, l2 = MAX(l2, ?4)").bind(d.id, hr, ev.length, l2)]);
+        // v1.1.6h: the count for the hourly limit is written down in steps of 100 events
+        ...(l2 > (m.l2 ? 1 : 0) || more + ev.length >= 100 ? [env.DB.prepare("INSERT INTO meter (pid, hr, n, l2) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(pid) DO UPDATE SET n = CASE WHEN hr = ?2 THEN n + ?3 ELSE ?3 END, hr = ?2, l2 = MAX(l2, ?4)").bind(d.id, hr, more + ev.length, l2)] : [])]);
+      if (heard.size > 500) heard.clear(); heard.set(d.id, { hr, n: l2 > (m.l2 ? 1 : 0) || more + ev.length >= 100 ? 0 : more + ev.length });
       return json({ ok: ev.length, pause: PAUSED }, origin);
+    }
+    if (path === "/x") {   // v1.1.6h: sent by the game when something of it breaks, at most five times a visit. No id is stored with it
+      const msg = String(d.msg || "").replace(/https?:\/\/\S+\/|[a-z0-9]{14,}/gi, "").slice(0, 400), br = String(d.br || "").replace(/[^A-Za-z0-9 .]/g, "").slice(0, 24), k = d.id + hourOf(now), n = (heard.get(k) || { n: 0 }).n;
+      if (msg.length < 3 || !await hasL2(env, d) || n >= 10) return json({ ok: 0 }, origin); heard.set(k, { hr: 0, n: n + 1 }); await fault(env, String(d.g || "").slice(0, 12), br, msg, now); return json({ ok: 1 }, origin);
     }
     if (path === "/f") {
       const kind = ["bug", "idea", "balance", "other"].includes(d.kind) ? d.kind : "other";
@@ -857,11 +975,12 @@ async function one(path, d, env, origin, now, ver) {
       return json({ ok: 1 }, origin);
     }
     if (path === "/forget") {
+      // v1.1.6h: the short record of a punishment stays until the season is over (clocks.bad, pardons, cases, marks), as the text the player agreed to says: deleting used to wipe it out
       // the browser's events, feedback, heroes and their clears go; PvP battle rows hold no browser id and stay as balance data
       await eraReady(env); list = null;
       for (const t of OLD_TABLES) if (!/^clears/.test(t)) try { await env.DB.prepare(`DELETE FROM ${t} WHERE pid = ?`).bind(d.id).run() } catch { }   // until the nightly clean-up has dropped them
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
-      await env.DB.batch([env.DB.prepare("DELETE FROM tickets WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM proofs WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM fresh WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM sources WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM evb WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM meter WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM clocks WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM nets WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM agreed WHERE pid = ?").bind(d.id),
+      await env.DB.batch([env.DB.prepare("DELETE FROM tickets WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM proofs WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM fresh WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM sources WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM evb WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM meter WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM clocks WHERE pid = ? AND bad = 0").bind(d.id), env.DB.prepare("DELETE FROM copies WHERE hid IN (SELECT hid FROM saves WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM moves WHERE hid IN (SELECT hid FROM saves WHERE pid = ?1) OR was = ?1").bind(d.id), env.DB.prepare("DELETE FROM nets WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM agreed WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM feedback WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM duels WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM bossruns WHERE pid = ?").bind(d.id),
@@ -869,7 +988,7 @@ async function one(path, d, env, origin, now, ver) {
         env.DB.prepare("DELETE FROM retired WHERE pid = ?").bind(d.id),
         ...(hs.results || []).map(r => env.DB.prepare("DELETE FROM heads WHERE hid = ?").bind(r.hid)),
         env.DB.prepare("DELETE FROM heroes WHERE pid = ?").bind(d.id)]);
-      return json({ ok: 1 }, origin);
+      heard.delete(d.id); return json({ ok: 1 }, origin);
     }
     // v1.1.5c: games before 1.1.5c (they do not send g) ask to be entered again after every stage as long as the answer is no. One open tab on Auto asked 100,000 times a day.
     // They are told that the entry waits, which is true: it goes up once the page has been loaded again. They then ask once in ten minutes
@@ -882,26 +1001,34 @@ async function one(path, d, env, origin, now, ver) {
 }
 // v1.1.4e: when the database cannot answer (the daily limit, an outage) the game is told to wait; there is no "ok", so it keeps what it wanted to send
 export default {
-  async fetch(req, env) {
-    try { return await serve(req, env) } catch (e) {
+  async fetch(req, env, ctx) {
+    count.c++; env = metered(env);
+    try { const r = await serve(req, env); if (count.w >= 150 || count.c >= 60) { const t = tell(env, Date.now()); if (ctx && ctx.waitUntil) ctx.waitUntil(t); else await t } return r } catch (e) {
       const origin = req.headers.get("origin"), full = /limit/i.test(String(e && e.message)); console.error(e);
       return json({ error: "busy", wait: full ? 15 * 60e3 : 60e3 }, req.method === "GET" ? "*" : ORIGINS.includes(origin) ? origin : null, 503);
     }
   },
   // v1.1.6d: every night (wrangler.jsonc → triggers). What stays: heroes, the best battle of each, saves, tickets, duels in pvp, and play data of the last 120 days
   async scheduled(evt, env) {
-    await eraReady(env); const now = Date.now(), ago = n => now - n * 24 * HOUR;
+    env = metered(env); await eraReady(env); const now = Date.now(), ago = n => now - n * 24 * HOUR;
     if (!await env.DB.prepare("SELECT 1 FROM eras WHERE n = 5").first()) {   // once: see OLD_TABLES, and the play data from before v1.1.5b
       await env.DB.batch([env.DB.prepare("DROP VIEW IF EXISTS stages"), env.DB.prepare("DROP VIEW IF EXISTS events_all"), ...OLD_TABLES.map(t => env.DB.prepare(`DROP TABLE IF EXISTS ${t}`)), env.DB.prepare(EVENTS_ALL), env.DB.prepare(STAGES),
         env.DB.prepare("DELETE FROM evb WHERE rcv < COALESCE((SELECT t FROM eras WHERE n = 3), 0)"), env.DB.prepare("INSERT INTO eras (n, t) VALUES (5, ?)").bind(now)]);
     }
     await env.DB.batch([
       env.DB.prepare("DELETE FROM duels WHERE t < ? OR st > 0 AND t < ?").bind(now - DUEL_KEEP, ago(2)),
-      env.DB.prepare("DELETE FROM bossruns WHERE acts IS NULL AND t < ?").bind(ago(3)),   // the best battle of a hero keeps its skills and stays
-      env.DB.prepare("DELETE FROM clocks WHERE bad = 0 AND t < ?").bind(ago(30)), env.DB.prepare("DELETE FROM clocks WHERE bad = 3 AND pid NOT IN (SELECT pid FROM pardons WHERE season = ?)").bind(SEASON), env.DB.prepare("DELETE FROM pardons WHERE season != ?").bind(SEASON), env.DB.prepare("DELETE FROM nets WHERE t < ? AND bar < ?").bind(ago(30), now), env.DB.prepare("DELETE FROM netbars WHERE until < ?").bind(now),
+      env.DB.prepare("DELETE FROM bossruns WHERE (acts IS NULL OR st != 1) AND t < ?").bind(ago(3)),   // the best battle of a hero keeps its skills and stays
+      env.DB.prepare("DELETE FROM clocks WHERE bad = 0 AND t < ?").bind(ago(30)), env.DB.prepare("DELETE FROM clocks WHERE bad = 3 AND pid NOT IN (SELECT pid FROM pardons WHERE season = ?1) AND pid NOT IN (SELECT pid FROM cases WHERE season = ?1)").bind(SEASON), env.DB.prepare("DELETE FROM pardons WHERE season != ?").bind(SEASON), env.DB.prepare("DELETE FROM nets WHERE t < ? AND bar < ?").bind(ago(30), now), env.DB.prepare("DELETE FROM netbars WHERE until < ?").bind(now),
       env.DB.prepare("DELETE FROM evb WHERE rcv < ?").bind(ago(120)),
       env.DB.prepare("UPDATE feedback SET save = NULL WHERE save IS NOT NULL AND rcv < ?").bind(ago(120)),
       env.DB.prepare("UPDATE retired SET data = NULL WHERE data IS NOT NULL AND t < ?").bind(ago(120)),
-      env.DB.prepare("DELETE FROM saves WHERE t < ?").bind(ago(330))]);
+      env.DB.prepare("DELETE FROM saves WHERE t < ?").bind(ago(330)), env.DB.prepare("DELETE FROM copies WHERE hid NOT IN (SELECT hid FROM saves)"), env.DB.prepare("DELETE FROM moves WHERE t < ?").bind(now - BACK),
+      env.DB.prepare("DELETE FROM faults WHERE last < ?").bind(ago(60)), env.DB.prepare("DELETE FROM gauge WHERE day < ?").bind(Math.floor(now / DAY) - 60),
+      // v1.1.6h: the record of a punishment goes with its season
+      env.DB.prepare("DELETE FROM marks WHERE hid IN (SELECT hid FROM cases WHERE season != ?)").bind(SEASON), env.DB.prepare("DELETE FROM cases WHERE season != ?").bind(SEASON)]);
+    // v1.1.6h: three days after a punishment the heavy rows of that hero go. The case, the marks, its line in heroes and its newest copy stay: enough to know it again, and for its player to go on
+    const of = "SELECT hid FROM cases WHERE light = 0 AND t < ?1";
+    await env.DB.batch([...["tickets", "sources", "proofs", "fresh", "heads", "copies", "bossruns"].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE hid IN (${of})`).bind(ago(3))),
+      env.DB.prepare("DELETE FROM evb WHERE pid IN (SELECT c.pid FROM cases c JOIN clocks k ON k.pid = c.pid WHERE c.light = 0 AND c.t < ?1 AND k.bad > 0)").bind(ago(3)), env.DB.prepare("UPDATE cases SET light = 1 WHERE light = 0 AND t < ?1").bind(ago(3))]);
   },
 };

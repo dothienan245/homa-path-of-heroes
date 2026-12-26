@@ -67,7 +67,6 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
         </div>
       </div>
       {blessMissing(player)>0&&!hasPausedRun&&<button className="btn btn--sm btn--primary hc-bless" onClick={onBless}>{`${blessMissing(player)} blessings to choose`}</button>}
-      <CloudNote cid={player.charId} onOpen={onRecover} flash={flash}/>
       <div className="ph-x"><StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/></div>
       <div className="hc-io">
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>

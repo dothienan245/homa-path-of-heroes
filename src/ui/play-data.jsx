@@ -1,40 +1,37 @@
-// v1.1.0: play data — asking, the settings panel and feedback
-// v1.1.3b: one form and one answer for everything (it used to be two questions: a summary, then detailed fights)
-const TEL_TXT={t:"Play for the Hero Board?",
-  // v1.1.6b: the short form is read by everybody, the full list opens under it
-  why:"The server checks every hero on the board with its play data, so nobody gets there with an edited save. The data also helps to balance the game. Without it you can still play the story, Endless and the Hunts.",
-  get:["Your hero can stand on the Hero Board and fight duels, and your season boss battles are recorded. Only gear that drops after you agree counts","A recovery code brings your hero back on another device"],
-  sent:["How you play: stages, time taken, level, arts and gear","Your hero card, once you clear Endless stage 20","Duels and season boss battles. Others can watch your best one against the boss","A copy of your save","A one-way code of your network address, against edited saves. It is kept for 30 days, the address itself never"],
-  what:["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser",
-    "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off","Each fall: stage, wave, whether it was a boss, and what you chose next","Rank-ups and Gear Advisor use",
-    "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results",
-    "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats",
-    "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device",
-    "If you delete a character: one copy of its data without its name, for balance work",
-    "The code of your network address: when a save was edited again and again, new heroes from the same network wait a week before they can stand on the board. Heroes that were there before are not touched",
-    "Duel results are kept by season and version, without the browser code"]};
+// v1.1.6h: the agreement that opens the game, what is kept about a player, and feedback. One form and one answer for everything; the full list says what is kept and for how long.
+// Whoever adds a kind of data adds it here as well and raises NET_VER (net/telemetry.js), so everybody is asked again
+const TEL_TXT={a:["Your save, so a recovery code can bring the hero back","The battles you fought, what dropped, and your hero card","A one-way code of your network address, deleted after 30 days"],
+  b:["The stages you lose and what you choose next","How long you play and how many heroes you have made","How you use the Gear Advisor"],
+  full:[["Save copies: the newest, yesterday's and last week's","until you delete the hero, or after 330 days without playing"],
+    ["What you won and where each piece dropped","as long as the hero exists"],
+    ["Your hero card and your best season boss battle, which other players can see","as long as the hero exists; other boss battles 3 days"],
+    ["Duel results, without your browser code","kept by season"],
+    ["Stages won and lost, time taken, HP lost, level, Power, choices, play time","120 days"],
+    ["A one-way code of your network address, never the address itself","30 days"],
+    ["Errors of the game with its version and the kind of browser, without your browser code","60 days after the last one"],
+    ["A deleted hero: one copy without its name, for balance work","120 days"],
+    ["After an edited save or a sped-up page: a short record of the browser, the network code, the hero and its gear","until the season is over, also if you delete your data"]]};
 const TelList=({t,l})=><div><div className="fs-sm mb-1"><b>{t}</b></div><ul className="tel-ul">{l.map(w=><li key={w}>{w}</li>)}</ul></div>;
-function TelInfo(){return <React.Fragment>
-  <p>{TEL_TXT.why}</p>
-  <div className="tel-2"><div><TelList t="What you get" l={TEL_TXT.get}/><p className="fs-sm">Data on how you use an online service counts as sensitive in Vietnam, so nothing is sent before you agree. No real name, e-mail or device details. Stop or delete it at any time: Settings → Play data.</p></div><TelList t="What is sent" l={TEL_TXT.sent}/></div>
-  <details><summary className="fs-sm">See the full list</summary><ul className="tel-ul mt-1">{TEL_TXT.what.map(w=><li key={w}>{w}</li>)}</ul></details>
-</React.Fragment>}
-// v1.1.6g: one of two answers, both of them open the game
-function TelAsk({onYes,onNo}){
-  return <Win title={TEL_TXT.t} size="l" cls="tel-ask" role="alertdialog" foot={<React.Fragment><button className="btn" onClick={onNo}>Play without the board</button>
-      <button className="btn btn--primary" onClick={onYes}>Agree and play for the board</button></React.Fragment>}><TelInfo/></Win>}
-function DataModal({p,onClose,flash}){
-  const[,bump]=useState(0);const[sure,setSure]=useState(false);const st=TEL.stateAll();
-  const set=yes=>{TEL.consentAll(yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes)TEL.l1(p);bump(v=>v+1)};
-  const foot=!sure?<button className="btn btn--danger" onClick={()=>setSure(true)}>Delete my shared data</button>
-    :<React.Fragment><button className="btn" onClick={()=>setSure(false)}>Cancel</button>
-      <button className="btn btn--danger" onClick={()=>{BOARD.forgetLocal();TEL.forget().then(ok=>flash(ok?"Your shared data was deleted":"Could not reach the server; sharing is off, try deleting again later"));setSure(false);bump(v=>v+1)}}>Delete</button></React.Fragment>;
-  return <Win title="Play data" size="l" cls="tel-m" onClose={onClose} foot={foot} note={sure?<span>Delete everything this browser has sent and stop sharing?</span>:<span className="fs-xs c-2">{`Browser code: ${TEL.id()}. Data is kept for at most 12 months.`}</span>}>
-    <div className="inset tel-row"><div className="f1 mw0"><div className="fs-md"><b>Share my play data</b></div>
-      <div className="fs-xs c-2">{st==="yes"?"Sharing":st==="part"?"Sharing the summary only (your earlier answer)":"Not sharing"}</div></div>
-      {st==="part"&&<button className="btn btn--sm" onClick={()=>set(true)}>Share everything</button>}
-      <button className={`btn btn--sm${st==="yes"?" is-sel":""}`} aria-pressed={st==="yes"} onClick={()=>set(!st)}>{st==="part"?"Turn off":st?"On":"Off"}</button></div>
-    <TelInfo/></Win>}
+const TelFull=()=><ul className="tel-ul tel-full">{TEL_TXT.full.map(([w,t])=><li key={w}><span>{w}</span><span className="c-2">{" · "}<span>{t}</span></span></li>)}</ul>;
+// nothing of the game is shown before the answer; a no leaves the hero in the browser as it is
+function TelGate({onYes,back}){const[no,setNo]=useState(false),[full,setFull]=useState(false);
+  if(no)return <Win title="You cannot enter the game yet" size="s" role="alertdialog" foot={<button className="btn btn--primary" onClick={()=>setNo(false)}>Read again and agree</button>}>
+    <p className="mb-2">The game can only be played once you agree to share your data.</p>
+    {back&&<p>Your hero is still in this browser, untouched. As soon as you agree, you go on from where you stopped.</p>}</Win>;
+  return <Win title="Share your data to play" size="l" cls={`pact${full?" pact-all":""}`} role="alertdialog" foot={<React.Fragment><button className="btn" onClick={()=>setNo(true)}>Do not agree</button>
+      <button className="btn btn--primary" onClick={onYes}>Agree and play</button></React.Fragment>}>
+    <p>The server keeps your hero for you and stops edited saves, so it needs your agreement before you enter.</p>
+    {full?<div className="inset pact-f"><TelFull/></div>:<div className="tel-2 pact-2"><section className="inset"><TelList t="Keeping your hero, stopping cheating" l={TEL_TXT.a}/></section><section className="inset"><TelList t="Balancing the game" l={TEL_TXT.b}/></section></div>}
+    <p className="fs-sm">Other players can see your hero card and your best season boss battle. Your real network address is not stored.</p>
+    <p className="fs-sm">To stop playing and delete your data, go to Settings. If you are under 18, read this with a parent first.</p>
+    <button className="btn-link fs-sm" aria-expanded={full} onClick={()=>setFull(v=>!v)}>{full?"Show the short list":"See the full list"}</button></Win>}
+function DataModal({onClose,onStop}){const[sure,setSure]=useState(false),[busy,setBusy]=useState(false);
+  const foot=!sure?<button className="btn btn--danger" onClick={()=>setSure(true)}>Stop playing and delete my data…</button>
+    :<React.Fragment><button className="btn" onClick={()=>setSure(false)}>Cancel</button><button className="btn btn--danger" disabled={busy} onClick={()=>{setBusy(true);onStop()}}>Delete and leave the game</button></React.Fragment>;
+  return <Win title={sure?"Stop playing and delete your data?":"Your data"} size="l" cls="tel-m" onClose={onClose} foot={foot} note={sure?null:<span className="fs-xs c-2">{`Browser code: ${TEL.id()}`}</span>}>
+    {sure?<React.Fragment><p className="mb-2">The server deletes your save copies, battles, hero card and play data. Your recovery code stops working and the hero leaves the Hero Board.</p>
+        <p>The hero stays in this browser. If you agree again later you can play on with it, but its Epic gear and better no longer counts for the Hero Board, because the server no longer knows where it came from.</p></React.Fragment>
+      :<React.Fragment><p className="mb-2 fs-sm">This is everything the server keeps about you, and for how long.</p><TelFull/></React.Fragment>}</Win>}
 function FeedbackModal({onClose,flash,ctx}){
   const[kind,setKind]=useState("bug");const[text,setText]=useState("");const[info,setInfo]=useState(true);const[withSave,setWithSave]=useState(false);const[busy,setBusy]=useState(false);
   const send=()=>{if(text.trim().length<3||busy)return;setBusy(true);

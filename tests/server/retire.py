@@ -8,7 +8,7 @@ exec(src.split("ok = True\n")[0]); ok = True
 def check(name, cond, info=""):
     global ok; ok = ok and bool(cond); print(("PASS " if cond else "FAIL ") + name, info if not cond else "")
 sql = lambda q: json.loads(call("/__all", q, "POST")[1])
-def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testretire{i}aaaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}}))"
+def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testretire{i}aaaaa',seq:0,out:[],chars:{{}},nChar:0,l1:'yes',l2:'yes',v1:'9',v2:'9'}}))"
 def up(P): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
 import base64, gzip
 def unz(t): return gzip.decompress(base64.b64decode(t[2:])).decode() if t and t.startswith("z:") else t

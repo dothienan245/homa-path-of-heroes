@@ -224,7 +224,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
         </div>
         <div className="cards">
           <ActorCard side="left" name={run.heroName||"Player"} icon={heroIc} elemId={elem?.id} hp={hp} maxHp={maxHp} shield={run.shield}
-            fx={playerEffects(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span> · </span><span>{REALMS[rr]}</span><span> · </span><b className="c-g">{`Power ${pw}`}</b></>}/>
+            fx={playerEffects(run)} info={pInfo} acting={nextKey==="player"} sub={<>{`Lv.${cl}`}<span className="ph-x"> · </span><span className="ph-x">{REALMS[rr]}</span><span> · </span><b className="c-g" title={pw}>{`Power ${shortPow(pw)}`}</b></>}/>
         </div>
         <div className="skills2" style={{"--ecol":elem?.color}}>
           {moves.filter(Boolean).map((m,mi)=>{const onCd=(m.currentCd||0)>0;

@@ -40,7 +40,7 @@ try:
         gs = []
         for i, size in enumerate(((1440, 900), (844, 390))):
             g = Game(pw, os.path.join(ROOT, "index.html"), f"s{i}", lang="vi" if OUT else "en", viewport={"width": size[0], "height": size[1]}); wire(g); g.open(); gs.append(g)
-            g.page.evaluate(f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testseason{i}aaaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}}))"); g.page.reload(); g.page.wait_for_function("()=>typeof BOARD!=='undefined'")
+            g.page.evaluate(f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testseason{i}aaaaa',seq:0,out:[],chars:{{}},nChar:0,l1:'yes',l2:'yes',v1:'9',v2:'9'}}))"); g.page.reload(); g.page.wait_for_function("()=>typeof BOARD!=='undefined'")
         a, b = gs[0].page, gs[1].page
         A = a.evaluate(MAKE, ["flame", "fire", 24]); B = b.evaluate(MAKE, ["iron", "metal", 22]); check("both heroes entered", A[1] and B[1], (A, B))
         f = a.evaluate(FIGHT); age(); check("a battle ends and has damage", f.get("phase") == "season_end" and f["r"]["dmg"] > 0, f)

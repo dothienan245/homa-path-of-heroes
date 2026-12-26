@@ -12,18 +12,22 @@ const BOTS=+process.argv[2]||12,ROUNDS=+process.argv[3]||40;let R=E.createRNG(42
 const VER=/CHANGE_LOGS=\[\s*\{ver:"([^"]+)"/.exec(fs.readFileSync(path.join(ROOT,"src/ui/changelog.jsx"),"utf8"))[1];
 const post=async(id,p,o)=>{const r=await W.fetch(new Request("http://w"+p,{method:"POST",headers:{origin:"http://localhost:8765","content-type":"text/plain","cf-connecting-ip":"203.0.113."+(id.charCodeAt(12)%9)},body:JSON.stringify({v:TELV,g:VER,era:2,id,nt:1,n:Date.now(),...o})}),env);return r.json()};
 const TELV=+(/TEL_VER\s*=\s*("?)([\w.]+)\1/.exec(fs.readFileSync(path.join(ROOT,"src/net/telemetry.js"),"utf8"))||[])[2]||(/TEL_VER\s*=\s*"([^"]+)"/.exec(fs.readFileSync(path.join(ROOT,"src/net/telemetry.js"),"utf8"))||[])[1];
-const parts=(p,hid)=>{const t=p.tk,q=[];if(t&&t.pv)q.push({p:"/b/ticket",hid,k:t.pv.k,log:t.pv.log});else if(t&&t.nx&&t.n>(t.told||0))q.push({p:"/b/ticket",hid,k:t.k,log:t.log});
-  if(!t||!t.s)q.push({p:"/b/ticket",hid,best:60,old:[]});else if(!t.nx&&t.n>0)q.push({p:"/b/ticket",hid,k:t.k,tv:t.v,rate:t.rate,log:t.log,bs:t.bs,cs:t.cs});return q};
+const parts=(p,hid,done)=>{const t=p.tk,q=[];if(t&&t.pv)q.push({p:"/b/ticket",hid,k:t.pv.k,log:t.pv.log});else if(t&&t.nx&&t.n>(t.told||0))q.push({p:"/b/ticket",hid,k:t.k,log:t.log});
+  if(!t||!t.s)q.push({p:"/b/ticket",hid,best:60,old:[]});else if(!t.nx&&t.n>0)q.push({p:"/b/ticket",hid,k:t.k,tv:t.v,rate:t.rate,log:t.log,bs:t.bs,cs:t.cs,done});return q};
 const bagEquip=p=>(p.inventory||[]).filter(x=>x.type==="equip"),bagArts=p=>(p.inventory||[]).filter(x=>x.type==="martial");
 const put=(p,out,...inn)=>({...p,inventory:[...p.inventory.filter(x=>!out.includes(x)),...inn.filter(Boolean)]});
-let bad=0,seen={tickets:0,clears:0,boss:0,fused:0,bought:0,reforged:0,lost:0,partial:0};const wrong=(b,what,x)=>{bad++;if(bad<12)console.log("WRONG bot",b,what,JSON.stringify(x).slice(0,400))};
+let bad=0,seen={tickets:0,clears:0,boss:0,fused:0,bought:0,reforged:0,lost:0,partial:0,proofs:0,battles:0};const wrong=(b,what,x)=>{bad++;if(bad<12)console.log("WRONG bot",b,what,JSON.stringify(x).slice(0,400))};
 for(let b=0;b<BOTS;b++){
   const id="honestbot"+String(b).padStart(4,"0")+"aaa",hid=(b+1).toString(16).padStart(28,"0");const el=pick(E.ELEMENTS),sc=pick(E.MARTIAL_SCHOOLS);
   let p={charId:"c"+b,heroName:"Bot",heroCode:"1000",elemId:el.id,elem:el,cl:95,exp:0,masteryLv:90,masteryExp:0,equips:[null,null,null,null,null,null],inventory:[],buffs:[],essence:0,huntClears:Object.fromEntries(E.HUNT_GROUPS.map(g=>[g.id,1])),achievements:{kills:0,stages:0,endlessBest:60,items:0,arts:0,fusions:0,enhances:0},dustStore:{},factionLevels:{},pills:[],
     martial:{id:E.uid(),type:"martial",schoolId:sc.id,name:sc.name,rarity:"common",scaleStat:sc.scaleStat,tags:[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m}))}};
-  let ch={seq:0,head:""};
-  const sync=async lost=>{const q=parts(p,hid);if(!q.length)return;const j=await post(id,"/sync",{q});if(!j.a)return wrong(b,"parcel",j);j.a.forEach((x,i)=>{seen.tickets++;if(x.error)wrong(b,"ticket",x);if(x.st&&x.st!=="unproven")wrong(b,"ticket "+x.st,{x,log:q[i].log});if(x.odd)wrong(b,"odd",x);if(!lost&&x.ok)p={...p,tk:E.takeTicket(p.tk,x,q[i].k)}});if(lost)seen.lost++;
-    for(let i=0;i<14&&j.a.some(x=>x.prove);i++){const k=await post(id,"/b/proof",{hid});if(k.error){wrong(b,"proof",k);break}if(!k.more)break}};
+  let ch={seq:0,head:""};const done=[];
+  const sync=async lost=>{const q=parts(p,hid,done.slice(-6));if(!q.length)return;const j=await post(id,"/sync",{q});if(!j.a)return wrong(b,"parcel",j);j.a.forEach((x,i)=>{seen.tickets++;if(x.error)wrong(b,"ticket",x);if(x.st&&x.st!=="unproven")wrong(b,"ticket "+x.st,{x,log:q[i].log});if(x.odd)wrong(b,"odd",x);if(!lost&&x.ok)p={...p,tk:E.takeTicket(p.tk,x,q[i].k)}});if(lost){seen.lost++;return}for(const[i,x]of j.a.entries())if(x.ok&&q[i].done)for(const o of q[i].done)done.splice(done.indexOf(o),1);
+    for(const[i,x]of j.a.entries())if(x.ok&&x.prove)await prove(q[i],x.prove)};
+  // v1.1.6h: the game hands in every battle it is asked for and shows the receipts with the next ticket (as src/net/board.js does)
+  const prove=async(x,pr)=>{const o={k:pr.k,own:pr.own,l:pr.l.map(y=>y[0]),r:[]};let l=pr.l.map(([i,s])=>{const b=x.bs.find(b=>b.i===i);return{b,s,c:x.cs.find(c=>c.h===b.c).i}}),st;const r={};
+    for(let n=0;l.length&&n<200;n++){const k=await post(id,"/b/proof",{hid,k:pr.k,l:l.slice(0,yes(.5)?1:6),p:st});seen.proofs++;if(!k.ok||k.bad){wrong(b,"proof",{k,b:l[0].b});break}k.r.forEach(([i,g])=>{r[i]=g;seen.battles++});l=l.filter(y=>!(y.b.i in r));st=k.p}
+    o.r=o.l.map(i=>r[i]);done.push(o)}
   await sync();if(!p.tk||!p.tk.s){wrong(b,"no ticket",p.tk);continue}db.exec(`UPDATE fresh SET w = 100000000 WHERE hid = '${hid}'`);   // the bot begins strong; its level is not the question here
   for(let r=0;r<ROUNDS;r++){ahead+=20*60e3;
     // battles

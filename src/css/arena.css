@@ -139,7 +139,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* rarity tags */
 .rar-tag{display:inline-block;font-weight:600;color:var(--cat,var(--text));white-space:nowrap;line-height:1.45;vertical-align:middle;font-size:var(--fs-xs)}
 .hb-arts{display:flex;align-items:center;gap:5px;min-width:0}.hb-arts .hb-sets{min-width:0}
-[data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .hb-unvb.c-w{color:#7a4a00}
+[data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .c-w{color:#7a4a00}
 /* v1.1.3c: recovery code window */
 .rcv-m .win-b{display:flex;flex-direction:column;gap:var(--sp-3)}.rcv-s{padding:10px 12px}.rcv-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rcv-v{font-size:1.5rem;letter-spacing:.12em;font-variant-numeric:tabular-nums}.rcv-in{letter-spacing:.1em;font-size:var(--fs-md)!important;min-height:var(--h-ctl);min-width:0}
