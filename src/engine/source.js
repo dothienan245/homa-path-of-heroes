@@ -22,13 +22,13 @@ function readLog(log){const out=[];let n=0;if(!Array.isArray(log)||log.length>40
   return{list:out,n}}
 // SRC_VER goes up whenever drops, upgrades, reforges, fusing or the waves change: pieces of older tickets are then only looked up, not drawn again
 const SRC_VER=1,ticketVer=()=>`${ENGINE_VER}/${SRC_VER}`;
-const newTicket=(k,s)=>({k,s,v:ticketVer(),n:0,b:0,log:[],bs:[],cs:[]});
+const newTicket=(k,s,rate)=>({k,s,rate,v:ticketVer(),n:0,b:0,log:[],bs:[],cs:[]});
 const thisVer=t=>t&&t.s&&t.v!==ticketVer()&&t.v!=="mix"?{...t,v:"mix",bs:[],cs:[]}:t;   // begun under other rules
 // what the server answered to a report of ticket "sent": the next ticket waits until the next battle begins
-function takeTicket(t,j,sent){if(!j||!j.ok||!j.s)return t;if(!t||!t.s)return newTicket(j.k,j.s);if(t.pv&&t.pv.k===sent)return{...t,pv:null};
-  return t.k!==sent||t.k===j.k?t:{...t,nx:{k:j.k,s:j.s},told:j.done===sent?j.n||0:t.n,bs:[],cs:[]}}   // without "done" the server had finished with that ticket long ago (an older save): nothing more is told of it
+function takeTicket(t,j,sent){if(!j||!j.ok||!j.s)return t;if(!t||!t.s)return newTicket(j.k,j.s,j.rate);if(t.pv&&t.pv.k===sent)return{...t,pv:null};
+  return t.k!==sent||t.k===j.k?t:{...t,nx:{k:j.k,s:j.s,rate:j.rate},told:j.done===sent?j.n||0:t.n,bs:[],cs:[]}}   // without "done" the server had finished with that ticket long ago (an older save): nothing more is told of it
 // the ticket that counts for what happens next: the waiting one takes over, and what the old one gave after it was reported is kept to be told
-function turnTicket(t0){const t=thisVer(t0);if(!t||!t.nx)return t;const{nx,told}=t;return{...newTicket(nx.k,nx.s),pv:t.n>(told||0)?{k:t.k,n:t.n,log:t.log}:null}}
+function turnTicket(t0){const t=thisVer(t0);if(!t||!t.nx)return t;const{nx,told}=t;return{...newTicket(nx.k,nx.s,nx.rate),pv:t.n>(told||0)?{k:t.k,n:t.n,log:t.log}:null}}
 // ---- battles
 const BATTLES_KEPT=12;
 const buildSig=s=>{const c=heroCard(s);return`${cardHash(c)}:${c.buffs.join()}:${c.elem}`};
@@ -40,7 +40,7 @@ function plainHero(s,c){const key=JSON.stringify([c,(s.martial?.moves||[]).map(m
 // a battle begins: its own seed, from the ticket or, without one, from the ordinary dice
 function openBattle(s,mode,stage,fix){
   const t=turnTicket(s.tk),sd=t&&t.s?seedOf(t.s,"b",t.b):_globalRng.int(1,2e9);
-  const c=t&&t.s?JSON.stringify({...heroCard(s),name:undefined,code:undefined,av:undefined}):null,bt={sd,a:"",w:0,...(t&&t.s?{i:t.b,n0:t.n,c,l:[s.cl||1,s.exp||0,s.masteryLv||0,s.masteryExp||0],sig:buildSig(s),f:fix||null,...(plainHero(s,c)?null:{x:2})}:{})};
+  const c=t&&t.s?JSON.stringify({...heroCard(s),name:undefined,code:undefined,av:undefined}):null,bt={sd,a:"",w:0,...(t&&t.s?{i:t.b,n0:t.n,c,src:sourcesOf(s),l:[s.cl||1,s.exp||0,s.masteryLv||0,s.masteryExp||0],sig:buildSig(s),f:fix||null,...(plainHero(s,c)?null:{x:2})}:{})};
   seedBattle(sd);return{tk:t&&t.s?{...t,b:t.b+1}:t||null,bt}}
 const waveDice=(s,w,fn)=>withDice(seedOf(s.bt.sd,"w",w),fn);
 const actKey=(mi,t)=>(mi+3*t).toString(36);
@@ -56,10 +56,13 @@ const LOG_TW=key=>{const b=readKey(key);return b?stageWaves(b.mode,b.stage):1};
 // genLoot with the ticket kept in step
 function lootOf(s){const t=thisVer(s.tk);if(!t||!t.s)return{...genLoot(s),tk:t||null};
   const key=battleKey(s.mode,s.stage,s.huntDiff,s.hunt),g=drawDrop(t,()=>genLoot(s));let bt=s.bt,bs=t.bs,cs=t.cs;
+  // v1.1.6g: every build that won something is told with where its pieces come from, also when the battle was left or lost later on
+  if(t.v!=="mix"){const same=!!bt&&bt.i!=null&&buildSig(s)===bt.sig,i=same?bt.c:JSON.stringify({...heroCard(s),name:undefined,code:undefined,av:undefined}),h=seedOf(i);if(!cs.some(c=>c.h===h))cs=[...cs,{h,i,s:same?bt.src:sourcesOf(s)}]}
   if(bt&&bt.i!=null&&s.wave===s.tw&&t.v!=="mix"){   // a whole battle, kept for the server to fight again; one with a change of gear on the way only says so
     const r=bt.x||buildSig(s)!==bt.sig?{i:bt.i,x:bt.x||1}:{i:bt.i,n0:bt.n0,k:key,l:bt.l,a:bt.a,f:bt.f||undefined};
-    if(!r.x){let ci=cs.findIndex(c=>c.i===bt.c);if(ci<0){cs=[...cs,{h:seedOf(bt.c),i:bt.c}];ci=cs.length-1}r.c=cs[ci].h}
-    bs=[...bs,r].slice(-BATTLES_KEPT);const used=new Set(bs.map(x=>x.c));cs=cs.filter(c=>used.has(c.h))}
+    if(!r.x)r.c=seedOf(bt.c);
+    bs=[...bs,r].slice(-BATTLES_KEPT)}
+  if(cs.length>BATTLES_KEPT){const used=new Set(bs.map(x=>x.c));let over=cs.length-BATTLES_KEPT;cs=cs.filter(c=>used.has(c.h)||over--<=0)}
   return{...g,tk:{...t,n:t.n+1,log:addLog(t.log,key,s.wave),bs,cs}}}
 // a piece bought in the shop is a drop like any other
 function buyGear(p,o){const t=turnTicket(p.tk),make=()=>({loots:[makeEquip(1,"endless",o)]});if(!t||!t.s)return{item:make().loots[0],tk:t||null};
@@ -106,6 +109,13 @@ function fuseArts(a,b){if(a?.q==null||b?.q==null||fusionBlock(a)||fusionBlock(b)
 const oldKey=it=>it?seedOf("old",it.id,it.rarity,it.type==="equip"?`${it.slot}|${it.mainStat}|${it.setId||""}`:`${it.schoolId}|${it.tier||1}`).toString(36):"-";
 const originOf=it=>it?.from?{f:it.from}:it?.o?it.o:"~"+oldKey(it);
 const sourceOf=it=>!it?null:it.type==="equip"?{o:originOf(it),i:it.reforgedSub??undefined,r:it.rfN||undefined,k:it.o&&it.reforgedSub!=null?it.rfK:undefined}:{o:originOf(it)};
+// v1.1.6g: the six pieces and the art of a hero, in the order of its card
+const sourcesOf=p=>[...Array.from({length:6},(_,i)=>sourceOf((p.equips||[])[i])),sourceOf(p.martial)];
+// v1.1.6g: what a log earned and spent in Trophies, and how many waves it holds. ms = the last milestone stage already paid for
+function trophies(log,ms=0){let got=0,spent=0,w=0;for(const e of log.list){if(e.buy){spent+=SHOP_PRICE[e.buy.rarity]*e.x;continue}w+=e.c*e.x;
+    if(e.w+e.c<=stageWaves(e.b.mode,e.b.stage))continue;   // not won to the end
+    if(e.b.hunt)got+=e.x*((HUNT_ESSENCE[e.b.diff]||1)+e.b.hunt.seals.length);else if(isMilestoneStage(e.b.mode,e.b.stage)&&e.b.stage>ms){got+=milestoneEss(e.b.stage);ms=e.b.stage}}
+  return{got,spent,w,ms}}
 // the piece a ticket really gave. log = readLog of that ticket
 function pieceOf(ts,log,n,j){const x=log.list.find(e=>n>=e.n&&n<e.n+e.c*e.x);if(!x)return null;
   const make=x.buy?()=>({loots:[makeEquip(1,"endless",x.buy)]}):()=>{const w=x.w+(n-x.n)%x.c;return genLoot({mode:x.b.mode,stage:x.b.stage,wave:w,tw:stageWaves(x.b.mode,x.b.stage),huntDiff:x.b.diff,hunt:x.b.hunt,cl:1})};

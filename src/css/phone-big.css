@@ -9,6 +9,11 @@
   .gh2 .worn-box .wb-a{gap:3px;grid-template-columns:none;display:flex}.gh2 .worn-box .wb-a .btn{flex:1 1 auto;padding:0 2px;gap:2px}
   /* battle log stays above the hero card */
   .logpanel.panel.open{bottom:94px}
+  /* shop: the names of the sets in the size of every other text, slots and rarities on a row each */
+  .shop-sn,.shop-ch .btn{font-size:var(--fs-xs)}.shop-set.btn{padding:2px 1px}.shop-ch{flex-wrap:wrap;gap:5px}.shop-ch .seg{flex:1 1 100%}.shop-ch .seg .btn{flex:1 1 0;min-width:42px}
+  /* main menu and board */
+  .mc-x,.rd-t .fs-sm,.rd-t .mc-rec{font-size:var(--fs-xs)}.hb-tab .hb-empty .btn,.shop-sum .btn--primary{min-height:40px!important}
   /* faction ladder: more width for the rewards */
   .fac-screen{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}.fac-detail .fd-m{line-height:1}.fac-detail .fd-ms{grid-template-rows:repeat(10,minmax(min-content,1fr))}
+  .fac-detail .fd-m,.fac-detail .fd-m>b,.fac-detail .fd-id .fs-sm,.fac-detail .fd-lv span,.fac-card .fc-v{font-size:var(--fs-xs)}
 }

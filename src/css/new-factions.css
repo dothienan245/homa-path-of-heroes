@@ -1,0 +1,19 @@
+/* v1.1.6g: the five factions of season 2 (ui/new-factions.jsx) */
+.nf-cl{--c:#75550f;--p:#75550f}.nf-nc{--c:#8f2036;--p:#8f2036}.nf-ct{--c:#1c626b;--p:#1c626b}.nf-nv{--c:#71305f;--p:#71305f}.nf-dl{--c:#56616d;--p:#4b5561}
+[data-theme="kim-da"] .nf-cl{--p:#dcb45c}[data-theme="kim-da"] .nf-nc{--p:#ee8494}[data-theme="kim-da"] .nf-ct{--p:#6fc3cc}[data-theme="kim-da"] .nf-nv{--p:#d594c4}[data-theme="kim-da"] .nf-dl{--p:#b4bac4}
+.nf-row{display:flex;justify-content:center;gap:26px;padding:6px 14px 0;--cloth:#332b1e;--rod:#4a3512}[data-theme="kim-da"] .nf-row{--cloth:#363b63;--rod:#a07c3c}
+.nf-flag{position:relative;flex:0 1 172px;min-width:0;height:300px;margin:0;padding:44px 12px 48px;border:0;background:none;font:inherit;color:#efe5cd;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.nf-cloth{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.nf-bg{fill:var(--cloth);transition:fill var(--t-base)}.nf-pale{fill:#f3ead6;opacity:.075}.nf-hem{fill:#d9c89d;opacity:.5}.nf-rod{fill:var(--rod)}
+.nf-flag.on .nf-bg{fill:var(--c)}.nf-flag.on .nf-hem{fill:#f3ead6;opacity:.75}.nf-flag.on{color:#fbf4e4}
+@media(hover:hover){.nf-flag:hover .nf-bg{fill:var(--c)}}
+.nf-flag:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
+.nf-md{position:relative;flex:none;width:104px;height:104px;border-radius:50%;background:#f3ead6;color:var(--c)}.nf-md svg{width:100%;height:100%;display:block;fill:currentColor}
+.nf-flag b{position:relative;font-size:var(--fs-xl);line-height:1.15;font-weight:700;text-wrap:balance}
+.nf-tx{margin:14px auto 0;max-width:46em;min-height:8.6em;padding-left:16px;border-left:4px solid var(--p);font-size:var(--fs-md);line-height:1.55}.nf-tx p{margin:6px 0 0;text-wrap:pretty}
+@media(max-width:1100px){.nf-row{gap:16px;padding-inline:8px}.nf-flag{height:270px}.nf-md{width:92px;height:92px}}
+@media(max-height:500px){.nf-row{gap:12px;padding:0 8px}.nf-flag{flex-basis:132px;height:138px;padding:18px 6px 22px;gap:5px}.nf-md{width:60px;height:60px}.nf-flag b{font-size:var(--fs-md)}
+ .nf-tx{margin-top:6px;min-height:0;max-width:none;padding-left:12px;line-height:1.38;font-size:var(--fs-sm)}.nf-tx p{margin-top:2px}}
+/* the way back to the news, in the empty corner of the ring */
+.fac-l{position:relative;display:flex;min-width:0;min-height:0}.fac-l>.fac-ring.panel{flex:1;min-width:0}.fac-news{position:absolute;left:10px;top:10px;z-index:2}.fac-news .ph-o{display:none}
+@media(max-height:500px){.fac-news{left:6px;top:6px}.fac-news .ph-o{display:inline}.fac-news::after{content:"";position:absolute;inset:-6px}}
+.win .won-pic.sea-wp{width:92px}

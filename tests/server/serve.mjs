@@ -2,6 +2,8 @@
 import http from "node:http";import fs from "node:fs";import { DatabaseSync } from "node:sqlite";
 let W=(await import(process.argv[3])).default,W2=(await import(process.argv[3]+"?2")).default;   // Cloudflare runs many copies of a Worker over one database; ?copy=2 asks the second
 const db=new DatabaseSync(":memory:");db.exec(fs.readFileSync(process.argv[2],"utf8"));if(process.argv[4])db.exec(fs.readFileSync(process.argv[4],"utf8"));
+// v1.1.6g: heroes made for a test wear gear that never dropped. They count as heroes from before v1.1.6g, unless the test is about new ones (FRESH=1)
+if(!process.env.FRESH)try{db.exec("CREATE TRIGGER older AFTER INSERT ON fresh BEGIN INSERT OR IGNORE INTO elders (hid) VALUES (NEW.hid); DELETE FROM fresh WHERE hid = NEW.hid; END")}catch(e){}
 let ahead=0;const real=Date.now;Date.now=()=>real()+ahead;   // tests only: /__tick lets a minute pass
 let down=false;const gate=()=>{if(down)throw new Error("D1_ERROR: Your account has exceeded D1's free tier daily row read limit.")};const seen=new Set();let trips=0;   // how often a request asks the database: on Cloudflare every one is a trip over the network
 class Stmt{constructor(sql){this.sql=sql;this.args=[]}bind(...a){const s=new Stmt(this.sql);s.args=a.map(x=>x===undefined?null:typeof x==="boolean"?(x?1:0):x);return s}
@@ -17,5 +19,5 @@ http.createServer(async(req,res)=>{let body="";for await(const c of req)body+=c;
   if(req.url.endsWith("/__load")){W=(await import(body)).default;W2=(await import(body+"?2")).default;res.writeHead(200);res.end("{}");return}   // tests only: a new version of the Worker over the same database
   if(req.url.endsWith("/__down")){down=body==="1";res.writeHead(200);res.end("{}");return}   // tests only: the daily limit is reached
   if(req.url.endsWith("/__seen")){res.writeHead(200);res.end(JSON.stringify([...seen]));seen.clear();return}   // tests only: every statement asked since the last look
-  trips=0;const t0=performance.now();const r=await(/[?&]copy=2/.test(req.url)?W2:W).fetch(new Request("http://w"+req.url,{method:req.method,headers:{origin:req.headers.origin||"",...(req.method==="POST"?{"content-type":"text/plain"}:{})},body:req.method==="POST"?body:undefined}),env);
+  trips=0;const t0=performance.now();const r=await(/[?&]copy=2/.test(req.url)?W2:W).fetch(new Request("http://w"+req.url,{method:req.method,headers:{origin:req.headers.origin||"",...(req.headers["x-ip"]?{"cf-connecting-ip":req.headers["x-ip"]}:{}),...(req.method==="POST"?{"content-type":"text/plain"}:{})},body:req.method==="POST"?body:undefined}),env);
   const h={};r.headers.forEach((v,k)=>h[k]=v);h["x-db"]=trips+" "+(performance.now()-t0).toFixed(1);res.writeHead(r.status,h);res.end(await r.text())}).listen(8799,()=>console.log("up"));

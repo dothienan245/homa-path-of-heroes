@@ -47,6 +47,7 @@ const HUNT_DIFF=[
 const HUNT_RARITY=[[0,25,45,30,0,0],[0,10,40,50,0,0],[0,0,40,45,13,2],[0,0,20,50,25,5]];
 // tuned with a 3,000-player simulation (Legendary+ in 4 different slots of one set): Hard ≈ 40 waves, Insane ≈ 25 waves with the Shop,
 // Endless stage 20 ≈ 334 waves. Insane rolls Legendary+ 30% of the time (Endless 20: 22.5%).
+const SHOP_PRICE={epic:6,legend:12,mythic:24};   // what a piece costs in the Shop, in Trophies
 const HUNT_ESSENCE=[1,2,3,4];          // Hunt Essence per boss kill, +1 per trial seal
 // v1.0.7 (D10): optional trial seals — each makes the boss harder, gives +1 Essence and +4% to raise each drop one rarity
 const HUNT_SEALS=[

@@ -7,13 +7,13 @@ const facStanding=(p,id)=>id===p.elemId?p.masteryLv||0:Math.max(0,(p.factionLeve
 // how your hits land on the other element, once you are of this one
 function ElemHits({elem}){const me=ELEM_MAP[elem];
   return <div className="fd-rel" aria-label="Element"><span className="rv-up"><span>{`Counters ${ELEM_MAP[me.counters].name}`}</span><b data-notr>{elemPct(ELEM_UP)}</b></span><span className="rv-dn"><span>{`Weak to ${ELEM_MAP[me.weakTo].name}`}</span><b data-notr>{elemPct(ELEM_DOWN)}</b></span></div>}
-function FactionView({player,onChangeFaction}){
+function FactionView({player,onChangeFaction,onNews}){
   const own=player.elemId;
   const[sel,setSel]=useState(own);useEffect(()=>setSel(own),[own]);
   const e=ELEM_MAP[sel],isOwn=sel===own,lv=facStanding(player,sel),exp=player.masteryExp||0,need=lv<MAX_MASTERY?MASTERY_EXP_FOR(lv):0;
   const next=(e.masteryBonus||[]).find(m=>m.lv>lv)?.lv,stones=player.resetPills||0;
   return <div className="fac-screen">
-    <FacRing own={own} sel={sel} onSel={setSel} player={player}/>
+    <div className="fac-l"><FacRing own={own} sel={sel} onSel={setSel} player={player}/>{onNews&&<button className="btn btn--sm fac-news" onClick={onNews} aria-label="Five new factions in season 2"><span className="ph-x">Five new factions in season 2</span><span className="ph-o" aria-hidden="true">Season 2</span></button>}</div>
     <div className={`panel fac-detail el--${sel}`}>
       <div className="fd-id"><div className="fd-t"><div className="fd-name">{FACTION_INFO[sel]?.name||`${e.name} Faction`}</div><div className="fs-sm c-2">{FACTION_INFO[sel]?.role}</div></div>
         <div className="fd-lv">{(isOwn||lv>0)&&<React.Fragment><b>{`Proficiency Lv.${lv}`}</b><span>{getElemTitle(sel,lv)}</span></React.Fragment>}</div><HelpBtn k="b:prof"/></div>

@@ -58,3 +58,9 @@ SELECT p.*, h.name, h.code FROM proofs p LEFT JOIN heroes h ON h.hid = p.hid LIM
 SELECT hid, COUNT(*) AS n FROM tickets WHERE st = 'unproven' GROUP BY hid ORDER BY n DESC;
 -- Battles fought with a skill the table does not know (not counted against the hero)
 SELECT h.name, h.code, s.note FROM sources s LEFT JOIN heroes h ON h.hid = s.hid WHERE s.note = 'skills';
+-- v1.1.6g: a browser that edited its save a second time in one season is locked until the season is over (clocks.bad = 3). To open it again after a mistake: DELETE FROM clocks WHERE pid = '...'; DELETE FROM pardons WHERE pid = '...'; UPDATE heroes SET status = 'ok', why = NULL WHERE hid = '...';
+-- v1.1.6g: heroes made since then and what the server has counted for them. st = 'source' among their tickets: won while a piece of unknown origin was worn
+SELECT f.hid, h.name, h.code, h.status, h.why, h.best, f.has, f.w, f.over, (SELECT COUNT(*) FROM tickets t WHERE t.hid = f.hid AND t.st = 'source') AS odd FROM fresh f LEFT JOIN heroes h ON h.hid = f.hid ORDER BY f.t DESC LIMIT 50;
+-- one hero gets the older rules again (only the mark), after a mistake: INSERT OR IGNORE INTO elders (hid) VALUES ('...'); DELETE FROM fresh WHERE hid = '...';
+-- v1.1.6g: networks that are barred now (new browsers on them wait), and how many browsers wait. nid is a one-way code, not an address. To lift one after a mistake: DELETE FROM netbars WHERE nid = '...'; UPDATE nets SET bar = 0 WHERE nid = '...'; DELETE FROM pardons WHERE pid = 'n:...';
+SELECT b.nid, datetime(b.until / 1000, 'unixepoch', '+7 hours') AS until, (SELECT COUNT(*) FROM nets n WHERE n.nid = b.nid AND n.bar > 0) AS waiting FROM netbars b;

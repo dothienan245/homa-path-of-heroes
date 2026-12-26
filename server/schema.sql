@@ -75,4 +75,20 @@ CREATE TABLE IF NOT EXISTS tickets (hid TEXT, k INTEGER, t INTEGER, n INTEGER, l
 -- parts), st = 0 open, 1 it ended as told, 2 it did not; miss = tickets in a row with whole battles of which none could be checked
 CREATE TABLE IF NOT EXISTS proofs (hid TEXT PRIMARY KEY, k INTEGER, t INTEGER, st INTEGER, r TEXT, c TEXT, s TEXT, miss INTEGER DEFAULT 0) WITHOUT ROWID;
 -- <<<
+-- >>> new in v1.1.6g (the Worker runs this part once)
+-- heroes from before v1.1.6g: gear of unknown origin only gets them a mark
+CREATE TABLE IF NOT EXISTS elders (hid TEXT PRIMARY KEY) WITHOUT ROWID;
+-- every hero after that, and those the server has known from their first minute: it stands on the board only with gear that dropped for it. has = Trophies left by what its tickets earned and spent, ms = last milestone stage paid for,
+-- w = waves won, busy = the least time (ms) all that was won must have taken, over = tickets in which more was bought than could be paid
+CREATE TABLE IF NOT EXISTS fresh (hid TEXT PRIMARY KEY, t INTEGER, has INTEGER DEFAULT 0, ms INTEGER DEFAULT 0, w INTEGER DEFAULT 0, over TEXT, busy INTEGER DEFAULT 0) WITHOUT ROWID;
+-- browsers that began again after an edited save. The second time they stay off the board for the season (clocks.bad = 3)
+CREATE TABLE IF NOT EXISTS pardons (pid TEXT, season TEXT, t INTEGER, PRIMARY KEY (pid, season)) WITHOUT ROWID;
+-- networks, only of players who agreed to the text of v1.1.6g. nid = a one-way code of the address, made with the key in vault; the address itself is never written down. A row goes
+-- after 30 days. bar = until when a browser that first appeared on a barred network stays off the board
+CREATE TABLE IF NOT EXISTS nets (nid TEXT, pid TEXT, t INTEGER, first INTEGER, bar INTEGER DEFAULT 0, PRIMARY KEY (nid, pid)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS nets_pid ON nets (pid);
+CREATE TABLE IF NOT EXISTS netbars (nid TEXT PRIMARY KEY, t INTEGER, until INTEGER) WITHOUT ROWID;
+-- who agreed to which text, and when
+CREATE TABLE IF NOT EXISTS agreed (pid TEXT, ver TEXT, t INTEGER, PRIMARY KEY (pid, ver)) WITHOUT ROWID;
+-- <<<
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0), (3, 0);

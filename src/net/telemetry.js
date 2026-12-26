@@ -1,13 +1,14 @@
 // v1.1.0 — PLAY DATA. Two kinds of data, off until the player agrees. v1.1.3b: one form asks for both at once (consentAll); the server still keeps them apart:
 //   1 = a small summary (highest stage, play time, deaths), to see where players stop;
 //   2 = detailed fights (stages, deaths, choices) and the Hero Board, to tune the balance.
-// Nothing is recorded before the player agrees. No name, IP address or device details are sent.
+// Nothing is recorded before the player agrees. No name or device details are sent.
+// v1.1.6g: the server keeps a one-way code of the network address for 30 days, against edited saves; only of players who agreed to the text of that version (NET_VER).
 // v1.1.5d: the server lives under the game's own address (server/worker.src.js, wrangler.jsonc). It stays written out: the old page and localhost ask it from elsewhere
 const TEL_URL="https://con-duong-anh-hung.do-thienan-contact.workers.dev";
 // v1.1.5d: every answer of the server says which version of the game it belongs to (gv). A tab left open for days learns from it that it is old, without asking for it
 const NEWER=(()=>{let v=null;const heard=new Set();const key=x=>{const m=/^v(\d+)\.(\d+)\.(\d+)([a-z]?)$/.exec(String(x||""));return m?((+m[1]*1e3+ +m[2])*1e3+ +m[3])*100+(m[4]?m[4].charCodeAt(0)-96:0):0};
   return{see(j){const n=j&&j.gv;if(n&&key(n)>key(v||CHANGE_LOGS[0].ver)){v=n;heard.forEach(f=>f(v))}return j},get:()=>v,on(f){heard.add(f);return()=>heard.delete(f)}}})();
-const TEL_VER="1.1.3c";   // the text the player agrees to. v1.1.2c: heroes are entered on the board automatically; v1.1.3c: a copy of the save is kept for the recovery code
+const NET_VER="1.1.6g";const TEL_VER=NET_VER;   // the text the player agrees to. v1.1.2c: heroes are entered on the board automatically; v1.1.3c: a copy of the save is kept for the recovery code
 function hash8(x){let h=2166136261;const s=String(x||"");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
 const TEL=(()=>{
   const load=()=>{try{return JSON.parse(localStorage.getItem("homa_tel")||"null")||{}}catch(e){return{}}};
@@ -27,7 +28,7 @@ const TEL=(()=>{
       if(l&&l.k==="run"&&l.rows.length<150&&SAME.every(f=>l[f]===e[f])){l.rows.push(row);l.s1=e.s;l.t1=e.t;return}
       const h={s:e.s,t:e.t,k:"run",rows:[row],s1:e.s,t1:e.t};SAME.forEach(f=>{if(e[f]!==undefined)h[f]=e[f]});out.push(h)}else out.push(e)});return out};
   const send=(beacon)=>{if(!TEL_URL||paused||!st.out.length||Date.now()<hold)return Promise.resolve(false);if(busy)return inflight||Promise.resolve(false);const batch=st.out.slice(0,200);
-    const body=JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,id:st.id,n:Date.now(),ev:fold(batch)});const drop=()=>{const ss=new Set(batch.map(e=>e.s));st.out=st.out.filter(e=>!ss.has(e.s));save()};
+    const body=JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,id:st.id,n:Date.now(),...(st.l2==="yes"&&(st.v2||"")>=NET_VER?{nt:1}:{}),ev:fold(batch)});const drop=()=>{const ss=new Set(batch.map(e=>e.s));st.out=st.out.filter(e=>!ss.has(e.s));save()};
     if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(TEL_URL+"/e",new Blob([body],{type:"text/plain"})))drop()}catch(e){}return Promise.resolve(true)}
     busy=true;inflight=fetch(TEL_URL+"/e",{method:"POST",body,headers:{"content-type":"text/plain"},keepalive:true}).then(r=>r.json().catch(()=>({}))
       .then(j=>{NEWER.see(j);if(j&&j.pause)paused=true;if(j&&j.error==="l2"){if(!tellAgain())wait(10*60e3)}else if(r.ok||r.status===400){drop();miss=0}else wait(j&&j.wait);return r.ok})).catch(()=>{wait();return false}).finally(()=>{busy=false;inflight=null});return inflight};
@@ -50,7 +51,7 @@ const TEL=(()=>{
   return{
     ready:()=>!!TEL_URL,id:()=>st.id,state:l=>st["l"+l]||null,agreedVer:l=>st["v"+l]||(st["l"+l]==="yes"?"1.1.0":null),
     // asked once: a "no" to either of the two older questions is respected
-    shouldAsk:()=>!!TEL_URL&&!st.l2&&st.l1!=="no"&&st.later2!==TEL_VER,
+    shouldAsk:()=>!!TEL_URL&&(!st.l2&&st.l1!=="no"||st.l2==="yes"&&(st.v2||"")<NET_VER)&&st.later2!==TEL_VER,netOk:()=>st.l2==="yes"&&(st.v2||"")>=NET_VER,
     later:()=>{st.later2=TEL_VER;save()},
     stateAll:()=>st.l1==="yes"&&st.l2==="yes"?"yes":st.l1==="yes"||st.l2==="yes"?"part":null,
     consentAll(yes,extra){[1,2].forEach(l=>this.consent(l,yes,extra))},
