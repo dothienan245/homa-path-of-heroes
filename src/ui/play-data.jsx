@@ -1,27 +1,28 @@
 // v1.1.0: play data — asking, the settings panel and feedback
 // v1.1.3b: one form and one answer for everything (it used to be two questions: a summary, then detailed fights)
-const TEL_TXT={t:"Share your play data?",
+const TEL_TXT={t:"Play for the Hero Board?",
   // v1.1.6b: the short form is read by everybody, the full list opens under it
-  why:"This game is made by one person. Your data shows which stages, arts and bosses are too hard or too easy, so they can be put right.",
-  get:["Your hero can stand on the Hero Board and fight duels, and your season boss battles are recorded","A recovery code brings your hero back on another device"],
-  sent:["How you play: stages won and lost, time taken, level, Power, arts and gear","Your hero card, under a name the game made, once you clear Endless stage 20","Duels and season boss battles. Others can watch your best one against the boss","A copy of your save"],
+  why:"The server checks every hero on the board with its play data, so nobody gets there with an edited save. The data also helps to balance the game. Without it you can still play the story, Endless and the Hunts.",
+  get:["Your hero can stand on the Hero Board and fight duels, and your season boss battles are recorded. Only gear that drops after you agree counts","A recovery code brings your hero back on another device"],
+  sent:["How you play: stages, time taken, level, arts and gear","Your hero card, once you clear Endless stage 20","Duels and season boss battles. Others can watch your best one against the boss","A copy of your save","A one-way code of your network address, against edited saves. It is kept for 30 days, the address itself never"],
   what:["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser",
     "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off","Each fall: stage, wave, whether it was a boss, and what you chose next","Rank-ups and Gear Advisor use",
     "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results",
     "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats",
     "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device",
     "If you delete a character: one copy of its data without its name, for balance work",
+    "The code of your network address: when a save was edited again and again, new heroes from the same network wait a week before they can stand on the board. Heroes that were there before are not touched",
     "Duel results are kept by season and version, without the browser code"]};
 const TelList=({t,l})=><div><div className="fs-sm mb-1"><b>{t}</b></div><ul className="tel-ul">{l.map(w=><li key={w}>{w}</li>)}</ul></div>;
 function TelInfo(){return <React.Fragment>
   <p>{TEL_TXT.why}</p>
-  <div className="tel-2"><TelList t="What you get" l={TEL_TXT.get}/><TelList t="What is sent" l={TEL_TXT.sent}/></div>
-  <p className="fs-sm">No real name, e-mail, IP address or device details are kept. You can stop or delete everything at any time in Settings → Play data.</p>
+  <div className="tel-2"><div><TelList t="What you get" l={TEL_TXT.get}/><p className="fs-sm">Data on how you use an online service counts as sensitive in Vietnam, so nothing is sent before you agree. No real name, e-mail or device details. Stop or delete it at any time: Settings → Play data.</p></div><TelList t="What is sent" l={TEL_TXT.sent}/></div>
   <details><summary className="fs-sm">See the full list</summary><ul className="tel-ul mt-1">{TEL_TXT.what.map(w=><li key={w}>{w}</li>)}</ul></details>
 </React.Fragment>}
-function TelAsk({onYes,onNo,onLater}){
-  return <Win title={TEL_TXT.t} size="l" cls="tel-ask" role="alertdialog" foot={<React.Fragment><button className="btn" onClick={onLater}>Ask me later</button><button className="btn" onClick={onNo}>No, thanks</button>
-      <button className="btn btn--primary" onClick={onYes}>Yes, share</button></React.Fragment>}><TelInfo/></Win>}
+// v1.1.6g: one of two answers, both of them open the game
+function TelAsk({onYes,onNo}){
+  return <Win title={TEL_TXT.t} size="l" cls="tel-ask" role="alertdialog" foot={<React.Fragment><button className="btn" onClick={onNo}>Play without the board</button>
+      <button className="btn btn--primary" onClick={onYes}>Agree and play for the board</button></React.Fragment>}><TelInfo/></Win>}
 function DataModal({p,onClose,flash}){
   const[,bump]=useState(0);const[sure,setSure]=useState(false);const st=TEL.stateAll();
   const set=yes=>{TEL.consentAll(yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes)TEL.l1(p);bump(v=>v+1)};

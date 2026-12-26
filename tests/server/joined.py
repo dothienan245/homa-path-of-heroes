@@ -19,6 +19,8 @@ for f in files:   # the folder as Cloudflare gets it from GitHub
 shutil.copy(os.path.join(ROOT, "server", "forward.js"), fwd)
 json.dump({"name": "homa-telemetry", "main": "forward.js", "compatibility_date": "2026-12-20", "services": [{"binding": "GAME", "service": "con-duong-anh-hung"}]}, open(os.path.join(fwd, "wrangler.json"), "w"))
 r = subprocess.run([*W, "d1", "execute", "homa-telemetry", "--local", "--persist-to", tmp + "/db", "--file", "server/schema.sql", "--yes"], cwd=site, env=ENV, capture_output=True, text=True)
+# v1.1.6g: the hero of this test wears gear that never dropped: it counts as one from before (see serve.mjs)
+open(os.path.join(tmp, "older.sql"), "w").write("CREATE TRIGGER older AFTER INSERT ON fresh BEGIN INSERT OR IGNORE INTO elders (hid) VALUES (NEW.hid); DELETE FROM fresh WHERE hid = NEW.hid; END;"); subprocess.run([*W, "d1", "execute", "homa-telemetry", "--local", "--persist-to", tmp + "/db", "--file", os.path.join(tmp, "older.sql"), "--yes"], cwd=site, env=ENV, capture_output=True, text=True)
 check("the database is made", r.returncode == 0, r.stdout[-500:] + r.stderr[-800:])
 def start(port, *cfg):
     log = open(f"{tmp}/{port}.log", "w"); p = subprocess.Popen([*W, "dev", *[x for c in cfg for x in ("-c", c)], "--port", str(port), "--ip", "127.0.0.1", "--persist-to", tmp + "/db", "--inspector-port", str(port + 1000)], cwd=site, env=ENV, stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)

@@ -25,7 +25,7 @@ try:
     # the daily limit: the game waits and keeps everything
     with sync_playwright() as pw:
         g = Game(pw, os.path.join(ROOT, "index.html"), "a", viewport={"width": 1440, "height": 900}); wire(g); g.open(); P = g.page
-        P.evaluate("()=>localStorage.setItem('homa_tel',JSON.stringify({id:'leanbrowser00001',seq:0,out:[],chars:{},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}))"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+        P.evaluate("()=>localStorage.setItem('homa_tel',JSON.stringify({id:'leanbrowser00001',seq:0,out:[],chars:{},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}))"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
         hid, okp, *_ = P.evaluate(MAKE, ["flame", "fire", 24]); check("published as before", okp); P.wait_for_timeout(1500); pass
         seen = []; P.on("request", lambda r: seen.append(r.url.split(".dev")[-1]) if r.url.startswith(TEL) and r.method == "POST" else None); call("/__down", "1", "POST")
         s, b = call("/b/hero?hid=" + "0" * 28, method="GET"); b = json.loads(b); check("says busy", s == 503 and b["error"] == "busy" and b["wait"] > 60000 and "ok" not in b, (s, b))
@@ -66,7 +66,7 @@ try:
                 if bad: plans[q[:80]] = bad
         check("no question walks through a growing table", not plans, plans); check("no errors", not [x for x in g.errors if "Failed to load" not in x], g.errors[:3])
         # v1.1.5c: the server does not know of the agreement (the event was lost in an outage). The game used to ask five questions after every stage, for ever
-        ID3 = "leanlost00000001"; P.evaluate("i=>{localStorage.setItem('homa_tel',JSON.stringify({id:i,seq:900,out:[],chars:{},nChar:1,l1:'yes',l2:'yes',v1:'1.1.3c',v2:'1.1.3c',ce:'2026-12-22b'}));localStorage.removeItem('homa_board')}", ID3)
+        ID3 = "leanlost00000001"; P.evaluate("i=>{localStorage.setItem('homa_tel',JSON.stringify({id:i,seq:900,out:[],chars:{},nChar:1,l1:'yes',l2:'yes',v1:'1.1.6g',v2:'1.1.6g',ce:'2026-12-22b'}));localStorage.removeItem('homa_board')}", ID3)
         P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.evaluate("()=>{window.__p={...JSON.parse(localStorage.homa_save),charId:'lostone',boardChain:null,tk:null}}"); seen.clear()
         r = P.evaluate("async()=>{const p=window.__p,o=[];for(let i=0;i<12;i++){p.boardChain=BOARD.clear(p,20+i);TEL.l2('stage','lostone',{mode:'endless',stage:20+i,sec:5});if(!BOARD.pubHeld()&&!BOARD.published('lostone'))o.push((await BOARD.publish(p)).ok||0)}await TEL.flushAll();return o}")
         check("it heals by itself and enters the board", 1 in r and sql(f"SELECT l2 FROM meter WHERE pid='{ID3}'") == [{"l2": 1}] and P.evaluate("()=>!!BOARD.published('lostone')"), r); check("with few questions", len(seen) <= 9, seen)

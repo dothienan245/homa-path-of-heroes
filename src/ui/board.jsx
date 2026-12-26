@@ -73,7 +73,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
   const narrow=useMedia("(max-width:700px),(max-height:500px)"),toggle=id=>setSel(s=>s===id?null:id),close=()=>setSel(null),wide=useMedia("(min-width:1101px) and (min-height:501px)");
   const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));const[bad,setBad]=useState(()=>BOARD.bad(player.charId));const[waits,setWaits]=useState(false);
   const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
-  const off=BOARD.off(player.charId);
+  const off=BOARD.off(player.charId),odd=!off&&BOARD.odd(player.charId);
   const canFight=l2&&best>=PVP_RULES.boardFrom;const auto=TEL.agreedVer(2)>="1.1.2c";
   // v1.1.5: the 20 heroes with the most damage; the answer is kept until the minute is over (BOARD.board), so opening the tab again asks nothing
   const load=useCallback(()=>{BOARD.board().then(d=>{setSeaT(d||{error:true});if(d?.over&&d.first&&d.first===BOARD.hid(player.charId))BOARD.setWon(d.first)})},[player.charId]);
@@ -110,14 +110,15 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
     {(oldAgree||!l2||best<PVP_RULES.boardFrom||(l2&&!auto&&!mine))&&<div className="inset hb-me">
       {l2&&!oldAgree&&!auto&&!mine&&<React.Fragment><span className="fs-sm f1">Heroes are now entered on the board automatically from Endless stage 20 (stats stay hidden). Agree to the updated play-data text, or keep using Enter now.</span>
         <button className="btn btn--sm" onClick={onAskData}>Open the form</button></React.Fragment>}
-      {oldAgree?<React.Fragment><span className="fs-sm f1">The play-data agreement has changed: it now covers your Endless clears, hero card and duel results. Agree again to stay on the board.</span>
+      {oldAgree?<React.Fragment><span className="fs-sm f1">The play-data agreement has changed. Agree again to stay on the board.</span>
         <button className="btn btn--primary btn--sm" onClick={onAskData}>Open the form</button></React.Fragment>
       :!l2?<React.Fragment><span className="fs-sm f1">Everyone can look. To take part, share your play data and clear Endless stage 20.</span>
         <button className="btn btn--primary btn--sm" onClick={onAskData}>Share play data</button></React.Fragment>
       :best<PVP_RULES.boardFrom?<span className="fs-sm">{`Clear Endless stage ${PVP_RULES.boardFrom} to join the board, duel and fight the season boss. Your best: ${best}.`}</span>:null}
     </div>}
-    {off&&<div className="inset hb-me fs-sm" role="status"><span className="f1"><b className="c-w">⚠ </b><span>{SEASON_OFF[off]}</span></span></div>}
-    {!off&&(bad!=null||waits)&&<div className="inset hb-me fs-sm" role="status">{bad!=null?<span className="f1"><b className="c-w">⚠ </b><span>Your entry still shows an older build: the server did not accept a part of the new one.</span>{" "}<b>{badPart(bad)}</b> <span className="c-2" data-notr>({bad})</span></span>
+    {off&&<div className="inset hb-me fs-sm" role="status"><span className="f1"><b className="c-w">⚠ </b><span>{SEASON_OFF[off]}</span>{off==="network"&&<b data-notr>{` ${new Date(BOARD.netTill(player.charId)).toLocaleDateString("en-GB")}`}</b>}</span></div>}
+    {odd&&<div className="inset hb-me fs-sm" role="status"><span className="f1"><b className="c-w">⚠ </b><b>Gear of unknown origin:</b> {oddNames(odd).map((n,i)=><React.Fragment key={n}>{i>0&&", "}<span>{n}</span></React.Fragment>)}. <span>Endless clears and season boss battles count again once you wear other gear.</span></span></div>}
+    {!off&&!odd&&(bad!=null||waits)&&<div className="inset hb-me fs-sm" role="status">{bad!=null?<span className="f1"><b className="c-w">⚠ </b><span>Your entry still shows an older build: the server did not accept a part of the new one.</span>{" "}<b>{badPart(bad)}</b></span>
       :<span>Your new gear shows on the board after it has cleared an Endless stage.</span>}</div>}
     {paused&&<div className="inset hb-me" role="status"><span className="fs-sm f1"><b>An unfinished battle is waiting.</b> <span>The season boss and duels open again once it is finished or abandoned.</span></span>
       <button className="btn btn--sm btn--primary" onClick={paused.resume}>⚔ Resume Battle</button><button className="btn btn--sm" onClick={paused.abandon}>Abandon it</button></div>}
@@ -125,7 +126,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
       <p><b>{SEASON.name}</b> <span className="c-2 fs-sm"><span>Season boss</span> · <SeasonLeft/></span></p>
       <span className="fs-sm sea-me">{seaMe?<React.Fragment><span>Your best:</span> <b data-notr>{fmtDmg(seaMe.best)}</b>{seaMe.rank?<span>{` · rank ${seaMe.rank}`}</span>:null}</React.Fragment>:why&&!paused&&!locked?<span className="c-2">{why}</span>:null}</span>
       <span className="row gap-2"><button className={`btn sea-tg${showBoss?" is-sel":""}`} aria-expanded={showBoss} onClick={()=>toggle("boss")}><span>Details</span><span className="chev" aria-hidden="true"/></button>
-        <button className="btn btn--primary" disabled={!seaOpen||shut} onClick={onSeason}>{!seaOpen||shut?"🔒 Fight":"⚔ Fight"}</button></span></div>}
+        <button className="btn btn--primary" disabled={!seaOpen||shut} onClick={onSeason}>{!seaOpen||shut?"🔒 Fight":seaVerb()}</button></span></div>}
     {/* v1.1.5: the boss stands beside the table; a hero that is opened takes its place until it is closed */}
     <div className={`hb-grid${narrow?"":" two"}`}>
       {!narrow&&(cur?<div className="panel hb-detp">{detail}</div>:bossCard())}

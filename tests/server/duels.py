@@ -52,7 +52,7 @@ try:
         gs = []
         for i in range(2):
             g = Game(pw, os.path.join(ROOT, "index.html"), f"g{i}"); wire(g); g.open(); gs.append(g)
-            g.page.evaluate(f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testbrowser{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}}))"); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true")
+            g.page.evaluate(f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testbrowser{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}}))"); g.page.reload(); g.page.wait_for_function("window.homaLoaded===true")
         a, b = gs[0].page, gs[1].page
         A = a.evaluate(MAKE, ["flame", "fire", 24]); B = b.evaluate(MAKE, ["iron", "metal", 22])
         check("both heroes entered", A[1] and B[1], (A, B))
@@ -76,7 +76,7 @@ try:
         for slot, key in (("armor", "atkPct"), ("weapon", "defPct"), ("helmet", "spd"), ("armor", "atkFlat")):
             j = b.evaluate(REFORGE, [slot, key]); check(f"a reforged {slot} ({key}) reaches the board", j[0] == 1 and j[1] == j[2] and j[3] is None, j)
         j = b.evaluate("async()=>{const p=window.__p,q=JSON.parse(JSON.stringify(p)),e=q.equips.find(x=>x.slot==='armor');e.allSubStats[0]={key:'atkPct',val:7,rolls:0};e.allSubStats[1]={key:'atkFlat',val:40,rolls:0};const r=await BOARD.publish(q);return[r.error,r.why,BOARD.bad(p.charId)]}")
-        check("two lines the slot never drops are refused, and the game knows why", j == ["card", "substat", "substat"], j)
+        check("two lines the slot never drops are refused, and the game knows which part", j == ["card", "gear", "gear"], j)
         # opening the tab brings the entry up to date (here: the 10 minutes since the last update have passed on the server)
         call("/__sql", "UPDATE heroes SET pub = pub - 700000")
         j = b.evaluate("async()=>{const p=window.__p;p.masteryLv=60;const r=await BOARD.refresh(p);const h=await BOARD.hero(BOARD.hid(p.charId));return[r&&r.ok,h.pw===pvpPower(p),h.why,BOARD.bad(p.charId),await BOARD.refresh(p)]}")

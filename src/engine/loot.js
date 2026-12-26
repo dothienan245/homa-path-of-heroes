@@ -46,6 +46,7 @@ function genLoot(s){
 const lootKind=it=>it.type==="equip"||it.type==="martial"?it.type:it.subtype;
 function farmCount(s,loots,ess=0){const f=s.farm,got={...f.got};loots.forEach(it=>{const k=lootKind(it),r=it.type==="equip"||it.type==="martial"?it.rarity:"n";got[k]={...got[k],[r]:(got[k]?.[r]||0)+(it.count||1)}});
   return{...f,got,ess:(f.ess||0)+ess,best:[...(f.best||[]),...loots.filter(it=>["legend","mythic"].includes(it.rarity)&&(it.type==="equip"||it.type==="martial")).map(it=>({n:gearLabel(it),r:it.rarity}))].slice(-6),done:f.done+(s.wave===s.tw?1:0)}}
+const milestoneEss=st=>2+Math.floor(st/10)+(st%50===0?12:0);   // Trophies for the first win over the boss of a milestone stage
 function waveCleared(s){
   // v6.4: Track achievements
   const kills=s.enemies.filter(e=>e.hp<=0).length;
@@ -58,7 +59,7 @@ function waveCleared(s){
     essGain=(HUNT_ESSENCE[d]||1)+(s.hunt?.seals||[]).length;
     huntClears={...huntClears,[s.mode]:Math.max(huntClears[s.mode]??-1,d)}}
   if(s.wave===s.tw&&isMilestoneStage(s.mode,s.stage)&&s.stage>endlessMilestone){
-    essGain+=2+Math.floor(s.stage/10)+(s.stage%50===0?12:0);endlessMilestone=s.stage;
+    essGain+=milestoneEss(s.stage);endlessMilestone=s.stage;
     loots.push({...makeEnhanceStone(),count:2});
     extraLog.push({id:uid(),msg:`🏆 Milestone boss of Stage ${s.stage} defeated for the first time`,cls:"merge"})}
   if(essGain>0){essence+=essGain;extraLog.push({id:uid(),msg:`✦ +${essGain} Trophies`,cls:"loot"})}

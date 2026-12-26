@@ -35,7 +35,8 @@ python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang m�
 npm run test:engine                     # trận mẫu, trận hai người, đánh lại từng phần: khoảng 1 phút, chạy sau mọi lần sửa src/engine hay src/data
 node tools/art_table.js 24              # bảng thắng thua giữa các công pháp (thêm --fused --foes=8 cho công pháp dung hợp)
 
-cd tests/server && for t in lean retire restore duels season record devices verify board clock source forged nightly; do python3 $t.py; done
+cd tests/server && for t in lean retire restore duels season record devices verify board clock source forged fresh nightly; do python3 $t.py; done
+node honest.mjs 30 40                    # bot chơi thật: không được bắt nhầm lần nào
 node proof.mjs                          # kiểm trận dài theo từng phần
 node ../../tools/build_room.js && node room.mjs   # phòng đấu thử, chạy bằng wrangler
 python3 joined.py                       # trang + máy chủ + Worker chuyển tiếp, chạy bằng wrangler như trên Cloudflare
@@ -79,7 +80,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 2. cân nhắc làm trống bảng: `PVP_SEASON` (pvp.js) và `SEASON` (worker.src.js) phải giống nhau; cất bảng cũ sang bảng khác tên theo mẫu `resetReady`, không xoá;
 3. đóng gói lại `server/worker.js`. Chỉ đổi giao diện thì không cần tăng `ENGINE_VER`.
 
-**Đổi vật phẩm rơi, nâng cấp, tẩy dòng, dung hợp hay số lượt quái** thì tăng `SRC_VER` trong `src/engine/source.js`. Quên tăng thì máy chủ rút lại ra món khác và đánh dấu nhầm người chơi thật. Vé đang dở qua bản mới mang dấu `mix`: chỉ tra có trong sổ, không rút lại.
+**Đổi vật phẩm rơi, nâng cấp, tẩy dòng, dung hợp hay số lượt quái** thì tăng `SRC_VER` trong `src/engine/source.js`. Tăng `SRC_VER` hoặc `ENGINE_VER` thì phải ghi `ticketVer()` cũ vào `OLD_RULES` trong `worker.src.js`, nếu không vé đang dở của nhân vật mới bị bỏ. Quên tăng thì máy chủ rút lại ra món khác và đánh dấu nhầm người chơi thật. Vé đang dở qua bản mới mang dấu `mix`: chỉ tra có trong sổ, không rút lại.
 
 **Bản lưu.** Mọi đường nạp save đều qua `migrateSave` (`src/state/save.js`). Cần đổi save thì thêm một dấu riêng như `bal` trong `rebalance.js` (nay là 2). **Không tăng `ERA`**: nó xoá toàn bộ nhân vật của người chơi. Phải thử với save cũ thật.
 
@@ -139,7 +140,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (26/12/2026, v1.1.6f)
+## Hiện trạng (26/12/2026, v1.1.6g)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
@@ -162,19 +163,26 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - v1.1.6e: ba hạng đầu của bảng nổi bật (Ân chọn 26/12): máy tính từ 1101 px có bục danh dự (`Podium` trong `src/ui/board.jsx`, `.pod` trong `src/css/board.css`), điện thoại và máy tính bảng giữ hàng cùng cột (`hb-top3`, `hb-r1..3`). Chưa đủ 3 người thì chỉ có hàng. Công pháp gợi ý cho người mới là `START_ART` (`src/ui/create.jsx`), chọn theo mô phỏng Cốt truyện.
 - v1.1.6e: cách tính chi phí PvP trên gói miễn phí: phòng thức suốt trận, mỗi trận 7 phút tốn khoảng 52 trong 13.000 GB-giây mỗi ngày. **Phải gom mọi phòng vào một Durable Object**, đừng mỗi phòng một cái như phòng thử.
 - v1.1.6f: **chặn bản lưu bị sửa tay**, phạt giống tăng tốc đồng hồ. Thẻ mang con số không món đồ nào mang nổi (`cardForged` trong `src/engine/check.js`, từ gấp rưỡi mức tối đa) thì cả trình duyệt bị gỡ khỏi bảng ngay với lý do `forged` (`barForged`, `clocks.bad = 2`; cách gỡ lệnh phạt ở `queries.sql`); xoá nhân vật thì trình duyệt sạch lại. Ải không được tính khi: Lực chiến quá `POWER_MAX` (500.000, nhân vật đúng luật mạnh nhất tìm được là 419.950), chưa có vé, hoặc đang có trận đánh lại sai chưa được một trận đúng xoá đi. Trong một gói, vé được xét trước nhật ký ải. Vé mang dấu `jump` vẫn bị đánh lại. **Tăng chỉ số trang bị, công pháp hay phúc tinh thì phải tính lại `POWER_MAX`.** `tests/server/forged.py` canh việc này.
+- v1.1.6g: **nhân vật tạo từ bản này chỉ lên bảng với đồ có nguồn.** Lần chạy đầu, máy chủ ghi các nhân vật cũ vào `elders`: họ vẫn chỉ bị gắn nhãn. Nhân vật khác nằm ở `fresh`, gồm cả những ai chưa lên bảng mà máy chủ đã biết từ phút đầu (trước vé đầu chỉ có công pháp khởi đầu): trang bị hoặc công pháp từ Sử thi trở lên mà không có trên vé thì ải và trận boss không được tính (`worn`, `barFresh`), đồ rơi trong vé đó cũng thành không rõ nguồn (vé mang `source`). Không gỡ nhân vật, thay món là được tính lại; game báo món nào qua `odd` (`OddModal`). Món từ Hiếm trở xuống được miễn vì có thể rơi trước khi có vé.
+- v1.1.6g: `fresh` còn giữ số Chiến tích kiếm được và đã tiêu (`purse`, `trophies` trong `source.js`), mua quá số kiếm được thì món đó không rõ nguồn; và số đợt thắng để so với cấp (`grownBy`). **Đổi cách kiếm Chiến tích, giá Cửa hàng hay kinh nghiệm thì phải xem lại hai hàm này**, rồi chạy `honest.mjs`.
+- v1.1.6g: xoá nhân vật chỉ mở khoá bản lưu bị sửa **một lần mỗi mùa** (`pardons`); lần sau trình duyệt mang `clocks.bad = 3`, lý do `locked`, tới khi `SEASON` đổi.
+- v1.1.6g: **muốn lên bảng thì phải đồng ý chia sẻ dữ liệu**, và lời đồng ý phải tự nguyện (Luật 91/2025/QH15): không đồng ý vẫn chơi được. Chữ của biểu mẫu mang số `NET_VER` (`telemetry.js`); ai đồng ý bản cũ thì được hỏi lại. **Đổi loại dữ liệu thu thập thì phải sửa chữ biểu mẫu (`TEL_TXT`) và tăng `NET_VER`.** Dữ liệu của người chưa đồng ý bản mới không được gắn với mạng (`nt`).
+- v1.1.6g: **mạng** (`netOf`, bảng `nets`, `netbars`, `agreed`). Không lưu địa chỉ IP, chỉ lưu mã một chiều làm bằng khoá trong `vault`, xoá sau 30 ngày. Mạng nhớ lần sửa bản lưu đầu tiên (`pardons` dạng `n:mã`), nên xoá dữ liệu trình duyệt không xoá được tiền sự. Lần sau thì mạng bị chặn 7 ngày: chỉ áp dụng cho trình duyệt mới xuất hiện sau đó, vì nhiều người dùng chung một địa chỉ (trường học, mạng di động).
+- v1.1.6g: vé mang thêm `rate`, máy chủ đối chiếu khi vé quay về: giữ nguyên trường này ở mọi chỗ chép vé. Tổng thời gian tối thiểu của mọi thứ đã thắng không được vượt thời gian thật (`busy`, dấu `rush`): **tăng tốc độ chơi thì phải tính lại**. Câu trả lời của máy chủ chỉ nói phần nào bị từ chối, không nói luật nào; lý do đầy đủ nằm trong `tickets.st`.
+- v1.1.6g: test máy chủ coi nhân vật thử là nhân vật cũ (trigger trong `serve.mjs`); đặt `FRESH=1` để thử nhân vật mới.
+- v1.1.6g: thông báo năm phe mùa 2 (`src/ui/new-factions.jsx`, chỉ xem) hiện một lần ở màn chính (`homa_s2`), mở lại từ tab Phe phái. Ảnh hạng nhất trao ở màn chính sau hạn (`BOARD.finale`). Hết hạn thì nút là "Đánh thử" (`seaVerb`).
 - Nhật ký trong game chỉ mô tả bản mới nhất và các bản không có đuôi chữ (`ChangelogModal`); vẫn viết đủ mục cho bản đuôi chữ trong `CHANGE_LOGS`, nó tự thu gọn khi có bản mới hơn.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
 - Chưa làm từ đợt rà UI/UX 26/12: tên tab trên điện thoại (Ân chưa chọn), Auto tự sang đợt (để sang mùa 2, vì làm người chơi cày nhanh hơn).
-- v1.1.6g, chờ Ân duyệt: thông báo năm phe ở mùa 2 (chỉ xem) kèm lời báo trước việc làm lại nhân vật; ảnh hạng nhất tự trao ở màn chính; nút "Đánh thử" sau hạn mùa; chữ nhỏ ở tab Phe phái và Cửa hàng trên điện thoại.
-- Sau đó: huân chương trên khung chân dung (không gọi là huy hiệu, vì đó là vật phẩm thăng bậc).
+- Bản sau: huân chương trên khung chân dung (không gọi là huy hiệu, vì đó là vật phẩm thăng bậc).
 - v1.1.8 (sau 15/01/2027): RES và EFF cho quái, tinh anh, boss, chống choáng liên tục; giấu xúc xắc boss mùa bằng cách của `match.js`. v1.2.0: đấu trường PvP thời gian thực, dựng từ `server/room/`. **Chờ Ân duyệt từng bản**.
 - Reset sang mùa mới (Ân quyết 26/12): **làm lại tất cả, chỉ giữ thứ trang trí**: tên và hình ảnh, gồm cả ảnh trao cho hạng nhất boss mùa. **Chưa đưa vào bản nào, chờ Ân yêu cầu.** Khi làm phải: ghi riêng các ảnh phe đã mở (nay mở theo tinh thông 10), giữ mã nhân vật và mã khôi phục, đặt lại mốc tiến độ trên máy chủ. Khi đó cân nhắc chặn hẳn đồ không rõ nguồn thay vì chỉ gắn nhãn. Nhân vật nạp từ tệp chỉ lên bảng nếu máy chủ đã biết nhân vật đó: hỏi lại Ân trước khi làm.
 - Đuôi chữ: 36 biểu tượng chiêu thức vẽ riêng; thay dần biểu tượng mượn.
 - Sau khi mùa 1 kết thúc (15/01/2027), vì phải đổi luật đấu: AI đang chấm thấp công pháp phân thân ở boss mùa.
 - Cần Ân quyết: chiêu Kích nổ không mạnh lên theo phẩm chất công pháp.
 - Cốt truyện: chữ đang có trong game ở v1.1.6e vẫn là mốc cho tới khi Ân cho đưa thế giới mới vào. Không tự đặt thêm, hỏi trước.
-- Bộ phe mới, **đã duyệt 26/12 nhưng chưa vào bản nào**: Cựu Lịch (Elder Calendar), Nhát Cuối (Last Cut), Còn Thức (Still Awake), Ngàn Vết (Thousand Scars), Đe Lặng (Quiet Anvil); 25 danh hiệu, mỗi cái hai chữ; màn chọn phe bằng lá cờ thuỷ mặc. Năm biểu tượng dùng chung hình khe hở của Vết Nứt, mỗi phe một kiểu hình khối. Chữ về phe không nhắc hệ, không nhắc nhân vật đại diện.
+- Bộ phe mới, **đã duyệt 26/12, mới chỉ có trong thông báo xem trước của v1.1.6g**: Cựu Lịch (Elder Calendar), Nhát Cuối (Last Cut), Còn Thức (Still Awake), Ngàn Vết (Thousand Scars), Đe Lặng (Quiet Anvil); 25 danh hiệu, mỗi cái hai chữ; màn chọn phe bằng lá cờ thuỷ mặc. Năm biểu tượng dùng chung hình khe hở của Vết Nứt, mỗi phe một kiểu hình khối. Chữ về phe không nhắc hệ, không nhắc nhân vật đại diện.
 - Ý tưởng để sau: huân chương và chân dung theo bậc, nhiệm vụ phe, tên miền riêng, tài khoản.
 
 **Hạn chế đã biết:** chưa thử trên Safari và Firefox.

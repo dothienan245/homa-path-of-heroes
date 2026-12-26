@@ -8,7 +8,7 @@
     "css/arena.css", "css/gear-doll.css", "css/foe.css", "css/blessings.css",
     "css/bag.css", "css/arts.css", "css/create.css", "css/factions.css",
     "css/season.css", "css/ink.css", "css/stage.css", "css/win.css",
-    "css/series.css", "css/phone-big.css"
+    "css/series.css", "css/new-factions.css", "css/phone-big.css"
   ],
   "js": [
     "state/boot.js", "i18n/core.js", "i18n/vi.js", "i18n/vi-1.1.3.js",
@@ -16,7 +16,7 @@
     "i18n/vi-1.1.3f.js", "i18n/vi-1.1.3g.js", "i18n/vi-1.1.3h.js", "i18n/vi-1.1.4.js",
     "i18n/vi-1.1.4b.js", "i18n/vi-1.1.4c.js", "i18n/vi-1.1.4d.js", "i18n/vi-1.1.4e.js",
     "i18n/vi-1.1.5.js", "i18n/vi-1.1.5b.js", "i18n/vi-1.1.5c.js", "i18n/vi-1.1.5d.js",
-    "i18n/vi-1.1.6.js", "i18n/vi-1.1.6b.js", "i18n/vi-1.1.6c.js", "i18n/vi-1.1.6d.js", "i18n/vi-1.1.6e.js", "i18n/vi-1.1.6f.js",
+    "i18n/vi-1.1.6.js", "i18n/vi-1.1.6b.js", "i18n/vi-1.1.6c.js", "i18n/vi-1.1.6d.js", "i18n/vi-1.1.6e.js", "i18n/vi-1.1.6f.js", "i18n/vi-1.1.6g.js",
     "ui/settings.jsx", "audio/audio.js", "net/telemetry.js", "net/board.js",
     "net/update.js", "state/advisor.js", "state/rebalance.js", "state/save.js",
     "state/check.js", "ui/win.jsx", "ui/sheet.jsx", "ui/tooltip.jsx",
@@ -28,7 +28,7 @@
     "ui/ink.jsx", "ui/codex.jsx", "ui/advisor.jsx", "ui/upgrade.jsx",
     "ui/stage-pick.jsx", "ui/series.jsx", "state/inventory.js", "ui/season.jsx",
     "ui/basics.jsx", "ui/avatar.jsx", "ui/hub.jsx", "ui/board.jsx",
-    "ui/hunt.jsx", "ui/factions.jsx", "ui/shop.jsx", "ui/app.jsx",
+    "ui/hunt.jsx", "ui/faction-marks.js", "ui/new-factions.jsx", "ui/factions.jsx", "ui/shop.jsx", "ui/app.jsx",
     "ui/root.jsx"
   ],
   "engine": [

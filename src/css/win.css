@@ -15,7 +15,7 @@
 /* phones: 440 and 600 stay, the two wide steps take the whole width */
 @media (max-height:500px) and (orientation:landscape){.modal.win{--wp:12px;width:calc(100% - 16px);max-height:calc(100dvh - 12px)}.modal.win-l,.modal.win-xl{max-width:none}
   .set-2{gap:0 20px}.set-modal .set-row{padding:2px 0;font-size:var(--fs-sm)}.set-modal .btn{min-height:38px;padding:0 10px;font-size:var(--fs-sm)}.set-modal .set-vol{min-height:38px}.set-modal .set-links{margin-top:6px;gap:6px}
-  .death-m .win-b{padding-bottom:4px}.death-m .death-rep{padding-top:4px;padding-bottom:4px}.tel-m .tel-row{padding:4px 10px}.tel-m .tel-ul,.tel-m p{margin-bottom:4px}.fb-text{min-height:5.4rem}.fb-m .fb-chk{margin-top:2px}.win>.modal-h{padding:6px 12px 4px}.win>.win-f{padding:6px 12px}.win-f .btn{min-height:40px;padding:0 14px;font-size:var(--fs-sm)}.win-b>p{line-height:1.4;font-size:var(--fs-sm)}}
+  .death-m .win-b{padding-bottom:4px}.death-m .death-rep{padding-top:4px;padding-bottom:4px}.tel-m .tel-row{padding:4px 10px}.tel-m .tel-ul,.tel-m p,.tel-ask .tel-ul,.tel-ask p{margin-bottom:3px}.tel-ask details summary{min-height:30px}.fb-text{min-height:5.4rem}.fb-m .fb-chk{margin-top:2px}.win>.modal-h{padding:6px 12px 4px}.win>.win-f{padding:6px 12px}.win-f .btn{min-height:40px;padding:0 14px;font-size:var(--fs-sm)}.win-b>p{line-height:1.4;font-size:var(--fs-sm)}}
 /* v1.1.6c: one hero, two devices */
 .cl-small{padding:2px 12px 8px}
 .badf-l{display:flex;flex-direction:column;gap:5px}.badf-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:5px 12px}.badf-r.fix{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px}.badf-r.fix>:last-child{text-align:right}.badf-n{margin-top:5px}

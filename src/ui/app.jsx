@@ -561,13 +561,17 @@ function App(){
   // v1.1.6d: the next ticket reaches the hero wherever it is; every half a minute the game asks itself whether the parcel should go
   useEffect(()=>BOARD.onTicket((cid,j,sent)=>{const put=p=>p&&p.charId===cid?{...p,tk:takeTicket(p.tk,j,sent)}:p;setPlayer(put);setPausedRun(put);setRun(r=>r&&(r.mode==="pvp"||r.mode==="season")?r:put(r));if(pvpHome.current)pvpHome.current=put(pvpHome.current)}),[]);
   useEffect(()=>{const go=()=>BOARD.tick(telP.current),a=setTimeout(go,2500),id=setInterval(go,30e3);return()=>{clearTimeout(a);clearInterval(id)}},[]);
-  const[barred,setBarred]=useState(null);const barSeen=useRef(null);
-  useEffect(()=>{const see=()=>{const cid=telP.current?.charId,w=cid&&BOARD.off(cid);if(w&&w!=="progress"&&barSeen.current!==cid){barSeen.current=cid;setBarred(w)}};see();return BOARD.onOff(see)},[player?.charId]);
+  const[barred,setBarred]=useState(null);const barSeen=useRef(null);const[oddAsk,setOddAsk]=useState(null);const oddSeen=useRef(null);const[s2,setS2]=useState(false);const[won,setWon]=useState(false);
+  useEffect(()=>{const see=()=>{const cid=telP.current?.charId,w=cid&&BOARD.off(cid);if(w&&!["progress","network"].includes(w)&&barSeen.current!==cid){barSeen.current=cid;setBarred(w)}
+    const o=cid&&!w&&BOARD.odd(cid);if(o&&oddSeen.current!==cid){oddSeen.current=cid;setOddAsk(o)}};see();return BOARD.onOff(see)},[player?.charId]);
   // v1.1.2c: asked from the start (main menu, once a session). v1.1.3b: one form
   const[telAsk,setTelAsk]=useState(false);const askData=useCallback(()=>setTelAsk(true),[]);const[showData,setShowData]=useState(false);const[showFb,setShowFb]=useState(false);const telAsked=useRef(false);
   useEffect(()=>{if(screen!=="menu"||!player||telAsked.current||showMenu)return;
-    const t=setTimeout(()=>{if(TEL.shouldAsk()){telAsked.current=true;setTelAsk(true)}},1200);return()=>clearTimeout(t)},[screen,player,showMenu]);
-  const telAnswer=(yes,later)=>{const p=hubPlayer||player;if(later)TEL.later();else{TEL.consentAll(yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes)TEL.l1(p)}
+    const t=setTimeout(()=>{if(TEL.shouldAsk()){telAsked.current=true;setTelAsk(true)}},300);return()=>clearTimeout(t)},[screen,player,showMenu]);
+  const quiet=screen==="menu"&&hubPlayer&&!showMenu&&!telAsk&&!askDel&&!barred&&!oddAsk&&!moved&&!showChangelog;   // room for news on the main menu
+  useEffect(()=>{if(!quiet||s2||won||!S2NEWS.due(hubPlayer))return;const t=setTimeout(()=>{S2NEWS.seen();setS2(true)},2600);return()=>clearTimeout(t)},[quiet,s2,won,hubPlayer]);
+  useEffect(()=>{if(!quiet||seaLeft()>0)return;let on=true;const t=setTimeout(()=>BOARD.finale(hubPlayer.charId).then(w=>{if(on&&w)setWon(true)}),1500);return()=>{on=false;clearTimeout(t)}},[quiet,hubPlayer?.charId]);
+  const telAnswer=yes=>{const p=hubPlayer||player;{TEL.consentAll(yes,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});if(yes)TEL.l1(p)}
     setTelAsk(false);if(askedBack.current&&!yes)flash("What you do on this device stays in this browser; the code does not get it",6000);askedBack.current=false};
   const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
     save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
@@ -663,10 +667,13 @@ function App(){
       {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
         run={run}/>}
       {run&&showElemChange&&<ElemChangeModal onSelect={doChangeElem} onCancel={()=>setShowElemChange(false)} currentElem={run.elemId}/>}
-      {telAsk&&<TelAsk onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)} onLater={()=>telAnswer(false,true)}/>}
+      {telAsk&&<TelAsk onYes={()=>telAnswer(true)} onNo={()=>telAnswer(false)}/>}
       {showData&&<DataModal p={hubPlayer||player} onClose={()=>setShowData(false)} flash={flash}/>}
       {rcvModal}{badModal}
       {moved&&screen==="menu"&&hubPlayer&&!showRcv&&!telAsk&&<MovedModal player={hubPlayer} flash={flash} onTaken={applyRestored} onKeep={keepHere} onCode={()=>{movedNo.current=true;setMoved(false);setShowRcv(true)}} onClose={()=>{movedNo.current=true;setMoved(false)}}/>}
+      {s2&&<NewFactionsModal onClose={()=>setS2(false)}/>}
+      {won&&quiet&&!s2&&<WonModal player={hubPlayer} onClose={()=>setWon(false)} onPicture={()=>{setWon(false);setShowAv(true)}}/>}
+      {oddAsk&&!barred&&screen==="menu"&&hubPlayer&&!telAsk&&!askDel&&<OddModal list={oddAsk} onClose={()=>setOddAsk(null)} onGear={()=>{setOddAsk(null);setHubTab("character")}}/>}
       {barred&&screen==="menu"&&hubPlayer&&!telAsk&&!askDel&&<BarredModal why={barred} player={hubPlayer} onStay={()=>setBarred(null)} onNew={()=>{setBarred(null);setAskDel(true)}} onSay={()=>{setBarred(null);setShowFb(true)}}/>}
       {showFb&&<FeedbackModal onClose={()=>setShowFb(false)} flash={flash} ctx={fbCtx}/>}
       {toast&&<div className="toast">{toast}</div>}
@@ -691,7 +698,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.6f</span>
+        <span className="c-2 fs-sm ls-2">v1.1.6g</span>
         <NewVer/>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
@@ -707,7 +714,7 @@ function App(){
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
           <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>{setPausedRun(null);setRun(campRun(player))}}>Abandon it</button></div></div>}
         {campTab&&!pausedRun&&run?.mode==="camp"&&(hubTab==="hero"?<Still key="hero" on={!!bless}>{heroView}</Still>:<React.Fragment key="arts">{artsView}</React.Fragment>)}
-        {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub}/>}
+        {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub} onNews={()=>setS2(true)}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
         {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} paused={pausedRun?{resume:onResumeGame,abandon:()=>setPausedRun(null)}:null} flash={flash} onAskData={askData} asking={telAsk} onRecover={()=>setShowRcv(true)}/>}

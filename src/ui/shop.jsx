@@ -1,5 +1,4 @@
 // ---- Shop: Hunt Essence buys exactly the slot and set you are missing (Q4: Mythic after an Insane clear)
-const SHOP_PRICE={epic:6,legend:12,mythic:24};
 const SHOP_MATS=[{k:"enhance",n:"Enhance Stone",i:"\uE05F",p:2,make:()=>makeEnhanceStone()},{k:"reforge",n:"Reforge Stone",i:"\uE060",p:2,make:()=>makeReforgeStone()},
   {k:"sb1",n:"Manual 1",i:SKILLBOOK_ICONS[0],p:1,make:()=>makeSkillBook(1)},{k:"sb2",n:"Manual 2",i:SKILLBOOK_ICONS[1],p:2,make:()=>makeSkillBook(2)},
   {k:"sb3",n:"Manual 3",i:SKILLBOOK_ICONS[2],p:3,make:()=>makeSkillBook(3)},{k:"reset",n:"Attunement Stone",i:"🔮",p:8,make:()=>makeResetPill()}];

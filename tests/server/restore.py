@@ -38,7 +38,7 @@ MAKE = r"""async ([school,elem,best])=>{
 ok = True
 def check(name, cond, info=""):
     global ok; ok = ok and bool(cond); print(("PASS " if cond else "FAIL ") + name, info if not cond else "")
-def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testrestore{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}}))"
+def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testrestore{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}}))"
 try:
     with sync_playwright() as pw:
         g = [Game(pw, os.path.join(ROOT, "index.html"), f"r{i}") for i in range(2)]

@@ -38,7 +38,7 @@ try:
         a.keyboard.press("t"); a.wait_for_timeout(700); check("on another tab it stands in one line", a.locator(".sv-dock").count() == 1); pic(a, "dock"); a.locator(".sv-dock").click()
         a.wait_for_selector(".fd", timeout=90000); a.wait_for_timeout(500); p = sv(a); pic(a, "done")
         check("five battles were won", p["tk"]["log"] == ["endless|6:1-5*5"] and p["tk"]["n"] == 25, p["tk"]["log"]); new = [x for x in p["inventory"] if x.get("o")]; check("every new piece knows its place", len(new) > 8, len(new))
-        r = sync(a); a.wait_for_timeout(300); q = tks(A); check("the ticket is told in one parcel", r["ok"] == 1 and len(q) == 1 and q[0]["st"] is None and q[0]["n"] == 25 and src_of(A)["ok"] == 1, (r, q, src_of(A)))
+        r = sync(a); a.wait_for_function("()=>true"); a.evaluate("async h=>{for(let i=0;i<14;i++){const j=await(await fetch(TEL_URL+'/b/proof',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),n:Date.now(),hid:h})})).json();if(!j.more)break}}", A); q = tks(A); check("the ticket is told in one parcel", r["ok"] == 1 and len(q) == 1 and q[0]["st"] is None and q[0]["n"] == 25 and src_of(A)["ok"] == 1, (r, q, src_of(A)))
         a.locator(".fd .btn").first.click(); a.wait_for_timeout(1200); check("the next ticket waits for the next battle", sv(a)["tk"].get("nx", {}).get("k") == 2, sv(a)["tk"])
         # gear of the game, upgraded and reforged, is known
         edit(a, WEAR); edit(a, "p=>{p.equips=p.equips.map(e=>{if(!e)return e;let u=e;for(let v;(v=upGear(u));)u=v;if(u.level>=15&&u.allSubStats.length){const k=['spd','critR','critD','atkPct','hpPct','defPct','eff'].find(k=>k!==u.mainStat&&STAT_INCREASE[k]&&!u.allSubStats.some(s=>s.key===k));u=rfGear(rfGear(u,0,k),0,k)}return u})}")
@@ -75,8 +75,8 @@ try:
         play(a); edit(a, "p=>{p.tk.v='1.0/0'}"); play(a); k = sv(a)["tk"]["k"]; check("a ticket from before an update is marked", sv(a)["tk"]["v"] == "mix" and not sv(a)["tk"]["bs"], sv(a)["tk"]["v"]); sync(a); a.wait_for_timeout(300); edit(a, best_new(k)); j = boss(a); check("its pieces count", tks(A)[-1]["st"] is None and tks(A)[-1]["v"] == "mix" and not j.get("strange"), (j, tks(A)[-1]))
         # ---- claims that cannot be true
         T = "async([h,o])=>(await fetch(TEL_URL+'/sync',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),n:Date.now(),q:[{p:'/b/ticket',hid:h,tv:ticketVer(),...o}]})})).json()"
-        k = src_of(A)["k"]; r = a.evaluate(T, [A, {"k": k, "log": ["endless|20:1-5*5000"]}])["a"][0]; check("five thousand battles in a moment do not count", r.get("st") == "fast" and tks(A)[-1]["st"] == "fast", r)
-        k = src_of(A)["k"]; later(3600e3); r = a.evaluate(T, [A, {"k": k, "log": ["endless|900:1-5"]}])["a"][0]; check("nor a stage far beyond", r.get("st") == "jump", r)
+        k = src_of(A)["k"]; r = a.evaluate(T, [A, {"k": k, "log": ["endless|20:1-5*5000"]}])["a"][0]; check("five thousand battles in a moment do not count", r.get("st") == "no" and tks(A)[-1]["st"] == "fast" and tks(A)[-1]["st"] == "fast", r)
+        k = src_of(A)["k"]; later(3600e3); r = a.evaluate(T, [A, {"k": k, "log": ["endless|900:1-5"]}])["a"][0]; check("nor a stage far beyond", r.get("st") == "no" and tks(A)[-1]["st"] == "jump", r)
         r = a.evaluate(T, ["ab" * 14, {"best": 5}])["a"][0]; H2 = b.evaluate(MAKE, ["iron", "metal", 25])[0]; r2 = a.evaluate(T, [H2, {"k": 1, "log": []}])["a"][0]; check("nobody reports for the hero of another player", r2.get("error") == "owner", r2)
         for i in range(2):
             k = src_of(A)["k"]; later(600e3); r = a.evaluate("""async([T,h,k])=>{const p=loadFromLS(),c=JSON.stringify({...heroCard(p),name:undefined,code:undefined,av:undefined}),b={i:0,n0:0,k:'endless|40',c:seedOf(c),l:[p.cl,p.exp,p.masteryLv,p.masteryExp],a:'0'};

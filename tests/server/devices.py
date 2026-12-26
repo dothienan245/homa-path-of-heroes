@@ -10,7 +10,7 @@ def check(name, cond, info=""):
     global ok; ok = ok and bool(cond); print(("PASS " if cond else "FAIL ") + name, info if not cond else "", flush=True)
 sql = lambda q: json.loads(call("/__all", q, "POST")[1])
 def age(ms=20000): call("/__sql", f"UPDATE saves SET t = t - {ms}", "POST")
-def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testdevices{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}}))"
+def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testdevices{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}}))"
 # n clears of the stages from..., 20 seconds apart, as the game logs them; the hero gains a level with each
 CLEAR = """async([n,from])=>{const p=loadFromLS(),real=Date.now;let t=real()-n*20e3;Date.now=()=>t;for(let i=0;i<n;i++){t+=20e3;p.boardChain=BOARD.clear(p,from+i);p.cl++;p.achievements={...p.achievements,endlessBest:from+i}}
  Date.now=real;saveToLS(p);for(let i=0;i<4;i++){await BOARD.flush();await new Promise(r=>setTimeout(r,120))}return p.cl}"""

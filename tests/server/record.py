@@ -46,7 +46,7 @@ def farm(P,stage,ix=0):
 try:
     with sync_playwright() as pw:
         g=Game(pw,ROOT+"/index.html","a",viewport={"width":1440,"height":900}); g.page.route(TEL+"/**",h); g.page.route("**/blank_none",lambda r:r.fulfill(status=200,content_type="text/html",body="<p>x")); g.open(); P=g.page
-        P.evaluate("()=>localStorage.setItem('homa_tel',JSON.stringify({id:'testseasonuiaaaa',seq:0,out:[],chars:{},nChar:0,later1:'1.1.3c',later2:'1.1.3c'}))"); P.reload(); ready(P); P.evaluate(MAKE,["flame","fire",24]); P.reload(); ready(P)
+        P.evaluate("()=>localStorage.setItem('homa_tel',JSON.stringify({id:'testseasonuiaaaa',seq:0,out:[],chars:{},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}))"); P.reload(); ready(P); P.evaluate(MAKE,["flame","fire",24]); P.reload(); ready(P)
         rows=lambda:allq("SELECT COUNT(*) n FROM bossruns WHERE st = 1")[0]["n"]
         w=press(P); check("known gear: no question",w is None,w); t=finish(P); check("and the battle is recorded","recorded · New best" in t and rows()==1,t)
         edit(P); w=press(P); t=finish(P) if w is None else w; check("new gear counts at once",w is None and "Checked by the server" in t and rows()==2,t)

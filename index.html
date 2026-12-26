@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6f</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6g</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1719,7 +1719,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* phones: 440 and 600 stay, the two wide steps take the whole width */
 @media (max-height:500px) and (orientation:landscape){.modal.win{--wp:12px;width:calc(100% - 16px);max-height:calc(100dvh - 12px)}.modal.win-l,.modal.win-xl{max-width:none}
   .set-2{gap:0 20px}.set-modal .set-row{padding:2px 0;font-size:var(--fs-sm)}.set-modal .btn{min-height:38px;padding:0 10px;font-size:var(--fs-sm)}.set-modal .set-vol{min-height:38px}.set-modal .set-links{margin-top:6px;gap:6px}
-  .death-m .win-b{padding-bottom:4px}.death-m .death-rep{padding-top:4px;padding-bottom:4px}.tel-m .tel-row{padding:4px 10px}.tel-m .tel-ul,.tel-m p{margin-bottom:4px}.fb-text{min-height:5.4rem}.fb-m .fb-chk{margin-top:2px}.win>.modal-h{padding:6px 12px 4px}.win>.win-f{padding:6px 12px}.win-f .btn{min-height:40px;padding:0 14px;font-size:var(--fs-sm)}.win-b>p{line-height:1.4;font-size:var(--fs-sm)}}
+  .death-m .win-b{padding-bottom:4px}.death-m .death-rep{padding-top:4px;padding-bottom:4px}.tel-m .tel-row{padding:4px 10px}.tel-m .tel-ul,.tel-m p,.tel-ask .tel-ul,.tel-ask p{margin-bottom:3px}.tel-ask details summary{min-height:30px}.fb-text{min-height:5.4rem}.fb-m .fb-chk{margin-top:2px}.win>.modal-h{padding:6px 12px 4px}.win>.win-f{padding:6px 12px}.win-f .btn{min-height:40px;padding:0 14px;font-size:var(--fs-sm)}.win-b>p{line-height:1.4;font-size:var(--fs-sm)}}
 /* v1.1.6c: one hero, two devices */
 .cl-small{padding:2px 12px 8px}
 .badf-l{display:flex;flex-direction:column;gap:5px}.badf-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:5px 12px}.badf-r.fix{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px}.badf-r.fix>:last-child{text-align:right}.badf-n{margin-top:5px}
@@ -1735,6 +1735,25 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .sv-dock>i{position:absolute;left:0;bottom:0;height:3px}.sv-dl{font-weight:700}
 .hp-lap{margin-right:auto}
 @media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}.sv-dock{bottom:8px;right:8px;padding:5px 10px}}
+/* v1.1.6g: the five factions of season 2 (ui/new-factions.jsx) */
+.nf-cl{--c:#75550f;--p:#75550f}.nf-nc{--c:#8f2036;--p:#8f2036}.nf-ct{--c:#1c626b;--p:#1c626b}.nf-nv{--c:#71305f;--p:#71305f}.nf-dl{--c:#56616d;--p:#4b5561}
+[data-theme="kim-da"] .nf-cl{--p:#dcb45c}[data-theme="kim-da"] .nf-nc{--p:#ee8494}[data-theme="kim-da"] .nf-ct{--p:#6fc3cc}[data-theme="kim-da"] .nf-nv{--p:#d594c4}[data-theme="kim-da"] .nf-dl{--p:#b4bac4}
+.nf-row{display:flex;justify-content:center;gap:26px;padding:6px 14px 0;--cloth:#332b1e;--rod:#4a3512}[data-theme="kim-da"] .nf-row{--cloth:#363b63;--rod:#a07c3c}
+.nf-flag{position:relative;flex:0 1 172px;min-width:0;height:300px;margin:0;padding:44px 12px 48px;border:0;background:none;font:inherit;color:#efe5cd;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.nf-cloth{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.nf-bg{fill:var(--cloth);transition:fill var(--t-base)}.nf-pale{fill:#f3ead6;opacity:.075}.nf-hem{fill:#d9c89d;opacity:.5}.nf-rod{fill:var(--rod)}
+.nf-flag.on .nf-bg{fill:var(--c)}.nf-flag.on .nf-hem{fill:#f3ead6;opacity:.75}.nf-flag.on{color:#fbf4e4}
+@media(hover:hover){.nf-flag:hover .nf-bg{fill:var(--c)}}
+.nf-flag:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
+.nf-md{position:relative;flex:none;width:104px;height:104px;border-radius:50%;background:#f3ead6;color:var(--c)}.nf-md svg{width:100%;height:100%;display:block;fill:currentColor}
+.nf-flag b{position:relative;font-size:var(--fs-xl);line-height:1.15;font-weight:700;text-wrap:balance}
+.nf-tx{margin:14px auto 0;max-width:46em;min-height:8.6em;padding-left:16px;border-left:4px solid var(--p);font-size:var(--fs-md);line-height:1.55}.nf-tx p{margin:6px 0 0;text-wrap:pretty}
+@media(max-width:1100px){.nf-row{gap:16px;padding-inline:8px}.nf-flag{height:270px}.nf-md{width:92px;height:92px}}
+@media(max-height:500px){.nf-row{gap:12px;padding:0 8px}.nf-flag{flex-basis:132px;height:138px;padding:18px 6px 22px;gap:5px}.nf-md{width:60px;height:60px}.nf-flag b{font-size:var(--fs-md)}
+ .nf-tx{margin-top:6px;min-height:0;max-width:none;padding-left:12px;line-height:1.38;font-size:var(--fs-sm)}.nf-tx p{margin-top:2px}}
+/* the way back to the news, in the empty corner of the ring */
+.fac-l{position:relative;display:flex;min-width:0;min-height:0}.fac-l>.fac-ring.panel{flex:1;min-width:0}.fac-news{position:absolute;left:10px;top:10px;z-index:2}.fac-news .ph-o{display:none}
+@media(max-height:500px){.fac-news{left:6px;top:6px}.fac-news .ph-o{display:inline}.fac-news::after{content:"";position:absolute;inset:-6px}}
+.win .won-pic.sea-wp{width:92px}
 /* v1.1.6e — phones from 800 px wide read larger text (scale in phone.css). These are the tight places that need room for it. */
 @media (min-width:800px) and (max-height:500px) and (orientation:landscape){
   /* hunt window: advice beside the first title, one row of buttons */
@@ -1746,8 +1765,13 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .gh2 .worn-box .wb-a{gap:3px;grid-template-columns:none;display:flex}.gh2 .worn-box .wb-a .btn{flex:1 1 auto;padding:0 2px;gap:2px}
   /* battle log stays above the hero card */
   .logpanel.panel.open{bottom:94px}
+  /* shop: the names of the sets in the size of every other text, slots and rarities on a row each */
+  .shop-sn,.shop-ch .btn{font-size:var(--fs-xs)}.shop-set.btn{padding:2px 1px}.shop-ch{flex-wrap:wrap;gap:5px}.shop-ch .seg{flex:1 1 100%}.shop-ch .seg .btn{flex:1 1 0;min-width:42px}
+  /* main menu and board */
+  .mc-x,.rd-t .fs-sm,.rd-t .mc-rec{font-size:var(--fs-xs)}.hb-tab .hb-empty .btn,.shop-sum .btn--primary{min-height:40px!important}
   /* faction ladder: more width for the rewards */
   .fac-screen{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}.fac-detail .fd-m{line-height:1}.fac-detail .fd-ms{grid-template-rows:repeat(10,minmax(min-content,1fr))}
+  .fac-detail .fd-m,.fac-detail .fd-m>b,.fac-detail .fd-id .fs-sm,.fac-detail .fd-lv span,.fac-card .fc-v{font-size:var(--fs-xs)}
 }
 </style>
 </head>
@@ -5202,6 +5226,11 @@ const HUNT_DIFF = [{
   desc: "≈ Endless Lv.40"
 }];
 const HUNT_RARITY = [[0, 25, 45, 30, 0, 0], [0, 10, 40, 50, 0, 0], [0, 0, 40, 45, 13, 2], [0, 0, 20, 50, 25, 5]];
+const SHOP_PRICE = {
+  epic: 6,
+  legend: 12,
+  mythic: 24
+};
 const HUNT_ESSENCE = [1, 2, 3, 4];
 const HUNT_SEALS = [{
   id: "fury",
@@ -9818,6 +9847,7 @@ function farmCount(s, loots, ess = 0) {
     done: f.done + (s.wave === s.tw ? 1 : 0)
   };
 }
+const milestoneEss = st => 2 + Math.floor(st / 10) + (st % 50 === 0 ? 12 : 0);
 function waveCleared(s) {
   const kills = s.enemies.filter(e => e.hp <= 0).length;
   const ach = {
@@ -9857,7 +9887,7 @@ function waveCleared(s) {
     };
   }
   if (s.wave === s.tw && isMilestoneStage(s.mode, s.stage) && s.stage > endlessMilestone) {
-    essGain += 2 + Math.floor(s.stage / 10) + (s.stage % 50 === 0 ? 12 : 0);
+    essGain += milestoneEss(s.stage);
     endlessMilestone = s.stage;
     loots.push({
       ...makeEnhanceStone(),
@@ -11137,9 +11167,10 @@ function readLog(log) {
 }
 const SRC_VER = 1,
   ticketVer = () => `${ENGINE_VER}/${SRC_VER}`;
-const newTicket = (k, s) => ({
+const newTicket = (k, s, rate) => ({
   k,
   s,
+  rate,
   v: ticketVer(),
   n: 0,
   b: 0,
@@ -11155,7 +11186,7 @@ const thisVer = t => t && t.s && t.v !== ticketVer() && t.v !== "mix" ? {
 } : t;
 function takeTicket(t, j, sent) {
   if (!j || !j.ok || !j.s) return t;
-  if (!t || !t.s) return newTicket(j.k, j.s);
+  if (!t || !t.s) return newTicket(j.k, j.s, j.rate);
   if (t.pv && t.pv.k === sent) return {
     ...t,
     pv: null
@@ -11164,7 +11195,8 @@ function takeTicket(t, j, sent) {
     ...t,
     nx: {
       k: j.k,
-      s: j.s
+      s: j.s,
+      rate: j.rate
     },
     told: j.done === sent ? j.n || 0 : t.n,
     bs: [],
@@ -11179,7 +11211,7 @@ function turnTicket(t0) {
     told
   } = t;
   return {
-    ...newTicket(nx.k, nx.s),
+    ...newTicket(nx.k, nx.s, nx.rate),
     pv: t.n > (told || 0) ? {
       k: t.k,
       n: t.n,
@@ -11225,6 +11257,7 @@ function openBattle(s, mode, stage, fix) {
         i: t.b,
         n0: t.n,
         c,
+        src: sourcesOf(s),
         l: [s.cl || 1, s.exp || 0, s.masteryLv || 0, s.masteryExp || 0],
         sig: buildSig(s),
         f: fix || null,
@@ -11300,6 +11333,21 @@ function lootOf(s) {
   let bt = s.bt,
     bs = t.bs,
     cs = t.cs;
+  if (t.v !== "mix") {
+    const same = !!bt && bt.i != null && buildSig(s) === bt.sig,
+      i = same ? bt.c : JSON.stringify({
+        ...heroCard(s),
+        name: undefined,
+        code: undefined,
+        av: undefined
+      }),
+      h = seedOf(i);
+    if (!cs.some(c => c.h === h)) cs = [...cs, {
+      h,
+      i,
+      s: same ? bt.src : sourcesOf(s)
+    }];
+  }
   if (bt && bt.i != null && s.wave === s.tw && t.v !== "mix") {
     const r = bt.x || buildSig(s) !== bt.sig ? {
       i: bt.i,
@@ -11312,20 +11360,13 @@ function lootOf(s) {
       a: bt.a,
       f: bt.f || undefined
     };
-    if (!r.x) {
-      let ci = cs.findIndex(c => c.i === bt.c);
-      if (ci < 0) {
-        cs = [...cs, {
-          h: seedOf(bt.c),
-          i: bt.c
-        }];
-        ci = cs.length - 1;
-      }
-      r.c = cs[ci].h;
-    }
+    if (!r.x) r.c = seedOf(bt.c);
     bs = [...bs, r].slice(-BATTLES_KEPT);
+  }
+  if (cs.length > BATTLES_KEPT) {
     const used = new Set(bs.map(x => x.c));
-    cs = cs.filter(c => used.has(c.h));
+    let over = cs.length - BATTLES_KEPT;
+    cs = cs.filter(c => used.has(c.h) || over-- <= 0);
   }
   return {
     ...g,
@@ -11590,6 +11631,32 @@ const sourceOf = it => !it ? null : it.type === "equip" ? {
 } : {
   o: originOf(it)
 };
+const sourcesOf = p => [...Array.from({
+  length: 6
+}, (_, i) => sourceOf((p.equips || [])[i])), sourceOf(p.martial)];
+function trophies(log, ms = 0) {
+  let got = 0,
+    spent = 0,
+    w = 0;
+  for (const e of log.list) {
+    if (e.buy) {
+      spent += SHOP_PRICE[e.buy.rarity] * e.x;
+      continue;
+    }
+    w += e.c * e.x;
+    if (e.w + e.c <= stageWaves(e.b.mode, e.b.stage)) continue;
+    if (e.b.hunt) got += e.x * ((HUNT_ESSENCE[e.b.diff] || 1) + e.b.hunt.seals.length);else if (isMilestoneStage(e.b.mode, e.b.stage) && e.b.stage > ms) {
+      got += milestoneEss(e.b.stage);
+      ms = e.b.stage;
+    }
+  }
+  return {
+    got,
+    spent,
+    w,
+    ms
+  };
+}
 function pieceOf(ts, log, n, j) {
   const x = log.list.find(e => n >= e.n && n < e.n + e.c * e.x);
   if (!x) return null;
@@ -16086,6 +16153,66 @@ Object.assign(I18N_VI, {
   "The best stage counts only clears the server can check. While a battle fought again ends differently, new clears do not count until one ends as told": "Ải cao nhất chỉ tính những lần vượt ải mà máy chủ kiểm tra được. Nếu máy chủ đánh lại một trận mà ra kết quả khác, các ải mới tạm chưa được tính cho tới khi có trận khớp",
   "A stage won just as the game spoke to the server is no longer taken for a skipped one. Gear from such battles could be marked Unverified": "Ải thắng đúng lúc game đang gửi dữ liệu không còn bị coi là nhảy ải. Trước đây trang bị rơi ở những trận đó có thể bị ghi là chưa xác minh"
 });
+Object.assign(I18N_VI, {
+  "Five new factions in season 2": "Năm phe mới ở mùa 2",
+  "Season 2": "Mùa 2",
+  "When season 2 begins, every hero starts over.": "Khi mùa 2 bắt đầu, mọi nhân vật làm lại từ đầu.",
+  "You keep your name and the pictures you have unlocked.": "Bạn giữ lại tên và các hình ảnh đã mở.",
+  "Practise": "Đánh thử",
+  "First place of the season": "Hạng nhất của mùa",
+  "Choose a picture": "Chọn hình ảnh",
+  "Nobody dealt more damage to the season boss. The picture for first place is yours.": "Không ai gây nhiều sát thương lên boss mùa hơn bạn. Hình ảnh dành cho hạng nhất nay là của bạn.",
+  "Gear of unknown origin": "Đồ không rõ nguồn",
+  "Gear of unknown origin:": "Đồ không rõ nguồn:",
+  "Change gear": "Đổi trang bị",
+  "The server knows no battle in which these pieces dropped. Perhaps they are from before you shared your play data.": "Máy chủ không biết trận nào đã rơi ra các món này. Có thể bạn nhặt chúng từ trước khi chia sẻ dữ liệu chơi.",
+  "While you wear them, Endless clears and season boss battles do not count for the Hero Board, and new gear is of unknown origin too. Put on other gear and everything counts again.": "Khi còn mặc chúng, ải Vô tận và trận boss mùa không được tính lên Bảng Anh Hùng, đồ rơi thêm cũng bị coi là không rõ nguồn. Bạn mặc món khác thì mọi thứ được tính lại.",
+  "Endless clears and season boss battles count again once you wear other gear.": "Ải Vô tận và trận boss mùa được tính lại khi bạn mặc món khác.",
+  "This hero wears gear that did not drop for it. Put on other gear and the battles count again.": "Nhân vật đang mặc món không rõ nguồn. Bạn mặc món khác thì các trận được tính lại.",
+  "The server is not ready for this hero yet. Try again in a minute.": "Máy chủ chưa sẵn sàng cho nhân vật này. Bạn thử lại sau một phút.",
+  "No hero of this browser can stand on the Hero Board until the season is over.": "Không nhân vật nào của trình duyệt này được lên Bảng Anh Hùng cho tới hết mùa.",
+  "Your hero can stand on the Hero Board and fight duels, and your season boss battles are recorded. Only gear that drops after you agree counts": "Nhân vật được lên Bảng Anh Hùng, được song đấu, và trận boss mùa được ghi nhận. Chỉ đồ rơi sau khi bạn đồng ý mới được tính",
+  "Elder Calendar": "Cựu Lịch",
+  "Last Cut": "Nhát Cuối",
+  "Still Awake": "Còn Thức",
+  "Thousand Scars": "Ngàn Vết",
+  "Quiet Anvil": "Đe Lặng",
+  "Holds the continent together through old ties": "Giữ lục địa lại với nhau bằng những mối quan hệ",
+  "They governed nearly the whole continent before the Rift opened, and they still do. But they aren't strong enough to put down any of the other factions, so what holds the continent together now is a set of ties they keep alive one at a time.": "Trước khi Vết Nứt mở, họ đã là chính phủ của gần như cả lục địa, và đến giờ vẫn vậy. Nhưng họ không đủ sức dẹp phe nào, nên lục địa còn đứng chung được với nhau là nhờ những mối quan hệ họ giữ lấy từng chút một.",
+  "Puts an end to anyone who can no longer control qi": "Trừ bỏ bất cứ ai không còn làm chủ được khí",
+  "They are the continent's main army, and to them qi is simply something to be used. In their eyes, anyone who loses control of it has stopped being human. The great purge grew out of that belief, and they hold it to this day.": "Họ là quân chủ lực của lục địa, và chỉ coi khí là thứ để khai thác. Ai không còn làm chủ được khí thì trong mắt họ cũng không còn là người. Cuộc thanh trừng năm xưa bắt đầu từ niềm tin ấy, và đến nay họ vẫn chưa đổi ý.",
+  "Brings the stricken out of quarantine to live among them": "Đón người nhiễm khí ra khỏi khu cách ly để cùng sống",
+  "They go into the quarantine zones and bring people out, convinced that whoever qi has changed is still awake inside. Whether those people are another species or patients in need of a cure is something they have yet to settle among themselves.": "Họ vào khu cách ly để đưa người nhiễm khí ra ngoài, vì tin những người ấy vẫn còn thức ở bên trong. Nhưng đó là một loài khác hay là người bệnh cần được chữa thì chính họ cũng chưa thống nhất.",
+  "Carries the pain of people they have never met": "Mang theo nỗi đau của những người mình chưa từng gặp",
+  "The Rift reached this tribe before anyone else, and they take qi as the source of their strength. Qi carries the pain of everyone it has passed through, so each time they draw on it, they hurt for someone they have never met.": "Bộ tộc này chịu ảnh hưởng của Vết Nứt trước tất cả mọi người, và xem khí là nguồn sức mạnh của mình. Khí mang theo nỗi đau của những người nó từng đi qua, nên mỗi lần dùng nó, họ lại đau thay cho người mình chưa từng gặp.",
+  "Holds the key techniques and would rather go unnoticed": "Nắm kỹ thuật then chốt mà không muốn ai để ý",
+  "Ask about them and few people can tell you much, which is how they like it. They hold key techniques no other faction has, but they seldom say so, and they would rather nobody brought them up.": "Hỏi về họ thì ít ai kể được gì, vì chính họ muốn thế. Họ nắm những kỹ thuật then chốt mà các phe khác không có, nhưng hiếm khi nói ra, và cũng không muốn ai nhắc tới mình.",
+  "A new hero stands on the board only with gear that dropped for it while play data was shared. The game says which piece does not count, and everything counts again once it is replaced. Heroes already on the board keep the rules they had": "Nhân vật mới chỉ được lên bảng với đồ rơi trong lúc chia sẻ dữ liệu chơi. Game chỉ ra món nào không được tính, bạn thay món đó thì mọi thứ được tính lại. Nhân vật đã ở trên bảng vẫn theo quy định cũ",
+  "The server also checks whether the level and the Trophies of such a hero fit the battles it has won": "Máy chủ cũng đối chiếu cấp và số Chiến tích của những nhân vật này với các trận đã thắng",
+  "Five new factions come with season 2. You can already read about them in the Factions tab. The factions of today stay as they are this season": "Mùa 2 có năm phe mới, bạn có thể đọc trước ở tab Phe phái. Các phe hiện tại giữ nguyên trong mùa này",
+  "The winner of the season gets the picture on the main menu, without opening the Hero Board": "Người đứng nhất mùa nhận hình ảnh ngay ở màn chính, không cần mở Bảng Anh Hùng",
+  "After the deadline the button says Practise, because battles are no longer recorded": "Hết hạn mùa, nút giao đấu đổi thành Đánh thử vì trận không còn được ghi nhận",
+  "Gear that dropped just after the game spoke to the server is known at once. Worn in a boss battle right away, it could be marked Unverified": "Đồ rơi ngay sau lúc game gửi dữ liệu nay được nhận ra liền. Trước đây nếu mặc vào đánh boss mùa ngay, nhân vật có thể bị ghi là chưa xác minh",
+  "When the connection failed at that very moment, gear from the battles that followed could be marked too. It no longer is": "Mất mạng đúng lúc đó cũng từng khiến đồ rơi ở các trận sau bị ghi nhầm. Nay không còn nữa",
+  "Play for the Hero Board?": "Chơi để lên Bảng Anh Hùng?",
+  "Play without the board": "Chơi không lên bảng",
+  "Agree and play for the board": "Đồng ý, chơi để lên bảng",
+  "The code of your network address: when a save was edited again and again, new heroes from the same network wait a week before they can stand on the board. Heroes that were there before are not touched": "Mã của địa chỉ mạng: nếu có người sửa bản lưu nhiều lần, nhân vật mới từ cùng mạng đó phải chờ một tuần mới được lên bảng. Nhân vật có từ trước không bị ảnh hưởng",
+  "The play-data agreement has changed. Agree again to stay on the board.": "Nội dung đồng ý chia sẻ dữ liệu đã thay đổi. Bạn cần đồng ý lại để ở trên bảng.",
+  "Somebody on this network was taken off the board for editing saves again and again. New heroes from here can enter it in a few days; you can play on until then.": "Có người dùng mạng này bị loại khỏi bảng vì sửa bản lưu nhiều lần. Nhân vật mới từ mạng này phải chờ mới được lên bảng, trong lúc đó bạn vẫn chơi bình thường. Hết hạn chờ:",
+  "This browser or network has carried an edited save more than once, so the browser stays off the Hero Board for the rest of the season.": "Trình duyệt hoặc mạng này đã hơn một lần có bản lưu bị sửa, nên trình duyệt không được lên Bảng Anh Hùng cho tới hết mùa.",
+  "This browser or network has carried an edited save more than once.": "Trình duyệt hoặc mạng này đã hơn một lần có bản lưu bị sửa.",
+  "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can, but only once: after another edited save this browser stays off the board for the season, and new heroes from this network wait a week.": "Nhân vật này không thể lên Bảng Anh Hùng hay tranh hạng boss mùa nữa. Nhân vật mới thì được, nhưng chỉ một lần: nếu tái phạm, trình duyệt này bị loại khỏi bảng tới hết mùa, và nhân vật mới từ mạng này phải chờ một tuần.",
+  "After an edited save, deleting the hero gives a clean start only once a season. The next time the browser stays off the board until the season is over, and new heroes from the same network wait a week": "Sau một bản lưu bị sửa, xoá nhân vật để làm lại chỉ có tác dụng một lần mỗi mùa. Nếu tái phạm, trình duyệt đó bị loại khỏi bảng cho tới hết mùa, và nhân vật mới từ cùng mạng phải chờ một tuần",
+  "Playing for the Hero Board now needs shared play data from the start, and the form says what is kept: among other things a one-way code of your network address, for 30 days. Whoever does not agree plays on without the board": "Muốn lên Bảng Anh Hùng thì phải chia sẻ dữ liệu chơi ngay từ đầu. Biểu mẫu nói rõ những gì được lưu, trong đó có mã một chiều của địa chỉ mạng, giữ 30 ngày. Ai không đồng ý vẫn chơi bình thường, chỉ không lên bảng",
+  "The server also checks that what a hero has won fits the time that has passed": "Máy chủ cũng kiểm tra những gì nhân vật thắng được có khớp với thời gian đã trôi qua hay không",
+  "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results": "Bảng Anh Hùng: nhật ký vượt ải Vô tận; từ ải Vô tận 20, nhân vật tự lên bảng (tên và mã do game đặt, Lực chiến, cấp, công pháp, độ hiếm, cấp cường hoá và bộ trang bị, còn chỉ số được giấu); kết quả song đấu",
+  "The server checks every hero on the board with its play data, so nobody gets there with an edited save. The data also helps to balance the game. Without it you can still play the story, Endless and the Hunts.": "Máy chủ dùng dữ liệu chơi để kiểm tra từng nhân vật trên bảng, không cho ai lên bằng bản lưu bị sửa. Dữ liệu này cũng giúp cân bằng game. Nếu không chia sẻ, bạn vẫn chơi được Cốt truyện, Vô tận và các màn săn.",
+  "How you play: stages, time taken, level, arts and gear": "Cách bạn chơi: ải, thời gian, cấp, công pháp, trang bị",
+  "Your hero card, once you clear Endless stage 20": "Thẻ nhân vật, khi bạn vượt ải Vô tận 20",
+  "A one-way code of your network address, against edited saves. It is kept for 30 days, the address itself never": "Mã một chiều của địa chỉ mạng, để chặn người sửa bản lưu. Mã được giữ 30 ngày, địa chỉ thật không được lưu",
+  "Data on how you use an online service counts as sensitive in Vietnam, so nothing is sent before you agree. No real name, e-mail or device details. Stop or delete it at any time: Settings → Play data.": "Ở Việt Nam, dữ liệu về cách bạn dùng dịch vụ trên mạng là dữ liệu nhạy cảm, nên không có gì được gửi trước khi bạn đồng ý. Không lấy tên thật, e-mail hay thông tin thiết bị. Dừng hoặc xoá bất cứ lúc nào: Cài đặt → Dữ liệu chơi."
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16404,7 +16531,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.6f \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.6g \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -17619,7 +17746,8 @@ const NEWER = (() => {
     }
   };
 })();
-const TEL_VER = "1.1.3c";
+const NET_VER = "1.1.6g";
+const TEL_VER = NET_VER;
 function hash8(x) {
   let h = 2166136261;
   const s = String(x || "");
@@ -17718,6 +17846,9 @@ const TEL = (() => {
       g: CHANGE_LOGS[0].ver,
       id: st.id,
       n: Date.now(),
+      ...(st.l2 === "yes" && (st.v2 || "") >= NET_VER ? {
+        nt: 1
+      } : {}),
       ev: fold(batch)
     });
     const drop = () => {
@@ -17852,7 +17983,8 @@ const TEL = (() => {
     id: () => st.id,
     state: l => st["l" + l] || null,
     agreedVer: l => st["v" + l] || (st["l" + l] === "yes" ? "1.1.0" : null),
-    shouldAsk: () => !!TEL_URL && !st.l2 && st.l1 !== "no" && st.later2 !== TEL_VER,
+    shouldAsk: () => !!TEL_URL && (!st.l2 && st.l1 !== "no" || st.l2 === "yes" && (st.v2 || "") < NET_VER) && st.later2 !== TEL_VER,
+    netOk: () => st.l2 === "yes" && (st.v2 || "") >= NET_VER,
     later: () => {
       st.later2 = TEL_VER;
       save();
@@ -18038,6 +18170,9 @@ const BOARD = (() => {
       era: ERA,
       id: TEL.id(),
       n: Date.now(),
+      ...(TEL.netOk() ? {
+        nt: 1
+      } : {}),
       ...o
     });
     return fetch(TEL_URL + path, {
@@ -18113,7 +18248,7 @@ const BOARD = (() => {
   });
   st.off = st.off || {};
   const heed = (hid, j) => {
-    const w = j && ["clock", "replay", "forged", "progress"].includes(j.error) ? j.error : null;
+    const w = j && ["clock", "replay", "forged", "locked", "progress"].includes(j.error) ? j.error : null;
     if (w) {
       const was = st.off[hid];
       st.off[hid] = w;
@@ -18122,6 +18257,26 @@ const BOARD = (() => {
       if (was !== w) offTold.forEach(f => f(hid));
     } else if (j && j.ok && st.off[hid]) {
       delete st.off[hid];
+      save();
+    }
+    const til = !j ? undefined : j.error === "network" ? j.until : j.net;
+    if (til !== undefined && til !== ((st.net || {})[hid] || 0)) {
+      st.net = {
+        ...(st.net || {}),
+        [hid]: til || 0
+      };
+      save();
+    }
+    if (j && j.odd !== undefined) {
+      const l = (Array.isArray(j.odd) ? j.odd : []).filter(k => k !== "progress"),
+        was = (st.odd || {})[hid];
+      if (l.length) {
+        st.odd = {
+          ...(st.odd || {}),
+          [hid]: l
+        };
+        if (!was) offTold.forEach(f => f(hid));
+      } else if (was) delete st.odd[hid];
       save();
     }
     return j;
@@ -18134,7 +18289,7 @@ const BOARD = (() => {
   const logged = (hid, sent, j) => {
     if (j && j.error !== "l2" && j.error !== "net" && (j.ok !== undefined || j._status === 400)) {
       if (j.error === "owner") setMoved(hid);
-      heed(hid, j.error ? j : null);
+      heed(hid, j.error || j.odd !== undefined ? j : null);
       const ss = new Set(sent.map(e => e.seq));
       st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
       missB = 0;
@@ -18146,6 +18301,7 @@ const BOARD = (() => {
       holdB = Date.now() + Math.min(15 * 60e3, Math.max(j && j.wait || 0, 30e3 * 2 ** Math.min(5, missB - 1)));
     }
   };
+  const buildsOf = ev => Object.fromEntries([...new Set(ev.map(e => e.gh))].filter(g => (st.bld || {})[g]).map(g => [g, st.bld[g]]));
   const flush = () => {
     if (busy) return inflightB || Promise.resolve();
     if (!st.out.length || TEL.state(2) !== "yes" || Date.now() < holdB) return Promise.resolve();
@@ -18161,7 +18317,8 @@ const BOARD = (() => {
       ev: sent.map(({
         hid: _,
         ...e
-      }) => e)
+      }) => e),
+      b: buildsOf(sent)
     })).then(j => logged(hid, sent, j)).finally(() => {
       busy = false;
       inflightB = null;
@@ -18246,12 +18403,17 @@ const BOARD = (() => {
     const t = p.tk,
       hid = hidOf(p.charId),
       q = [];
-    if (["clock", "replay", "forged"].includes(st.off[hid])) return q;
+    if (["clock", "replay", "forged", "locked"].includes(st.off[hid])) return q;
     if (t && t.pv) q.push({
       p: "/b/ticket",
       hid,
       k: t.pv.k,
       log: t.pv.log
+    });else if (t && t.nx && t.n > (t.told || 0)) q.push({
+      p: "/b/ticket",
+      hid,
+      k: t.k,
+      log: t.log
     });
     if (!t || !t.s) q.push({
       p: "/b/ticket",
@@ -18264,6 +18426,7 @@ const BOARD = (() => {
       hid,
       k: t.k,
       tv: t.v,
+      rate: t.rate,
       log: t.log,
       bs: t.bs,
       cs: t.cs
@@ -18312,10 +18475,11 @@ const BOARD = (() => {
       ev: mine.map(({
         hid: _,
         ...e
-      }) => e)
+      }) => e),
+      b: buildsOf(mine)
     }, j => logged(hid, mine, j));
     ticketParts(p).forEach(x => put(x, j => {
-      heed(hid, j && j.error ? j : null);
+      heed(hid, j && (j.error || j.odd !== undefined || j.net !== undefined) ? j : null);
       if (j && j.error === "owner") setMoved(hid);
       if (j && j.ok && j.k) {
         st.top = {
@@ -18487,7 +18651,7 @@ const BOARD = (() => {
   }
   return {
     hid: hidOf,
-    on: () => TEL.state(2) === "yes" && TEL.agreedVer(2) >= "1.1.1" && !!TEL_URL,
+    on: () => TEL.state(2) === "yes" && TEL.netOk() && !!TEL_URL,
     sync,
     tick(p) {
       if (p && p.charId && this.on() && !st.moved[hidOf(p.charId)] && syncDue(p)) return sync(p);
@@ -18521,6 +18685,17 @@ const BOARD = (() => {
         ph: ch.head || ""
       });
       if (st.out.length > 200) st.out = st.out.slice(-200);
+      {
+        const g = new Set(st.out.map(e => e.gh)),
+          b = {
+            ...(st.bld || {}),
+            [gh]: {
+              c: card,
+              s: sourcesOf(p)
+            }
+          };
+        st.bld = Object.fromEntries(Object.entries(b).filter(([k]) => g.has(k)).slice(-12));
+      }
       save();
       if (due()) {
         dueT = Date.now();
@@ -18548,7 +18723,7 @@ const BOARD = (() => {
         ...(st.gone || {}),
         [hid]: 1
       };
-      ["rc", "pub", "sent", "bad", "cl", "sea", "won", "moved"].forEach(k => {
+      ["rc", "pub", "sent", "bad", "cl", "sea", "won", "moved", "odd", "net"].forEach(k => {
         if (st[k]) delete st[k][hid];
       });
       if (!TEL_URL || !yes && !known) {
@@ -18574,6 +18749,7 @@ const BOARD = (() => {
       })).then(flushAll).then(() => post("/b/publish", {
         hid,
         card: heroCard(p),
+        src: sourcesOf(p),
         head: p.boardChain?.head || "",
         imp: p._imported ? 1 : 0,
         prog: prog(p)
@@ -18599,7 +18775,9 @@ const BOARD = (() => {
         return j;
       });
     },
-    off: cid => st.off[hidOf(cid)] || null,
+    off: cid => st.off[hidOf(cid)] || (((st.net || {})[hidOf(cid)] || 0) > Date.now() ? "network" : null),
+    netTill: cid => (st.net || {})[hidOf(cid)] || 0,
+    odd: cid => (st.odd || {})[hidOf(cid)] || null,
     pubHeld: () => Date.now() < holdP,
     bad: cid => st.bad[hidOf(cid)] ?? null,
     refresh(p) {
@@ -18667,9 +18845,7 @@ const BOARD = (() => {
       } : post("/b/boss", {
         hid: hidOf(p.charId),
         card: heroCard(p),
-        src: [...Array.from({
-          length: 6
-        }, (_, i) => sourceOf((p.equips || [])[i])), sourceOf(p.martial)],
+        src: sourcesOf(p),
         eng: ENGINE_VER,
         agree: this.on() ? 1 : 0,
         prog: prog(p)
@@ -18710,6 +18886,24 @@ const BOARD = (() => {
       hid
     }),
     sea: cid => (st.sea || {})[hidOf(cid)] || null,
+    finale(cid) {
+      const hid = hidOf(cid);
+      if ((st.fin || {})[hid] || !(st.sea || {})[hid]) return Promise.resolve(false);
+      return this.board().then(d => {
+        if (!d || !d.over || d.late) return false;
+        st.fin = {
+          ...(st.fin || {}),
+          [hid]: 1
+        };
+        const w = !!d.first && d.first === hid;
+        if (w) st.won = {
+          ...(st.won || {}),
+          [hid]: 1
+        };
+        save();
+        return w;
+      });
+    },
     won: cid => !!(st.won || {})[hidOf(cid)],
     setWon: hid => {
       st.won = st.won || {};
@@ -18763,7 +18957,7 @@ const BOARD = (() => {
       return post("/b/where", {
         hid
       }).then(j => {
-        if (j && j.ok && (j.off || ["clock", "replay", "forged"].includes(st.off[hid]))) {
+        if (j && j.ok && (j.off || ["clock", "replay", "forged", "locked"].includes(st.off[hid]))) {
           heed(hid, j.off ? {
             error: j.off
           } : {
@@ -25953,11 +26147,11 @@ function SaveErrorScreen({
   }, "The damaged save stays in this browser and can still be downloaded later."));
 }
 const TEL_TXT = {
-  t: "Share your play data?",
-  why: "This game is made by one person. Your data shows which stages, arts and bosses are too hard or too easy, so they can be put right.",
-  get: ["Your hero can stand on the Hero Board and fight duels, and your season boss battles are recorded", "A recovery code brings your hero back on another device"],
-  sent: ["How you play: stages won and lost, time taken, level, Power, arts and gear", "Your hero card, under a name the game made, once you clear Endless stage 20", "Duels and season boss battles. Others can watch your best one against the boss", "A copy of your save"],
-  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results", "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats", "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device", "If you delete a character: one copy of its data without its name, for balance work", "Duel results are kept by season and version, without the browser code"]
+  t: "Play for the Hero Board?",
+  why: "The server checks every hero on the board with its play data, so nobody gets there with an edited save. The data also helps to balance the game. Without it you can still play the story, Endless and the Hunts.",
+  get: ["Your hero can stand on the Hero Board and fight duels, and your season boss battles are recorded. Only gear that drops after you agree counts", "A recovery code brings your hero back on another device"],
+  sent: ["How you play: stages, time taken, level, arts and gear", "Your hero card, once you clear Endless stage 20", "Duels and season boss battles. Others can watch your best one against the boss", "A copy of your save", "A one-way code of your network address, against edited saves. It is kept for 30 days, the address itself never"],
+  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results", "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats", "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device", "If you delete a character: one copy of its data without its name, for balance work", "The code of your network address: when a save was edited again and again, new heroes from the same network wait a week before they can stand on the board. Heroes that were there before are not touched", "Duel results are kept by season and version, without the browser code"]
 };
 const TelList = ({
   t,
@@ -25972,15 +26166,15 @@ const TelList = ({
 function TelInfo() {
   return React.createElement(React.Fragment, null, React.createElement("p", null, TEL_TXT.why), React.createElement("div", {
     className: "tel-2"
-  }, React.createElement(TelList, {
+  }, React.createElement("div", null, React.createElement(TelList, {
     t: "What you get",
     l: TEL_TXT.get
-  }), React.createElement(TelList, {
+  }), React.createElement("p", {
+    className: "fs-sm"
+  }, "Data on how you use an online service counts as sensitive in Vietnam, so nothing is sent before you agree. No real name, e-mail or device details. Stop or delete it at any time: Settings \u2192 Play data.")), React.createElement(TelList, {
     t: "What is sent",
     l: TEL_TXT.sent
-  })), React.createElement("p", {
-    className: "fs-sm"
-  }, "No real name, e-mail, IP address or device details are kept. You can stop or delete everything at any time in Settings \u2192 Play data."), React.createElement("details", null, React.createElement("summary", {
+  })), React.createElement("details", null, React.createElement("summary", {
     className: "fs-sm"
   }, "See the full list"), React.createElement("ul", {
     className: "tel-ul mt-1"
@@ -25990,8 +26184,7 @@ function TelInfo() {
 }
 function TelAsk({
   onYes,
-  onNo,
-  onLater
+  onNo
 }) {
   return React.createElement(Win, {
     title: TEL_TXT.t,
@@ -26000,14 +26193,11 @@ function TelAsk({
     role: "alertdialog",
     foot: React.createElement(React.Fragment, null, React.createElement("button", {
       className: "btn",
-      onClick: onLater
-    }, "Ask me later"), React.createElement("button", {
-      className: "btn",
       onClick: onNo
-    }, "No, thanks"), React.createElement("button", {
+    }, "Play without the board"), React.createElement("button", {
       className: "btn btn--primary",
       onClick: onYes
-    }, "Yes, share"))
+    }, "Agree and play for the board"))
   }, React.createElement(TelInfo, null));
 }
 function DataModal({
@@ -26873,6 +27063,22 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.6g",
+  date: "26/12/2026",
+  changes: [{
+    cat: "Hero Board",
+    items: ["A new hero stands on the board only with gear that dropped for it while play data was shared. The game says which piece does not count, and everything counts again once it is replaced. Heroes already on the board keep the rules they had", "The server also checks whether the level and the Trophies of such a hero fit the battles it has won", "After an edited save, deleting the hero gives a clean start only once a season. The next time the browser stays off the board until the season is over, and new heroes from the same network wait a week", "Playing for the Hero Board now needs shared play data from the start, and the form says what is kept: among other things a one-way code of your network address, for 30 days. Whoever does not agree plays on without the board", "The server also checks that what a hero has won fits the time that has passed"]
+  }, {
+    cat: "Factions",
+    items: ["Five new factions come with season 2. You can already read about them in the Factions tab. The factions of today stay as they are this season"]
+  }, {
+    cat: "Season boss",
+    items: ["The winner of the season gets the picture on the main menu, without opening the Hero Board", "After the deadline the button says Practise, because battles are no longer recorded"]
+  }, {
+    cat: "Fixes",
+    items: ["Gear that dropped just after the game spoke to the server is known at once. Worn in a boss battle right away, it could be marked Unverified", "When the connection failed at that very moment, gear from the battles that followed could be marked too. It no longer is"]
+  }]
+}, {
   ver: "v1.1.6f",
   date: "26/12/2026",
   changes: [{
@@ -30484,8 +30690,36 @@ function SeriesDock({
 const BAR_WHY = {
   clock: "The clock of this browser ran much faster than real time, as it does with tools that speed up a page.",
   replay: "Battles of this hero ended differently when the server fought them again.",
-  forged: "A save in this browser carried gear with numbers that no piece in the game can have."
+  forged: "A save in this browser carried gear with numbers that no piece in the game can have.",
+  locked: "This browser or network has carried an edited save more than once."
 };
+const oddNames = l => l.map(k => k === "art" ? "Martial Art" : (EQUIP_SLOTS.find(s => s.id === k) || {}).name || k);
+function OddModal({
+  list,
+  onClose,
+  onGear
+}) {
+  return React.createElement(Win, {
+    title: "Gear of unknown origin",
+    size: "s",
+    role: "alertdialog",
+    onClose: onClose,
+    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      onClick: onClose
+    }, "Close"), React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onGear
+    }, "Change gear"))
+  }, React.createElement("div", {
+    className: "row gap-2 wrap mb-2"
+  }, oddNames(list).map(n => React.createElement("span", {
+    key: n,
+    className: "chip"
+  }, n))), React.createElement("p", {
+    className: "mb-2"
+  }, "The server knows no battle in which these pieces dropped. Perhaps they are from before you shared your play data."), React.createElement("p", null, "While you wear them, Endless clears and season boss battles do not count for the Hero Board, and new gear is of unknown origin too. Put on other gear and everything counts again."));
+}
 function BarredModal({
   why,
   player,
@@ -30497,7 +30731,10 @@ function BarredModal({
     title: "This hero has been taken off the Hero Board",
     size: "s",
     role: "alertdialog",
-    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+    foot: why === "locked" ? React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onStay
+    }, "Play on without the board") : React.createElement(React.Fragment, null, React.createElement("button", {
       className: "btn",
       onClick: onStay
     }, "Play on without the board"), React.createElement("button", {
@@ -30512,7 +30749,7 @@ function BarredModal({
     className: "mb-2"
   }, BAR_WHY[why] || BAR_WHY.replay), React.createElement("p", {
     className: "mb-2"
-  }, "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can."), React.createElement("button", {
+  }, why === "locked" ? "No hero of this browser can stand on the Hero Board until the season is over." : why === "forged" ? "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can, but only once: after another edited save this browser stays off the board for the season, and new heroes from this network wait a week." : "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can."), React.createElement("button", {
     className: "btn btn--sm",
     onClick: onSay
   }, "This is a mistake"));
@@ -30742,7 +30979,8 @@ function saveFound(v) {
   } catch (e) {}
 }
 const fmtDmg = n => n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}K` : String(n || 0);
-const seaLeft = () => Math.max(0, SEASON.end - Date.now());
+const seaLeft = () => Math.max(0, SEASON.end - Date.now()),
+  seaVerb = () => seaLeft() > 0 ? "⚔ Fight" : "Practise";
 function SeasonLeft() {
   const [, tick] = useState(0);
   useEffect(() => {
@@ -30827,7 +31065,7 @@ function SeasonDetail({
     className: "btn btn--primary hb-fight",
     disabled: !canFight || locked,
     onClick: onFight
-  }, locked || !canFight ? "🔒 Fight" : "⚔ Fight");
+  }, locked || !canFight ? "🔒 Fight" : seaVerb());
   return React.createElement(Win, {
     title: SEASON.name,
     size: "xl",
@@ -30855,6 +31093,37 @@ function SeasonDetail({
   })), reward), React.createElement("div", {
     className: "sea-2"
   }, how, React.createElement(SeasonOrder, null))));
+}
+function WonModal({
+  player,
+  onClose,
+  onPicture
+}) {
+  return React.createElement(Win, {
+    title: "First place of the season",
+    size: "s",
+    role: "alertdialog",
+    onClose: onClose,
+    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      onClick: onClose
+    }, "Close"), React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onPicture
+    }, "Choose a picture"))
+  }, React.createElement("div", {
+    className: "row gap-3 ai-c"
+  }, React.createElement("span", {
+    className: "sea-wp won-pic"
+  }, React.createElement(Avatar, {
+    av: "s:s1",
+    elem: player.elemId
+  })), React.createElement("p", {
+    className: "f1"
+  }, React.createElement("b", {
+    "data-notr": true,
+    className: "mb-1"
+  }, `${player.heroName} #${player.heroCode}`), React.createElement("br", null), React.createElement("span", null, "Nobody dealt more damage to the season boss. The picture for first place is yours."))));
 }
 function SeasonBest({
   me,
@@ -30885,7 +31154,7 @@ function SeasonFight({
     className: "btn btn--primary hb-fight",
     disabled: !canFight || locked,
     onClick: onFight
-  }, locked || !canFight ? "🔒 Fight" : "⚔ Fight"));
+  }, locked || !canFight ? "🔒 Fight" : seaVerb()));
 }
 const SEASON_CHECK = {
   wait: "The server is checking this battle…",
@@ -30902,6 +31171,10 @@ const SEASON_OFF = {
   replay: "Battles of this hero ended differently when the server fought them again, so it is not on the Hero Board.",
   clock: "The clock of this browser ran faster than time, so this hero is not on the Hero Board.",
   forged: "A save in this browser carried gear with numbers that no piece in the game can have, so this hero is not on the Hero Board.",
+  network: "Somebody on this network was taken off the board for editing saves again and again. New heroes from here can enter it in a few days; you can play on until then.",
+  source: "This hero wears gear that did not drop for it. Put on other gear and the battles count again.",
+  locked: "This browser or network has carried an edited save more than once, so the browser stays off the Hero Board for the rest of the season.",
+  ticket: "The server is not ready for this hero yet. Try again in a minute.",
   progress: "The level of this hero does not match the battles it has won, so it is not on the Hero Board.",
   over: "The season is over.",
   net: "The Hero Board cannot be reached.",
@@ -32173,7 +32446,8 @@ function HeroBoardView({
   const oldAgree = TEL.state(2) === "yes" && !l2;
   const pw = pvpPower(player);
   const myHid = BOARD.hid(player.charId);
-  const off = BOARD.off(player.charId);
+  const off = BOARD.off(player.charId),
+    odd = !off && BOARD.odd(player.charId);
   const canFight = l2 && best >= PVP_RULES.boardFrom;
   const auto = TEL.agreedVer(2) >= "1.1.2c";
   const load = useCallback(() => {
@@ -32353,7 +32627,7 @@ function HeroBoardView({
     onClick: onAskData
   }, "Open the form")), oldAgree ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "fs-sm f1"
-  }, "The play-data agreement has changed: it now covers your Endless clears, hero card and duel results. Agree again to stay on the board."), React.createElement("button", {
+  }, "The play-data agreement has changed. Agree again to stay on the board."), React.createElement("button", {
     className: "btn btn--primary btn--sm",
     onClick: onAskData
   }, "Open the form")) : !l2 ? React.createElement(React.Fragment, null, React.createElement("span", {
@@ -32370,17 +32644,25 @@ function HeroBoardView({
     className: "f1"
   }, React.createElement("b", {
     className: "c-w"
-  }, "\u26A0 "), React.createElement("span", null, SEASON_OFF[off]))), !off && (bad != null || waits) && React.createElement("div", {
+  }, "\u26A0 "), React.createElement("span", null, SEASON_OFF[off]), off === "network" && React.createElement("b", {
+    "data-notr": true
+  }, ` ${new Date(BOARD.netTill(player.charId)).toLocaleDateString("en-GB")}`))), odd && React.createElement("div", {
+    className: "inset hb-me fs-sm",
+    role: "status"
+  }, React.createElement("span", {
+    className: "f1"
+  }, React.createElement("b", {
+    className: "c-w"
+  }, "\u26A0 "), React.createElement("b", null, "Gear of unknown origin:"), " ", oddNames(odd).map((n, i) => React.createElement(React.Fragment, {
+    key: n
+  }, i > 0 && ", ", React.createElement("span", null, n))), ". ", React.createElement("span", null, "Endless clears and season boss battles count again once you wear other gear."))), !off && !odd && (bad != null || waits) && React.createElement("div", {
     className: "inset hb-me fs-sm",
     role: "status"
   }, bad != null ? React.createElement("span", {
     className: "f1"
   }, React.createElement("b", {
     className: "c-w"
-  }, "\u26A0 "), React.createElement("span", null, "Your entry still shows an older build: the server did not accept a part of the new one."), " ", React.createElement("b", null, badPart(bad)), " ", React.createElement("span", {
-    className: "c-2",
-    "data-notr": true
-  }, "(", bad, ")")) : React.createElement("span", null, "Your new gear shows on the board after it has cleared an Endless stage.")), paused && React.createElement("div", {
+  }, "\u26A0 "), React.createElement("span", null, "Your entry still shows an older build: the server did not accept a part of the new one."), " ", React.createElement("b", null, badPart(bad))) : React.createElement("span", null, "Your new gear shows on the board after it has cleared an Endless stage.")), paused && React.createElement("div", {
     className: "inset hb-me",
     role: "status"
   }, React.createElement("span", {
@@ -32420,7 +32702,7 @@ function HeroBoardView({
     className: "btn btn--primary",
     disabled: !seaOpen || shut,
     onClick: onSeason
-  }, !seaOpen || shut ? "🔒 Fight" : "⚔ Fight"))), React.createElement("div", {
+  }, !seaOpen || shut ? "🔒 Fight" : seaVerb()))), React.createElement("div", {
     className: `hb-grid${narrow ? "" : " two"}`
   }, !narrow && (cur ? React.createElement("div", {
     className: "panel hb-detp"
@@ -32792,6 +33074,231 @@ function HuntPrepModal({
     className: "fs-xs c-2 mt-1 ph-x"
   }, "Each seal: +1 Trophies and +4% to raise each drop one rarity."))));
 }
+const NF_MARK = {
+  cl: "M27.1 22.9L28.0 22.1L28.9 21.4L30.0 20.7L31.2 19.9L32.2 19.2L33.6 18.5L34.8 17.9L36.0 17.4L37.2 16.8L38.3 16.3L38.5 15.3L38.2 14.1L37.7 12.8L37.2 11.8L36.8 10.6L36.5 9.5L36.2 8.1L35.8 6.7L34.8 6.6L33.5 7.2L32.2 7.8L31.0 8.2L29.7 8.6L28.5 9.2L27.5 9.8L26.4 10.4L25.3 11.2L24.3 12.0L23.3 12.9L21.9 13.6L20.6 14.2L19.6 15.0L19.7 15.9L20.6 16.9L21.5 18.0L22.3 19.0L23.3 20.0L24.2 21.0L25.1 22.1L26.0 23.1ZM16.6 38.0L17.0 36.8L17.4 35.7L18.0 34.5L18.7 33.3L19.2 32.2L20.1 30.9L20.8 29.9L21.6 28.8L22.3 27.6L23.1 26.6L22.8 25.7L21.9 24.8L20.9 23.9L19.8 23.2L18.9 22.5L17.9 21.7L17.0 20.7L16.1 19.7L15.2 20.1L14.3 21.3L13.4 22.4L12.6 23.4L11.8 24.3L11.0 25.3L10.5 26.4L9.8 27.5L9.3 28.8L8.8 30.1L8.2 31.3L7.4 32.5L6.7 33.5L6.2 34.7L6.8 35.5L8.0 35.9L9.3 36.4L10.5 36.8L11.9 37.3L13.2 37.8L14.4 38.2L15.7 38.7ZM33.2 43.7L33.6 42.5L34.0 41.5L34.8 40.4L35.6 39.2L36.3 38.2L37.4 37.2L38.4 36.3L39.4 35.5L40.0 34.5L40.0 33.2L40.2 31.8L40.4 30.5L40.5 29.2L40.6 28.1L40.7 26.9L41.0 25.9L39.8 26.2L38.7 26.6L37.5 27.3L36.3 28.1L35.1 28.9L34.1 29.5L33.0 30.2L32.0 31.0L31.2 31.9L30.4 32.8L29.6 34.0L28.9 35.1L28.2 36.3L27.3 37.3L26.4 38.2L25.9 39.4L25.4 40.6L25.0 41.8L24.7 43.1L25.3 43.8L26.7 44.1L28.0 44.6L29.3 44.9L30.6 45.3L31.9 45.5L32.9 45.0ZM15.2 56.3L14.9 55.1L14.6 53.9L14.5 52.6L14.5 51.2L14.4 49.9L14.6 48.5L14.7 47.2L14.8 45.9L15.0 44.5L15.1 43.2L14.4 42.5L13.2 42.2L11.8 41.9L10.5 41.9L9.2 41.7L8.0 41.6L6.8 41.2L5.5 40.8L4.9 41.6L4.6 43.0L4.4 44.4L4.2 45.6L4.0 46.8L3.9 48.1L4.0 49.3L4.1 50.6L4.2 52.1L4.3 53.5L4.5 54.9L4.3 56.1L4.2 57.2L4.5 58.4L5.4 58.9L6.7 58.7L8.0 58.5L9.2 58.2L10.7 58.0L12.0 57.8L13.3 57.6L14.6 57.3ZM42.4 66.2L41.1 65.6L39.9 65.0L38.8 64.2L37.9 63.3L36.8 62.4L36.1 61.3L35.4 60.3L34.7 59.2L34.0 57.9L33.3 56.7L32.9 55.4L32.6 54.1L31.3 54.5L29.9 55.0L28.6 55.4L27.4 55.9L26.2 56.0L25.0 56.2L25.3 57.5L25.6 58.9L26.0 60.2L26.6 61.4L27.1 62.4L27.7 63.5L28.6 64.5L29.4 65.6L30.3 66.8L31.2 67.8L32.2 68.8L32.8 69.7L33.6 70.3L34.7 71.0L35.9 71.8L37.0 72.5L38.2 73.2L39.3 73.7L40.7 74.2L42.0 74.8L43.3 75.2L43.9 74.4L44.2 73.0L44.8 71.7L45.2 70.3L44.6 68.8L44.0 67.7L43.4 66.8ZM23.1 72.9L22.2 72.0L21.2 71.0L20.5 69.9L19.9 68.8L19.1 67.7L18.6 66.4L18.1 65.2L17.5 64.1L17.0 62.7L16.5 61.5L15.5 61.3L14.4 61.7L13.0 62.1L11.7 62.7L10.5 63.2L9.3 63.8L8.1 64.0L6.9 64.3L6.8 65.3L7.2 66.7L7.6 68.0L8.1 69.1L8.6 70.2L9.1 71.3L9.9 72.4L10.6 73.5L11.4 74.8L12.2 75.9L13.0 77.1L13.4 78.1L14.0 78.9L14.9 79.9L15.9 79.9L16.9 79.0L17.9 78.2L18.8 77.4L19.9 76.5L20.9 75.7L21.9 74.9L23.0 74.1ZM38.2 83.4L36.9 82.9L35.5 82.5L34.4 82.0L33.3 81.3L32.0 80.7L31.1 79.9L30.0 79.2L29.0 78.5L27.9 77.5L26.8 76.7L25.9 77.0L25.1 77.9L24.1 78.9L23.2 80.1L22.3 81.2L21.5 82.3L20.8 83.1L19.9 84.0L20.3 85.0L21.2 86.0L22.1 86.8L23.2 87.5L24.2 88.1L25.3 88.8L26.6 89.4L27.7 90.1L29.0 90.8L30.2 91.5L31.4 92.1L32.3 92.6L33.3 92.8L34.6 93.3L35.4 92.8L35.9 91.6L36.3 90.4L36.7 89.1L37.2 87.9L37.7 86.8L38.1 85.5L38.6 84.3ZM56.5 84.8L55.2 85.1L53.7 85.4L52.4 85.5L51.2 85.5L49.8 85.5L48.6 85.4L47.4 85.3L46.0 85.2L44.7 84.9L43.3 84.7L42.7 85.4L42.5 86.7L42.2 88.0L41.9 89.4L41.6 90.8L41.4 92.3L41.2 93.4L41.0 94.6L41.8 95.2L43.0 95.6L44.2 95.8L45.5 95.9L46.7 95.8L48.0 95.9L49.5 95.9L50.8 95.8L52.2 96.0L53.6 95.9L54.9 95.9L55.9 95.7L57.0 95.2L58.3 95.0L58.9 94.2L58.6 92.9L58.4 91.7L58.0 90.4L57.9 89.1L57.7 88.0L57.4 86.7L57.2 85.4ZM62.0 16.5L63.1 17.0L64.2 17.6L65.5 18.1L66.7 18.7L67.7 19.3L69.0 19.9L70.2 20.7L71.3 21.4L72.2 22.1L73.2 23.0L74.1 22.6L75.1 21.6L75.9 20.6L76.7 19.9L77.6 19.0L78.5 18.1L79.5 17.0L80.4 15.9L80.0 15.0L78.9 14.3L77.8 13.6L76.8 12.7L75.6 11.8L74.5 11.0L73.5 10.3L72.4 9.6L71.3 9.2L70.2 8.6L69.0 8.2L67.5 7.5L66.0 6.8L64.8 6.4L64.1 6.8L63.7 8.1L63.3 9.4L62.8 10.6L62.5 11.9L62.1 13.3L61.7 14.5L61.4 15.8ZM77.1 26.9L77.9 27.9L78.5 29.1L79.3 30.2L80.1 31.2L80.7 32.4L81.5 33.4L82.1 34.6L82.7 35.8L83.1 36.9L83.5 38.2L84.5 38.3L85.8 37.9L87.0 37.5L88.2 37.3L89.4 37.0L90.8 36.7L92.1 36.1L93.4 35.6L93.5 34.7L93.0 33.6L92.4 32.4L91.9 31.1L91.2 29.8L90.6 28.5L90.1 27.3L89.5 26.2L88.9 25.2L88.2 24.2L87.5 23.2L86.4 22.0L85.3 20.8L84.5 19.7L83.6 19.7L82.7 20.6L81.7 21.6L80.6 22.4L79.8 23.3L78.9 24.3L77.9 25.2L77.0 26.1ZM61.4 35.9L62.3 36.8L63.1 37.8L64.0 38.8L64.8 39.8L65.4 40.9L66.2 41.9L66.8 43.1L67.2 44.4L67.5 45.5L68.7 45.2L70.0 44.8L71.4 44.5L72.6 44.2L73.8 44.0L75.0 43.8L75.0 42.8L74.6 41.4L74.2 40.1L73.7 38.9L73.0 37.9L72.3 36.9L71.6 35.7L70.8 34.5L69.9 33.4L69.2 32.3L68.4 31.4L67.5 30.6L66.6 29.9L65.6 29.2L64.2 28.3L62.8 27.4L61.7 26.8L60.6 26.2L59.4 25.7L58.9 26.1L59.0 27.4L59.4 28.7L59.5 30.1L59.7 31.4L59.9 32.8L59.9 34.0L60.4 35.2ZM47.5 11.9L47.1 13.2L46.6 14.6L46.3 15.8L46.0 17.0L45.6 18.3L45.5 19.5L45.2 20.8L45.0 22.1L44.7 23.3L44.4 24.5L44.2 25.8L44.1 27.1L43.8 28.3L43.6 29.8L43.4 31.3L43.4 32.7L43.4 33.8L43.3 35.0L43.2 36.4L43.1 37.8L43.0 39.2L43.0 40.4L42.9 41.5L42.9 42.8L43.1 44.1L43.2 45.3L43.4 46.8L43.6 48.2L43.8 49.5L43.6 50.8L43.5 51.8L43.7 53.1L44.0 54.4L44.2 55.7L44.5 57.0L44.7 58.3L45.1 59.6L45.5 61.0L45.8 62.3L46.2 63.6L46.5 64.8L47.0 66.1L47.5 67.1L47.7 68.2L47.9 69.6L48.3 71.0L48.8 72.3L49.3 73.5L49.8 74.7L50.3 74.1L50.8 72.9L51.2 71.7L51.7 70.3L52.3 69.1L52.7 67.8L53.0 66.5L53.2 65.3L53.6 64.1L53.9 62.9L54.2 61.6L54.6 60.4L54.9 59.3L55.0 58.1L55.2 56.8L55.5 55.5L55.9 54.2L56.3 52.7L56.2 51.3L56.1 50.0L56.2 49.0L56.4 47.7L56.5 46.2L56.8 44.7L56.9 43.5L56.9 42.4L56.9 41.1L57.0 39.9L57.0 38.6L57.0 37.3L56.8 35.8L56.6 34.3L56.6 33.1L56.8 32.1L56.6 30.7L56.2 29.3L55.8 27.7L55.9 26.5L55.9 25.3L55.7 24.0L55.5 22.9L55.2 21.6L54.9 20.4L54.7 19.1L54.2 17.7L53.6 16.4L53.2 15.1L53.0 13.7L52.6 12.5L52.4 11.4L52.3 10.2L51.8 8.8L51.2 7.4L50.7 6.4L50.0 5.4L49.5 6.0L49.2 7.0L48.8 8.0L48.4 9.3L48.0 10.6ZM85.0 43.5L85.2 44.8L85.2 46.2L85.3 47.5L85.5 48.8L85.4 50.1L85.5 51.3L85.5 52.7L85.4 54.0L85.1 55.2L84.9 56.5L85.6 57.1L87.0 57.4L88.2 57.6L89.4 58.1L90.7 58.5L92.1 58.9L93.5 59.0L94.8 59.1L95.4 58.4L95.5 57.2L95.6 56.0L95.8 54.6L95.8 53.1L95.8 51.8L96.0 50.4L96.0 49.1L96.1 47.9L96.1 46.6L96.0 45.4L95.5 44.0L95.1 42.5L94.9 41.2L94.1 40.7L92.9 41.0L91.6 41.3L90.2 41.6L89.1 41.9L87.9 42.2L86.6 42.5L85.3 42.8ZM67.0 56.1L66.4 57.4L65.7 58.7L65.0 59.8L64.3 60.8L63.4 61.9L62.7 62.8L61.7 63.7L60.7 64.5L59.5 65.1L58.3 65.8L57.2 66.3L56.2 67.0L55.8 68.3L55.3 69.7L55.2 71.1L55.6 72.5L56.0 73.7L56.3 74.8L57.4 75.0L58.6 74.7L59.7 74.3L61.0 73.7L62.0 72.9L63.2 72.3L64.4 71.5L65.6 70.7L66.7 70.1L67.8 69.2L68.7 68.4L69.3 67.4L69.9 66.1L70.8 65.0L71.6 64.0L72.3 62.8L73.0 61.7L73.4 60.5L74.1 59.4L74.6 58.2L75.0 57.0L74.6 56.2L73.3 55.8L72.2 55.5L71.1 55.0L69.6 54.5L68.1 54.3L67.2 54.9ZM83.5 61.8L83.0 63.1L82.3 64.4L81.9 65.6L81.3 66.7L80.6 67.9L80.1 68.9L79.4 70.0L78.6 71.1L77.8 72.0L76.8 73.0L77.2 73.9L78.2 74.8L79.1 75.7L80.1 76.7L81.1 77.7L82.1 78.7L83.2 79.4L84.2 80.2L85.1 79.9L85.9 79.0L86.6 78.0L87.4 76.9L88.1 75.7L88.7 74.5L89.6 73.3L90.3 72.2L91.0 71.2L91.6 70.0L92.2 68.9L92.4 67.6L92.6 66.2L93.1 64.9L92.8 64.1L91.5 63.7L90.3 63.4L89.0 62.9L87.9 62.6L86.7 62.2L85.4 61.8L84.2 61.5ZM73.1 76.9L72.0 77.8L70.8 78.7L69.8 79.5L68.8 80.1L67.5 80.8L66.6 81.3L65.4 82.0L64.2 82.5L63.0 82.9L61.6 83.4L61.5 84.3L62.0 85.5L62.3 86.8L62.7 88.2L63.1 89.6L63.6 91.0L64.1 92.0L64.5 93.2L65.5 93.4L66.7 93.1L67.8 92.6L69.0 92.0L70.1 91.3L71.2 90.7L72.6 90.0L73.7 89.3L74.9 88.7L76.1 88.1L77.2 87.4L77.9 86.5L78.7 85.5L79.8 84.6L79.8 83.7L79.0 82.7L78.2 81.8L77.2 80.8L76.5 79.9L75.6 79.0L74.7 78.0L74.0 77.1Z",
+  nc: "M13.1 55.0L13.6 56.0L14.1 56.9L14.7 58.0L15.8 59.2L16.5 60.3L17.2 61.5L17.9 62.8L18.8 62.5L19.6 61.8L20.7 61.1L21.9 60.4L23.0 59.6L23.9 58.8L24.9 58.0L26.0 56.9L27.4 56.2L28.5 55.5L29.7 54.8L30.9 54.0L31.8 53.4L32.8 52.7L33.9 52.0L34.9 51.3L36.0 50.5L37.0 49.9L38.1 49.3L39.1 48.5L40.1 47.5L41.2 46.7L42.3 45.9L43.4 45.1L44.7 44.4L46.1 44.0L47.1 43.4L47.9 42.7L48.8 41.9L49.9 41.2L51.0 40.4L52.1 39.6L53.2 38.8L54.4 38.0L55.5 37.2L56.5 36.6L57.7 36.0L58.8 35.2L59.9 34.3L60.8 33.4L61.9 32.8L63.0 32.3L63.0 31.5L62.4 30.2L61.8 28.9L61.2 27.8L60.6 26.6L59.9 25.4L59.2 24.4L58.5 23.4L57.7 22.3L56.8 21.1L56.1 19.8L55.4 18.7L54.7 17.4L54.2 16.3L53.6 15.4L52.9 14.4L52.5 13.3L51.9 12.2L51.1 11.1L50.2 10.0L49.5 8.9L48.8 7.8L48.2 6.4L47.6 5.0L46.9 4.0L46.2 2.8L45.7 1.7L45.0 0.6L44.2 1.7L43.4 2.8L43.0 4.0L42.6 5.0L41.7 6.1L40.7 7.2L40.0 8.4L39.5 9.7L38.9 11.0L38.3 12.1L37.7 12.9L37.1 14.0L36.5 15.2L35.9 16.3L34.9 17.6L34.0 18.7L33.5 19.9L33.2 21.0L32.5 21.9L31.7 23.0L31.0 24.3L30.4 25.6L29.8 26.7L29.0 27.7L28.2 28.7L27.5 29.9L26.8 31.0L26.0 32.1L25.4 33.3L24.8 34.6L24.2 35.6L23.7 36.6L23.0 37.7L22.2 38.9L21.4 40.1L20.8 41.3L20.3 42.6L19.6 43.8L18.7 44.8L18.1 45.8L17.4 46.8L16.9 47.8L16.2 48.9L15.9 50.2L15.2 51.5L14.5 52.8L13.8 53.8ZM91.3 21.2L90.0 21.5L88.6 21.9L87.4 22.4L86.7 23.1L85.5 23.6L84.4 24.2L83.3 25.1L82.0 25.7L80.6 26.3L79.4 26.9L78.3 27.5L77.2 28.1L75.8 28.7L74.6 29.2L73.5 29.5L72.6 30.0L71.5 30.7L70.5 31.4L69.4 32.0L68.2 32.8L66.9 33.4L65.8 34.1L64.5 34.7L63.4 35.4L62.2 36.1L61.1 36.9L60.0 37.5L58.7 37.9L57.6 38.5L56.6 39.1L55.5 39.8L54.6 40.5L53.8 41.5L52.6 42.4L51.2 43.1L50.0 43.7L48.9 44.5L47.8 45.2L46.7 45.8L45.7 46.5L44.8 47.2L43.7 47.8L42.6 48.7L41.6 49.5L40.6 50.3L39.5 50.8L38.2 51.5L37.2 52.3L36.2 53.3L35.2 54.3L34.3 54.9L33.3 55.6L32.3 56.4L31.4 57.1L30.3 57.8L29.2 58.7L28.2 59.7L27.1 60.6L25.8 61.3L24.8 61.9L23.7 62.8L22.7 63.5L21.8 64.3L20.9 65.3L19.9 66.3L19.1 67.2L18.3 68.1L17.1 68.9L15.9 69.8L14.9 70.7L13.9 71.6L13.0 72.2L12.1 72.8L11.1 73.8L10.1 74.6L9.3 75.5L8.3 76.4L7.2 77.4L6.2 78.3L5.5 79.3L4.9 80.1L3.8 81.0L4.4 80.7L5.6 80.2L6.9 79.9L8.1 79.5L9.4 78.9L10.7 78.1L11.9 77.5L13.1 77.0L14.4 76.4L15.2 76.0L16.1 75.4L17.5 74.9L19.0 74.3L20.1 73.5L21.2 72.8L22.3 72.4L23.5 72.0L24.7 71.4L25.7 70.6L26.8 69.9L27.9 69.3L29.0 68.7L30.0 68.0L31.2 67.5L32.4 67.0L33.6 66.2L34.9 65.5L36.0 64.8L37.0 64.2L38.0 63.6L39.2 63.1L40.5 62.5L41.5 62.0L42.4 61.1L43.5 60.3L44.7 59.5L45.9 58.7L47.0 58.0L48.5 57.4L49.6 56.9L50.6 56.3L51.6 55.5L52.7 54.9L53.8 54.0L54.8 53.4L55.6 52.7L56.6 51.9L57.9 50.9L59.3 50.0L60.1 49.3L60.8 48.6L61.9 47.8L63.2 47.0L64.4 46.2L65.5 45.4L66.6 44.6L67.6 43.8L68.4 43.2L69.3 42.6L70.2 41.8L71.1 41.1L72.3 40.2L73.8 39.4L74.8 38.5L75.8 37.7L76.8 36.7L77.7 35.8L78.4 35.0L79.4 34.2L80.4 33.4L81.4 32.3L82.6 31.3L83.6 30.5L84.5 29.7L85.2 28.9L86.3 28.1L87.2 27.4L88.2 26.5L89.2 25.8L90.1 25.0L91.1 24.1L92.0 22.9L93.0 22.1L94.1 21.1L95.1 20.3L95.9 19.4L95.8 19.0L94.6 19.5L93.7 20.0L92.5 20.7ZM82.4 37.4L81.2 38.0L79.9 38.5L78.8 39.2L78.1 40.0L77.1 40.7L76.0 41.5L75.0 42.5L73.8 43.3L72.4 44.0L71.3 44.8L70.3 45.5L69.2 46.2L68.0 46.9L66.8 47.6L65.8 48.0L64.9 48.6L63.9 49.4L62.9 50.2L61.9 50.9L60.7 51.8L59.5 52.5L58.4 53.3L57.2 54.0L56.1 54.7L55.0 55.5L53.9 56.4L52.8 57.1L51.6 57.6L50.5 58.2L49.5 58.9L48.4 59.6L47.6 60.3L46.7 61.3L45.5 62.3L44.2 63.0L43.0 63.7L41.9 64.4L40.8 65.1L39.7 65.8L38.7 66.5L37.7 67.1L36.6 67.7L37.0 69.0L37.8 70.2L38.5 71.3L39.1 72.2L39.6 73.2L40.3 74.5L41.0 75.8L41.7 77.1L42.5 78.1L43.3 79.1L44.0 80.2L44.7 81.2L45.3 82.3L45.9 83.5L46.6 84.8L47.2 86.0L47.6 87.0L48.2 88.0L48.8 89.1L49.5 90.1L50.3 91.2L51.0 92.5L51.7 93.8L52.6 95.0L53.4 96.1L53.9 97.3L54.4 98.4L54.9 99.3L55.6 98.2L56.3 96.8L57.0 95.4L57.7 94.4L58.4 93.2L59.1 92.1L59.8 91.0L60.3 89.9L60.9 88.9L61.8 87.8L62.8 86.6L63.2 85.4L63.5 84.2L64.2 83.1L65.0 82.2L65.7 81.3L66.5 80.1L67.2 78.7L68.0 77.5L68.7 76.4L69.4 75.3L69.7 74.3L70.2 73.2L71.0 72.2L72.0 71.0L72.6 69.6L73.2 68.4L73.9 67.5L74.6 66.6L75.3 65.4L75.8 64.2L76.4 63.0L77.0 61.8L77.7 60.7L78.2 59.5L79.0 58.5L79.7 57.5L80.4 56.3L81.2 55.1L81.8 53.9L82.5 52.8L82.9 51.8L83.7 50.7L84.5 49.7L85.1 48.7L85.6 47.4L86.3 46.2L86.7 45.0L86.2 43.8L85.5 42.6L85.2 41.6L84.5 40.6L83.8 39.7L83.1 38.5Z",
+  ct: "M83.4 27.3L82.9 26.1L82.3 24.6L81.7 23.4L81.1 22.5L80.3 21.5L79.5 20.5L78.6 19.3L77.9 18.2L76.9 17.2L76.0 16.3L75.3 15.4L74.3 14.7L73.2 14.1L71.9 13.3L70.9 12.4L70.0 11.7L69.0 11.0L68.0 10.5L66.8 10.0L65.5 9.5L64.0 8.9L62.7 8.3L61.7 7.8L60.6 7.4L59.2 7.0L58.0 6.6L56.7 6.4L55.3 6.5L54.1 6.4L52.8 6.1L51.5 6.0L50.2 5.9L48.9 6.1L47.6 6.4L46.1 6.4L44.8 6.2L43.6 6.4L42.4 6.8L40.9 7.3L39.7 7.6L38.4 7.8L37.2 8.2L36.1 8.6L35.1 9.2L34.1 9.7L32.8 10.2L31.6 10.8L30.3 11.5L29.3 12.2L28.2 13.0L27.1 13.9L26.0 14.7L25.0 15.5L24.0 16.3L23.1 17.2L22.2 18.0L21.3 19.0L20.6 20.0L20.0 21.2L19.3 22.3L18.4 23.5L17.7 24.6L16.9 25.7L16.2 26.8L15.6 27.7L15.9 28.0L16.9 27.1L17.9 26.3L18.9 25.4L19.9 24.4L20.8 23.6L21.7 22.8L22.7 21.9L23.7 21.2L25.0 20.5L26.2 19.8L27.3 19.3L28.5 18.8L29.7 18.3L31.1 17.9L32.2 17.4L33.4 16.9L34.5 16.5L35.8 16.0L37.0 15.5L38.2 15.1L39.5 14.9L40.7 14.6L42.1 14.4L43.5 14.0L44.7 13.7L46.0 13.5L47.2 13.7L48.6 13.8L50.0 13.8L51.4 13.8L52.7 13.7L53.8 13.8L55.1 13.7L56.2 13.8L57.6 14.2L59.0 14.5L60.3 14.8L61.4 15.2L62.4 15.5L63.8 15.6L65.1 15.7L66.2 16.3L67.4 16.9L68.5 17.5L70.0 18.1L71.4 18.7L72.5 19.4L73.4 20.0L74.4 20.8L75.6 21.3L76.7 21.9L77.8 22.6L78.7 23.5L79.8 24.4L80.8 25.2L81.8 25.9L82.7 26.7L83.6 27.8L84.2 28.5ZM94.0 44.5L93.5 43.3L92.9 41.9L92.3 40.6L91.7 39.7L91.0 38.8L90.2 37.7L89.4 36.5L88.7 35.3L87.8 34.3L87.0 33.3L86.3 32.4L85.4 31.6L84.3 30.9L83.2 29.9L82.3 29.0L81.4 28.1L80.6 27.3L79.6 26.7L78.6 26.0L77.3 25.3L76.0 24.6L74.8 23.7L73.9 23.0L72.9 22.4L71.6 21.7L70.4 21.2L69.2 20.7L67.9 20.5L66.7 20.0L65.6 19.5L64.3 19.0L63.0 18.6L61.8 18.5L60.6 18.5L59.0 18.1L57.8 17.5L56.5 17.3L55.3 17.3L53.9 17.4L52.6 17.3L51.3 17.1L50.0 17.0L48.7 17.0L47.7 17.1L46.6 17.1L45.2 17.2L43.8 17.3L42.4 17.5L41.1 17.7L39.8 18.0L38.5 18.5L37.2 18.8L35.9 19.1L34.7 19.3L33.4 19.8L32.2 20.1L31.0 20.6L29.9 21.1L29.0 21.8L27.8 22.4L26.5 23.1L25.3 23.7L24.0 24.4L22.9 25.0L21.8 25.5L20.8 26.3L19.9 27.1L18.9 28.0L18.0 28.9L16.9 29.6L15.9 30.5L14.8 31.3L13.9 32.2L12.9 33.2L12.2 34.2L11.5 35.1L10.7 36.3L10.0 37.5L9.2 38.5L8.6 39.8L7.9 41.0L7.2 42.0L6.5 43.2L5.9 44.3L5.3 45.3L5.0 45.9L6.0 45.0L6.8 44.1L7.9 43.3L9.0 42.2L9.9 41.2L10.8 40.3L11.8 39.8L12.9 39.2L14.1 38.4L15.2 37.6L16.3 36.8L17.2 36.1L18.3 35.2L19.3 34.5L20.5 34.1L21.7 33.6L22.9 33.0L23.9 32.5L24.8 32.0L26.2 31.2L27.5 30.4L28.6 30.1L29.8 29.8L31.0 29.5L32.5 29.1L34.0 28.8L35.1 28.6L36.2 28.3L37.4 28.1L38.7 27.6L40.1 27.3L41.3 27.0L42.5 27.0L43.9 26.9L45.2 26.8L46.5 26.5L47.8 26.4L49.0 26.5L50.4 26.7L51.8 26.7L53.1 26.5L54.2 26.4L55.5 26.5L56.8 26.9L58.2 27.1L59.6 27.3L61.1 27.4L62.3 27.7L63.3 28.0L64.3 28.3L65.8 28.7L67.2 29.2L68.5 29.6L69.7 29.8L70.9 30.1L72.2 30.5L73.4 31.0L74.6 31.5L75.7 32.1L76.9 32.8L78.1 33.3L79.2 33.7L80.3 34.2L81.2 34.9L82.6 35.6L83.9 36.3L85.0 37.2L86.2 38.2L87.1 39.0L88.1 39.7L89.0 40.5L90.0 41.3L91.2 42.0L92.1 42.8L92.8 43.6L93.6 44.5L94.6 45.5L95.1 45.7ZM66.1 49.0L66.1 47.6L65.9 46.1L65.6 44.7L65.2 43.6L64.7 42.6L64.0 41.4L63.2 40.1L62.5 39.0L61.5 38.0L60.6 37.1L59.8 36.3L58.7 35.8L57.4 35.3L56.0 34.8L54.8 34.2L53.7 33.8L52.6 33.6L51.4 33.6L50.1 33.6L48.6 33.8L47.0 33.9L45.7 34.0L44.7 34.3L43.5 34.8L42.2 35.3L41.2 35.9L40.1 36.7L38.9 37.8L38.0 38.7L37.2 39.6L36.4 40.6L35.7 41.6L35.2 43.1L34.6 44.5L34.0 45.6L33.7 46.5L33.5 47.8L33.5 49.3L33.3 50.8L33.4 52.1L33.6 53.2L33.9 54.5L34.4 55.7L35.1 56.9L35.9 58.0L36.5 59.1L37.2 60.1L37.9 61.2L38.9 62.1L39.9 63.0L40.9 63.9L41.9 64.6L43.1 65.1L44.3 65.5L45.5 65.9L46.8 66.1L48.1 66.3L49.5 66.3L51.1 66.5L52.4 66.4L53.5 66.3L54.8 65.9L55.8 65.5L57.0 64.9L58.1 64.0L59.4 63.4L60.5 62.7L61.5 61.9L62.5 61.0L63.2 59.8L63.9 58.7L64.4 57.6L64.9 56.3L65.4 55.1L65.9 53.8L66.2 52.5L66.4 51.4L66.6 50.2ZM50.8 37.5L51.5 38.6L51.9 39.5L52.4 40.7L52.8 42.1L53.2 43.5L53.4 44.8L53.6 45.9L53.8 47.1L53.9 48.3L53.9 49.6L54.1 51.0L54.1 52.4L53.7 53.9L53.3 55.2L53.1 56.3L53.0 57.6L52.7 58.9L52.4 60.2L52.0 61.5L51.4 62.8L50.6 63.9L49.8 64.9L49.4 63.9L49.0 62.6L48.4 61.3L48.0 60.1L47.6 58.9L47.0 57.9L46.8 56.7L46.6 55.3L46.3 53.9L46.1 52.5L46.1 51.5L46.1 50.4L45.9 49.0L46.0 47.4L46.1 46.1L46.4 44.9L46.6 43.8L46.9 42.5L47.2 41.1L47.7 39.9L48.2 38.6L48.9 37.4L49.6 36.2L50.1 35.0L50.7 35.9ZM5.6 56.4L6.4 57.5L7.0 58.4L7.7 59.3L8.5 60.6L9.3 61.9L10.0 62.9L10.7 63.8L11.7 64.7L12.4 65.6L13.3 66.6L14.4 67.5L15.4 68.7L16.1 69.7L16.9 70.6L18.0 71.3L19.1 72.1L20.3 72.9L21.4 73.8L22.5 74.6L23.4 75.4L24.3 76.0L25.3 76.5L26.7 77.1L28.0 77.6L29.0 78.1L30.3 78.7L31.5 79.2L32.5 80.0L33.8 80.4L35.1 80.7L36.3 81.0L37.5 81.3L38.9 81.9L40.2 82.3L41.2 82.4L42.5 82.3L43.8 82.5L45.2 82.8L46.3 83.1L47.7 83.2L48.9 83.1L50.3 83.0L51.6 83.0L53.1 82.9L54.6 82.8L55.8 82.6L57.0 82.4L58.2 82.3L59.5 82.0L60.8 81.8L62.0 81.6L63.2 81.3L64.4 80.9L65.7 80.4L66.8 80.0L68.1 79.4L69.2 78.9L70.6 78.4L72.0 78.0L73.2 77.5L74.1 76.9L75.2 76.2L76.2 75.6L77.2 74.8L78.3 73.8L79.5 73.2L80.6 72.4L81.6 71.7L82.7 70.9L83.6 69.8L84.5 69.0L85.2 68.0L86.1 67.0L87.0 66.1L87.9 65.1L88.9 64.0L89.7 63.2L90.5 62.2L91.3 61.2L92.1 60.3L92.8 59.2L93.4 58.0L93.9 56.9L94.5 55.7L95.0 54.4L94.5 54.8L93.6 55.7L92.6 56.7L91.7 57.6L90.9 58.3L89.8 59.0L88.8 59.7L87.7 60.8L86.7 61.8L85.8 62.5L84.8 63.2L83.7 63.9L82.5 64.5L81.3 65.0L80.0 65.5L78.9 66.4L77.9 67.1L76.7 67.7L75.4 68.3L73.9 68.8L72.9 69.1L71.7 69.2L70.4 69.8L69.2 70.4L67.9 70.9L66.9 71.2L65.9 71.6L64.5 72.0L63.0 72.3L61.7 72.6L60.5 72.7L59.2 72.8L57.9 72.9L56.6 73.2L55.3 73.4L54.1 73.5L52.8 73.3L51.4 73.3L50.1 73.5L48.8 73.7L47.6 73.6L46.3 73.3L44.9 73.1L43.5 72.9L42.3 73.1L41.1 72.9L39.9 72.7L38.8 72.4L37.5 72.2L35.9 72.0L34.4 71.6L33.4 71.4L32.3 71.2L31.1 70.8L29.8 70.2L28.6 69.6L27.4 69.1L26.2 68.7L25.0 68.2L23.8 67.6L22.6 67.3L21.5 66.6L20.3 65.8L19.1 65.1L17.8 64.4L16.9 63.7L16.1 63.1L15.0 62.5L14.0 62.0L12.9 61.2L11.8 60.4L10.7 59.6L9.7 58.7L8.8 57.7L7.8 56.8L6.7 55.8L5.6 54.8L4.8 54.0L5.5 55.3ZM16.2 73.6L16.9 74.7L17.6 75.5L18.3 76.5L19.1 77.8L19.9 79.0L20.6 80.0L21.4 80.8L22.4 81.7L23.2 82.6L24.2 83.5L25.3 84.4L26.4 85.4L27.2 86.4L28.1 87.1L29.2 87.7L30.5 88.4L31.7 89.1L33.0 89.9L34.2 90.5L35.2 91.1L36.1 91.5L37.3 91.8L38.8 92.2L40.1 92.5L41.3 92.8L42.6 93.0L43.9 93.3L45.0 93.8L46.4 94.0L47.7 93.9L49.0 93.9L50.3 93.9L51.6 94.1L52.9 94.2L54.0 94.0L55.3 93.5L56.6 93.3L58.0 93.1L59.1 93.1L60.4 92.7L61.6 92.2L62.9 91.7L64.1 91.2L65.5 90.7L66.9 90.1L68.0 89.4L69.0 88.7L70.0 88.2L71.1 87.4L72.2 86.7L73.2 86.1L74.1 85.2L75.1 84.3L76.1 83.3L76.9 82.4L77.8 81.3L78.7 80.4L79.6 79.3L80.6 78.5L81.4 77.4L81.9 76.4L82.6 75.3L83.0 74.1L83.5 72.9L84.1 71.5L83.5 72.2L82.7 73.1L81.8 74.1L80.9 75.0L79.8 75.7L78.7 76.6L77.5 77.3L76.5 78.0L75.4 78.8L74.4 79.4L73.4 80.1L72.2 80.9L71.2 81.6L70.0 82.2L69.0 82.9L67.7 83.5L66.5 83.8L65.1 84.3L63.9 84.7L62.6 84.9L61.3 85.2L60.1 85.6L58.7 85.8L57.5 86.1L56.4 86.1L55.0 86.1L53.7 86.2L52.4 86.6L51.1 86.8L49.9 86.8L48.7 86.7L47.3 86.6L45.9 86.4L44.5 86.1L43.1 85.9L41.9 85.9L40.7 85.8L39.5 85.5L38.0 85.2L36.5 84.9L35.5 84.2L34.3 83.5L33.0 83.2L31.7 82.9L30.5 82.4L29.6 81.9L28.7 81.4L27.4 80.8L26.0 80.2L24.8 79.6L23.8 78.7L22.8 77.9L21.7 77.0L20.6 76.3L19.7 75.6L18.7 74.7L17.8 73.6L16.8 72.6L15.8 71.8L15.8 72.4Z",
+  nv: "M54.0 19.6L54.3 20.9L54.5 22.3L54.6 23.5L54.8 24.6L55.0 25.8L55.3 27.1L55.7 28.7L55.8 30.0L55.7 31.4L55.7 32.6L55.9 33.9L56.1 35.2L56.3 36.6L56.5 37.8L56.7 39.1L56.9 40.4L57.0 41.5L57.1 42.6L57.1 44.0L56.8 44.8L55.7 44.2L54.6 43.6L53.5 43.1L52.4 42.6L51.1 42.0L49.9 41.5L48.7 40.9L47.5 40.3L46.3 39.6L45.2 39.0L44.1 38.5L43.7 37.4L43.9 36.0L43.9 34.7L44.0 33.4L44.1 32.1L44.2 30.8L44.4 29.6L44.5 28.4L44.8 27.0L45.1 25.6L45.4 24.3L45.9 23.1L46.0 22.0L46.3 20.6L46.5 19.1L46.8 17.7L47.2 16.3L47.3 15.0L47.5 13.7L47.7 12.6L48.0 11.4L48.3 10.1L48.8 9.1L49.3 7.9L49.7 6.6L50.1 6.9L50.7 8.2L51.4 9.5L51.8 10.8L52.1 12.0L52.5 13.2L52.6 14.4L52.7 15.7L53.0 17.1L53.3 18.3ZM37.4 32.9L37.6 34.2L37.8 35.6L36.4 35.0L35.1 34.3L33.9 33.6L32.7 33.2L31.6 32.9L30.4 32.4L30.4 31.2L30.7 29.8L31.2 28.6L31.6 27.3L32.1 26.1L32.6 24.8L33.2 23.5L33.7 22.2L34.3 21.1L34.8 22.1L35.1 23.4L35.5 24.9L35.9 26.2L36.3 27.5L36.6 29.0L36.9 30.4L37.0 31.7ZM69.6 22.5L69.9 23.7L70.2 25.1L70.5 26.3L70.7 27.4L71.0 28.5L71.3 29.9L71.7 31.4L71.9 32.7L71.8 34.0L71.9 35.2L72.2 36.5L72.4 37.9L72.6 39.2L72.9 40.4L73.1 41.7L73.3 42.9L73.4 44.1L73.5 45.2L73.5 46.6L73.6 48.0L73.8 49.4L73.9 50.7L73.9 52.1L73.9 53.6L73.8 54.8L72.9 54.8L71.9 54.0L70.7 53.3L69.6 52.6L68.5 51.9L67.5 51.2L66.4 50.5L65.3 49.7L64.1 49.0L62.9 48.3L61.7 47.7L61.4 46.5L61.3 45.3L61.3 44.1L61.3 42.7L61.3 41.3L61.5 39.9L61.7 38.7L61.7 37.6L61.8 36.2L61.8 34.7L61.9 33.2L62.1 31.9L62.0 30.5L62.0 29.2L62.2 28.0L62.2 26.8L62.4 25.6L62.7 24.4L63.0 23.2L63.2 21.9L63.4 20.5L63.7 19.3L64.3 18.0L64.7 16.8L64.9 15.5L65.3 14.1L65.5 12.9L65.7 12.5L66.3 13.8L66.7 15.0L67.2 16.1L67.6 17.1L67.9 18.4L68.4 19.6L69.2 20.9ZM89.3 34.3L89.5 35.5L89.8 36.9L89.9 38.1L90.0 39.2L90.2 40.4L90.4 41.7L90.7 43.3L90.7 44.6L90.4 46.0L90.3 47.2L90.3 48.5L90.3 49.9L90.3 51.2L90.2 52.5L90.1 53.7L90.0 55.0L89.8 56.1L89.5 57.2L89.2 58.5L88.9 59.9L88.6 61.2L88.3 62.5L87.9 63.9L87.3 64.5L86.1 63.7L85.0 63.1L84.0 62.3L82.9 61.5L81.8 60.7L80.8 59.9L80.0 59.0L79.9 57.7L79.8 56.2L79.6 54.9L79.5 53.6L79.5 52.3L79.4 51.1L79.4 49.9L79.5 48.6L79.7 47.3L79.9 45.9L80.3 44.6L80.7 43.3L80.9 42.2L81.2 40.9L81.5 39.5L81.9 38.1L82.4 36.7L82.6 35.5L82.9 34.2L83.4 33.1L83.8 32.0L84.3 30.8L85.0 29.8L85.6 28.7L86.3 27.5L86.8 28.0L87.4 29.3L88.1 30.5L88.5 31.8L88.8 33.0ZM9.9 27.6L11.1 28.0L12.3 28.6L13.4 28.9L14.6 29.1L15.8 29.4L17.1 29.9L18.5 30.6L19.6 31.1L20.5 31.6L21.6 32.0L22.8 32.4L24.1 32.9L25.4 33.4L26.6 33.9L27.9 34.3L29.2 34.8L30.4 35.1L31.6 35.4L32.8 36.0L34.0 36.6L35.3 37.2L36.6 37.7L37.8 38.4L39.0 39.0L40.1 39.6L41.2 40.2L42.5 40.7L43.6 41.3L44.7 41.8L46.0 42.3L47.2 42.9L48.4 43.4L49.6 43.9L50.6 44.5L51.7 45.1L52.8 45.7L53.9 46.4L55.0 47.1L56.1 47.8L57.3 48.4L58.4 48.9L59.7 49.5L61.1 50.2L62.0 51.1L63.2 51.6L64.3 52.2L65.4 52.7L66.6 53.3L67.5 53.9L68.4 54.6L69.5 55.4L70.5 56.2L71.6 56.9L72.8 57.8L74.0 58.6L75.0 59.3L76.0 59.9L77.2 60.8L78.6 61.5L79.7 62.3L80.7 63.0L81.8 63.6L82.7 64.4L83.5 65.1L84.6 66.0L85.6 66.7L86.7 67.3L87.7 67.9L88.6 68.8L89.9 69.5L91.2 70.4L92.3 71.2L93.3 72.1L94.3 72.9L95.2 73.6L96.1 74.5L97.1 75.4L98.1 76.5L98.1 76.8L96.9 76.6L95.7 76.3L94.3 75.8L92.7 75.1L91.4 74.7L90.4 74.4L89.3 74.0L87.9 73.7L86.7 73.3L85.4 72.8L84.1 72.4L82.9 72.1L81.8 71.6L80.6 71.1L79.3 70.6L78.0 70.1L76.8 69.6L75.7 69.2L74.5 68.9L73.2 68.5L71.8 68.0L70.7 67.4L69.6 66.9L68.3 66.2L67.1 65.6L66.0 65.1L64.9 64.9L63.9 64.6L62.7 64.0L61.4 63.4L60.1 62.8L58.9 62.2L57.8 61.5L56.5 61.0L55.3 60.3L54.1 59.8L53.1 59.2L52.1 58.6L51.0 58.0L49.8 57.5L48.5 57.1L47.0 56.5L45.9 56.0L44.9 55.4L43.9 54.8L42.7 54.1L41.5 53.4L40.4 52.5L39.3 51.6L38.2 51.0L37.0 50.6L35.7 49.8L34.6 49.2L33.6 48.5L32.5 47.8L31.4 47.2L30.4 46.6L29.3 45.8L28.1 44.9L27.1 44.1L26.2 43.6L25.1 43.0L23.8 42.3L22.5 41.4L21.4 40.7L20.3 40.1L19.3 39.5L18.5 38.7L17.6 37.7L16.3 36.8L15.0 36.0L14.0 35.2L13.4 34.3L12.3 33.8L11.3 33.3L10.3 32.5L9.3 31.5L8.2 30.7L7.2 29.8L5.8 28.8L4.7 27.9L3.7 27.1L2.7 26.2L1.7 25.5L2.0 25.2L3.2 25.6L4.6 25.8L5.8 26.1L7.1 26.4L8.3 26.9ZM20.3 46.4L20.4 47.6L20.6 49.1L20.6 50.3L20.6 51.4L20.6 52.5L20.7 53.9L20.8 55.5L20.6 56.8L20.2 58.2L20.0 59.4L19.8 60.7L19.6 62.0L19.4 63.3L19.2 64.6L19.0 65.8L18.7 67.0L18.4 68.1L18.0 69.2L17.5 70.4L17.1 71.8L16.6 72.8L16.0 71.8L15.4 70.7L14.9 69.7L14.2 68.5L13.6 67.4L13.2 66.1L12.7 64.9L12.2 63.6L11.8 62.4L11.5 61.1L11.2 59.8L10.9 58.4L10.5 57.1L10.2 55.9L9.9 54.6L9.6 53.3L9.5 52.1L9.3 50.9L9.4 49.5L9.4 48.1L9.5 46.8L9.8 45.5L9.8 44.4L10.0 43.0L10.1 41.6L10.3 40.1L10.6 38.8L10.7 37.5L10.8 36.1L11.8 36.8L12.7 37.7L13.8 38.4L14.9 39.4L16.1 40.2L17.1 40.9L18.1 41.6L19.0 42.6L19.6 43.8L20.0 45.2ZM38.2 61.0L38.0 62.3L37.8 63.7L37.5 65.0L37.2 66.0L36.9 67.2L36.7 68.6L36.5 70.1L36.1 71.4L35.5 72.7L35.1 73.9L34.7 75.2L34.4 76.5L34.1 77.8L33.8 79.0L33.4 80.2L33.1 81.4L32.7 82.6L32.2 83.6L31.7 84.9L31.2 86.2L30.8 86.4L30.4 85.2L30.0 84.0L29.8 82.9L29.3 81.6L29.0 80.4L28.8 79.1L28.5 77.8L28.2 76.4L28.0 75.1L27.9 73.8L27.7 72.5L27.6 71.0L27.3 69.7L27.1 68.4L26.9 67.1L26.7 65.8L26.5 64.6L26.4 63.4L26.4 62.0L26.4 60.6L26.5 59.2L26.7 58.0L26.6 56.8L26.6 55.4L26.6 53.9L26.7 52.5L26.9 51.1L26.8 49.7L26.8 48.4L27.0 47.4L28.0 48.2L29.1 48.9L30.3 49.8L31.5 50.5L32.6 51.2L33.7 51.8L34.9 52.6L36.3 53.2L37.5 54.0L38.6 54.5L38.7 55.7L38.4 57.0L38.0 58.3L37.9 59.7ZM70.7 78.5L70.3 79.8L69.9 81.2L69.4 81.8L68.7 80.4L68.2 79.0L67.8 77.8L67.6 76.8L67.0 75.6L66.3 74.3L65.8 73.0L65.5 71.7L65.1 70.4L64.9 69.2L64.6 67.9L65.7 68.1L67.0 68.6L68.3 69.0L69.5 69.3L70.7 69.8L72.0 70.5L71.9 71.8L71.8 73.2L71.5 74.6L71.3 76.0L70.9 77.3ZM55.7 73.6L55.5 74.9L55.2 76.3L54.9 77.6L54.6 78.6L54.3 79.8L54.1 81.1L54.0 82.7L53.6 84.0L53.0 85.3L52.5 86.5L52.3 87.8L52.0 89.1L51.7 90.4L51.4 91.7L51.1 92.9L50.8 94.1L50.4 95.2L49.9 95.3L49.4 94.1L49.0 93.0L48.8 91.8L48.5 90.5L48.1 89.4L47.9 88.2L47.4 86.9L47.1 85.8L46.9 84.4L46.5 83.1L46.2 81.8L46.0 80.5L45.8 79.2L45.6 77.9L45.4 76.4L45.0 75.1L44.8 73.9L44.5 72.6L44.2 71.3L44.0 70.1L43.8 68.9L43.7 67.5L43.5 66.1L43.5 64.8L43.6 63.5L43.4 62.4L43.3 61.0L43.2 59.5L43.1 58.0L43.2 56.8L44.1 57.4L45.2 57.9L46.3 58.7L47.4 59.4L48.5 60.0L49.8 60.8L51.0 61.5L52.2 62.0L53.3 62.5L54.6 63.2L56.1 63.7L56.9 64.6L56.6 65.8L56.6 67.0L56.2 68.4L55.8 69.6L55.6 71.0L55.5 72.3Z",
+  dl: "M27.2 44.7L27.8 45.9L28.3 47.1L29.0 48.1L29.9 49.3L30.6 50.4L31.3 51.4L32.1 52.4L32.8 53.4L33.3 54.6L34.1 55.7L34.7 56.8L34.8 58.2L35.0 59.6L35.2 60.9L35.2 62.3L35.3 63.7L35.2 64.9L36.0 65.1L37.1 65.1L38.4 65.1L39.8 65.1L41.2 65.0L42.6 65.0L43.9 64.9L45.1 65.0L46.3 65.0L47.6 65.0L48.9 65.0L50.2 65.1L51.6 65.0L52.9 65.0L54.4 64.9L55.9 64.9L57.1 64.9L58.2 64.8L59.4 64.7L60.8 64.7L62.0 64.9L63.4 65.0L64.9 65.0L65.2 63.9L65.0 62.7L64.8 61.3L64.8 60.0L64.8 58.7L64.8 57.4L65.4 56.3L66.1 55.2L66.9 54.3L67.6 53.2L68.3 51.9L69.0 50.7L69.8 49.7L70.6 48.5L71.5 47.4L72.2 46.5L73.0 45.6L74.0 45.2L75.3 44.8L76.6 44.6L77.8 44.3L79.0 44.0L80.2 43.8L81.5 43.7L82.7 43.8L84.1 43.5L85.5 43.3L86.8 43.0L88.2 42.8L89.4 42.5L90.5 42.4L91.7 42.2L93.0 42.0L94.2 41.8L95.7 41.6L96.0 40.6L96.0 39.3L95.8 38.1L95.8 36.7L95.7 35.1L95.8 33.6L95.9 32.5L96.1 31.4L96.1 30.1L96.1 28.8L96.2 27.5L96.1 26.2L96.0 25.0L94.7 24.9L93.4 24.9L92.1 24.9L90.7 24.8L89.4 24.8L88.2 24.8L86.9 24.9L85.5 25.2L84.1 25.3L82.8 25.2L81.6 25.0L80.2 25.0L79.0 24.9L77.7 24.9L76.4 24.8L75.2 24.8L73.9 24.8L72.5 24.7L71.0 24.7L69.8 24.8L68.5 25.1L67.2 25.2L65.7 25.2L64.3 25.3L63.0 25.3L61.7 25.3L60.5 25.3L59.5 25.2L58.2 25.3L56.9 25.2L55.4 25.2L54.1 25.3L52.8 25.2L51.4 25.1L50.2 25.0L48.8 24.9L47.6 24.8L46.4 24.9L45.0 25.1L43.8 25.3L42.5 25.2L41.2 25.1L39.7 25.0L38.4 25.1L37.0 25.0L35.7 25.0L34.7 24.9L33.6 24.8L32.1 24.9L30.8 25.2L29.4 25.3L28.0 25.5L26.6 25.7L25.4 26.0L24.2 26.4L23.0 26.7L21.6 27.0L20.4 27.3L19.4 27.7L18.3 28.1L16.8 28.4L15.3 28.8L14.1 29.2L12.8 29.5L11.6 29.9L10.3 30.3L9.0 30.7L7.7 31.1L6.5 31.6L5.2 31.7L4.3 31.8L3.1 32.2L1.7 32.7L0.4 33.1L0.8 33.5L1.8 33.8L3.0 34.4L4.1 35.0L5.3 35.9L6.6 36.4L7.8 37.0L9.0 37.5L10.3 38.1L11.5 38.6L12.7 39.3L13.9 39.9L14.9 40.5L15.8 41.0L16.9 41.6L18.1 42.1L19.3 42.8L20.7 43.4L22.2 43.7L23.4 43.8L24.6 44.0L25.7 44.5ZM50.7 30.5L51.1 31.8L51.5 33.1L51.9 34.3L52.4 35.6L52.8 36.9L53.2 38.1L53.6 39.2L53.8 40.5L53.8 41.8L54.0 43.2L54.0 44.5L54.0 45.9L54.2 47.3L54.3 48.6L54.2 50.0L54.1 51.4L53.8 52.6L53.2 53.8L52.6 55.1L52.2 56.3L51.9 57.6L51.5 58.8L51.1 59.9L50.5 61.1L49.8 61.7L49.0 60.7L48.4 59.4L48.0 58.2L47.5 57.0L47.3 55.7L46.9 54.5L46.7 53.1L46.7 51.8L46.3 50.6L45.9 49.1L45.7 47.7L45.7 46.5L45.6 45.3L45.8 44.1L46.1 42.8L46.3 41.5L46.3 40.2L46.4 38.8L46.8 37.6L47.1 36.3L47.6 35.1L48.1 33.9L48.6 32.7L49.2 31.7L49.7 30.5ZM16.2 92.7L17.4 92.8L18.5 92.9L19.8 92.9L21.2 92.9L22.5 93.0L23.8 92.9L25.2 92.8L26.4 92.7L27.6 92.8L28.9 92.8L30.1 92.8L31.4 93.0L33.0 93.1L34.5 93.1L35.8 93.1L37.2 93.2L38.4 93.1L39.4 93.1L40.5 93.1L41.9 93.1L43.2 93.1L44.6 93.0L46.0 93.0L47.3 92.9L48.6 93.0L49.7 93.0L51.0 93.0L52.4 93.0L53.6 93.1L55.1 93.0L56.4 93.0L57.8 92.9L59.4 92.9L60.6 92.9L61.7 92.8L62.9 92.7L64.2 92.7L65.5 92.9L66.8 93.0L68.3 93.0L69.7 93.0L70.8 93.0L71.9 92.9L73.3 93.0L74.6 93.0L75.9 93.0L77.3 93.0L78.6 93.0L79.9 93.2L81.1 93.2L82.4 93.0L83.7 92.9L83.9 91.8L84.1 90.4L84.2 89.0L84.2 87.9L84.3 86.8L84.2 85.6L84.2 84.1L84.2 82.8L83.7 81.6L82.7 80.6L81.6 79.7L80.6 78.9L79.6 78.3L78.7 77.4L77.8 76.5L76.9 75.6L76.0 74.7L75.0 73.7L73.8 72.9L72.8 72.0L71.5 72.0L70.1 72.0L69.0 72.1L67.7 72.1L66.4 72.1L64.9 72.2L63.6 72.1L62.2 71.9L61.0 71.7L59.8 71.8L58.6 72.1L57.3 72.1L56.1 72.1L54.8 72.1L53.5 72.1L52.2 72.0L50.9 71.9L49.6 71.9L48.3 71.9L46.9 71.8L45.6 71.8L44.4 71.8L43.1 71.9L41.7 72.2L40.3 72.3L39.0 72.2L37.8 72.0L36.4 72.0L35.2 71.9L33.9 71.9L32.6 71.8L31.4 71.8L30.1 71.8L28.6 71.7L27.2 71.7L26.3 72.6L25.3 73.7L24.3 74.7L23.2 75.6L22.1 76.5L21.1 77.4L20.2 78.3L19.3 79.2L18.6 80.0L17.7 80.9L16.7 81.7L16.0 82.8L16.0 84.2L16.0 85.4L15.9 86.6L16.0 87.8L15.9 89.0L16.0 90.2L16.1 91.6Z"
+};
+const NEW_FACTIONS = [{
+  k: "cl",
+  n: "Elder Calendar",
+  s: "Holds the continent together through old ties",
+  t: "They governed nearly the whole continent before the Rift opened, and they still do. But they aren't strong enough to put down any of the other factions, so what holds the continent together now is a set of ties they keep alive one at a time."
+}, {
+  k: "nc",
+  n: "Last Cut",
+  s: "Puts an end to anyone who can no longer control qi",
+  t: "They are the continent's main army, and to them qi is simply something to be used. In their eyes, anyone who loses control of it has stopped being human. The great purge grew out of that belief, and they hold it to this day."
+}, {
+  k: "ct",
+  n: "Still Awake",
+  s: "Brings the stricken out of quarantine to live among them",
+  t: "They go into the quarantine zones and bring people out, convinced that whoever qi has changed is still awake inside. Whether those people are another species or patients in need of a cure is something they have yet to settle among themselves."
+}, {
+  k: "nv",
+  n: "Thousand Scars",
+  s: "Carries the pain of people they have never met",
+  t: "The Rift reached this tribe before anyone else, and they take qi as the source of their strength. Qi carries the pain of everyone it has passed through, so each time they draw on it, they hurt for someone they have never met."
+}, {
+  k: "dl",
+  n: "Quiet Anvil",
+  s: "Holds the key techniques and would rather go unnoticed",
+  t: "Ask about them and few people can tell you much, which is how they like it. They hold key techniques no other faction has, but they seldom say so, and they would rather nobody brought them up."
+}];
+const nfLine = (a, b, bend = 0, sd = 1) => {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+    n = Math.max(6, Math.round(L / 7)),
+    o = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n,
+      q = Math.sin(Math.PI * t) * bend + (btNoise(sd * 7 + Math.floor(i / 9)) - .5) * .8;
+    o.push([a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * q, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * q]);
+  }
+  return o;
+};
+const nfSoft = (sd, x) => {
+  const f = Math.floor(x),
+    z = x - f,
+    e = z * z * (3 - 2 * z),
+    a = btNoise(sd + f * 2.7),
+    b = btNoise(sd + (f + 1) * 2.7);
+  return a + (b - a) * e;
+};
+const nfRing = sd => {
+  const P = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (-100 + i * 5.45) * Math.PI / 180;
+    P.push([50 + 46.5 * Math.cos(a), 50 + 46.5 * Math.sin(a)]);
+  }
+  return inkBrush(P, 5.5, 1.6, sd, .55, 5);
+};
+function nfCloth(w, h, n) {
+  const g = Math.min(1, h / 420),
+    sd = n * 31 + 5,
+    top = 9 * g + 2,
+    dep = Math.min(h * .1, w * .26),
+    L = [],
+    R = [],
+    H = [];
+  for (let y = top; y < h - 16 * g; y += 6) {
+    L.push([3 + nfSoft(sd, y / 34) * 6 * g, y]);
+    R.unshift([w - 3 - nfSoft(sd + 9, y / 31) * 6 * g, y]);
+  }
+  const N = Math.round(w / 3.2);
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    H.push([3 * g + u * (w - 6 * g), h - 4 * g - dep * (1 - Math.abs(2 * u - 1)) - Math.pow(btNoise(sd + i * 1.7), 2) * 20 * g - nfSoft(sd + 4, i / 5) * 7 * g]);
+  }
+  const body = "M" + [...L, ...H, ...R].map(p => p.map(v => v.toFixed(1)).join(" ")).join("L") + "Z",
+    hy = x => h - 4 * g - dep * (1 - Math.abs(2 * x / w - 1));
+  let gap = "",
+    pale = "";
+  const K = Math.round(w / 11),
+    m = 11 * g;
+  for (let i = 0; i < K; i++) {
+    const x = (i + .2 + btNoise(sd + i * 5.3) * .7) * w / K,
+      len = (16 + Math.pow(btNoise(sd + i * 3.9), 2) * 62) * g,
+      y = hy(x);
+    gap += inkBrush(nfLine([x, y + 6], [x + (btNoise(sd + i) - .5) * 5, y - len], 0, i), (1.4 + btNoise(sd + i * 2.2) * 3.4) * g, .4, i + sd, .7, 3);
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = (i + .35 + btNoise(sd + i * 8.1) * .5) * w / 7;
+    pale += inkBrush(nfLine([x, top + 4], [x + (btNoise(sd + i * 2) - .5) * 9, hy(x) - 10 * g], (btNoise(i + sd) - .5) * 7, i), (3 + btNoise(sd + i * 4) * 15) * g, (1 + btNoise(sd + i * 6) * 6) * g, i + sd, .8, 7);
+  }
+  return {
+    body,
+    gap,
+    pale,
+    hem: inkBrush(nfLine([m, top + 9 * g], [m, h - 26 * g], 2, sd), 2.6 * g + .5, 1.4, sd, .7, 6) + inkBrush(nfLine([w - m, top + 9 * g], [w - m, h - 26 * g], -2, sd + 2), 2.4 * g + .5, 1.5, sd + 3, .7, 6) + inkBrush(nfLine([m - 3, top + 11 * g], [w - m + 4, top + 10 * g], 1.5, sd + 4), 2.6 * g + .4, 1.2, sd + 6, .7, 5),
+    rod: inkBrush(nfLine([-7 * g, top], [w + 7 * g, top - 1], 1, sd + 7), 11 * g, 8 * g, sd + 8, .4, 9)
+  };
+}
+function NewFlag({
+  f,
+  n,
+  on,
+  onPick
+}) {
+  const [ref, b] = useBox(),
+    c = useMemo(() => b && b.w > 40 ? nfCloth(b.w, b.h, n) : null, [b && b.w, b && b.h]);
+  return React.createElement("button", {
+    ref: ref,
+    type: "button",
+    role: "tab",
+    "aria-selected": on,
+    className: `nf-flag nf-${f.k}${on ? " on" : ""}`,
+    onClick: onPick
+  }, c && React.createElement("svg", {
+    className: "nf-cloth",
+    "aria-hidden": "true"
+  }, React.createElement("mask", {
+    id: `nfm${n}`,
+    maskUnits: "userSpaceOnUse",
+    x: "-20",
+    y: "-20",
+    width: b.w + 40,
+    height: b.h + 40
+  }, React.createElement("rect", {
+    x: "-20",
+    y: "-20",
+    width: b.w + 40,
+    height: b.h + 40,
+    fill: "#fff"
+  }), React.createElement("path", {
+    d: c.gap,
+    fill: "#000"
+  })), React.createElement("g", {
+    mask: `url(#nfm${n})`
+  }, React.createElement("path", {
+    className: "nf-bg",
+    d: c.body
+  }), React.createElement("path", {
+    className: "nf-pale",
+    d: c.pale
+  }), React.createElement("path", {
+    className: "nf-hem",
+    d: c.hem
+  })), React.createElement("path", {
+    className: "nf-rod",
+    d: c.rod
+  })), React.createElement("span", {
+    className: "nf-md"
+  }, React.createElement("svg", {
+    viewBox: "0 0 100 100",
+    "aria-hidden": "true"
+  }, React.createElement("path", {
+    d: nfRing(n * 3 + 2)
+  }), React.createElement("path", {
+    fillRule: "evenodd",
+    transform: "translate(14.5 14.5) scale(.71)",
+    d: NF_MARK[f.k]
+  }))), React.createElement("b", null, f.n));
+}
+function NewFactionsModal({
+  onClose
+}) {
+  const [sel, setSel] = useState(0),
+    f = NEW_FACTIONS[sel];
+  const key = e => {
+    const d = {
+      ArrowLeft: 4,
+      ArrowRight: 1
+    }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const i = (sel + d) % 5;
+    setSel(i);
+    e.currentTarget.children[i].focus();
+  };
+  return React.createElement(Win, {
+    title: "Five new factions in season 2",
+    size: "xl",
+    cls: "nf-win",
+    onClose: onClose,
+    foot: React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onClose
+    }, "Got it"),
+    note: React.createElement("span", {
+      className: "fs-sm"
+    }, React.createElement("b", {
+      className: "c-w"
+    }, "\u26A0 "), React.createElement("b", null, "When season 2 begins, every hero starts over."), " ", React.createElement("span", null, "You keep your name and the pictures you have unlocked."))
+  }, React.createElement("div", {
+    className: "nf-row",
+    role: "tablist",
+    "aria-label": "Factions",
+    onKeyDown: key
+  }, NEW_FACTIONS.map((x, i) => React.createElement(NewFlag, {
+    key: x.k,
+    f: x,
+    n: i,
+    on: i === sel,
+    onPick: () => setSel(i)
+  }))), React.createElement("div", {
+    className: `nf-tx nf-${f.k}`,
+    role: "tabpanel",
+    "aria-live": "polite",
+    key: f.k
+  }, React.createElement("b", null, f.s), React.createElement("p", null, f.t)));
+}
+const S2NEWS = {
+  due: p => {
+    try {
+      return !localStorage.getItem("homa_s2") && (p?.achievements?.stages || 0) > 0;
+    } catch (e) {
+      return false;
+    }
+  },
+  seen: () => {
+    try {
+      localStorage.setItem("homa_s2", "1");
+    } catch (e) {}
+  }
+};
 const FAC_RANK_LV = [10, 20, 40, 70, 100];
 const elemPct = m => `${m > 1 ? "+" : "−"}${Math.round(Math.abs(m - 1) * 100)}%`;
 const facStanding = (p, id) => id === p.elemId ? p.masteryLv || 0 : Math.max(0, (p.factionLevels || {})[id] || 0);
@@ -32814,7 +33321,8 @@ function ElemHits({
 }
 function FactionView({
   player,
-  onChangeFaction
+  onChangeFaction,
+  onNews
 }) {
   const own = player.elemId;
   const [sel, setSel] = useState(own);
@@ -32828,12 +33336,23 @@ function FactionView({
     stones = player.resetPills || 0;
   return React.createElement("div", {
     className: "fac-screen"
+  }, React.createElement("div", {
+    className: "fac-l"
   }, React.createElement(FacRing, {
     own: own,
     sel: sel,
     onSel: setSel,
     player: player
-  }), React.createElement("div", {
+  }), onNews && React.createElement("button", {
+    className: "btn btn--sm fac-news",
+    onClick: onNews,
+    "aria-label": "Five new factions in season 2"
+  }, React.createElement("span", {
+    className: "ph-x"
+  }, "Five new factions in season 2"), React.createElement("span", {
+    className: "ph-o",
+    "aria-hidden": "true"
+  }, "Season 2"))), React.createElement("div", {
     className: `panel fac-detail el--${sel}`
   }, React.createElement("div", {
     className: "fd-id"
@@ -33027,11 +33546,6 @@ function FacSpine({
     }, mb.desc), ri >= 0 && React.createElement("b", null, ELEM_TITLES[sel][ri]));
   }));
 }
-const SHOP_PRICE = {
-  epic: 6,
-  legend: 12,
-  mythic: 24
-};
 const SHOP_MATS = [{
   k: "enhance",
   n: "Enhance Stone",
@@ -35189,13 +35703,22 @@ function App() {
   }, []);
   const [barred, setBarred] = useState(null);
   const barSeen = useRef(null);
+  const [oddAsk, setOddAsk] = useState(null);
+  const oddSeen = useRef(null);
+  const [s2, setS2] = useState(false);
+  const [won, setWon] = useState(false);
   useEffect(() => {
     const see = () => {
       const cid = telP.current?.charId,
         w = cid && BOARD.off(cid);
-      if (w && w !== "progress" && barSeen.current !== cid) {
+      if (w && !["progress", "network"].includes(w) && barSeen.current !== cid) {
         barSeen.current = cid;
         setBarred(w);
+      }
+      const o = cid && !w && BOARD.odd(cid);
+      if (o && oddSeen.current !== cid) {
+        oddSeen.current = cid;
+        setOddAsk(o);
       }
     };
     see();
@@ -35213,12 +35736,32 @@ function App() {
         telAsked.current = true;
         setTelAsk(true);
       }
-    }, 1200);
+    }, 300);
     return () => clearTimeout(t);
   }, [screen, player, showMenu]);
-  const telAnswer = (yes, later) => {
+  const quiet = screen === "menu" && hubPlayer && !showMenu && !telAsk && !askDel && !barred && !oddAsk && !moved && !showChangelog;
+  useEffect(() => {
+    if (!quiet || s2 || won || !S2NEWS.due(hubPlayer)) return;
+    const t = setTimeout(() => {
+      S2NEWS.seen();
+      setS2(true);
+    }, 2600);
+    return () => clearTimeout(t);
+  }, [quiet, s2, won, hubPlayer]);
+  useEffect(() => {
+    if (!quiet || seaLeft() > 0) return;
+    let on = true;
+    const t = setTimeout(() => BOARD.finale(hubPlayer.charId).then(w => {
+      if (on && w) setWon(true);
+    }), 1500);
+    return () => {
+      on = false;
+      clearTimeout(t);
+    };
+  }, [quiet, hubPlayer?.charId]);
+  const telAnswer = yes => {
     const p = hubPlayer || player;
-    if (later) TEL.later();else {
+    {
       TEL.consentAll(yes, {
         best: p?.achievements?.endlessBest || 0,
         story: !!p?.storyCleared
@@ -35709,8 +36252,7 @@ function App() {
     currentElem: run.elemId
   }), telAsk && React.createElement(TelAsk, {
     onYes: () => telAnswer(true),
-    onNo: () => telAnswer(false),
-    onLater: () => telAnswer(false, true)
+    onNo: () => telAnswer(false)
   }), showData && React.createElement(DataModal, {
     p: hubPlayer || player,
     onClose: () => setShowData(false),
@@ -35728,6 +36270,22 @@ function App() {
     onClose: () => {
       movedNo.current = true;
       setMoved(false);
+    }
+  }), s2 && React.createElement(NewFactionsModal, {
+    onClose: () => setS2(false)
+  }), won && quiet && !s2 && React.createElement(WonModal, {
+    player: hubPlayer,
+    onClose: () => setWon(false),
+    onPicture: () => {
+      setWon(false);
+      setShowAv(true);
+    }
+  }), oddAsk && !barred && screen === "menu" && hubPlayer && !telAsk && !askDel && React.createElement(OddModal, {
+    list: oddAsk,
+    onClose: () => setOddAsk(null),
+    onGear: () => {
+      setOddAsk(null);
+      setHubTab("character");
     }
   }), barred && screen === "menu" && hubPlayer && !telAsk && !askDel && React.createElement(BarredModal, {
     why: barred,
@@ -35831,7 +36389,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.6f"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
+    }, "v1.1.6g"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -35890,7 +36448,8 @@ function App() {
       key: "arts"
     }, artsView)), hubTab === "faction" && React.createElement(FactionView, {
       player: hp,
-      onChangeFaction: changeFactionHub
+      onChangeFaction: changeFactionHub,
+      onNews: () => setS2(true)
     }), hubTab === "shop" && React.createElement(ShopView, {
       player: hp,
       onBuy: buyHub
