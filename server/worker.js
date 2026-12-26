@@ -1,5 +1,5 @@
 // Built by tools/build_worker.js — edit server/worker.src.js and src/engine/, not this file.
-// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.6d
+// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.6e
 // v1.1.5d: it is part of the Worker con-duong-anh-hung, together with the game's files (wrangler.jsonc). Cloudflare answers with a file when there is one and
 // asks this code for everything else. The older Worker homa-telemetry only passes on what open tabs of older games still send there (server/forward.js).
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
@@ -16,18 +16,21 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 200, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.6d";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.6e";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 const ERA = 2;                          // saves of an earlier era are refused
 // v1.1.6d — one question when a copy of this Worker starts instead of a dozen "create if missing": row 4 of the table eras says that the tables of v1.1.6d are there
-const NEW_SQL = ["CREATE TABLE IF NOT EXISTS boards (season TEXT, m INTEGER, j TEXT, PRIMARY KEY (season, m)) WITHOUT ROWID","CREATE TABLE IF NOT EXISTS clocks (pid TEXT PRIMARY KEY, t INTEGER, lead INTEGER, up INTEGER DEFAULT 0, gain INTEGER DEFAULT 0, bad INTEGER DEFAULT 0) WITHOUT ROWID","CREATE TABLE IF NOT EXISTS vault (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID","CREATE TABLE IF NOT EXISTS sources (hid TEXT PRIMARY KEY, pid TEXT, k INTEGER, t INTEGER, far INTEGER DEFAULT 0, old TEXT, imp INTEGER DEFAULT 0, ok INTEGER DEFAULT 0, bad INTEGER DEFAULT 0, note TEXT, made INTEGER) WITHOUT ROWID","CREATE INDEX IF NOT EXISTS sources_pid ON sources (pid)","CREATE TABLE IF NOT EXISTS tickets (hid TEXT, k INTEGER, t INTEGER, n INTEGER, log TEXT, st TEXT, v TEXT, PRIMARY KEY (hid, k)) WITHOUT ROWID"];
+const NEW_SQL = ["CREATE TABLE IF NOT EXISTS boards (season TEXT, m INTEGER, j TEXT, PRIMARY KEY (season, m)) WITHOUT ROWID","CREATE TABLE IF NOT EXISTS clocks (pid TEXT PRIMARY KEY, t INTEGER, lead INTEGER, up INTEGER DEFAULT 0, gain INTEGER DEFAULT 0, bad INTEGER DEFAULT 0) WITHOUT ROWID","CREATE TABLE IF NOT EXISTS vault (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID","CREATE TABLE IF NOT EXISTS sources (hid TEXT PRIMARY KEY, pid TEXT, k INTEGER, t INTEGER, far INTEGER DEFAULT 0, old TEXT, imp INTEGER DEFAULT 0, ok INTEGER DEFAULT 0, bad INTEGER DEFAULT 0, note TEXT, made INTEGER) WITHOUT ROWID","CREATE INDEX IF NOT EXISTS sources_pid ON sources (pid)","CREATE TABLE IF NOT EXISTS tickets (hid TEXT, k INTEGER, t INTEGER, n INTEGER, log TEXT, st TEXT, v TEXT, PRIMARY KEY (hid, k)) WITHOUT ROWID"], NEW_E = ["CREATE TABLE IF NOT EXISTS proofs (hid TEXT PRIMARY KEY, k INTEGER, t INTEGER, st INTEGER, r TEXT, c TEXT, s TEXT, miss INTEGER DEFAULT 0) WITHOUT ROWID"];   // v1.1.6e: row 6
 let made = null;
 const eraReady = env => made || (made = (async () => {
-  if (await env.DB.prepare("SELECT 1 FROM eras WHERE n = 4").first()) return true;
-  const key = [...crypto.getRandomValues(new Uint8Array(24))].map(v => v.toString(16).padStart(2, "0")).join("");
-  await env.DB.batch(NEW_SQL.map(q => env.DB.prepare(q)).concat(env.DB.prepare("INSERT OR IGNORE INTO vault (k, v) VALUES ('ticket', ?)").bind(key), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (4, ?)").bind(Date.now())));
+  const have = new Set(((await env.DB.prepare("SELECT n FROM eras WHERE n IN (4, 6)").all()).results || []).map(x => x.n));
+  if (!have.has(4)) await madeD(env); if (!have.has(6)) await env.DB.batch([...NEW_E.map(q => env.DB.prepare(q)), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (6, ?)").bind(Date.now())]);
   return true;
 })().catch(e => { made = null; throw e }));
+const madeD = async env => {
+  const key = [...crypto.getRandomValues(new Uint8Array(24))].map(v => v.toString(16).padStart(2, "0")).join("");
+  await env.DB.batch(NEW_SQL.map(q => env.DB.prepare(q)).concat(env.DB.prepare("INSERT OR IGNORE INTO vault (k, v) VALUES ('ticket', ?)").bind(key), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (4, ?)").bind(Date.now())));
+};
 // kept from the rules before v1.1.5b, or single clears whose sum stands in heads: nothing of it can be compared with a battle of today. The nightly clean-up drops them once (row 5)
 const EVENTS_ALL = "CREATE VIEW IF NOT EXISTS events_all AS SELECT b.pid, json_extract(e.value, '$.s') AS seq, b.ver, json_extract(e.value, '$.lvl') AS lvl, json_extract(e.value, '$.t') AS t, json_extract(e.value, '$.k') AS k, e.value AS data, b.rcv FROM evb b, json_each(b.data) e";
 const STAGES = "CREATE VIEW IF NOT EXISTS stages AS SELECT pid, t, json_extract(data, '$.mode') AS mode, json_extract(data, '$.stage') AS stage, json_extract(data, '$.sec') AS sec, json_extract(data, '$.hpLost') AS hpLost, json_extract(data, '$.cp') AS cp, json_extract(data, '$.tries') AS tries, json_extract(data, '$.art') AS art, json_extract(data, '$.cl') AS cl, json_extract(data, '$.auto') AS auto, COALESCE(json_extract(data, '$.farm'), 1) AS times FROM events_all WHERE k = 'stage' UNION ALL SELECT a.pid, a.t, json_extract(a.data, '$.mode'), json_extract(r.value, '$[0]'), json_extract(r.value, '$[1]'), json_extract(r.value, '$[2]'), json_extract(r.value, '$[3]'), json_extract(r.value, '$[4]'), json_extract(a.data, '$.art'), json_extract(a.data, '$.cl'), json_extract(a.data, '$.auto'), 1 FROM events_all a, json_each(json_extract(a.data, '$.rows')) r WHERE a.k = 'run'";
@@ -59,31 +62,6 @@ function hush(fn) {
     _engineSfx = f;
   }
 }
-const RARITIES = ["common", "uncommon", "rare", "epic", "legend", "mythic"];
-const R_NAME = {
-  common: "Common",
-  uncommon: "Uncommon",
-  rare: "Rare",
-  epic: "Epic",
-  legend: "Legendary",
-  mythic: "Mythic"
-};
-const R_COLOR = {
-  common: "var(--r-common)",
-  uncommon: "var(--r-uncommon)",
-  rare: "var(--r-rare)",
-  epic: "var(--r-epic)",
-  legend: "var(--r-legend)",
-  mythic: "var(--r-mythic)"
-};
-const R_CP = {
-  common: 1,
-  uncommon: 2,
-  rare: 4,
-  epic: 8,
-  legend: 16,
-  mythic: 28
-};
 const C = {
   gold: "#dcb450",
   goldL: "#f0d878",
@@ -203,6 +181,39 @@ function combatInt(a, b) {
 function equipRNG(dropId) {
   return _drop ? createRNG(seedOf(_drop.seed, "e", _drop.j++)) : createRNG(hash32(`${_battleSeed}:equip:${dropId || uid()}`));
 }
+const RARITIES = ["common", "uncommon", "rare", "epic", "legend", "mythic"];
+const R_NAME = {
+  common: "Common",
+  uncommon: "Uncommon",
+  rare: "Rare",
+  epic: "Epic",
+  legend: "Legendary",
+  mythic: "Mythic"
+};
+const R_COLOR = {
+  common: "var(--r-common)",
+  uncommon: "var(--r-uncommon)",
+  rare: "var(--r-rare)",
+  epic: "var(--r-epic)",
+  legend: "var(--r-legend)",
+  mythic: "var(--r-mythic)"
+};
+const R_CP = {
+  common: 1,
+  uncommon: 2,
+  rare: 4,
+  epic: 8,
+  legend: 16,
+  mythic: 28
+};
+const RARITY_MULT = {
+  common: 0.85,
+  uncommon: 0.90,
+  rare: 1.0,
+  epic: 1.10,
+  legend: 1.20,
+  mythic: 1.30
+};
 const EFFECTS = {
   burn: {
     id: "burn",
@@ -645,7 +656,6 @@ const EQUIP_SLOTS = [{
   name: "Boots",
   icon: "\uE02B"
 }];
-const SLOT_ICON = Object.fromEntries(EQUIP_SLOTS.map(s => [s.id, s.icon]));
 const SLOT_MAIN = {
   weapon: ["atkFlat"],
   helmet: ["hpFlat"],
@@ -688,14 +698,6 @@ const ENHANCE_K = 1.08,
     mythic: 4,
     legend: 2
   };
-const enhanceCost = e => ENHANCE_COST[e?.rarity] || 1;
-const r1 = v => Math.round(v * 10) / 10;
-function mainStatValue(e) {
-  if (!e) return 0;
-  const v = Math.max(1, Math.floor(MAINSTAT_TABLE[e.mainStat] ? MAINSTAT_TABLE[e.mainStat][Math.min(e.level || 0, 15)] * (MAIN_RAR[e.rarity] || 1) : e.mainVal));
-  return e.enhanced ? v * ENHANCE_K : v;
-}
-const subStatValue = (e, sub) => e && e.enhanced ? sub.val * ENHANCE_K : sub.val;
 const STAT_INCREASE = {
   hpFlat: [160, 229],
   hpPct: [5, 9],
@@ -869,8 +871,14 @@ const BASE_SUB = {
     effRes: [5, 9]
   }
 };
-const MAIN_RANGE = BASE_MAIN;
-const SUB_RANGE = BASE_SUB;
+const DUST_COLOR = {
+  helmet: "#44cc88",
+  weapon: "#ff8844",
+  armor: "#55aaff",
+  ring: "#cc66ff",
+  necklace: "#ffcc33",
+  boots: "#ffaa44"
+};
 const EQUIP_SETS = [{
   id: "dragon",
   name: "Dragon",
@@ -1138,61 +1146,18 @@ const EQUIP_SETS = [{
   }
 }];
 const REFLECT_DEF = 25;
-const BONUS_L = [["atkPct", "% ATK"], ["hpPct", "% HP"], ["defPct", "% DEF"], ["spd", " SPD"], ["critR", "% CRT"], ["critD", "% CDM"], ["eff", "% EFF"], ["effRes", "% RES"], ["pierce", "% Pierce"], ["lifesteal", "% Lifesteal"], ["dmgReduce", "% Damage Reduction"], ["hpRegen", "% Regen"], ["shieldPct", "% Shield"], ["hpShield", "% Shield"], ["counterChance", "% Counter"], ["dodgeChance", "% Dodge"], ["dualAtk", "% Dual Attack"], ["extraTurn", "% Extra Turn"], ["burnDmg", "% Burn damage"], ["dotDmg", "% damage over time"], ["elemDot", "% damage over time"], ["healPow", "% healing"], ["elemHeal", "% healing"], ["elemDmg", "% damage"], ["dmgPct", "% damage"], ["elemCrit", "% CRT against the faction you counter"], ["highHpAtk", "% ATK above 80% HP"], ["defAtk", "% of DEF added to ATK"]];
-const BONUS_T = {
-  reflect: v => `+${v}% Reflect (plus ${r1(REFLECT_DEF * v / 100)} × your DEF)`,
-  defBreak: v => `hits cause DEF Break for ${v} turn${v > 1 ? "s" : ""}`,
-  fortify: () => "debuff immunity on your first turn of each wave",
-  nullifyOnDodge: () => "a dodge also evades the next hit",
-  armorShred: v => `each hit lowers DEF by ${v}%, up to 5 times`,
-  dotSlow: v => `damage over time also slows by ${v}%`
-};
-function bonusText(b) {
-  const o = BONUS_L.filter(([k]) => b[k]).map(([k, l]) => `${b[k] > 0 ? "+" : "−"}${Math.abs(b[k])}${l}`);
-  Object.entries(BONUS_T).forEach(([k, f]) => {
-    if (b[k]) o.push(f(b[k]));
-  });
-  return o.join(", ");
-}
-EQUIP_SETS.forEach(s => ["b2", "b3", "b4", "b6"].forEach(k => {
-  if (s[k]) s[k].desc = bonusText(s[k]);
-}));
-const setSteps = st => [2, 3, 4, 6].filter(n => st?.["b" + n]).map(n => [n, st["b" + n]]);
-const SET_MAP = Object.fromEntries(EQUIP_SETS.map(s => [s.id, s]));
-const DUST_COLOR = {
-  helmet: "#44cc88",
-  weapon: "#ff8844",
-  armor: "#55aaff",
-  ring: "#cc66ff",
-  necklace: "#ffcc33",
-  boots: "#ffaa44"
-};
 const MAX_CHAR_LV = 100;
 const EXP_FOR = lv => Math.floor((50 + lv * 42 + lv * lv * 1.6) * (1 + 1.2 * lv / 100));
 const HP_PER_LV = lv => Math.floor(35 + Math.sqrt(Math.max(1, lv)) * 8);
 const ATK_PER_LV = lv => Math.floor(4 + Math.sqrt(Math.max(1, lv)) * .7);
 const DEF_PER_LV = lv => Math.floor(1.2 + Math.sqrt(Math.max(1, lv)) * .35);
-const _charBonus = [{
-  hp: 0,
-  atk: 0,
-  def: 0
-}];
-for (let i = 1; i <= MAX_CHAR_LV; i++) {
-  const p = _charBonus[i - 1];
-  _charBonus.push({
-    hp: p.hp + HP_PER_LV(i),
-    atk: p.atk + ATK_PER_LV(i),
-    def: p.def + DEF_PER_LV(i)
-  });
-}
-function charBonus(lv) {
-  return _charBonus[Math.max(0, Math.min(lv | 0, MAX_CHAR_LV))];
-}
-const REALM_RANK = lv => Math.floor((Math.max(1, lv) - 1) / 10);
 const REALMS = ["Novice", "Wayfarer", "Warrior", "Valiant", "Stalwart", "Paragon", "Hero", "Grandmaster", "Fabled", "Everlasting"];
 const PILL_NAMES = ["Wayfarer Crest", "Warrior Crest", "Valiant Crest", "Stalwart Crest", "Paragon Crest", "Hero Crest", "Grandmaster Crest", "Fabled Crest", "Everlasting Crest"];
 const SKILLBOOK_ICONS = ["\uE08E", "\uE08F", "\uE090"];
 const PILL_ICONS = ["\uE085", "\uE086", "\uE087", "\uE088", "\uE089", "\uE08A", "\uE08B", "\uE08C", "\uE08D"];
+const MAX_MASTERY = 100;
+const MASTERY_EXP_FOR = lv => Math.floor(20 + lv * 15 + lv * lv * 0.8);
+const STORY_REC = [120, 450, 710, 920, 1180, 1520, 1870, 2120, 2330, 2970];
 const ELEMENTS = [{
   id: "fire",
   name: "Fire",
@@ -1521,10 +1486,6 @@ const ELEMENTS = [{
     }
   }]
 }];
-ELEMENTS.forEach(e => e.masteryBonus.forEach(m => {
-  m.desc = bonusText(m.b);
-}));
-const ELEM_MAP = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
 const ELEM_TITLES = {
   fire: ["Ember Novice", "Flamekeeper", "Pyre Knight", "Blaze Commander", "Sacred Flame"],
   water: ["River Scout", "Tide Runner", "Wave Captain", "Fleet Admiral", "Riverbond Elder"],
@@ -1532,16 +1493,6 @@ const ELEM_TITLES = {
   metal: ["Apprentice Smith", "Journeyman", "Bladesmith", "Forgemaster", "Silver Hand"],
   earth: ["Quarry Hand", "Wallguard", "Shieldbearer", "Mountain Chief", "Stone King"]
 };
-function getElemTitle(elemId, mlv) {
-  const titles = ELEM_TITLES[elemId];
-  if (!titles) return "";
-  if (mlv >= 100) return titles[4];
-  if (mlv >= 70) return titles[3];
-  if (mlv >= 40) return titles[2];
-  if (mlv >= 20) return titles[1];
-  if (mlv >= 10) return titles[0];
-  return "";
-}
 const ELEM_ICON = {
   fire: "🔥",
   water: "🌊",
@@ -1549,65 +1500,8 @@ const ELEM_ICON = {
   metal: "⚔",
   earth: "🏔"
 };
-const CE = {};
 const ELEM_UP = 1.12,
   ELEM_DOWN = 0.92;
-function elemMult(p, b) {
-  if (!p || !b || p === b) return 1;
-  const pe = ELEM_MAP[p];
-  if (!pe) return 1;
-  if (pe.counters === b) return ELEM_UP;
-  if (pe.weakTo === b) return ELEM_DOWN;
-  return 1;
-}
-function isCountered(p, b) {
-  if (!p || !b) return false;
-  const e = ELEM_MAP[p];
-  return e && e.weakTo === b;
-}
-const MAX_MASTERY = 100;
-const MASTERY_EXP_FOR = lv => Math.floor(20 + lv * 15 + lv * lv * 0.8);
-function getMasteryBonuses(elemId, masteryLv) {
-  const el = ELEM_MAP[elemId];
-  if (!el) return {};
-  const b = {
-    atkPct: 0,
-    hpPct: 0,
-    defPct: 0,
-    critR: 0,
-    critD: 0,
-    eff: 0,
-    effRes: 0,
-    spd: 0,
-    pierce: 0,
-    dmgReduce: 0,
-    lifesteal: 0,
-    burnDmg: 0,
-    healPow: 0,
-    dotDmg: 0,
-    elemDmg: 0,
-    elemHeal: 0,
-    elemDot: 0,
-    elemCrit: 0,
-    defAtk: 0,
-    hpShield: 0,
-    counterChance: 0,
-    dodgeChance: 0,
-    hpRegen: 0,
-    highHpAtk: 0,
-    armorShred: 0,
-    dotSlow: 0,
-    dmgPct: 0,
-    burnTaken: 0,
-    debuffDur: 0
-  };
-  (el.masteryBonus || []).forEach(mb => {
-    if (masteryLv >= mb.lv) Object.entries(mb.b).forEach(([k, v]) => {
-      if (b[k] !== undefined) b[k] += v;
-    });
-  });
-  return b;
-}
 const ELEM_COUNTER_MAP = {
   fire: "metal",
   metal: "wood",
@@ -1616,24 +1510,11 @@ const ELEM_COUNTER_MAP = {
   water: "fire"
 };
 const BOSS_ELEMS = ["fire", "water", "wood", "metal", "earth", "fire", "water", "wood", "metal", "earth"];
-function makeResetPill() {
-  return {
-    id: uid(),
-    type: "special",
-    subtype: "reset_pill",
-    stackable: true,
-    name: "Attunement Stone",
-    icon: "\uE061",
-    rarity: "legend",
-    desc: "Change element path. Use outside combat.",
-    cp: 0
-  };
-}
 const _pow = q => m => ({
   ...m,
   power: +(m.power * (1 + q / 100)).toFixed(3)
 });
-const T1_BRANCHES = (() => {
+const ART_KIT = (() => {
   const set = o => m => ({
       ...m,
       ...o
@@ -1684,29 +1565,426 @@ const T1_BRANCHES = (() => {
     2: s3
   });
   return {
-    thunder: art(tbl(["Surge", 18, "Chain", half(eff("spd_down", 35))], ["Voltage", 30, "Paralyze", half(eff("stun", 20))], ["Judgment", 50, "Overload", area(40)]), tbl(["Wide Arc", 15, "Slow Pulse", half(add("effChance", 30))], ["Cascade", 25, "CR Delay", half(add("crDelay", 20))], ["Tempest", 45, "Storm Eye", half(all(less(2), add("effChance", 20)))]), tbl(["Thunder God", 15, "Shock Wave", add("effChance", 15)], ["Wrath", 30, "CR Push", half(add("crPush", 30))], ["Annihilation", 50, "Perma-stun", all(add("effChance", 20), less(2, 2))])),
-    flame: art(tbl(["Scorch", 18, "Ember", half(add("burnDur", 1, 3))], ["Blaze", 28, "Melt", half(add("defShred", 25))], ["Inferno", 50, "Ignition", set({
+    set,
+    add,
+    less,
+    all,
+    crit,
+    eff,
+    eff2,
+    area,
+    HALF,
+    half,
+    tbl,
+    art
+  };
+})();
+const MARTIAL_SCHOOLS = [];
+{
+  const {
+    add,
+    less,
+    all,
+    eff,
+    area,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "thunder",
+    name: "Thunder Sword",
+    color: "#66aaff",
+    scaleStat: "atk",
+    tags: ["tag-atk", "tag-cc"],
+    desc: "Fast ATK damage that hits every enemy and can Stun them all.",
+    moves: [{
+      id: "t1",
+      name: "Thunder Slash",
+      icon: "\uE001",
+      type: "atk",
+      power: 2.44,
+      cd: 0,
+      aoe: false,
+      desc: "Quick slash (ATK)",
+      eff: null
+    }, {
+      id: "t2",
+      name: "Storm Wave",
+      icon: "\uE002",
+      type: "aoe_chain",
+      power: 0.76,
+      cd: 4,
+      aoe: true,
+      desc: "Chain AoE (ATK). 30% SPD Down. Pre-heal 5%",
+      eff: "spd_down",
+      effChance: 30,
+      proactiveHeal: 5
+    }, {
+      id: "t3",
+      name: "Thunder Wrath",
+      icon: "\uE003",
+      type: "aoe_stun",
+      power: 1.18,
+      cd: 7,
+      aoe: true,
+      desc: "AoE + 40% Stun (ATK)",
+      eff: "stun",
+      effChance: 40
+    }],
+    branches: art(tbl(["Surge", 18, "Chain", half(eff("spd_down", 35))], ["Voltage", 30, "Paralyze", half(eff("stun", 20))], ["Judgment", 50, "Overload", area(40)]), tbl(["Wide Arc", 15, "Slow Pulse", half(add("effChance", 30))], ["Cascade", 25, "CR Delay", half(add("crDelay", 20))], ["Tempest", 45, "Storm Eye", half(all(less(2), add("effChance", 20)))]), tbl(["Thunder God", 15, "Shock Wave", add("effChance", 15)], ["Wrath", 30, "CR Push", half(add("crPush", 30))], ["Annihilation", 50, "Perma-stun", all(add("effChance", 20), less(2, 2))])),
+    riders: [["bonusCrit", 8, 20], ["spd_down", 12, 30], ["stun", 5, 15]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    all,
+    crit,
+    area,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "flame",
+    name: "Flame Palm",
+    color: "#ff7733",
+    scaleStat: "atk_elem",
+    tags: ["tag-atk", "tag-dot"],
+    desc: "Sets enemies on Burn with every strike and adds one heavy single hit.",
+    moves: [{
+      id: "f1",
+      name: "Flame Strike",
+      icon: "\uE004",
+      type: "burn",
+      power: 1.17,
+      cd: 0,
+      aoe: false,
+      desc: "Ignite 3t burn (ATK+Elem). Pre-heal 3%",
+      eff: "burn",
+      effChance: 100,
+      proactiveHeal: 3
+    }, {
+      id: "f2",
+      name: "Meteor Palm",
+      icon: "\uE005",
+      type: "heavy",
+      power: 2.03,
+      cd: 4,
+      aoe: false,
+      desc: "Heavy single hit (ATK+Elem)",
+      eff: null
+    }, {
+      id: "f3",
+      name: "Inferno Rain",
+      icon: "\uE006",
+      type: "semi_aoe_burn",
+      power: 1.92,
+      cd: 7,
+      aoe: false,
+      semiAoe: 2,
+      desc: "Hit 2 targets (ATK+Elem). 85% Burn.",
+      eff: "burn",
+      effChance: 85
+    }],
+    branches: art(tbl(["Scorch", 18, "Ember", half(add("burnDur", 1, 3))], ["Blaze", 28, "Melt", half(add("defShred", 25))], ["Inferno", 50, "Ignition", set({
       detonates: true
     })]), tbl(["Impact", 15, "Shatter", half(crit(10, 20))], ["Devastate", 30, "Execute", half(add("execute", 80))], ["Obliterate", 50, "Meteor Shower", all(less(2, 2), area(-10))]), tbl(["Wildfire", 15, "Spread", half(add("burnDur", 1, 3))], ["Firestorm", 25, "Ash", half(add("defShred", 20))], ["Apocalypse", 45, "Purgatory", half(all(less(2, 2), add("burnDur", 2, 3)))])),
-    void: art(tbl(["Phase", 18, "Flicker", half(crit(10, 20))], ["Warp", 28, "Mirage", add("crPush", 15)], ["Dimension", 50, "Shadow Kill", half(add("bonusCritD", 50))]), tbl(["Blur", 15, "Afterimage", set({
+    riders: [["burn", 25, 60], ["bonusCritD", 15, 35], ["defShred", 8, 18]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    crit,
+    eff2,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "void",
+    name: "Void Step",
+    color: "#cc88ff",
+    scaleStat: "spd",
+    tags: ["tag-spd", "tag-crt", "tag-eff"],
+    desc: "SPD-based strikes that ignore DEF (Pierce) and grant Dodge.",
+    moves: [{
+      id: "v1",
+      name: "Blink Strike",
+      icon: "\uE007",
+      type: "pierce",
+      power: 0.73,
+      cd: 0,
+      aoe: false,
+      desc: "Pierce all DEF (SPD)",
+      eff: null
+    }, {
+      id: "v2",
+      name: "Void Clone",
+      icon: "\uE008",
+      type: "dodge_pierce",
+      power: 0.79,
+      cd: 5,
+      aoe: false,
+      desc: "Dodge next + pierce (SPD). Shield 6%HP",
+      eff: null,
+      proactiveShield: 6
+    }, {
+      id: "v3",
+      name: "Space Rift",
+      icon: "\uE009",
+      type: "aoe_pierce",
+      power: 2.1,
+      cd: 7,
+      aoe: true,
+      desc: "AoE pierce (SPD). CR delay",
+      eff: "cr_delay",
+      effChance: 60
+    }],
+    branches: art(tbl(["Phase", 18, "Flicker", half(crit(10, 20))], ["Warp", 28, "Mirage", add("crPush", 15)], ["Dimension", 50, "Shadow Kill", half(add("bonusCritD", 50))]), tbl(["Blur", 15, "Afterimage", set({
       doubleDodge: true
     })], ["Vanish", 25, "Stealth", half(add("bonusCritD", 40))], ["Phantom", 45, "Assassinate", less(2)]), tbl(["Tear", 15, "Warp Field", half(add("effChance", 30))], ["Rift", 30, "Collapse", half(eff2("stun", 25))], ["Oblivion", 50, "Event Horizon", less(3, 2)])),
-    iron: art(tbl(["Temper", 18, "Counter", add("counterChance", 10)], ["Harden", 28, "Fortify", half(set({
+    riders: [["defIgnore", 15, 30], ["proactiveShield", 1, 5], ["crDelay", 8, 20]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    all,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "iron",
+    name: "Iron Body",
+    color: "#88ccff",
+    scaleStat: "def",
+    tags: ["tag-def", "tag-hp"],
+    desc: "Holds the line with DEF Up and Regen, then Stuns enemies around you.",
+    moves: [{
+      id: "i1",
+      name: "Iron Fist",
+      icon: "\uE00A",
+      type: "def_atk",
+      power: 3.44,
+      cd: 0,
+      aoe: false,
+      desc: "DEF punch (DEF+ATK)",
+      eff: null
+    }, {
+      id: "i2",
+      name: "Iron Skin",
+      icon: "\uE00B",
+      type: "buff_def",
+      power: 0,
+      cd: 4,
+      aoe: false,
+      desc: "DEF Up 3t + Regen 2%HP/t",
+      eff: "def_up",
+      effChance: 100,
+      hpRegen: 2
+    }, {
+      id: "i3",
+      name: "Quake Fist",
+      icon: "\uE00C",
+      type: "aoe_def",
+      power: 1.7,
+      cd: 8,
+      aoe: true,
+      desc: "AoE (DEF+ATK). 25% Stun",
+      eff: "stun",
+      effChance: 25
+    }],
+    branches: art(tbl(["Temper", 18, "Counter", add("counterChance", 10)], ["Harden", 28, "Fortify", half(set({
       defScale: 1.15
     }))], ["Titan", 50, "Unbreakable", half(add("dmgReduce", 12))]), tbl(["Thick Skin", add("buffMult", .2, 1), "Reflect", add("reflectPct", 30)], ["Fortress", add("buffMult", .3, 1), "Taunt", all(set({
       taunt: true
     }), add("hpRegen", 1.5))], ["Aegis", all(add("buffMult", .5, 1), less(2)), "Immunity", all(set({
       cleanse: true
     }), less(2))]), tbl(["Tremor", 15, "Aftershock", add("effChance", 15)], ["Fissure", 25, "CR Delay", half(add("crDelay", 30))], ["Cataclysm", 45, "Earth Shatter", half(less(3, 2))])),
-    heaven: art(tbl(["Siphon", 18, "Leech", half(add("drainPct", 5, 18))], ["Devour", 30, "Regen", add("regen", 5)], ["Consume", 50, "Soul Link", half(all(add("drainPct", 10, 18), add("regen", 3)))]), tbl(["Curse", 15, "Decay", half(all(add("effChance", 20), add("poisonDur", 1, 3)))], ["Plague", 25, "Weakness", half(add("atkDebuff", 15))], ["Pestilence", 45, "Death Mark", half(less(2))]), tbl(["Abyss", 15, "Deep Drain", add("drainPct", 7, 12)], ["Void Maw", 30, "Soul Rip", half(eff2("heal_block", 60))], ["Rapture", 50, "Eternity", half(less(3, 2))])),
-    poison: art(tbl(["Toxin", 18, "Numb", half(eff2("spd_down", 40))], ["Viper", 28, "Corrode", half(add("defShred", 30))], ["Lethal", 50, "Pandemic", half(set({
+    riders: [["counterChance", 4, 6], ["selfHeal", 1, 4], ["stun", 5, 15]]
+  });
+}
+{
+  const {
+    add,
+    less,
+    all,
+    eff2,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "heaven",
+    name: "Heaven Canon",
+    color: "#ff44aa",
+    scaleStat: "hp",
+    tags: ["tag-hp"],
+    desc: "Damage from max HP that heals you through Lifesteal.",
+    moves: [{
+      id: "h1",
+      name: "Soul Drain",
+      icon: "\uE00D",
+      type: "drain",
+      power: 1.89,
+      cd: 0,
+      aoe: false,
+      desc: "Drain 15% DMG as HP (maxHP)",
+      eff: null
+    }, {
+      id: "h2",
+      name: "Death Coil",
+      icon: "\uE00E",
+      type: "aoe_dot",
+      power: 0.94,
+      cd: 4,
+      aoe: true,
+      desc: "AoE DoT (maxHP)",
+      eff: "poison",
+      effChance: 80
+    }, {
+      id: "h3",
+      name: "Heaven Maw",
+      icon: "\uE00F",
+      type: "true_drain",
+      power: 1.37,
+      cd: 8,
+      aoe: true,
+      desc: "AoE drain all (maxHP)",
+      eff: null
+    }],
+    branches: art(tbl(["Siphon", 18, "Leech", half(add("drainPct", 5, 18))], ["Devour", 30, "Regen", add("regen", 5)], ["Consume", 50, "Soul Link", half(all(add("drainPct", 10, 18), add("regen", 3)))]), tbl(["Curse", 15, "Decay", half(all(add("effChance", 20), add("poisonDur", 1, 3)))], ["Plague", 25, "Weakness", half(add("atkDebuff", 15))], ["Pestilence", 45, "Death Mark", half(less(2))]), tbl(["Abyss", 15, "Deep Drain", add("drainPct", 7, 12)], ["Void Maw", 30, "Soul Rip", half(eff2("heal_block", 60))], ["Rapture", 50, "Eternity", half(less(3, 2))])),
+    riders: [["lifestealBonus", 3, 8], ["poison", 10, 40], ["selfHeal", 1, 4]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    all,
+    eff2,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "poison",
+    name: "Poison Mist",
+    color: "#88ff44",
+    scaleStat: "atk_elem",
+    tags: ["tag-dot", "tag-eff"],
+    desc: "Stacks Poison, then a Detonate turns every debuff into true damage.",
+    moves: [{
+      id: "p1",
+      name: "Venom Strike",
+      icon: "\uE010",
+      type: "poison",
+      power: 1.28,
+      cd: 0,
+      aoe: false,
+      desc: "Poison 4t (ATK+Elem)",
+      eff: "poison",
+      effChance: 100
+    }, {
+      id: "p2",
+      name: "Toxic Injection",
+      icon: "\uE011",
+      type: "stack_poison",
+      power: 0.45,
+      cd: 3,
+      aoe: false,
+      desc: "Apply stacking poison (can stack 5x). 100% chance.",
+      eff: "poison",
+      effChance: 100,
+      stackable: true,
+      maxStacks: 5
+    }, {
+      id: "p3",
+      name: "Plague Detonate",
+      icon: "\uE012",
+      type: "detonate",
+      power: 2.41,
+      cd: 6,
+      aoe: true,
+      desc: "Detonate ALL debuffs on all enemies. TRUE DMG scales with debuff count. Ignores DEF.",
+      eff: null,
+      detonateAll: true
+    }],
+    branches: art(tbl(["Toxin", 18, "Numb", half(eff2("spd_down", 40))], ["Viper", 28, "Corrode", half(add("defShred", 30))], ["Lethal", 50, "Pandemic", half(set({
       spreadPoison: true
     }))]), tbl(["Gas", 15, "Miasma", half(add("poisonDur", 2, 3))], ["Toxic", 25, "Weaken", add("atkDebuff", 20)], ["Blight", all(_pow(45), less(1)), "Suffocate", less(2)]), tbl(["Eruption", 15, "Decay", set({
       debuffMult: .5
     })], ["Pandemic", 30, "Necrosis", half(all(set({
       keepPoison: true
     }), _pow(10)))], ["Extinction", 50, "Omega Plague", half(less(3, 2))])),
-    mountain: art(tbl(["Boulder", 18, "Crush", half(add("defIgnore", 20))], ["Landslide", 28, "Provoke", half(all(set({
+    riders: [["poison", 10, 40], ["atkDebuff", 8, 18], ["defShred", 8, 18]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    all,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "mountain",
+    name: "Mountain Wall",
+    color: "#aa8855",
+    scaleStat: "def",
+    tags: ["tag-def", "tag-hp"],
+    desc: "DEF-based hits and a Shield from DEF; a landed Stun gives another Shield.",
+    moves: [{
+      id: "m1",
+      name: "Stone Slam",
+      icon: "\uE013",
+      type: "def_atk",
+      power: 2.94,
+      cd: 0,
+      aoe: false,
+      desc: "Heavy DEF hit (DEF+ATK)",
+      eff: null
+    }, {
+      id: "m2",
+      name: "Fortify",
+      icon: "\uE014",
+      type: "def_shield",
+      power: 0,
+      cd: 2,
+      aoe: false,
+      desc: "Shield %DEF. DEF Up 2t.",
+      eff: "def_up",
+      effChance: 100,
+      defShieldPct: 80
+    }, {
+      id: "m3",
+      name: "Earthshatter",
+      icon: "\uE015",
+      type: "semi_aoe_stun",
+      power: 1.18,
+      cd: 6,
+      aoe: false,
+      semiAoe: 2,
+      desc: "Hit up to 2 enemies (DEF+ATK). 40% Stun. If stun lands, gain shield %DEF.",
+      eff: "stun",
+      effChance: 40,
+      stunShieldPct: 50
+    }],
+    branches: art(tbl(["Boulder", 18, "Crush", half(add("defIgnore", 20))], ["Landslide", 28, "Provoke", half(all(set({
       provoke: 50
     }), _pow(10)))], ["Earthquake", 50, "Colossus", add("hpScale", 4)]), tbl(["Granite", m => ({
       ...m,
@@ -1722,500 +2000,238 @@ const T1_BRANCHES = (() => {
     }), "Rebirth", set({
       revive: true
     })]), tbl(["Rumble", 15, "Quake", half(add("effChance", 15))], ["Seismic", 25, "CR Delay", half(add("crDelay", 30))], ["Tectonic", 45, "World End", half(less(3, 2))])),
-    star: art(tbl(["Meteor", 18, "Twinkle", half(crit(10, 20))], ["Comet", 28, "Light Speed", add("spdBonus", 15)], ["Celestial", 50, "Black Hole", half(add("crDelay", 35))]), tbl(["Nova", 15, "Cosmic Ray", half(crit(10, 20))], ["Pulsar", 25, "Gravity", half(add("crDelay", 30))], ["Quasar", 45, "Wormhole", half(less(2))]), tbl(["Gamma", 15, "Flare", half(add("bonusCritD", 25))], ["Hypernova", 30, "Collapse", half(add("bonusCritD", 40))], ["Big Bang", all(_pow(50), less(3, 3)), "Infinity", half(all(add("bonusCritD", 50), less(3, 3)))])),
-    blood: art(tbl(["Fang", 18, "Bleed", add("drainPct", 5, 18)], ["Predator", 28, "Hunger", add("drainPct", 10, 18)], ["Apex", 50, "Vampiric", half(all(set({
+    riders: [["defIgnore", 15, 30], ["proactiveShield", 1, 5], ["stun", 5, 15]]
+  });
+}
+{
+  const {
+    add,
+    less,
+    all,
+    crit,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "star",
+    name: "Star Gate",
+    color: "#ffee44",
+    scaleStat: "spd",
+    tags: ["tag-spd", "tag-atk"],
+    desc: "SPD-based burst that ignores DEF (Pierce) and ends in a huge hit on all enemies.",
+    moves: [{
+      id: "s1",
+      name: "Star Fall",
+      icon: "\uE016",
+      type: "pierce",
+      power: 1.05,
+      cd: 0,
+      aoe: false,
+      desc: "Pierce DEF (SPD). Shield 4%HP",
+      eff: null,
+      proactiveShield: 4
+    }, {
+      id: "s2",
+      name: "Galaxy",
+      icon: "\uE017",
+      type: "aoe_pierce",
+      power: 1.16,
+      cd: 4,
+      aoe: true,
+      desc: "AoE pierce (SPD)",
+      eff: null
+    }, {
+      id: "s3",
+      name: "Supernova",
+      icon: "\uE018",
+      type: "aoe_nuke",
+      power: 2.43,
+      cd: 9,
+      aoe: true,
+      desc: "Massive AoE nuke (SPD)",
+      eff: null
+    }],
+    branches: art(tbl(["Meteor", 18, "Twinkle", half(crit(10, 20))], ["Comet", 28, "Light Speed", add("spdBonus", 15)], ["Celestial", 50, "Black Hole", half(add("crDelay", 35))]), tbl(["Nova", 15, "Cosmic Ray", half(crit(10, 20))], ["Pulsar", 25, "Gravity", half(add("crDelay", 30))], ["Quasar", 45, "Wormhole", half(less(2))]), tbl(["Gamma", 15, "Flare", half(add("bonusCritD", 25))], ["Hypernova", 30, "Collapse", half(add("bonusCritD", 40))], ["Big Bang", all(_pow(50), less(3, 3)), "Infinity", half(all(add("bonusCritD", 50), less(3, 3)))])),
+    riders: [["defIgnore", 15, 30], ["bonusCrit", 8, 20], ["bonusCritD", 15, 35]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    all,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "blood",
+    name: "Blood Fang",
+    color: "#cc2222",
+    scaleStat: "hp",
+    tags: ["tag-hp", "tag-atk"],
+    desc: "Heals through Lifesteal, then pays an HP Cost for one huge hit.",
+    moves: [{
+      id: "b1",
+      name: "Blood Bite",
+      icon: "\uE019",
+      type: "drain",
+      power: 1.65,
+      cd: 0,
+      aoe: false,
+      desc: "Drain 18% DMG (HP). Pre-heal 3%",
+      eff: null,
+      proactiveHeal: 3
+    }, {
+      id: "b2",
+      name: "Blood Wave",
+      icon: "\uE01A",
+      type: "aoe_drain",
+      power: 1.16,
+      cd: 5,
+      aoe: true,
+      desc: "AoE drain (maxHP)",
+      eff: null
+    }, {
+      id: "b3",
+      name: "Sacrifice",
+      icon: "\uE01B",
+      type: "sacrifice",
+      power: 4.2,
+      cd: 8,
+      aoe: false,
+      desc: "Sacrifice 20% HP → big DMG",
+      eff: null
+    }],
+    branches: art(tbl(["Fang", 18, "Bleed", add("drainPct", 5, 18)], ["Predator", 28, "Hunger", add("drainPct", 10, 18)], ["Apex", 50, "Vampiric", half(all(set({
       healOnKill: true
     }), add("drainPct", 8, 18)))]), tbl(["Crimson", 15, "Tide", add("drainPct", 8, 12)], ["Blood Bath", 25, "Life Tap", add("selfHeal", 8)], ["Tsunami", 45, "Bloodlust", half(less(2))]), tbl(["Offering", 15, "Blood Price", half(add("hpCostReduce", 8))], ["Immolate", 30, "Martyr", half(add("bonusCritD", 45))], ["Ragnarok", 50, "Phoenix Blood", set({
       revive: true
     })])),
-    chaos: art(tbl(["Flux", 18, "Madness", half(add("bonusEff", 20))], ["Disorder", 28, "Insanity", half(add("effChance", 20))], ["Anarchy", 50, "Void Rift", half(set({
+    riders: [["lifestealBonus", 3, 8], ["selfHeal", 1, 4], ["execute", 20, 40]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    eff2,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "chaos",
+    name: "Chaos Void",
+    color: "#aa44ff",
+    scaleStat: "atk",
+    tags: ["tag-cc", "tag-eff"],
+    desc: "ATK hits that Stun, push enemies back with CR Delay and drain all enemies at once.",
+    moves: [{
+      id: "c1",
+      name: "Chaos Bolt",
+      icon: "\uE01C",
+      type: "chaos",
+      power: 1.58,
+      cd: 0,
+      aoe: false,
+      desc: "Random (ATK). 20% Stun/Burn",
+      eff: "stun",
+      effChance: 20
+    }, {
+      id: "c2",
+      name: "Entropy",
+      icon: "\uE01D",
+      type: "aoe_chaos",
+      power: 1.5,
+      cd: 5,
+      aoe: true,
+      desc: "AoE random (ATK). CR delay",
+      eff: "cr_delay",
+      effChance: 50
+    }, {
+      id: "c3",
+      name: "Singularity",
+      icon: "\uE01E",
+      type: "true_drain",
+      power: 2.05,
+      cd: 9,
+      aoe: true,
+      desc: "AoE drain (ATK). 30% Stun",
+      eff: "stun",
+      effChance: 30
+    }],
+    branches: art(tbl(["Flux", 18, "Madness", half(add("bonusEff", 20))], ["Disorder", 28, "Insanity", half(add("effChance", 20))], ["Anarchy", 50, "Void Rift", half(set({
       multiDebuff: true
     }))]), tbl(["Distortion", 15, "Warp", half(add("effChance", 30))], ["Anomaly", 25, "Time Stop", half(eff2("stun", 20))], ["Paradox", 45, "Dim Rip", half(less(2, 2))]), tbl(["Rift", 15, "Gravity", half(add("effChance", 15))], ["Collapse", 30, "Mind Break", half(add("bonusEff", 20))], ["Omega", 50, "Reality Warp", half(set({
       multiDebuff: true
     }))])),
-    dream: art(tbl(["Haunt", 18, "Dread", half(add("bonusEff", 20))], ["Terror", 28, "Paranoia", half(add("effChance", 35))], ["Insomnia", 50, "Madness", half(set({
+    riders: [["stun", 5, 15], ["crDelay", 8, 20], ["lifestealBonus", 3, 8]]
+  });
+}
+{
+  const {
+    set,
+    add,
+    less,
+    all,
+    eff2,
+    half,
+    tbl,
+    art
+  } = ART_KIT;
+  MARTIAL_SCHOOLS.push({
+    id: "dream",
+    name: "Dream Demon",
+    color: "#dd66dd",
+    scaleStat: "atk_elem",
+    tags: ["tag-eff", "tag-cc"],
+    desc: "Wears enemies down with SPD Down, ATK Down and Stun.",
+    moves: [{
+      id: "dr1",
+      name: "Nightmare",
+      icon: "\uE01F",
+      type: "chaos",
+      power: 1.98,
+      cd: 0,
+      aoe: false,
+      desc: "Psychic strike (ATK+EFF). 25% SPD Down",
+      eff: "spd_down",
+      effChance: 25
+    }, {
+      id: "dr2",
+      name: "Dream Weave",
+      icon: "\uE020",
+      type: "aoe_chaos",
+      power: 1.09,
+      cd: 4,
+      aoe: true,
+      desc: "AoE psychic (ATK+EFF). 35% ATK Down. Shield 5%HP",
+      eff: "atk_down",
+      effChance: 35,
+      proactiveShield: 5
+    }, {
+      id: "dr3",
+      name: "Mind Shatter",
+      icon: "\uE021",
+      type: "aoe_stun",
+      power: 1.74,
+      cd: 7,
+      aoe: true,
+      desc: "AoE burst. 35% Stun + Heal Block",
+      eff: "stun",
+      effChance: 35
+    }],
+    branches: art(tbl(["Haunt", 18, "Dread", half(add("bonusEff", 20))], ["Terror", 28, "Paranoia", half(add("effChance", 35))], ["Insomnia", 50, "Madness", half(set({
       multiDebuff: true
-    }))]), tbl(["Veil", 15, "Confuse", half(add("effChance", 30))], ["Illusion", 25, "Mirage", half(add("crDelay", 20))], ["Phantom", 45, "Sleep Walk", half(less(2))]), tbl(["Psyche", 15, "Fear", add("effChance", 20)], ["Delirium", 30, "Hex", half(eff2("heal_block", 60))], ["Oblivion", 50, "Dream Cage", all(add("effChance", 15), less(2, 2))]))
-  };
-})();
-const MAX_FUSION = 1;
-const RARITY_MULT = {
-  common: 0.85,
-  uncommon: 0.90,
-  rare: 1.0,
-  epic: 1.10,
-  legend: 1.20,
-  mythic: 1.30
-};
-const SCALE_DESC = {
-  atk: "ATK scaling",
-  atk_elem: "ATK+Elem",
-  spd: "SPD scaling",
-  def: "DEF+ATK",
-  hp: "Max HP"
-};
-const MARTIAL_SCHOOLS = [{
-  id: "thunder",
-  name: "Thunder Sword",
-  color: "#66aaff",
-  scaleStat: "atk",
-  tags: ["tag-atk", "tag-cc"],
-  desc: "Fast ATK damage that hits every enemy and can Stun them all.",
-  moves: [{
-    id: "t1",
-    name: "Thunder Slash",
-    icon: "\uE001",
-    type: "atk",
-    power: 2.44,
-    cd: 0,
-    aoe: false,
-    desc: "Quick slash (ATK)",
-    eff: null
-  }, {
-    id: "t2",
-    name: "Storm Wave",
-    icon: "\uE002",
-    type: "aoe_chain",
-    power: 0.76,
-    cd: 4,
-    aoe: true,
-    desc: "Chain AoE (ATK). 30% SPD Down. Pre-heal 5%",
-    eff: "spd_down",
-    effChance: 30,
-    proactiveHeal: 5
-  }, {
-    id: "t3",
-    name: "Thunder Wrath",
-    icon: "\uE003",
-    type: "aoe_stun",
-    power: 1.18,
-    cd: 7,
-    aoe: true,
-    desc: "AoE + 40% Stun (ATK)",
-    eff: "stun",
-    effChance: 40
-  }],
-  branches: T1_BRANCHES.thunder
-}, {
-  id: "flame",
-  name: "Flame Palm",
-  color: "#ff7733",
-  scaleStat: "atk_elem",
-  tags: ["tag-atk", "tag-dot"],
-  desc: "Sets enemies on Burn with every strike and adds one heavy single hit.",
-  moves: [{
-    id: "f1",
-    name: "Flame Strike",
-    icon: "\uE004",
-    type: "burn",
-    power: 1.17,
-    cd: 0,
-    aoe: false,
-    desc: "Ignite 3t burn (ATK+Elem). Pre-heal 3%",
-    eff: "burn",
-    effChance: 100,
-    proactiveHeal: 3
-  }, {
-    id: "f2",
-    name: "Meteor Palm",
-    icon: "\uE005",
-    type: "heavy",
-    power: 2.03,
-    cd: 4,
-    aoe: false,
-    desc: "Heavy single hit (ATK+Elem)",
-    eff: null
-  }, {
-    id: "f3",
-    name: "Inferno Rain",
-    icon: "\uE006",
-    type: "semi_aoe_burn",
-    power: 1.92,
-    cd: 7,
-    aoe: false,
-    semiAoe: 2,
-    desc: "Hit 2 targets (ATK+Elem). 85% Burn.",
-    eff: "burn",
-    effChance: 85
-  }],
-  branches: T1_BRANCHES.flame
-}, {
-  id: "void",
-  name: "Void Step",
-  color: "#cc88ff",
-  scaleStat: "spd",
-  tags: ["tag-spd", "tag-crt", "tag-eff"],
-  desc: "SPD-based strikes that ignore DEF (Pierce) and grant Dodge.",
-  moves: [{
-    id: "v1",
-    name: "Blink Strike",
-    icon: "\uE007",
-    type: "pierce",
-    power: 0.73,
-    cd: 0,
-    aoe: false,
-    desc: "Pierce all DEF (SPD)",
-    eff: null
-  }, {
-    id: "v2",
-    name: "Void Clone",
-    icon: "\uE008",
-    type: "dodge_pierce",
-    power: 0.79,
-    cd: 5,
-    aoe: false,
-    desc: "Dodge next + pierce (SPD). Shield 6%HP",
-    eff: null,
-    proactiveShield: 6
-  }, {
-    id: "v3",
-    name: "Space Rift",
-    icon: "\uE009",
-    type: "aoe_pierce",
-    power: 2.1,
-    cd: 7,
-    aoe: true,
-    desc: "AoE pierce (SPD). CR delay",
-    eff: "cr_delay",
-    effChance: 60
-  }],
-  branches: T1_BRANCHES.void
-}, {
-  id: "iron",
-  name: "Iron Body",
-  color: "#88ccff",
-  scaleStat: "def",
-  tags: ["tag-def", "tag-hp"],
-  desc: "Holds the line with DEF Up and Regen, then Stuns enemies around you.",
-  moves: [{
-    id: "i1",
-    name: "Iron Fist",
-    icon: "\uE00A",
-    type: "def_atk",
-    power: 3.44,
-    cd: 0,
-    aoe: false,
-    desc: "DEF punch (DEF+ATK)",
-    eff: null
-  }, {
-    id: "i2",
-    name: "Iron Skin",
-    icon: "\uE00B",
-    type: "buff_def",
-    power: 0,
-    cd: 4,
-    aoe: false,
-    desc: "DEF Up 3t + Regen 2%HP/t",
-    eff: "def_up",
-    effChance: 100,
-    hpRegen: 2
-  }, {
-    id: "i3",
-    name: "Quake Fist",
-    icon: "\uE00C",
-    type: "aoe_def",
-    power: 1.7,
-    cd: 8,
-    aoe: true,
-    desc: "AoE (DEF+ATK). 25% Stun",
-    eff: "stun",
-    effChance: 25
-  }],
-  branches: T1_BRANCHES.iron
-}, {
-  id: "heaven",
-  name: "Heaven Canon",
-  color: "#ff44aa",
-  scaleStat: "hp",
-  tags: ["tag-hp"],
-  desc: "Damage from max HP that heals you through Lifesteal.",
-  moves: [{
-    id: "h1",
-    name: "Soul Drain",
-    icon: "\uE00D",
-    type: "drain",
-    power: 1.89,
-    cd: 0,
-    aoe: false,
-    desc: "Drain 15% DMG as HP (maxHP)",
-    eff: null
-  }, {
-    id: "h2",
-    name: "Death Coil",
-    icon: "\uE00E",
-    type: "aoe_dot",
-    power: 0.94,
-    cd: 4,
-    aoe: true,
-    desc: "AoE DoT (maxHP)",
-    eff: "poison",
-    effChance: 80
-  }, {
-    id: "h3",
-    name: "Heaven Maw",
-    icon: "\uE00F",
-    type: "true_drain",
-    power: 1.37,
-    cd: 8,
-    aoe: true,
-    desc: "AoE drain all (maxHP)",
-    eff: null
-  }],
-  branches: T1_BRANCHES.heaven
-}, {
-  id: "poison",
-  name: "Poison Mist",
-  color: "#88ff44",
-  scaleStat: "atk_elem",
-  tags: ["tag-dot", "tag-eff"],
-  desc: "Stacks Poison, then a Detonate turns every debuff into true damage.",
-  moves: [{
-    id: "p1",
-    name: "Venom Strike",
-    icon: "\uE010",
-    type: "poison",
-    power: 1.28,
-    cd: 0,
-    aoe: false,
-    desc: "Poison 4t (ATK+Elem)",
-    eff: "poison",
-    effChance: 100
-  }, {
-    id: "p2",
-    name: "Toxic Injection",
-    icon: "\uE011",
-    type: "stack_poison",
-    power: 0.45,
-    cd: 3,
-    aoe: false,
-    desc: "Apply stacking poison (can stack 5x). 100% chance.",
-    eff: "poison",
-    effChance: 100,
-    stackable: true,
-    maxStacks: 5
-  }, {
-    id: "p3",
-    name: "Plague Detonate",
-    icon: "\uE012",
-    type: "detonate",
-    power: 2.41,
-    cd: 6,
-    aoe: true,
-    desc: "Detonate ALL debuffs on all enemies. TRUE DMG scales with debuff count. Ignores DEF.",
-    eff: null,
-    detonateAll: true
-  }],
-  branches: T1_BRANCHES.poison
-}, {
-  id: "mountain",
-  name: "Mountain Wall",
-  color: "#aa8855",
-  scaleStat: "def",
-  tags: ["tag-def", "tag-hp"],
-  desc: "DEF-based hits and a Shield from DEF; a landed Stun gives another Shield.",
-  moves: [{
-    id: "m1",
-    name: "Stone Slam",
-    icon: "\uE013",
-    type: "def_atk",
-    power: 2.94,
-    cd: 0,
-    aoe: false,
-    desc: "Heavy DEF hit (DEF+ATK)",
-    eff: null
-  }, {
-    id: "m2",
-    name: "Fortify",
-    icon: "\uE014",
-    type: "def_shield",
-    power: 0,
-    cd: 2,
-    aoe: false,
-    desc: "Shield %DEF. DEF Up 2t.",
-    eff: "def_up",
-    effChance: 100,
-    defShieldPct: 80
-  }, {
-    id: "m3",
-    name: "Earthshatter",
-    icon: "\uE015",
-    type: "semi_aoe_stun",
-    power: 1.18,
-    cd: 6,
-    aoe: false,
-    semiAoe: 2,
-    desc: "Hit up to 2 enemies (DEF+ATK). 40% Stun. If stun lands, gain shield %DEF.",
-    eff: "stun",
-    effChance: 40,
-    stunShieldPct: 50
-  }],
-  branches: T1_BRANCHES.mountain
-}, {
-  id: "star",
-  name: "Star Gate",
-  color: "#ffee44",
-  scaleStat: "spd",
-  tags: ["tag-spd", "tag-atk"],
-  desc: "SPD-based burst that ignores DEF (Pierce) and ends in a huge hit on all enemies.",
-  moves: [{
-    id: "s1",
-    name: "Star Fall",
-    icon: "\uE016",
-    type: "pierce",
-    power: 1.05,
-    cd: 0,
-    aoe: false,
-    desc: "Pierce DEF (SPD). Shield 4%HP",
-    eff: null,
-    proactiveShield: 4
-  }, {
-    id: "s2",
-    name: "Galaxy",
-    icon: "\uE017",
-    type: "aoe_pierce",
-    power: 1.16,
-    cd: 4,
-    aoe: true,
-    desc: "AoE pierce (SPD)",
-    eff: null
-  }, {
-    id: "s3",
-    name: "Supernova",
-    icon: "\uE018",
-    type: "aoe_nuke",
-    power: 2.43,
-    cd: 9,
-    aoe: true,
-    desc: "Massive AoE nuke (SPD)",
-    eff: null
-  }],
-  branches: T1_BRANCHES.star
-}, {
-  id: "blood",
-  name: "Blood Fang",
-  color: "#cc2222",
-  scaleStat: "hp",
-  tags: ["tag-hp", "tag-atk"],
-  desc: "Heals through Lifesteal, then pays an HP Cost for one huge hit.",
-  moves: [{
-    id: "b1",
-    name: "Blood Bite",
-    icon: "\uE019",
-    type: "drain",
-    power: 1.65,
-    cd: 0,
-    aoe: false,
-    desc: "Drain 18% DMG (HP). Pre-heal 3%",
-    eff: null,
-    proactiveHeal: 3
-  }, {
-    id: "b2",
-    name: "Blood Wave",
-    icon: "\uE01A",
-    type: "aoe_drain",
-    power: 1.16,
-    cd: 5,
-    aoe: true,
-    desc: "AoE drain (maxHP)",
-    eff: null
-  }, {
-    id: "b3",
-    name: "Sacrifice",
-    icon: "\uE01B",
-    type: "sacrifice",
-    power: 4.2,
-    cd: 8,
-    aoe: false,
-    desc: "Sacrifice 20% HP → big DMG",
-    eff: null
-  }],
-  branches: T1_BRANCHES.blood
-}, {
-  id: "chaos",
-  name: "Chaos Void",
-  color: "#aa44ff",
-  scaleStat: "atk",
-  tags: ["tag-cc", "tag-eff"],
-  desc: "ATK hits that Stun, push enemies back with CR Delay and drain all enemies at once.",
-  moves: [{
-    id: "c1",
-    name: "Chaos Bolt",
-    icon: "\uE01C",
-    type: "chaos",
-    power: 1.58,
-    cd: 0,
-    aoe: false,
-    desc: "Random (ATK). 20% Stun/Burn",
-    eff: "stun",
-    effChance: 20
-  }, {
-    id: "c2",
-    name: "Entropy",
-    icon: "\uE01D",
-    type: "aoe_chaos",
-    power: 1.5,
-    cd: 5,
-    aoe: true,
-    desc: "AoE random (ATK). CR delay",
-    eff: "cr_delay",
-    effChance: 50
-  }, {
-    id: "c3",
-    name: "Singularity",
-    icon: "\uE01E",
-    type: "true_drain",
-    power: 2.05,
-    cd: 9,
-    aoe: true,
-    desc: "AoE drain (ATK). 30% Stun",
-    eff: "stun",
-    effChance: 30
-  }],
-  branches: T1_BRANCHES.chaos
-}, {
-  id: "dream",
-  name: "Dream Demon",
-  color: "#dd66dd",
-  scaleStat: "atk_elem",
-  tags: ["tag-eff", "tag-cc"],
-  desc: "Wears enemies down with SPD Down, ATK Down and Stun.",
-  moves: [{
-    id: "dr1",
-    name: "Nightmare",
-    icon: "\uE01F",
-    type: "chaos",
-    power: 1.98,
-    cd: 0,
-    aoe: false,
-    desc: "Psychic strike (ATK+EFF). 25% SPD Down",
-    eff: "spd_down",
-    effChance: 25
-  }, {
-    id: "dr2",
-    name: "Dream Weave",
-    icon: "\uE020",
-    type: "aoe_chaos",
-    power: 1.09,
-    cd: 4,
-    aoe: true,
-    desc: "AoE psychic (ATK+EFF). 35% ATK Down. Shield 5%HP",
-    eff: "atk_down",
-    effChance: 35,
-    proactiveShield: 5
-  }, {
-    id: "dr3",
-    name: "Mind Shatter",
-    icon: "\uE021",
-    type: "aoe_stun",
-    power: 1.74,
-    cd: 7,
-    aoe: true,
-    desc: "AoE burst. 35% Stun + Heal Block",
-    eff: "stun",
-    effChance: 35
-  }],
-  branches: T1_BRANCHES.dream
-}, {
+    }))]), tbl(["Veil", 15, "Confuse", half(add("effChance", 30))], ["Illusion", 25, "Mirage", half(add("crDelay", 20))], ["Phantom", 45, "Sleep Walk", half(less(2))]), tbl(["Psyche", 15, "Fear", add("effChance", 20)], ["Delirium", 30, "Hex", half(eff2("heal_block", 60))], ["Oblivion", 50, "Dream Cage", all(add("effChance", 15), less(2, 2))])),
+    riders: [["spd_down", 12, 30], ["atkDebuff", 8, 18], ["stun", 5, 15]]
+  });
+}
+MARTIAL_SCHOOLS.push({
   id: "phantom",
   name: "Phantom Severance",
   color: "#9944cc",
@@ -2404,130 +2420,138 @@ const MARTIAL_SCHOOLS = [{
       }]
     }
   }
+});
+const BLESS_KEYS = ["atkPct", "hpPct", "spd", "defFlat", "defPct", "critR", "critD", "eff", "effRes", "lifesteal", "pierce", "dmgReduce", "shieldPct", "hpRegen", "counterChance", "dodgeChance", "healPow", "dmgPct", "extraTurn", "reflect", "fortify", "ramp", "opener", "crStart", "lowHeal", "lowGuard", "lowPower", "foeHigh", "foeLow", "foeStrong", "crHit", "crCrit", "firstCrit", "fury", "leech", "undying", "nthHit", "perSpd", "crPull", "dodgeFirst"];
+const BLESS_TIERS = [{
+  lv: 10,
+  q: "Path"
+}, {
+  lv: 20,
+  q: "School"
+}, {
+  lv: 30,
+  q: "When a battle starts"
+}, {
+  lv: 40,
+  q: "Foundation"
+}, {
+  lv: 50,
+  q: "When you are below half HP"
+}, {
+  lv: 60,
+  q: "Effects"
+}, {
+  lv: 70,
+  q: "Against which enemy"
+}, {
+  lv: 80,
+  q: "Tempo"
+}, {
+  lv: 90,
+  q: "Peak"
 }];
-const SCHOOL_MAP = Object.fromEntries(MARTIAL_SCHOOLS.map(s => [s.id, s]));
-const FUSE_POW = 1.12,
-  FUSE_SELF = 1.18;
-const RIDERS = {
-  thunder: [["bonusCrit", 8, 20], ["spd_down", 12, 30], ["stun", 5, 15]],
-  flame: [["burn", 25, 60], ["bonusCritD", 15, 35], ["defShred", 8, 18]],
-  void: [["defIgnore", 15, 30], ["proactiveShield", 1, 5], ["crDelay", 8, 20]],
-  iron: [["counterChance", 4, 6], ["selfHeal", 1, 4], ["stun", 5, 15]],
-  heaven: [["lifestealBonus", 3, 8], ["poison", 10, 40], ["selfHeal", 1, 4]],
-  poison: [["poison", 10, 40], ["atkDebuff", 8, 18], ["defShred", 8, 18]],
-  mountain: [["defIgnore", 15, 30], ["proactiveShield", 1, 5], ["stun", 5, 15]],
-  star: [["defIgnore", 15, 30], ["bonusCrit", 8, 20], ["bonusCritD", 15, 35]],
-  blood: [["lifestealBonus", 3, 8], ["selfHeal", 1, 4], ["execute", 20, 40]],
-  chaos: [["stun", 5, 15], ["crDelay", 8, 20], ["lifestealBonus", 3, 8]],
-  dream: [["spd_down", 12, 30], ["atkDebuff", 8, 18], ["stun", 5, 15]]
-};
-const RIDER_FX = ["burn", "poison", "stun", "spd_down"];
-const riderDot = f => f === "burn" || f === "poison";
-function riderFor(body, idB, slot, k) {
-  let r = RIDERS[idB]?.[k];
-  if (!r) return null;
-  if (r[0] === "defIgnore" && (body.type.includes("pierce") || body.type === "detonate")) r = ["bonusCrit", 8, 20];
-  if (body.type === "def_shield" && !["selfHeal", "proactiveShield", "counterChance"].includes(r[0])) r = r[0] === "lifestealBonus" ? ["selfHeal", 1, 4] : ["crPush", 8, 15];
-  return [r[0], slot === 0 ? r[1] : r[2]];
-}
-const rideOn = (m, [f, v]) => RIDER_FX.includes(f) ? {
-  ...m,
-  eff3: f,
-  eff3Chance: Math.min(100, (m.eff3Chance || 0) + v)
-} : {
-  ...m,
-  [f]: (m[f] || 0) + v
-};
-function fusedSkill(a, b, slot, k) {
-  const A = MARTIAL_SCHOOLS[a],
-    B = MARTIAL_SCHOOLS[b],
-    m = A?.moves[slot],
-    second = B?.moves[k];
-  if (!m || !second || A.special || B.special || a === b && k !== slot) return null;
-  const self = a === b,
-    q = self ? FUSE_SELF : FUSE_POW,
-    wa = m.name.split(" ")[0],
-    hits = m.power > 0;
-  const o = {
-    ...m,
-    id: `t2_${a}_${b}_${slot}_${k}`,
-    name: self ? `${wa} Mastery` : `${wa}·${second.name.split(" ")[0]}`,
-    desc: "",
-    tier: 2,
-    parentA: {
-      school: a,
-      slot
-    },
-    parentB: {
-      school: b,
-      slot: k
-    },
-    cd: slot === 0 ? 0 : hits ? Math.max(1, Math.floor((m.cd || 0) * .9)) : m.cd,
-    power: m.type === "buff_def" ? q : +((m.power || 0) * q).toFixed(3)
-  };
-  if (m.defShieldPct) o.defShieldPct = Math.round(m.defShieldPct * q);
-  if (m.hpRegen) o.hpRegen = self ? 2.5 : 2.3;
-  const r = self ? null : riderFor(m, B.id, slot, k);
-  return r ? rideOn(o, r) : o;
-}
-const T2_SKILL_LIB = (() => {
-  const lib = {},
-    all = [];
-  MARTIAL_SCHOOLS.forEach((A, a) => MARTIAL_SCHOOLS.forEach((B, b) => {
-    const L = [];
-    for (let s = 0; s < 3; s++) for (let k = 0; k < 3; k++) {
-      const x = fusedSkill(a, b, s, k);
-      if (x) L.push(x);
-    }
-    if (L.length) {
-      lib[`${a}_${b}`] = L;
-      all.push(...L);
-    }
-  }));
-  lib._all = all;
-  return lib;
-})();
-const riderOf = m => m && m.parentA && m.parentB && m.parentA.school !== m.parentB.school ? riderFor(MARTIAL_SCHOOLS[m.parentA.school].moves[m.parentA.slot], MARTIAL_SCHOOLS[m.parentB.school].id, m.parentA.slot, m.parentB.slot) : null;
-function skillBranches(schoolId, i, m) {
-  const t = SCHOOL_MAP[schoolId]?.branches?.[i],
-    r = riderOf(m);
-  if (!t || !r) return t || null;
-  return {
-    ...t,
-    10: [t[10][0], {
-      n: "Resonance",
-      f: x => {
-        const y = rideOn(x, r);
-        return y.power > 0 ? _pow(20)(y) : y;
-      }
-    }]
-  };
-}
-function martialBranches(art) {
-  if (!art) return null;
-  const id = (art.tier || 1) >= 2 && art.schoolIdA || art.schoolId;
-  if (!SCHOOL_MAP[id]?.branches) return null;
-  return {
-    0: skillBranches(id, 0, art.moves?.[0]),
-    1: skillBranches(id, 1, art.moves?.[1]),
-    2: skillBranches(id, 2, art.moves?.[2])
-  };
-}
-function getT2Skills(idxA, idxB) {
-  return T2_SKILL_LIB[`${idxA}_${idxB}`] || [];
-}
-const DEFAULT_S1 = {
-  id: "atk_basic",
-  name: "Action",
-  icon: "\uE025",
-  type: "atk",
-  power: 1.0,
-  cd: 0,
-  aoe: false,
-  desc: "Basic attack. Available when no martial art equipped.",
-  eff: null,
-  effChance: 0
-};
+const BLESS_PATHS = ["Offense", "Defense", "Speed"];
+const _b = (id, name, icon, s, t, mech) => ({
+  id,
+  name,
+  icon,
+  tier: +id[1],
+  path: id.length === 5 ? +id[3] : 0,
+  n: +id[id.length - 1],
+  s,
+  t,
+  mech: !!mech
+});
+const BLESS_NODES = [_b("b1.1", "Assault", "\uE027", {
+  dmgPct: 16
+}, v => `+${v.dmgPct}% DMG`), _b("b1.2", "Guard", "\uE03D", {
+  dmgReduce: 8
+}, v => `-${v.dmgReduce}% DMG taken`), _b("b1.3", "Haste", "\uE03B", {
+  spd: 12
+}, v => `+${v.spd} SPD`), _b("b2.11", "Keen Edge", "\uE041", {
+  critR: 12,
+  critD: 30
+}, v => `+${v.critR}% CRT, +${v.critD}% CDM`), _b("b2.12", "Armor Breaker", "\uE042", {
+  pierce: 25,
+  dmgPct: 15
+}, v => `+${v.pierce}% pierce, +${v.dmgPct}% DMG`), _b("b2.13", "Battle Trance", "\uE039", {
+  ramp: 8
+}, v => `Each turn you take adds +${v.ramp}% DMG, up to 5 times per battle`, 1), _b("b2.21", "Rampart", "\uE045", {
+  shieldPct: 7,
+  hpPct: 5
+}, v => `Start each battle with a shield of ${v.shieldPct}% max HP, +${v.hpPct}% HP`), _b("b2.22", "Riposte", "\uE04A", {
+  counterChance: 12,
+  defPct: 6
+}, v => `+${v.counterChance}% counter chance, +${v.defPct}% DEF`), _b("b2.23", "Evergreen", "\uE00C", {
+  hpRegen: .7,
+  hpPct: 6
+}, v => `Recover ${v.hpRegen}% max HP each turn, +${v.hpPct}% HP`), _b("b2.31", "Second Wind", "\uE03F", {
+  extraTurn: 12
+}, v => `${v.extraTurn}% chance to act again after your turn`, 1), _b("b2.32", "Pressure", "\uE022", {
+  crPull: 16
+}, v => `Your hits push the target back ${v.crPull}% CR`, 1), _b("b2.33", "Mist Step", "\uE007", {
+  dodgeChance: 12
+}, v => `+${v.dodgeChance}% dodge`), _b("b3.1", "First Guard", "\uE040", {
+  shieldPct: 5
+}, v => `Shield of ${v.shieldPct}% max HP`), _b("b3.2", "Quick Start", "\uE057", {
+  crStart: 45
+}, v => `+${v.crStart}% CR after your first turn`, 1), _b("b3.3", "Opening Force", "\uE016", {
+  opener: 32
+}, v => `+${v.opener}% DMG in your first 3 turns`, 1), _b("b4.1", "Strength", "\uE03A", {
+  atkPct: 35
+}, v => `+${v.atkPct}% ATK`), _b("b4.2", "Vitality", "\uE043", {
+  hpPct: 18
+}, v => `+${v.hpPct}% HP`), _b("b4.3", "Toughness", "\uE03C", {
+  defPct: 36
+}, v => `+${v.defPct}% DEF`), _b("b5.1", "Relief", "\uE08B", {
+  lowHeal: 10
+}, v => `Once per battle, heal ${v.lowHeal}% max HP at the start of your turn`, 1), _b("b5.2", "Hold Firm", "\uE03E", {
+  lowGuard: 18
+}, v => `-${v.lowGuard}% DMG taken`, 1), _b("b5.3", "Backlash", "\uE00A", {
+  lowPower: 42
+}, v => `+${v.lowPower}% DMG`, 1), _b("b6.1", "Insight", "\uE06D", {
+  eff: 35,
+  dmgPct: 8
+}, v => `+${v.eff}% EFF, +${v.dmgPct}% DMG`), _b("b6.2", "Composure", "\uE062", {
+  effRes: 35,
+  dmgReduce: 6
+}, v => `+${v.effRes}% RES, -${v.dmgReduce}% DMG taken`), _b("b6.3", "Clear Mind", "\uE044", {
+  fortify: 3,
+  spd: 6
+}, v => `Debuffs cannot land on you in the first ${v.fortify} turns of a battle, +${v.spd} SPD`, 1), _b("b7.1", "Breakthrough", "\uE005", {
+  foeHigh: 50
+}, v => `+${v.foeHigh}% DMG to enemies above 70% HP`, 1), _b("b7.2", "Finisher", "\uE082", {
+  foeLow: 55
+}, v => `+${v.foeLow}% DMG to enemies below 70% HP`, 1), _b("b7.3", "Giant Slayer", "\uE07B", {
+  foeStrong: 38
+}, v => `+${v.foeStrong}% DMG to elites, bosses and other heroes`, 1), _b("b8.1", "Fleetness", "\uE06B", {
+  spd: 12
+}, v => `+${v.spd} SPD`), _b("b8.2", "Reaction", "\uE01C", {
+  crHit: 5
+}, v => `+${v.crHit}% CR each time you are hit`, 1), _b("b8.3", "Momentum", "\uE017", {
+  crCrit: 12
+}, v => `+${v.crCrit}% CR after a turn with a critical hit`, 1), _b("b9.11", "First Blood", "\uE05E", {
+  firstCrit: 120
+}, v => `Your first attack in each battle always crits and deals +${v.firstCrit}% DMG`, 1), _b("b9.12", "Frenzy", "\uE065", {
+  fury: 90
+}, v => `The less HP you have, the harder you hit: up to +${v.fury}% DMG`, 1), _b("b9.13", "Life Drinker", "\uE070", {
+  leech: 1.5
+}, v => `Heal ${v.leech}% max HP after every turn in which you deal damage`, 1), _b("b9.21", "Undying", "\uE072", {
+  undying: 40
+}, v => `Once per stage or duel, a killing blow leaves you with ${v.undying}% HP instead`, 1), _b("b9.22", "Thornmail", "\uE01B", {
+  reflect: 25,
+  dmgReduce: 11
+}, v => `Reflect ${v.reflect}% of the damage you take, -${v.dmgReduce}% DMG taken`), _b("b9.23", "Golden Body", "\uE047", {
+  nthHit: 5
+}, v => `Every ${v.nthHit}th hit you take does nothing`, 1), _b("b9.31", "Godspeed", "\uE003", {
+  perSpd: 7
+}, v => `+${v.perSpd}% DMG for every 10 SPD above 100`, 1), _b("b9.32", "Steal the Beat", "\uE049", {
+  crPull: 18,
+  spd: 6
+}, v => `Your hits push the target back ${v.crPull}% CR, +${v.spd} SPD`, 1), _b("b9.33", "Shadow Self", "\uE063", {
+  dodgeFirst: 1,
+  dodgeChance: 12
+}, v => `Dodge the first hit of each battle, +${v.dodgeChance}% dodge`, 1)];
 const BOSS_DEFS = [{
   id: "wolf",
   name: "Dire Wolf",
@@ -3077,6 +3101,76 @@ const ELITE_DEFS = [{
   }]
 }];
 const ENEMY_ICON_UNKNOWN = "\uE084";
+const ENEMY_CURVE = {
+  hp: [900, 66],
+  atk: [110, 22, .33],
+  bossHp: .75,
+  bossAtk: .8,
+  storyHp: .9,
+  storyAtk: .08
+};
+const ENEMY_SPD_SOFT = 100,
+  ENEMY_SPD_OVER = 0.25;
+const FURY_FROM = 40,
+  FURY_STEP = .1;
+const BOSS_SPECIALS = {
+  shield: {
+    fx: "shield",
+    name: "Shield",
+    desc: "Starts each fight with a shield of 20% max HP",
+    prep: "Pierce or DEF Break skills, multi-hit skills"
+  },
+  dual_atk: {
+    fx: "dual_atk",
+    name: "Dual Attack",
+    desc: "30% chance to strike again at 70% after its basic attack",
+    prep: "DEF, dodge, CR Delay on the boss"
+  },
+  aoe_resist: {
+    fx: "aoe_resist",
+    name: "AoE Resist",
+    desc: "AoE and semi-AoE skills deal 50% damage to it",
+    prep: "Strong single-target skills"
+  },
+  revive: {
+    fx: "revive",
+    name: "Revive",
+    desc: "Comes back once with 30% HP",
+    prep: "Keep a strong skill for the second life; Heal Block"
+  },
+  reflect: {
+    fx: "reflect",
+    name: "Reflect",
+    desc: "15% of the damage you deal comes back to you (cannot kill you)",
+    prep: "Healing, lifesteal, fewer heavier hits"
+  }
+};
+const MILESTONE_SPECIALS = ["shield", "dual_atk", "aoe_resist", "revive", "reflect"];
+const ENEMY_BASE = {
+  boss: {
+    hp: [100, 30, 8],
+    atk: [9, 4.5, 1.3],
+    spd: [88, 4.5, 1],
+    def: [2, 2.5]
+  },
+  minion: {
+    hp: [42, 14, 4],
+    atk: [5, 3.2, .9],
+    spd: [75, 3.2, .5],
+    def: [1, 1.4]
+  },
+  elite: {
+    hp: [70, 22, 6],
+    atk: [7, 4, 1.1],
+    spd: [82, 3.5],
+    def: [1.5, 2]
+  }
+};
+const ELITE_FROM = 4,
+  ELITE_CHANCE = 40;
+const MILESTONE_HP = 1.3;
+const BOSS_SHIELD_FROM = 30,
+  BOSS_SHIELD = .15;
 const HUNT_GROUPS = [{
   id: "hunt_atk",
   name: "Dragon's Lair",
@@ -3382,154 +3476,14 @@ const HUNT_SEALS = [{
   icon: "\uE05D",
   desc: "An elite guards the boss"
 }];
-const BOSS_SPECIALS = {
-  shield: {
-    fx: "shield",
-    name: "Shield",
-    desc: "Starts each fight with a shield of 20% max HP",
-    prep: "Pierce or DEF Break skills, multi-hit skills"
-  },
-  dual_atk: {
-    fx: "dual_atk",
-    name: "Dual Attack",
-    desc: "30% chance to strike again at 70% after its basic attack",
-    prep: "DEF, dodge, CR Delay on the boss"
-  },
-  aoe_resist: {
-    fx: "aoe_resist",
-    name: "AoE Resist",
-    desc: "AoE and semi-AoE skills deal 50% damage to it",
-    prep: "Strong single-target skills"
-  },
-  revive: {
-    fx: "revive",
-    name: "Revive",
-    desc: "Comes back once with 30% HP",
-    prep: "Keep a strong skill for the second life; Heal Block"
-  },
-  reflect: {
-    fx: "reflect",
-    name: "Reflect",
-    desc: "15% of the damage you deal comes back to you (cannot kill you)",
-    prep: "Healing, lifesteal, fewer heavier hits"
-  }
+const SEAL_K = {
+  fury: 1.25,
+  bulwark: 1.3,
+  haste: 1.15,
+  luck: 4
 };
-const MILESTONE_SPECIALS = ["shield", "dual_atk", "aoe_resist", "revive", "reflect"];
-function applySpecials(e, specials) {
-  return {
-    ...e,
-    specials,
-    hasRevive: specials.includes("revive"),
-    revived: false,
-    hasShield: specials.includes("shield"),
-    ...(specials.includes("shield") ? {
-      shield: Math.round(e.maxHp * 0.2),
-      maxShield: Math.round(e.maxHp * 0.2)
-    } : {}),
-    hasDualAtk: specials.includes("dual_atk"),
-    hasAoeResist: specials.includes("aoe_resist"),
-    hasReflect: specials.includes("reflect")
-  };
-}
-function huntBossOf(huntGroup, stage, hunt) {
-  const bi = hunt && hunt.boss != null ? hunt.boss : stage % huntGroup.bosses.length;
-  return huntGroup.bosses[bi % huntGroup.bosses.length];
-}
-function makeHuntBoss(huntGroup, diffIdx, stage, hunt) {
-  const diff = HUNT_DIFF[diffIdx] || HUNT_DIFF[0];
-  const boss = huntBossOf(huntGroup, stage, hunt);
-  const eqS = diff.eqStage;
-  const em = enemyDefEm(eqS, "endless"),
-    sc = enemyScale(eqS, "endless"),
-    rawSpd = 62 + eqS * 5.5 + 1.2;
-  const maxHp = Math.round((108 + eqS * 30) * ENEMY_CURVE.bossHp * boss.hpM * sc.hp);
-  return {
-    id: uid(),
-    isBoss: true,
-    isHuntBoss: true,
-    defId: boss.id,
-    name: boss.name,
-    color: boss.color,
-    elemId: hunt?.el || BOSS_ELEMS[stage % 5],
-    specials: boss.specials || [],
-    hp: maxHp,
-    maxHp,
-    atk: Math.round((10.3 + eqS * 4.5) * ENEMY_CURVE.bossAtk * boss.atkM * sc.atk),
-    spd: capEnemySpd(Math.round(rawSpd * boss.spdM)),
-    def: Math.round((2 + eqS * 2.5) * em),
-    skills: boss.skills,
-    skillCds: boss.skills.map(() => 0),
-    cr: 0,
-    dotTurns: 0,
-    dotDmg: 0,
-    poisonStacks: 0,
-    poisonDur: 0,
-    stunned: false,
-    enraged: false,
-    spdDown: 0,
-    shield: 0,
-    maxShield: 0,
-    defBreakTurns: 0,
-    hasRevive: boss.specials?.includes("revive"),
-    revived: false,
-    hasShield: boss.specials?.includes("shield"),
-    ...(boss.specials?.includes("shield") ? {
-      shield: Math.round(maxHp * 0.2),
-      maxShield: Math.round(maxHp * 0.2)
-    } : {}),
-    hasDualAtk: boss.specials?.includes("dual_atk"),
-    hasAoeResist: boss.specials?.includes("aoe_resist"),
-    hasReflect: boss.specials?.includes("reflect")
-  };
-}
-function sealBoss(b, seals) {
-  if (!seals || !seals.length) return b;
-  let o = {
-    ...b
-  };
-  if (seals.includes("fury")) o.atk = Math.round(o.atk * 1.25);
-  if (seals.includes("bulwark")) {
-    const k = 1.3;
-    o.hp = Math.round(o.hp * k);
-    o.maxHp = Math.round(o.maxHp * k);
-    if (o.maxShield) {
-      o.shield = Math.round(o.shield * k);
-      o.maxShield = Math.round(o.maxShield * k);
-    }
-  }
-  if (seals.includes("haste")) o.spd = Math.round(o.spd * 1.15);
-  return o;
-}
-function rollHuntRarity(diffIdx, seals) {
-  const w = HUNT_RARITY[diffIdx] || HUNT_RARITY[0];
-  const tot = w.reduce((a, b) => a + b, 0);
-  let r = _globalRng.next() * tot,
-    ri = 0;
-  for (let i = 0; i < w.length; i++) {
-    r -= w[i];
-    if (r <= 0) {
-      ri = i;
-      break;
-    }
-  }
-  const cap = diffIdx >= 2 ? 5 : 3;
-  const n = (seals || []).length;
-  if (n && ri < cap && _globalRng.chance(4 * n)) ri++;
-  return RARITIES[Math.min(ri, cap)];
-}
-function makeHuntLoot(huntGroup, diffIdx, stage, hunt) {
-  const loots = [];
-  const setPool = huntGroup.sets;
-  const setId = hunt && setPool.includes(hunt.set) ? hunt.set : null;
-  const count = diffIdx >= 2 ? rng(2, 3) : rng(1, 2);
-  for (let i = 0; i < count; i++) loots.push(makeEquip(stage, "endless", {
-    rarity: rollHuntRarity(diffIdx, hunt?.seals),
-    setId: setId || _globalRng.pick(setPool)
-  }));
-  if (_globalRng.chance(1.5)) loots.push(makeEnhanceStone());
-  if (_globalRng.chance(0.8)) loots.push(makeReforgeStone());
-  return loots;
-}
+const HUNT_PIECES = [[1, 2], [2, 3]],
+  HUNT_STONES = [1.5, .8];
 const MODES = {
   pvp: {
     id: "pvp",
@@ -3605,137 +3559,465 @@ const MODES = {
   }
 };
 const STAGE_BG = ["radial-gradient(ellipse at 30% 70%,rgba(60,120,50,.12),transparent 50%)", "radial-gradient(ellipse at 20% 80%,rgba(50,90,160,.12),transparent 50%)", "radial-gradient(ellipse at 50% 50%,rgba(160,90,40,.1),transparent 55%)", "radial-gradient(ellipse at 35% 45%,rgba(90,50,140,.12),transparent 50%)", "radial-gradient(ellipse at 40% 60%,rgba(140,45,45,.1),transparent 50%)", "radial-gradient(ellipse at 25% 75%,rgba(35,110,150,.12),transparent 50%)", "radial-gradient(ellipse at 50% 30%,rgba(180,160,55,.08),transparent 50%)", "radial-gradient(ellipse at 70% 40%,rgba(110,35,110,.1),transparent 50%)", "radial-gradient(ellipse at 30% 50%,rgba(55,55,110,.12),transparent 50%)", "radial-gradient(ellipse at 50% 50%,rgba(200,165,55,.08),transparent 40%)"];
-const BLESS_KEYS = ["atkPct", "hpPct", "spd", "defFlat", "defPct", "critR", "critD", "eff", "effRes", "lifesteal", "pierce", "dmgReduce", "shieldPct", "hpRegen", "counterChance", "dodgeChance", "healPow", "dmgPct", "extraTurn", "reflect", "fortify", "ramp", "opener", "crStart", "lowHeal", "lowGuard", "lowPower", "foeHigh", "foeLow", "foeStrong", "crHit", "crCrit", "firstCrit", "fury", "leech", "undying", "nthHit", "perSpd", "crPull", "dodgeFirst"];
-const BLESS_TIERS = [{
-  lv: 10,
-  q: "Path"
+const DEEP_GEAR = [[50, 4.5, 32, 27.5, 22.3, 10.8, 2.9], [75, 2, 23, 28, 28, 15, 4], [100, 0, 13, 28, 35, 19, 5], [150, 0, 0, 22, 44, 27, 7]];
+const LOOT_MAIN_FROM = 50;
+const LOOT_ONE = 65,
+  LOOT_KIND = [["equip", 65.5], ["martial", 87.5], ["enhance_stone", 89], ["reforge_stone", 94], ["skillbook", 101]];
+const LOOT_RESET = 8;
+const WAVE_EXP = [10, 25, 8],
+  WAVE_MASTERY = [8, 3],
+  HUNT_EXP = {
+    wave: [5, 12],
+    boss: [15, 35]
+  },
+  HUNT_WAVE_MASTERY = 7;
+const FUSE_FAIL = 8,
+  FUSE_COUNT = [.10, .45];
+const SEASON = {
+  id: "s1",
+  boss: "boss_season",
+  name: "Primal Hollow",
+  end: 1800032400000,
+  hp: 1e12,
+  atk: 600,
+  def: 500,
+  spd: 130,
+  grow: 1.12,
+  maxTurns: 80,
+  from: 20
+};
+const SEASON_SKILLS = [{
+  name: "Shattering Hoof",
+  cd: 0,
+  mult: 1,
+  aoe: false
 }, {
-  lv: 20,
-  q: "School"
+  name: "Night Mane",
+  cd: 0,
+  mult: .8,
+  aoe: false,
+  eff: "spd_down",
+  effC: 60
 }, {
-  lv: 30,
-  q: "When a battle starts"
+  name: "Open Ring",
+  cd: 0,
+  mult: 0,
+  open: true,
+  aoe: false
 }, {
-  lv: 40,
-  q: "Foundation"
-}, {
-  lv: 50,
-  q: "When you are below half HP"
-}, {
-  lv: 60,
-  q: "Effects"
-}, {
-  lv: 70,
-  q: "Against which enemy"
-}, {
-  lv: 80,
-  q: "Tempo"
-}, {
-  lv: 90,
-  q: "Peak"
+  name: "All Returns to Nothing",
+  cd: 0,
+  mult: 1.5,
+  pierce: true,
+  aoe: false
 }];
-const BLESS_PATHS = ["Offense", "Defense", "Speed"];
-const _b = (id, name, icon, s, t, mech) => ({
-  id,
-  name,
-  icon,
-  tier: +id[1],
-  path: id.length === 5 ? +id[3] : 0,
-  n: +id[id.length - 1],
-  s,
-  t,
-  mech: !!mech
-});
-const BLESS_NODES = [_b("b1.1", "Assault", "\uE027", {
-  dmgPct: 16
-}, v => `+${v.dmgPct}% DMG`), _b("b1.2", "Guard", "\uE03D", {
-  dmgReduce: 8
-}, v => `-${v.dmgReduce}% DMG taken`), _b("b1.3", "Haste", "\uE03B", {
-  spd: 12
-}, v => `+${v.spd} SPD`), _b("b2.11", "Keen Edge", "\uE041", {
-  critR: 12,
-  critD: 30
-}, v => `+${v.critR}% CRT, +${v.critD}% CDM`), _b("b2.12", "Armor Breaker", "\uE042", {
-  pierce: 25,
-  dmgPct: 15
-}, v => `+${v.pierce}% pierce, +${v.dmgPct}% DMG`), _b("b2.13", "Battle Trance", "\uE039", {
-  ramp: 8
-}, v => `Each turn you take adds +${v.ramp}% DMG, up to 5 times per battle`, 1), _b("b2.21", "Rampart", "\uE045", {
-  shieldPct: 7,
-  hpPct: 5
-}, v => `Start each battle with a shield of ${v.shieldPct}% max HP, +${v.hpPct}% HP`), _b("b2.22", "Riposte", "\uE04A", {
-  counterChance: 12,
-  defPct: 6
-}, v => `+${v.counterChance}% counter chance, +${v.defPct}% DEF`), _b("b2.23", "Evergreen", "\uE00C", {
-  hpRegen: .7,
-  hpPct: 6
-}, v => `Recover ${v.hpRegen}% max HP each turn, +${v.hpPct}% HP`), _b("b2.31", "Second Wind", "\uE03F", {
-  extraTurn: 12
-}, v => `${v.extraTurn}% chance to act again after your turn`, 1), _b("b2.32", "Pressure", "\uE022", {
-  crPull: 16
-}, v => `Your hits push the target back ${v.crPull}% CR`, 1), _b("b2.33", "Mist Step", "\uE007", {
-  dodgeChance: 12
-}, v => `+${v.dodgeChance}% dodge`), _b("b3.1", "First Guard", "\uE040", {
-  shieldPct: 5
-}, v => `Shield of ${v.shieldPct}% max HP`), _b("b3.2", "Quick Start", "\uE057", {
-  crStart: 45
-}, v => `+${v.crStart}% CR after your first turn`, 1), _b("b3.3", "Opening Force", "\uE016", {
-  opener: 32
-}, v => `+${v.opener}% DMG in your first 3 turns`, 1), _b("b4.1", "Strength", "\uE03A", {
-  atkPct: 35
-}, v => `+${v.atkPct}% ATK`), _b("b4.2", "Vitality", "\uE043", {
-  hpPct: 18
-}, v => `+${v.hpPct}% HP`), _b("b4.3", "Toughness", "\uE03C", {
-  defPct: 36
-}, v => `+${v.defPct}% DEF`), _b("b5.1", "Relief", "\uE08B", {
-  lowHeal: 10
-}, v => `Once per battle, heal ${v.lowHeal}% max HP at the start of your turn`, 1), _b("b5.2", "Hold Firm", "\uE03E", {
-  lowGuard: 18
-}, v => `-${v.lowGuard}% DMG taken`, 1), _b("b5.3", "Backlash", "\uE00A", {
-  lowPower: 42
-}, v => `+${v.lowPower}% DMG`, 1), _b("b6.1", "Insight", "\uE06D", {
-  eff: 35,
-  dmgPct: 8
-}, v => `+${v.eff}% EFF, +${v.dmgPct}% DMG`), _b("b6.2", "Composure", "\uE062", {
-  effRes: 35,
-  dmgReduce: 6
-}, v => `+${v.effRes}% RES, -${v.dmgReduce}% DMG taken`), _b("b6.3", "Clear Mind", "\uE044", {
-  fortify: 3,
-  spd: 6
-}, v => `Debuffs cannot land on you in the first ${v.fortify} turns of a battle, +${v.spd} SPD`, 1), _b("b7.1", "Breakthrough", "\uE005", {
-  foeHigh: 50
-}, v => `+${v.foeHigh}% DMG to enemies above 70% HP`, 1), _b("b7.2", "Finisher", "\uE082", {
-  foeLow: 55
-}, v => `+${v.foeLow}% DMG to enemies below 70% HP`, 1), _b("b7.3", "Giant Slayer", "\uE07B", {
-  foeStrong: 38
-}, v => `+${v.foeStrong}% DMG to elites, bosses and other heroes`, 1), _b("b8.1", "Fleetness", "\uE06B", {
-  spd: 12
-}, v => `+${v.spd} SPD`), _b("b8.2", "Reaction", "\uE01C", {
-  crHit: 5
-}, v => `+${v.crHit}% CR each time you are hit`, 1), _b("b8.3", "Momentum", "\uE017", {
-  crCrit: 12
-}, v => `+${v.crCrit}% CR after a turn with a critical hit`, 1), _b("b9.11", "First Blood", "\uE05E", {
-  firstCrit: 120
-}, v => `Your first attack in each battle always crits and deals +${v.firstCrit}% DMG`, 1), _b("b9.12", "Frenzy", "\uE065", {
-  fury: 90
-}, v => `The less HP you have, the harder you hit: up to +${v.fury}% DMG`, 1), _b("b9.13", "Life Drinker", "\uE070", {
-  leech: 1.5
-}, v => `Heal ${v.leech}% max HP after every turn in which you deal damage`, 1), _b("b9.21", "Undying", "\uE072", {
-  undying: 40
-}, v => `Once per stage or duel, a killing blow leaves you with ${v.undying}% HP instead`, 1), _b("b9.22", "Thornmail", "\uE01B", {
-  reflect: 25,
-  dmgReduce: 11
-}, v => `Reflect ${v.reflect}% of the damage you take, -${v.dmgReduce}% DMG taken`), _b("b9.23", "Golden Body", "\uE047", {
-  nthHit: 5
-}, v => `Every ${v.nthHit}th hit you take does nothing`, 1), _b("b9.31", "Godspeed", "\uE003", {
-  perSpd: 7
-}, v => `+${v.perSpd}% DMG for every 10 SPD above 100`, 1), _b("b9.32", "Steal the Beat", "\uE049", {
-  crPull: 18,
-  spd: 6
-}, v => `Your hits push the target back ${v.crPull}% CR, +${v.spd} SPD`, 1), _b("b9.33", "Shadow Self", "\uE063", {
-  dodgeFirst: 1,
-  dodgeChance: 12
-}, v => `Dodge the first hit of each battle, +${v.dodgeChance}% dodge`, 1)];
+const SEASON_ORDER = [0, 1, 0, 2, 3];
+const SHACKLED = ["stun", "spd_down", "atk_down", "cr_delay", "def_break"];
+const ART_K = {
+  spd0: .28,
+  spdPer: 285,
+  def: 1.35,
+  defAtk: .35,
+  hpAtk: .36,
+  hp: .042,
+  elem: 1.05
+};
+const HERO_DEF_K = 1000;
+const DEF_K = 1200;
+const SPD_BASE = 1000;
+const LS_CAP = 0.35;
+const CLONE_BOMB_LV = 1.1;
+const STACK_POISON = 3;
+const CLONE_INFUSE = 1.2;
+const WAVE_REST = 0.5;
+const PVP_RULES = {
+  hpMul: 16,
+  maxTurns: 100,
+  boardFrom: 20
+};
+const AUTO_U = [.6, .85, .2];
+const FUSE_POW = 1.12,
+  FUSE_SELF = 1.18;
+const STATUS = {
+  atkDown: .88,
+  atkUp: 1.1,
+  foeAtkDown: 12,
+  foeAtkUp: 1.1,
+  spdDown: .8,
+  defBreak: 1.5,
+  defUp: 1.5,
+  crDelay: 25,
+  crDelayChance: 60
+};
+const REVIVE_HP = .3;
+const ENRAGE = {
+  below: .30,
+  atk: 1.5,
+  hit: 1.1
+};
+const SLOT_ICON = Object.fromEntries(EQUIP_SLOTS.map(s => [s.id, s.icon]));
+const enhanceCost = e => ENHANCE_COST[e?.rarity] || 1;
+const r1 = v => Math.round(v * 10) / 10;
+function mainStatValue(e) {
+  if (!e) return 0;
+  const v = Math.max(1, Math.floor(MAINSTAT_TABLE[e.mainStat] ? MAINSTAT_TABLE[e.mainStat][Math.min(e.level || 0, 15)] * (MAIN_RAR[e.rarity] || 1) : e.mainVal));
+  return e.enhanced ? v * ENHANCE_K : v;
+}
+const subStatValue = (e, sub) => e && e.enhanced ? sub.val * ENHANCE_K : sub.val;
+const MAIN_RANGE = BASE_MAIN;
+const SUB_RANGE = BASE_SUB;
+const BONUS_L = [["atkPct", "% ATK"], ["hpPct", "% HP"], ["defPct", "% DEF"], ["spd", " SPD"], ["critR", "% CRT"], ["critD", "% CDM"], ["eff", "% EFF"], ["effRes", "% RES"], ["pierce", "% Pierce"], ["lifesteal", "% Lifesteal"], ["dmgReduce", "% Damage Reduction"], ["hpRegen", "% Regen"], ["shieldPct", "% Shield"], ["hpShield", "% Shield"], ["counterChance", "% Counter"], ["dodgeChance", "% Dodge"], ["dualAtk", "% Dual Attack"], ["extraTurn", "% Extra Turn"], ["burnDmg", "% Burn damage"], ["dotDmg", "% damage over time"], ["elemDot", "% damage over time"], ["healPow", "% healing"], ["elemHeal", "% healing"], ["elemDmg", "% damage"], ["dmgPct", "% damage"], ["elemCrit", "% CRT against the faction you counter"], ["highHpAtk", "% ATK above 80% HP"], ["defAtk", "% of DEF added to ATK"]];
+const BONUS_T = {
+  reflect: v => `+${v}% Reflect (plus ${r1(REFLECT_DEF * v / 100)} × your DEF)`,
+  defBreak: v => `hits cause DEF Break for ${v} turn${v > 1 ? "s" : ""}`,
+  fortify: () => "debuff immunity on your first turn of each wave",
+  nullifyOnDodge: () => "a dodge also evades the next hit",
+  armorShred: v => `each hit lowers DEF by ${v}%, up to 5 times`,
+  dotSlow: v => `damage over time also slows by ${v}%`
+};
+function bonusText(b) {
+  const o = BONUS_L.filter(([k]) => b[k]).map(([k, l]) => `${b[k] > 0 ? "+" : "−"}${Math.abs(b[k])}${l}`);
+  Object.entries(BONUS_T).forEach(([k, f]) => {
+    if (b[k]) o.push(f(b[k]));
+  });
+  return o.join(", ");
+}
+EQUIP_SETS.forEach(s => ["b2", "b3", "b4", "b6"].forEach(k => {
+  if (s[k]) s[k].desc = bonusText(s[k]);
+}));
+const setSteps = st => [2, 3, 4, 6].filter(n => st?.["b" + n]).map(n => [n, st["b" + n]]);
+const SET_MAP = Object.fromEntries(EQUIP_SETS.map(s => [s.id, s]));
+const _charBonus = [{
+  hp: 0,
+  atk: 0,
+  def: 0
+}];
+for (let i = 1; i <= MAX_CHAR_LV; i++) {
+  const p = _charBonus[i - 1];
+  _charBonus.push({
+    hp: p.hp + HP_PER_LV(i),
+    atk: p.atk + ATK_PER_LV(i),
+    def: p.def + DEF_PER_LV(i)
+  });
+}
+function charBonus(lv) {
+  return _charBonus[Math.max(0, Math.min(lv | 0, MAX_CHAR_LV))];
+}
+const REALM_RANK = lv => Math.floor((Math.max(1, lv) - 1) / 10);
+ELEMENTS.forEach(e => e.masteryBonus.forEach(m => {
+  m.desc = bonusText(m.b);
+}));
+const ELEM_MAP = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
+function getElemTitle(elemId, mlv) {
+  const titles = ELEM_TITLES[elemId];
+  if (!titles) return "";
+  if (mlv >= 100) return titles[4];
+  if (mlv >= 70) return titles[3];
+  if (mlv >= 40) return titles[2];
+  if (mlv >= 20) return titles[1];
+  if (mlv >= 10) return titles[0];
+  return "";
+}
+const CE = {};
+function elemMult(p, b) {
+  if (!p || !b || p === b) return 1;
+  const pe = ELEM_MAP[p];
+  if (!pe) return 1;
+  if (pe.counters === b) return ELEM_UP;
+  if (pe.weakTo === b) return ELEM_DOWN;
+  return 1;
+}
+function isCountered(p, b) {
+  if (!p || !b) return false;
+  const e = ELEM_MAP[p];
+  return e && e.weakTo === b;
+}
+function getMasteryBonuses(elemId, masteryLv) {
+  const el = ELEM_MAP[elemId];
+  if (!el) return {};
+  const b = {
+    atkPct: 0,
+    hpPct: 0,
+    defPct: 0,
+    critR: 0,
+    critD: 0,
+    eff: 0,
+    effRes: 0,
+    spd: 0,
+    pierce: 0,
+    dmgReduce: 0,
+    lifesteal: 0,
+    burnDmg: 0,
+    healPow: 0,
+    dotDmg: 0,
+    elemDmg: 0,
+    elemHeal: 0,
+    elemDot: 0,
+    elemCrit: 0,
+    defAtk: 0,
+    hpShield: 0,
+    counterChance: 0,
+    dodgeChance: 0,
+    hpRegen: 0,
+    highHpAtk: 0,
+    armorShred: 0,
+    dotSlow: 0,
+    dmgPct: 0,
+    burnTaken: 0,
+    debuffDur: 0
+  };
+  (el.masteryBonus || []).forEach(mb => {
+    if (masteryLv >= mb.lv) Object.entries(mb.b).forEach(([k, v]) => {
+      if (b[k] !== undefined) b[k] += v;
+    });
+  });
+  return b;
+}
+function makeResetPill() {
+  return {
+    id: uid(),
+    type: "special",
+    subtype: "reset_pill",
+    stackable: true,
+    name: "Attunement Stone",
+    icon: "\uE061",
+    rarity: "legend",
+    desc: "Change element path. Use outside combat.",
+    cp: 0
+  };
+}
+const MAX_FUSION = 1;
+const SCALE_DESC = {
+  atk: "ATK scaling",
+  atk_elem: "ATK+Elem",
+  spd: "SPD scaling",
+  def: "DEF+ATK",
+  hp: "Max HP"
+};
+const SCHOOL_MAP = Object.fromEntries(MARTIAL_SCHOOLS.map(s => [s.id, s]));
+const RIDERS = Object.fromEntries(MARTIAL_SCHOOLS.filter(s => s.riders).map(s => [s.id, s.riders]));
+const RIDER_FX = ["burn", "poison", "stun", "spd_down"];
+const riderDot = f => f === "burn" || f === "poison";
+function riderFor(body, idB, slot, k) {
+  let r = RIDERS[idB]?.[k];
+  if (!r) return null;
+  if (r[0] === "defIgnore" && (body.type.includes("pierce") || body.type === "detonate")) r = ["bonusCrit", 8, 20];
+  if (body.type === "def_shield" && !["selfHeal", "proactiveShield", "counterChance"].includes(r[0])) r = r[0] === "lifestealBonus" ? ["selfHeal", 1, 4] : ["crPush", 8, 15];
+  return [r[0], slot === 0 ? r[1] : r[2]];
+}
+const rideOn = (m, [f, v]) => RIDER_FX.includes(f) ? {
+  ...m,
+  eff3: f,
+  eff3Chance: Math.min(100, (m.eff3Chance || 0) + v)
+} : {
+  ...m,
+  [f]: (m[f] || 0) + v
+};
+function fusedSkill(a, b, slot, k) {
+  const A = MARTIAL_SCHOOLS[a],
+    B = MARTIAL_SCHOOLS[b],
+    m = A?.moves[slot],
+    second = B?.moves[k];
+  if (!m || !second || A.special || B.special || a === b && k !== slot) return null;
+  const self = a === b,
+    q = self ? FUSE_SELF : FUSE_POW,
+    wa = m.name.split(" ")[0],
+    hits = m.power > 0;
+  const o = {
+    ...m,
+    id: `t2_${a}_${b}_${slot}_${k}`,
+    name: self ? `${wa} Mastery` : `${wa}·${second.name.split(" ")[0]}`,
+    desc: "",
+    tier: 2,
+    parentA: {
+      school: a,
+      slot
+    },
+    parentB: {
+      school: b,
+      slot: k
+    },
+    cd: slot === 0 ? 0 : hits ? Math.max(1, Math.floor((m.cd || 0) * .9)) : m.cd,
+    power: m.type === "buff_def" ? q : +((m.power || 0) * q).toFixed(3)
+  };
+  if (m.defShieldPct) o.defShieldPct = Math.round(m.defShieldPct * q);
+  if (m.hpRegen) o.hpRegen = self ? 2.5 : 2.3;
+  const r = self ? null : riderFor(m, B.id, slot, k);
+  return r ? rideOn(o, r) : o;
+}
+const T2_SKILL_LIB = (() => {
+  const lib = {},
+    all = [];
+  MARTIAL_SCHOOLS.forEach((A, a) => MARTIAL_SCHOOLS.forEach((B, b) => {
+    const L = [];
+    for (let s = 0; s < 3; s++) for (let k = 0; k < 3; k++) {
+      const x = fusedSkill(a, b, s, k);
+      if (x) L.push(x);
+    }
+    if (L.length) {
+      lib[`${a}_${b}`] = L;
+      all.push(...L);
+    }
+  }));
+  lib._all = all;
+  return lib;
+})();
+const riderOf = m => m && m.parentA && m.parentB && m.parentA.school !== m.parentB.school ? riderFor(MARTIAL_SCHOOLS[m.parentA.school].moves[m.parentA.slot], MARTIAL_SCHOOLS[m.parentB.school].id, m.parentA.slot, m.parentB.slot) : null;
+function skillBranches(schoolId, i, m) {
+  const t = SCHOOL_MAP[schoolId]?.branches?.[i],
+    r = riderOf(m);
+  if (!t || !r) return t || null;
+  return {
+    ...t,
+    10: [t[10][0], {
+      n: "Resonance",
+      f: x => {
+        const y = rideOn(x, r);
+        return y.power > 0 ? _pow(20)(y) : y;
+      }
+    }]
+  };
+}
+function martialBranches(art) {
+  if (!art) return null;
+  const id = (art.tier || 1) >= 2 && art.schoolIdA || art.schoolId;
+  if (!SCHOOL_MAP[id]?.branches) return null;
+  return {
+    0: skillBranches(id, 0, art.moves?.[0]),
+    1: skillBranches(id, 1, art.moves?.[1]),
+    2: skillBranches(id, 2, art.moves?.[2])
+  };
+}
+function getT2Skills(idxA, idxB) {
+  return T2_SKILL_LIB[`${idxA}_${idxB}`] || [];
+}
+const DEFAULT_S1 = {
+  id: "atk_basic",
+  name: "Action",
+  icon: "\uE025",
+  type: "atk",
+  power: 1.0,
+  cd: 0,
+  aoe: false,
+  desc: "Basic attack. Available when no martial art equipped.",
+  eff: null,
+  effChance: 0
+};
+function applySpecials(e, specials) {
+  return {
+    ...e,
+    specials,
+    hasRevive: specials.includes("revive"),
+    revived: false,
+    hasShield: specials.includes("shield"),
+    ...(specials.includes("shield") ? {
+      shield: Math.round(e.maxHp * 0.2),
+      maxShield: Math.round(e.maxHp * 0.2)
+    } : {}),
+    hasDualAtk: specials.includes("dual_atk"),
+    hasAoeResist: specials.includes("aoe_resist"),
+    hasReflect: specials.includes("reflect")
+  };
+}
+function huntBossOf(huntGroup, stage, hunt) {
+  const bi = hunt && hunt.boss != null ? hunt.boss : stage % huntGroup.bosses.length;
+  return huntGroup.bosses[bi % huntGroup.bosses.length];
+}
+function makeHuntBoss(huntGroup, diffIdx, stage, hunt) {
+  const diff = HUNT_DIFF[diffIdx] || HUNT_DIFF[0];
+  const boss = huntBossOf(huntGroup, stage, hunt);
+  const eqS = diff.eqStage;
+  const em = enemyDefEm(eqS, "endless"),
+    sc = enemyScale(eqS, "endless"),
+    rawSpd = 62 + eqS * 5.5 + 1.2;
+  const maxHp = Math.round((108 + eqS * 30) * ENEMY_CURVE.bossHp * boss.hpM * sc.hp);
+  return {
+    id: uid(),
+    isBoss: true,
+    isHuntBoss: true,
+    defId: boss.id,
+    name: boss.name,
+    color: boss.color,
+    elemId: hunt?.el || BOSS_ELEMS[stage % 5],
+    specials: boss.specials || [],
+    hp: maxHp,
+    maxHp,
+    atk: Math.round((10.3 + eqS * 4.5) * ENEMY_CURVE.bossAtk * boss.atkM * sc.atk),
+    spd: capEnemySpd(Math.round(rawSpd * boss.spdM)),
+    def: Math.round((2 + eqS * 2.5) * em),
+    skills: boss.skills,
+    skillCds: boss.skills.map(() => 0),
+    cr: 0,
+    dotTurns: 0,
+    dotDmg: 0,
+    poisonStacks: 0,
+    poisonDur: 0,
+    stunned: false,
+    enraged: false,
+    spdDown: 0,
+    shield: 0,
+    maxShield: 0,
+    defBreakTurns: 0,
+    hasRevive: boss.specials?.includes("revive"),
+    revived: false,
+    hasShield: boss.specials?.includes("shield"),
+    ...(boss.specials?.includes("shield") ? {
+      shield: Math.round(maxHp * 0.2),
+      maxShield: Math.round(maxHp * 0.2)
+    } : {}),
+    hasDualAtk: boss.specials?.includes("dual_atk"),
+    hasAoeResist: boss.specials?.includes("aoe_resist"),
+    hasReflect: boss.specials?.includes("reflect")
+  };
+}
+function sealBoss(b, seals) {
+  if (!seals || !seals.length) return b;
+  let o = {
+    ...b
+  };
+  if (seals.includes("fury")) o.atk = Math.round(o.atk * SEAL_K.fury);
+  if (seals.includes("bulwark")) {
+    const k = SEAL_K.bulwark;
+    o.hp = Math.round(o.hp * k);
+    o.maxHp = Math.round(o.maxHp * k);
+    if (o.maxShield) {
+      o.shield = Math.round(o.shield * k);
+      o.maxShield = Math.round(o.maxShield * k);
+    }
+  }
+  if (seals.includes("haste")) o.spd = Math.round(o.spd * SEAL_K.haste);
+  return o;
+}
+function rollHuntRarity(diffIdx, seals) {
+  const w = HUNT_RARITY[diffIdx] || HUNT_RARITY[0];
+  const tot = w.reduce((a, b) => a + b, 0);
+  let r = _globalRng.next() * tot,
+    ri = 0;
+  for (let i = 0; i < w.length; i++) {
+    r -= w[i];
+    if (r <= 0) {
+      ri = i;
+      break;
+    }
+  }
+  const cap = diffIdx >= 2 ? 5 : 3;
+  const n = (seals || []).length;
+  if (n && ri < cap && _globalRng.chance(SEAL_K.luck * n)) ri++;
+  return RARITIES[Math.min(ri, cap)];
+}
+function makeHuntLoot(huntGroup, diffIdx, stage, hunt) {
+  const loots = [];
+  const setPool = huntGroup.sets;
+  const setId = hunt && setPool.includes(hunt.set) ? hunt.set : null;
+  const count = rng(...HUNT_PIECES[diffIdx >= 2 ? 1 : 0]);
+  for (let i = 0; i < count; i++) loots.push(makeEquip(stage, "endless", {
+    rarity: rollHuntRarity(diffIdx, hunt?.seals),
+    setId: setId || _globalRng.pick(setPool)
+  }));
+  if (_globalRng.chance(HUNT_STONES[0])) loots.push(makeEnhanceStone());
+  if (_globalRng.chance(HUNT_STONES[1])) loots.push(makeReforgeStone());
+  return loots;
+}
 const BLESS_MAP = Object.fromEntries(BLESS_NODES.map(n => [n.id, n]));
 const blessText = n => n.t(n.s);
 function blessPicks(buffs) {
@@ -3807,7 +4089,6 @@ function blessDmgMult(cs, opts, spd) {
   }
   return 1 + p / 100;
 }
-const DEEP_GEAR = [[50, 4.5, 32, 27.5, 22.3, 10.8, 2.9], [75, 2, 23, 28, 28, 15, 4], [100, 0, 13, 28, 35, 19, 5], [150, 0, 0, 22, 44, 27, 7]];
 function rarityRow(stage = 1, mode = "normal", art = false) {
   const boost = (mode === "endless" ? 3 : 0) + Math.floor((stage - 1) / 3);
   let w = [0, 24 + boost, 18 + boost, 11 + boost, 5 + boost * .5, 2 + boost * .1].map(v => Math.min(v, 45));
@@ -4176,7 +4457,6 @@ function calcDef(equips, cl = 1, buffs, mastery) {
   const mb = mastery || {};
   return Math.floor((b + es.defFlat + bb.defFlat) * (1 + (es.defPct + (mb.defPct || 0)) / 100) * (1 + (bb.defPct || 0) / 200));
 }
-const SPD_BASE = 1000;
 function spdTier(spd) {
   if (spd >= 160) return 4;
   if (spd >= 130) return 3;
@@ -4386,15 +4666,6 @@ function freshCounts(enemies) {
     _fx: null
   };
 }
-const ART_K = {
-  spd0: .28,
-  spdPer: 285,
-  def: 1.35,
-  defAtk: .35,
-  hpAtk: .36,
-  hp: .042,
-  elem: 1.05
-};
 function artStat(ss, st, move) {
   const {
     atk,
@@ -4407,14 +4678,12 @@ function artStat(ss, st, move) {
   if (ss === "hp") return atk * ART_K.hpAtk + hp * ART_K.hp;
   return ss === "atk_elem" ? atk * ART_K.elem : atk;
 }
-const HERO_DEF_K = 1000;
 const afterDef = (raw, def) => raw * HERO_DEF_K / (HERO_DEF_K + Math.max(0, def));
-const DEF_K = 1200;
 function enemyDefMult(tgt, move, cs) {
   if (!tgt || !tgt.def) return 1;
   if ((move?.type || "").includes("pierce")) return 1;
   let d = tgt.def;
-  if ((tgt.defBuff || 0) > 0) d *= 1.5;
+  if ((tgt.defBuff || 0) > 0) d *= STATUS.defUp;
   if ((tgt.shred || 0) > 0) d *= Math.max(0, 1 - tgt.shred * (cs?.armorShred || 0) / 100);
   if ((tgt.defDown || 0) > 0) d *= 1 - tgt.defDown / 100;
   d *= 1 - Math.min(50, (cs?.pierce || 0) + (move?.defIgnore || 0)) / 100;
@@ -4455,7 +4724,7 @@ function calcMoveDmg(equips, stage, move, school, tElem, pElem, maxHp, cl = 1, b
   if (isCrit) base = Math.floor(base * (critD + (move.bonusCritD || 0)) / 100);
   const em2 = elemMult(pElem, tElem);
   base = Math.floor(base * em2);
-  base = Math.floor(base * (1 + cs.dmgPct / 100) * (opts.atkDown ? 0.88 : 1) * (opts.atkUp ? 1.1 : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs) * blessDmgMult(cs, opts, calcSpd(equips, buffs, mastery) + martialPassives(school).spdBonus));
+  base = Math.floor(base * (1 + cs.dmgPct / 100) * (opts.atkDown ? STATUS.atkDown : 1) * (opts.atkUp ? STATUS.atkUp : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs) * blessDmgMult(cs, opts, calcSpd(equips, buffs, mastery) + martialPassives(school).spdBonus));
   return {
     dmg: Math.max(1, base + combatInt(-2, 3)),
     isCrit
@@ -4471,11 +4740,9 @@ function previewDmg(equips, stage, move, school, tElem, pElem, maxHp, cl = 1, bu
   critR = Math.min(critR, 100) / 100;
   const critD = (calcCritD(equips, buffs, mastery) + (move.bonusCritD || 0)) / 100;
   base = Math.floor(base * (1 + critR * (critD - 1)));
-  base = Math.floor(base * elemMult(pElem, tElem) * (1 + cs.dmgPct / 100) * (opts.atkDown ? 0.88 : 1) * (opts.atkUp ? 1.1 : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs) * blessDmgMult(cs, opts, calcSpd(equips, buffs, mastery) + martialPassives(school).spdBonus));
+  base = Math.floor(base * elemMult(pElem, tElem) * (1 + cs.dmgPct / 100) * (opts.atkDown ? STATUS.atkDown : 1) * (opts.atkUp ? STATUS.atkUp : 1) * executeMult(move, opts.tgt) * enemyDefMult(opts.tgt, move, cs) * blessDmgMult(cs, opts, calcSpd(equips, buffs, mastery) + martialPassives(school).spdBonus));
   return Math.max(1, base);
 }
-const ENEMY_SPD_SOFT = 100,
-  ENEMY_SPD_OVER = 0.25;
 function capEnemySpd(spd) {
   return spd <= ENEMY_SPD_SOFT ? spd : Math.floor(ENEMY_SPD_SOFT + (spd - ENEMY_SPD_SOFT) * ENEMY_SPD_OVER);
 }
@@ -4518,7 +4785,7 @@ function initCR(pSpd, enemies) {
 function predictTurns(state, n = 6) {
   const cs = combatStats(state.equips, state.buffs, state.mastery);
   const pBase = state._adjustedPSpd || playerSpdOf(state.equips, state.buffs, state.mastery, state.martial);
-  const pSpd = (state.pfx?.spdDown || 0) > 0 ? Math.floor(pBase * 0.8) : pBase;
+  const pSpd = (state.pfx?.spdDown || 0) > 0 ? Math.floor(pBase * STATUS.spdDown) : pBase;
   const units = [{
     key: "player",
     cr: Math.min(100, state.pCR || 0),
@@ -4642,7 +4909,7 @@ function reviveBosses(enemies, log) {
       });
       return {
         ...e,
-        hp: Math.floor(e.maxHp * 0.3),
+        hp: Math.floor(e.maxHp * REVIVE_HP),
         revived: true,
         dotTurns: 0,
         poisonStacks: 0,
@@ -4738,7 +5005,7 @@ function _resolveEnemyPhase(state) {
     ...(state.pfx || makePfx(cs))
   };
   const pSpdBase = state._adjustedPSpd || playerSpdOf(equips, buffs, mastery, martial);
-  const curPSpd = () => (pfx.spdDown || 0) > 0 ? Math.floor(pSpdBase * 0.8) : pSpdBase;
+  const curPSpd = () => (pfx.spdDown || 0) > 0 ? Math.floor(pSpdBase * STATUS.spdDown) : pSpdBase;
   const healAmt = a => (pfx.healBlock || 0) > 0 ? 0 : Math.max(0, Math.floor(a * (1 + cs.healPow / 100)));
   let defLeft = defBuff || 0,
     defAmt = defBuffAmt || 0,
@@ -4782,7 +5049,7 @@ function _resolveEnemyPhase(state) {
   });
   const tryRevive = () => {
     if (hp > 0 || !mp.revive || reviveStage === state.stage) return false;
-    hp = Math.floor(maxHp * 0.3);
+    hp = Math.floor(maxHp * REVIVE_HP);
     reviveStage = state.stage;
     fxAdd(true, "revive");
     log.push({
@@ -4928,7 +5195,10 @@ function _resolveEnemyPhase(state) {
         ghost: ga.ghost,
         pvp: {
           ...(state.pvp || {}),
-          first: state.pvp?.first || "def"
+          first: state.pvp?.first || "def",
+          ...(state.pvp?.cmd ? {
+            cmd: null
+          } : null)
         }
       };
       enemies = enemies.map((en, j) => j === eidx ? ga.gv : en);
@@ -4946,11 +5216,11 @@ function _resolveEnemyPhase(state) {
       if (hp <= 0 && !saved()) return "dead";
       return;
     }
-    if (ne.isBoss && !ne.enraged && ne.hp / ne.maxHp < 0.30) {
+    if (ne.isBoss && !ne.enraged && ne.hp / ne.maxHp < ENRAGE.below) {
       ne = {
         ...ne,
         enraged: true,
-        atk: Math.floor(ne.atk * 1.5)
+        atk: Math.floor(ne.atk * ENRAGE.atk)
       };
       log.push({
         id: uid(),
@@ -5061,9 +5331,9 @@ function _resolveEnemyPhase(state) {
       const baseDef = calcDef(equips, cl, buffs, mastery);
       const totalDef = sk.pierce ? 0 : baseDef + (defLeft > 0 ? defAmt : 0);
       let rawA = Math.floor(ne.atk * (sk.mult || 1.0) * scale * (ne.season ? ne.rise : furyMult(state)));
-      if (ne.enraged && !ne.season) rawA = Math.floor(rawA * 1.1);
-      if ((ne.atkUp || 0) > 0) rawA = Math.floor(rawA * 1.1);
-      if ((ne.atkDown || 0) > 0) rawA = Math.floor(rawA * (1 - (ne.atkDownPct || 12) / 100));
+      if (ne.enraged && !ne.season) rawA = Math.floor(rawA * ENRAGE.hit);
+      if ((ne.atkUp || 0) > 0) rawA = Math.floor(rawA * STATUS.foeAtkUp);
+      if ((ne.atkDown || 0) > 0) rawA = Math.floor(rawA * (1 - (ne.atkDownPct || STATUS.foeAtkDown) / 100));
       if (mp.afterimageDmgReduce && (ne.afterimageStacks || 0) > 0) rawA = Math.floor(rawA * (1 - Math.min(15, ne.afterimageStacks * mp.afterimageDmgReduce) / 100));
       const raw = Math.max(1, rawA + combatInt(-2, 3));
       let dmg = Math.max(1, Math.floor(afterDef(raw, totalDef) * (1 - dmgReduce)));
@@ -5248,7 +5518,7 @@ function _resolveEnemyPhase(state) {
             msg: `🏛 Fortify blocks ${EFFECTS[sk.eff]?.name || sk.eff}`,
             cls: "skill"
           });else if (sk.eff === "cr_delay") {
-            pcr = Math.max(-50, pcr - 25);
+            pcr = Math.max(-50, pcr - STATUS.crDelay);
             log.push({
               id: uid(),
               msg: `⏪ CR Delay from ${skName}! (CR −25)`,
@@ -5326,6 +5596,28 @@ function _resolveEnemyPhase(state) {
     ne.skillCds = newCds;
     enemies = enemies.map((en, j) => j === eidx ? ne : en);
   }
+  const pack = o => ({
+    ...state,
+    pfx,
+    hp,
+    shield: pShield,
+    enemies,
+    log: log.slice(-80),
+    pCR: 100,
+    defBuff: defLeft,
+    defBuffAmt: defAmt,
+    reflectActive: ref,
+    dodge: dg,
+    martial,
+    _roundNum: roundNum,
+    _reviveStage: reviveStage,
+    _lastActor: lastActor,
+    _eFlash: eFlash,
+    _statDmgReceived: state._statDmgReceived || 0,
+    _statDmgDealt: statDmgDealt,
+    _statHealed: statHealed,
+    ...o
+  });
   for (let guard = 0; guard < 400; guard++) {
     const alive = enemies.map((e, i) => ({
       e,
@@ -5350,6 +5642,13 @@ function _resolveEnemyPhase(state) {
           t,
           spd: sp
         };
+      });
+      if (best.who !== "p" && state.pvp?.two && !state.pvp.cmd && enemies[best.who].hero && !enemies[best.who].stunned) return pack({
+        pCR: pcr,
+        pvp: {
+          ...state.pvp,
+          turn: "b"
+        }
       });
       const dt = Math.max(0, best.t);
       pcr += pRate * dt;
@@ -5509,37 +5808,13 @@ function _resolveEnemyPhase(state) {
     }
     break;
   }
-  log = log.slice(-80);
-  return {
-    ...state,
-    pfx,
-    hp,
-    shield: pShield,
-    enemies,
-    log,
-    pCR: 100,
-    defBuff: defLeft,
-    defBuffAmt: defAmt,
-    reflectActive: ref,
-    dodge: dg,
-    martial,
-    _roundNum: roundNum,
-    _reviveStage: reviveStage,
-    _lastActor: lastActor,
-    _eFlash: eFlash,
-    _statDmgReceived: state._statDmgReceived || 0,
-    _statDmgDealt: statDmgDealt,
-    _statHealed: statHealed
-  };
+  return pack(state.pvp?.two ? {
+    pvp: {
+      ...state.pvp,
+      turn: "a"
+    }
+  } : null);
 }
-const ENEMY_CURVE = {
-  hp: [900, 66],
-  atk: [110, 22, .33],
-  bossHp: .75,
-  bossAtk: .8,
-  storyHp: .9,
-  storyAtk: .08
-};
 function enemyScale(S, mode) {
   const C = ENEMY_CURVE;
   if (mode === "normal") {
@@ -5559,10 +5834,12 @@ function makeEnemy(stage, wave, isBoss, defIdx = 0, mode = "normal") {
   const em = enemyDefEm(stage, mode),
     sc = enemyScale(stage, mode);
   const def = isBoss ? BOSS_DEFS[mode === "endless" ? defIdx % 10 : Math.min(defIdx, 9)] : _globalRng.pick(MINION_DEFS);
-  const maxHp = Math.round((isBoss ? (100 + stage * 30 + wave * 8) * ENEMY_CURVE.bossHp : 42 + stage * 14 + wave * 4) * def.hpM * sc.hp);
-  const atk = Math.round((isBoss ? (9 + stage * 4.5 + wave * 1.3) * ENEMY_CURVE.bossAtk : 5 + stage * 3.2 + wave * .9) * def.atkM * sc.atk);
-  const shield = isBoss && mode === "endless" && stage >= 30 ? Math.round(maxHp * .15) : 0;
-  const baseSpdRaw = isBoss ? 88 + stage * 4.5 + wave * 1.0 : 75 + stage * 3.2 + wave * 0.5;
+  const B = isBoss ? ENEMY_BASE.boss : ENEMY_BASE.minion,
+    at = b => b[0] + stage * b[1] + wave * b[2];
+  const maxHp = Math.round((isBoss ? at(B.hp) * ENEMY_CURVE.bossHp : at(B.hp)) * def.hpM * sc.hp);
+  const atk = Math.round((isBoss ? at(B.atk) * ENEMY_CURVE.bossAtk : at(B.atk)) * def.atkM * sc.atk);
+  const shield = isBoss && mode === "endless" && stage >= BOSS_SHIELD_FROM ? Math.round(maxHp * BOSS_SHIELD) : 0;
+  const baseSpdRaw = at(B.spd);
   const finalSpd = capEnemySpd(Math.floor(baseSpdRaw * def.spdM));
   return {
     id: uid(),
@@ -5575,7 +5852,7 @@ function makeEnemy(stage, wave, isBoss, defIdx = 0, mode = "normal") {
     maxHp,
     atk,
     spd: finalSpd,
-    def: Math.round((isBoss ? 2 + stage * 2.5 : 1 + stage * 1.4) * em),
+    def: Math.round((B.def[0] + stage * B.def[1]) * em),
     skills: def.skills || [{
       name: "Action",
       cd: 0,
@@ -5604,8 +5881,6 @@ function stageBossElem(stage, mode) {
   return mode === "endless" ? BOSS_ELEMS[(i + Math.floor(i / 10) * 2) % 5] : BOSS_ELEMS[Math.min(i, 9)];
 }
 const stageBossId = (stage, mode) => BOSS_DEFS[mode === "endless" ? (stage - 1) % 10 : Math.min(stage - 1, 9)].id;
-const FURY_FROM = 40,
-  FURY_STEP = .1;
 const furyMult = s => s && s.mode === "season" ? s.enemies?.[0]?.rise || 1 : s && s.mode !== "pvp" && (s._playerTurns || 0) >= FURY_FROM ? 1 + FURY_STEP * (s._playerTurns - FURY_FROM + 1) : 1;
 function stageWaves(mode, stage) {
   if (mode?.startsWith?.("hunt_")) return 5;
@@ -5631,7 +5906,7 @@ function makeWave(stage, wave, tw, mode, huntDiff, hunt) {
   }
   if (wave === tw && isMilestoneStage(mode, stage)) {
     const b = makeEnemy(stage, wave, true, stage - 1, mode);
-    const k = 1.3;
+    const k = MILESTONE_HP;
     const mb = {
       ...b,
       hp: Math.round(b.hp * k),
@@ -5647,18 +5922,19 @@ function makeWave(stage, wave, tw, mode, huntDiff, hunt) {
   const enemies = Array.from({
     length: base
   }, () => makeEnemy(effStage, wave, false, 0, huntEqStage > 0 ? "endless" : mode));
-  if (effStage > 3 && enemies.length < 4 && _globalRng.chance(40)) enemies.push(makeElite(effStage, wave, stage, mode, huntEqStage));
+  if (effStage >= ELITE_FROM && enemies.length < 4 && _globalRng.chance(ELITE_CHANCE)) enemies.push(makeElite(effStage, wave, stage, mode, huntEqStage));
   return enemies;
 }
 function makeElite(effStage, wave, stage, mode, huntEqStage) {
   {
-    const ed = _globalRng.pick(ELITE_DEFS);
+    const ed = _globalRng.pick(ELITE_DEFS),
+      E = ENEMY_BASE.elite;
     const eqS = huntEqStage || stage;
     const m2 = huntEqStage > 0 ? "endless" : mode,
       em = enemyDefEm(eqS, m2),
       sc = enemyScale(eqS, m2);
-    const maxHp = Math.round((70 + eqS * 22 + wave * 6) * ed.hpM * sc.hp);
-    const baseSpdRaw = 82 + effStage * 3.5;
+    const maxHp = Math.round((E.hp[0] + eqS * E.hp[1] + wave * E.hp[2]) * ed.hpM * sc.hp);
+    const baseSpdRaw = E.spd[0] + effStage * E.spd[1];
     const rawSpd = capEnemySpd(Math.floor(baseSpdRaw * ed.spdM));
     const spdB = rawSpd;
     return {
@@ -5671,9 +5947,9 @@ function makeElite(effStage, wave, stage, mode, huntEqStage) {
       elemId: BOSS_ELEMS[_globalRng.int(0, 4)],
       hp: maxHp,
       maxHp,
-      atk: Math.round((7 + eqS * 4 + wave * 1.1) * ed.atkM * sc.atk),
+      atk: Math.round((E.atk[0] + eqS * E.atk[1] + wave * E.atk[2]) * ed.atkM * sc.atk),
       spd: spdB,
-      def: Math.round((1.5 + stage * 2) * em),
+      def: Math.round((E.def[0] + stage * E.def[1]) * em),
       skills: ed.skills,
       skillCds: ed.skills.map(() => 0),
       cr: 0,
@@ -5732,13 +6008,13 @@ function fuseSchools(a, b) {
     invalid: true,
     log: "No T2 skills for this pair"
   };
-  if (_globalRng.chance(8)) return {
+  if (_globalRng.chance(FUSE_FAIL)) return {
     success: false,
     failed: true,
     log: "⚗ Fusion failed! Both arts consumed."
   };
   const roll = _globalRng.next();
-  const newCount = roll < 0.10 ? 3 : roll < 0.45 ? 2 : 1;
+  const newCount = roll < FUSE_COUNT[0] ? 3 : roll < FUSE_COUNT[1] ? 2 : 1;
   const bySlot = [[], [], []];
   t2pool.forEach(sk => {
     const s = sk.parentA.slot;
@@ -5902,7 +6178,6 @@ function powerOf(p) {
   const mech = 1 + blessPicks(p.buffs).filter(n => n && n.mech).length * 0.02;
   return Math.max(1, Math.round((off * 2 + ehp * 0.2 + util) * mech));
 }
-const STORY_REC = [120, 450, 710, 920, 1180, 1520, 1870, 2120, 2330, 2970];
 function recPower(mode, stage) {
   const s = Math.max(1, stage | 0);
   if (mode === "normal") return STORY_REC[Math.min(9, s - 1)];
@@ -6136,7 +6411,6 @@ function huntFarm(p, mode, opt, laps) {
     farm: farmMark(laps)
   };
 }
-const WAVE_REST = 0.5;
 function nextWave(s) {
   let {
     stage,
@@ -6430,10 +6704,6 @@ function applyEnemyEffect(ne, eff, chance, hitDmg, cs) {
   }
   return ne;
 }
-const LS_CAP = 0.35;
-const CLONE_BOMB_LV = 1.1;
-const STACK_POISON = 3;
-const CLONE_INFUSE = 1.2;
 const phantomMods = (mart, s3) => ({
   ...s3,
   bonusCloneBombPct: mart?.moves?.[0]?.bonusCloneBombPct,
@@ -6573,7 +6843,7 @@ function _executeSkill(s, mi) {
       return ne;
     }
     const chance = c => combatChance(Math.max(Math.min(c, 15), c + eff - (ne.res || 0)));
-    const crHit = move.crDelay && !ne.held?.cr_delay ? chance(60) : false;
+    const crHit = move.crDelay && !ne.held?.cr_delay ? chance(STATUS.crDelayChance) : false;
     if (move.crDelay) fxAdd(true, (crHit ? "land:" : "res:") + "cr_delay");
     if (crHit) {
       if (ne.season) ne = {
@@ -6605,11 +6875,11 @@ function _executeSkill(s, mi) {
         atk_down: 1
       },
       atkDown: 2,
-      atkDownPct: Math.max(ne.atkDownPct || 12, move.atkDebuff)
+      atkDownPct: Math.max(ne.atkDownPct || STATUS.foeAtkDown, move.atkDebuff)
     } : {
       ...ne,
       atkDown: 2,
-      atkDownPct: Math.max(ne.atkDownPct || 12, move.atkDebuff)
+      atkDownPct: Math.max(ne.atkDownPct || STATUS.foeAtkDown, move.atkDebuff)
     };
     if (move.eff2 && move.eff2Chance) ne = applyEnemyEffect(ne, move.eff2, move.eff2Chance + eff, hd, cs);
     if (move.eff3 && move.eff3Chance) ne = applyEnemyEffect(ne, move.eff3, move.eff3Chance + (riderDot(move.eff3) ? 0 : eff), riderDot(move.eff3) ? hd * .5 : hd, cs);
@@ -6776,7 +7046,7 @@ function _executeSkill(s, mi) {
       d -= ab;
       fxAdd(false, "shield", ab);
     }
-    if ((ne.defBreakTurns || 0) > 0) d = Math.floor(d * 1.5);
+    if ((ne.defBreakTurns || 0) > 0) d = Math.floor(d * STATUS.defBreak);
     if (cs.crPull > 0 && d > 0) ne = {
       ...ne,
       cr: Math.max(-50, (ne.cr || 0) - cs.crPull)
@@ -7701,7 +7971,6 @@ function _executeSkill(s, mi) {
   }
   return ns;
 }
-const LOOT_MAIN_FROM = 50;
 const lootMain = (mode, stage) => {
   if (mode !== "endless" || stage < LOOT_MAIN_FROM) return null;
   const d = stage % 10;
@@ -7726,8 +7995,8 @@ function genLoot(s) {
   if (isHunt && !boss) {
     const modeInfo = MODES[s.mode] || MODES.normal;
     const gold = Math.floor(rng(2, 5) * (modeInfo.goldMult || 1));
-    const expGain = Math.floor(rng(5, 12) * (modeInfo.expMult || 1));
-    const masteryGain = Math.floor(4 + 1 * 3);
+    const expGain = Math.floor(rng(...HUNT_EXP.wave) * (modeInfo.expMult || 1));
+    const masteryGain = HUNT_WAVE_MASTERY;
     return {
       loots: [],
       gold,
@@ -7742,8 +8011,8 @@ function genLoot(s) {
     const huntGroup = HUNT_GROUPS[huntIdx];
     const loots = huntGroup ? makeHuntLoot(huntGroup, diffIdx, s.stage, s.hunt) : [];
     const gold = Math.floor(rng(8, 18) * (modeInfo.goldMult || 1));
-    const expGain = Math.floor(rng(15, 35) * (modeInfo.expMult || 1));
-    const masteryGain = Math.floor(8 + s.stage * 3);
+    const expGain = Math.floor(rng(...HUNT_EXP.boss) * (modeInfo.expMult || 1));
+    const masteryGain = Math.floor(WAVE_MASTERY[0] + s.stage * WAVE_MASTERY[1]);
     return {
       loots,
       gold,
@@ -7753,21 +8022,22 @@ function genLoot(s) {
   }
   const loots = [],
     main = boss ? lootMain(s.mode, s.stage) : null;
-  const itemCount = _globalRng.chance(65) ? 1 : 2;
+  const itemCount = _globalRng.chance(LOOT_ONE) ? 1 : 2;
   if (main) loots.push(...mainDrops(main, s));
   for (let i = main ? 1 : 0; i < itemCount; i++) {
     const roll = _globalRng.next() * 100;
-    if (roll < 65.5) loots.push(makeEquip(s.stage, s.mode));else if (roll < 87.5) loots.push(makeMartialItem(s.stage, s.mode));else if (roll < 89) loots.push(makeEnhanceStone());else if (roll < 94) loots.push(makeReforgeStone());else loots.push(makeSkillBook(rng(1, 3)));
+    const k = LOOT_KIND.find(x => roll < x[1])[0];
+    loots.push(k === "equip" ? makeEquip(s.stage, s.mode) : k === "martial" ? makeMartialItem(s.stage, s.mode) : k === "enhance_stone" ? makeEnhanceStone() : k === "reforge_stone" ? makeReforgeStone() : makeSkillBook(rng(1, 3)));
   }
   if (boss) {
     const crest = makeBreakthroughPill(s.stage);
     if (crest.rank >= REALM_RANK(s.cl || 1)) loots.push(crest);
-    if (_globalRng.chance(8)) loots.push(makeResetPill());
+    if (_globalRng.chance(LOOT_RESET)) loots.push(makeResetPill());
   }
   const modeInfo = MODES[s.mode] || MODES.normal;
   const gold = Math.floor((rng(3, 8) + s.stage * 2) * (modeInfo.goldMult || 1));
-  const expGain = Math.floor((rng(10, 25) + s.stage * 8) * (modeInfo.expMult || 1));
-  const masteryGain = Math.floor(8 + s.stage * 3);
+  const expGain = Math.floor((rng(WAVE_EXP[0], WAVE_EXP[1]) + s.stage * WAVE_EXP[2]) * (modeInfo.expMult || 1));
+  const masteryGain = Math.floor(WAVE_MASTERY[0] + s.stage * WAVE_MASTERY[1]);
   return {
     loots,
     gold,
@@ -7915,11 +8185,6 @@ function checkCleared(s) {
 }
 const PVP_SEASON = "1.1.5b";
 const ENGINE_VER = "1.1.5b";
-const PVP_RULES = {
-  hpMul: 16,
-  maxTurns: 100,
-  boardFrom: 20
-};
 const duelHp = (a, b) => {
   const l = (a + b) / 200;
   return Math.max(3, Math.round(PVP_RULES.hpMul * l * Math.sqrt(l) * 2) / 2);
@@ -8416,6 +8681,11 @@ function newDuel(player, card, opt = {}) {
       card,
       atk,
       seed,
+      ...(opt.two ? {
+        two: 1,
+        turn: null,
+        cmd: null
+      } : null),
       did: opt.did || null,
       acts: "",
       defHash: opt.hid || null,
@@ -8435,7 +8705,7 @@ function newDuel(player, card, opt = {}) {
   };
   return resolveEnemyPhase(run);
 }
-function ghostAct(state, cur, gv) {
+function ghostView(state, cur, gv) {
   let g = {
     ...state.ghost
   };
@@ -8525,7 +8795,23 @@ function ghostAct(state, cur, gv) {
     combatSeq: (state.combatSeq || 0) * 31 + 977 + (g._playerTurns || 0),
     _pvpTurn: Math.max(state._playerTurns || 0, g._playerTurns || 0)
   };
-  const ac = autoChoose(M);
+  return {
+    M,
+    cur,
+    before,
+    pv,
+    g
+  };
+}
+function ghostAct(state, cur0, gv) {
+  const {
+    M,
+    cur,
+    before,
+    pv,
+    g
+  } = ghostView(state, cur0, gv);
+  const ac = state.pvp?.cmd || autoChoose(M);
   _fxFlip = true;
   const r = _executeSkill({
     ...M,
@@ -8597,7 +8883,7 @@ function ghostRevive(s) {
     };
     name = "Undying";
   } else if (martialPassives(g.martial).revive && !g._reb) {
-    hp = Math.floor(g.maxHp * 0.3);
+    hp = Math.floor(g.maxHp * REVIVE_HP);
     mark = {
       _reb: 1
     };
@@ -8674,46 +8960,86 @@ function replayDuel({
     error: "unfinished"
   };
 }
-const SEASON = {
-  id: "s1",
-  boss: "boss_season",
-  name: "Primal Hollow",
-  end: 1800032400000,
-  hp: 1e12,
-  atk: 600,
-  def: 500,
-  spd: 130,
-  grow: 1.12,
-  maxTurns: 80,
-  from: 20
+const MATCH_VER = 1;
+const matchTurn = s => s && s.phase === "combat" ? s.pvp.turn || "a" : null;
+const openMatch = (a, b, dice) => {
+  const s = newDuel({}, b, {
+    atk: a,
+    seed: dice,
+    two: 1
+  });
+  return s && {
+    ...s,
+    pvp: {
+      ...s.pvp,
+      orders: []
+    }
+  };
 };
-const SEASON_SKILLS = [{
-  name: "Shattering Hoof",
-  cd: 0,
-  mult: 1,
-  aoe: false
-}, {
-  name: "Night Mane",
-  cd: 0,
-  mult: .8,
-  aoe: false,
-  eff: "spd_down",
-  effC: 60
-}, {
-  name: "Open Ring",
-  cd: 0,
-  mult: 0,
-  open: true,
-  aoe: false
-}, {
-  name: "All Returns to Nothing",
-  cd: 0,
-  mult: 1.5,
-  pierce: true,
-  aoe: false
-}];
-const SEASON_ORDER = [0, 1, 0, 2, 3];
-const SHACKLED = ["stun", "spd_down", "atk_down", "cr_delay", "def_break"];
+const matchSeen = (s, by) => by === "b" ? ghostView(s, s, s.enemies[0]).M : s;
+const canUse = (v, mi) => {
+  const m = v.martial?.moves ? v.martial.moves[mi] : mi === 0 ? DEFAULT_S1 : null;
+  return !!m && !((m.currentCd || 0) > 0) && !(m.type === "phantom_s2" && !(v.clone?.hp > 0));
+};
+const matchCan = (s, by) => {
+  if (matchTurn(s) !== by) return [];
+  const v = matchSeen(s, by);
+  return [0, 1, 2].filter(mi => canUse(v, mi));
+};
+const matchAuto = s => autoChoose(matchSeen(s, matchTurn(s))).mi;
+function matchAct(s, by, mi, dice) {
+  if (matchTurn(s) !== by || !matchCan(s, by).includes(mi) || !whole(dice, 1, 4294967295)) return null;
+  const x = {
+      ...s,
+      _fx: null,
+      pvp: {
+        ...s.pvp,
+        seed: dice,
+        orders: [...s.pvp.orders, by + mi]
+      }
+    },
+    r = by === "a" ? executeSkill(x, mi) : resolveEnemyPhase({
+      ...x,
+      pvp: {
+        ...x.pvp,
+        cmd: {
+          mi
+        },
+        first: x.pvp.first || "def"
+      }
+    });
+  return r === x ? null : r;
+}
+const matchMark = s => hash28(JSON.stringify([s.phase, s.pvp.turn, s.hp, s.shield, Math.round(s.pCR * 1e6), s.pfx, s.clone, s._playerTurns || 0, (s.martial?.moves || []).map(m => m?.currentCd || 0), s.enemies.map(e => [e.hp, e.shield || 0, Math.round((e.cr || 0) * 1e6)]), s.ghost.pfx, s.ghost._playerTurns || 0, (s.ghost.martial?.moves || []).map(m => m?.currentCd || 0)])).slice(0, 12);
+function replayMatch({
+  a,
+  b,
+  dice,
+  orders
+}) {
+  if (!Array.isArray(orders) || orders.length > 500 || !Array.isArray(dice) || dice.length !== orders.length + 1) return {
+    error: "form"
+  };
+  let s = openMatch(a, b, dice[0]);
+  if (!s) return {
+    error: "card"
+  };
+  for (let i = 0; i < orders.length; i++) {
+    const m = /^([ab])([0-2])$/.exec(String(orders[i]));
+    s = m && matchAct(s, m[1], +m[2], dice[i + 1]);
+    if (!s) return {
+      error: "order",
+      at: i
+    };
+  }
+  return {
+    ok: true,
+    over: s.phase !== "combat",
+    res: s.pvpResult || null,
+    mark: matchMark(s),
+    s
+  };
+}
 const seasonSkill = e => SEASON_ORDER[(e.turnN || 0) % SEASON_ORDER.length];
 function seasonBoss() {
   return {
@@ -9283,11 +9609,9 @@ function stepRun(s, pick, collect) {
     targetIdx: c.targetIdx
   }, c.mi) : s;
 }
-function replayBattle(ts, r, card) {
+function replayOpen(ts, r, card) {
   const k = readKey(String(r.k || ""));
   if (!k || typeof r.a !== "string" || !/^[0-9a-z]{0,3000}$/.test(r.a) || !Array.isArray(r.l) || r.l.length !== 4 || !r.l.every(v => typeof v === "number" && v >= 0 && v < 1e9) || !whole(r.i, 0, 1e6) || !whole(r.n0, 0, 1e6)) return {
-    ok: false,
-    w: 0,
     why: "form"
   };
   const h = heroFromCard({
@@ -9296,11 +9620,10 @@ function replayBattle(ts, r, card) {
     ml: r.l[2]
   });
   if (!h || !h.martial) return {
-    ok: false,
-    w: 0,
     why: "card"
   };
-  let s = newRun({
+  return {
+    s: newRun({
       ...h,
       exp: r.l[1],
       masteryExp: r.l[3],
@@ -9317,17 +9640,28 @@ function replayBattle(ts, r, card) {
         } : {})
       }
     }, k.mode, k.stage),
-    at = 0,
-    w = 0;
-  const tw = s.tw;
+    at: 0,
+    w: 0
+  };
+}
+function replayPart(o, acts, n = 1 / 0) {
+  let {
+    s,
+    at,
+    w
+  } = o;
+  const from = at,
+    end = (ok, why) => ({
+      done: 1,
+      ok,
+      w,
+      at,
+      why: why || null
+    });
   for (let g = 0; g < 20000; g++) {
     if (s.phase === "loot") {
       w++;
-      if (w >= tw) return {
-        ok: at === r.a.length,
-        w,
-        why: at === r.a.length ? null : "extra"
-      };
+      if (w >= s.tw) return end(at === acts.length, at === acts.length ? null : "extra");
       s = {
         ...s,
         phase: "loot_ready",
@@ -9335,36 +9669,80 @@ function replayBattle(ts, r, card) {
       };
       continue;
     }
-    if (s.phase !== "combat" && s.phase !== "loot_ready") return {
-      ok: false,
-      w,
-      why: s.phase
+    if (s.phase !== "combat" && s.phase !== "loot_ready") return end(false, s.phase);
+    if (s.phase === "combat" && at - from >= n) return {
+      s,
+      at,
+      w
     };
-    let no = false;
-    const n = stepRun(s, () => {
-      const c = parseInt(r.a[at++], 36);
-      if (!(c >= 0)) {
+    let used = false,
+      no = false;
+    const z = stepRun(s, () => {
+      used = true;
+      if (at >= acts.length) {
         no = true;
         return null;
       }
+      const c = parseInt(acts[at++], 36);
       return {
         mi: c % 3,
         targetIdx: Math.floor(c / 3)
       };
     }, x => x);
-    if (no || n === s) return {
-      ok: false,
-      w,
-      why: "skill"
-    };
-    s = n;
+    if (no) return end(false, "short");
+    if (z === s || used && z.phase === "combat" && z.combatSeq === s.combatSeq && z.wave === s.wave) return end(false, "skill");
+    s = z;
   }
-  return {
+  return end(false, "long");
+}
+function replayBattle(ts, r, card) {
+  const o = replayOpen(ts, r, card);
+  if (!o.s) return {
     ok: false,
-    w,
-    why: "long"
+    w: 0,
+    why: o.why
+  };
+  const e = replayPart(o, r.a);
+  return {
+    ok: e.ok,
+    w: e.w,
+    why: e.why
   };
 }
+const PACK_OUT = ["log", "reports", "inventory", "_waveEnemies", "_entityStats", "_enemyDmgRecv", "_enemyTurns", "_fx", "pendingLoot", "_eFlash"];
+const replayPack = o => JSON.stringify({
+  ...o,
+  s: {
+    ...o.s,
+    ...Object.fromEntries(PACK_OUT.map(k => [k, undefined])),
+    tk: {
+      ...o.s.tk,
+      log: [],
+      bs: [],
+      cs: []
+    },
+    bt: {
+      ...o.s.bt,
+      a: "",
+      c: null
+    }
+  }
+});
+const replayOpenPack = t => {
+  const o = JSON.parse(t);
+  return {
+    ...o,
+    s: {
+      ...o.s,
+      log: [],
+      reports: [],
+      inventory: [],
+      pendingLoot: [],
+      ...freshCounts(o.s.enemies),
+      _playerTurns: o.s._playerTurns || 0
+    }
+  };
+};
 function upGear(e) {
   const cfg = RARITY_CONFIG[e.rarity];
   if (!cfg || (e.level || 0) >= cfg.maxLv) return null;
@@ -9529,7 +9907,6 @@ function autoChoose(s) {
     targetIdx: moves[best.mi]?.aoe ? aliveIdx.reduce((b, i) => score(0, i) > score(0, b) ? i : b, aliveIdx[0]) : best.targetIdx
   };
 }
-const AUTO_U = [.6, .85, .2];
 function autoScorer(s, moves, aliveIdx) {
   const cl = s.cl || 1,
     eq = s.equips,
@@ -9724,7 +10101,7 @@ function skillPlanOf(art, n) {
     })
   };
 }
-return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,SEASON,newSeason,replaySeason,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BLESS_NODES,blessProblem,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,skillBranches,getT2Skills,cardDoubt,progressDoubt,readLog,readKey,replayBattle,pieceOf,sameGear,seedOf,oldKey,fuseArts,nextWave,stepRun,sourceOf,buyGear,newTicket,ticketVer,takeTicket,upGear,rfGear,huntFarm,farmRun,stageWaves,checkCleared,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
+return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,SEASON,newSeason,replaySeason,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BLESS_NODES,blessProblem,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,skillBranches,getT2Skills,cardDoubt,progressDoubt,readLog,readKey,replayBattle,replayOpen,replayPart,replayPack,replayOpenPack,pieceOf,sameGear,seedOf,oldKey,fuseArts,nextWave,stepRun,sourceOf,buyGear,newTicket,ticketVer,takeTicket,upGear,rfGear,huntFarm,farmRun,stageWaves,checkCleared,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
 })();
 // what a card may hold, read from the engine's own tables
 const RULES = { RARITY_CONFIG: ENGINE.RARITY_CONFIG, BASE_SUB: ENGINE.BASE_SUB, STAT_INCREASE: ENGINE.STAT_INCREASE, SLOT_MAIN: ENGINE.SLOT_MAIN, SLOT_SUBS: ENGINE.SLOT_SUBS,
@@ -9951,13 +10328,13 @@ async function handOver(env, hid) {
 // ---- v1.1.6d: tickets (src/engine/source.js). All chance of a hero's battles and drops follows from a number the server hands out; the game reports what was won with it and
 // gets the next one. sources: one row per hero (k = the open ticket, t = since when, far = best Endless stage told so far, old = the pieces it had before its first ticket,
 // ok / bad = battles fought again here with the same / another end). tickets: what was won with each one. The seeds themselves are not stored: they come from the vault key
-const WAVE_MS = 250, SLACK = 5 * 60e3, REPLAY_ACTS = 45, BAD_MAX = 3;
+const WAVE_MS = 250, SLACK = 5 * 60e3, REPLAY_ACTS = 45, PROOF_ACTS = 90, BAD_MAX = 3, MISS_MAX = 5;
 let vault = null;
 const seedFor = async (env, hid, k) => { vault = vault || (await env.DB.prepare("SELECT v FROM vault WHERE k = 'ticket'").first()).v; return (await sha256(`${vault}:${hid}:${k}`)).slice(0, 16) };
 const okKeys = a => Array.isArray(a) ? a.filter(x => typeof x === "string" && /^[0-9a-z]{1,8}$/.test(x)).slice(0, 900) : [];
 async function ticket(env, d, now) {
   const hid = d.hid; if (!okHid(hid)) return { ok: 0, error: "input" };
-  const [[src], [h], [sv]] = await ask(env, env.DB.prepare("SELECT pid, k, t, far, bad FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid, status, why FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid));
+  const [[src], [h], [sv], [pf]] = await ask(env, env.DB.prepare("SELECT pid, k, t, far, bad FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid, status, why FROM heroes WHERE hid = ?").bind(hid), env.DB.prepare("SELECT pid FROM saves WHERE hid = ?").bind(hid), env.DB.prepare("SELECT k, st, r, c, s, miss FROM proofs WHERE hid = ?").bind(hid)), proof = proofOf(pf);
   const own = sv || h || src; if (own && own.pid !== d.id) return { ok: 0, error: "owner" };
   if (h && h.status === "removed" && BARRED.includes(h.why)) return { ok: 0, error: h.why };
   const give = async (k, more) => ({ ok: 1, k, s: await seedFor(env, hid, k), ...more });
@@ -9971,26 +10348,55 @@ async function ticket(env, d, now) {
   if (d.k === src.k - 1) {   // the answer was lost, or something was won with it after it had been told
     const [[x]] = await ask(env, env.DB.prepare("SELECT log, n, st FROM tickets WHERE hid = ? AND k = ?").bind(hid, d.k)), was = x && ENGINE.readLog(JSON.parse(x.log));
     if (x && !x.st && log && log.n > x.n && samePart(was, log) && (log.n - x.n) * WAVE_MS <= now - src.t + SLACK) await env.DB.prepare("UPDATE tickets SET log = ?, n = ? WHERE hid = ? AND k = ?").bind(JSON.stringify(d.log), log.n, hid, d.k).run();
-    return give(src.k, { done: d.k, n: log ? log.n : 0 });
+    return give(src.k, { done: d.k, n: log ? log.n : 0, ...(proof && proof.st === 0 ? { prove: 1 } : null) });
   }
   // what is told must be possible: enough time for so many waves, no stage that was not reached, and the battles end the way they are told when they are fought again
   let st = !log ? "form" : log.n * WAVE_MS > now - src.t + SLACK ? "fast" : null, far = src.far || 0, ok = 0;
   for (const e of log ? log.list : []) if (e.b && e.b.mode === "endless") { if (e.b.stage > far + 1) { st = st || "jump"; far = e.b.stage - 1 } if (e.w + e.c > ENGINE.stageWaves("endless", e.b.stage)) far = Math.max(far, e.b.stage) }
-  const seed = await seedFor(env, hid, src.k); let own2 = null;   // "skills": the game itself says that its skills are not those of the card
-  if (!st && d.tv === ENGINE.ticketVer() && Array.isArray(d.bs)) {
-    const can = d.bs.slice(-12).filter(b => b && !b.x && typeof b.a === "string" && b.a.length <= REPLAY_ACTS), b = can[crypto.getRandomValues(new Uint8Array(1))[0] % Math.max(1, can.length)];
-    if (b) { let c = null; try { c = JSON.parse((Array.isArray(d.cs) ? d.cs : []).find(x => x && x.h === b.c).i) } catch { }
+  const seed = await seedFor(env, hid, src.k); let own2 = null, st2 = null;   // st2: the battle of an earlier ticket did not end as told. own2 "skills": the game itself says that its skills are not those of the card
+  // v1.1.6e: one battle of the ticket, whatever its length, is fought again. A short one here and now; a long one in parts, by the calls of the game to /b/proof and otherwise with
+  // the next tickets. As long as one is open no other is chosen, so not answering helps nobody
+  const run = proof && proof.st === 0 ? await proofPart(env, hid, proof, REPLAY_ACTS) : null; let open = run && !run.done, ask1 = null, miss = proof ? proof.miss || 0 : 0;
+  if (run && run.done) { ok = run.ok ? 1 : 0; if (!run.ok) st2 = "battle" }
+  if (!st && !open && d.tv === ENGINE.ticketVer() && Array.isArray(d.bs)) {
+    const whole1 = log.list.some(e => e.b && e.w === 1 && e.c >= ENGINE.stageWaves(e.b.mode, e.b.stage)), can = d.bs.slice(-12).filter(b => b && !b.x && typeof b.a === "string" && b.a.length <= 3000), b = can[crypto.getRandomValues(new Uint8Array(1))[0] % Math.max(1, can.length)];
+    if (b) { miss = 0; let c = null; try { c = JSON.parse((Array.isArray(d.cs) ? d.cs : []).find(x => x && x.h === b.c).i) } catch { }
       const at = log.list.find(e => e.b && b.n0 >= e.n && b.n0 < e.n + e.c * e.x), k = ENGINE.readKey(String(b.k || ""));
       const fits = c && k && at && JSON.stringify(at.b) === JSON.stringify(k) && !cardProblem({ ...c, name: "", code: "0000" });
-      if (fits && ENGINE.replayBattle(seed, b, c).ok) ok = 1; else st = "battle" }
+      if (!fits) st = "battle"; else { ask1 = { hid, k: src.k, st: 0, r: { i: b.i, n0: b.n0, k: b.k, l: b.l, a: b.a, f: b.f }, c, s: null };
+        const e = !run && b.a.length <= REPLAY_ACTS ? await proofRun(env, hid, ask1, REPLAY_ACTS) : null; if (e && e.done) { if (e.ok) ok = 1; else st = "battle"; ask1.st = e.ok ? 1 : 2 } else open = true } }
+    else if (whole1 && !d.bs.some(b => b && b.x === 2) && ++miss >= MISS_MAX) st = "unproven";   // whole battles were won, time after time, but none can be looked at: what they gave does not count as known
   }
   if (!st && !ok && Array.isArray(d.bs) && d.bs.some(b => b && b.x === 2)) own2 = "skills";
   // three in a row take the hero off the board. A battle that was fought again and came out right clears the count: one odd report is no proof of anything
-  const bad = ok ? 0 : (src.bad || 0) + (st === "battle" || st === "fast" ? 1 : 0);
+  const bad = ok && !st2 && st !== "battle" ? 0 : (src.bad || 0) + (st === "battle" || st === "fast" || st2 ? 1 : 0);
   await env.DB.batch([env.DB.prepare("INSERT OR IGNORE INTO tickets (hid, k, t, n, log, st, v) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(hid, src.k, now, log ? log.n : 0, JSON.stringify(log ? d.log : []), st, String(d.tv || "").slice(0, 20)),
-    env.DB.prepare("UPDATE sources SET k = ?, t = ?, pid = ?, far = ?, ok = ok + ?, bad = ?, note = COALESCE(?, note) WHERE hid = ? AND k = ?").bind(next, now, d.id, far, ok, bad, st || own2, hid, src.k)]);
+    env.DB.prepare("UPDATE sources SET k = ?, t = ?, pid = ?, far = ?, ok = ok + ?, bad = ?, note = COALESCE(?, note) WHERE hid = ? AND k = ?").bind(next, now, d.id, far, ok, bad, st || st2 || own2, hid, src.k),
+    ...(ask1 ? [env.DB.prepare("INSERT OR REPLACE INTO proofs (hid, k, t, st, r, c, s, miss) VALUES (?, ?, ?, ?, ?, ?, ?, 0)").bind(hid, src.k, now, ask1.st, ask1.st ? null : JSON.stringify(ask1.r), ask1.st ? null : JSON.stringify(ask1.c), null)]
+      : miss !== (proof ? proof.miss || 0 : 0) ? [env.DB.prepare("INSERT INTO proofs (hid, k, t, st, miss) VALUES (?, ?, ?, 1, ?) ON CONFLICT(hid) DO UPDATE SET miss = excluded.miss").bind(hid, src.k, now, miss)] : [])]);
   if (bad >= BAD_MAX) { await barHero(env, hid, d.id, now, FAKED); return { ok: 0, error: FAKED } }
-  return give(next, { done: src.k, n: log ? log.n : 0, st });
+  return give(next, { done: src.k, n: log ? log.n : 0, st, ...(open ? { prove: 1 } : null) });
+}
+// one step of the open battle of a hero: at most n skills. The answer is written down; a wrong end also strikes the ticket the battle belongs to
+async function proofRun(env, hid, p, n) {
+  try { let o = p.s ? ENGINE.replayOpenPack(p.s) : ENGINE.replayOpen(await seedFor(env, hid, p.k), p.r, p.c); if (!p.s && !o.s) return { done: 1, ok: false };
+    o = ENGINE.replayPart(o, p.r.a, n); if (!o.done) p.s = ENGINE.replayPack(o); return { done: !!o.done, ok: !!o.ok, at: o.at } } catch (e) { console.error(e); return { done: 1, ok: false } } }
+const proofOf = x => { if (!x) return null; try { return { ...x, r: JSON.parse(x.r || "null"), c: JSON.parse(x.c || "null") } } catch { return { ...x, st: 2 } } };
+async function proofPart(env, hid, p, n) {
+  const e = await proofRun(env, hid, p, n);
+  await env.DB.batch([env.DB.prepare("UPDATE proofs SET st = ?1, s = ?2, r = CASE WHEN ?1 = 0 THEN r ELSE NULL END, c = CASE WHEN ?1 = 0 THEN c ELSE NULL END WHERE hid = ?3 AND k = ?4 AND st = 0").bind(e.done ? e.ok ? 1 : 2 : 0, e.done ? null : p.s, hid, p.k),
+    ...(e.done && !e.ok ? [env.DB.prepare("UPDATE tickets SET st = 'battle' WHERE hid = ? AND k = ?").bind(hid, p.k)] : [])]);
+  return e;
+}
+// POST /b/proof: the game asks the server to go on with the battle it is fighting again. Nothing but the name of the hero is sent, so there is nothing to forge
+async function proofGo(env, d, now) {
+  const hid = d.hid; if (!okHid(hid)) return { ok: 0, error: "input" };
+  const [[src], [x]] = await ask(env, env.DB.prepare("SELECT pid, bad FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("SELECT k, st, r, c, s, miss FROM proofs WHERE hid = ?").bind(hid));
+  if (!src || src.pid !== d.id) return { ok: 0, error: "owner" }; if (!x || x.st !== 0) return { ok: 1, more: 0 };
+  const e = await proofPart(env, hid, proofOf(x), PROOF_ACTS); if (!e.done) return { ok: 1, more: 1 };
+  const bad = e.ok ? 0 : (src.bad || 0) + 1; await env.DB.prepare("UPDATE sources SET ok = ok + ?, bad = ?, note = COALESCE(?, note) WHERE hid = ?").bind(e.ok ? 1 : 0, bad, e.ok ? null : "battle", hid).run();
+  if (bad >= BAD_MAX) { await barHero(env, hid, d.id, now, FAKED); return { ok: 0, error: FAKED } }
+  return { ok: 1, more: 0 };
 }
 // the log told first is the beginning of the longer one
 const flat = l => l.list.flatMap(e => e.buy ? Array(Math.min(e.x, 5e3)).fill("$" + JSON.stringify(e.buy)) : Array(Math.min(e.x, 5e3)).fill(0).flatMap(() => Array.from({ length: e.c }, (_, i) => JSON.stringify(e.b) + (e.w + i))));
@@ -10076,7 +10482,7 @@ async function boardPost(path, d, env, origin, now, ver) {
       env.DB.prepare("INSERT INTO retired (hid, pid, ver, t, elem, cl, best, sea, card, data) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(hid) DO NOTHING")
         .bind(hid, d.id, ver, now, keep ? (h ? h.elem : p ? p.elemId : null) : null, keep ? (h ? h.cl : p ? p.cl | 0 : null) : null, keep ? (h ? h.best : p && p.achievements ? p.achievements.endlessBest | 0 : null) : null, keep && h ? h.sea : null, keep && h ? nameless(h.card) : null, data),
       env.DB.prepare("DELETE FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heads WHERE hid = ?").bind(hid),
-      env.DB.prepare("DELETE FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM tickets WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM clocks WHERE pid = ?").bind(d.id),   // the next hero of this browser begins clean
+      env.DB.prepare("DELETE FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM tickets WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM proofs WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM clocks WHERE pid = ?").bind(d.id),   // the next hero of this browser begins clean
       ...(keep ? [env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'deleted', name = '', code = '', card = NULL, nxt = NULL, rc = NULL, upd = ? WHERE hid = ? AND pid = ?").bind(now, hid, d.id),
         ...runs.map(r => env.DB.prepare("UPDATE bossruns SET card = ? WHERE sid = ?").bind(nameless(r.card), r.sid))]
         : [env.DB.prepare("DELETE FROM bossruns WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heroes WHERE hid = ? AND pid = ?").bind(hid, d.id)])]);
@@ -10125,6 +10531,7 @@ async function boardPost(path, d, env, origin, now, ver) {
   if (["/b/log", "/b/publish", "/b/boss", "/b/strike", "/b/ticket"].includes(path) && await fastClock(env, d, now)) { if (okHid(hid)) await barHero(env, hid, d.id, now); return json({ ok: 0, error: CLOCK }, origin, 403) }
   // a level that the battles of this hero cannot have given (progressDoubt): not entered, not fought for
   if ((path === "/b/publish" || path === "/b/boss") && d.prog && d.card && ENGINE.progressDoubt({ ...d.prog, cl: d.card.cl, ml: d.card.ml })) return json({ ok: 0, error: "progress" }, origin, 400);
+  if (path === "/b/proof") { const x = await proofGo(env, d, now); return json(x, origin, x.error ? 403 : 200) }
   if (path === "/b/ticket") { const x = await ticket(env, d, now); return json(x, origin, x.error ? 403 : 200) }
   if (path === "/b/log") {
     if (!okHid(hid) || !Array.isArray(d.ev)) return json({ error: "input" }, origin, 400);
@@ -10385,7 +10792,7 @@ async function one(path, d, env, origin, now, ver) {
       await eraReady(env); list = null;
       for (const t of OLD_TABLES) if (!/^clears/.test(t)) try { await env.DB.prepare(`DELETE FROM ${t} WHERE pid = ?`).bind(d.id).run() } catch { }   // until the nightly clean-up has dropped them
       const hs = await env.DB.prepare("SELECT hid FROM heroes WHERE pid = ?").bind(d.id).all();
-      await env.DB.batch([env.DB.prepare("DELETE FROM tickets WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM sources WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM evb WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM meter WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM clocks WHERE pid = ?").bind(d.id),
+      await env.DB.batch([env.DB.prepare("DELETE FROM tickets WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM proofs WHERE hid IN (SELECT hid FROM sources WHERE pid = ?)").bind(d.id), env.DB.prepare("DELETE FROM sources WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM evb WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM meter WHERE pid = ?").bind(d.id), env.DB.prepare("DELETE FROM clocks WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM feedback WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM duels WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM bossruns WHERE pid = ?").bind(d.id),

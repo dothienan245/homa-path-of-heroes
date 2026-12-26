@@ -11,9 +11,10 @@ const put=(t,mark,body)=>{const i=t.indexOf(mark);if(i<0)throw new Error("worker
 let out=put(w,"/*{{engine}}*/",code);// v1.1.5d: the version of the game, taken from its change log, so page and server can be compared
 const ver=(/CHANGE_LOGS=\[\s*\{ver:"(v[\d.]+[a-z]?)"/.exec(fs.readFileSync(path.join(root,"src/ui/changelog.jsx"),"utf8"))||[])[1];if(!ver)throw new Error("changelog.jsx: no version found");
 out=put(out,'/*{{ver}}*/""',JSON.stringify(ver));out=put(out,"/*{{warm}}*/null",JSON.stringify({atk:d.atk,def:d.def,seed:d.seed,acts:d.acts}));
-// the tables that v1.1.6d adds, taken from schema.sql
-const sql=(/-- >>> new[^\n]*\n([\s\S]*?)-- <<</.exec(fs.readFileSync(path.join(root,"server/schema.sql"),"utf8"))||[])[1].replace(/^\s*--.*$/gm,"").split(";").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
-if(sql.length!==6||sql.some(x=>!/^CREATE (TABLE|INDEX) IF NOT EXISTS /.test(x)))throw new Error("schema.sql: expected 6 statements in the new part, found "+sql.length);
-out=put(out,"/*{{schema}}*/[]",JSON.stringify(sql));
+// the tables that v1.1.6d and v1.1.6e add, taken from schema.sql
+for(const[v,mark,n]of[["v1.1.6d","/*{{schema}}*/[]",6],["v1.1.6e","/*{{schema_e}}*/[]",1]]){
+  const sql=((new RegExp(`-- >>> new in ${v}[^\\n]*\\n([\\s\\S]*?)-- <<<`).exec(fs.readFileSync(path.join(root,"server/schema.sql"),"utf8"))||[])[1]||"").replace(/^\s*--.*$/gm,"").split(";").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+  if(sql.length!==n||sql.some(x=>!/^CREATE (TABLE|INDEX) IF NOT EXISTS /.test(x)))throw new Error(`schema.sql: expected ${n} statements in the part of ${v}, found ${sql.length}`);
+  out=put(out,mark,JSON.stringify(sql))}
 fs.writeFileSync(path.join(root,"server/worker.js"),"// Built by tools/build_worker.js — edit server/worker.src.js and src/engine/, not this file.\n"+out);
 console.log(`built server/worker.js: ${(out.length/1024).toFixed(0)} KB, engine ${E.ENGINE_VER}`);

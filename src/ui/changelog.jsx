@@ -1,5 +1,10 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.6e",date:"26/12/2026",changes:[
+    {cat:"Hero Board",items:["The first three places stand out: on a podium on computers, as rows with a medal and the colour of the place on phones and tablets","The board has a Try again button when the server cannot be reached","The server can check a battle of any length. Until now only the shorter ones, about two in three"]},
+    {cat:"Gear",items:["▲ in the bag now always means more Power when worn, the same as in the box of the piece. It followed the Gear Advisor before, and nearly half of those pieces made you weaker"]},
+    {cat:"Interface",items:["The marks on the tabs show only what you can do now, and how much of it: slots with a stronger piece, skills with a manual to read, stronger arts, gear your Trophies pay for","Text is an eighth larger on phones at least 800 px wide","The keyboard reaches gear, arts and targets: Tab, the arrows and Enter","A new hero starts with a suggested martial art. You can still pick any of the twelve"]},
+    {cat:"Fixes",items:["The ? buttons are round again on phones","In Kim Dạ the warning before a deadly blow can be read","On computers the branch names of two skills no longer touch, and the season boss no longer stands behind its own title"]}]},
   {ver:"v1.1.6d",date:"26/12/2026",changes:[
     {cat:"Hunts",items:["A Hunt can be repeated up to 20 times in a row, like an Endless stage, once its difficulty has been won"]},
     {cat:"Battle",items:["A series of repeats runs in the background. A small window shows how far it is, what dropped and the best finds; the other tabs stay open", "A series goes on while the tab is out of sight", "Undying and Rebirth are ready again in every battle of a series"]},

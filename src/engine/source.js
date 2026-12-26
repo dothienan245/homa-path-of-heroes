@@ -71,15 +71,25 @@ function stepRun(s,pick,collect){
   if(s.pCR<100){const r=resolveEnemyPhase(s);return r.phase==="combat"?checkCleared(r):r}
   const c=pick(s);return c?executeSkill({...s,targetIdx:c.targetIdx},c.mi):s}
 // fights a battle again from its ticket: {ok, w: waves won}
-function replayBattle(ts,r,card){
-  const k=readKey(String(r.k||""));if(!k||typeof r.a!=="string"||!/^[0-9a-z]{0,3000}$/.test(r.a)||!Array.isArray(r.l)||r.l.length!==4||!r.l.every(v=>typeof v==="number"&&v>=0&&v<1e9)||!whole(r.i,0,1e6)||!whole(r.n0,0,1e6))return{ok:false,w:0,why:"form"};
-  const h=heroFromCard({...card,cl:r.l[0],ml:r.l[2]});if(!h||!h.martial)return{ok:false,w:0,why:"card"};
-  let s=newRun({...h,exp:r.l[1],masteryExp:r.l[3],tk:{...newTicket(0,ts),n:r.n0,b:r.i},_huntDiff:k.diff,_hunt:k.hunt&&{...k.hunt,...(BOSS_ELEMS.includes(r.f)?{fix:r.f}:{})}},k.mode,k.stage),at=0,w=0;const tw=s.tw;
+// v1.1.6e: in parts. replayOpen gives the first state, replayPart plays on for at most n skills: {s, at: skills used, w: waves won} go in again until done.
+// Between two parts the state may travel as JSON (replayPack): what the battle does not need stays out of it
+function replayOpen(ts,r,card){
+  const k=readKey(String(r.k||""));if(!k||typeof r.a!=="string"||!/^[0-9a-z]{0,3000}$/.test(r.a)||!Array.isArray(r.l)||r.l.length!==4||!r.l.every(v=>typeof v==="number"&&v>=0&&v<1e9)||!whole(r.i,0,1e6)||!whole(r.n0,0,1e6))return{why:"form"};
+  const h=heroFromCard({...card,cl:r.l[0],ml:r.l[2]});if(!h||!h.martial)return{why:"card"};
+  return{s:newRun({...h,exp:r.l[1],masteryExp:r.l[3],tk:{...newTicket(0,ts),n:r.n0,b:r.i},_huntDiff:k.diff,_hunt:k.hunt&&{...k.hunt,...(BOSS_ELEMS.includes(r.f)?{fix:r.f}:{})}},k.mode,k.stage),at:0,w:0}}
+function replayPart(o,acts,n=1/0){let{s,at,w}=o;const from=at,end=(ok,why)=>({done:1,ok,w,at,why:why||null});
   for(let g=0;g<20000;g++){
-    if(s.phase==="loot"){w++;if(w>=tw)return{ok:at===r.a.length,w,why:at===r.a.length?null:"extra"};s={...s,phase:"loot_ready",pendingLoot:[]};continue}
-    if(s.phase!=="combat"&&s.phase!=="loot_ready")return{ok:false,w,why:s.phase};
-    let no=false;const n=stepRun(s,()=>{const c=parseInt(r.a[at++],36);if(!(c>=0)){no=true;return null}return{mi:c%3,targetIdx:Math.floor(c/3)}},x=>x);if(no||n===s)return{ok:false,w,why:"skill"};s=n}
-  return{ok:false,w,why:"long"}}
+    if(s.phase==="loot"){w++;if(w>=s.tw)return end(at===acts.length,at===acts.length?null:"extra");s={...s,phase:"loot_ready",pendingLoot:[]};continue}
+    if(s.phase!=="combat"&&s.phase!=="loot_ready")return end(false,s.phase);
+    if(s.phase==="combat"&&at-from>=n)return{s,at,w};
+    // no skill left to use (parseInt(undefined,36) is a number!), or one that is not allowed now: such a battle was not fought
+    let used=false,no=false;const z=stepRun(s,()=>{used=true;if(at>=acts.length){no=true;return null}const c=parseInt(acts[at++],36);return{mi:c%3,targetIdx:Math.floor(c/3)}},x=>x);
+    if(no)return end(false,"short");if(z===s||used&&z.phase==="combat"&&z.combatSeq===s.combatSeq&&z.wave===s.wave)return end(false,"skill");s=z}
+  return end(false,"long")}
+function replayBattle(ts,r,card){const o=replayOpen(ts,r,card);if(!o.s)return{ok:false,w:0,why:o.why};const e=replayPart(o,r.a);return{ok:e.ok,w:e.w,why:e.why}}
+const PACK_OUT=["log","reports","inventory","_waveEnemies","_entityStats","_enemyDmgRecv","_enemyTurns","_fx","pendingLoot","_eFlash"];
+const replayPack=o=>JSON.stringify({...o,s:{...o.s,...Object.fromEntries(PACK_OUT.map(k=>[k,undefined])),tk:{...o.s.tk,log:[],bs:[],cs:[]},bt:{...o.s.bt,a:"",c:null}}});
+const replayOpenPack=t=>{const o=JSON.parse(t);return{...o,s:{...o.s,log:[],reports:[],inventory:[],pendingLoot:[],...freshCounts(o.s.enemies),_playerTurns:o.s._playerTurns||0}}};
 // ---- upgrades and reforges: with q the result is fixed, without it (older pieces) it is drawn
 function upGear(e){const cfg=RARITY_CONFIG[e.rarity];if(!cfg||(e.level||0)>=cfg.maxLv)return null;const nLv=(e.level||0)+1,d=e.q!=null?diceOf(e.q,`u${nLv}`):{int:rng};
   const u={...e,level:nLv,cp:Math.round(e.cp*1.07)},vis=getVisibleSubCount(u);

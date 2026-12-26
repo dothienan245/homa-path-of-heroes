@@ -17,7 +17,6 @@ function autoChoose(s){
   for(const i of cand)for(const t of aliveIdx){const v=score(i,t);if(!best||v>best.v+1e-9)best={v,mi:i,targetIdx:t};if(moves[i].aoe||cand.length===1&&aliveIdx.length===1)break}
   return{mi:best.mi,targetIdx:moves[best.mi]?.aoe?aliveIdx.reduce((b,i)=>score(0,i)>score(0,b)?i:b,aliveIdx[0]):best.targetIdx};
 }
-const AUTO_U=[.6,.85,.2];   // HP lost before the last wave half comes back; against the season boss damage counts more than time
 function autoScorer(s,moves,aliveIdx){
   const cl=s.cl||1,eq=s.equips,cs=combatStats(eq,s.buffs,s.mastery),mp=martialPassives(s.martial),maxHp=s.maxHp,hk=hpK(s),pfx=s.pfx||{};
   const atk=calcAtk(eq,s.stage,cl,s.buffs,s.mastery),def0=calcDef(eq,cl,s.buffs,s.mastery),def=def0+((s.defBuff||0)>0?s.defBuffAmt||0:0),eff=calcEff(eq,s.buffs,s.mastery),spd=Math.max(1,playerSpdOf(eq,s.buffs,s.mastery,s.martial));

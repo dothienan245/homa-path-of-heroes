@@ -48,7 +48,7 @@ const effectSheet=fx=>({title:EFFECTS[fx.id]?.name||fx.id,icon:EFFECTS[fx.id]?.i
 const skillSheet=(m,art,est)=>({title:`${m.name}${m.skillLv?` +${m.skillLv}`:""}`,icon:m.icon,body:<React.Fragment><p className="sheet-t">{skillText(m,art)}</p>
   <StatList rows={[["Cooldown",m.cd>0?`${m.cd} turns`:"—"],m.currentCd>0?["Ready in",`${m.currentCd} turns`]:null,["Target",m.aoe?"All enemies":m.semiAoe?`Semi-AoE (${m.semiAoe})`:"One enemy"],est?["Damage to the target",est]:null]}/>
   {moveEffects(m).map(f=><FxLine key={f.id} fx={f}/>)}</React.Fragment>});
-const itemSheet=(it,eq)=>({title:gearLabel(it),body:<TooltipBody tip={it} equipped={eq}/>});
+const itemSheet=(it,eq,gain)=>({title:gearLabel(it),body:<TooltipBody tip={it} equipped={eq} gain={gain}/>});
 const unitSheet=u=>({title:u.name,icon:u.icon,codex:u.codex,body:<React.Fragment>{u.intent&&<div className="ft-n"><span className="ft-l">Next turn</span><IntentTag it={u.intent} full/></div>}<StatList rows={[["HP",`${u.hp}${(u.shield||0)>0?` +${u.shield}`:""} / ${u.maxHp}`],...u.info]}/>
   {(u.fx||[]).map(f=><FxLine key={f.id} fx={f}/>)}
   {(u.skills||[]).length>0&&<div><div className="panel-t">Skills</div>{u.skills.map((k,i)=><div key={i} className="sheet-sk"><b>{k.name}</b><span className="c-2">{` · ${enemySkillLine(k)}`}</span></div>)}</div>}</React.Fragment>});

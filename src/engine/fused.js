@@ -1,21 +1,6 @@
 // ═══ v1.1.5b — FUSED SKILLS (T2) ═══
-// Main art + second art. A fused skill is the main art's skill of that slot, whole: its type, its effect, its shields. It hits harder and comes back sooner,
-// and it carries one mechanic of the second art — the rider. Which of the three riders it is depends on the second art's skill that went into it.
-// An art fused with itself has no rider and gets more power instead. The order of the two arts counts: A + B is not B + A.
-const FUSE_POW=1.12,FUSE_SELF=1.18;
 // what the second art adds: [field, on S1, on S2 and S3]. S1 is used about three times as often, so it gets less. eff3 = an effect of its own beside the skill's
-const RIDERS={
-  thunder:[["bonusCrit",8,20],["spd_down",12,30],["stun",5,15]],
-  flame:[["burn",25,60],["bonusCritD",15,35],["defShred",8,18]],
-  void:[["defIgnore",15,30],["proactiveShield",1,5],["crDelay",8,20]],
-  iron:[["counterChance",4,6],["selfHeal",1,4],["stun",5,15]],
-  heaven:[["lifestealBonus",3,8],["poison",10,40],["selfHeal",1,4]],
-  poison:[["poison",10,40],["atkDebuff",8,18],["defShred",8,18]],
-  mountain:[["defIgnore",15,30],["proactiveShield",1,5],["stun",5,15]],
-  star:[["defIgnore",15,30],["bonusCrit",8,20],["bonusCritD",15,35]],
-  blood:[["lifestealBonus",3,8],["selfHeal",1,4],["execute",20,40]],
-  chaos:[["stun",5,15],["crDelay",8,20],["lifestealBonus",3,8]],
-  dream:[["spd_down",12,30],["atkDebuff",8,18],["stun",5,15]]};
+const RIDERS=Object.fromEntries(MARTIAL_SCHOOLS.filter(s=>s.riders).map(s=>[s.id,s.riders]));
 const RIDER_FX=["burn","poison","stun","spd_down"];
 // a Burn or Poison rider has half the damage and EFF does not raise its chance: on a hero built for damage over time it was worth more than the skill it rides on
 const riderDot=f=>f==="burn"||f==="poison";

@@ -102,12 +102,12 @@ function App(){
   useEffect(()=>{if(!sig||(seen&&seen.c&&seen.c[sig.cid]))return;
     const n={...(seen||{}),c:{...(seen?.c||{})}};SEEN_CHAR.forEach(k=>delete n[k]);
     n.c[sig.cid]=Object.fromEntries(SEEN_CHAR.map(k=>[k,sig[k]]));
-    if(!seen){n.log=hadSave.current?"":sig.log;n.book=hadSave.current?"":sig.book}
+    if(!seen)n.log=hadSave.current?"":sig.log;
     setSeen(n);saveSeen(n)},[sig,seen]);
   const news=useMemo(()=>newsOf(sig,seenView(seen,sig?.cid)),[sig,seen]);
   const activeTab=screen==="run"&&run?.mode!=="camp"?tab:hubTab;
   const boardHero=useMemo(()=>tab!=="board"||!run||run.mode==="camp"?null:(run.mode==="pvp"||run.mode==="season")&&pvpHome.current?pvpHome.current:runToPlayer(run),[tab,run?.charId,run?.mode]);
-  useEffect(()=>{if(news[activeTab])markSeen([activeTab])},[activeTab,news,markSeen]);
+  useEffect(()=>{if(SEEN_CHAR.includes(activeTab)&&newsStale(sig,seenView(seen,sig?.cid),activeTab))markSeen([activeTab])},[activeTab,sig,seen,markSeen]);
   useEffect(()=>{if(showChangelog&&news.log)markSeen(["log"])},[showChangelog,news.log,markSeen]);
   const onSelectMode=useCallback((mode,ev,opt)=>{if(!hubPlayer||storyShut(hubPlayer,mode))return;const cur=hubPlayer;
     const p=mode?.startsWith?.("hunt_")?{...cur,_huntDiff:opt?.diff||0,_hunt:opt?{set:opt.set,boss:opt.boss,seals:opt.seals||[]}:null}:cur;
@@ -670,7 +670,7 @@ function App(){
       {barred&&screen==="menu"&&hubPlayer&&!telAsk&&!askDel&&<BarredModal why={barred} player={hubPlayer} onStay={()=>setBarred(null)} onNew={()=>{setBarred(null);setAskDel(true)}} onSay={()=>{setBarred(null);setShowFb(true)}}/>}
       {showFb&&<FeedbackModal onClose={()=>setShowFb(false)} flash={flash} ctx={fbCtx}/>}
       {toast&&<div className="toast">{toast}</div>}
-      <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq}/>
+      <Tooltip tip={tip.tip} pos={tip.pos} equipped={tip.tipEq} who={run||hubPlayer}/>
   </React.Fragment>;
   // v1.0.9b: one confirmation for New character, used by the main menu and the battle screen
   const seaConfirm=askSea==="l2"?<Win title="This battle will not be recorded" size="s" role="alertdialog" onClose={()=>setAskSea(null)} foot={<React.Fragment><button className="btn" onClick={ev=>startSeason(ev,true)}>Fight for practice</button><button className="btn btn--primary" onClick={()=>{setAskSea(null);askData()}}>Share play data</button></React.Fragment>}><p>Your name goes on the Hero Board only when you share play data.</p></Win>
@@ -691,7 +691,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.6d</span>
+        <span className="c-2 fs-sm ls-2">v1.1.6e</span>
         <NewVer/>
         <CurrencyBar p={hp}/>
         <div className="nav-end">
@@ -715,7 +715,7 @@ function App(){
       <nav className="hub-nav" aria-label="Main menu">
         {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
           <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{TAB_ROW[i].toUpperCase()}</kbd>
-          {news[t.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
+          <TabMark n={news[t.k]}/></button>)}
       </nav>
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
         onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}} onRepeat={(opt,n,e)=>startHunts(huntPrep,opt,n,e)}/>}
@@ -742,7 +742,7 @@ function App(){
       <nav className="hub-nav" aria-label="Battle menu">
         {NAV_TABS.filter(tb=>tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
           <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
-          {news[tb.k]&&<span className="dot-new" aria-label="New"/>}</button>)}
+          <TabMark n={news[tb.k]}/></button>)}
       </nav>
       <div className={`hub-view rv-${tab}`} key={tab}>
         <div className="view">

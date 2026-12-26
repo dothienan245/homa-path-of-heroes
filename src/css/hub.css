@@ -29,6 +29,7 @@
 .ht-i{font-size:1.375rem;line-height:1}.ht-l{font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em}
 .hub-tab .nav-k{position:absolute;top:4px;right:6px}
 .dot-new{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--panel)}
+.dot-new.dot-n{width:auto;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;color:var(--panel);font-size:var(--fs-2xs);font-weight:700;line-height:17px;text-align:center;letter-spacing:0}
 .hub-cta:hover:not(:disabled){background:var(--gold-fill);filter:brightness(1.06);border-color:var(--gold)}
 @media(max-width:720px){.hub-view>.menu-body{flex:none;overflow:visible}.hub .menu-modes{order:-1}.hub .menu-top{gap:var(--sp-2)}.hub .menu-top .nav-end{margin-left:auto;order:2}.hub .cur-bar{order:3}
   .hub .menu-title{font-size:var(--fs-md)}}
@@ -60,13 +61,13 @@
 .shop-m{grid-column:1/-1}.shop-mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.shop-mat{display:flex;gap:10px;align-items:center;padding:6px 10px;font-size:var(--fs-sm)}.shop-mat>.f1{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 @media(max-width:900px) and (min-height:501px){.shop{grid-template-columns:minmax(0,1fr)}.shop-sets{grid-template-columns:repeat(5,minmax(0,1fr))}.shop-mats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:500px) and (orientation:landscape){.shop{gap:6px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.hub-view>.shop{margin:4px 6px}.shop-gear.panel,.shop-sum.panel{padding:6px 8px}.shop-t{margin-bottom:4px}.shop-ess{font-size:var(--fs-md)}
-  .shop-sets{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.shop-set.btn{padding:3px 2px;gap:1px;min-height:0!important}.shop-set .gear-pic,.shop-set img{width:44px}.shop-sn{font-size:var(--fs-2xs)}.shop-ch{margin-top:6px;gap:5px;flex-wrap:nowrap;justify-content:space-between}.shop-ch .seg{flex-wrap:nowrap}.shop-ch .btn{padding:0 7px;min-width:0;font-size:var(--fs-xs)}.shop-sl{display:none}
+  .shop-sets{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.shop-set.btn{padding:3px 2px;gap:1px;min-height:0!important}.shop-set .gear-pic,.shop-set img{width:44px}.shop-sn{font-size:var(--fs-2xs)}.shop-ch{margin-top:6px;gap:5px;flex-wrap:nowrap;justify-content:space-between}.shop-ch .seg{flex-wrap:nowrap}.shop-ch .btn{padding:0 6px;min-width:0;font-size:var(--fs-2xs);white-space:nowrap}.shop-sl{display:none}
   .shop-sum{gap:4px}.shop-big{min-height:80px}.shop-big .icell{--cell:80px;width:80px;height:80px}.shop-n b{font-size:var(--fs-sm)}.shop-n span,.shop-st{font-size:var(--fs-xs)}.shop-sum>.btn{min-height:36px!important}.shop-mats{gap:5px}.shop-mat{padding:3px 8px;font-size:var(--fs-xs);gap:6px}}
 /* ---- battle additions: enemy intent, HP ghost, wave banner, milestone tag */
 .intent{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:600;padding:1px 8px;border-radius:10px;background:var(--panel-raised);border:1px solid var(--danger);color:var(--text);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .cx-open{margin-top:6px;width:100%;pointer-events:auto}
 .intent.full{max-width:none;white-space:normal}.intent b{font-weight:700}.int-eff{display:inline-flex;gap:3px;align-items:center;padding-left:4px;border-left:1px solid var(--line)}
-.intent.lethal{background:var(--danger);color:#fff;border-color:var(--danger)}
+.intent.lethal{background:var(--danger);color:#fff;border-color:var(--danger)}[data-theme="kim-da"] .intent.lethal{color:#2a0f0a}
 .intent.soon{box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 35%,transparent)}
 .ghost{background:repeating-linear-gradient(45deg,var(--danger) 0 4px,color-mix(in srgb,var(--danger) 45%,transparent) 4px 8px)!important;animation:ghostPulse 1s ease-in-out infinite}
 @keyframes ghostPulse{0%,100%{opacity:.85}50%{opacity:.45}}

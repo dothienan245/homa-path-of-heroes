@@ -3,7 +3,6 @@
 // COMBAT ENGINE — Pure functions, no UI deps
 // ═══════════════════════════════════════════
 const CE={}; // CombatEngine namespace
-const ELEM_UP=1.12,ELEM_DOWN=0.92;   // v1.1.4: smaller (it was 1.28 and 0.80 with 20% less crit chance), so the faction helps but does not decide a battle
 function elemMult(p,b){
   if(!p||!b||p===b)return 1;
   const pe=ELEM_MAP[p];if(!pe)return 1;
@@ -13,9 +12,6 @@ function elemMult(p,b){
 }
 function isCountered(p,b){if(!p||!b)return false;const e=ELEM_MAP[p];return e&&e.weakTo===b}
 
-// v6.3: Element mastery system
-const MAX_MASTERY=100;
-const MASTERY_EXP_FOR=lv=>Math.floor(20+lv*15+lv*lv*0.8);
 function getMasteryBonuses(elemId,masteryLv){
   const el=ELEM_MAP[elemId];if(!el)return{};
   // v1.0.2: every key a milestone can grant is listed here (missing keys used to be dropped silently)
@@ -26,8 +22,6 @@ function getMasteryBonuses(elemId,masteryLv){
   });
   return b;
 }
-const ELEM_COUNTER_MAP={fire:"metal",metal:"wood",wood:"earth",earth:"water",water:"fire"};
-const BOSS_ELEMS=["fire","water","wood","metal","earth","fire","water","wood","metal","earth"];
 
 // v6.3: Reset Pill (Element Reset Pill) — rare boss drop
 function makeResetPill(){

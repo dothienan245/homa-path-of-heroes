@@ -32,7 +32,12 @@ cd tests/e2e && npm install && pip install playwright && python3 -m playwright i
 python3 tests/e2e/tests.py              # toàn bộ, khoảng 15 phút: chạy nền, ghi ra file
 python3 tests/e2e/tests.py "1.1.5b"     # chỉ các mục có tên chứa chuỗi này
 python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang mới
+npm run test:engine                     # trận mẫu, trận hai người, đánh lại từng phần: khoảng 1 phút, chạy sau mọi lần sửa src/engine hay src/data
+node tools/art_table.js 24              # bảng thắng thua giữa các công pháp (thêm --fused --foes=8 cho công pháp dung hợp)
+
 cd tests/server && for t in lean retire restore duels season record devices verify board clock source nightly; do python3 $t.py; done
+node proof.mjs                          # kiểm trận dài theo từng phần
+node ../../tools/build_room.js && node room.mjs   # phòng đấu thử, chạy bằng wrangler
 python3 joined.py                       # trang + máy chủ + Worker chuyển tiếp, chạy bằng wrangler như trên Cloudflare
 ```
 
@@ -45,6 +50,11 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 |---|---|
 | `src/files.json` | Thứ tự ghép file. Tạo file mới thì phải thêm vào đây. Mọi file dùng chung một phạm vi, không có `import` |
 | `src/engine/` | Luật chiến đấu, dùng chung cho trình duyệt và máy chủ |
+| `src/data/` | **Mọi con số cân bằng** và bảng (trang bị, bộ, quái, rơi đồ, trạng thái, mùa); `data/arts/` mỗi công pháp một file: chiêu, nhánh, phần dung hợp. Thứ tự công pháp trong `files.json` nằm trong save, không được đổi |
+| `src/engine/match.js` | Trận giữa hai người: lệnh từ hai phía, mỗi lệnh có xúc xắc riêng do máy chủ rút sau khi ra lệnh. Game chưa dùng |
+| `server/room/` | Phòng đấu thử, một Worker riêng, **chưa đưa lên Cloudflare**. `room.js` là file sinh ra, không commit |
+| `tools/lab.js` | Phòng thử nghiệm: engine thật với nhân vật ngẫu nhiên đúng luật |
+| `tests/engine/golden.json` | 1.297 dấu kết quả mẫu lấy từ mã v1.1.6d |
 | `src/ui/`, `src/css/` | Giao diện React 18 (JSX, không có router hay thư viện khác). `ui/app.jsx` giữ trạng thái chung |
 | `src/state/` | Bản lưu, túi đồ, chuyển đổi save cũ |
 | `src/engine/source.js` | Vé: máy chủ cấp hạt giống, mọi trận và món rơi suy ra từ đó; máy chủ rút lại món đồ và đánh lại trận |
@@ -61,6 +71,8 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 ## Quy tắc kỹ thuật dễ vấp
 
 **Engine phải ra cùng kết quả ở mọi nơi.** Máy chủ đánh lại trận từ thẻ nhân vật + hạt giống + chuỗi chiêu. Trong `src/engine/` không dùng `Date`, `document`, `localStorage`, `Math.random`, `Math.exp/log/sin…` (`tools/engine_bundle.js` sẽ báo lỗi).
+
+**Trận mẫu.** `golden.js` báo sai nghĩa là kết quả chiến đấu, vật phẩm rơi hay bảng số đã đổi. Nếu không cố ý thì sửa mã; nếu cố ý thì làm các bước dưới đây rồi mới `node tests/engine/golden.js --write`.
 
 **Đổi luật chiến đấu** (kết quả một trận có thể khác đi) thì:
 1. tăng `ENGINE_VER` trong `src/engine/pvp.js` (game cũ sẽ bị từ chối ghi boss mùa và song đấu, trận dở bị bỏ);
@@ -96,6 +108,19 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - **Cửa sổ (từ v1.1.6b):** mọi cửa sổ dựng bằng `Win` (`src/ui/win.jsx`, `src/css/win.css`), không tự viết `.modal`. Bốn cỡ: `s` 440 (câu hỏi, ghi chú ngắn), `m` 600 (biểu mẫu, kết quả), `l` 840 (hai cột, danh sách dài), `xl` 1080 (cả một hệ thống). Trên điện thoại `s` và `m` giữ nguyên, `l` và `xl` rộng hết màn hình. Tiêu đề bên trái, nút ? cạnh nó, ✕ góc phải, nút bấm ở chân bên phải, nút chính đứng cuối. Ở 844×390 chỉ Nhật ký, Ghi công và Trợ giúp được phép cuộn.
 - **Mô tả trên điện thoại:** bỏ bằng lớp `ph-x`, nhưng nội dung đó phải có trong Bách khoa.
 - **Chữ tiếng Việt:** viết cho người chưa biết gì về game, câu ngắn, nói việc cần làm. Viết hoa đầu câu và tên riêng, không viết hoa giữa câu (Vô tận, boss, boss mùa, đá hoán hệ). Một từ cho một thứ: boss (không dùng trùm), phân rã, phúc tinh, chiêu, độ hiếm, chỉ số, màn chính. Không đặt biểu tượng cảm xúc ở tiêu đề, thông báo (`flash`) hay nút điều hướng.
+- **Quy tắc UI/UX (v1.1.6e, chọn từ web-interface-guidelines của Vercel, oil-ux và ui-ux-pro-max cho hợp game này):**
+  1. Một câu hỏi, một thước đo. "Mạnh hơn" luôn là Lực chiến (`gearUps`, `wearGain` trong `state/inventory.js`): dấu ▲, dấu trên tab và ô chi tiết phải nói giống nhau.
+  2. Dấu đỏ trên tab chỉ cho việc người chơi làm được ngay, kèm số (`newsSigs`, `TabMark`). Tin suông không được có dấu.
+  3. Vùng chạm trên điện thoại từ 40 px, nút nhỏ thì nới bằng `::after`. Đo ở chế độ cảm ứng (`has_touch`, `is_mobile`): cửa sổ cỡ điện thoại trên máy tính không bật các luật `pointer:coarse`.
+  4. Chữ trên điện thoại từ 13,5 px, chỉ số đếm trên biểu tượng được 12 px. Dùng biến `--fs-*`, không viết số. Máy rộng dưới 800 px giữ cỡ cũ (12 px) vì không đủ chỗ; chỗ chật ở máy từ 800 px chỉnh trong `src/css/phone-big.css`.
+  5. Tương phản chữ từ 4,5, đo ở cả Giấy Dó và Kim Dạ. Cảnh báo càng quan trọng càng phải dễ đọc.
+  6. Bấm được bằng chuột thì bấm được bằng bàn phím: dùng `button`, hoặc `keyPick` (`ui/gear.jsx`) khi buộc phải dùng `div`.
+  7. Không truyền ý chỉ bằng màu: kèm số, chữ hoặc biểu tượng.
+  8. Phải chọn giữa nhiều thứ thì đánh dấu một gợi ý. Gợi ý lấy từ mô phỏng, không theo cảm tính.
+  9. Lỗi phải nói rõ và có đường đi tiếp (nút Thử lại, có khoảng chờ).
+  10. Mỗi màn hình một nút chính. Không liệt kê cùng một thứ hai lần, không vẽ thứ không có tác dụng.
+  11. Xoá hay mất đồ thì hỏi trước hoặc cho hoàn tác.
+  12. Chữ không đè lên hình; hai nhãn của hai thứ khác nhau không được dính nhau.
 - Phẩm chất chỉ thể hiện bằng màu và nhãn. Hệ số chất lượng của từng dòng trang bị là số ẩn, không hiện.
 - Hình nhân vật và quái là ảnh tĩnh phong cách thuỷ mặc, không vẽ nét mặt. Chiều cao trên sân theo mét thật (`PERSON_M` trong `ui/field.jsx`).
 - Phúc tinh chỉ đổi chỉ số và cơ chế riêng, không đổi chiêu. Không có yếu tố may rủi, nên dùng được trong song đấu.
@@ -114,7 +139,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (26/12/2026, v1.1.6d)
+## Hiện trạng (26/12/2026, v1.1.6e)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
@@ -133,12 +158,16 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - v1.1.6d: nút Xuất và Nhập tệp lưu nằm trong **Cài đặt** (chỉ ở màn chính); màn sửa bản lưu hỏng và hộp xoá nhân vật vẫn giữ nút tệp. Ở 844×390 cửa sổ Cài đặt đã đầy, thêm dòng mới là phải cuộn.
 - v1.1.6d: chuỗi đánh lại (Vô tận và màn săn đã thắng) **chạy ngầm** qua `stepRun`, không vẽ sân đấu.
 - v1.1.6c: trang đang mở **tự lên bản mới** (`src/net/update.js`). `version.json` do `tools/build.js` ghi, là tệp tĩnh nên không tốn lượt gọi; hỏi mỗi 15 phút và khi quay lại tab. Chỉ nạp khi đang ở màn chính, không có cửa sổ mở, không gõ dở: để yên 1 phút ở Phiêu lưu, hoặc tab bị khuất 20 giây. Không bao giờ giữa trận. Mỗi bản thử một lần, không được thì còn nút "Có bản mới". **Commit cả `version.json`.**
+- v1.1.6e: **mọi trận đều đánh lại được.** Mỗi vé máy chủ chọn ngẫu nhiên một trận dài bất kỳ. Trận tới 45 chiêu kiểm ngay; dài hơn thì cất vào bảng `proofs`, trả về `prove: 1`, trình duyệt gọi `/b/proof` (mỗi lượt 90 chiêu, tối đa 12 lượt). Không gọi thì các vé sau vẫn kiểm tiếp, nên né cũng không lợi. Năm vé liền không kiểm được trận nào thì vé mang `unproven`: đồ trong đó không rõ nguồn, chỉ gắn nhãn. `proof.mjs` canh việc này.
+- v1.1.6e: ba hạng đầu của bảng nổi bật (Ân chọn 26/12): máy tính từ 1101 px có bục danh dự (`Podium` trong `src/ui/board.jsx`, `.pod` trong `src/css/board.css`), điện thoại và máy tính bảng giữ hàng cùng cột (`hb-top3`, `hb-r1..3`). Chưa đủ 3 người thì chỉ có hàng. Công pháp gợi ý cho người mới là `START_ART` (`src/ui/create.jsx`), chọn theo mô phỏng Cốt truyện.
+- v1.1.6e: cách tính chi phí PvP trên gói miễn phí: phòng thức suốt trận, mỗi trận 7 phút tốn khoảng 52 trong 13.000 GB-giây mỗi ngày. **Phải gom mọi phòng vào một Durable Object**, đừng mỗi phòng một cái như phòng thử.
 - Nhật ký trong game chỉ mô tả bản mới nhất và các bản không có đuôi chữ (`ChangelogModal`); vẫn viết đủ mục cho bản đuôi chữ trong `CHANGE_LOGS`, nó tự thu gọn khi có bản mới hơn.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
-- v1.1.6e, chờ Ân duyệt: nâng giới hạn đánh lại trận (`REPLAY_ACTS` = 45 chiêu, kiểm được khoảng 68% số trận). Cách A: tách thành lượt gọi riêng, nâng lên 90 chiêu (90%). Cách B: chia trận dài thành nhiều đoạn, máy chủ ký trạng thái giữa các đoạn. Trận boss mùa luôn được đánh lại trọn vẹn, không dính giới hạn này.
-- v1.1.6e: tách con số cân bằng ra `src/data/`, công cụ mô phỏng cố định, trận mẫu, engine nhận lệnh từ hai phía. v1.1.8: RES và EFF cho quái, tinh anh, boss, chống choáng liên tục; giấu xúc xắc boss mùa (sau 15/01/2027). v1.1.9: trạm. Sau đó: chợ, xe hàng, bản đồ lục địa; quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực. **Chờ Ân duyệt từng bản**.
-- Sang mùa mới: kho đồ đặt lại (Ân đã quyết 26/12, chưa làm). Khi đó cân nhắc chặn hẳn đồ không rõ nguồn thay vì chỉ gắn nhãn. Nhân vật nạp từ tệp chỉ lên bảng nếu máy chủ đã biết nhân vật đó: hỏi lại Ân trước khi làm.
+- Chưa làm từ đợt rà UI/UX 26/12: tên tab trên điện thoại (Ân chưa chọn), Auto tự sang đợt (để sang mùa 2, vì làm người chơi cày nhanh hơn).
+- v1.1.6f: khung nội dung thế giới (mục Thế giới trong Bách khoa, trình đọc truyện, đoạn dẫn ở ải 10/20/30…, bản đồ chỉ xem, huy hiệu trên khung chân dung). Ân viết nội dung.
+- v1.1.8 (sau 15/01/2027): RES và EFF cho quái, tinh anh, boss, chống choáng liên tục; giấu xúc xắc boss mùa bằng cách của `match.js`. v1.1.9: trạm. Sau đó: chợ, xe hàng, bản đồ lục địa; quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực, dựng từ `server/room/`. **Chờ Ân duyệt từng bản**.
+- Reset sang mùa mới (Ân quyết 26/12): **làm lại tất cả, chỉ giữ thứ trang trí**: tên và hình ảnh, gồm cả ảnh trao cho hạng nhất boss mùa. **Chưa đưa vào bản nào, chờ Ân yêu cầu.** Khi làm phải: ghi riêng các ảnh phe đã mở (nay mở theo tinh thông 10), giữ mã nhân vật và mã khôi phục, đặt lại mốc tiến độ trên máy chủ. Khi đó cân nhắc chặn hẳn đồ không rõ nguồn thay vì chỉ gắn nhãn. Nhân vật nạp từ tệp chỉ lên bảng nếu máy chủ đã biết nhân vật đó: hỏi lại Ân trước khi làm.
 - Đuôi chữ: 36 biểu tượng chiêu thức vẽ riêng; thay dần biểu tượng mượn.
 - Sau khi mùa 1 kết thúc (15/01/2027), vì phải đổi luật đấu: AI đang chấm thấp công pháp phân thân ở boss mùa.
 - Cần Ân quyết: chiêu Kích nổ không mạnh lên theo phẩm chất công pháp.

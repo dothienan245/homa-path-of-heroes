@@ -57,9 +57,6 @@ function farmRun(p,stage,laps){return{...newRun(p,"endless",clamp(stage|0,1,farm
 // v1.1.6d: Hunts repeat the same way, at a difficulty that was won before
 const huntOpen=(p,mode,diff)=>(p.huntClears?.[mode]??-1)>=diff;
 function huntFarm(p,mode,opt,laps){return{...newRun({...p,_huntDiff:opt.diff||0,_hunt:{set:opt.set,boss:opt.boss,seals:opt.seals||[]}},mode,1),farm:farmMark(laps)}}
-// v1.1.4: the step to the next wave or stage, moved here from the screen so the game, the tests and the simulations share it.
-// Between two waves the hero rests: half of max HP comes back.
-const WAVE_REST=0.5;
 function nextWave(s){
   let{stage,wave,tw,mode,hunt}=s;const cl=s.cl||1;wave++;const newStage=wave>tw;
   if(newStage&&s.farm&&s.farm.done>=s.farm.n)return{...s,phase:"farm_done",wave:tw};

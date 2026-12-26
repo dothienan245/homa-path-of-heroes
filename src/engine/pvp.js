@@ -5,10 +5,6 @@
 // ═══════════════════════════════════════════
 const PVP_SEASON="1.1.5b";   // the lists begin again with every balance of the battle; v1.1.5b: fused skills and branches
 const ENGINE_VER="1.1.5b";   // the server replays a duel only when both sides run the same engine
-// v1.1.4: a duel follows the ordinary battle rules. Only HP is larger, for both, so it is not decided by the first hit. What is measured against HP
-// (heals, shields, the Clone) grows with it; damage does not. Fury works as in every battle, for both sides, and a duel that still goes on ends at maxTurns.
-// How much larger follows the average level of the two (×16 at Lv.100, ×5–6 at Lv.50): damage grows faster than HP, so a duel takes about as many turns at every level.
-const PVP_RULES={hpMul:16,maxTurns:100,boardFrom:20};
 const duelHp=(a,b)=>{const l=(a+b)/200;return Math.max(3,Math.round(PVP_RULES.hpMul*l*Math.sqrt(l)*2)/2)};
 const hpK=s=>s&&s.mode==="pvp"?s.hk||1:1;
 function cyrb53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
@@ -110,12 +106,13 @@ function newDuel(player,card,opt={}){
   const gv={...heroView(gh),id:"ghost",cr:gc,name:`${gh.heroName} #${gh.heroCode}`};
   const run={...me,mode:"pvp",stage:1,wave:1,tw:1,enemies:[gv],ghost:{...gh,_playerTurns:0},pCR:pc,phase:"combat",pendingLoot:[],mergeA:null,mergeB:null,selMergeSlot:null,
     targetIdx:0,maxShield:me.shield,combatSeq:0,_roundNum:0,_lastActor:null,_adjustedPSpd:aSpd,autoMode:false,autoSpeed:1,
-    pvp:{card,atk,seed,did:opt.did||null,acts:"",defHash:opt.hid||null,season:PVP_SEASON,startCR:[pc,gc],t0:opt.now||0,first:null},
+    pvp:{card,atk,seed,...(opt.two?{two:1,turn:null,cmd:null}:null),did:opt.did||null,acts:"",defHash:opt.hid||null,season:PVP_SEASON,startCR:[pc,gc],t0:opt.now||0,first:null},
     log:[{id:uid(),msg:`⚔ Duel with ${gh.heroName} #${gh.heroCode} — HP ×${hk}`,cls:"sys"}],
     ...freshCounts([]),_duelHp:[],reports:[]};
   return resolveEnemyPhase(run)}
 // the ghost's turn: build the mirrored state (ghost as the player, the real player as the target), run the real skill code, copy the results back
-function ghostAct(state,cur,gv){
+// v1.1.6e: the first half stands alone, so the AI or a second player can look at the situation before anything happens
+function ghostView(state,cur,gv){
   let g={...state.ghost};
   // what the player's hits did to the ghost
   g=mergeView(g,gv,heroView(g));
@@ -131,7 +128,9 @@ function ghostAct(state,cur,gv){
   if(g.pfx)g.pfx={...g.pfx,regenTurns:Math.max(0,(g.pfx.regenTurns||0)-1),fortify:Math.max(0,(g.pfx.fortify||0)-1),atkUp:Math.max(0,(g.pfx.atkUp||0)-1)};
   const before=heroView(cur),pv={...before,id:"you"};
   const M={...g,mode:"pvp",_mirror:true,_defender:cur,stage:1,enemies:[pv],targetIdx:0,log:[],phase:"combat",pCR:100,combatSeq:(state.combatSeq||0)*31+977+(g._playerTurns||0),_pvpTurn:Math.max(state._playerTurns||0,g._playerTurns||0)};
-  const ac=autoChoose(M);_fxFlip=true;const r=_executeSkill({...M,targetIdx:0},ac.mi);_fxFlip=false;_fxSkill=null;
+  return{M,cur,before,pv,g}}
+function ghostAct(state,cur0,gv){const{M,cur,before,pv,g}=ghostView(state,cur0,gv);
+  const ac=state.pvp?.cmd||autoChoose(M);_fxFlip=true;const r=_executeSkill({...M,targetIdx:0},ac.mi);_fxFlip=false;_fxSkill=null;
   const v2=r.enemies[0];const mv=g.martial?.moves?.[ac.mi];
   const nextCur=mergeView(cur,v2,pv);
   const ng={...r,_mirror:undefined,_defender:undefined,enemies:undefined,log:undefined,_playerTurns:(g._playerTurns||0)+1};
@@ -143,7 +142,7 @@ function duelOver(s,win,why){const g=s.ghost||{};const pp=s.hp/Math.max(1,s.maxH
 // the defender's own revives: Undying first, then Rebirth / Phoenix Blood of the art (before v1.1.4 only the challenger could revive)
 function ghostRevive(s){const gv=s.enemies[0],g=s.ghost;if(!gv||!g||gv.hp>0)return s;const cs=combatStats(g.equips,g.buffs,g.mastery);let hp=0,mark={},name="";
   if(cs.undying>0&&!g._undy){hp=Math.max(1,Math.floor(g.maxHp*cs.undying/100));mark={_undy:1};name="Undying"}
-  else if(martialPassives(g.martial).revive&&!g._reb){hp=Math.floor(g.maxHp*0.3);mark={_reb:1};name="Rebirth"}
+  else if(martialPassives(g.martial).revive&&!g._reb){hp=Math.floor(g.maxHp*REVIVE_HP);mark={_reb:1};name="Rebirth"}
   if(!hp)return s;return{...s,ghost:{...g,...mark,hp},enemies:[{...gv,hp}],log:[...s.log.slice(-60),{id:uid(),msg:`🔥 ${gv.name}: ${name}! ${hp} HP`,cls:"boss"}]}}
 function pvpCheckEnd(s0){if(s0.mode!=="pvp"||s0.phase!=="combat")return s0;const s=ghostRevive(s0);const gv=s.enemies[0];
   if(!gv||gv.hp<=0)return duelOver(s,true,"the ghost falls");

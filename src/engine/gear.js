@@ -1,8 +1,3 @@
-// EQUIPMENT CREATION
-// v1.1.6: the chances in percent, Common first. Gear and martial arts have a table each; the Encyclopedia and the stage window read the same ones.
-// Gear follows DEEP_GEAR from Endless 50 on, straight lines between its rows. Arts keep the Legendary and Mythic share they always had;
-// half of what used to be Common or Uncommon comes as Rare or Epic
-const DEEP_GEAR=[[50,4.5,32,27.5,22.3,10.8,2.9],[75,2,23,28,28,15,4],[100,0,13,28,35,19,5],[150,0,0,22,44,27,7]];
 function rarityRow(stage=1,mode="normal",art=false){
   // v1.1.4: Legendary and Mythic grow much more slowly with the stage (about 25 Mythic pieces an hour late in Endless, it was about 100)
   const boost=(mode==="endless"?3:0)+Math.floor((stage-1)/3);

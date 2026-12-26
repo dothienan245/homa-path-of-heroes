@@ -62,10 +62,12 @@ const BOARD=(()=>{
     if(!t||!t.s)q.push({p:"/b/ticket",hid,best:p.achievements?.endlessBest||0,imp:p._imported?1:0,old:[...(p.equips||[]),p.martial,...(p.inventory||[])].filter(x=>x&&(x.type==="equip"||x.type==="martial")).map(oldKey)});
     else if(oldTk(p)||!t.nx&&(t.n>0||!Number.isInteger(t.k)))q.push({p:"/b/ticket",hid,k:t.k,tv:t.v,log:t.log,bs:t.bs,cs:t.cs});return q};
   const syncDue=p=>{if(Date.now()<syncHold)return false;const t=p.tk;return!t||!t.s||oldTk(p)||!t.nx&&t.n>=LONG||Date.now()-syncT>=GAP&&(t.n>0||st.out.length>0||TEL.count()>0||(st.cl[hidOf(p.charId)]||{}).h!==stateOf(p))};
+  // v1.1.6e: the server fights one battle of each ticket again. A long one takes it several goes: the game only asks it to go on. Without an answer the next parcel sees to it
+  let proving=false;const prove=async hid=>{if(proving)return;proving=true;try{for(let i=0;i<12;i++){const j=await post("/b/proof",{hid});heed(hid,j&&j.error?j:null);if(!j||!j.ok||!j.more)break;await new Promise(r=>setTimeout(r,400))}}finally{proving=false}};
   const runSync=async(p,o)=>{const hid=hidOf(p.charId),q=[],use=[],put=(x,f)=>{q.push(x);use.push(f)};
     const ev=TEL.parcel();if(ev)put({p:"/e",ev:ev.ev},ev.done);
     const mine=busy||Date.now()<holdB?[]:st.out.filter(e=>e.hid===hid).slice(0,50);if(mine.length)put({p:"/b/log",hid,ev:mine.map(({hid:_,...e})=>e)},j=>logged(hid,mine,j));
-    ticketParts(p).forEach(x=>put(x,j=>{heed(hid,j&&j.error?j:null);if(j&&j.error==="owner")setMoved(hid);if(j&&j.ok&&j.k)st.top={...st.top,[hid]:j.k};if(j&&j.ok)ticketTold.forEach(f=>f(p.charId,j,x.k))}));
+    ticketParts(p).forEach(x=>put(x,j=>{heed(hid,j&&j.error?j:null);if(j&&j.error==="owner")setMoved(hid);if(j&&j.ok&&j.k)st.top={...st.top,[hid]:j.k};if(j&&j.ok)ticketTold.forEach(f=>f(p.charId,j,x.k));if(j&&j.ok&&j.prove)setTimeout(()=>prove(hid),1500)}));
     const cl=st.cl[hid]||{},body=!st.moved[hid]&&!st.cloudOff&&o.save!==false?bodyOf(p):null,h=body&&stateOf(p);
     if(body&&(h!==cl.h||!st.rc[hid])){const z=await pack(body).catch(()=>null);late=null;st.cl[hid]={...cl,tryT:Date.now()};put({p:"/b/save",hid,...(z?{z,cid:p.charId}:{save:body}),need:st.rc[hid]?0:1},j=>copied(p,hid,h,j))}
     if(!q.length)return{ok:1,a:[]};syncT=Date.now();const j=await post("/sync",{q}),a=j&&Array.isArray(j.a)?j.a:null;

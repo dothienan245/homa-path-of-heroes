@@ -1,12 +1,13 @@
 {
   "name": "homa-path-of-heroes",
-  "version": "1.1.6-d",
+  "version": "1.1.6-e",
   "private": true,
   "description": "Path of Heroes — single-file browser RPG",
   "license": "UNLICENSED",
   "scripts": {
     "build": "node tools/build.js",
-    "build:worker": "node tools/build_worker.js"
+    "build:worker": "node tools/build_worker.js",
+    "test:engine": "node tests/engine/golden.js && node tests/engine/match.js && node tests/engine/parts.js"
   },
   "devDependencies": {
     "@babel/standalone": "7.23.6"

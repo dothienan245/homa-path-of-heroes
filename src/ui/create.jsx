@@ -4,6 +4,9 @@ function CsSteps({step}){const L=["Reach & faction","Martial art","Set out"];
     <span className={`cs-step${step===i+1?" on":step>i+1?" done":""}`}><b>{i+1}</b> {t}</span></React.Fragment>)}</div>}
 function FacBars({bars}){const K=["Attack","Endurance","Effects"];return <div className="fac-bars">{K.map((k,i)=><div key={k} className="fb-row">
   <span className="fs-xs c-2">{k}</span><span className="fb-pips" aria-label={`${bars[i]}/5`}>{[0,1,2,3,4].map(j=><i key={j} className={j<bars[i]?"on":""}/>)}</span></div>)}</div>}
+// v1.1.6e: a new player is not left alone with twelve names. Iron Body went through the Story without a single defeat in 80 of 80 simulated starts, the only art to do so
+const START_ART="iron";
+const firstArt=sc=>({id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"common",scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:R_CP.common*4});
 function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
   const[step,setStep]=useState(1);const[elem,setElem]=useState(null);const[pickedArt,setPickedArt]=useState(null);
   const[hero]=useState(()=>heroNameFrom(newCharId()));
@@ -19,9 +22,8 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
   </Win>)}
   if(step===2&&elem){const a=pickedArt;return(<Win title="Choose Martial Art" size="xl" cls="cs-win" head={<CsSteps step={2}/>} foot={<React.Fragment><button onClick={()=>setStep(1)} className="btn">← Back</button>
         <button onClick={()=>a&&setStep(3)} disabled={!a} className="btn btn--primary">Next →</button></React.Fragment>}><div className="cs-open">
-    <div className="cs-l g-art">{MARTIAL_SCHOOLS.map(sc=><button type="button" className={`btn cs-art${a?.schoolId===sc.id?" on":""}`} key={sc.id} aria-pressed={a?.schoolId===sc.id} onClick={()=>setPickedArt({id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"common",
-        scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0})),baseMoves:sc.moves.map(m=>({...m})),level:0,fusionCount:0,cp:R_CP.common*4})}>
-        <span className="cs-ai">{sc.moves[0]?.icon||"📜"}</span><span>{sc.name}</span></button>)}</div>
+    <div className="cs-l g-art">{MARTIAL_SCHOOLS.map(sc=><button type="button" className={`btn cs-art${a?.schoolId===sc.id?" on":""}`} key={sc.id} aria-pressed={a?.schoolId===sc.id} onClick={()=>setPickedArt(firstArt(sc))}>
+        {sc.id===START_ART&&<span className="cs-tip">First pick</span>}<span className="cs-ai">{sc.moves[0]?.icon||"📜"}</span><span>{sc.name}</span></button>)}</div>
     <div className="cs-side">
       {a?<div className="cs-fac cs-artd">
         <div className="cs-fac-h"><span className="fs-lg">{a.moves[0]?.icon}</span><b className="f1">{a.name}</b><span className="fs-xs c-2">{(a.tags||[]).map(t=>t.replace("tag-","").toUpperCase()).join(" · ")}</span></div>
@@ -30,7 +32,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
       </div>:<div className="fs-sm c-2 cs-pick">You find more arts on the road and can change at any time.</div>}
     </div>
   </div></Win>)}
-  return(<Win title="Path of Heroes" size="xl" cls="cs-win" head={<CsSteps step={1}/>} foot={<button onClick={()=>elem&&setStep(2)} disabled={!elem} className="btn btn--primary">Next →</button>}
+  return(<Win title="Path of Heroes" size="xl" cls="cs-win" head={<CsSteps step={1}/>} foot={<button onClick={()=>{if(!elem)return;if(!pickedArt)setPickedArt(firstArt(SCHOOL_MAP[START_ART]));setStep(2)}} disabled={!elem} className="btn btn--primary">Next →</button>}
       note={<div className="cs-load">{savedPlayer&&<button onClick={onLoadSave} className="btn">
         Continue — Lv.{savedPlayer.cl} {REALMS[REALM_RANK(savedPlayer.cl)]}</button>}
         <button onClick={onRecover} className="btn btn--ghost">Restore a hero with a code</button></div>}><div className="cs-open">
@@ -57,15 +59,10 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
       const selIdx=elem?nodes.findIndex(n=>n.e.id===elem):-1;
       const selElem=selIdx>=0?nodes[selIdx].e:null;
       return(<div className="cs-l cs-rb"><div className="cs-ring">
-        {/* v1.1.1b: solid arcs = the generating ring (story only); dashed star = who beats whom (counts in battle) */}
+        {/* the dashed star = who beats whom (counts in battle). v1.1.6e: the generating ring is gone, it changed nothing in a battle */}
         <svg className="fill-svg" viewBox={`0 0 ${S} ${S}`}>
-          <defs>{["g","on","bad","off"].map(k=><marker key={k} id={`pa-${k}`} markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill={k==="on"?"var(--gold)":k==="bad"?"var(--danger)":k==="g"?"var(--text-3)":"var(--line)"}/></marker>)}</defs>
-          {nodes.map((f,i)=>{const t=nodes[(i+1)%5];const a1=(f.angle+15)*Math.PI/180,a2=(t.angle-15)*Math.PI/180;const rr=R;
-            const x1=cx+rr*Math.cos(a1),y1=cy+rr*Math.sin(a1),x2=cx+rr*Math.cos(a2),y2=cy+rr*Math.sin(a2);
-            const rel=selElem&&(selElem.id===f.e.id||selElem.id===t.e.id);
-            return <path className="tr-3" key={`g${i}`} d={`M${x1},${y1} A${rr},${rr} 0 0 1 ${x2},${y2}`} fill="none" stroke={rel?"var(--text-2)":"var(--line-strong)"} strokeWidth={rel?2:1.2}
-              opacity={selElem&&!rel?.35:.85} markerEnd="url(#pa-g)"/>})}
+          <defs>{["on","bad","off"].map(k=><marker key={k} id={`pa-${k}`} markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+            <polygon points="0 0, 9 3.5, 0 7" fill={k==="on"?"var(--gold)":k==="bad"?"var(--danger)":"var(--line)"}/></marker>)}</defs>
           {counterEdges.map((edge,i)=>{const f=nodes[edge.from];const t=nodes[edge.to];
             const dx=t.x-f.x,dy=t.y-f.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
             const x1=f.x+ux*36,y1=f.y+uy*36,x2=t.x-ux*38,y2=t.y-uy*38;
@@ -86,7 +83,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
           </button>)
         })}
         <div className="mid-abs fs-xs c-g b ls-3">FIVE REACHES</div></div>
-        <div className="penta-legend"><span><i className="pl-solid"/>Generates (story)</span><span><i className="pl-dash"/>Beats (in battle)</span></div>
+        <div className="penta-legend"><span><i className="pl-dash"/>Beats (in battle)</span></div>
       </div>)})()}
     <div className="cs-side">
     {elem?<div className={`cs-fac el--${elem}`}>
