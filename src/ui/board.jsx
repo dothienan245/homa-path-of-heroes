@@ -24,18 +24,20 @@ function BoardRow({x,rank,sel,onOpen,mine}){
   return <button className={`btn btn--ghost hb-row${rank>=1&&rank<=3?` hb-top3 hb-r${rank}`:""}${sel?" sel":""}${mine?" mine":""}`} onClick={onOpen} aria-pressed={sel}>
       <span className="hb-rank"><i>{rank}</i></span>
       <span className={`hb-el el--${x.elem}`} title={el?`${el.name} Faction`:undefined}><AvatarFace av={x.card?.av} elem={x.elem}/></span>
-      <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/>{mine&&<span>{" · You"}</span>}{x.why?<span className="hb-unv" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span></span>
+      <span className="hb-who"><b data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></b><span className="fs-xs c-2"><HeroTitle cl={x.cl} elem={x.elem}/>{mine&&<span>{" · You"}</span>}<BoardMark why={x.why} cls="hb-unv"/></span></span>
       <span className="hb-num hb-lv"><b>{x.cl||1}</b></span>
       <span className="hb-art"><span className="hb-arts"><span className="fs-xs c-1 hb-artn">{m?.name}</span><RarTag r={m?.rarity}/></span><span className="hb-arts"><SetChips eq={x.card?.eq}/></span></span>
       <span className="hb-num"><b>{x.best||"—"}</b></span>
       <span className="hb-num hb-sea"><b data-notr>{x.sea?fmtDmg(x.sea):"—"}</b></span>
       <span className="hb-num"><b className="c-g">{pw}</b></span>
   </button>}
+// v1.1.6h: gear that came with a file is lawful, only its battle is not known; it says so without a warning. "Unverified" is left for what nobody can tell
+const BoardMark=({why,cls})=>!why?null:why==="file"?<span className="c-2"> · <span>From a file</span></span>:<span className={cls} title={`Unverified: ${BOARD_WHY[why]||why}`}> · ⚠ <span>Unverified</span></span>;
 // v1.1.6e: on a computer the first three stand on a podium over the table; phones, tablets and short lists keep them as rows
 function Podium({rows,sel,myHid,onOpen}){return <div className="pod">{rows.map((x,i)=>{const m=artFromCard(x.card?.art);
   return <button key={x.hid} className={`btn pod-c hb-r${i+1}${sel===x.hid?" sel":""}${x.hid===myHid?" mine":""}`} onClick={()=>onOpen(x.hid)} aria-pressed={sel===x.hid} aria-label={`#${i+1} ${x.name}`}>
     <span className={`pod-p el--${x.elem}`}><Avatar av={x.card?.av} elem={x.elem}/></span><span className="pod-m hb-top3"><span className="hb-rank"><i>{i+1}</i></span></span>
-    <span className="pod-t"><b title={x.name} data-notr>{x.name}</b><span className="fs-xs pod-h"><HeroTitle cl={x.cl} elem={x.elem}/>{x.hid===myHid&&<span>{" · You"}</span>}{x.why?<span className="pod-w" title={`Unverified: ${BOARD_WHY[x.why]||x.why}`}> · ⚠ <span>Unverified</span></span>:null}</span>
+    <span className="pod-t"><b title={x.name} data-notr>{x.name}</b><span className="fs-xs pod-h"><HeroTitle cl={x.cl} elem={x.elem}/>{x.hid===myHid&&<span>{" · You"}</span>}<BoardMark why={x.why} cls="pod-w"/></span>
       <b className="pod-d" data-notr>{fmtDmg(x.sea)}</b><span className="fs-xs">{m?.name}</span><SetChips eq={x.card?.eq}/></span></button>})}</div>}
 function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onClose,docked}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
@@ -54,7 +56,8 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onCl
         <div className="hb-stats"><span><span>Level</span><b>{x.cl||1}</b></span><span><span>Endless best</span><b>{x.best||"—"}</b></span><span><span>Boss damage</span><b data-notr>{x.sea?fmtDmg(x.sea):"—"}</b></span>
           <span><span>Sets</span><SetChips eq={x.card?.eq}/></span></div></div></div>
     {old&&<div className="fs-xs c-2 hb-old">Your hero as of its last logged clear.</div>}
-    {x.why&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>{BOARD_NEXT[x.why]||"It stays on the board until it is checked."}</span></div>}
+    {x.why==="file"&&<div className="fs-xs c-2">Part of this gear came with a save file, before files were taken out of the game. It is lawful.</div>}
+    {x.why&&x.why!=="file"&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>{BOARD_NEXT[x.why]||"It stays on the board until it is checked."}</span></div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
       <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
     <CardGearDetail eq={x.card?.eq}/>
@@ -64,17 +67,17 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onCl
 // the part of a build the server refused, in words a player knows
 const badPart=w=>/skill|martial/.test(w)?"Martial Art":/gear|stat|enhance/.test(w)?"Gear":"Hero";
 // v1.1.6c: what takes the mark away
-const BOARD_NEXT={"source":"The mark goes with a better battle against the season boss, fought with gear from the game.","file":"The mark goes with a better battle against the season boss, fought with gear won in this browser.","no clears":"The mark goes with the next logged clear of Endless stage 20 or higher.","older save":"The mark goes when the next Endless clears are logged.","imported save":"It is being checked automatically.","failed check":"The mark goes once that gear is replaced."};
-const BOARD_WHY={"source":"gear that did not drop in the game","file":"gear from an imported file","no clears":"no Endless clear on record yet","older save":"an older save","imported save":"an imported save","failed check":"gear that cannot exist in the game","reports":"reports from players","power mismatch":"Power does not match its build"};
-function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,locked,paused,onRecover}){
+const BOARD_NEXT={"source":"The mark goes with a better battle against the season boss, fought with gear from the game.","no clears":"The mark goes with the next logged clear of Endless stage 20 or higher.","older save":"The mark goes when the next Endless clears are logged.","imported save":"It is being checked automatically.","failed check":"The mark goes once that gear is replaced."};
+const BOARD_WHY={"source":"gear that did not drop in the game","no clears":"no Endless clear on record yet","older save":"an older save","imported save":"an imported save","failed check":"gear that cannot exist in the game","reports":"reports from players","power mismatch":"Power does not match its build"};
+function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,onRecover}){
   const shut=locked||!!paused;   // v1.1.4b: one battle at a time — also when it waits on the main menu
   const[seaT,setSeaT]=useState(null);const[sel,setSel]=useState(null);
   // v1.1.4c: one thing is open at a time, the boss or a hero, and a second click closes it. Beside the list where there is room, over the screen on a phone
   const narrow=useMedia("(max-width:700px),(max-height:500px)"),toggle=id=>setSel(s=>s===id?null:id),close=()=>setSel(null),wide=useMedia("(min-width:1101px) and (min-height:501px)");
   const[busy,setBusy]=useState(false);const[mine,setMine]=useState(()=>BOARD.published(player.charId));const[bad,setBad]=useState(()=>BOARD.bad(player.charId));const[waits,setWaits]=useState(false);
-  const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const oldAgree=TEL.state(2)==="yes"&&!l2;const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
+  const best=player.achievements?.endlessBest||0;const l2=BOARD.on();const pw=pvpPower(player);const myHid=BOARD.hid(player.charId);
   const off=BOARD.off(player.charId),odd=!off&&BOARD.odd(player.charId);
-  const canFight=l2&&best>=PVP_RULES.boardFrom;const auto=TEL.agreedVer(2)>="1.1.2c";
+  const canFight=l2&&best>=PVP_RULES.boardFrom;
   // v1.1.5: the 20 heroes with the most damage; the answer is kept until the minute is over (BOARD.board), so opening the tab again asks nothing
   const load=useCallback(()=>{BOARD.board().then(d=>{setSeaT(d||{error:true});if(d?.over&&d.first&&d.first===BOARD.hid(player.charId))BOARD.setWon(d.first)})},[player.charId]);
   useEffect(()=>{load()},[load]);
@@ -102,20 +105,12 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,onAskData,lock
     onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))} onClose={close} docked/>;
   return <div className="hb-tab">
     <div className="hb-top"><b className="fs-xl">Hero Board</b><span className="fs-xs c-2 f1">{`Season ${SEASON.id.slice(1)}`}</span>
-      {l2&&!oldAgree&&!off&&best>=PVP_RULES.boardFrom&&<span className="hb-mine">
-        <span className="fs-sm">{mine?<React.Fragment>{"Your entry: "}<b>{status}</b>{mine.why?<span className="c-w">{" · ⚠ "}<span>Unverified</span></span>:null}</React.Fragment>:"Your hero is entered automatically."}</span>
+      {l2&&!off&&best>=PVP_RULES.boardFrom&&<span className="hb-mine">
+        <span className="fs-sm">{mine?<React.Fragment>{"Your entry: "}<b>{status}</b><BoardMark why={mine.why} cls="c-w"/></React.Fragment>:"Your hero is entered automatically."}</span>
         {!mine&&<button className="btn btn--sm" disabled={busy} onClick={enroll}>Enter now</button>}
         </span>}
       {!locked&&onRecover&&<button className="btn btn--sm" onClick={onRecover}>Recovery code</button>}</div>
-    {(oldAgree||!l2||best<PVP_RULES.boardFrom||(l2&&!auto&&!mine))&&<div className="inset hb-me">
-      {l2&&!oldAgree&&!auto&&!mine&&<React.Fragment><span className="fs-sm f1">Heroes are now entered on the board automatically from Endless stage 20 (stats stay hidden). Agree to the updated play-data text, or keep using Enter now.</span>
-        <button className="btn btn--sm" onClick={onAskData}>Open the form</button></React.Fragment>}
-      {oldAgree?<React.Fragment><span className="fs-sm f1">The play-data agreement has changed. Agree again to stay on the board.</span>
-        <button className="btn btn--primary btn--sm" onClick={onAskData}>Open the form</button></React.Fragment>
-      :!l2?<React.Fragment><span className="fs-sm f1">Everyone can look. To take part, share your play data and clear Endless stage 20.</span>
-        <button className="btn btn--primary btn--sm" onClick={onAskData}>Share play data</button></React.Fragment>
-      :best<PVP_RULES.boardFrom?<span className="fs-sm">{`Clear Endless stage ${PVP_RULES.boardFrom} to join the board, duel and fight the season boss. Your best: ${best}.`}</span>:null}
-    </div>}
+    {best<PVP_RULES.boardFrom&&<div className="inset hb-me"><span className="fs-sm">{`Clear Endless stage ${PVP_RULES.boardFrom} to join the board, duel and fight the season boss. Your best: ${best}.`}</span></div>}
     {off&&<div className="inset hb-me fs-sm" role="status"><span className="f1"><b className="c-w">⚠ </b><span>{SEASON_OFF[off]}</span>{off==="network"&&<b data-notr>{` ${new Date(BOARD.netTill(player.charId)).toLocaleDateString("en-GB")}`}</b>}</span></div>}
     {odd&&<div className="inset hb-me fs-sm" role="status"><span className="f1"><b className="c-w">⚠ </b><b>Gear of unknown origin:</b> {oddNames(odd).map((n,i)=><React.Fragment key={n}>{i>0&&", "}<span>{n}</span></React.Fragment>)}. <span>Endless clears and season boss battles count again once you wear other gear.</span></span></div>}
     {!off&&!odd&&(bad!=null||waits)&&<div className="inset hb-me fs-sm" role="status">{bad!=null?<span className="f1"><b className="c-w">⚠ </b><span>Your entry still shows an older build: the server did not accept a part of the new one.</span>{" "}<b>{badPart(bad)}</b></span>

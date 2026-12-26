@@ -1,4 +1,4 @@
--- Path of Heroes: the tables of the server (v1.1.6f). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
+-- Path of Heroes: the tables of the server (v1.1.6h). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
 CREATE TABLE IF NOT EXISTS feedback (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   pid  TEXT, ver TEXT, kind TEXT, text TEXT, info TEXT, save TEXT, rcv INTEGER
@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS heroes (
   pub INTEGER, upd INTEGER, created INTEGER,
   nxt TEXT                         -- v1.1.2: a newer card waiting until its new pieces are seen in a logged clear
 );
-CREATE INDEX IF NOT EXISTS heroes_board ON heroes (season, status, best DESC, pw DESC);
 CREATE INDEX IF NOT EXISTS heroes_pid ON heroes (pid);
 -- PvP battles: kept for balance work by season and version (no browser id is stored here; not removed by the 12-month clean-up)
 CREATE TABLE IF NOT EXISTS pvp (
@@ -39,7 +38,6 @@ CREATE INDEX IF NOT EXISTS duels_pid ON duels (pid, t);
 -- v1.1.3c: the newest copy of each hero's save, brought back with the recovery code (rc = SHA-256 of the code). Rows go after 12 months without an update.
 CREATE TABLE IF NOT EXISTS saves (hid TEXT PRIMARY KEY, pid TEXT, rc TEXT, data TEXT, ver TEXT, t INTEGER);
 CREATE INDEX IF NOT EXISTS saves_rc ON saves (rc);
-CREATE INDEX IF NOT EXISTS saves_pid ON saves (pid, t);
 -- battles against the season boss (v1.1.4; also made by the Worker on first use)
 CREATE TABLE IF NOT EXISTS bossruns (sid TEXT PRIMARY KEY, pid TEXT, hid TEXT, card TEXT, seed INTEGER, t INTEGER, st INTEGER DEFAULT 0, dmg INTEGER, turns INTEGER, note TEXT, acts TEXT);
 CREATE INDEX IF NOT EXISTS bossruns_hid ON bossruns (hid, st);
@@ -51,7 +49,6 @@ CREATE TABLE IF NOT EXISTS retired (hid TEXT PRIMARY KEY, pid TEXT, ver TEXT, t 
 CREATE TABLE IF NOT EXISTS meter (pid TEXT PRIMARY KEY, hr INTEGER, n INTEGER, l2 INTEGER DEFAULT 0) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS heads (hid TEXT PRIMARY KEY, season TEXT, seq INTEGER, h TEXT, t INTEGER, st INTEGER, hi INTEGER DEFAULT 0, hiat INTEGER, good INTEGER, gi TEXT, hr INTEGER, n INTEGER) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS evb (pid TEXT NOT NULL, s0 INTEGER NOT NULL, s1 INTEGER, ver TEXT, n INTEGER, data TEXT, rcv INTEGER, PRIMARY KEY (pid, s0)) WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS evb_rcv ON evb (rcv);
 CREATE INDEX IF NOT EXISTS heroes_sea ON heroes (season, status, sea DESC, seat);
 CREATE INDEX IF NOT EXISTS feedback_pid ON feedback (pid, rcv);
 CREATE VIEW IF NOT EXISTS events_all AS SELECT b.pid, json_extract(e.value, '$.s') AS seq, b.ver, json_extract(e.value, '$.lvl') AS lvl, json_extract(e.value, '$.t') AS t, json_extract(e.value, '$.k') AS k, e.value AS data, b.rcv FROM evb b, json_each(b.data) e;
@@ -90,5 +87,21 @@ CREATE INDEX IF NOT EXISTS nets_pid ON nets (pid);
 CREATE TABLE IF NOT EXISTS netbars (nid TEXT PRIMARY KEY, t INTEGER, until INTEGER) WITHOUT ROWID;
 -- who agreed to which text, and when
 CREATE TABLE IF NOT EXISTS agreed (pid TEXT, ver TEXT, t INTEGER, PRIMARY KEY (pid, ver)) WITHOUT ROWID;
+-- <<<
+-- >>> new in v1.1.6h (the Worker runs this part once). It also drops three indexes nothing needed any more (heroes_board, saves_pid, evb_rcv): each cost a written row a time
+-- a hero that was punished, in one row: why, when, and in ev the little that shows it (what was found, level, Power, best stage, battles fought again). Kept until the season is over,
+-- also when the hero or its play data is deleted. light = 1: the heavy rows of that hero (tickets, copies, battles, events) have been cleared away, three days later
+CREATE TABLE IF NOT EXISTS cases (hid TEXT PRIMARY KEY, pid TEXT, season TEXT, why TEXT, t INTEGER, ev TEXT, light INTEGER DEFAULT 0) WITHOUT ROWID;
+-- one-way marks of the grown gear such a hero wore: three of them on another hero mean that its save was copied
+CREATE TABLE IF NOT EXISTS marks (m TEXT, hid TEXT, PRIMARY KEY (m, hid)) WITHOUT ROWID;
+-- older copies of a save beside the newest one in saves: k = d (a day old), w (a week old)
+CREATE TABLE IF NOT EXISTS copies (hid TEXT, k TEXT, t INTEGER, data TEXT, PRIMARY KEY (hid, k)) WITHOUT ROWID;
+-- a hero that was taken with its code: was = the browser it left. That one may take it back within seven days
+CREATE TABLE IF NOT EXISTS moves (hid TEXT PRIMARY KEY, was TEXT, t INTEGER) WITHOUT ROWID;
+-- errors of the game in the browser: version, kind of browser and message; the same one is counted, not written again
+CREATE TABLE IF NOT EXISTS faults (k TEXT PRIMARY KEY, ver TEXT, br TEXT, msg TEXT, n INTEGER, first INTEGER, last INTEGER) WITHOUT ROWID;
+-- how much of the free plan a day has used (UTC day; w = rows written, c = calls), added up by every copy of the Worker in steps, so it is a little behind
+CREATE TABLE IF NOT EXISTS gauge (day INTEGER PRIMARY KEY, w INTEGER DEFAULT 0, c INTEGER DEFAULT 0) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS saves_who ON saves (pid);
 -- <<<
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0), (3, 0);

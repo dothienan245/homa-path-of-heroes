@@ -4,13 +4,12 @@
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(HERE, "restore.py"), encoding="utf-8").read()
-# gear upgraded as the game does it: the server looks at every roll of an imported hero
-exec(src.split("ok = True\n")[0].replace("e.level=12;return e", "for(const L of [3,6,9,12]){const x=e.allSubStats[0];e.allSubStats[0]={...x,val:x.val+STAT_INCREASE[x.key][0],rolls:(x.rolls||0)+1}}e.level=12;return e")); assert "rolls:" in MAKE; ok = True; OUT = sys.argv[1] if len(sys.argv) > 1 else None
+exec(src.split("ok = True\n")[0]); ok = True; OUT = sys.argv[1] if len(sys.argv) > 1 else None
 def check(name, cond, info=""):
     global ok; ok = ok and bool(cond); print(("PASS " if cond else "FAIL ") + name, info if not cond else "", flush=True)
 sql = lambda q: json.loads(call("/__all", q, "POST")[1])
 def age(ms=20000): call("/__sql", f"UPDATE saves SET t = t - {ms}", "POST")
-def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testdevices{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}}))"
+def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testdevices{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,l1:'yes',l2:'yes',v1:'9',v2:'9'}}))"
 # n clears of the stages from..., 20 seconds apart, as the game logs them; the hero gains a level with each
 CLEAR = """async([n,from])=>{const p=loadFromLS(),real=Date.now;let t=real()-n*20e3;Date.now=()=>t;for(let i=0;i<n;i++){t+=20e3;p.boardChain=BOARD.clear(p,from+i);p.cl++;p.achievements={...p.achievements,endlessBest:from+i}}
  Date.now=real;saveToLS(p);for(let i=0;i<4;i++){await BOARD.flush();await new Promise(r=>setTimeout(r,120))}return p.cl}"""
@@ -38,13 +37,12 @@ try:
         # leaving the page sends it as well; at most once a minute
         a.evaluate(CLEAR, [1, 28]); fresh(a); a.evaluate("()=>{const s=JSON.parse(localStorage.homa_board);for(const k in s.cl)s.cl[k].tryT=0;localStorage.homa_board=JSON.stringify(s)}"); age(); n0 = copy()["cl"]
         a.evaluate("()=>{const p=loadFromLS();p.cl++;p.essence=(p.essence||0)+77;saveToLS(p)}"); a.reload(); a.wait_for_function("window.homaLoaded===true"); a.wait_for_timeout(1800); check("opening the game sends what is new", copy()["cl"] == n0 + 1 or copy()["cl"] == 45, (n0, copy()["cl"]))
-        r = a.evaluate("""async()=>{const p=loadFromLS();const s=Date.now;let off=0;Date.now=()=>s()+off;off=61e3;const o=window.fetch,u=[];window.fetch=(x,y)=>{u.push([String(x).split('.dev')[1],!!y.keepalive]);return o(x,y)};
+        r = a.evaluate("""async()=>{const p=loadFromLS();const s=Date.now;let off=0;Date.now=()=>s()+off;off=181e3;const o=window.fetch,u=[];window.fetch=(x,y)=>{u.push([String(x).split('.dev')[1],!!y.keepalive]);return o(x,y)};
           BOARD.leave({...p,essence:(p.essence||0)+1});BOARD.leave({...p,essence:(p.essence||0)+2});const now=u.length;await new Promise(r=>setTimeout(r,600));window.fetch=o;Date.now=s;return [now,u]}""")
         check("leaving the page sends it, once", sum(1 for x in r[1] if x[0] == "/sync") == 1, r); a.wait_for_timeout(500); age()
         # the other device takes the hero
         fresh(a); a.wait_for_timeout(1200); before = a.evaluate(ST); age(); a.locator(".hc-rc").click(); a.wait_for_timeout(900); a.wait_for_function("()=>/Everything is saved/.test(document.querySelector('.rcv-m').textContent)", timeout=20000); a.keyboard.press("Escape")
         take(b, code, True); got = b.evaluate(ST); check("the other device gets the newest progress", got == before, (got, before))
-        check("and is asked to share, or nothing would be saved from there", b.locator(".tel-ask").count() == 1); pic(b, "ask"); b.locator(".tel-ask .btn--primary").click(); b.wait_for_timeout(900)
         b.evaluate(CLEAR, [2, 29]); h = hero(H); check("its clears count at once", h["best"] == 30 and h["why"] is None, h)
         j = b.evaluate("()=>BOARD.publish(loadFromLS())"); check("and the entry is not marked", j.get("error") == "rate" or j.get("ok") == 1 and j.get("why") is None, j); fresh(b); age(); b.locator(".hc-rc").click(); b.wait_for_function("()=>/Everything is saved/.test(document.querySelector('.rcv-m').textContent)", timeout=20000); b.keyboard.press("Escape")
         # the first device is still open and plays on: it cannot spoil the chain any more, and it says so

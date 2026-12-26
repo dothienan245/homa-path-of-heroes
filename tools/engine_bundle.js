@@ -4,7 +4,7 @@ const fs=require("fs"),path=require("path");
 const Babel=require("@babel/standalone");
 const EXPORTS=["ENGINE_VER","PVP_SEASON","PVP_RULES","replayDuel","SEASON","newSeason","replaySeason","newDuel","executeSkill","resolveEnemyPhase","autoChoose","pvpPower","powerOf","heroCard","heroFromCard","cardHash","cardFps","seedEngine",
   "RARITY_CONFIG","BASE_SUB","STAT_INCREASE","SLOT_MAIN","SLOT_SUBS","EQUIP_SETS","MARTIAL_SCHOOLS","BLESS_NODES","blessProblem","ELEMENTS","MAX_CHAR_LV","MAX_MASTERY",
-  "skillBranches","getT2Skills","cardDoubt","cardForged","progressDoubt","readLog","readKey","replayBattle","replayOpen","replayPart","replayPack","replayOpenPack","pieceOf","sameGear","seedOf","oldKey","fuseArts","nextWave","stepRun","sourceOf","sourcesOf","trophies","buyGear","newTicket","ticketVer","takeTicket","upGear","rfGear","huntFarm","farmRun","stageWaves","checkCleared",
+  "skillBranches","getT2Skills","cardDoubt","cardForged","progressDoubt","saveProblems","saveForged","readLog","readKey","replayBattle","replayOpen","replayPart","replayPack","replayOpenPack","pieceOf","sameGear","seedOf","oldKey","fuseArts","nextWave","stepRun","sourceOf","sourcesOf","trophies","buyGear","newTicket","ticketVer","takeTicket","upGear","rfGear","huntFarm","farmRun","stageWaves","checkCleared",
   "makeEquip","EQUIP_SLOTS","RARITIES","createRNG","hash32","uid","MODES","newRun"];
 // all: every name of the engine is handed out, for simulations and tests. root: another folder with a src/ (an older version to compare with)
 module.exports=function bundle(name="ENGINE",{all=false,root,more=[]}={}){const dir=root?path.join(root,"src"):path.join(__dirname,"..","src");

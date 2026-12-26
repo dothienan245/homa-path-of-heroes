@@ -30,7 +30,7 @@ function takeTicket(t,j,sent){if(!j||!j.ok||!j.s)return t;if(!t||!t.s)return new
 // the ticket that counts for what happens next: the waiting one takes over, and what the old one gave after it was reported is kept to be told
 function turnTicket(t0){const t=thisVer(t0);if(!t||!t.nx)return t;const{nx,told}=t;return{...newTicket(nx.k,nx.s,nx.rate),pv:t.n>(told||0)?{k:t.k,n:t.n,log:t.log}:null}}
 // ---- battles
-const BATTLES_KEPT=12;
+const BATTLES_KEPT=30;   // v1.1.6h: all of a parcel (it was 12), for the server fights every one of them again
 const buildSig=s=>{const c=heroCard(s);return`${cardHash(c)}:${c.buffs.join()}:${c.elem}`};
 // does the card build the same skills the hero fights with? A save older than today's tables may carry other numbers: such a battle could not be fought again
 // by the server, and that is no fault of the player. It is told as one that cannot be checked

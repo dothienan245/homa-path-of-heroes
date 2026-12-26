@@ -33,3 +33,42 @@ function progressDoubt(p){
   fl.forEach(v=>{for(let i=0;i<v;i++)m+=MASTERY_EXP_FOR(i)});
   const most=Math.max(126,Math.floor((25+8*b)*MODES.endless.expMult)),need=Math.ceil(Math.max(e/most,m/(8+3*Math.max(10,b))));
   return need>p.k||p.s>p.k||b-1>p.s?"progress":null}
+// v1.1.6h — a whole save. Until v1.1.6g the game asked this of an imported file; now the server asks it of every copy that is sent to it, so an edited one never takes the place of a
+// sound one. Everything is held against the tables the game makes things from (unchanged since the new start in v1.1.4)
+// the art as the tables make it from its school, its fused skills, its levels and its branches; null when there is no such art
+function trueArt(a){
+  try{const sc=SCHOOL_MAP[a.schoolId],t2=(a.tier||1)>=2,A=SCHOOL_MAP[a.schoolIdA||a.schoolId],B=SCHOOL_MAP[a.schoolIdB];
+    if(!sc||!RARITIES.includes(a.rarity)||![1,2].includes(a.tier||1)||!Array.isArray(a.moves)||a.moves.length!==3||t2&&(!A||!B||A.id!==sc.id))return null;
+    const key=artKey(a),own=a.moves.map((m,i)=>{const k=moveKeyOf(m,i);if(k.startsWith("t2:")){const[,x,y]=k.split(":").map(Number);if(!t2||MARTIAL_SCHOOLS[x]!==A||MARTIAL_SCHOOLS[y]!==B||m.parentA.slot!==i)return null}return baseMoveFor(key,i,k)});
+    if(own.some(m=>!m))return null;const tb=martialBranches({...a,moves:own});
+    const moves=own.map((b,i)=>{const m=a.moves[i],lv=m.skillLv||0,br=m.br||{};if(!whole(lv,0,15)||Object.keys(br).some(L=>+L>lv||!tb?.[i]?.[L]?.some(o=>o.n===br[L])))throw 0;
+      return{...levelMove(b,i,lv,br,tb),id:m.id||uid(),currentCd:0}});
+    return{...a,scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves,baseMoves:own.map((m,i)=>({...m,currentCd:0,skillLv:0,id:a.baseMoves?.[i]?.id||m.id}))}}catch(e){return null}}
+const sameSkills=(a,b)=>a.moves.every((m,i)=>MOVE_CMP.every(k=>{const x=m[k],y=b.moves[i][k];return typeof x==="number"||typeof y==="number"?Math.abs((+x||0)-(+y||0))<.02:JSON.stringify(x??null)===JSON.stringify(y??null)||!x&&!y}));
+const SPECIALS=["skillbook","enhance_stone","reforge_stone","reset_pill","pill"];
+// what is wrong with a whole save, as a list of "what why" (gear | art | bag | hero | file); empty = every number in it can come out of the game. The skills are not taken from the
+// save: they are built again from their levels and branches
+function saveProblems(raw){
+  const out=[],add=(what,why)=>out.push(`${what} ${why}`),n0=v=>v==null||whole(v,0,1e9);
+  const cl=raw.cl??1,ml=raw.masteryLv??0;
+  if(!whole(cl,1,MAX_CHAR_LV))add("hero","level");else if(blessProblem((raw.buffs||[]).map(b=>b&&b.id),cl))add("hero","blessings");
+  if(!whole(ml,0,MAX_MASTERY)||Object.values(raw.factionLevels||{}).some(v=>!whole(v,-MAX_MASTERY,MAX_MASTERY)))add("hero","proficiency");
+  if([raw.exp,raw.masteryExp].some(v=>v!=null&&!(typeof v==="number"&&v>=0&&v<1e9)))add("hero","exp");
+  ["essence","resetPills"].forEach(k=>n0(raw[k])||add("bag","amount"));Object.entries(raw.dustStore||{}).forEach(([k,v])=>n0(v)||add("bag","amount"));
+  const ac=raw.achievements||{};if(Object.values(ac).some(v=>!n0(v))||(ac.endlessBest||0)>1e5||raw.endlessAt!=null&&!whole(raw.endlessAt,1,(ac.endlessBest||0)+1))add("hero","progress");
+  if(progressDoubt({cl,ml,exp:raw.exp,fl:raw.factionLevels,k:ac.kills,s:ac.stages,b:ac.endlessBest}))add("hero","progress");
+  if(Object.entries(raw.huntClears||{}).some(([k,v])=>!HUNT_GROUPS.some(g=>g.id===k)||!whole(v,-1,3)))add("hero","progress");
+  (raw.pills||[]).forEach((x,i)=>x&&whole(x.rank,0,8)||add("bag","unknown"));
+  const eq=raw.equips||[],inv=raw.inventory||[];if(!Array.isArray(eq)||eq.length>6||!Array.isArray(inv)||inv.length>5000){add("file","shape");return out}
+  const twins=new Map(),gear=(e,on,at)=>{let w=null;try{w=on&&EQUIP_SLOTS[at[1]]?.id!==e.slot?"slot":gearProblem(e)}catch(x){w="lines"}if(w){add("gear",w);return}
+    // two grown pieces with every number the same: one was copied (three upgrades drawn by luck do not come out alike)
+    if(gearRolls(e.rarity,e.level||0)>=3){const k=[e.slot,e.rarity,e.mainStat,e.setId,...e.allSubStats.map(s=>`${s.key}:${s.val}:${s.rolls||0}`)].join("|");if(twins.has(k))add("gear","twin");twins.set(k,1)}};
+  const art=a=>{const t=trueArt(a);if(!t)add("art","made");else if(!sameSkills(a,t))add("art","numbers")};
+  eq.forEach((e,i)=>e&&gear(e,true,["equips",i]));if(raw.martial)art(raw.martial);
+  inv.forEach((it,i)=>{const at=["inventory",i];if(!it||typeof it!=="object"){add("bag","unknown");return}
+    if(it.type==="equip")gear(it,false,at);else if(it.type==="martial")art(it)
+    else if(!SPECIALS.includes(it.subtype)||it.subtype==="skillbook"&&!whole(it.tier,1,3))add("bag","unknown");else if(it.count!=null&&!whole(it.count,1,1e6))add("bag","amount")});
+  return out}
+// a number in the save no version of the game could have made, worn or in the bag: see cardForged. Written into the case of the hero
+function saveForged(p){const e=[...(p.equips||[]),...(p.inventory||[]).filter(x=>x&&x.type==="equip")].filter(Boolean).map(x=>({sl:x.slot,r:x.rarity,lv:x.level||0,sub:(x.allSubStats||[]).map(y=>[y.key,y.val,y.rolls||0])}));
+  return cardForged({cl:p.cl,ml:p.masteryLv,eq:e})}

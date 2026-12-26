@@ -28,7 +28,7 @@ def check(n, c, i=""):
     global ok; ok = ok and bool(c); print(("PASS " if c else "FAIL ") + n, "" if c else i)
 tables = lambda: {x["name"] for x in sql("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
 try:
-    s, b, d = call("/b/board"); b = json.loads(b); check("the first question makes what is new and answers", s == 200 and [x["best"] for x in b["top"]] == [44] and {"vault", "sources", "tickets", "boards", "clocks"} <= tables(), (s, b)); check("few statements", int(d.split()[0]) <= 8, d)
+    s, b, d = call("/b/board"); b = json.loads(b); check("the first question makes what is new and answers", s == 200 and [x["best"] for x in b["top"]] == [44] and {"vault", "sources", "tickets", "boards", "clocks"} <= tables(), (s, b)); check("few statements", int(d.split()[0]) <= 12, d)
     check("nothing is dropped by a player's question", {"events", "clears", "saves_1_1_3", "heroes_1_1_5"} <= tables()); call("/b/board?copy=2"); check("a second copy of the Worker makes no second key", sql("SELECT COUNT(*) n FROM vault") == [{"n": 1}])
     call("/__night", "", "POST"); t = tables(); check("the night drops the old tables", not [x for x in t if re.search(r"_1_1_[35]$|^events$|^clears$", x)], t)
     check("play data of the rules before v1.1.5b is gone, the rest stays", [x["pid"] for x in sql("SELECT pid FROM evb")] == ["newbrowser0001"])

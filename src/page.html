@@ -6,7 +6,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6g</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6h</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -23,7 +23,7 @@
     var J=function(k){try{return JSON.parse(LS.getItem(k)||"null")}catch(e){return null}},old=function(o){return!!o&&typeof o==="object"&&(o.era||1)<2},hit=false,i,k,ks=[];
     for(i=0;i<LS.length;i++)ks.push(LS.key(i));
     ks.forEach(function(k){if(/^homa_(v6\d+|save_\d.*|old_slot_\d+.*|slot|memento)$/.test(k)||/^homa_save(:backup|:broken)?$/.test(k)&&old(J(k))){if(k!=="homa_slot")hit=true;LS.removeItem(k)}});
-    var b=J("homa_board");if(old(b))LS.setItem("homa_board",JSON.stringify({cloudOff:b.cloudOff}));
+    var b=J("homa_board");if(old(b))LS.setItem("homa_board","{}");
     if(!hit)return;
     var now=J("homa_save"),t=J("homa_tel"),id=now&&now.charId;
     if(t&&t.chars){var c={};if(id&&t.chars[id])c[id]=t.chars[id];t.chars=c;if(!id)t.nChar=0;LS.setItem("homa_tel",JSON.stringify(t))}
@@ -60,6 +60,11 @@
 </style>
 </head>
 <body>
+<script>
+// v1.1.6h: the big picture of the main menu is asked for at once, not only when the game has been read; on a slow line it was the last thing to appear
+(function(){try{var s=localStorage.getItem("homa_save");if(!s)return;var l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";
+  l.href="assets/bg/"+(/"storyCleared":true/.test(s)?"endless":"story")+"_"+(localStorage.getItem("homa_theme")==="kim-da"?"night":"day")+".webp";document.head.appendChild(l)}catch(e){}})();
+</script>
 <div id="root"></div>
 <button type="button" id="tabs-peek" class="tabs-peek" aria-label="Show the tabs" title="Show the tabs">☰</button>
 <div class="rotate-gate" role="alert"><div class="rg-i" aria-hidden="true">📱</div><p>Turn your phone sideways to play Path of Heroes.</p>

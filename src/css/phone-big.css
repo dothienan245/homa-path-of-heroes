@@ -17,3 +17,14 @@
   .fac-screen{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}.fac-detail .fd-m{line-height:1}.fac-detail .fd-ms{grid-template-rows:repeat(10,minmax(min-content,1fr))}
   .fac-detail .fd-m,.fac-detail .fd-m>b,.fac-detail .fd-id .fs-sm,.fac-detail .fd-lv span,.fac-card .fc-v{font-size:var(--fs-xs)}
 }
+/* v1.1.6h — phones held sideways with the bars of the browser open (iPhone Safari leaves 330 to 350 px): the title over the hero makes room, so Save and Recovery code are seen */
+@media (max-height:360px) and (orientation:landscape){.hub-char>.panel-t{display:none}.hub-home{padding:4px 6px}.hub-char{gap:4px;padding:5px 8px}.hub-char .hc-top{gap:6px}.hub-char .hc-info{gap:1px;line-height:1.2}}
+/* narrow phones held sideways: the hero on the left and the road beside it, Trophies and then the settings in the corner, as everywhere else */
+@media (max-height:500px) and (max-width:720px) and (orientation:landscape){.hub-adv{order:0}.hub-view>*{margin:0!important}.hub-home{grid-template-columns:minmax(0,35fr) minmax(0,65fr)}.hub-char .hc-top{grid-template-columns:78px minmax(0,1fr)}.hub-char .hc-code{display:none}.hub-char .hc-av.btn{right:2px;bottom:2px}.hub-char .hc-bless{padding:0 4px;font-size:var(--fs-xs);white-space:nowrap}.hub .menu-top{flex-wrap:nowrap}.hub .cur-bar{width:auto;margin-left:auto;order:2}.hub .menu-top .nav-end{margin-left:0;order:3}}
+/* Save and Recovery code stay in sight when the numbers of the hero are longer than the screen */
+@media (min-height:501px){.hub-char .hc-io{position:sticky;bottom:-14px;margin-bottom:-14px;z-index:2;background:var(--panel);padding:6px 0 14px}}
+/* touch: small buttons are 40 px to the finger, whatever they look like */
+@media (pointer:coarse){.hc-io .btn,.hb-empty .btn,.hb-top .btn,.rcv-m .btn--sm{min-height:40px}.al-row{min-height:40px}}
+/* v1.1.6h: the recovery window on a phone: the code of this hero beside the way back, so the button under a hero that was found is in sight */
+@media (max-height:500px) and (orientation:landscape){.modal.win.rcv-m{max-width:none}.rcv-m .win-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:start}.rcv-m .rcv-s{margin:0;padding:8px 10px}.rcv-m .rcv-s:only-child{grid-column:1/-1}
+  .rcv-m .rcv-hit{margin-top:6px;padding:4px 6px}.rcv-m .mt-2{margin-top:5px}.rcv-m .rcv-c{gap:6px}.rcv-m .rcv-v{font-size:1.15rem;letter-spacing:.06em}.rcv-m .rcv-c .btn{padding:0 8px}}

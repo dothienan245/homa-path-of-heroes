@@ -63,7 +63,7 @@ try:
         dev = []
         for n, w, h, off, tz, lang in DEV:
             x = Game(pw, os.path.join(ROOT, "index.html"), n, lang=lang, viewport={"width": w, "height": h}); quick(x); x.ctx.close(); x.ctx = x.browser.new_context(viewport={"width": w, "height": h}, timezone_id=tz)
-            x.ctx.add_init_script(f"{{const r=Date.now;Date.now=()=>r()+{off}*1000;localStorage.homa_lang=localStorage.homa_lang||'en'}}"); x.page = x.ctx.new_page(); x.ctx.route("**/*", x._route); wire(x); x.open(); x.create_char(); x.page.evaluate(f"()=>applyLang('{lang}')"); x.page.keyboard.press("u"); x.page.wait_for_timeout(900); q = x.page.locator(".tel-ask .btn").first; q.count() and q.click(); dev.append(x)
+            x.ctx.add_init_script(f"{{const r=Date.now;Date.now=()=>r()+{off}*1000;localStorage.homa_lang=localStorage.homa_lang||'en';if(!localStorage.homa_tel)localStorage.homa_tel=JSON.stringify({{id:'boarddevice'+Math.random().toString(36).slice(2,8)+'aa',seq:0,out:[],chars:{{}},nChar:0,l1:'yes',l2:'yes',v1:'9',v2:'9'}})}}"); x.page = x.ctx.new_page(); x.ctx.route("**/*", x._route); wire(x); x.open(); x.create_char(); x.page.evaluate(f"()=>applyLang('{lang}')"); x.page.keyboard.press("u"); x.page.wait_for_timeout(900); q = x.page.locator(".tel-ask .btn").first; q.count() and q.click(); dev.append(x)
         def shown(): return [x.page.evaluate(ROWS) for x in dev]
         def same(s): return len({json.dumps(d["rows"]) for d in s}) == 1 and len(s[0]["rows"]) >= 2
         def mark(extra): d = json.loads(call("/b/board")[1]); dev[0].page.wait_for_timeout(max(0, d["t"] + 60e3 - d["now"]) + extra * 1000)
@@ -76,9 +76,10 @@ try:
         check("and go on showing the same while it changes", not odd, odd[:1])
         call("/__down", "1", "POST"); mark(6); s = shown(); check("cut off from the server they keep the list and say so", same(s) and all("·" in d["t"] for d in s), [d["t"] for d in s]); call("/__down", "0", "POST")
         for x in dev: x.browser.close()
-        # a player who does not share: told before the battle, one press opens the form
-        b.evaluate("()=>TEL.consent(2,false,{best:24})"); b.wait_for_timeout(800); fresh(b); b.keyboard.press("Escape"); b.keyboard.press("u"); b.wait_for_timeout(1500); f = b.locator("button", has_text="Fight").first; f.click(); b.wait_for_timeout(900)
-        w = b.locator("[role=alertdialog]"); check("without shared data the game says so first", w.count() == 1 and "only when you share" in w.inner_text(), w.count()); pic(b, "ask_l2"); w.locator(".btn--primary").click(); b.wait_for_timeout(500); check("and one press opens the form", b.locator(".tel-ask").count() == 1)
+        # v1.1.6h: without the agreement the game does not open; the hero waits where it is
+        was = b.evaluate("()=>localStorage.homa_save"); b.evaluate("()=>TEL.consent(2,false,{best:24})"); b.wait_for_timeout(800); fresh(b); check("without shared data the game asks first and shows nothing else", b.locator(".pact").count() == 1 and not b.locator(".hub").count()); pic(b, "ask")
+        b.locator(".pact .btn", has_text="Do not agree").click(); b.wait_for_timeout(300); check("a no says that the hero is still there", "still in this browser" in b.locator("[role=alertdialog]").inner_text()); pic(b, "no")
+        b.locator(".btn", has_text="Read again and agree").click(); b.locator(".pact .btn--primary").click(); b.wait_for_timeout(1200); check("a yes opens the main menu with the same hero", b.locator(".hub-home").count() == 1 and b.evaluate("()=>loadFromLS().charId") == json.loads(was)["charId"])
         errs = [e for x in g for e in x.errors if not any(k in e for k in ("400", "403", "404", "429", "ERR_FAILED"))]; check("no page errors", not errs, errs[:3])
 finally: srv.kill()
 print("ALL PASS" if ok else "SOME FAILED"); sys.exit(0 if ok else 1)

@@ -33,22 +33,26 @@ GET_STATE_JS = r"""
 """
 
 
+# v1.1.6h: tests share play data like everybody else, so nothing of them may ever reach the real server, not even what a page sends while it closes
+OFF = "--host-resolver-rules=MAP *.workers.dev 127.0.0.1:9"
+
+
 class Game:
     def __init__(self, pw, html_path, label, lang="en", viewport=None, tel_ask=False):
         self.label = label
         self.html = open(html_path, "rb").read()
         self.root = os.path.dirname(os.path.abspath(html_path))  # v1.1.0: assets/ (sound files) are served from next to index.html
         chrome = os.environ.get("CHROME_PATH")  # optional: use an installed Chrome instead of Playwright's Chromium
-        self.browser = pw.chromium.launch(executable_path=chrome, args=["--no-sandbox"]) if chrome else pw.chromium.launch()
+        self.browser = pw.chromium.launch(executable_path=chrome, args=["--no-sandbox", OFF]) if chrome else pw.chromium.launch(args=[OFF])
         self.ctx = self.browser.new_context(viewport=viewport or {"width": 1440, "height": 900}, accept_downloads=True)
         # v1.0.3: skip the first-launch language picker (lang=None keeps it)
         if lang:
             self.ctx.add_init_script(f"try{{if(!localStorage.getItem('homa_lang'))localStorage.setItem('homa_lang','{lang}')}}catch(e){{}}")
-        # v1.1.0: the play-data question pops up on the menu after the Story; older tests answer "Later" up front
+        # v1.1.0: the play-data question pops up on the menu after the Story; v1.1.6h: the game opens only with the agreement, so tests have given it
         if not tel_ask:
             self.ctx.add_init_script("try{if(!localStorage.getItem('homa_found'))localStorage.setItem('homa_found',JSON.stringify({equip:1,set:1,martial:1,skillbook:1,pill:1,reset_pill:1,enhance_stone:1,reforge_stone:1}))}catch(e){}")   # v1.1.2: no first-find cards in tests
             self.ctx.add_init_script("try{if(!sessionStorage.getItem('t_s2')){localStorage.setItem('homa_s2','1');sessionStorage.setItem('t_s2','1')}}catch(e){}")   # v1.1.6g: the news about season 2 stays away in tests
-            self.ctx.add_init_script("try{if(!localStorage.getItem('homa_tel'))localStorage.setItem('homa_tel',JSON.stringify({id:'testquiet0000000',seq:0,out:[],chars:{},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}))}catch(e){}")
+            self.ctx.add_init_script("try{if(!localStorage.getItem('homa_tel'))localStorage.setItem('homa_tel',JSON.stringify({id:'testquiet0000000',seq:0,out:[],chars:{},nChar:0,l1:'yes',l2:'yes',v1:'9',v2:'9'}))}catch(e){}")
         self.page = self.ctx.new_page()
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -67,6 +71,8 @@ class Game:
             return route.fulfill(status=404, body="")
         if url.startswith("http://homa.test/"):
             return route.fulfill(status=200, content_type="text/html; charset=utf-8", body=self.html)
+        if "workers.dev/" in url:   # v1.1.6h: the game is always connected; without a server of its own a test plays as if there were none
+            return route.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body='{"ok":0,"error":"net"}')
         if "fonts.googleapis.com" in url:
             return route.fulfill(status=200, content_type="text/css", body="")
         return route.abort()

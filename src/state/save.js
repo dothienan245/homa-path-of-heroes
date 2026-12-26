@@ -114,7 +114,6 @@ function loadFromLS(){
   }
   return null;
 }
-function exportJSON(p){const q={...p,era:ERA,bal:BAL,saveVersion:SAVE_VERSION},b=new Blob([JSON.stringify({...q,sum:fileSum(q)},null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`homa_save_${Date.now()}.json`;a.click();URL.revokeObjectURL(u)}
 // v1.0.9: Auto and its speed carry over to the next run
 // v1.0.9b: Auto belongs to one character (cid); a new or imported character starts with Auto off at 1×
 // v1.1.3b: the battle speed you chose stays for the next fights (Auto itself still starts off)

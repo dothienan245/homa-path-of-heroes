@@ -53,6 +53,9 @@
 .fb-text{width:100%;min-height:8rem;resize:vertical;padding:8px 10px;font:inherit;font-size:var(--fs-md);color:var(--text);background:var(--inset);border:1px solid var(--line);border-radius:var(--r-sm,6px)}
 .fb-chk{display:flex;gap:8px;align-items:center;font-size:var(--fs-sm);margin-top:6px;min-height:32px}.fb-chk input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--gold)}
 .fb-m .seg{display:flex;flex-wrap:wrap;gap:4px}
+.pact p{margin:0 0 8px}.pact-2{gap:12px;margin:10px 0}.pact-2 .inset,.pact-f{padding:12px 14px}.pact-2 .tel-ul,.pact-f .tel-ul{margin-bottom:0;gap:4px}.pact-f{margin:10px 0}
+.btn-link{background:none;border:0;padding:0;min-height:40px;color:var(--text);font:inherit;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-height:500px){.pact p{margin-bottom:4px}.pact-2,.pact-f{gap:8px;margin:4px 0}.pact-2 .inset,.pact-f{padding:6px 10px}.pact-2 .tel-ul,.pact-f .tel-ul{gap:1px}.pact .btn-link{min-height:28px;position:relative}.pact .btn-link::after{content:"";position:absolute;inset:-6px 0}.pact .win-b{padding-bottom:2px}.pact-all .win-b>p{display:none}.tel-full{font-size:var(--fs-xs);line-height:1.3}}
 /* v1.1.0 END */
 /* v1.0.9 END */
 

@@ -14,7 +14,7 @@ import time
 now = int(time.time() * 1000); E = lambda s, k="stage", l=2, **x: {"s": s, "t": now, "lvl": l, "k": k, **x}
 try:
     e([E(1, "consent", best=0)])
-    check("agreement found once", e([E(2, stage=4, sec=9)])[1]["ok"] == 1 and sql(f"SELECT l2, n FROM meter WHERE pid='{ID}'") == [{"l2": 1, "n": 2}]); call("/__seen", "", "POST")
+    check("agreement found once", e([E(2, stage=4, sec=9)])[1]["ok"] == 1 and sql(f"SELECT l2 FROM meter WHERE pid='{ID}'") == [{"l2": 1}]); call("/__seen", "", "POST")
     e([E(3, stage=5)]); check("not looked for again", not [q for q in json.loads(call("/__seen", "", "POST")[1]) if "FROM evb" in q])
     e([E(3, stage=5), E(4, stage=6), E(5, "death", stage=7)]); check("a parcel sent again grows", sql(f"SELECT s0, s1, n FROM evb WHERE pid='{ID}' ORDER BY s0") == [{"s0": 1, "s1": 1, "n": 1}, {"s0": 2, "s1": 2, "n": 1}, {"s0": 3, "s1": 5, "n": 3}])
     e([E(3, stage=5)]); check("an older copy changes nothing", sql(f"SELECT n FROM evb WHERE pid='{ID}' AND s0=3")[0]["n"] == 3)
@@ -25,7 +25,7 @@ try:
     # the daily limit: the game waits and keeps everything
     with sync_playwright() as pw:
         g = Game(pw, os.path.join(ROOT, "index.html"), "a", viewport={"width": 1440, "height": 900}); wire(g); g.open(); P = g.page
-        P.evaluate("()=>localStorage.setItem('homa_tel',JSON.stringify({id:'leanbrowser00001',seq:0,out:[],chars:{},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}))"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+        P.evaluate("()=>localStorage.setItem('homa_tel',JSON.stringify({id:'leanbrowser00001',seq:0,out:[],chars:{},nChar:0,l1:'yes',l2:'yes',v1:'9',v2:'9'}))"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
         hid, okp, *_ = P.evaluate(MAKE, ["flame", "fire", 24]); check("published as before", okp); P.wait_for_timeout(1500); pass
         seen = []; P.on("request", lambda r: seen.append(r.url.split(".dev")[-1]) if r.url.startswith(TEL) and r.method == "POST" else None); call("/__down", "1", "POST")
         s, b = call("/b/hero?hid=" + "0" * 28, method="GET"); b = json.loads(b); check("says busy", s == 503 and b["error"] == "busy" and b["wait"] > 60000 and "ok" not in b, (s, b))
@@ -39,7 +39,7 @@ try:
         CL = "n=>{const p=window.__p;for(let i=0;i<n;i++)p.boardChain=BOARD.clear(p,25)}"; P.evaluate("()=>{window.__p=JSON.parse(localStorage.homa_save)}")
         P.evaluate(CL, 59); P.wait_for_timeout(900); check("fifty-nine clears wait in the browser", logs() == n1 and out() == 59, (logs() - n1, out()))
         P.evaluate(CL, 1); P.wait_for_timeout(1200); check("the sixtieth sends them all, fifty a parcel", logs() == n1 + 2 and out() == 0, (logs() - n1, out()))
-        P.evaluate(CL, 1); P.wait_for_timeout(300); check("one clear alone is due after a quarter of an hour", P.evaluate("()=>{const n=Date.now;const a=BOARD.due();Date.now=()=>n()+901e3;const b=BOARD.due();Date.now=n;return[a,b]}") == [False, True])
+        P.evaluate(CL, 1); P.wait_for_timeout(300); check("one clear alone is due when a parcel is long overdue", P.evaluate("()=>{const n=Date.now;const a=BOARD.due();Date.now=()=>n()+1351e3;const b=BOARD.due();Date.now=n;return[a,b]}") == [False, True])
         # falling again and again on one stage is one event with a count
         P.evaluate("()=>{for(let i=0;i<30;i++){TEL.again('death','z',{mode:'endless',stage:95,wave:5});TEL.again('choice','z',{c:'retry',mode:'endless',stage:95})}}")
         x = P.evaluate("()=>JSON.parse(localStorage.homa_tel).out.map(e=>[e.k,e.stage,e.x])"); check("thirty falls are two lines", x == [["death", 95, 30], ["choice", 95, 30]], x); P.evaluate("()=>TEL.flushAll()"); P.wait_for_timeout(500)
@@ -66,7 +66,7 @@ try:
                 if bad: plans[q[:80]] = bad
         check("no question walks through a growing table", not plans, plans); check("no errors", not [x for x in g.errors if "Failed to load" not in x], g.errors[:3])
         # v1.1.5c: the server does not know of the agreement (the event was lost in an outage). The game used to ask five questions after every stage, for ever
-        ID3 = "leanlost00000001"; P.evaluate("i=>{localStorage.setItem('homa_tel',JSON.stringify({id:i,seq:900,out:[],chars:{},nChar:1,l1:'yes',l2:'yes',v1:'1.1.6g',v2:'1.1.6g',ce:'2026-12-22b'}));localStorage.removeItem('homa_board')}", ID3)
+        ID3 = "leanlost00000001"; P.evaluate("i=>{localStorage.setItem('homa_tel',JSON.stringify({id:i,seq:900,out:[],chars:{},nChar:1,l1:'yes',l2:'yes',v1:'9',v2:'9',ce:'2026-12-22b'}));localStorage.removeItem('homa_board');Storage.prototype.setItem=()=>{}}", ID3)   # nothing the old page writes while it leaves may cover this
         P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.evaluate("()=>{window.__p={...JSON.parse(localStorage.homa_save),charId:'lostone',boardChain:null,tk:null}}"); seen.clear()
         r = P.evaluate("async()=>{const p=window.__p,o=[];for(let i=0;i<12;i++){p.boardChain=BOARD.clear(p,20+i);TEL.l2('stage','lostone',{mode:'endless',stage:20+i,sec:5});if(!BOARD.pubHeld()&&!BOARD.published('lostone'))o.push((await BOARD.publish(p)).ok||0)}await TEL.flushAll();return o}")
         check("it heals by itself and enters the board", 1 in r and sql(f"SELECT l2 FROM meter WHERE pid='{ID3}'") == [{"l2": 1}] and P.evaluate("()=>!!BOARD.published('lostone')"), r); check("with few questions", len(seen) <= 9, seen)

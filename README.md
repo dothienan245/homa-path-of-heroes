@@ -10,7 +10,7 @@
 
 Path of Heroes (earlier called HoMa) is a turn-based RPG that runs in the browser. Join one of the five factions, learn a martial art, then fight through waves of enemies while you gather gear, fuse martial arts, climb the ranks and pick blessings on the way.
 
-Current version: **1.1.6g** (26 December 2026).
+Current version: **1.1.6h** (26 December 2026).
 
 ### Features
 - **Modes:** Story (10 stages), Endless, 4 Hunt zones with 4 difficulties each, duels against heroes from the Hero Board, and the season boss.
@@ -30,8 +30,8 @@ Current version: **1.1.6g** (26 December 2026).
 - Keys: **1 2 3** use skills, **Space** goes to the next wave, **Q W E R T Y U** open the seven tabs.
 
 ### Your hero and your save
-- Your progress is kept in your browser, for this address only. **Export save** and **Import save** in Settings on the main menu save it to a file and bring it back.
-- If you share play data, the server also keeps a copy of your save, and your **recovery code** brings the hero back on another device. Nothing is sent unless you agree; you can stop, or delete everything you sent, in **Settings → Play data**.
+- Your progress is kept in your browser, for this address only.
+- The server keeps a copy as well, and your **recovery code** brings the hero back on another device. The game is played only after you agree to share play data: the first screen says what is kept, and **Settings → Your data** shows everything and can delete it.
 - **The game has moved.** The old address (`dothienan245.github.io/homa-path-of-heroes`) opens the new one by itself and takes your 1.1.4 hero and settings along. Use the same browser as before.
 - **1.1.4 is a new start.** Heroes from before 1.1.4, with their names and achievements, are deleted from your browser; your settings stay. If you shared play data, the server keeps it to balance the game, and you can delete it in **Settings → Play data**.
 
@@ -61,7 +61,7 @@ python3 -m http.server 8765    # then open http://localhost:8765
 
 Con đường Anh Hùng (tên cũ: HoMa) là game nhập vai đánh theo lượt, chơi ngay trên trình duyệt. Bạn gia nhập một trong năm phe, học một môn công pháp, rồi vượt qua từng đợt quái; trên đường đi bạn nhặt trang bị, dung hợp công pháp, thăng bậc và chọn phúc lành.
 
-Phiên bản hiện tại: **1.1.6g** (26/12/2026).
+Phiên bản hiện tại: **1.1.6h** (26/12/2026).
 
 ### Tính năng
 - **Chế độ chơi:** Cốt truyện (10 ải), Vô Tận, 4 vùng Săn với 4 độ khó mỗi vùng, song đấu với anh hùng trên Bảng Anh Hùng, và boss mùa.
@@ -81,8 +81,8 @@ Phiên bản hiện tại: **1.1.6g** (26/12/2026).
 - Phím tắt: **1 2 3** dùng chiêu, **Space** sang đợt kế, **Q W E R T Y U** mở bảy thẻ.
 
 ### Nhân vật và bản lưu
-- Tiến trình nằm trong trình duyệt của bạn, riêng cho địa chỉ này. **Xuất tệp lưu** và **Nhập tệp lưu** trong Cài đặt ở màn chính để lưu ra tệp và lấy lại.
-- Nếu bạn chia sẻ dữ liệu chơi, máy chủ giữ thêm một bản lưu, và **mã khôi phục** đưa nhân vật về trên máy khác. Không có gì được gửi khi bạn chưa đồng ý; muốn dừng hoặc xóa hết dữ liệu đã gửi thì vào **Cài đặt → Dữ liệu chơi**.
+- Tiến trình nằm trong trình duyệt của bạn, riêng cho địa chỉ này.
+- Máy chủ giữ thêm một bản lưu, và **mã khôi phục** đưa nhân vật về trên máy khác. Bạn cần đồng ý chia sẻ dữ liệu chơi thì mới chơi được: màn đầu tiên nói rõ máy chủ giữ gì, còn **Cài đặt → Dữ liệu của bạn** liệt kê đầy đủ và cho phép xoá.
 - **Game đã chuyển nhà.** Địa chỉ cũ (`dothienan245.github.io/homa-path-of-heroes`) tự mở địa chỉ mới và mang nhân vật 1.1.4 cùng cài đặt của bạn theo. Hãy dùng đúng trình duyệt bạn vẫn chơi.
 - **Bản 1.1.4 là một khởi đầu mới.** Nhân vật từ trước 1.1.4, cùng tên và thành tựu, được xóa khỏi trình duyệt của bạn; cài đặt được giữ nguyên. Nếu bạn từng chia sẻ dữ liệu chơi, máy chủ giữ lại để cân bằng game, và bạn xóa được trong **Cài đặt → Dữ liệu chơi**.
 

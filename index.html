@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6g</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6h</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -24,7 +24,7 @@
     var J=function(k){try{return JSON.parse(LS.getItem(k)||"null")}catch(e){return null}},old=function(o){return!!o&&typeof o==="object"&&(o.era||1)<2},hit=false,i,k,ks=[];
     for(i=0;i<LS.length;i++)ks.push(LS.key(i));
     ks.forEach(function(k){if(/^homa_(v6\d+|save_\d.*|old_slot_\d+.*|slot|memento)$/.test(k)||/^homa_save(:backup|:broken)?$/.test(k)&&old(J(k))){if(k!=="homa_slot")hit=true;LS.removeItem(k)}});
-    var b=J("homa_board");if(old(b))LS.setItem("homa_board",JSON.stringify({cloudOff:b.cloudOff}));
+    var b=J("homa_board");if(old(b))LS.setItem("homa_board","{}");
     if(!hit)return;
     var now=J("homa_save"),t=J("homa_tel"),id=now&&now.charId;
     if(t&&t.chars){var c={};if(id&&t.chars[id])c[id]=t.chars[id];t.chars=c;if(!id)t.nChar=0;LS.setItem("homa_tel",JSON.stringify(t))}
@@ -832,6 +832,9 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 .fb-text{width:100%;min-height:8rem;resize:vertical;padding:8px 10px;font:inherit;font-size:var(--fs-md);color:var(--text);background:var(--inset);border:1px solid var(--line);border-radius:var(--r-sm,6px)}
 .fb-chk{display:flex;gap:8px;align-items:center;font-size:var(--fs-sm);margin-top:6px;min-height:32px}.fb-chk input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--gold)}
 .fb-m .seg{display:flex;flex-wrap:wrap;gap:4px}
+.pact p{margin:0 0 8px}.pact-2{gap:12px;margin:10px 0}.pact-2 .inset,.pact-f{padding:12px 14px}.pact-2 .tel-ul,.pact-f .tel-ul{margin-bottom:0;gap:4px}.pact-f{margin:10px 0}
+.btn-link{background:none;border:0;padding:0;min-height:40px;color:var(--text);font:inherit;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-height:500px){.pact p{margin-bottom:4px}.pact-2,.pact-f{gap:8px;margin:4px 0}.pact-2 .inset,.pact-f{padding:6px 10px}.pact-2 .tel-ul,.pact-f .tel-ul{gap:1px}.pact .btn-link{min-height:28px;position:relative}.pact .btn-link::after{content:"";position:absolute;inset:-6px 0}.pact .win-b{padding-bottom:2px}.pact-all .win-b>p{display:none}.tel-full{font-size:var(--fs-xs);line-height:1.3}}
 /* v1.1.0 END */
 /* v1.0.9 END */
 
@@ -1172,7 +1175,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* rarity tags */
 .rar-tag{display:inline-block;font-weight:600;color:var(--cat,var(--text));white-space:nowrap;line-height:1.45;vertical-align:middle;font-size:var(--fs-xs)}
 .hb-arts{display:flex;align-items:center;gap:5px;min-width:0}.hb-arts .hb-sets{min-width:0}
-[data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .hb-unvb.c-w{color:#7a4a00}
+[data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .c-w{color:#7a4a00}
 /* v1.1.3c: recovery code window */
 .rcv-m .win-b{display:flex;flex-direction:column;gap:var(--sp-3)}.rcv-s{padding:10px 12px}.rcv-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rcv-v{font-size:1.5rem;letter-spacing:.12em;font-variant-numeric:tabular-nums}.rcv-in{letter-spacing:.1em;font-size:var(--fs-md)!important;min-height:var(--h-ctl);min-width:0}
@@ -1773,9 +1776,25 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .fac-screen{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}.fac-detail .fd-m{line-height:1}.fac-detail .fd-ms{grid-template-rows:repeat(10,minmax(min-content,1fr))}
   .fac-detail .fd-m,.fac-detail .fd-m>b,.fac-detail .fd-id .fs-sm,.fac-detail .fd-lv span,.fac-card .fc-v{font-size:var(--fs-xs)}
 }
+/* v1.1.6h — phones held sideways with the bars of the browser open (iPhone Safari leaves 330 to 350 px): the title over the hero makes room, so Save and Recovery code are seen */
+@media (max-height:360px) and (orientation:landscape){.hub-char>.panel-t{display:none}.hub-home{padding:4px 6px}.hub-char{gap:4px;padding:5px 8px}.hub-char .hc-top{gap:6px}.hub-char .hc-info{gap:1px;line-height:1.2}}
+/* narrow phones held sideways: the hero on the left and the road beside it, Trophies and then the settings in the corner, as everywhere else */
+@media (max-height:500px) and (max-width:720px) and (orientation:landscape){.hub-adv{order:0}.hub-view>*{margin:0!important}.hub-home{grid-template-columns:minmax(0,35fr) minmax(0,65fr)}.hub-char .hc-top{grid-template-columns:78px minmax(0,1fr)}.hub-char .hc-code{display:none}.hub-char .hc-av.btn{right:2px;bottom:2px}.hub-char .hc-bless{padding:0 4px;font-size:var(--fs-xs);white-space:nowrap}.hub .menu-top{flex-wrap:nowrap}.hub .cur-bar{width:auto;margin-left:auto;order:2}.hub .menu-top .nav-end{margin-left:0;order:3}}
+/* Save and Recovery code stay in sight when the numbers of the hero are longer than the screen */
+@media (min-height:501px){.hub-char .hc-io{position:sticky;bottom:-14px;margin-bottom:-14px;z-index:2;background:var(--panel);padding:6px 0 14px}}
+/* touch: small buttons are 40 px to the finger, whatever they look like */
+@media (pointer:coarse){.hc-io .btn,.hb-empty .btn,.hb-top .btn,.rcv-m .btn--sm{min-height:40px}.al-row{min-height:40px}}
+/* v1.1.6h: the recovery window on a phone: the code of this hero beside the way back, so the button under a hero that was found is in sight */
+@media (max-height:500px) and (orientation:landscape){.modal.win.rcv-m{max-width:none}.rcv-m .win-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:start}.rcv-m .rcv-s{margin:0;padding:8px 10px}.rcv-m .rcv-s:only-child{grid-column:1/-1}
+  .rcv-m .rcv-hit{margin-top:6px;padding:4px 6px}.rcv-m .mt-2{margin-top:5px}.rcv-m .rcv-c{gap:6px}.rcv-m .rcv-v{font-size:1.15rem;letter-spacing:.06em}.rcv-m .rcv-c .btn{padding:0 8px}}
 </style>
 </head>
 <body>
+<script>
+// v1.1.6h: the big picture of the main menu is asked for at once, not only when the game has been read; on a slow line it was the last thing to appear
+(function(){try{var s=localStorage.getItem("homa_save");if(!s)return;var l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";
+  l.href="assets/bg/"+(/"storyCleared":true/.test(s)?"endless":"story")+"_"+(localStorage.getItem("homa_theme")==="kim-da"?"night":"day")+".webp";document.head.appendChild(l)}catch(e){}})();
+</script>
 <div id="root"></div>
 <button type="button" id="tabs-peek" class="tabs-peek" aria-label="Show the tabs" title="Show the tabs">☰</button>
 <div class="rotate-gate" role="alert"><div class="rg-i" aria-hidden="true">📱</div><p>Turn your phone sideways to play Path of Heroes.</p>
@@ -11073,6 +11092,138 @@ function progressDoubt(p) {
     need = Math.ceil(Math.max(e / most, m / (8 + 3 * Math.max(10, b))));
   return need > p.k || p.s > p.k || b - 1 > p.s ? "progress" : null;
 }
+function trueArt(a) {
+  try {
+    const sc = SCHOOL_MAP[a.schoolId],
+      t2 = (a.tier || 1) >= 2,
+      A = SCHOOL_MAP[a.schoolIdA || a.schoolId],
+      B = SCHOOL_MAP[a.schoolIdB];
+    if (!sc || !RARITIES.includes(a.rarity) || ![1, 2].includes(a.tier || 1) || !Array.isArray(a.moves) || a.moves.length !== 3 || t2 && (!A || !B || A.id !== sc.id)) return null;
+    const key = artKey(a),
+      own = a.moves.map((m, i) => {
+        const k = moveKeyOf(m, i);
+        if (k.startsWith("t2:")) {
+          const [, x, y] = k.split(":").map(Number);
+          if (!t2 || MARTIAL_SCHOOLS[x] !== A || MARTIAL_SCHOOLS[y] !== B || m.parentA.slot !== i) return null;
+        }
+        return baseMoveFor(key, i, k);
+      });
+    if (own.some(m => !m)) return null;
+    const tb = martialBranches({
+      ...a,
+      moves: own
+    });
+    const moves = own.map((b, i) => {
+      const m = a.moves[i],
+        lv = m.skillLv || 0,
+        br = m.br || {};
+      if (!whole(lv, 0, 15) || Object.keys(br).some(L => +L > lv || !tb?.[i]?.[L]?.some(o => o.n === br[L]))) throw 0;
+      return {
+        ...levelMove(b, i, lv, br, tb),
+        id: m.id || uid(),
+        currentCd: 0
+      };
+    });
+    return {
+      ...a,
+      scaleStat: sc.scaleStat,
+      desc: sc.desc,
+      tags: sc.tags || [],
+      moves,
+      baseMoves: own.map((m, i) => ({
+        ...m,
+        currentCd: 0,
+        skillLv: 0,
+        id: a.baseMoves?.[i]?.id || m.id
+      }))
+    };
+  } catch (e) {
+    return null;
+  }
+}
+const sameSkills = (a, b) => a.moves.every((m, i) => MOVE_CMP.every(k => {
+  const x = m[k],
+    y = b.moves[i][k];
+  return typeof x === "number" || typeof y === "number" ? Math.abs((+x || 0) - (+y || 0)) < .02 : JSON.stringify(x ?? null) === JSON.stringify(y ?? null) || !x && !y;
+}));
+const SPECIALS = ["skillbook", "enhance_stone", "reforge_stone", "reset_pill", "pill"];
+function saveProblems(raw) {
+  const out = [],
+    add = (what, why) => out.push(`${what} ${why}`),
+    n0 = v => v == null || whole(v, 0, 1e9);
+  const cl = raw.cl ?? 1,
+    ml = raw.masteryLv ?? 0;
+  if (!whole(cl, 1, MAX_CHAR_LV)) add("hero", "level");else if (blessProblem((raw.buffs || []).map(b => b && b.id), cl)) add("hero", "blessings");
+  if (!whole(ml, 0, MAX_MASTERY) || Object.values(raw.factionLevels || {}).some(v => !whole(v, -MAX_MASTERY, MAX_MASTERY))) add("hero", "proficiency");
+  if ([raw.exp, raw.masteryExp].some(v => v != null && !(typeof v === "number" && v >= 0 && v < 1e9))) add("hero", "exp");
+  ["essence", "resetPills"].forEach(k => n0(raw[k]) || add("bag", "amount"));
+  Object.entries(raw.dustStore || {}).forEach(([k, v]) => n0(v) || add("bag", "amount"));
+  const ac = raw.achievements || {};
+  if (Object.values(ac).some(v => !n0(v)) || (ac.endlessBest || 0) > 1e5 || raw.endlessAt != null && !whole(raw.endlessAt, 1, (ac.endlessBest || 0) + 1)) add("hero", "progress");
+  if (progressDoubt({
+    cl,
+    ml,
+    exp: raw.exp,
+    fl: raw.factionLevels,
+    k: ac.kills,
+    s: ac.stages,
+    b: ac.endlessBest
+  })) add("hero", "progress");
+  if (Object.entries(raw.huntClears || {}).some(([k, v]) => !HUNT_GROUPS.some(g => g.id === k) || !whole(v, -1, 3))) add("hero", "progress");
+  (raw.pills || []).forEach((x, i) => x && whole(x.rank, 0, 8) || add("bag", "unknown"));
+  const eq = raw.equips || [],
+    inv = raw.inventory || [];
+  if (!Array.isArray(eq) || eq.length > 6 || !Array.isArray(inv) || inv.length > 5000) {
+    add("file", "shape");
+    return out;
+  }
+  const twins = new Map(),
+    gear = (e, on, at) => {
+      let w = null;
+      try {
+        w = on && EQUIP_SLOTS[at[1]]?.id !== e.slot ? "slot" : gearProblem(e);
+      } catch (x) {
+        w = "lines";
+      }
+      if (w) {
+        add("gear", w);
+        return;
+      }
+      if (gearRolls(e.rarity, e.level || 0) >= 3) {
+        const k = [e.slot, e.rarity, e.mainStat, e.setId, ...e.allSubStats.map(s => `${s.key}:${s.val}:${s.rolls || 0}`)].join("|");
+        if (twins.has(k)) add("gear", "twin");
+        twins.set(k, 1);
+      }
+    };
+  const art = a => {
+    const t = trueArt(a);
+    if (!t) add("art", "made");else if (!sameSkills(a, t)) add("art", "numbers");
+  };
+  eq.forEach((e, i) => e && gear(e, true, ["equips", i]));
+  if (raw.martial) art(raw.martial);
+  inv.forEach((it, i) => {
+    const at = ["inventory", i];
+    if (!it || typeof it !== "object") {
+      add("bag", "unknown");
+      return;
+    }
+    if (it.type === "equip") gear(it, false, at);else if (it.type === "martial") art(it);else if (!SPECIALS.includes(it.subtype) || it.subtype === "skillbook" && !whole(it.tier, 1, 3)) add("bag", "unknown");else if (it.count != null && !whole(it.count, 1, 1e6)) add("bag", "amount");
+  });
+  return out;
+}
+function saveForged(p) {
+  const e = [...(p.equips || []), ...(p.inventory || []).filter(x => x && x.type === "equip")].filter(Boolean).map(x => ({
+    sl: x.slot,
+    r: x.rarity,
+    lv: x.level || 0,
+    sub: (x.allSubStats || []).map(y => [y.key, y.val, y.rolls || 0])
+  }));
+  return cardForged({
+    cl: p.cl,
+    ml: p.masteryLv,
+    eq: e
+  });
+}
 let _drop = null;
 function withDice(seed, fn) {
   const g = _globalRng;
@@ -11219,7 +11370,7 @@ function turnTicket(t0) {
     } : null
   };
 }
-const BATTLES_KEPT = 12;
+const BATTLES_KEPT = 30;
 const buildSig = s => {
   const c = heroCard(s);
   return `${cardHash(c)}:${c.buffs.join()}:${c.elem}`;
@@ -16213,6 +16364,100 @@ Object.assign(I18N_VI, {
   "A one-way code of your network address, against edited saves. It is kept for 30 days, the address itself never": "Mã một chiều của địa chỉ mạng, để chặn người sửa bản lưu. Mã được giữ 30 ngày, địa chỉ thật không được lưu",
   "Data on how you use an online service counts as sensitive in Vietnam, so nothing is sent before you agree. No real name, e-mail or device details. Stop or delete it at any time: Settings → Play data.": "Ở Việt Nam, dữ liệu về cách bạn dùng dịch vụ trên mạng là dữ liệu nhạy cảm, nên không có gì được gửi trước khi bạn đồng ý. Không lấy tên thật, e-mail hay thông tin thiết bị. Dừng hoặc xoá bất cứ lúc nào: Cài đặt → Dữ liệu chơi."
 });
+Object.assign(I18N_VI, {
+  "Share your data to play": "Chia sẻ dữ liệu để chơi",
+  "The server keeps your hero for you and stops edited saves, so it needs your agreement before you enter.": "Máy chủ giữ nhân vật giúp bạn và chặn bản lưu bị sửa, nên cần bạn đồng ý để vào game.",
+  "Keeping your hero, stopping cheating": "Giữ nhân vật và chống gian lận",
+  "Balancing the game": "Cân bằng game",
+  "Your save, so a recovery code can bring the hero back": "Bản lưu, để lấy lại nhân vật bằng mã khôi phục",
+  "The battles you fought, what dropped, and your hero card": "Trận đã đánh, đồ đã rơi và thẻ nhân vật",
+  "A one-way code of your network address, deleted after 30 days": "Mã một chiều của địa chỉ mạng, xoá sau 30 ngày",
+  "The stages you lose and what you choose next": "Ải bạn thua và lựa chọn ngay sau đó",
+  "How long you play and how many heroes you have made": "Thời gian chơi và số nhân vật đã tạo",
+  "How you use the Gear Advisor": "Cách bạn dùng Cố vấn trang bị",
+  "Other players can see your hero card and your best season boss battle. Your real network address is not stored.": "Người chơi khác xem được thẻ nhân vật và trận boss mùa tốt nhất của bạn. Địa chỉ mạng thật không được lưu.",
+  "To stop playing and delete your data, go to Settings. If you are under 18, read this with a parent first.": "Muốn ngừng chơi và xoá dữ liệu, bạn vào Cài đặt. Nếu chưa đủ 18 tuổi, hãy đọc cùng cha mẹ trước.",
+  "See the full list": "Xem danh sách đầy đủ",
+  "Show the short list": "Xem bản rút gọn",
+  "Do not agree": "Không đồng ý",
+  "Agree and play": "Đồng ý và chơi",
+  "You cannot enter the game yet": "Bạn chưa vào được game",
+  "Read again and agree": "Đọc lại và đồng ý",
+  "The game can only be played once you agree to share your data.": "Game cần bạn đồng ý chia sẻ dữ liệu thì mới chơi được.",
+  "Your hero is still in this browser, untouched. As soon as you agree, you go on from where you stopped.": "Nhân vật của bạn vẫn còn nguyên trong trình duyệt này. Khi nào đồng ý, bạn chơi tiếp từ đúng chỗ đã dừng.",
+  "Save copies: the newest, yesterday's and last week's": "Bản lưu: bản mới nhất, bản hôm qua và bản tuần trước",
+  "until you delete the hero, or after 330 days without playing": "tới khi bạn xoá nhân vật hoặc nghỉ chơi 330 ngày",
+  "What you won and where each piece dropped": "Trận đã thắng và nơi rơi của từng món đồ",
+  "as long as the hero exists": "chừng nào nhân vật còn",
+  "Your hero card and your best season boss battle, which other players can see": "Thẻ nhân vật và trận boss mùa tốt nhất, người chơi khác xem được",
+  "as long as the hero exists; other boss battles 3 days": "chừng nào nhân vật còn; các trận boss khác giữ 3 ngày",
+  "Duel results, without your browser code": "Kết quả song đấu, không kèm mã trình duyệt",
+  "kept by season": "giữ theo mùa",
+  "Stages won and lost, time taken, HP lost, level, Power, choices, play time": "Ải thắng và thua, thời gian đánh, HP đã mất, cấp, Lực chiến, lựa chọn, thời gian chơi",
+  "120 days": "120 ngày",
+  "A one-way code of your network address, never the address itself": "Mã một chiều của địa chỉ mạng, không bao giờ lưu địa chỉ thật",
+  "30 days": "30 ngày",
+  "Errors of the game with its version and the kind of browser, without your browser code": "Lỗi của game, kèm phiên bản và loại trình duyệt, không kèm mã trình duyệt",
+  "60 days after the last one": "60 ngày sau lần lỗi cuối",
+  "A deleted hero: one copy without its name, for balance work": "Nhân vật đã xoá: một bản không tên để cân bằng game",
+  "After an edited save or a sped-up page: a short record of the browser, the network code, the hero and its gear": "Nếu bản lưu bị sửa hoặc game bị chạy tăng tốc: vài dòng ghi mã trình duyệt, mã mạng, nhân vật và đồ đang mặc",
+  "until the season is over, also if you delete your data": "tới hết mùa, kể cả khi bạn xoá dữ liệu",
+  "Your data": "Dữ liệu của bạn",
+  "This is everything the server keeps about you, and for how long.": "Đây là mọi thứ máy chủ giữ về bạn và giữ trong bao lâu.",
+  "Stop playing and delete my data…": "Ngừng chơi và xoá dữ liệu…",
+  "Stop playing and delete your data?": "Ngừng chơi và xoá dữ liệu?",
+  "Delete and leave the game": "Xoá và rời game",
+  "The server deletes your save copies, battles, hero card and play data. Your recovery code stops working and the hero leaves the Hero Board.": "Máy chủ xoá bản lưu, các trận đã đánh, thẻ nhân vật và dữ liệu chơi của bạn. Mã khôi phục hết tác dụng và nhân vật rời Bảng Anh Hùng.",
+  "The hero stays in this browser. If you agree again later you can play on with it, but its Epic gear and better no longer counts for the Hero Board, because the server no longer knows where it came from.": "Nhân vật vẫn còn trong trình duyệt này. Sau này đồng ý lại thì bạn chơi tiếp được, nhưng đồ từ Sử thi trở lên của nhân vật không còn tính cho Bảng Anh Hùng, vì máy chủ không còn biết chúng từ đâu ra.",
+  "Your data was deleted from the server": "Dữ liệu của bạn đã được xoá khỏi máy chủ",
+  "The server cannot be reached. Your data is deleted as soon as you open the game again": "Chưa nối được máy chủ. Dữ liệu sẽ được xoá ở lần mở game tới",
+  "This copy cannot be opened. Try an older one.": "Không mở được bản này. Hãy thử một bản cũ hơn.",
+  "a piece of gear": "một món trang bị",
+  "a martial art": "một công pháp",
+  "the level, the blessings or the bag": "cấp, phúc tinh hoặc túi đồ",
+  "Newest": "Mới nhất",
+  "A day old": "Hôm qua",
+  "A week old": "Tuần trước",
+  "Which copy": "Chọn bản lưu",
+  "New code": "Đổi mã",
+  "Get a new code?": "Đổi mã khôi phục?",
+  "Get a new code": "Đổi mã",
+  "The code you have now stops working at once. Do this if somebody else has seen it.": "Mã đang dùng sẽ hết tác dụng ngay. Hãy đổi khi có người khác đã thấy mã.",
+  "The old code no longer works. Write down the new one": "Mã cũ không còn dùng được. Hãy ghi lại mã mới",
+  "The server kept the copy before this one: something in the save cannot come from the game.": "Máy chủ vẫn giữ bản lưu trước đó, vì trong bản này có thứ game không thể tạo ra:",
+  "This hero has been taken off the Hero Board. The browser that takes it is kept off the board as well.": "Nhân vật này đã bị gỡ khỏi Bảng Anh Hùng. Trình duyệt nào lấy về cũng bị chặn khỏi bảng.",
+  "This replaces the hero in this browser. Write down its recovery code first if you want it back.": "Nhân vật trong trình duyệt này sẽ bị thay. Muốn lấy lại sau này thì ghi mã khôi phục của nó trước.",
+  "No backup copy was found in this browser. Your recovery code brings the hero back from the server.": "Trình duyệt này không có bản dự phòng. Mã khôi phục sẽ lấy nhân vật về từ máy chủ.",
+  "Use the recovery code": "Dùng mã khôi phục",
+  "The damaged save stays in this browser until the next new character.": "Bản lưu hỏng vẫn nằm trong trình duyệt này tới khi bạn tạo nhân vật khác.",
+  "One copy of its play data, without its name, stays on the server for balance work, for 120 days.": "Máy chủ giữ một bản dữ liệu chơi không tên trong 120 ngày để cân bằng game.",
+  "The character saved in this browser is replaced once the new one starts. Its recovery code can bring it back.": "Nhân vật đang lưu trong trình duyệt sẽ bị thay khi nhân vật mới bắt đầu. Mã khôi phục lấy lại được nó.",
+  "A save in this browser was edited: it held numbers the game cannot make.": "Bản lưu trong trình duyệt này đã bị sửa: trong đó có con số game không thể tạo ra.",
+  "A save in this browser was edited, so this hero is not on the Hero Board.": "Bản lưu trong trình duyệt này đã bị sửa, nên nhân vật không được lên Bảng Anh Hùng.",
+  "This browser or network was caught cheating more than once this season.": "Trình duyệt hoặc mạng này đã gian lận hơn một lần trong mùa.",
+  "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can, but only once: after a second time this browser stays off the board for the season, and new heroes from this network wait a week.": "Nhân vật này không lên bảng và không tranh hạng boss mùa được nữa. Nhân vật mới thì được, nhưng chỉ một lần: nếu tái phạm, trình duyệt này bị chặn tới hết mùa, và nhân vật mới từ mạng này phải chờ một tuần.",
+  "The server knows no battle in which these pieces dropped. Perhaps they were won while the server could not be reached.": "Máy chủ không biết trận nào đã rơi ra những món này. Có thể bạn nhặt chúng lúc không nối được máy chủ.",
+  "From a file": "Nhập từ tệp",
+  "Part of this gear came with a save file, before files were taken out of the game. It is lawful.": "Một phần trang bị đến từ tệp lưu, từ hồi game còn cho nhập tệp. Đồ này hợp lệ.",
+  "Data": "Dữ liệu",
+  "The game is now played with shared data. One form says what is kept and why, and the full list says for how long. Whoever does not agree cannot play, but the hero stays in the browser as it is": "Từ bản này, bạn cần đồng ý chia sẻ dữ liệu thì mới chơi được. Mẫu đồng ý nói rõ máy chủ giữ gì và để làm gì, còn danh sách đầy đủ ghi thời gian giữ từng loại. Nếu chưa đồng ý, bạn chưa vào được game nhưng nhân vật vẫn nằm nguyên trong trình duyệt",
+  "Settings → Your data shows everything the server keeps about you and can delete it": "Cài đặt → Dữ liệu của bạn liệt kê mọi thứ máy chủ giữ về bạn và cho phép xoá",
+  "Save files are gone. The recovery code is the one way to another device": "Không còn xuất và nhập tệp lưu. Mã khôi phục là cách duy nhất để chuyển nhân vật sang thiết bị khác",
+  "The server keeps three copies of a hero: the newest, yesterday's and last week's. With the code you choose which one to bring back": "Máy chủ giữ ba bản của mỗi nhân vật: mới nhất, hôm qua và tuần trước. Khi nhập mã, bạn chọn được bản muốn lấy về",
+  "The New code button makes the old code useless at once": "Nút Đổi mã làm mã cũ hết tác dụng ngay",
+  "If somebody took your hero with the code, the device it was on can take it back for seven days, and the code changes with it": "Nếu có người dùng mã lấy mất nhân vật, thiết bị cũ có bảy ngày để lấy lại, và mã được đổi luôn",
+  "The server opens every copy before it takes it. An edited save no longer replaces a sound one": "Máy chủ kiểm tra từng bản lưu trước khi nhận, nên bản bị sửa không ghi đè được bản tốt",
+  "Every battle is fought again by the server, not just one in each report": "Máy chủ đánh lại mọi trận bạn gửi về, thay vì chỉ một trận trong mỗi lần gửi",
+  "A punishment goes with the hero: whoever takes it with the code is kept off the board as well. Deleting the data does not lift it before the season is over": "Hình phạt đi theo nhân vật: ai dùng mã lấy nhân vật bị phạt thì cũng bị chặn khỏi bảng. Xoá dữ liệu không gỡ được hình phạt trước khi hết mùa",
+  "Five season boss battles in a day that were fought faster than the game allows count as a sped-up page": "Năm trận boss mùa trong một ngày được đánh nhanh hơn mức game cho phép thì bị xử như dùng công cụ tăng tốc",
+  "Lawful gear from an old save file now says From a file instead of Unverified": "Trang bị hợp lệ từ tệp lưu cũ nay ghi Nhập từ tệp, không còn ghi Chưa xác minh",
+  "The first tap on a phone no longer freezes the game for half a second. The music is ready beforehand now instead of being played live": "Chạm lần đầu trên điện thoại không còn làm game khựng nửa giây, vì nhạc nay được dựng sẵn thay vì tổng hợp ngay lúc chơi",
+  "Save and Recovery code stay in sight on iPhones and tablets. On small phones the hero stands on the left again": "Nút Lưu và Mã khôi phục luôn thấy được trên iPhone và máy tính bảng. Trên điện thoại nhỏ, ô nhân vật trở lại bên trái",
+  "Power is no longer cut off in battle on phones": "Lực chiến không còn bị cắt chữ khi đánh trên điện thoại",
+  "The game talks to the server every fifteen minutes and writes about a fifth as much there, so there is room for more players": "Game gửi dữ liệu mười lăm phút một lần và máy chủ chỉ phải ghi khoảng một phần năm so với trước, nên đủ chỗ cho nhiều người chơi hơn",
+  "Errors of the game reach the server by themselves, without your browser code": "Game tự báo lỗi về máy chủ, không kèm mã trình duyệt của bạn"
+});
+I18N_VI_PAT.unshift([/^Browser code: (\w+)$/, m => `Mã trình duyệt: ${m[1]}`]);
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -16511,8 +16756,7 @@ function SettingsMenu({
   logNew,
   onNewChar,
   onDelChar,
-  onImport,
-  onExport
+  onCode
 }) {
   const seg = (L, v, set, raw) => React.createElement("div", _extends({
     className: "seg"
@@ -16531,7 +16775,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.6g \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.6h \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -16603,7 +16847,7 @@ function SettingsMenu({
       [k]: n / 100
     })
   })))), React.createElement("div", {
-    className: `set-links${onExport ? " set-3" : ""}`
+    className: `set-links${onCode ? " set-3" : ""}`
   }, React.createElement("button", {
     className: "btn has-dot",
     onClick: () => {
@@ -16626,29 +16870,21 @@ function SettingsMenu({
       onClose();
       onData();
     }
-  }, "Play data"), TEL.ready() && React.createElement("button", {
+  }, "Your data"), TEL.ready() && React.createElement("button", {
     className: "btn",
     "data-act": "feedback",
     onClick: () => {
       onClose();
       onFeedback();
     }
-  }, "Feedback"), onExport && React.createElement("button", {
+  }, "Feedback"), onCode && React.createElement("button", {
     className: "btn",
-    "data-act": "export",
-    onClick: onExport
-  }, "Export save"), onImport && React.createElement(FileButton, {
-    className: "btn",
-    label: "Import save",
-    onText: t => {
-      let p = null;
-      try {
-        p = JSON.parse(t);
-      } catch (e) {}
+    "data-act": "code",
+    onClick: () => {
       onClose();
-      onImport(p);
+      onCode();
     }
-  })))));
+  }, "Recovery code")))));
 }
 function CreditsModal({
   onClose
@@ -16781,617 +17017,105 @@ function getAudioPrefs() {
   };
 }
 const MUS = (() => {
-  const SCALES = [[0, 2, 4, 7, 9], [0, 2, 5, 7, 10], [0, 3, 5, 7, 10]];
-  const TONIC = 50;
-  const A = [[0, 6, 0], [6, 2, 1], [8, 8, 2], [16, 4, 4], [20, 4, 3], [24, 2, 2], [26, 2, 1], [28, 4, 2], [32, 4, 0], [36, 4, 2], [40, 8, 3], [48, 12, 4], [64, 4, 5], [68, 2, 4], [70, 2, 3], [72, 4, 4], [76, 4, 2], [80, 6, 3], [86, 2, 2], [88, 8, 1], [96, 2, 2], [98, 2, 1], [100, 4, 0], [104, 4, 1], [108, 4, -1], [112, 16, 0]];
-  const B = [[0, 4, 3], [4, 4, 4], [8, 6, 5], [14, 2, 4], [16, 8, 3], [24, 4, 2], [28, 4, 3], [32, 4, 4], [36, 2, 5], [38, 2, 6], [40, 8, 7], [48, 4, 6], [52, 4, 5], [56, 8, 4], [64, 6, 5], [70, 2, 4], [72, 4, 3], [76, 4, 2], [80, 4, 3], [84, 4, 2], [88, 8, 1], [96, 4, 2], [100, 4, 1], [104, 6, 0], [110, 2, -1], [112, 16, 0]];
-  const ROOTS_A = [0, 4, 0, 4, 4, 3, 1, 0],
-    ROOTS_B = [3, 3, 2, 1, 4, 3, 0, 0];
-  const FORM = [["A", A, ROOTS_A], ["A2", A, ROOTS_A], ["B", B, ROOTS_B], ["A", A, ROOTS_A]];
-  const SAMPLES = {
-    sao: ["C4", "Eb4", "Gb4", "A4", "C5", "Eb5", "Gb5", "A5"],
-    trung: ["C4", "Eb4", "Gb4", "A4", "C5", "Eb5", "Gb5", "A5", "C6"],
-    trong: ["C2", "G2"],
-    trongcom: ["D3", "A3"],
-    mo: ["C5", "G5"]
-  };
-  const PC = {
-    C: 0,
-    Db: 1,
-    D: 2,
-    Eb: 3,
-    E: 4,
-    F: 5,
-    Gb: 6,
-    G: 7,
-    Ab: 8,
-    A: 9,
-    Bb: 10,
-    B: 11
-  };
-  const nm = s => {
-    const m = s.match(/^([A-G]b?)(-?\d)$/);
-    return (+m[2] + 1) * 12 + PC[m[1]];
-  };
+  const SECS = {
+      menu: 120,
+      story: 96,
+      endless: 512 * 60 / 92 / 4,
+      hunt: 512 * 60 / 100 / 4,
+      pvp: 512 * 60 / 108 / 4
+    },
+    RATE = 12000;
   let ctx = null,
     out = null,
-    rev = null,
-    bus = {},
-    noiseBuf = null,
-    gongBuf = null,
-    pcache = {},
-    smp = {},
-    loading = false,
-    base = "";
-  let timer = null,
+    base = "",
+    want = "menu",
+    cur = null,
     running = false,
-    nextT = 0,
-    step = 0,
-    ph = 0,
-    rnd = 7,
-    jump = null,
-    cues = [],
-    lastAct = -1;
-  let want = {
-      piece: "menu"
-    },
-    cur = {
-      calm: true,
-      i: 0,
-      boss: false,
-      mode: 0,
-      key: 0,
-      bpm: 64,
-      low: false
-    },
-    bossHit = false;
-  const R = () => {
-    rnd = rnd * 16807 % 2147483647;
-    return rnd / 2147483647;
-  };
-  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-  const midi = (deg, oct) => {
-    const sc = SCALES[cur.mode];
-    const o = Math.floor(deg / 5),
-      k = (deg % 5 + 5) % 5;
-    return TONIC + cur.key + 12 * (oct + o) + sc[k];
-  };
-  const loadAll = () => {
-    if (loading || !ctx) return;
-    loading = true;
-    for (const inst in SAMPLES) for (const n of SAMPLES[inst]) {
-      const k = inst + "_" + n;
-      fetch(base + "music/" + k + ".mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(d => {
-        smp[k] = d;
-      }).catch(() => {});
-    }
-  };
-  const nearest = (inst, m) => {
-    let best = null,
-      bd = 99;
-    for (const n of SAMPLES[inst]) {
-      const b = smp[inst + "_" + n];
-      if (!b) continue;
-      const d = Math.abs(nm(n) - m);
-      if (d < bd) {
-        bd = d;
-        best = {
-          b,
-          rate: Math.pow(2, (m - nm(n)) / 12)
-        };
-      }
-    }
-    return best;
-  };
-  const sample = (inst, m, t, vel, dst, dur) => {
-    const s0 = nearest(inst, m);
-    if (!s0) return null;
-    const s = ctx.createBufferSource();
-    s.buffer = s0.b;
-    s.playbackRate.value = s0.rate;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(vel, t);
-    s.connect(g);
-    g.connect(dst);
-    s.start(t);
-    if (dur) {
-      g.gain.setValueAtTime(vel, t + dur);
-      g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.15);
-      s.stop(t + dur + 0.2);
-    }
-    return {
-      s,
-      g,
-      rate: s0.rate
+    turn = 0;
+  const bufs = {};
+  const load = k => bufs[k] || (bufs[k] = fetch(base + "music/" + k + ".mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => {
+    const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    return new Promise((ok, no) => {
+      const p = new O(2, 1, RATE).decodeAudioData(b, ok, no);
+      if (p && p.catch) p.catch(no);
+    });
+  }).catch(() => {
+    delete bufs[k];
+    return null;
+  }));
+  const end = (c, s) => {
+    const t = ctx.currentTime;
+    c.g.gain.cancelScheduledValues(t);
+    c.g.gain.setTargetAtTime(0, t, s / 3);
+    try {
+      c.src.stop(t + s * 1.5);
+    } catch (e) {}
+    c.src.onended = () => {
+      c.src.disconnect();
+      c.g.disconnect();
     };
   };
-  const vib = (param, base0, t, depth, rate) => {
-    const l = ctx.createOscillator(),
-      d = ctx.createGain();
-    l.frequency.value = rate || 5.2;
-    d.gain.setValueAtTime(0, t);
-    d.gain.linearRampToValueAtTime(base0 * depth, t + 0.35);
-    l.connect(d);
-    d.connect(param);
-    l.start(t);
-    return l;
-  };
-  const pluckBuf = m => {
-    if (pcache[m]) return pcache[m];
-    const sr = ctx.sampleRate,
-      f = hz(m),
-      N = Math.max(2, Math.round(sr / f - 0.5)),
-      len = Math.floor(sr * (m < 55 ? 3.4 : 2.6));
-    const b = ctx.createBuffer(1, len, sr),
-      d = b.getChannelData(0),
-      w = new Float32Array(N);
-    let s = m * 7919 + 13;
-    for (let i = 0; i < N; i++) {
-      s = s * 16807 % 2147483647;
-      w[i] = s / 2147483647 * 2 - 1;
-    }
-    for (let k = 0; k < 3; k++) for (let i = 1; i < N; i++) w[i] = (w[i] + w[i - 1]) * 0.5;
-    const pp = Math.max(1, Math.floor(N / 6)),
-      w2 = Float32Array.from(w);
-    for (let i = 0; i < N; i++) w[i] = w2[i] - 0.6 * w2[(i + pp) % N];
-    const rho = m > 72 ? 0.9994 : 0.9989;
-    let p = 0,
-      pk = 0;
-    for (let i = 0; i < len; i++) {
-      const q = (p + 1) % N;
-      const v = w[p];
-      d[i] = v;
-      w[p] = (v * 0.55 + w[q] * 0.45) * rho;
-      p = q;
-      if (Math.abs(v) > pk) pk = Math.abs(v);
-    }
-    const fl = Math.floor(sr * 0.2);
-    for (let i = 0; i < fl; i++) d[len - 1 - i] *= i / fl;
-    for (let i = 0; i < len; i++) d[i] = d[i] / (pk || 1) * 0.8;
-    return pcache[m] = {
-      b,
-      rate: f / (sr / (N + 0.5))
-    };
-  };
-  const tranh = (m, t, vel, dst, orn, dur) => {
-    const pb = pluckBuf(m);
-    const s = ctx.createBufferSource();
-    s.buffer = pb.b;
-    const r = pb.rate;
-    if (orn === "luyen") {
-      s.playbackRate.setValueAtTime(r * Math.pow(2, -2 / 12), t);
-      s.playbackRate.exponentialRampToValueAtTime(r, t + 0.09);
-    } else if (orn === "nhan") {
-      s.playbackRate.setValueAtTime(r * Math.pow(2, -1 / 12), t);
-      s.playbackRate.setValueAtTime(r * Math.pow(2, -1 / 12), t + 0.1);
-      s.playbackRate.exponentialRampToValueAtTime(r, t + 0.24);
-    } else s.playbackRate.value = r;
-    const g = ctx.createGain();
-    g.gain.value = vel;
-    s.connect(g);
-    g.connect(dst);
-    s.start(t);
-    let l = null;
-    if (orn === "rung" || orn === "nhan") {
-      l = vib(s.playbackRate, r, t + 0.25, 0.011, 5.6);
-    }
-    const end = dur ? t + dur : t + pb.b.duration;
-    if (dur) {
-      g.gain.setValueAtTime(vel, end);
-      g.gain.linearRampToValueAtTime(0.0001, end + 0.35);
-    }
-    s.stop(end + 0.4);
-    if (l) l.stop(end + 0.4);
-  };
-  const bau = (m, t, dur, vel, dst, bendTo, slideDown) => {
-    const f = hz(m),
+  const go = async () => {
+    const n = ++turn,
+      k = want,
+      b = await load(k);
+    if (!b || n !== turn || !running || cur && cur.piece === k) return;
+    if (cur) end(cur, .8);
+    for (const x in bufs) if (x !== k && x !== "menu") delete bufs[x];
+    const src = ctx.createBufferSource(),
       g = ctx.createGain(),
-      lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 1700;
-    lp.connect(g);
-    g.connect(dst);
-    const os = [[1, 1], [2, 0.16], [3, 0.05]].map(([h, a]) => {
-      const o = ctx.createOscillator(),
-        og = ctx.createGain();
-      o.type = "sine";
-      o.frequency.value = f * h;
-      og.gain.value = a;
-      o.connect(og);
-      og.connect(lp);
-      return o;
-    });
-    const setF = fn => os.forEach((o, i) => fn(o.frequency, [1, 2, 3][i]));
-    if (slideDown) {
-      setF((p, h) => {
-        p.setValueAtTime(f * h * Math.pow(2, 7 / 12), t);
-        p.exponentialRampToValueAtTime(f * h, t + dur * 0.8);
-      });
-    } else if (bendTo && dur > 0.6) {
-      const f2 = hz(bendTo);
-      setF((p, h) => {
-        p.setValueAtTime(f * h, t + dur * 0.4);
-        p.exponentialRampToValueAtTime(f2 * h, t + dur * 0.4 + 0.18);
-        p.setValueAtTime(f2 * h, t + dur * 0.62);
-        p.exponentialRampToValueAtTime(f * h, t + dur * 0.62 + 0.2);
-      });
-    }
-    const ls = os.map((o, i) => vib(o.frequency, f * (i + 1), t + 0.3, 0.009, 5));
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vel, t + 0.012);
-    g.gain.setTargetAtTime(vel * 0.45, t + 0.02, 0.5);
-    g.gain.setValueAtTime(vel * 0.4, t + dur);
-    g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.35);
-    os.forEach(o => {
-      o.start(t);
-      o.stop(t + dur + 0.4);
-    });
-    ls.forEach(l => l.stop(t + dur + 0.4));
-    const n = ctx.createBufferSource();
-    n.buffer = noiseBuf;
-    const nf = ctx.createBiquadFilter();
-    nf.type = "lowpass";
-    nf.frequency.value = 900;
-    const ng = ctx.createGain();
-    ng.gain.setValueAtTime(vel * 0.25, t);
-    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-    n.connect(nf);
-    nf.connect(ng);
-    ng.connect(dst);
-    n.start(t);
-    n.stop(t + 0.05);
-  };
-  const sao = (m, t, dur, vel, dst, orn) => {
-    while (m > 81) m -= 12;
-    if (orn === "lay") {
-      const gm = m + 2;
-      const x = sample("sao", gm, t, vel * 0.6, dst, 0.06);
-      if (x) t += 0.06;
-    }
-    const x = sample("sao", m, t, vel, dst, Math.max(0.15, dur));
-    if (!x) return;
-    if (orn === "vuot") {
-      x.s.playbackRate.setValueAtTime(x.rate * Math.pow(2, -1.5 / 12), t);
-      x.s.playbackRate.exponentialRampToValueAtTime(x.rate, t + 0.12);
-    }
-    if (dur > 0.5) {
-      const l = vib(x.s.playbackRate, x.rate, t + 0.3, 0.007, 5.4);
-      l.stop(t + dur + 0.2);
-    }
-    const n = ctx.createBufferSource();
-    n.buffer = noiseBuf;
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = Math.min(2400, hz(m) * 1.5);
-    bp.Q.value = 1.2;
-    const ng = ctx.createGain();
-    ng.gain.setValueAtTime(0.0001, t);
-    ng.gain.linearRampToValueAtTime(vel * 0.16, t + 0.03);
-    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-    n.connect(bp);
-    bp.connect(ng);
-    ng.connect(dst);
-    n.start(t);
-    n.stop(t + 0.3);
-  };
-  const trung = (m, t, vel) => sample("trung", m, t, vel, bus.trung);
-  const trongcom = (t, vel, hi) => {
-    const x = sample("trongcom", hi ? TONIC + 7 + cur.key : TONIC + cur.key, t, vel, bus.drum);
-  };
-  const trong = (t, vel, lo) => sample("trong", lo ? TONIC - 24 + cur.key : TONIC - 17 + cur.key, t, vel, bus.drum);
-  const mo = (t, vel, hi) => sample("mo", hi ? 79 : 72, t, vel, bus.drum);
-  const gong = (t, vel) => {
-    const s = ctx.createBufferSource();
-    s.buffer = gongBuf;
-    const g = ctx.createGain();
-    g.gain.value = vel;
-    s.connect(g);
-    g.connect(bus.drum);
-    s.start(t);
-  };
-  const makeGong = () => {
-    const sr = ctx.sampleRate,
-      len = Math.floor(sr * 4.5),
-      b = ctx.createBuffer(1, len, sr),
-      d = b.getChannelData(0);
-    const P = [[1, 1, 3.4], [1.5, 0.45, 2.2], [2.0, 0.3, 1.6], [2.7, 0.15, 1.0]];
-    const f0 = 72;
-    for (let i = 0; i < len; i++) {
-      const t = i / sr;
-      const bloom = Math.min(1, t / 0.1);
-      let v = 0;
-      for (const [r, a, dc] of P) v += a * Math.sin(2 * Math.PI * f0 * r * (1 - 0.008 * Math.min(t, 2)) * t) * Math.exp(-t / dc);
-      d[i] = v * bloom * 0.4;
-    }
-    return b;
-  };
-  const build = () => {
-    const sr = ctx.sampleRate;
-    noiseBuf = ctx.createBuffer(1, sr, sr);
-    const nd = noiseBuf.getChannelData(0);
-    for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
-    gongBuf = makeGong();
-    const tone = ctx.createBiquadFilter();
-    tone.type = "lowpass";
-    tone.frequency.value = 4200;
-    tone.Q.value = 0.5;
-    tone.connect(out);
-    rev = ctx.createConvolver();
-    const il = Math.floor(sr * 2.2),
-      ir = ctx.createBuffer(2, il, sr);
-    for (let c = 0; c < 2; c++) {
-      const x = ir.getChannelData(c);
-      let lpv = 0;
-      for (let i = 0; i < il; i++) {
-        lpv = lpv * 0.7 + (Math.random() * 2 - 1) * 0.3;
-        x[i] = lpv * Math.pow(1 - i / il, 3);
-      }
-    }
-    rev.buffer = ir;
-    const rg = ctx.createGain();
-    rg.gain.value = 0.5;
-    rev.connect(rg);
-    rg.connect(tone);
-    const mk = (name, pan, send) => {
-      const g = ctx.createGain();
-      g.gain.value = 0;
-      let n = g;
-      if (ctx.createStereoPanner) {
-        const p = ctx.createStereoPanner();
-        p.pan.value = pan;
-        g.connect(p);
-        n = p;
-      }
-      n.connect(tone);
-      const sg = ctx.createGain();
-      sg.gain.value = send;
-      n.connect(sg);
-      sg.connect(rev);
-      bus[name] = g;
+      t = ctx.currentTime + .05;
+    src.buffer = b;
+    src.loop = true;
+    src.loopStart = .1;
+    src.loopEnd = .1 + SECS[k];
+    g.gain.setValueAtTime(0, t);
+    g.gain.setTargetAtTime(1, t, .5);
+    src.connect(g);
+    g.connect(out);
+    src.start(t, .1);
+    cur = {
+      piece: k,
+      src,
+      g
     };
-    mk("tranh", -0.1, 0.4);
-    mk("acc", -0.3, 0.3);
-    mk("bau", 0.1, 0.45);
-    mk("sao", 0.28, 0.45);
-    mk("trung", -0.35, 0.25);
-    mk("drum", 0, 0.18);
-  };
-  const PARTS = {
-    A: [A, ROOTS_A],
-    A2: [A, ROOTS_A],
-    B: [B, ROOTS_B]
-  };
-  const PIECES = {
-    menu: {
-      mode: 0,
-      key: 0,
-      bpm: 64,
-      form: ["A", "A2", "B", "A"],
-      lead: "tranh",
-      answer: "bau",
-      acc: "roll",
-      drums: 0,
-      sao: 0.22,
-      trung: 0
-    },
-    story: {
-      mode: 0,
-      key: 0,
-      bpm: 80,
-      form: ["A", "A2", "B", "A"],
-      lead: "tranh",
-      answer: "sao",
-      acc: "pluck",
-      drums: 1,
-      sao: 0.30,
-      trung: 0
-    },
-    endless: {
-      mode: 2,
-      key: 0,
-      bpm: 92,
-      form: ["B", "A", "B", "A2"],
-      lead: "tranh",
-      answer: "sao",
-      acc: "trung",
-      drums: 2,
-      sao: 0.28,
-      trung: 0.34
-    },
-    hunt: {
-      mode: 2,
-      key: 1,
-      bpm: 100,
-      form: ["B", "B", "A", "A2"],
-      lead: "bau",
-      answer: "tranh",
-      acc: "trung",
-      drums: 3,
-      sao: 0.22,
-      trung: 0.34
-    },
-    pvp: {
-      mode: 1,
-      key: -2,
-      bpm: 108,
-      form: ["A", "B", "A2", "B"],
-      lead: "sao",
-      answer: "tranh",
-      acc: "trung",
-      drums: 3,
-      sao: 0.32,
-      trung: 0.36
-    }
-  };
-  let piece = "menu",
-    P = PIECES.menu;
-  const lvl = () => ({
-    tranh: 0.55,
-    acc: 0.3,
-    bau: 0.42,
-    sao: P.sao,
-    trung: P.trung,
-    drum: P.drums ? 0.6 : 0
-  });
-  const setBus = t => {
-    const L = lvl();
-    for (const k in L) bus[k].gain.setTargetAtTime(L[k], t, 0.35);
-  };
-  const phraseStart = t => {
-    piece = want.piece || "menu";
-    P = PIECES[piece] || PIECES.menu;
-    cur.mode = P.mode;
-    cur.key = P.key;
-    cur.bpm = P.bpm;
-    cur.calm = piece === "menu";
-    setBus(t);
-  };
-  const sixteenth = () => 60 / cur.bpm / 4;
-  const tick = () => {
-    if (!ctx || ctx.state !== "running") return;
-    const ahead = ctx.currentTime + 0.2;
-    if (nextT < ctx.currentTime - 0.2) nextT = ctx.currentTime + 0.05;
-    while (nextT < ahead) {
-      play(nextT);
-      adv();
-    }
-  };
-  const adv = () => {
-    nextT += sixteenth();
-    step++;
-    if (step >= 128 || jump && step % 16 === 0) {
-      if (jump === "top") ph = 0;else if (step >= 128) ph = (ph + 1) % P.form.length;
-      step = 0;
-      jump = null;
-      phraseStart(nextT);
-    }
-  };
-  const lead = (inst, m, t, d, len, orn) => {
-    if (inst === "bau") bau(m, t, len * 0.95, 0.5, bus.bau, d >= 8 ? midi(0, 1) + 0 : null, false);else if (inst === "sao") sao(m, t, len * 0.92, 0.5, bus.sao, d >= 4 && R() < 0.5 ? "vuot" : d >= 2 && R() < 0.25 ? "lay" : null);else tranh(m, t, 0.62, bus.tranh, orn, null);
-  };
-  const play = t => {
-    const part = P.form[ph % P.form.length];
-    const [mel, roots] = PARTS[part];
-    const bar = Math.floor(step / 16),
-      st = step % 16,
-      root = roots[bar],
-      s16 = sixteenth(),
-      calm = piece === "menu";
-    if (step === 0 && ph === 0 && (piece === "hunt" || piece === "pvp")) gong(t, 0.35);
-    const inst = part === "B" ? P.answer : P.lead;
-    for (const [p, d, deg] of mel) if (p === step) {
-      const len = d * s16;
-      const m = midi(deg, 1);
-      if (calm && d <= 2 && R() < 0.5 && inst === "tranh") continue;
-      const dark = cur.mode > 0 && ((deg % 5 + 5) % 5 === 1 || (deg % 5 + 5) % 5 === 4);
-      const orn = d >= 6 ? "rung" : dark && d >= 3 && R() < 0.6 ? "nhan" : d >= 4 && R() < 0.3 ? "luyen" : null;
-      if (inst === "bau") bau(m, t, len * 0.95, 0.5, bus.bau, d >= 8 ? midi(deg + 1, 1) : null, false);else lead(inst, m, t, d, len, orn);
-      if (d >= 12) {
-        const other = inst === "tranh" ? calm ? "bau" : "sao" : "tranh";
-        if (other === "bau") bau(m, t + s16 * 2, len * 0.8, 0.32, bus.bau, midi(deg + 1, 1), false);else if (other === "sao") sao(m, t + s16 * 2, len * 0.7, 0.32, bus.sao, "vuot");
-      }
-    }
-    if (part === "A2" && st === 0 && bar % 2 === 0 && P.sao > 0) sao(midi(root + 3, 0) + 12, t, s16 * 28, calm ? 0.22 : 0.26, bus.sao, null);
-    if (P.acc === "roll") {
-      if (st === 0) [0, 3, 5].forEach((k, j) => tranh(midi(root + k, 0), t + j * 0.07, 0.3, bus.acc, null));
-    } else if (P.acc === "pluck") {
-      if (st % 4 === 0) tranh(midi(root + (st === 8 ? 3 : 0), -1), t, 0.4, bus.acc, null);
-      if (st % 4 === 2) tranh(midi(root + [3, 5, 3, 5][st / 2 % 4], 0), t, 0.26, bus.acc, null);
-    } else {
-      if (st % 4 === 0) tranh(midi(root + (st === 8 ? 3 : 0), -1), t, 0.4, bus.acc, null);
-      const pat = [0, 3, 5, 3, 7, 5, 3, 5];
-      if (st % 2 === 0) trung(midi(root + pat[st / 2], 1), t, st % 4 === 0 ? 0.46 : 0.32);
-    }
-    if (P.drums >= 1 && (st === 4 || st === 12)) mo(t, 0.26, false);
-    if (P.drums >= 1 && st === 0) trongcom(t, 0.45, false);
-    if (P.drums >= 2 && (st === 6 || st === 8)) trongcom(t, 0.38, st === 6);
-    if (P.drums >= 3) {
-      if (st === 0 && bar % 2 === 0) trong(t, 0.45, true);
-      if (st === 11 || st === 14) trongcom(t, 0.32, true);
-      if ((bar === 3 || bar === 7) && st >= 12) trongcom(t, 0.26 + 0.06 * (st - 12), true);
-    }
-  };
-  const start = (c, dest, b) => {
-    if (running) return;
-    base = b || base;
-    if (!out) {
-      ctx = c;
-      out = ctx.createGain();
-      out.gain.value = 0;
-      out.connect(dest);
-      build();
-    }
-    loadAll();
-    running = true;
-    out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(1, ctx.currentTime, 0.8);
-    nextT = ctx.currentTime + 0.1;
-    step = 0;
-    ph = 0;
-    phraseStart(nextT);
-    clearInterval(timer);
-    timer = setInterval(tick, 40);
-  };
-  const stop = () => {
-    if (!running) return;
-    running = false;
-    clearInterval(timer);
-    timer = null;
-    if (out) out.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
-  };
-  const set = w => {
-    const np = w && PIECES[w.piece] ? w.piece : "menu";
-    const was = want.piece;
-    want = {
-      piece: np
-    };
-    if (running && was !== np) jump = "top";
-  };
-  const cue = () => {};
-  const bake = (c, dest, plan, secs) => {
-    ctx = c;
-    out = ctx.createGain();
-    out.connect(dest);
-    pcache = {};
-    build();
-    want = {
-      piece: (plan[0].w || {}).piece || "menu"
-    };
-    nextT = 0.05;
-    step = 0;
-    ph = 0;
-    phraseStart(0);
-    let k = 1;
-    while (nextT < secs) {
-      while (k < plan.length && plan[k].t <= nextT) {
-        running = true;
-        if (plan[k].w) set(plan[k].w);
-        running = false;
-        k++;
-      }
-      play(nextT);
-      adv();
-    }
   };
   return {
-    start,
-    stop,
-    set,
-    cue,
-    bake,
-    put: (k, b) => {
-      smp[k] = b;
+    start(c, dest, b) {
+      base = b || base;
+      if (!ctx) {
+        ctx = c;
+        out = ctx.createBiquadFilter();
+        out.type = "lowpass";
+        out.frequency.value = 4200;
+        out.Q.value = .5;
+        out.connect(dest);
+      }
+      if (running && cur && cur.piece === want) return;
+      running = true;
+      go();
     },
-    files: () => Object.entries(SAMPLES).flatMap(([i, ns]) => ns.map(n => i + "_" + n)),
+    stop() {
+      if (!running) return;
+      running = false;
+      turn++;
+      if (cur) {
+        end(cur, .6);
+        cur = null;
+      }
+    },
+    set(w) {
+      const k = w && SECS[w.piece] ? w.piece : "menu";
+      if (k === want) return;
+      want = k;
+      if (running) go();
+    },
+    cue() {},
     state: () => ({
-      piece,
-      bpm: cur.bpm,
-      mode: cur.mode,
+      piece: want,
+      playing: cur ? cur.piece : null,
       running,
-      calm: piece === "menu",
-      phrase: P.form[ph % P.form.length],
-      bar: Math.floor(step / 16),
-      loaded: Object.keys(smp).length
+      calm: want === "menu"
     })
   };
 })();
@@ -17746,7 +17470,7 @@ const NEWER = (() => {
     }
   };
 })();
-const NET_VER = "1.1.6g";
+const NET_VER = "1.1.6h";
 const TEL_VER = NET_VER;
 function hash8(x) {
   let h = 2166136261;
@@ -17767,7 +17491,8 @@ const TEL = (() => {
   };
   let st = load();
   let paused = false,
-    busy = false;
+    busy = false,
+    faults = 0;
   const save = () => {
     try {
       localStorage.setItem("homa_tel", JSON.stringify(st));
@@ -17954,7 +17679,7 @@ const TEL = (() => {
     } else push(2, k, o);
   };
   if (typeof document !== "undefined") {
-    const beat = () => st.out.length && Date.now() - st.out[0].t >= (joined() ? 25 : 10) * 60e3;
+    const beat = () => st.out.length && Date.now() - st.out[0].t >= (joined() ? 50 : 15) * 60e3;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && (beat() || !joined() && st.out.length >= 20)) send(true);
     });
@@ -17978,17 +17703,30 @@ const TEL = (() => {
     save();
     if (n) setTimeout(() => send(), 1500);
   }
+  const wipe = async () => {
+    for (const id of [...(st.del || [])]) {
+      const ok = await fetch(TEL_URL + "/forget", {
+        method: "POST",
+        body: JSON.stringify({
+          id
+        }),
+        headers: {
+          "content-type": "text/plain"
+        }
+      }).then(r => r.ok).catch(() => false);
+      if (!ok) return false;
+      st.del = st.del.filter(x => x !== id);
+      save();
+    }
+    return true;
+  };
+  if (typeof document !== "undefined" && (st.del || []).length) setTimeout(wipe, 3e3);
   return {
     ready: () => !!TEL_URL,
     id: () => st.id,
     state: l => st["l" + l] || null,
     agreedVer: l => st["v" + l] || (st["l" + l] === "yes" ? "1.1.0" : null),
-    shouldAsk: () => !!TEL_URL && (!st.l2 && st.l1 !== "no" || st.l2 === "yes" && (st.v2 || "") < NET_VER) && st.later2 !== TEL_VER,
     netOk: () => st.l2 === "yes" && (st.v2 || "") >= NET_VER,
-    later: () => {
-      st.later2 = TEL_VER;
-      save();
-    },
     stateAll: () => st.l1 === "yes" && st.l2 === "yes" ? "yes" : st.l1 === "yes" || st.l2 === "yes" ? "part" : null,
     consentAll(yes, extra) {
       [1, 2].forEach(l => this.consent(l, yes, extra));
@@ -18008,28 +17746,21 @@ const TEL = (() => {
         send();
       }
     },
-    forget: () => {
+    forget: keep => {
       const id = st.id;
       st = {
-        id: newId(),
+        id: keep ? id : newId(),
         seq: 0,
         out: [],
         chars: {},
         nChar: 0,
         l1: "no",
-        l2: "no"
+        l2: "no",
+        ce: CONSENT_EPOCH,
+        del: [...new Set([...(st.del || []), id])]
       };
       save();
-      if (TEL_URL) return fetch(TEL_URL + "/forget", {
-        method: "POST",
-        body: JSON.stringify({
-          id
-        }),
-        headers: {
-          "content-type": "text/plain"
-        }
-      }).then(r => r.ok).catch(() => false);
-      return Promise.resolve(false);
+      return wipe();
     },
     dropChar: cid => {
       delete st.chars[cid];
@@ -18086,8 +17817,8 @@ const TEL = (() => {
         }
       }).then(r => r.ok).catch(() => false);
     },
-    parcel() {
-      if (paused || busy || !st.out.length || Date.now() < hold) return null;
+    parcel(force) {
+      if (paused || busy || !st.out.length || Date.now() < hold || !force && !this.dueEv()) return null;
       joinedAt = Date.now();
       const batch = st.out.slice(0, 200);
       busy = true;
@@ -18107,6 +17838,40 @@ const TEL = (() => {
           } else wait(j && j.wait);
         }
       };
+    },
+    dueEv: () => st.out.length >= 120 || st.out.length > 0 && (Date.now() - st.out[0].t >= 28 * 60e3 || st.out.some(e => e.k === "consent")),
+    fault(msg) {
+      try {
+        const m = String(msg || "").slice(0, 400);
+        if (st.l2 !== "yes" || m.length < 3 || /^Script error/.test(m) || faults >= 5) return;
+        const day = new Date().toISOString().slice(0, 10),
+          k = hash8(m);
+        if ((st.err || {}).d !== day) st.err = {
+          d: day,
+          l: []
+        };
+        if (st.err.l.includes(k)) return;
+        st.err.l.push(k);
+        faults++;
+        save();
+        const u = navigator.userAgent,
+          b = /Firefox\/(\d+)/.exec(u) || /Edg\/(\d+)/.exec(u) || /SamsungBrowser\/(\d+)/.exec(u) || /Chrome\/(\d+)/.exec(u) || /Version\/(\d+)[^ ]* .*Safari/.exec(u),
+          n = /Firefox/.test(u) ? "Firefox" : /Edg/.test(u) ? "Edge" : /Samsung/.test(u) ? "Samsung" : /Chrome/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "other";
+        fetch(TEL_URL + "/x", {
+          method: "POST",
+          keepalive: true,
+          headers: {
+            "content-type": "text/plain"
+          },
+          body: JSON.stringify({
+            v: TEL_VER,
+            g: CHANGE_LOGS[0].ver,
+            id: st.id,
+            msg: m,
+            br: `${n} ${b ? b[1] : ""}${matchMedia("(pointer:coarse)").matches ? " touch" : ""}`
+          })
+        }).catch(() => {});
+      } catch (e) {}
     },
     count: () => st.out.length,
     owes: () => st.out.some(e => e.k === "consent"),
@@ -18161,7 +17926,13 @@ const BOARD = (() => {
     st.hits = [];
     save();
   }
-  const hidOf = cid => hash28("poh-hero:" + cid);
+  const hidOf = cid => hash28("poh-hero:" + cid),
+    SHUT = ["clock", "replay", "forged", "locked"],
+    shut = hid => SHUT.includes((st.off || {})[hid]);
+  if (st.cloudOff) {
+    delete st.cloudOff;
+    save();
+  }
   let leaving = false;
   const post = (path, o) => {
     const body = JSON.stringify({
@@ -18234,8 +18005,8 @@ const BOARD = (() => {
     }, at - Date.now());
   };
   const get = path => fetch(TEL_URL + path).then(r => r.json()).then(NEWER.see).catch(() => null);
-  const GAP = 10 * 60e3,
-    MIN = 5 * 60e3;
+  const MIN = 5 * 60e3;
+  let GAP = 15 * 60e3;
   const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   let cloudBusy = false;
   const sig = p => `${cardHash(heroCard(p)).slice(0, 14)}:${p.cl || 1}:${p.masteryLv || 0}:${(p.buffs || []).map(b => b.id).join()}:${p.av || ""}`;
@@ -18248,7 +18019,7 @@ const BOARD = (() => {
   });
   st.off = st.off || {};
   const heed = (hid, j) => {
-    const w = j && ["clock", "replay", "forged", "locked", "progress"].includes(j.error) ? j.error : null;
+    const w = j && [...SHUT, "progress"].includes(j.error) ? j.error : null;
     if (w) {
       const was = st.off[hid];
       st.off[hid] = w;
@@ -18394,7 +18165,7 @@ const BOARD = (() => {
   let syncing = null,
     syncT = 0,
     syncHold = 0;
-  const LONG = 110;
+  const LONG = 300;
   const oldTk = p => {
     const t = p.tk;
     return !!(t && t.s && Number.isInteger(t.k) && (t.nx ? t.nx.k : t.k) < ((st.top || {})[hidOf(p.charId)] || 0));
@@ -18403,7 +18174,7 @@ const BOARD = (() => {
     const t = p.tk,
       hid = hidOf(p.charId),
       q = [];
-    if (["clock", "replay", "forged", "locked"].includes(st.off[hid])) return q;
+    if (shut(hid)) return q;
     if (t && t.pv) q.push({
       p: "/b/ticket",
       hid,
@@ -18429,27 +18200,97 @@ const BOARD = (() => {
       rate: t.rate,
       log: t.log,
       bs: t.bs,
-      cs: t.cs
+      cs: t.cs,
+      done: receipts(hid)
     });
     return q;
   };
   const syncDue = p => {
     if (Date.now() < syncHold) return false;
-    const t = p.tk;
-    return !t || !t.s || oldTk(p) || !t.nx && t.n >= LONG || Date.now() - syncT >= GAP && (t.n > 0 || st.out.length > 0 || TEL.count() > 0 || (st.cl[hidOf(p.charId)] || {}).h !== stateOf(p));
+    const t = p.tk,
+      hid = hidOf(p.charId);
+    if (shut(hid)) return Date.now() - ((st.cl[hid] || {}).tryT || 0) >= 864e5 && (st.cl[hid] || {}).h !== stateOf(p);
+    return !t || !t.s || oldTk(p) || !t.nx && t.n >= LONG || Date.now() - syncT >= GAP && (t.n > 0 || st.out.length > 0 || TEL.dueEv() || (st.cl[hid] || {}).h !== stateOf(p));
+  };
+  st.owe = st.owe || {};
+  const owe = (hid, x, pr) => {
+    if (!pr || !pr.own) return;
+    const l = pr.l || [],
+      q = l.map(([i, s]) => ({
+        b: (x.bs || []).find(b => b && b.i === i),
+        s
+      })).filter(y => y.b);
+    st.owe[hid] = [...(st.owe[hid] || []).filter(o => o.k !== pr.k), {
+      k: pr.k,
+      own: pr.own,
+      l: l.map(y => y[0]),
+      r: {},
+      q,
+      cs: (x.cs || []).filter(c => q.some(y => y.b.c === c.h)).map(c => ({
+        h: c.h,
+        i: c.i
+      }))
+    }].slice(-6);
+    save();
+  };
+  const receipts = hid => (st.owe[hid] || []).filter(o => !o.q.length).map(o => ({
+    k: o.k,
+    own: o.own,
+    l: o.l,
+    r: o.l.map(i => o.r[i] || "")
+  }));
+  const shown = (hid, x, j) => {
+    if (j && j.ok && x.done && x.done.length) {
+      const ks = new Set(x.done.map(o => o.k));
+      st.owe[hid] = (st.owe[hid] || []).filter(o => !ks.has(o.k));
+      save();
+    }
   };
   let proving = false;
   const prove = async hid => {
     if (proving) return;
     proving = true;
     try {
-      for (let i = 0; i < 12; i++) {
+      for (let n = 0; n < 60; n++) {
+        const o = (st.owe[hid] || []).find(o => o.q.length);
+        if (!o || shut(hid)) break;
+        let acts = 0;
+        const l = [];
+        for (const y of o.q) {
+          if (l.length && acts + y.b.a.length > 120) break;
+          acts += y.b.a.length;
+          l.push({
+            b: y.b,
+            s: y.s,
+            c: (o.cs.find(c => c.h === y.b.c) || {}).i
+          });
+        }
         const j = await post("/b/proof", {
-          hid
+            hid,
+            k: o.k,
+            l,
+            p: o.p
+          }),
+          drop = () => {
+            st.owe[hid] = (st.owe[hid] || []).filter(x => x !== o);
+          };
+        if (!j || j._status >= 429 || j.error === "net" || j.error === "busy") break;
+        heed(hid, j.error ? j : null);
+        if (!j.ok || j.bad) {
+          drop();
+          save();
+          continue;
+        }
+        const seen = new Set();
+        (j.r || []).forEach(([i, g]) => {
+          o.r[i] = g;
+          seen.add(i);
         });
-        heed(hid, j && j.error ? j : null);
-        if (!j || !j.ok || !j.more) break;
-        await new Promise(r => setTimeout(r, 400));
+        o.q = o.q.filter(y => !seen.has(y.b.i));
+        o.p = j.p || undefined;
+        if (!seen.size && !j.p) drop();
+        save();
+        await new Promise(r => setTimeout(r, 250));
       }
     } finally {
       proving = false;
@@ -18463,12 +18304,13 @@ const BOARD = (() => {
         q.push(x);
         use.push(f);
       };
-    const ev = TEL.parcel();
+    const off = shut(hid),
+      ev = off ? null : TEL.parcel(!!o.now);
     if (ev) put({
       p: "/e",
       ev: ev.ev
     }, ev.done);
-    const mine = busy || Date.now() < holdB ? [] : st.out.filter(e => e.hid === hid).slice(0, 50);
+    const mine = off || busy || Date.now() < holdB ? [] : st.out.filter(e => e.hid === hid).slice(0, 50);
     if (mine.length) put({
       p: "/b/log",
       hid,
@@ -18492,11 +18334,15 @@ const BOARD = (() => {
           missB = 0;
         }
       }
-      if (j && j.ok) ticketTold.forEach(f => f(p.charId, j, x.k));
-      if (j && j.ok && j.prove) setTimeout(() => prove(hid), 1500);
+      if (j && j.ok) {
+        shown(hid, x, j);
+        owe(hid, x, j.prove);
+        ticketTold.forEach(f => f(p.charId, j, x.k));
+        if ((st.owe[hid] || []).some(o => o.q.length)) setTimeout(() => prove(hid), 1500);
+      }
     }));
     const cl = st.cl[hid] || {},
-      body = !st.moved[hid] && !st.cloudOff && o.save !== false ? bodyOf(p) : null,
+      body = !st.moved[hid] && o.save !== false && (!off || Date.now() - (cl.tryT || 0) >= 864e5) ? bodyOf(p) : null,
       h = body && stateOf(p);
     if (body && (h !== cl.h || !st.rc[hid])) {
       const z = await pack(body).catch(() => null);
@@ -18523,9 +18369,10 @@ const BOARD = (() => {
     };
     syncT = Date.now();
     const j = await post("/sync", {
-        q
-      }),
-      a = j && Array.isArray(j.a) ? j.a : null;
+      q
+    });
+    if (j) GAP = (j.ease ? 30 : 15) * 60e3;
+    const a = j && Array.isArray(j.a) ? j.a : null;
     if (!a) {
       syncHold = Date.now() + Math.max(60e3, j && j.wait || 0);
     }
@@ -18543,6 +18390,7 @@ const BOARD = (() => {
       error: "net"
     };
   };
+  const shut2 = j => SHUT.includes(j.error);
   const copied = (p, hid, h, j) => {
     if (j && j.ok) {
       if (j.rc) st.rc[hid] = j.rc;
@@ -18551,7 +18399,13 @@ const BOARD = (() => {
         h,
         tryT: Date.now()
       };
-    } else if (j && j.error === "owner") setMoved(hid);else if (later(j) || j.error === "rate") hold(p, Math.max(j && j.wait || 0, j && j.error === "rate" ? 1e3 : 5 * 60e3) + 300);
+    } else if (j && j.error === "owner") setMoved(hid);else if (j && j.error === "check") {
+      st.cl[hid] = {
+        ...(st.cl[hid] || {}),
+        no: j.why || "hero"
+      };
+      hold(p, 60 * 60e3);
+    } else if (j && shut2(j)) heed(hid, j);else if (later(j) || j.error === "rate") hold(p, Math.max(j && j.wait || 0, j && j.error === "rate" ? 1e3 : 5 * 60e3) + 300);
     save();
   };
   const sync = (p, o = {}) => {
@@ -18560,6 +18414,15 @@ const BOARD = (() => {
     return syncing = runSync(p, o).finally(() => {
       syncing = null;
     });
+  };
+  const got = (j, rc) => {
+    st.rc[j.hid] = rc;
+    st.cl[j.hid] = {
+      t: j.t
+    };
+    delete st.owe[j.hid];
+    if (j.off) st.off[j.hid] = j.off;else delete st.off[j.hid];
+    held(j.hid, j);
   };
   const later = j => !j || j.error === "net" || j._status >= 500;
   const sendHits = () => hitting || (hitting = (async () => {
@@ -18723,7 +18586,7 @@ const BOARD = (() => {
         ...(st.gone || {}),
         [hid]: 1
       };
-      ["rc", "pub", "sent", "bad", "cl", "sea", "won", "moved", "odd", "net"].forEach(k => {
+      ["rc", "pub", "sent", "bad", "cl", "sea", "won", "moved", "odd", "net", "owe", "back", "off"].forEach(k => {
         if (st[k]) delete st[k][hid];
       });
       if (!TEL_URL || !yes && !known) {
@@ -18735,7 +18598,7 @@ const BOARD = (() => {
       }
       st.del = [...(st.del || []).filter(x => x !== hid), hid];
       save();
-      return drop(hid, yes && !st.cloudOff ? JSON.stringify({
+      return drop(hid, yes ? JSON.stringify({
         ...p,
         era: ERA,
         bal: BAL,
@@ -18916,30 +18779,10 @@ const BOARD = (() => {
       hid,
       why
     }),
-    cloudOn: () => TEL.state(2) === "yes" && !!TEL_URL && !st.cloudOff,
-    cloudTell: () => TEL.state(2) === "yes" && !!TEL_URL && !st.cloudOff && !st.cloudTold && TEL.agreedVer(2) < "1.1.3c",
-    cloudTold: () => {
-      st.cloudTold = 1;
-      save();
-    },
-    cloudSet(on, cid) {
-      st.cloudTold = 1;
-      if (on) {
-        delete st.cloudOff;
-        save();
-        return Promise.resolve(true);
-      }
-      st.cloudOff = 1;
-      const hid = hidOf(cid);
-      delete st.cl[hid];
-      save();
-      return post("/b/save", {
-        hid,
-        drop: 1
-      }).then(j => !!(j && j.ok));
-    },
+    cloudOn: () => TEL.state(2) === "yes" && !!TEL_URL,
     cloudInfo: cid => ({
       t: (st.cl[hidOf(cid)] || {}).t || 0,
+      no: (st.cl[hidOf(cid)] || {}).no || null,
       moved: !!st.moved[hidOf(cid)]
     }),
     cloudFresh: p => (st.cl[hidOf(p.charId)] || {}).h === stateOf(p),
@@ -18957,13 +18800,19 @@ const BOARD = (() => {
       return post("/b/where", {
         hid
       }).then(j => {
-        if (j && j.ok && (j.off || ["clock", "replay", "forged", "locked"].includes(st.off[hid]))) {
+        if (j && j.ok && (j.off || shut(hid))) {
           heed(hid, j.off ? {
             error: j.off
           } : {
             ok: 1
           });
           offTold.forEach(f => f(hid));
+        }
+        if (j && j.ok) {
+          st.back = {
+            ...(st.back || {}),
+            [hid]: j.back || 0
+          };
         }
         if (j && j.ok && j.mine === 0) setMoved(hid);else if (j && j.ok && j.mine === 1 && st.moved[hid]) {
           delete st.moved[hid];
@@ -18977,7 +18826,7 @@ const BOARD = (() => {
       const hid = hidOf(p.charId),
         c = st.cl[hid] || {};
       if (st.moved[hid] || c.h === stateOf(p)) return;
-      const w = 60e3 - (Date.now() - (c.tryT || 0));
+      const w = 3 * 60e3 - (Date.now() - (c.tryT || 0));
       if (w > 0) {
         hold(p, w);
         return;
@@ -19015,41 +18864,67 @@ const BOARD = (() => {
         cloudBusy = false;
       });
     },
-    find: code => post("/b/restore", {
+    find: (code, k) => post("/b/restore", {
       rc: normCode(code),
+      k,
       z: 1
     }).then(opened),
-    take: code => flushAll().then(() => post("/b/restore", {
+    take: (code, k) => flushAll().then(() => post("/b/restore", {
       rc: normCode(code),
+      k,
       take: 1,
       z: 1
     })).then(opened).then(j => {
-      if (j && j.ok) {
-        st.rc[j.hid] = normCode(code);
-        st.cl[j.hid] = {
-          t: j.t
-        };
-        held(j.hid, j);
-      }
+      if (j && j.ok) got(j, normCode(code));
       return j;
     }),
+    recode(cid) {
+      const hid = hidOf(cid);
+      return post("/b/code", {
+        hid
+      }).then(j => {
+        if (j && j.ok && j.rc) {
+          st.rc[hid] = j.rc;
+          save();
+        } else if (j && j.error === "owner") setMoved(hid);
+        return j;
+      });
+    },
+    backTill: cid => (st.back || {})[hidOf(cid)] || 0,
+    fetchBack(cid, look) {
+      return post("/b/restore", {
+        hid: hidOf(cid),
+        back: 1,
+        take: look ? 0 : 1,
+        z: 1
+      }).then(opened).then(j => {
+        if (j && j.ok && !look) got(j, j.rc);
+        return j;
+      });
+    },
     claim(cid) {
       const hid = hidOf(cid),
-        rc = st.rc[hid];
-      if (!rc) return Promise.resolve({
-        ok: 0,
-        error: "code"
-      });
+        rc = st.rc[hid],
+        back = () => this.backTill(cid) > Date.now() ? this.fetchBack(cid) : Promise.resolve({
+          ok: 0,
+          error: "code"
+        });
+      if (!rc) return back();
       return this.take(rc).then(j => j && j.error === "nosave" ? post("/b/recover", {
         hid,
         rc
       }).then(k => {
         if (k && k.ok) held(hid, k);
         return k;
-      }) : j);
+      }) : j && j.error === "code" ? back() : j);
     },
+    shutNow: cid => shut(hidOf(cid)),
+    owes: cid => (st.owe[hidOf(cid)] || []).reduce((n, o) => n + o.q.length, 0),
     forgetLocal: () => {
       st.rc = {};
+      st.top = {};
+      st.odd = {};
+      st.owe = {};
       st.pub = {};
       st.sent = {};
       st.bad = {};
@@ -20108,26 +19983,6 @@ function loadFromLS() {
   }
   return null;
 }
-function exportJSON(p) {
-  const q = {
-      ...p,
-      era: ERA,
-      bal: BAL,
-      saveVersion: SAVE_VERSION
-    },
-    b = new Blob([JSON.stringify({
-      ...q,
-      sum: fileSum(q)
-    }, null, 2)], {
-      type: "application/json"
-    });
-  const u = URL.createObjectURL(b);
-  const a = document.createElement("a");
-  a.href = u;
-  a.download = `homa_save_${Date.now()}.json`;
-  a.click();
-  URL.revokeObjectURL(u);
-}
 let _speed = null;
 function getSpeedPref() {
   if (_speed === null) try {
@@ -20201,209 +20056,6 @@ function newPlayer(elemId, hero) {
     essence: 0,
     huntClears: {},
     endlessMilestone: 0
-  };
-}
-const fileSum = p => {
-  const {
-    sum,
-    ...q
-  } = JSON.parse(JSON.stringify(p));
-  return hash28("poh-file:" + JSON.stringify(Object.fromEntries(Object.keys(q).sort().map(k => [k, q[k]]))));
-};
-function trueArt(a) {
-  try {
-    const sc = SCHOOL_MAP[a.schoolId],
-      t2 = (a.tier || 1) >= 2,
-      A = SCHOOL_MAP[a.schoolIdA || a.schoolId],
-      B = SCHOOL_MAP[a.schoolIdB];
-    if (!sc || !RARITIES.includes(a.rarity) || ![1, 2].includes(a.tier || 1) || !Array.isArray(a.moves) || a.moves.length !== 3 || t2 && (!A || !B || A.id !== sc.id)) return null;
-    const key = artKey(a),
-      own = a.moves.map((m, i) => {
-        const k = moveKeyOf(m, i);
-        if (k.startsWith("t2:")) {
-          const [, x, y] = k.split(":").map(Number);
-          if (!t2 || MARTIAL_SCHOOLS[x] !== A || MARTIAL_SCHOOLS[y] !== B || m.parentA.slot !== i) return null;
-        }
-        return baseMoveFor(key, i, k);
-      });
-    if (own.some(m => !m)) return null;
-    const tb = martialBranches({
-      ...a,
-      moves: own
-    });
-    const moves = own.map((b, i) => {
-      const m = a.moves[i],
-        lv = m.skillLv || 0,
-        br = m.br || {};
-      if (!whole(lv, 0, 15) || Object.keys(br).some(L => +L > lv || !tb?.[i]?.[L]?.some(o => o.n === br[L]))) throw 0;
-      return {
-        ...levelMove(b, i, lv, br, tb),
-        id: m.id || uid(),
-        currentCd: 0
-      };
-    });
-    return {
-      ...a,
-      scaleStat: sc.scaleStat,
-      desc: sc.desc,
-      tags: sc.tags || [],
-      moves,
-      baseMoves: own.map((m, i) => ({
-        ...m,
-        currentCd: 0,
-        skillLv: 0,
-        id: a.baseMoves?.[i]?.id || m.id
-      }))
-    };
-  } catch (e) {
-    return null;
-  }
-}
-const sameSkills = (a, b) => a.moves.every((m, i) => MOVE_CMP.every(k => {
-  const x = m[k],
-    y = b.moves[i][k];
-  return typeof x === "number" || typeof y === "number" ? Math.abs((+x || 0) - (+y || 0)) < .02 : JSON.stringify(x ?? null) === JSON.stringify(y ?? null) || !x && !y;
-}));
-const SPECIALS = ["skillbook", "enhance_stone", "reforge_stone", "reset_pill", "pill"];
-function saveProblems(raw, p) {
-  const out = [],
-    add = (what, why, name, on, fix, at) => out.push({
-      what,
-      why,
-      name: name || null,
-      on: !!on,
-      fix: fix || null,
-      at
-    }),
-    n0 = v => v == null || whole(v, 0, 1e9);
-  if (raw.sum != null && raw.sum !== fileSum(raw)) add("file", "sum");
-  const cl = raw.cl ?? 1,
-    ml = raw.masteryLv ?? 0;
-  if (!whole(cl, 1, MAX_CHAR_LV)) add("hero", "level");else if (blessProblem((raw.buffs || []).map(b => b && b.id), cl)) add("hero", "blessings");
-  if (!whole(ml, 0, MAX_MASTERY) || Object.values(raw.factionLevels || {}).some(v => !whole(v, -MAX_MASTERY, MAX_MASTERY))) add("hero", "proficiency");
-  if ([raw.exp, raw.masteryExp].some(v => v != null && !(typeof v === "number" && v >= 0 && v < 1e9))) add("hero", "exp");
-  ["essence", "resetPills"].forEach(k => n0(raw[k]) || add("bag", "amount", k, false, "zero", [k]));
-  Object.entries(raw.dustStore || {}).forEach(([k, v]) => n0(v) || add("bag", "amount", "dust", false, "zero", ["dustStore", k]));
-  const ac = raw.achievements || {};
-  if (Object.values(ac).some(v => !n0(v)) || (ac.endlessBest || 0) > 1e5 || raw.endlessAt != null && !whole(raw.endlessAt, 1, (ac.endlessBest || 0) + 1)) add("hero", "progress");
-  if (progressDoubt({
-    cl,
-    ml,
-    exp: raw.exp,
-    fl: raw.factionLevels,
-    k: ac.kills,
-    s: ac.stages,
-    b: ac.endlessBest
-  })) add("hero", "progress");
-  if (Object.entries(raw.huntClears || {}).some(([k, v]) => !HUNT_GROUPS.some(g => g.id === k) || !whole(v, -1, 3))) add("hero", "progress");
-  (raw.pills || []).forEach((x, i) => x && whole(x.rank, 0, 8) || add("bag", "unknown", x, false, "drop", ["pills", i]));
-  const eq = raw.equips || [],
-    inv = raw.inventory || [];
-  if (!Array.isArray(eq) || eq.length > 6 || !Array.isArray(inv) || inv.length > 5000) {
-    add("file", "shape");
-    return out;
-  }
-  const twins = new Map(),
-    gear = (e, on, at) => {
-      let w = null;
-      try {
-        w = on && EQUIP_SLOTS[at[1]]?.id !== e.slot ? "slot" : gearProblem(e);
-      } catch (x) {
-        w = "lines";
-      }
-      if (w) {
-        add("gear", w, e, on, "drop", at);
-        return;
-      }
-      if (gearRolls(e.rarity, e.level || 0) >= 3) {
-        const k = [e.slot, e.rarity, e.mainStat, e.setId, ...e.allSubStats.map(s => `${s.key}:${s.val}:${s.rolls || 0}`)].join("|");
-        if (twins.has(k)) add("gear", "twin", e, on, "drop", at);
-        twins.set(k, 1);
-      }
-    };
-  const A = (raw.bal || 0) < 1 ? p : raw,
-    own = A === raw,
-    art = (a, on, at) => {
-      const t = trueArt(a);
-      if (!t) add("art", "made", a, on, own && "drop", at);else if (!sameSkills(a, t)) add("art", "numbers", a, on, own && "redo", at);
-    };
-  eq.forEach((e, i) => e && gear(e, true, ["equips", i]));
-  if (A.martial) art(A.martial, true, ["martial"]);
-  if (!own) (p.inventory || []).forEach(it => it && it.type === "martial" && art(it));
-  inv.forEach((it, i) => {
-    const at = ["inventory", i];
-    if (!it || typeof it !== "object") {
-      add("bag", "unknown", null, false, "drop", at);
-      return;
-    }
-    if (it.type === "equip") gear(it, false, at);else if (it.type === "martial") {
-      if (own) art(it, false, at);
-    } else if (!SPECIALS.includes(it.subtype) || it.subtype === "skillbook" && !whole(it.tier, 1, 3)) add("bag", "unknown", it, false, "drop", at);else if (it.count != null && !whole(it.count, 1, 1e6)) add("bag", "amount", it, false, "drop", at);
-  });
-  return out;
-}
-const mendable = bad => bad.length > 0 && bad.every(b => b.fix);
-function mendFile(raw, bad) {
-  const q = JSON.parse(JSON.stringify(raw)),
-    gone = {
-      equips: null,
-      inventory: undefined,
-      pills: undefined,
-      martial: null
-    };
-  delete q.sum;
-  bad.forEach(({
-    fix,
-    at: [k, i]
-  }) => {
-    const deep = i != null;
-    if (fix === "zero") deep ? q[k][i] = 0 : q[k] = 0;else if (fix === "redo") deep ? q[k][i] = trueArt(q[k][i]) : q[k] = trueArt(q[k]);else deep ? q[k][i] = gone[k] : q[k] = gone[k];
-  });
-  ["inventory", "pills"].forEach(k => {
-    if (Array.isArray(q[k])) q[k] = q[k].filter(x => x != null);
-  });
-  return q;
-}
-function readFile(raw) {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw) || !raw.elemId || !ELEM_MAP[raw.elemId]) return {
-    none: "save"
-  };
-  if (oldEra(raw)) return {
-    none: "era"
-  };
-  if ((raw.saveVersion || 0) > SAVE_VERSION || (raw.bal || 0) > BAL || (raw.era || 1) > ERA) return {
-    none: "newer"
-  };
-  let bad,
-    p = null;
-  try {
-    const {
-      sum,
-      _imported,
-      ...q
-    } = JSON.parse(JSON.stringify(raw));
-    p = migrateSave(q);
-    bad = saveProblems(raw, p);
-  } catch (e) {
-    return {
-      none: "save"
-    };
-  }
-  if (!isPlayerSave(p)) return {
-    none: "save"
-  };
-  if (!bad.length) {
-    const f = a => a && a.type === "martial" ? trueArt(a) || a : a;
-    p.martial = f(p.martial);
-    p.inventory = (p.inventory || []).map(f);
-  }
-  return {
-    p,
-    bad,
-    n: {
-      gear: [...(p.equips || []), ...(p.inventory || [])].filter(x => x && x.type === "equip").length,
-      arts: [p.martial, ...(p.inventory || [])].filter(x => x && x.type === "martial").length
-    }
   };
 }
 function Win({
@@ -25702,9 +25354,14 @@ function BattleView({
     fx: playerEffects(run),
     info: pInfo,
     acting: nextKey === "player",
-    sub: React.createElement(React.Fragment, null, `Lv.${cl}`, React.createElement("span", null, " \xB7 "), React.createElement("span", null, REALMS[rr]), React.createElement("span", null, " \xB7 "), React.createElement("b", {
-      className: "c-g"
-    }, `Power ${pw}`))
+    sub: React.createElement(React.Fragment, null, `Lv.${cl}`, React.createElement("span", {
+      className: "ph-x"
+    }, " \xB7 "), React.createElement("span", {
+      className: "ph-x"
+    }, REALMS[rr]), React.createElement("span", null, " \xB7 "), React.createElement("b", {
+      className: "c-g",
+      title: pw
+    }, `Power ${shortPow(pw)}`))
   })), React.createElement("div", {
     className: "skills2",
     style: {
@@ -25889,37 +25546,6 @@ function BattleView({
     elem: elem?.id
   })))));
 }
-function FileButton({
-  label,
-  accept = ".json",
-  onText,
-  className = "btn btn--sm"
-}) {
-  const ref = useRef(null);
-  return React.createElement(React.Fragment, null, React.createElement("button", {
-    type: "button",
-    className: className,
-    onClick: () => ref.current && ref.current.click()
-  }, label), React.createElement("input", {
-    className: "hide",
-    ref: ref,
-    type: "file",
-    accept: accept,
-    tabIndex: -1,
-    "aria-hidden": "true",
-    onChange: e => {
-      const inp = e.target;
-      const f = inp.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        onText(String(ev.target.result || ""));
-        inp.value = "";
-      };
-      r.readAsText(f);
-    }
-  }));
-}
 function ConfirmModal({
   title,
   children,
@@ -25945,7 +25571,6 @@ function ConfirmModal({
 function DeleteCharModal({
   p,
   shares,
-  onExport,
   onConfirm,
   onCancel
 }) {
@@ -25955,9 +25580,6 @@ function DeleteCharModal({
     role: "alertdialog",
     onClose: onCancel,
     foot: React.createElement(React.Fragment, null, React.createElement("button", {
-      className: "btn",
-      onClick: onExport
-    }, "Export the save first"), React.createElement("button", {
       className: "btn",
       onClick: onCancel
     }, "Cancel"), React.createElement("button", {
@@ -25973,7 +25595,7 @@ function DeleteCharModal({
     className: "c-2"
   }, `Lv.${p.cl || 1}`)), React.createElement("ul", {
     className: "tel-ul"
-  }, React.createElement("li", null, "Gear, arts, progress and achievements are erased from this browser, with the backup."), React.createElement("li", null, "It leaves the Hero Board and the season boss ranking. Its recovery code stops working."), shares && React.createElement("li", null, "One copy of its play data, without its name, stays on the server for balance work, for at most 12 months. Settings \u2192 Play data deletes that too.")), React.createElement("label", {
+  }, React.createElement("li", null, "Gear, arts, progress and achievements are erased from this browser, with the backup."), React.createElement("li", null, "It leaves the Hero Board and the season boss ranking. Its recovery code stops working."), shares && React.createElement("li", null, "One copy of its play data, without its name, stays on the server for balance work, for 120 days.")), React.createElement("label", {
     className: "fb-chk"
   }, React.createElement("input", {
     type: "checkbox",
@@ -25981,159 +25603,27 @@ function DeleteCharModal({
     onChange: e => setSure(e.target.checked)
   }), React.createElement("span", null, "I understand that this cannot be undone")));
 }
-function downloadText(text, name) {
-  const b = new Blob([text], {
-    type: "text/plain"
-  });
-  const u = URL.createObjectURL(b);
-  const a = document.createElement("a");
-  a.href = u;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 1000);
-}
-const FILE_WHY = {
-  file: {
-    sum: "Changed after it was exported",
-    shape: "Parts are missing"
-  },
-  hero: {
-    level: "Level is not possible",
-    blessings: "Blessings do not match the level",
-    proficiency: "Proficiency is not possible",
-    exp: "EXP is not possible",
-    progress: "Progress is not possible"
-  },
-  bag: {
-    amount: "Amount is not possible",
-    unknown: "Not an item of this game"
-  },
-  art: {
-    made: "No such art in the game",
-    numbers: "Skill numbers do not match its level"
-  },
-  gear: {
-    rarity: "Rarity does not exist",
-    slot: "Wrong slot",
-    main: "Main stat not possible in this slot",
-    level: "Level above the limit of its rarity",
-    enhanced: "Enhanced before +15",
-    set: "Set does not exist",
-    lines: "Substats not possible on this piece",
-    reforge: "Reforged before +15",
-    rolls: "Substats raised too often for its level",
-    value: "Substat outside the possible range",
-    twin: "Copy of another piece"
-  }
-};
-const FILE_FIX = {
-    drop: "Left out",
-    redo: "Worked out again",
-    zero: "Set to 0"
-  },
-  FILE_SUM = {
-    essence: "Trophies",
-    resetPills: "Attunement Stone",
-    dust: "Dust"
-  };
-function FileReport({
-  bad,
-  onClose,
-  onMend
-}) {
-  const WHAT = {
-      file: "The file",
-      hero: "The hero",
-      bag: "The bag"
-    },
-    ok = mendable(bad),
-    rows = [],
-    seen = new Map();
-  [...bad].sort((a, b) => !!a.fix - !!b.fix).forEach(b => {
-    const w = b.why.split(":"),
-      it = b.name && typeof b.name === "object" ? b.name : null,
-      t = FILE_SUM[b.name] || (it ? gearLabel(it) || WHAT[b.what] || "Item" : WHAT[b.what] || "Item"),
-      why = w[1] ? `${STAT_LABEL[w[1]] || w[1]}: ${FILE_WHY.gear.value}` : FILE_WHY[b.what][w[0]],
-      k = t + (it && it.rarity || "") + why;
-    if (seen.has(k)) seen.get(k).n++;else {
-      const r = {
-        t,
-        why,
-        n: 1,
-        it,
-        fix: b.fix
-      };
-      seen.set(k, r);
-      rows.push(r);
-    }
-  });
-  const top = rows.slice(0, 5);
-  return React.createElement(Win, {
-    title: ok ? "Parts of this file are not valid" : "This file cannot be loaded",
-    cls: "badf-m",
-    role: "alertdialog",
-    onClose: onClose,
-    foot: ok ? React.createElement(React.Fragment, null, React.createElement("button", {
-      className: "btn",
-      onClick: onClose
-    }, "Cancel"), React.createElement("button", {
-      className: "btn btn--primary",
-      onClick: onMend
-    }, "Load the rest")) : React.createElement("button", {
-      className: "btn btn--primary",
-      onClick: onClose
-    }, "Close")
-  }, React.createElement("p", null, ok ? "The parts below cannot exist in the game. Everything else can be loaded." : "The parts below cannot exist in the game. Nothing has been loaded or changed."), React.createElement("div", {
-    className: "badf-l"
-  }, top.map((r, i) => React.createElement("div", {
-    key: i,
-    className: `inset badf-r${ok ? " fix" : ""}`
-  }, React.createElement("b", null, r.t, r.n > 1 && React.createElement("span", {
-    className: "c-2"
-  }, ` ×${r.n}`), r.it && RARITY_CONFIG[r.it.rarity] && React.createElement(React.Fragment, null, " ", React.createElement(RarTag, {
-    r: r.it.rarity
-  }))), React.createElement("span", {
-    className: "fs-sm"
-  }, r.why.includes(": ") ? React.createElement(React.Fragment, null, r.why.split(": ")[0], " \xB7 ", React.createElement("span", null, r.why.split(": ")[1])) : r.why), ok && React.createElement("span", {
-    className: "fs-sm b"
-  }, FILE_FIX[r.fix])))), rows.length > 5 && React.createElement("p", {
-    className: "fs-sm c-2 badf-n"
-  }, `And ${rows.length - 5} more`));
-}
 function SaveErrorScreen({
-  broken,
   backup,
   onRestore,
-  onImport,
+  onCode,
   onNew
 }) {
   const [ask, setAsk] = useState(false);
   return React.createElement(Win, {
     title: "Your save could not be read",
     role: "alertdialog"
-  }, React.createElement("p", null, "The saved game in this browser is damaged. Nothing has been deleted."), backup ? React.createElement("div", {
+  }, React.createElement("p", null, "The saved game in this browser is damaged. Nothing has been deleted."), React.createElement("div", {
     className: "inset fs-sm mb-3 p-2"
-  }, `Backup found: Lv.${backup.cl} · ${REALMS[REALM_RANK(backup.cl)]} · Power ${powerOf(backup)}`) : React.createElement("div", {
-    className: "inset fs-sm mb-3 p-2"
-  }, "No backup copy was found. If you exported a save file earlier, import it."), React.createElement("div", {
+  }, backup ? `Backup found: Lv.${backup.cl} · ${REALMS[REALM_RANK(backup.cl)]} · Power ${powerOf(backup)}` : "No backup copy was found in this browser. Your recovery code brings the hero back from the server."), React.createElement("div", {
     className: "row col gap-2"
   }, backup && React.createElement("button", {
     className: "btn btn--primary",
     onClick: onRestore
-  }, "Restore the backup"), React.createElement(FileButton, {
-    className: "btn",
-    label: "Import a save file",
-    onText: t => {
-      let p = null;
-      try {
-        p = JSON.parse(t);
-      } catch (e) {}
-      onImport(p);
-    }
-  }), React.createElement("button", {
-    className: "btn",
-    onClick: () => downloadText(broken || "", `homa_save_damaged_${Date.now()}.txt`)
-  }, "Download the damaged save"), React.createElement("button", {
+  }, "Restore the backup"), React.createElement("button", {
+    className: `btn${backup ? "" : " btn--primary"}`,
+    onClick: onCode
+  }, "Use the recovery code"), React.createElement("button", {
     className: "btn btn--danger",
     onClick: () => setAsk(true)
   }, "Start a new character")), ask && React.createElement(ConfirmModal, {
@@ -26144,14 +25634,12 @@ function SaveErrorScreen({
       setAsk(false);
       onNew();
     }
-  }, "The damaged save stays in this browser and can still be downloaded later."));
+  }, "The damaged save stays in this browser until the next new character."));
 }
 const TEL_TXT = {
-  t: "Play for the Hero Board?",
-  why: "The server checks every hero on the board with its play data, so nobody gets there with an edited save. The data also helps to balance the game. Without it you can still play the story, Endless and the Hunts.",
-  get: ["Your hero can stand on the Hero Board and fight duels, and your season boss battles are recorded. Only gear that drops after you agree counts", "A recovery code brings your hero back on another device"],
-  sent: ["How you play: stages, time taken, level, arts and gear", "Your hero card, once you clear Endless stage 20", "Duels and season boss battles. Others can watch your best one against the boss", "A copy of your save", "A one-way code of your network address, against edited saves. It is kept for 30 days, the address itself never"],
-  what: ["Your highest stage in Story and Endless, your level, how long you have played, how many times you fell and how many characters you have made in this browser", "Each stage you clear: time taken, HP lost, martial art, level, Power, Auto on or off", "Each fall: stage, wave, whether it was a boss, and what you chose next", "Rank-ups and Gear Advisor use", "Hero Board: your Endless clears as a chained log; from Endless stage 20 your hero is entered automatically (generated name and code, Power, level, martial art, gear rarity, enhancement and set — stats stay hidden); your duel results", "Season boss: the battles you fight. Other players can watch your best one; their game receives your build to fight it again, and does not show its stats", "A copy of your save, updated as you play, so your recovery code can bring the hero back on another device", "If you delete a character: one copy of its data without its name, for balance work", "The code of your network address: when a save was edited again and again, new heroes from the same network wait a week before they can stand on the board. Heroes that were there before are not touched", "Duel results are kept by season and version, without the browser code"]
+  a: ["Your save, so a recovery code can bring the hero back", "The battles you fought, what dropped, and your hero card", "A one-way code of your network address, deleted after 30 days"],
+  b: ["The stages you lose and what you choose next", "How long you play and how many heroes you have made", "How you use the Gear Advisor"],
+  full: [["Save copies: the newest, yesterday's and last week's", "until you delete the hero, or after 330 days without playing"], ["What you won and where each piece dropped", "as long as the hero exists"], ["Your hero card and your best season boss battle, which other players can see", "as long as the hero exists; other boss battles 3 days"], ["Duel results, without your browser code", "kept by season"], ["Stages won and lost, time taken, HP lost, level, Power, choices, play time", "120 days"], ["A one-way code of your network address, never the address itself", "30 days"], ["Errors of the game with its version and the kind of browser, without your browser code", "60 days after the last one"], ["A deleted hero: one copy without its name, for balance work", "120 days"], ["After an edited save or a sped-up page: a short record of the browser, the network code, the hero and its gear", "until the season is over, also if you delete your data"]]
 };
 const TelList = ({
   t,
@@ -26163,99 +25651,100 @@ const TelList = ({
 }, l.map(w => React.createElement("li", {
   key: w
 }, w))));
-function TelInfo() {
-  return React.createElement(React.Fragment, null, React.createElement("p", null, TEL_TXT.why), React.createElement("div", {
-    className: "tel-2"
-  }, React.createElement("div", null, React.createElement(TelList, {
-    t: "What you get",
-    l: TEL_TXT.get
-  }), React.createElement("p", {
-    className: "fs-sm"
-  }, "Data on how you use an online service counts as sensitive in Vietnam, so nothing is sent before you agree. No real name, e-mail or device details. Stop or delete it at any time: Settings \u2192 Play data.")), React.createElement(TelList, {
-    t: "What is sent",
-    l: TEL_TXT.sent
-  })), React.createElement("details", null, React.createElement("summary", {
-    className: "fs-sm"
-  }, "See the full list"), React.createElement("ul", {
-    className: "tel-ul mt-1"
-  }, TEL_TXT.what.map(w => React.createElement("li", {
-    key: w
-  }, w)))));
-}
-function TelAsk({
+const TelFull = () => React.createElement("ul", {
+  className: "tel-ul tel-full"
+}, TEL_TXT.full.map(([w, t]) => React.createElement("li", {
+  key: w
+}, React.createElement("span", null, w), React.createElement("span", {
+  className: "c-2"
+}, " · ", React.createElement("span", null, t)))));
+function TelGate({
   onYes,
-  onNo
+  back
 }) {
+  const [no, setNo] = useState(false),
+    [full, setFull] = useState(false);
+  if (no) return React.createElement(Win, {
+    title: "You cannot enter the game yet",
+    size: "s",
+    role: "alertdialog",
+    foot: React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: () => setNo(false)
+    }, "Read again and agree")
+  }, React.createElement("p", {
+    className: "mb-2"
+  }, "The game can only be played once you agree to share your data."), back && React.createElement("p", null, "Your hero is still in this browser, untouched. As soon as you agree, you go on from where you stopped."));
   return React.createElement(Win, {
-    title: TEL_TXT.t,
+    title: "Share your data to play",
     size: "l",
-    cls: "tel-ask",
+    cls: `pact${full ? " pact-all" : ""}`,
     role: "alertdialog",
     foot: React.createElement(React.Fragment, null, React.createElement("button", {
       className: "btn",
-      onClick: onNo
-    }, "Play without the board"), React.createElement("button", {
+      onClick: () => setNo(true)
+    }, "Do not agree"), React.createElement("button", {
       className: "btn btn--primary",
       onClick: onYes
-    }, "Agree and play for the board"))
-  }, React.createElement(TelInfo, null));
+    }, "Agree and play"))
+  }, React.createElement("p", null, "The server keeps your hero for you and stops edited saves, so it needs your agreement before you enter."), full ? React.createElement("div", {
+    className: "inset pact-f"
+  }, React.createElement(TelFull, null)) : React.createElement("div", {
+    className: "tel-2 pact-2"
+  }, React.createElement("section", {
+    className: "inset"
+  }, React.createElement(TelList, {
+    t: "Keeping your hero, stopping cheating",
+    l: TEL_TXT.a
+  })), React.createElement("section", {
+    className: "inset"
+  }, React.createElement(TelList, {
+    t: "Balancing the game",
+    l: TEL_TXT.b
+  }))), React.createElement("p", {
+    className: "fs-sm"
+  }, "Other players can see your hero card and your best season boss battle. Your real network address is not stored."), React.createElement("p", {
+    className: "fs-sm"
+  }, "To stop playing and delete your data, go to Settings. If you are under 18, read this with a parent first."), React.createElement("button", {
+    className: "btn-link fs-sm",
+    "aria-expanded": full,
+    onClick: () => setFull(v => !v)
+  }, full ? "Show the short list" : "See the full list"));
 }
 function DataModal({
-  p,
   onClose,
-  flash
+  onStop
 }) {
-  const [, bump] = useState(0);
-  const [sure, setSure] = useState(false);
-  const st = TEL.stateAll();
-  const set = yes => {
-    TEL.consentAll(yes, {
-      best: p?.achievements?.endlessBest || 0,
-      story: !!p?.storyCleared
-    });
-    if (yes) TEL.l1(p);
-    bump(v => v + 1);
-  };
+  const [sure, setSure] = useState(false),
+    [busy, setBusy] = useState(false);
   const foot = !sure ? React.createElement("button", {
     className: "btn btn--danger",
     onClick: () => setSure(true)
-  }, "Delete my shared data") : React.createElement(React.Fragment, null, React.createElement("button", {
+  }, "Stop playing and delete my data\u2026") : React.createElement(React.Fragment, null, React.createElement("button", {
     className: "btn",
     onClick: () => setSure(false)
   }, "Cancel"), React.createElement("button", {
     className: "btn btn--danger",
+    disabled: busy,
     onClick: () => {
-      BOARD.forgetLocal();
-      TEL.forget().then(ok => flash(ok ? "Your shared data was deleted" : "Could not reach the server; sharing is off, try deleting again later"));
-      setSure(false);
-      bump(v => v + 1);
+      setBusy(true);
+      onStop();
     }
-  }, "Delete"));
+  }, "Delete and leave the game"));
   return React.createElement(Win, {
-    title: "Play data",
+    title: sure ? "Stop playing and delete your data?" : "Your data",
     size: "l",
     cls: "tel-m",
     onClose: onClose,
     foot: foot,
-    note: sure ? React.createElement("span", null, "Delete everything this browser has sent and stop sharing?") : React.createElement("span", {
+    note: sure ? null : React.createElement("span", {
       className: "fs-xs c-2"
-    }, `Browser code: ${TEL.id()}. Data is kept for at most 12 months.`)
-  }, React.createElement("div", {
-    className: "inset tel-row"
-  }, React.createElement("div", {
-    className: "f1 mw0"
-  }, React.createElement("div", {
-    className: "fs-md"
-  }, React.createElement("b", null, "Share my play data")), React.createElement("div", {
-    className: "fs-xs c-2"
-  }, st === "yes" ? "Sharing" : st === "part" ? "Sharing the summary only (your earlier answer)" : "Not sharing")), st === "part" && React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: () => set(true)
-  }, "Share everything"), React.createElement("button", {
-    className: `btn btn--sm${st === "yes" ? " is-sel" : ""}`,
-    "aria-pressed": st === "yes",
-    onClick: () => set(!st)
-  }, st === "part" ? "Turn off" : st ? "On" : "Off")), React.createElement(TelInfo, null));
+    }, `Browser code: ${TEL.id()}`)
+  }, sure ? React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "mb-2"
+  }, "The server deletes your save copies, battles, hero card and play data. Your recovery code stops working and the hero leaves the Hero Board."), React.createElement("p", null, "The hero stays in this browser. If you agree again later you can play on with it, but its Epic gear and better no longer counts for the Hero Board, because the server no longer knows where it came from.")) : React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "mb-2 fs-sm"
+  }, "This is everything the server keeps about you, and for how long."), React.createElement(TelFull, null)));
 }
 function FeedbackModal({
   onClose,
@@ -26352,14 +25841,20 @@ const RESTORE_ERR = {
   code: "No hero matches this code. Check each letter.",
   nosave: "The code is right, but the server has no copy of this hero yet. Open the game once on the old device, then try again.",
   net: "The server cannot be reached. Try again later.",
-  route: "The server is not ready for this yet. Try again later."
+  route: "The server is not ready for this yet. Try again later.",
+  save: "This copy cannot be opened. Try an older one."
 };
+const COPY_NO = {
+  gear: "a piece of gear",
+  "martial art": "a martial art",
+  hero: "the level, the blessings or the bag"
+};
+const COPY_K = [["", "Newest"], ["d", "A day old"], ["w", "A week old"]];
 function RecoverModal({
   player,
   replaces,
   onRestored,
   onClose,
-  onAskData,
   onMoved,
   flash
 }) {
@@ -26367,9 +25862,9 @@ function RecoverModal({
   const [busy, setBusy] = useState(false);
   const [hit, setHit] = useState(null);
   const [err, setErr] = useState(null);
+  const [ask, setAsk] = useState(false);
   const [, bump] = useState(0);
   const cid = player?.charId;
-  const l2 = TEL.state(2) === "yes";
   const on = BOARD.cloudOn();
   const info = cid ? BOARD.cloudInfo(cid) : {
     t: 0
@@ -26381,36 +25876,47 @@ function RecoverModal({
     BOARD.cloud(player, true).then(j => {
       setBusy(false);
       bump(v => v + 1);
-      if (j && j.ok) flash("A copy of your save is on the server");else if (j && j.error === "rate") flash("The copy is up to date");else if (j && j.error !== "owner") flash(j.error === "route" ? RESTORE_ERR.route : RESTORE_ERR.net);
+      if (j && j.ok) flash("A copy of your save is on the server");else if (j && j.error === "rate") flash("The copy is up to date");else if (j && !["owner", "check"].includes(j.error)) flash(j.error === "route" ? RESTORE_ERR.route : RESTORE_ERR.net);
     });
   };
   const fresh = cid && on && !!info.t && BOARD.cloudFresh(player);
   useEffect(() => {
-    if (!cid || !on || info.moved || fresh && rc) return;
+    if (!cid || !on || info.moved || info.no || fresh && rc) return;
     const go = () => BOARD.cloud(player, "late").then(() => bump(v => v + 1));
     go();
-    const id = setInterval(go, 4e3);
+    const id = setInterval(go, 6e3);
     return () => clearInterval(id);
-  }, [on, cid, fresh, !!rc, info.moved]);
-  const find = () => {
+  }, [on, cid, fresh, !!rc, info.moved, info.no]);
+  const find = k => {
     setBusy(true);
     setErr(null);
-    setHit(null);
-    BOARD.find(code).then(j => {
+    if (!k) setHit(null);
+    BOARD.find(code, k || undefined).then(j => {
       setBusy(false);
       let p = null;
       if (j && j.ok) try {
         p = migrateSave(JSON.parse(j.save));
       } catch (e) {}
-      if (isPlayerSave(p)) setHit({
+      if (isPlayerSave(p)) setHit(h => ({
         p,
-        t: j.t
-      });else setErr(j && !j.ok && RESTORE_ERR[j.error] ? j.error : "net");
+        t: j.t,
+        k: k || "",
+        off: j.off || null,
+        marks: h && h.marks || j.marks || []
+      }));else {
+        setErr(j && !j.ok && RESTORE_ERR[j.error] ? j.error : j && j.ok ? "save" : "net");
+        if (j && j.ok && (j.marks || []).length) setHit({
+          p: null,
+          t: j.t,
+          k: k || "",
+          marks: j.marks
+        });
+      }
     });
   };
   const take = () => {
     setBusy(true);
-    BOARD.take(code).then(j => {
+    BOARD.take(code, hit.k || undefined).then(j => {
       setBusy(false);
       let p = null;
       if (j && j.ok) p = takenHero(j);
@@ -26423,6 +25929,16 @@ function RecoverModal({
       navigator.clipboard.writeText(showCode(rc)).then(ok, () => {});
     } catch (e) {}
   };
+  const renew = () => {
+    setBusy(true);
+    setAsk(false);
+    BOARD.recode(cid).then(j => {
+      setBusy(false);
+      flash(j && j.ok ? "The old code no longer works. Write down the new one" : RESTORE_ERR.net, 4000);
+      bump(v => v + 1);
+    });
+  };
+  const long = code.replace(/[^A-Za-z0-9]/g, "").length >= 10;
   return React.createElement(Win, {
     title: "Recovery code",
     cls: "rcv-m",
@@ -26433,49 +25949,35 @@ function RecoverModal({
     className: "panel-t"
   }, "This hero"), info.moved ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "fs-sm mb-2"
-  }, "This hero is on another device now. What you do here is not saved to the server."), rc && React.createElement("button", {
+  }, "This hero is on another device now. What you do here is not saved to the server."), React.createElement("button", {
     className: "btn btn--primary btn--sm",
     onClick: onMoved
-  }, "Play on here")) : !l2 ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "fs-sm mb-2"
-  }, "Share your play data to keep a copy of your save on the server. You then get a code that brings this hero back on any device."), React.createElement("button", {
-    className: "btn btn--primary btn--sm",
-    onClick: onAskData
-  }, "Share play data")) : !on ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "fs-sm mb-2"
-  }, "The copy on the server is off, so the code cannot bring this hero back."), React.createElement("button", {
-    className: "btn btn--primary btn--sm",
-    onClick: () => BOARD.cloudSet(true, cid).then(() => bump(v => v + 1))
-  }, "Turn on the copy")) : React.createElement(React.Fragment, null, React.createElement("div", {
+  }, "Play on here")) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "rcv-c"
   }, React.createElement("b", {
     "data-notr": true,
     className: "rcv-v can-copy"
-  }, rc ? showCode(rc) : busy ? "…" : "—"), rc && React.createElement("button", {
+  }, rc ? showCode(rc) : busy ? "…" : "—"), rc && React.createElement(React.Fragment, null, React.createElement("button", {
     className: "btn btn--sm",
     onClick: copy
-  }, "Copy")), React.createElement("div", {
+  }, "Copy"), React.createElement("button", {
+    className: "btn btn--sm",
+    disabled: busy,
+    onClick: () => setAsk(true)
+  }, "New code"))), React.createElement("div", {
     className: "fs-xs c-2"
   }, "Write this code down. Anyone who has it can take this hero."), React.createElement("div", {
     className: "row gap-2 ai-c wrap mt-2"
-  }, React.createElement("span", {
+  }, info.no ? React.createElement("span", {
+    className: "fs-xs c-w f1",
+    role: "status"
+  }, React.createElement("span", null, "\u26A0 "), React.createElement("span", null, "The server kept the copy before this one: something in the save cannot come from the game."), " ", React.createElement("b", null, COPY_NO[info.no] || COPY_NO.hero)) : React.createElement("span", {
     className: "fs-xs c-2 f1"
   }, fresh ? `Everything is saved · ${saveTime(info.t)}` : info.t ? `Saving the newest progress… Last copy: ${saveTime(info.t)}` : "No copy yet"), React.createElement("button", {
     className: "btn btn--sm",
     disabled: busy,
     onClick: saveNow
-  }, "Save a copy now"), React.createElement("button", {
-    className: "btn btn--sm",
-    disabled: busy,
-    onClick: () => {
-      setBusy(true);
-      BOARD.cloudSet(false, cid).then(ok => {
-        setBusy(false);
-        flash(ok ? "The copy was removed from the server" : RESTORE_ERR.net);
-        bump(v => v + 1);
-      });
-    }
-  }, "Turn off")))), React.createElement("section", {
+  }, "Save a copy now")))), React.createElement("section", {
     className: "inset rcv-s"
   }, React.createElement("div", {
     className: "panel-t"
@@ -26483,7 +25985,7 @@ function RecoverModal({
     className: "row gap-2",
     onSubmit: e => {
       e.preventDefault();
-      if (!busy && code.replace(/[^A-Za-z0-9]/g, "").length >= 10) find();
+      if (!busy && long) find();
     }
   }, React.createElement("input", {
     className: "inp f1 rcv-in",
@@ -26501,11 +26003,21 @@ function RecoverModal({
   }), React.createElement("button", {
     type: "submit",
     className: "btn btn--primary",
-    disabled: busy || code.replace(/[^A-Za-z0-9]/g, "").length < 10
+    disabled: busy || !long
   }, busy ? "Searching…" : "Find")), err && React.createElement("div", {
     className: "fs-sm c-d mt-2",
     role: "alert"
-  }, RESTORE_ERR[err]), hit && React.createElement("div", {
+  }, RESTORE_ERR[err]), hit && hit.marks.length > 0 && React.createElement("div", {
+    className: "seg mt-2",
+    role: "group",
+    "aria-label": "Which copy"
+  }, COPY_K.filter(([k]) => !k || hit.marks.some(m => m.k === k)).map(([k, l]) => React.createElement("button", {
+    key: k,
+    className: `btn btn--sm${hit.k === k ? " is-sel" : ""}`,
+    "aria-pressed": hit.k === k,
+    disabled: busy,
+    onClick: () => find(k)
+  }, l))), hit && hit.p && React.createElement("div", {
     className: "rcv-hit mt-2"
   }, React.createElement("span", {
     className: "rcv-face"
@@ -26521,13 +26033,22 @@ function RecoverModal({
     className: "fs-sm c-2"
   }, `${REALMS[REALM_RANK(hit.p.cl || 1)]} · Lv.${hit.p.cl || 1} · Power ${powerOf(hit.p)}`), React.createElement("div", {
     className: "fs-xs c-2"
-  }, `Saved: ${saveTime(hit.t)}`))), hit && (player || replaces) && React.createElement("div", {
+  }, `Saved: ${saveTime(hit.t)}`))), hit && hit.p && hit.off && React.createElement("div", {
+    className: "fs-sm c-d mt-2",
+    role: "alert"
+  }, "This hero has been taken off the Hero Board. The browser that takes it is kept off the board as well."), hit && hit.p && (player || replaces) && React.createElement("div", {
     className: "fs-sm c-w mt-2"
-  }, hit.p.charId === (player || replaces).charId ? "The hero in this browser goes back to that copy." : "This replaces the hero in this browser. To keep it, export it first in Settings."), hit && React.createElement("button", {
+  }, hit.p.charId === (player || replaces).charId ? "The hero in this browser goes back to that copy." : "This replaces the hero in this browser. Write down its recovery code first if you want it back."), hit && hit.p && React.createElement("button", {
     className: "btn btn--primary w-full mt-2",
     disabled: busy,
     onClick: take
-  }, "Bring this hero back")));
+  }, "Bring this hero back")), ask && React.createElement(ConfirmModal, {
+    title: "Get a new code?",
+    confirmLabel: "Get a new code",
+    danger: false,
+    onCancel: () => setAsk(false),
+    onConfirm: renew
+  }, React.createElement("p", null, "The code you have now stops working at once. Do this if somebody else has seen it.")));
 }
 function MovedModal({
   player,
@@ -26542,13 +26063,16 @@ function MovedModal({
   const [there, setThere] = useState(null);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
+  const back = BOARD.backTill(cid) > Date.now();
   useEffect(() => {
     let on = true;
-    if (!rc) {
+    if (!rc && !back) {
       setErr("code");
       return;
     }
-    BOARD.find(rc).then(j => {
+    (rc ? BOARD.find(rc) : Promise.resolve({
+      error: "code"
+    })).then(j => j && j.error === "code" && back ? BOARD.fetchBack(cid, true) : j).then(j => {
       if (!on) return;
       let p = null;
       if (j && j.ok) try {
@@ -26569,7 +26093,9 @@ function MovedModal({
   };
   const take = () => {
     setBusy(true);
-    BOARD.take(rc).then(j => {
+    (rc ? BOARD.take(rc) : Promise.resolve({
+      error: "code"
+    })).then(j => j && j.error === "code" && back ? BOARD.fetchBack(cid) : j).then(j => {
       const p = j && j.ok ? takenHero(j) : null;
       if (isPlayerSave(p)) onTaken(p);else fail();
     });
@@ -26624,41 +26150,6 @@ function MovedModal({
   }, nosave ? "The other device keeps no copy on the server." : err === "code" ? "Enter the recovery code to play this hero here again." : RESTORE_ERR.net) : React.createElement("p", {
     className: "fs-sm c-2"
   }, "Searching\u2026"));
-}
-function CloudNote({
-  cid,
-  onOpen,
-  flash
-}) {
-  const [show, setShow] = useState(() => BOARD.cloudTell());
-  if (!show) return null;
-  const done = () => {
-    BOARD.cloudTold();
-    setShow(false);
-  };
-  return React.createElement("div", {
-    className: "inset cloud-note",
-    role: "status"
-  }, React.createElement("div", {
-    className: "fs-sm f1"
-  }, "Your recovery code now brings this hero back on any device: the server keeps a copy of your save, as part of the play data you share."), React.createElement("div", {
-    className: "row gap-1 wrap"
-  }, React.createElement("button", {
-    className: "btn btn--sm btn--primary",
-    onClick: () => {
-      done();
-      onOpen();
-    }
-  }, "See my code"), React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: done
-  }, "OK"), React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: () => {
-      setShow(false);
-      BOARD.cloudSet(false, cid).then(() => flash("The copy is off"));
-    }
-  }, "Turn off")));
 }
 function EraModal({
   onClose
@@ -27063,6 +26554,25 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.6h",
+  date: "26/12/2026",
+  changes: [{
+    cat: "Data",
+    items: ["The game is now played with shared data. One form says what is kept and why, and the full list says for how long. Whoever does not agree cannot play, but the hero stays in the browser as it is", "Settings → Your data shows everything the server keeps about you and can delete it"]
+  }, {
+    cat: "Recovery code",
+    items: ["Save files are gone. The recovery code is the one way to another device", "The server keeps three copies of a hero: the newest, yesterday's and last week's. With the code you choose which one to bring back", "The New code button makes the old code useless at once", "If somebody took your hero with the code, the device it was on can take it back for seven days, and the code changes with it", "The server opens every copy before it takes it. An edited save no longer replaces a sound one"]
+  }, {
+    cat: "Hero Board",
+    items: ["Every battle is fought again by the server, not just one in each report", "A punishment goes with the hero: whoever takes it with the code is kept off the board as well. Deleting the data does not lift it before the season is over", "Five season boss battles in a day that were fought faster than the game allows count as a sped-up page", "Lawful gear from an old save file now says From a file instead of Unverified"]
+  }, {
+    cat: "Interface",
+    items: ["The first tap on a phone no longer freezes the game for half a second. The music is ready beforehand now instead of being played live", "Save and Recovery code stay in sight on iPhones and tablets. On small phones the hero stands on the left again", "Power is no longer cut off in battle on phones"]
+  }, {
+    cat: "Connection",
+    items: ["The game talks to the server every fifteen minutes and writes about a fifth as much there, so there is room for more players", "Errors of the game reach the server by themselves, without your browser code"]
+  }]
+}, {
   ver: "v1.1.6g",
   date: "26/12/2026",
   changes: [{
@@ -30690,8 +30200,8 @@ function SeriesDock({
 const BAR_WHY = {
   clock: "The clock of this browser ran much faster than real time, as it does with tools that speed up a page.",
   replay: "Battles of this hero ended differently when the server fought them again.",
-  forged: "A save in this browser carried gear with numbers that no piece in the game can have.",
-  locked: "This browser or network has carried an edited save more than once."
+  forged: "A save in this browser was edited: it held numbers the game cannot make.",
+  locked: "This browser or network was caught cheating more than once this season."
 };
 const oddNames = l => l.map(k => k === "art" ? "Martial Art" : (EQUIP_SLOTS.find(s => s.id === k) || {}).name || k);
 function OddModal({
@@ -30718,7 +30228,7 @@ function OddModal({
     className: "chip"
   }, n))), React.createElement("p", {
     className: "mb-2"
-  }, "The server knows no battle in which these pieces dropped. Perhaps they are from before you shared your play data."), React.createElement("p", null, "While you wear them, Endless clears and season boss battles do not count for the Hero Board, and new gear is of unknown origin too. Put on other gear and everything counts again."));
+  }, "The server knows no battle in which these pieces dropped. Perhaps they were won while the server could not be reached."), React.createElement("p", null, "While you wear them, Endless clears and season boss battles do not count for the Hero Board, and new gear is of unknown origin too. Put on other gear and everything counts again."));
 }
 function BarredModal({
   why,
@@ -30749,7 +30259,7 @@ function BarredModal({
     className: "mb-2"
   }, BAR_WHY[why] || BAR_WHY.replay), React.createElement("p", {
     className: "mb-2"
-  }, why === "locked" ? "No hero of this browser can stand on the Hero Board until the season is over." : why === "forged" ? "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can, but only once: after another edited save this browser stays off the board for the season, and new heroes from this network wait a week." : "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can."), React.createElement("button", {
+  }, why === "locked" ? "No hero of this browser can stand on the Hero Board until the season is over." : why === "forged" || why === "clock" ? "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can, but only once: after a second time this browser stays off the board for the season, and new heroes from this network wait a week." : "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can."), React.createElement("button", {
     className: "btn btn--sm",
     onClick: onSay
   }, "This is a mistake"));
@@ -30978,6 +30488,7 @@ function saveFound(v) {
     localStorage.setItem("homa_found", JSON.stringify(v));
   } catch (e) {}
 }
+const shortPow = n => n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e5 ? `${Math.floor(n / 1e3)}K` : String(n);
 const fmtDmg = n => n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}K` : String(n || 0);
 const seaLeft = () => Math.max(0, SEASON.end - Date.now()),
   seaVerb = () => seaLeft() > 0 ? "⚔ Fight" : "Practise";
@@ -31166,11 +30677,10 @@ const SEASON_CHECK = {
   diff: "⚠ Fought again on this device: the damage is not the one on the board"
 };
 const SEASON_OFF = {
-  l2: "Share play data to have battles recorded.",
   entry: "This hero was taken off the Hero Board.",
   replay: "Battles of this hero ended differently when the server fought them again, so it is not on the Hero Board.",
   clock: "The clock of this browser ran faster than time, so this hero is not on the Hero Board.",
-  forged: "A save in this browser carried gear with numbers that no piece in the game can have, so this hero is not on the Hero Board.",
+  forged: "A save in this browser was edited, so this hero is not on the Hero Board.",
   network: "Somebody on this network was taken off the board for editing saves again and again. New heroes from here can enter it in a few days; you can play on until then.",
   source: "This hero wears gear that did not drop for it. Put on other gear and the battles count again.",
   locked: "This browser or network has carried an edited save more than once, so the browser stays off the Hero Board for the rest of the season.",
@@ -31880,11 +31390,7 @@ function HubHome({
   })))), blessMissing(player) > 0 && !hasPausedRun && React.createElement("button", {
     className: "btn btn--sm btn--primary hc-bless",
     onClick: onBless
-  }, `${blessMissing(player)} blessings to choose`), React.createElement(CloudNote, {
-    cid: player.charId,
-    onOpen: onRecover,
-    flash: flash
-  }), React.createElement("div", {
+  }, `${blessMissing(player)} blessings to choose`), React.createElement("div", {
     className: "ph-x"
   }, React.createElement(StatRows, {
     P: {
@@ -32211,10 +31717,10 @@ function BoardRow({
   }, React.createElement(HeroTitle, {
     cl: x.cl,
     elem: x.elem
-  }), mine && React.createElement("span", null, " · You"), x.why ? React.createElement("span", {
-    className: "hb-unv",
-    title: `Unverified: ${BOARD_WHY[x.why] || x.why}`
-  }, " \xB7 \u26A0 ", React.createElement("span", null, "Unverified")) : null)), React.createElement("span", {
+  }), mine && React.createElement("span", null, " · You"), React.createElement(BoardMark, {
+    why: x.why,
+    cls: "hb-unv"
+  }))), React.createElement("span", {
     className: "hb-num hb-lv"
   }, React.createElement("b", null, x.cl || 1)), React.createElement("span", {
     className: "hb-art"
@@ -32240,6 +31746,15 @@ function BoardRow({
     className: "c-g"
   }, pw)));
 }
+const BoardMark = ({
+  why,
+  cls
+}) => !why ? null : why === "file" ? React.createElement("span", {
+  className: "c-2"
+}, " \xB7 ", React.createElement("span", null, "From a file")) : React.createElement("span", {
+  className: cls,
+  title: `Unverified: ${BOARD_WHY[why] || why}`
+}, " \xB7 \u26A0 ", React.createElement("span", null, "Unverified"));
 function Podium({
   rows,
   sel,
@@ -32275,10 +31790,10 @@ function Podium({
     }, React.createElement(HeroTitle, {
       cl: x.cl,
       elem: x.elem
-    }), x.hid === myHid && React.createElement("span", null, " · You"), x.why ? React.createElement("span", {
-      className: "pod-w",
-      title: `Unverified: ${BOARD_WHY[x.why] || x.why}`
-    }, " \xB7 \u26A0 ", React.createElement("span", null, "Unverified")) : null), React.createElement("b", {
+    }), x.hid === myHid && React.createElement("span", null, " · You"), React.createElement(BoardMark, {
+      why: x.why,
+      cls: "pod-w"
+    })), React.createElement("b", {
       className: "pod-d",
       "data-notr": true
     }, fmtDmg(x.sea)), React.createElement("span", {
@@ -32367,7 +31882,9 @@ function HeroDetail({
     eq: x.card?.eq
   }))))), old && React.createElement("div", {
     className: "fs-xs c-2 hb-old"
-  }, "Your hero as of its last logged clear."), x.why && React.createElement("div", {
+  }, "Your hero as of its last logged clear."), x.why === "file" && React.createElement("div", {
+    className: "fs-xs c-2"
+  }, "Part of this gear came with a save file, before files were taken out of the game. It is lawful."), x.why && x.why !== "file" && React.createElement("div", {
     className: "fs-xs c-w hb-unvb"
   }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, BOARD_NEXT[x.why] || "It stays on the board until it is checked.")), m && React.createElement("div", {
     className: "fs-sm hb-dart"
@@ -32403,7 +31920,6 @@ function HeroDetail({
 const badPart = w => /skill|martial/.test(w) ? "Martial Art" : /gear|stat|enhance/.test(w) ? "Gear" : "Hero";
 const BOARD_NEXT = {
   "source": "The mark goes with a better battle against the season boss, fought with gear from the game.",
-  "file": "The mark goes with a better battle against the season boss, fought with gear won in this browser.",
   "no clears": "The mark goes with the next logged clear of Endless stage 20 or higher.",
   "older save": "The mark goes when the next Endless clears are logged.",
   "imported save": "It is being checked automatically.",
@@ -32411,7 +31927,6 @@ const BOARD_NEXT = {
 };
 const BOARD_WHY = {
   "source": "gear that did not drop in the game",
-  "file": "gear from an imported file",
   "no clears": "no Endless clear on record yet",
   "older save": "an older save",
   "imported save": "an imported save",
@@ -32425,7 +31940,6 @@ function HeroBoardView({
   onSeason,
   onWatch,
   flash,
-  onAskData,
   locked,
   paused,
   onRecover
@@ -32443,13 +31957,11 @@ function HeroBoardView({
   const [waits, setWaits] = useState(false);
   const best = player.achievements?.endlessBest || 0;
   const l2 = BOARD.on();
-  const oldAgree = TEL.state(2) === "yes" && !l2;
   const pw = pvpPower(player);
   const myHid = BOARD.hid(player.charId);
   const off = BOARD.off(player.charId),
     odd = !off && BOARD.odd(player.charId);
   const canFight = l2 && best >= PVP_RULES.boardFrom;
-  const auto = TEL.agreedVer(2) >= "1.1.2c";
   const load = useCallback(() => {
     BOARD.board().then(d => {
       setSeaT(d || {
@@ -32605,39 +32117,25 @@ function HeroBoardView({
     className: "fs-xl"
   }, "Hero Board"), React.createElement("span", {
     className: "fs-xs c-2 f1"
-  }, `Season ${SEASON.id.slice(1)}`), l2 && !oldAgree && !off && best >= PVP_RULES.boardFrom && React.createElement("span", {
+  }, `Season ${SEASON.id.slice(1)}`), l2 && !off && best >= PVP_RULES.boardFrom && React.createElement("span", {
     className: "hb-mine"
   }, React.createElement("span", {
     className: "fs-sm"
-  }, mine ? React.createElement(React.Fragment, null, "Your entry: ", React.createElement("b", null, status), mine.why ? React.createElement("span", {
-    className: "c-w"
-  }, " · ⚠ ", React.createElement("span", null, "Unverified")) : null) : "Your hero is entered automatically."), !mine && React.createElement("button", {
+  }, mine ? React.createElement(React.Fragment, null, "Your entry: ", React.createElement("b", null, status), React.createElement(BoardMark, {
+    why: mine.why,
+    cls: "c-w"
+  })) : "Your hero is entered automatically."), !mine && React.createElement("button", {
     className: "btn btn--sm",
     disabled: busy,
     onClick: enroll
   }, "Enter now")), !locked && onRecover && React.createElement("button", {
     className: "btn btn--sm",
     onClick: onRecover
-  }, "Recovery code")), (oldAgree || !l2 || best < PVP_RULES.boardFrom || l2 && !auto && !mine) && React.createElement("div", {
+  }, "Recovery code")), best < PVP_RULES.boardFrom && React.createElement("div", {
     className: "inset hb-me"
-  }, l2 && !oldAgree && !auto && !mine && React.createElement(React.Fragment, null, React.createElement("span", {
-    className: "fs-sm f1"
-  }, "Heroes are now entered on the board automatically from Endless stage 20 (stats stay hidden). Agree to the updated play-data text, or keep using Enter now."), React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: onAskData
-  }, "Open the form")), oldAgree ? React.createElement(React.Fragment, null, React.createElement("span", {
-    className: "fs-sm f1"
-  }, "The play-data agreement has changed. Agree again to stay on the board."), React.createElement("button", {
-    className: "btn btn--primary btn--sm",
-    onClick: onAskData
-  }, "Open the form")) : !l2 ? React.createElement(React.Fragment, null, React.createElement("span", {
-    className: "fs-sm f1"
-  }, "Everyone can look. To take part, share your play data and clear Endless stage 20."), React.createElement("button", {
-    className: "btn btn--primary btn--sm",
-    onClick: onAskData
-  }, "Share play data")) : best < PVP_RULES.boardFrom ? React.createElement("span", {
+  }, React.createElement("span", {
     className: "fs-sm"
-  }, `Clear Endless stage ${PVP_RULES.boardFrom} to join the board, duel and fight the season boss. Your best: ${best}.`) : null), off && React.createElement("div", {
+  }, `Clear Endless stage ${PVP_RULES.boardFrom} to join the board, duel and fight the season boss. Your best: ${best}.`)), off && React.createElement("div", {
     className: "inset hb-me fs-sm",
     role: "status"
   }, React.createElement("span", {
@@ -34205,7 +33703,7 @@ function App() {
     if (!base) return;
     const j = await BOARD.run(x.hid);
     if (!j?.ok) {
-      flash(j?.error === "l2" ? "Watching battles needs shared play data (Settings → Play data)" : j?.error === "none" ? "No battle has been kept for this hero" : "The Hero Board cannot be reached");
+      flash(j?.error === "none" ? "No battle has been kept for this hero" : "The Hero Board cannot be reached");
       return;
     }
     if (j.eng !== ENGINE_VER) {
@@ -34268,7 +33766,7 @@ function App() {
     }
     const j = await BOARD.duel(base.charId, x.hid);
     if (!j?.ok || !j.card) {
-      flash(j?.error === "l2" ? "Duels need shared play data (Settings → Play data)" : j?.error === "rate" ? "Too many duels this hour — try again later" : j?.error === "version" ? "Reload the page to get the newest version" : "The Hero Board cannot be reached");
+      flash(j?.error === "rate" ? "Too many duels this hour — try again later" : j?.error === "version" ? "Reload the page to get the newest version" : "The Hero Board cannot be reached");
       return;
     }
     const r = newDuel(base, j.card, {
@@ -34426,53 +33924,6 @@ function App() {
       SFX.save();
     }
   }, [player, pausedRun, flash]);
-  const [badFile, setBadFile] = useState(null);
-  const openFile = useCallback((raw, then) => {
-    const r = readFile(raw);
-    if (r.none || r.bad.length) takeBalNote(), balNoteDone();
-    if (r.none) {
-      flash({
-        era: "This save is from before v1.1.4 and can no longer be loaded",
-        newer: "This file is from a newer version. Reload the page first"
-      }[r.none] || "Invalid save file", 3600);
-      return null;
-    }
-    if (r.bad.length) {
-      setBadFile({
-        bad: r.bad,
-        raw,
-        then
-      });
-      return null;
-    }
-    if (BOARD.gone(r.p.charId)) {
-      r.p.charId = newCharId();
-      r.p.boardChain = null;
-    }
-    r.p._imported = true;
-    return r.p;
-  }, [flash]);
-  const mendBad = () => {
-    const {
-      raw,
-      bad,
-      then
-    } = badFile;
-    setBadFile(null);
-    const p = openFile(mendFile(raw, bad), then);
-    if (p) then(p);
-  };
-  const takeFile = p => {
-    setPausedRun(null);
-    setPlayer(p);
-    setBalNote(takeBalNote());
-    setScreen("menu");
-    flash("File checked and loaded");
-  };
-  const applyLoadedSave = raw => {
-    const p = openFile(raw, takeFile);
-    if (p) takeFile(p);
-  };
   const [showRcv, setShowRcv] = useState(false);
   const applyRestored = useCallback(p => {
     setShowRcv(false);
@@ -34485,16 +33936,11 @@ function App() {
     setHubTab("home");
     setScreen("menu");
     setMoved(false);
+    setSaveIssue(null);
     flash("Your hero is back");
-    if (TEL.state(2) !== "yes") {
-      telAsked.current = true;
-      askedBack.current = true;
-      setTimeout(() => setTelAsk(true), 900);
-    }
   }, [flash]);
   const [moved, setMoved] = useState(false),
-    movedNo = useRef(false),
-    askedBack = useRef(false);
+    movedNo = useRef(false);
   const keepHere = useCallback(chain => {
     const put = p => p ? {
       ...p,
@@ -34508,9 +33954,6 @@ function App() {
     setMoved(false);
     flash("You go on with this device");
   }, [flash]);
-  const doExport = useCallback(() => {
-    if (hubPlayer) exportJSON(hubPlayer);
-  }, [hubPlayer]);
   const goHub = useCallback(k => {
     if (k === hubTab) return;
     tip.hide();
@@ -35673,7 +35116,7 @@ function App() {
     const vis = () => {
       if (document.hidden && telP.current) {
         TEL.l1(telP.current);
-        TEL.flush();
+        if (TEL.dueEv()) TEL.flush();
       }
     };
     document.addEventListener("visibilitychange", vis);
@@ -35724,22 +35167,10 @@ function App() {
     see();
     return BOARD.onOff(see);
   }, [player?.charId]);
-  const [telAsk, setTelAsk] = useState(false);
-  const askData = useCallback(() => setTelAsk(true), []);
+  const [agreed, setAgreed] = useState(() => TEL.netOk());
   const [showData, setShowData] = useState(false);
   const [showFb, setShowFb] = useState(false);
-  const telAsked = useRef(false);
-  useEffect(() => {
-    if (screen !== "menu" || !player || telAsked.current || showMenu) return;
-    const t = setTimeout(() => {
-      if (TEL.shouldAsk()) {
-        telAsked.current = true;
-        setTelAsk(true);
-      }
-    }, 300);
-    return () => clearTimeout(t);
-  }, [screen, player, showMenu]);
-  const quiet = screen === "menu" && hubPlayer && !showMenu && !telAsk && !askDel && !barred && !oddAsk && !moved && !showChangelog;
+  const quiet = screen === "menu" && hubPlayer && !showMenu && !askDel && !barred && !oddAsk && !moved && !showChangelog;
   useEffect(() => {
     if (!quiet || s2 || won || !S2NEWS.due(hubPlayer)) return;
     const t = setTimeout(() => {
@@ -35759,18 +35190,32 @@ function App() {
       clearTimeout(t);
     };
   }, [quiet, hubPlayer?.charId]);
-  const telAnswer = yes => {
+  const agree = () => {
     const p = hubPlayer || player;
-    {
-      TEL.consentAll(yes, {
-        best: p?.achievements?.endlessBest || 0,
-        story: !!p?.storyCleared
-      });
-      if (yes) TEL.l1(p);
-    }
-    setTelAsk(false);
-    if (askedBack.current && !yes) flash("What you do on this device stays in this browser; the code does not get it", 6000);
-    askedBack.current = false;
+    TEL.consentAll(true, {
+      best: p?.achievements?.endlessBest || 0,
+      story: !!p?.storyCleared
+    });
+    TEL.l1(p);
+    setAgreed(true);
+    if (p) BOARD.sync(p, {
+      now: 1
+    });
+  };
+  const stopAll = () => {
+    const p = hubPlayer || player,
+      bar = !!p && BOARD.shutNow(p.charId);
+    BOARD.forgetLocal();
+    setPlayer(q => q && {
+      ...q,
+      tk: null
+    });
+    setPausedRun(null);
+    TEL.forget(bar).then(ok => {
+      setShowData(false);
+      setAgreed(false);
+      flash(ok ? "Your data was deleted from the server" : "The server cannot be reached. Your data is deleted as soon as you open the game again", 5000);
+    });
   };
   const fbCtx = {
     info: {
@@ -35962,51 +35407,10 @@ function App() {
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, []);
-  const badModal = badFile && React.createElement(FileReport, {
-    bad: badFile.bad,
-    onClose: () => setBadFile(null),
-    onMend: mendBad
-  });
-  if (screen === "save_error" && saveIssue) return React.createElement(React.Fragment, null, React.createElement(SaveErrorScreen, {
-    broken: saveIssue.broken,
-    backup: saveIssue.backup,
-    onRestore: () => {
-      const p = saveIssue.backup;
-      try {
-        localStorage.setItem(brokenKey(), saveIssue.broken);
-      } catch (e) {}
-      saveToLS(p);
-      setSaveIssue(null);
-      setPlayer(p);
-      setSavedPlayer(p);
-      setBalNote(takeBalNote());
-      setScreen("menu");
-    },
-    onImport: raw => {
-      const put = p => {
-        try {
-          localStorage.setItem(brokenKey(), saveIssue.broken);
-        } catch (e) {}
-        saveToLS(p);
-        setSaveIssue(null);
-        setPlayer(p);
-        setSavedPlayer(p);
-        setBalNote(takeBalNote());
-        setScreen("menu");
-      };
-      const p = openFile(raw, put);
-      if (p) put(p);
-    },
-    onNew: () => {
-      try {
-        localStorage.setItem(brokenKey(), saveIssue.broken);
-        localStorage.removeItem(SAVE_KEY);
-      } catch (e) {}
-      setSaveIssue(null);
-      setSavedPlayer(null);
-      setScreen("char_select");
-    }
-  }), badModal, toast && React.createElement("div", {
+  if (!agreed) return React.createElement(React.Fragment, null, React.createElement(TelGate, {
+    back: !!(hubPlayer || player || saveIssue),
+    onYes: agree
+  }), toast && React.createElement("div", {
     className: "toast"
   }, toast));
   const rcvModal = showRcv && React.createElement(RecoverModal, {
@@ -36015,15 +35419,46 @@ function App() {
     flash: flash,
     onClose: () => setShowRcv(false),
     onRestored: applyRestored,
-    onAskData: () => {
-      setShowRcv(false);
-      askData();
-    },
     onMoved: () => {
       setShowRcv(false);
       setMoved(true);
     }
   });
+  if (screen === "save_error" && saveIssue) {
+    const keep = () => {
+      try {
+        localStorage.setItem(brokenKey(), saveIssue.broken);
+      } catch (e) {}
+    };
+    return React.createElement(React.Fragment, null, React.createElement(SaveErrorScreen, {
+      backup: saveIssue.backup,
+      onRestore: () => {
+        const p = saveIssue.backup;
+        keep();
+        saveToLS(p);
+        setSaveIssue(null);
+        setPlayer(p);
+        setSavedPlayer(p);
+        setBalNote(takeBalNote());
+        setScreen("menu");
+      },
+      onCode: () => {
+        keep();
+        setShowRcv(true);
+      },
+      onNew: () => {
+        keep();
+        try {
+          localStorage.removeItem(SAVE_KEY);
+        } catch (e) {}
+        setSaveIssue(null);
+        setSavedPlayer(null);
+        setScreen("char_select");
+      }
+    }), rcvModal, toast && React.createElement("div", {
+      className: "toast"
+    }, toast));
+  }
   if (screen === "char_select") return React.createElement(React.Fragment, null, React.createElement(CharSelectModal, {
     onStart: onCreateChar,
     savedPlayer: savedPlayer,
@@ -36250,14 +35685,10 @@ function App() {
     onSelect: doChangeElem,
     onCancel: () => setShowElemChange(false),
     currentElem: run.elemId
-  }), telAsk && React.createElement(TelAsk, {
-    onYes: () => telAnswer(true),
-    onNo: () => telAnswer(false)
   }), showData && React.createElement(DataModal, {
-    p: hubPlayer || player,
     onClose: () => setShowData(false),
-    flash: flash
-  }), rcvModal, badModal, moved && screen === "menu" && hubPlayer && !showRcv && !telAsk && React.createElement(MovedModal, {
+    onStop: stopAll
+  }), rcvModal, moved && screen === "menu" && hubPlayer && !showRcv && React.createElement(MovedModal, {
     player: hubPlayer,
     flash: flash,
     onTaken: applyRestored,
@@ -36280,14 +35711,14 @@ function App() {
       setWon(false);
       setShowAv(true);
     }
-  }), oddAsk && !barred && screen === "menu" && hubPlayer && !telAsk && !askDel && React.createElement(OddModal, {
+  }), oddAsk && !barred && screen === "menu" && hubPlayer && !askDel && React.createElement(OddModal, {
     list: oddAsk,
     onClose: () => setOddAsk(null),
     onGear: () => {
       setOddAsk(null);
       setHubTab("character");
     }
-  }), barred && screen === "menu" && hubPlayer && !telAsk && !askDel && React.createElement(BarredModal, {
+  }), barred && screen === "menu" && hubPlayer && !askDel && React.createElement(BarredModal, {
     why: barred,
     player: hubPlayer,
     onStay: () => setBarred(null),
@@ -36311,22 +35742,7 @@ function App() {
     equipped: tip.tipEq,
     who: run || hubPlayer
   }));
-  const seaConfirm = askSea === "l2" ? React.createElement(Win, {
-    title: "This battle will not be recorded",
-    size: "s",
-    role: "alertdialog",
-    onClose: () => setAskSea(null),
-    foot: React.createElement(React.Fragment, null, React.createElement("button", {
-      className: "btn",
-      onClick: ev => startSeason(ev, true)
-    }, "Fight for practice"), React.createElement("button", {
-      className: "btn btn--primary",
-      onClick: () => {
-        setAskSea(null);
-        askData();
-      }
-    }, "Share play data"))
-  }, React.createElement("p", null, "Your name goes on the Hero Board only when you share play data.")) : askSea && React.createElement(ConfirmModal, {
+  const seaConfirm = askSea && React.createElement(ConfirmModal, {
     title: "This battle will not be recorded",
     danger: false,
     confirmLabel: "Fight for practice",
@@ -36354,12 +35770,14 @@ function App() {
     }
   }, React.createElement("p", {
     className: "mb-2"
-  }, "The character saved in this browser is replaced once the new one starts. Export it first if you want to keep it."), run && run.mode !== "camp" && React.createElement("p", {
+  }, "The character saved in this browser is replaced once the new one starts. Its recovery code can bring it back."), hubPlayer && BOARD.rc(hubPlayer.charId) && React.createElement("p", {
     className: "mb-2"
-  }, "The battle in progress ends too."), React.createElement("button", {
-    className: "btn btn--sm",
-    onClick: doExport
-  }, "Export the current save"));
+  }, React.createElement("b", {
+    className: "rcv-v can-copy",
+    "data-notr": true
+  }, showCode(BOARD.rc(hubPlayer.charId)))), run && run.mode !== "camp" && React.createElement("p", {
+    className: "mb-2"
+  }, "The battle in progress ends too."));
   const settingsProps = {
     onData: () => setShowData(true),
     onFeedback: () => setShowFb(true),
@@ -36389,7 +35807,7 @@ function App() {
       className: "menu-title"
     }, "Path of Heroes"), React.createElement("span", {
       className: "c-2 fs-sm ls-2"
-    }, "v1.1.6g"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
+    }, "v1.1.6h"), React.createElement(NewVer, null), React.createElement(CurrencyBar, {
       p: hp
     }), React.createElement("div", {
       className: "nav-end"
@@ -36468,8 +35886,6 @@ function App() {
         abandon: () => setPausedRun(null)
       } : null,
       flash: flash,
-      onAskData: askData,
-      asking: telAsk,
       onRecover: () => setShowRcv(true)
     })), React.createElement("nav", {
       className: "hub-nav",
@@ -36516,12 +35932,10 @@ function App() {
     }), showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
       onNewChar: () => setAskNewChar(true),
       onDelChar: () => setAskDel(true),
-      onImport: applyLoadedSave,
-      onExport: doExport
+      onCode: () => setShowRcv(true)
     })), newCharConfirm, seaConfirm, askDel && React.createElement(DeleteCharModal, {
       p: hp,
       shares: TEL.state(2) === "yes",
-      onExport: doExport,
       onCancel: () => setAskDel(false),
       onConfirm: doDeleteChar
     }));
@@ -36613,8 +36027,6 @@ function App() {
     }), tab === "board" && boardHero && React.createElement(HeroBoardInRun, {
       player: boardHero,
       flash: flash,
-      onAskData: askData,
-      asking: telAsk,
       locked: true
     }), tab === "book" && React.createElement(EncyclopediaModal, {
       inline: true,
@@ -36718,6 +36130,7 @@ class ErrorBoundary extends React.Component {
     };
   }
   componentDidCatch(error, info) {
+    TEL.fault(`${String(error)} @ ${String(error && error.stack || "").split("\n").slice(0, 3).join(" ").replace(/\s+/g, " ")}`);
     this.setState({
       at: String(info && info.componentStack || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 6).join(" < ")
     });
@@ -36762,6 +36175,10 @@ class ErrorBoundary extends React.Component {
   }
 }
 window.homaLoaded = true;
+window.addEventListener("error", e => {
+  if (e.message) TEL.fault(`${e.message} @ ${String(e.error && e.error.stack || `${e.lineno}:${e.colno}`).split("\n").slice(0, 3).join(" ").replace(/\s+/g, " ")}`);
+});
+window.addEventListener("unhandledrejection", e => TEL.fault(`promise: ${String(e.reason && e.reason.stack || e.reason).split("\n").slice(0, 3).join(" ").replace(/\s+/g, " ")}`));
 function LangGate() {
   const [l, setL] = useState(_lang);
   if (l) return null;

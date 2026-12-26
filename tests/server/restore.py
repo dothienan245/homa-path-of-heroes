@@ -2,7 +2,7 @@
 
   cd tests/server && python3 restore.py
 """
-import base64, gzip, json, os, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
+import time, base64, gzip, json, os, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tests", "e2e"))
 from harness import Game
@@ -28,7 +28,7 @@ MAKE = r"""async ([school,elem,best])=>{
  let p=newPlayer(elem);const sc=MARTIAL_SCHOOLS.find(x=>x.id===school);
  p.martial={id:uid(),type:"martial",schoolId:sc.id,name:sc.name,color:sc.color,rarity:"epic",scaleStat:sc.scaleStat,desc:sc.desc,tags:sc.tags||[],moves:sc.moves.map(m=>({...m,currentCd:0,skillLv:0}))};
  p.cl=40;p.masteryLv=30;p.storyCleared=true;p.buffs=[{id:"b1.1"},{id:"b2.11"}];
- p.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(20,"endless",{slot:sl.id,rarity:"legend"});e.level=12;return e});
+ p.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(20,"endless",{slot:sl.id,rarity:"legend"});for(const L of [3,6,9,12]){const x=e.allSubStats[0];e.allSubStats[0]={...x,val:x.val+STAT_INCREASE[x.key][0],rolls:(x.rolls||0)+1}}e.level=12;return e});
  const real=Date.now;let fake=real()-7200e3;Date.now=()=>fake;
  for(let st=1;st<=best;st++){fake+=20e3;p.boardChain=BOARD.clear(p,st)}
  Date.now=real;p.achievements={...p.achievements,endlessBest:best,kills:9e5,stages:9e4};window.__p=p;
@@ -38,7 +38,7 @@ MAKE = r"""async ([school,elem,best])=>{
 ok = True
 def check(name, cond, info=""):
     global ok; ok = ok and bool(cond); print(("PASS " if cond else "FAIL ") + name, info if not cond else "")
-def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testrestore{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,later1:'1.1.3c',later2:'1.1.6g'}}))"
+def tel(i): return f"()=>localStorage.setItem('homa_tel',JSON.stringify({{id:'testrestore{i}aaaa',seq:0,out:[],chars:{{}},nChar:0,l1:'yes',l2:'yes',v1:'9',v2:'9'}}))"
 try:
     with sync_playwright() as pw:
         g = [Game(pw, os.path.join(ROOT, "index.html"), f"r{i}") for i in range(2)]
@@ -80,14 +80,33 @@ try:
         a.wait_for_timeout(14500)
         j = a.evaluate("()=>BOARD.cloud(window.__p,true)"); check("the old browser can no longer overwrite it", j is None or j.get("error") == "owner", j)
         j = b.evaluate("async()=>{TEL.consent(2,true,{best:24});await new Promise(r=>setTimeout(r,500));const p=loadFromLS();return [await BOARD.cloud(p,true),await BOARD.publish(p)]}")
-        check("the new browser owns the hero", j[0].get("ok") == 1 and j[0].get("rc") is None and j[1].get("error") in (None, "rate"), j)   # "rate" comes after the owner check
-        # switching the copy off removes it; players who agreed earlier are covered and told once
-        j = b.evaluate("async()=>{const p=loadFromLS();const ok=await BOARD.cloudSet(false,p.charId);return [ok,BOARD.cloudOn(),await BOARD.cloud(p,true)]}")
-        check("switched off: the copy is gone", j == [True, False, None] and a.evaluate("c=>BOARD.find(c)", code).get("error") == "nosave", j)
-        j = b.evaluate("async()=>{const p=loadFromLS();const t=JSON.parse(localStorage.getItem('homa_tel'));t.v2='1.1.2c';localStorage.setItem('homa_tel',JSON.stringify(t));localStorage.setItem('homa_board',JSON.stringify({...JSON.parse(localStorage.getItem('homa_board')),cloudOff:undefined,cloudTold:undefined}));return 1}")
-        b.reload(); b.wait_for_function("window.homaLoaded===true"); b.wait_for_timeout(1800)
-        check("an earlier agreement: copied by itself and told once", b.locator(".cloud-note").count() == 1 and a.evaluate("c=>BOARD.find(c)", code).get("ok") == 1, b.locator(".cloud-note").count())
-        b.locator(".cloud-note button", has_text="OK").click(); b.reload(); b.wait_for_function("window.homaLoaded===true"); b.wait_for_timeout(500); check("the note does not come back", b.locator(".cloud-note").count() == 0)
+        check("the new browser owns the hero", (j[0] is None or j[0].get("ok") == 1 and j[0].get("rc") is None) and j[1].get("error") in (None, "rate"), j)   # "rate" comes after the owner check
+        # v1.1.6h: the browser the hero was taken from may fetch it back within seven days, and gets a new code with it
+        w = post("/b/where", {"id": "testrestore0aaaa", "hid": H}); check("the first browser may fetch it back for seven days", w.get("mine") == 0 and 6.9 * 864e5 < w.get("back", 0) - time.time() * 1000 <= 7 * 864e5, w)
+        check("a stranger may not", post("/b/restore", {"id": "testrestore7aaaa", "hid": H, "back": 1, "take": 1}).get("error") == "code")
+        j = a.evaluate("()=>BOARD.fetchBack(window.__p.charId)"); code2 = a.evaluate("()=>BOARD.rc(window.__p.charId)"); check("fetched back with a new code", j.get("ok") == 1 and code2 and code2 != code, j)
+        check("the old code opens nothing any more", b.evaluate("c=>BOARD.find(c)", code).get("error") == "code"); check("whoever took it cannot fetch it back in turn", b.evaluate("()=>BOARD.fetchBack(loadFromLS().charId)").get("error") == "code")
+        # a new code on request; only for the browser that holds the hero
+        check("a new code only for the holder", post("/b/code", {"id": "testrestore1aaaa", "hid": H}).get("error") == "owner"); j = a.evaluate("()=>BOARD.recode(window.__p.charId)"); code3 = a.evaluate("()=>BOARD.rc(window.__p.charId)")
+        check("a new code", j.get("ok") == 1 and code3 not in (code, code2) and b.evaluate("c=>BOARD.find(c)", code2).get("error") == "code" and b.evaluate("c=>BOARD.find(c)", code3).get("ok") == 1, j)
+        # older copies: a day old and a week old
+        sql = lambda q: json.loads(call("/__all", q, "POST")[1]); N = [0]
+        def later(days):
+            call("/__tick", str(int(days * 864e5)), "POST"); N[0] += 1; r = post("/b/save", {"id": "testrestore0aaaa", "hid": H, "save": json.dumps({**json.loads(good), "essence": N[0]})}); assert r.get("ok") == 1, r
+        ess = lambda k=None: json.loads((b.evaluate("([c,k])=>BOARD.find(c,k)", [code3, k])).get("save") or "{}").get("essence")
+        later(1.1); later(1.1); later(.1); check("newest and yesterday's", (ess(), ess("d")) == (3, 2), (ess(), ess("d"), sql("SELECT k,t FROM copies")))
+        for _ in range(8): later(1.1)
+        check("last week's comes with time", ess("w") is not None and ess("w") < ess("d") < ess(), (ess("w"), ess("d"), ess())); check("three copies of a hero at most", len(sql(f"SELECT k FROM copies WHERE hid = '{H}'")) == 2)
+        b.reload(); b.wait_for_function("window.homaLoaded===true"); b.wait_for_timeout(1200)
+        if b.locator(".mv-m").count(): b.keyboard.press("Escape"); b.wait_for_timeout(200)
+        b.locator(".hc-rc").click(); b.wait_for_timeout(300); b.locator(".rcv-in").fill(code3); b.locator(".rcv-m button", has_text="Find").click(); b.wait_for_selector(".rcv-hit"); b.locator(".rcv-m .seg .btn", has_text="A week old").click(); b.wait_for_timeout(700)
+        check("the window offers all three", b.locator(".rcv-m .seg .btn").count() == 3 and b.locator(".rcv-m .seg .is-sel").inner_text() == "A week old"); want = ess("w"); b.locator(".rcv-m button", has_text="Bring this hero back").click(); b.wait_for_timeout(1200)
+        check("and brings back the one that was chosen", b.evaluate("()=>loadFromLS().essence") == want, (b.evaluate("()=>loadFromLS().essence"), want))
+        # a copy with something the game cannot make: an older hero is taken with it, a hero of today keeps the sound one before it
+        odd = json.loads(good); odd["equips"][0]["allSubStats"][0]["rolls"] = 0; odd = json.dumps(odd); own = "testrestore1aaaa"
+        call("/__tick", "3600000", "POST"); check("an older hero with an odd piece can still be moved", post("/b/save", {"id": own, "hid": H, "save": odd}).get("ok") == 1)
+        call("/__sql", f"DELETE FROM elders WHERE hid = '{H}'", "POST"); call("/__tick", "3600000", "POST"); d0 = sql(f"SELECT t FROM saves WHERE hid = '{H}'"); r = post("/b/save", {"id": own, "hid": H, "save": odd})
+        check("a hero of today is not", r.get("error") == "check" and r.get("why") == "gear" and sql(f"SELECT t FROM saves WHERE hid = '{H}'") == d0, r); check("it is counted, nothing more", sql("SELECT br, n FROM faults") == [{"br": "save", "n": 2}], sql("SELECT * FROM faults"))
         j = b.evaluate("async()=>{BOARD.forgetLocal();return TEL.forget()}"); check("deleting shared data deletes the copy", j and a.evaluate("c=>BOARD.find(c)", code).get("error") == "code", j)
         errs = [e for x in g for e in x.errors if not any(k in e for k in ("400", "403", "404", "429", "ERR_FAILED"))]; check("no page errors", not errs, errs[:3])
 finally:

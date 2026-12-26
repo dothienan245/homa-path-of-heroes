@@ -64,3 +64,17 @@ SELECT f.hid, h.name, h.code, h.status, h.why, h.best, f.has, f.w, f.over, (SELE
 -- one hero gets the older rules again (only the mark), after a mistake: INSERT OR IGNORE INTO elders (hid) VALUES ('...'); DELETE FROM fresh WHERE hid = '...';
 -- v1.1.6g: networks that are barred now (new browsers on them wait), and how many browsers wait. nid is a one-way code, not an address. To lift one after a mistake: DELETE FROM netbars WHERE nid = '...'; UPDATE nets SET bar = 0 WHERE nid = '...'; DELETE FROM pardons WHERE pid = 'n:...';
 SELECT b.nid, datetime(b.until / 1000, 'unixepoch', '+7 hours') AS until, (SELECT COUNT(*) FROM nets n WHERE n.nid = b.nid AND n.bar > 0) AS waiting FROM netbars b;
+
+-- ===== v1.1.6h =====
+-- Punished heroes, newest first, with what was found. To put one back after a mistake (all five): DELETE FROM clocks WHERE pid = '...'; DELETE FROM pardons WHERE pid = '...'; DELETE FROM marks WHERE hid = '...';
+--   DELETE FROM cases WHERE hid = '...'; UPDATE heroes SET status = 'ok', why = NULL WHERE hid = '...'. Three days later its tickets are gone: then also INSERT OR IGNORE INTO elders (hid) VALUES ('...');
+SELECT c.hid, h.name, h.code, c.why, datetime(c.t / 1000, 'unixepoch', '+7 hours') AS at, c.light, c.ev FROM cases c LEFT JOIN heroes h ON h.hid = c.hid ORDER BY c.t DESC LIMIT 50;
+-- Battles that ended differently, kept whole; and season boss battles that were refused in the last three days
+SELECT p.hid, h.name, h.code, p.k, s.bad, s.note, length(p.r) AS bytes FROM proofs p LEFT JOIN heroes h ON h.hid = p.hid LEFT JOIN sources s ON s.hid = p.hid WHERE p.st = 2 AND p.r IS NOT NULL;
+SELECT b.hid, h.name, h.code, b.note, length(b.acts) AS skills, datetime(b.t / 1000, 'unixepoch', '+7 hours') AS at FROM bossruns b LEFT JOIN heroes h ON h.hid = b.hid WHERE b.st = 2 ORDER BY b.t DESC LIMIT 50;
+-- Heroes that owe battles (miss = tickets not handed in)
+SELECT p.hid, h.name, h.code, p.miss, p.s FROM proofs p LEFT JOIN heroes h ON h.hid = p.hid WHERE p.miss > 0 ORDER BY p.miss DESC LIMIT 50;
+-- Errors of the game in browsers. br = 'save': copies of saves that hold something the game cannot make
+SELECT ver, br, n, datetime(last / 1000, 'unixepoch', '+7 hours') AS last, msg FROM faults ORDER BY last DESC LIMIT 50;
+-- How full the days were (of 100,000 rows written and 100,000 calls; the day begins at 07:00 in Vietnam)
+SELECT date(day * 86400, 'unixepoch') AS day, w AS rows_written, c AS calls FROM gauge ORDER BY day DESC LIMIT 30;

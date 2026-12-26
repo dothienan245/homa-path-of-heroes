@@ -105,23 +105,25 @@ def t_goap_target(g):
     return {"pass": len(log) >= 30 and not bad, "detail": f"{len(log)} AUTO actions, {len(bad)} not the rule's own choice {bad[:2]}"}
 
 
-def file_in(P):
-    """v1.1.6d — save files are loaded in Settings."""
-    if not P.locator(".set-modal").count(): P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(250)
-    return P.locator(".set-modal input[type=file]")
+class file_in:
+    """v1.1.6h — save files are gone from the game. A test that wants a certain hero writes it where the game keeps it and opens the page again."""
+    def __init__(self, P): self.P = P
+    def count(self): return 1
+    def set_input_files(self, path):
+        P = self.P; P.evaluate("([k,t])=>{localStorage.removeItem('homa_run');localStorage.setItem(k,t);Storage.prototype.setItem=()=>{}}", ["homa_save", open(path, encoding="utf-8").read()])
+        P.reload(); P.wait_for_function("window.homaLoaded===true", timeout=60000); P.wait_for_timeout(600)
 
 
 def t_import(g):
-    """#2 — Import button in Settings."""
-    g.create_char()
-    st = g.state(); p = st["player"]; p["cl"] = 37; p["achievements"].update(kills=5000, stages=300)
-    path = os.path.join(tempfile.gettempdir(), "homa_import_test.json"); json.dump(p, open(path, "w"))
-    chooser = []
-    g.page.on("filechooser", lambda fc: chooser.append(1))
-    file_in(g.page).set_input_files(path)
-    g.page.wait_for_timeout(800)
-    cl = g.state()["player"]["cl"]
-    return {"pass": cl == 37, "detail": f"level after import = {cl} (file had 37); extra file dialog opened = {bool(chooser)}"}
+    """v1.1.6h — no way in or out by file is left: not in Settings, not for a damaged save, not when a hero is deleted; the recovery code stands in its place."""
+    g.create_char(); P = g.page; r = {}
+    open_settings(g); t = P.locator(".set-modal").inner_text(); r["settings"] = "Import" not in t and "Export" not in t and "Recovery code" in t and P.locator("input[type=file]").count() == 0
+    P.locator(".set-modal [data-act=code]").click(); P.wait_for_timeout(300); r["code"] = P.locator(".rcv-m").count() == 1; P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    P.evaluate("()=>{localStorage.setItem('homa_save','{broken');localStorage.removeItem('homa_save:backup');Storage.prototype.setItem=()=>{}}"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
+    d = P.locator("[role=alertdialog]"); r["damaged"] = d.count() == 1 and "Use the recovery code" in d.inner_text() and P.locator("input[type=file]").count() == 0
+    d.get_by_role("button", name="Use the recovery code").click(); P.wait_for_timeout(300); r["damaged_code"] = P.locator(".rcv-m").count() == 1 and P.evaluate("()=>localStorage.getItem('homa_save:broken')") == "{broken"
+    r["gone"] = P.evaluate("()=>typeof window.exportJSON==='undefined'&&typeof window.readFile==='undefined'")
+    return {"pass": all(r.values()), "detail": str(r)}
 
 
 def t_upgrade_inventory(g):
@@ -216,23 +218,20 @@ def t_encyclopedia(g):
 
 
 def t_save_version(g):
-    """#10 — legacy key is read, migrated, saved under the new key with saveVersion; export carries saveVersion."""
+    """#10 — legacy key is read, migrated, saved under the new key with saveVersion."""
     g.create_char()
     g.page.wait_for_timeout(300)
     k, p = save_key(g)
     p["cl"] = 42; p.pop("saveVersion", None)
-    g.page.evaluate("(v) => { localStorage.clear(); localStorage.setItem('homa_v640', v) }", json.dumps(p))
+    g.page.evaluate("(v) => { const t=localStorage.homa_tel; localStorage.clear(); localStorage.homa_tel=t; localStorage.setItem('homa_v640', v) }", json.dumps(p))
     g.page.reload(); g.page.wait_for_function("window.homaLoaded===true", timeout=60000); g.page.wait_for_timeout(400)
     # v1.1.4: saves of the oldest keys belong to the time before the new start: deleted, not loaded
     ls = g.ls(); gone = "homa_v640" not in ls and "homa_save_1_1_3" not in ls and "homa_save" not in ls; note = g.page.locator(".era-m").count()
     g.page.locator(".era-m .btn--primary").click(); g.page.wait_for_timeout(200)
     g.page.locator(".cs-el").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.locator(".cs-art").first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.get_by_role("button", name="Set out →").click(); g.page.wait_for_timeout(600)
     new = json.loads(g.ls()["homa_save"])
-    with g.page.expect_download() as d:
-        g.page.locator("[data-menu-btn]").first.click(); g.page.wait_for_timeout(200); g.page.locator(".set-modal").get_by_role("button", name="Export save", exact=True).click()
-    exported = json.load(open(d.value.path()))
-    ok = gone and note == 1 and new.get("saveVersion") == 1 and new.get("era") == 2 and exported.get("saveVersion") == 1 and exported.get("era") == 2
-    return {"pass": ok, "detail": f"old save gone={gone}, notice={note}; new save version={new.get('saveVersion')} era={new.get('era')}; export={exported.get('saveVersion')}/{exported.get('era')}"}
+    ok = gone and note == 1 and new.get("saveVersion") == 1 and new.get("era") == 2
+    return {"pass": ok, "detail": f"old save gone={gone}, notice={note}; new save version={new.get('saveVersion')} era={new.get('era')}"}
 
 
 def t_stat_formulas(g):
@@ -923,8 +922,14 @@ def t_v110(g):
         sent.append((req.url.split("workers.dev")[-1], req.post_data or ""))
         return route.fulfill(status=200, content_type="application/json", body='{"ok":1}', headers={"access-control-allow-origin": "*"})
     g.ctx.route("**/con-duong-anh-hung.do-thienan-contact.workers.dev/**", tel)
+    # v1.1.6h: the first thing is the agreement. Nothing is sent before it, a no opens nothing, the full list says what is kept and for how long
+    P.wait_for_timeout(400); r["gate"] = (P.locator(".pact").count() == 1, P.locator(".hub, .cs-el").count() == 0, not sent)
+    P.locator(".pact .btn-link").click(); P.wait_for_timeout(150); t = P.locator(".pact").inner_text(); r["full_list"] = all(x in t for x in ("yesterday's", "30 days", "120 days", "until the season is over"))
+    P.locator(".pact .btn", has_text="Do not agree").click(); P.wait_for_timeout(200); r["no"] = "can only be played once you agree" in P.locator("[role=alertdialog]").inner_text() and not sent
+    P.locator(".btn", has_text="Read again and agree").click(); P.locator(".pact .btn--primary").click(); P.wait_for_timeout(900)
+    P.evaluate("TEL.flush()"); P.wait_for_timeout(400); ev = " ".join(b for u, b in sent if u.startswith("/e") or u.startswith("/sync")); r["consent"] = (P.locator(".pact").count() == 0, '"consent"' in ev and '"lvl":1' in ev and '"lvl":2' in ev)
     g.create_char()
-    P.evaluate("()=>{TEL.later(1);TEL.later(2)}"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)   # v1.1.2c: play data is asked from the start; this test asks it further down
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900); r["asked_once"] = P.locator(".pact").count() == 0
     cid1 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId")
     # Auto: on in one run, off again in the next
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1900)
@@ -944,11 +949,11 @@ def t_v110(g):
     r["faction"] = P.evaluate("""()=>{const c=document.querySelector('.fac-card.own');const st=getComputedStyle(c);
         return [!!c.querySelector('.fc-own'), getComputedStyle(c.querySelector('.fc-emb')).borderTopColor!==getComputedStyle(document.querySelector('.fac-card.el--earth .fc-emb')).borderTopColor]}""")
     P.locator(".hub-tab").first.click(); P.wait_for_timeout(300)
-    # v1.1.0b: no character slots. New character replaces this one after a red confirmation with Export; red dots start clean
+    # v1.1.0b: no character slots. New character replaces this one after a red confirmation; red dots start clean
     r["no_slots_ui"] = P.locator(".hc-slots, .slots-m").count() == 0
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-modal .set-danger .btn--danger").first.click(); P.wait_for_timeout(200)
     dlg = P.locator("[role=alertdialog]")
-    confirm_ok = (dlg.locator(".btn--danger").count() == 1, dlg.locator("button", has_text="Export").count() == 1)
+    confirm_ok = (dlg.locator(".btn--danger").count() == 1, "recovery code" in dlg.inner_text())
     dlg.locator(".btn--danger").click(); P.wait_for_timeout(400)
     g.create_char()
     cid2 = P.evaluate("()=>JSON.parse(localStorage.getItem('homa_save')).charId")
@@ -971,23 +976,11 @@ def t_v110(g):
     P.locator(".fb-text").fill("The boss at stage 9 hits too hard"); P.locator(".fb-m .btn--primary").click(); P.wait_for_timeout(600)
     fb = [b for u, b in sent if u.startswith("/f")]
     r["feedback"] = bool(fb) and '"kind":"bug"' in fb[0] and "stage 9" in fb[0]
-    # play data: nothing is sent before the player agrees; v1.1.3b: one form, one answer, both levels sent
-    r["silent_before"] = not any(u.startswith("/e") for u, b in sent)
-    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));delete t.later1;delete t.later2;localStorage.setItem('homa_tel',JSON.stringify(t))}")
-    s1 = P.evaluate("()=>{const s=JSON.parse(localStorage.getItem('homa_save'));s.storyCleared=true;s.achievements.endlessBest=22;return JSON.stringify(s)}")
-    P.evaluate("v=>localStorage.setItem('homa_save',v)", s1); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(2000)
-    ask1 = P.locator(".tel-ask", has_text="Play for the Hero Board?").count()
-    P.locator(".tel-ask .btn--primary").click(); P.wait_for_timeout(1200)
-    ask2 = P.locator(".tel-ask").count()
-    P.evaluate("TEL.flush()"); P.wait_for_timeout(600)
-    ev = " ".join(b for u, b in sent if u.startswith("/e"))
-    r["consent"] = (ask1, ask2, '"k":"consent","lvl":1' in ev.replace('"lvl":1,"k":"consent"', '"k":"consent","lvl":1') or ('"consent"' in ev and '"lvl":1' in ev),
-                    '"best":22' in ev, '"k":"sum"' in ev)
     # delete my data
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator("[data-act=data]").click(); P.wait_for_timeout(300)
-    P.locator(".tel-m .btn--danger").first.click(); P.locator(".tel-m .btn--danger").first.click(); P.wait_for_timeout(600)
-    r["forget"] = (any(u.startswith("/forget") for u, b in sent), P.evaluate("JSON.parse(localStorage.getItem('homa_tel')).l1"))
-    P.keyboard.press("Escape"); P.wait_for_timeout(200)
+    P.locator(".tel-m .btn--danger").first.click(); P.locator(".tel-m .btn--danger").first.click(); P.wait_for_timeout(900)
+    r["forget"] = (any(u.startswith("/forget") for u, b in sent), P.evaluate("JSON.parse(localStorage.getItem('homa_tel')).l1"), P.locator(".pact").count(), P.evaluate("()=>!!localStorage.homa_save"))
+    P.locator(".pact .btn--primary").click(); P.wait_for_timeout(700)
     # Gear Advisor: one column, fine-tune folded
     P.locator(".tel-m [data-close]").click() if P.locator(".tel-m").count() else None
     P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(500)
@@ -995,7 +988,7 @@ def t_v110(g):
     r["advisor"] = (P.locator(".advp").count() == 1, P.get_by_role("button", name="Find the best gear").count() == 1)   # v1.1.6b: one layout
     P.keyboard.press("Escape"); P.wait_for_timeout(200)
     ok = (r["auto_reset"] == (True, False, 1) and all(r["faction"]) and all(r["slots"]) and all(r["migrate"]) and all(r["sound"]) and r["feedback"]
-          and r["silent_before"] and r["consent"][:2] == (1, 0) and all(r["consent"][2:]) and r["forget"] == (True, "no") and all(r["advisor"]))
+          and all(r["gate"]) and r["full_list"] and r["no"] and all(r["consent"]) and r["asked_once"] and r["forget"] == (True, "no", 1, True) and all(r["advisor"]))
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1003,13 +996,12 @@ t_v110.tel_ask = True
 
 
 def t_v110c(g):
-    """1.1.0c — skill sounds load for the character's school, the music runs live (no music files) and follows the screen:
-    calm on the menu, a fight level in battle that grows with the stage."""
+    """1.1.0c — skill sounds load for the character's school. v1.1.6h: the music of a mode is one file, asked for when it is needed; menu and battle have their own."""
     r = {}; P = g.page; reqs = []
     P.on("request", lambda q: reqs.append(q.url) if "/assets/audio/" in q.url else None)
     g.create_char()
     P.mouse.click(5, 5); P.wait_for_timeout(600)          # a tap unlocks sound
-    r["menu"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.calm,s.bpm]})()")
+    r["menu"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.calm,s.playing]})()")
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(2500)
     for _ in range(6):
         sk = P.locator(".skill2:not(.is-dis)")
@@ -1018,12 +1010,11 @@ def t_v110c(g):
     P.wait_for_timeout(1500)
     r["school_files"] = sorted({u.split("/school/")[1].split("_")[0] for u in reqs if "/school/" in u})
     r["music_files"] = sorted({u.split("/music/")[1].split("_")[0] for u in reqs if "/music/" in u})   # v1.1.0d: single instrument notes only
-    r["notes_loaded"] = P.evaluate("MUS.state().loaded")
-    r["battle"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.calm]})()")
-    r["battle_bpm"] = P.evaluate("MUS.state().bpm")   # Story stage 1 → about 84 BPM
+    r["battle"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.calm,s.playing]})()")
+    r["loop"] = P.evaluate("""async()=>{const o=[];for(const[k,L]of[["menu",120],["story",96],["endless",512*60/92/4],["hunt",512*60/100/4],["pvp",512*60/108/4]]){const b=await new OfflineAudioContext(2,1,12000).decodeAudioData(await(await fetch("assets/audio/music/"+k+".mp3")).arrayBuffer());o.push(b.duration>L+.3&&b.duration<L+.8)}return o.every(Boolean)}""")   # every file holds its loop
     r["errors"] = [e for e in g.errors if "favicon" not in e][:2]
-    ok = (r["menu"][0] and r["menu"][1] and r["menu"][2] == 64 and len(r["school_files"]) >= 1 and set(r["music_files"]) <= {"sao", "trung", "trong", "trongcom", "mo"} and r["notes_loaded"] >= 20
-          and r["battle"] == [True, False] and not r["errors"])
+    ok = (r["menu"][0] and r["menu"][1] and r["menu"][2] == "menu" and len(r["school_files"]) >= 1 and r["music_files"] == ["menu.mp3", "story.mp3"] and r["loop"]
+          and r["battle"] == [True, False, "story"] and not r["errors"])
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1186,7 +1177,7 @@ def t_v112b(g):
 
 
 def t_v112c(g):
-    """1.1.2c — unique item ids, art library keeps to arts, upgrade window closes with the tab, Hero Board without stats or Publish, play data asked from the start."""
+    """1.1.2c — unique item ids, art library keeps to arts, upgrade window closes with the tab, Hero Board without stats or Publish."""
     P = g.page; r = {}
     r["uid"] = P.evaluate("()=>{const a=new Set();for(let i=0;i<500;i++)a.add(uid());return a.size===500&&uid().length>8}")
     r["dedupe"] = P.evaluate("""()=>{const p=newPlayer('fire');const e=makeEquip(5,'endless',{slot:'weapon',rarity:'rare'});
@@ -1205,11 +1196,7 @@ def t_v112c(g):
     P.route("**/b/near*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"season": "1.1.2", "near": []})))
     P.route("**/e", lambda rt: rt.fulfill(status=200, content_type="application/json", body="{}"))
     P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(1700)
-    # play data is asked at once, without the Story or Endless 20
     r["reset"] = P.evaluate("cid=>BOARD.published(cid)===null&&BOARD.rc(cid)===null", p["charId"])
-    r["ask_start"] = P.locator(".tel-ask").count() == 1 and "once you clear Endless stage 20" in P.locator(".tel-ask").inner_text()
-    P.get_by_role("button", name="Play without the board").click(); P.wait_for_timeout(1000)
-    r["ask_l2"] = P.locator(".tel-ask").count() == 0 and P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));return t.l1==='no'&&t.l2==='no'}")
     r["no_board_card"] = P.locator(".hub-home .mode-card", has_text="Hero Board").count() == 0
     # the art library shows only arts; choosing gear in Character then opening Martial Arts leaves no gear window behind
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(500)
@@ -1229,7 +1216,7 @@ def t_v112c(g):
     r["board"] = (P.locator(".hb-row").count(), "Endless best" in det, not any(x in det for x in ("ATK", "DEF", "SPD")), P.locator(".hb-detp .hb-gdi").count(),
                   "Unverified" in det, P.locator(".hb-skills").count() == 0, P.get_by_role("button", name="Publish my hero").count() == 0,
                   P.locator(".hb-detp .hb-fight").is_disabled())
-    ok = r["uid"] and r["dedupe"] and r["reset"] and r["ask_start"] and r["ask_l2"] and r["no_board_card"] and r["upgrade_open"] == 1 and r["arts_only"] == (0, 1, 0) \
+    ok = r["uid"] and r["dedupe"] and r["reset"] and r["no_board_card"] and r["upgrade_open"] == 1 and r["arts_only"] == (0, 1, 0) \
         and r["board"] == (1, True, True, 6, True, True, True, True) and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
 
@@ -1267,7 +1254,7 @@ def t_v112d_enroll(g):
     p["martial"].update(rarity="mythic", moves=[{**m, "skillLv": 15, "power": round(m["power"] * 1.08 ** 15, 3)} for m in p["martial"]["moves"]])
     p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map(sl=>{const e=makeEquip(60,'endless',{slot:sl.id,rarity:'mythic'});e.level=15;return e})")
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
-    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.6g',v2:'1.1.6g'});delete t.ce;localStorage.setItem('homa_tel',JSON.stringify(t))}")
+    P.evaluate("()=>{const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:'9',v2:'9'});delete t.ce;localStorage.setItem('homa_tel',JSON.stringify(t))}")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(500)
     P.evaluate("()=>window._homaSetSeed&&window._homaSetSeed(11)")
     P.locator(".hub-cta").click(); P.wait_for_timeout(2000)
@@ -1834,14 +1821,14 @@ def t_v113h(g):
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); hid = P.evaluate("c=>BOARD.hid(c)", p["charId"]); sent = []; ans = {"v": {"ok": 0, "error": "card", "why": "substat atkPct"}}
     M = json.loads(json.dumps(BOARD_MOCK)); M["top"][0]["hid"] = hid; P.unroute("**/b/board*"); P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(M)))
     P.route("**/b/publish", lambda rt: (sent.append(json.loads(rt.request.post_data)), rt.fulfill(status=200, content_type="application/json", body=json.dumps(ans["v"]))))
-    P.evaluate("""([h])=>{const t=JSON.parse(localStorage.getItem('homa_tel')||'{}');localStorage.setItem('homa_tel',JSON.stringify({...t,id:t.id||'testbrowser0aaaa',seq:t.seq||0,out:[],chars:t.chars||{},nChar:1,l1:'yes',l2:'yes',v1:'1.1.6g',v2:'1.1.6g'}));
+    P.evaluate("""([h])=>{const t=JSON.parse(localStorage.getItem('homa_tel')||'{}');localStorage.setItem('homa_tel',JSON.stringify({...t,id:t.id||'testbrowser0aaaa',seq:t.seq||0,out:[],chars:t.chars||{},nChar:1,l1:'yes',l2:'yes',v1:'9',v2:'9'}));
       localStorage.setItem('homa_board',JSON.stringify({era:2,sn:PVP_SEASON,pub:{[h]:{t:Date.now(),best:30,elem:'fire',status:'ok',why:null,season:PVP_SEASON}}}))}""", [hid])
     def board(): P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500); P.keyboard.press("u"); P.wait_for_timeout(1200); return P.locator(".hb-tab").inner_text()
     t = board(); r["b_refused"] = len(sent) == 1 and sent[0]["head"] == "b" * 28 and "did not accept" in t and "Gear" in t and "atkPct" not in t
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6g"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6h"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1978,7 +1965,7 @@ def t_v114_era(g):
     P.evaluate("()=>{const t=JSON.parse(localStorage.homa_tel);t.chars={oldhero1:{n:1,play:9,deaths:2,c:'q'}};t.nChar=1;localStorage.homa_tel=JSON.stringify(t);sessionStorage.telid=t.id}")
     P.wait_for_timeout(50); up(); ls = g.ls(); blob = json.dumps(ls, ensure_ascii=False)
     r["gone"] = not [x for x in ls if x in ("homa_save", "homa_save:backup", "homa_v640", "homa_v630", "homa_save_1_1_3", "homa_save_2", "homa_old_slot_3", "homa_slot", "homa_memento", "homa_advisor")] and "oldhero1" not in blob and "Tên Cũ" not in blob and "7777" not in blob
-    r["settings"] = ls["homa_theme"] == "kim-da" and ls["homa_presets"] == "[]" and json.loads(ls["homa_tel"])["id"] == P.evaluate("()=>sessionStorage.telid") and json.loads(ls["homa_board"])["cloudOff"] == 1 and "C" not in json.loads(ls["homa_board"])["rc"].values()
+    r["settings"] = ls["homa_theme"] == "kim-da" and ls["homa_presets"] == "[]" and json.loads(ls["homa_tel"])["id"] == P.evaluate("()=>sessionStorage.telid") and "cloudOff" not in json.loads(ls["homa_board"]) and "C" not in json.loads(ls["homa_board"])["rc"].values()
     t = P.locator(".era-m").inner_text(); r["notice"] = "deleted from this browser" in t and "Tên Cũ" not in t
     r["fits"] = all((P.set_viewport_size({"width": w, "height": h}), P.wait_for_timeout(200), P.evaluate("()=>{const e=document.querySelector('.era-m'),b=e.getBoundingClientRect();return e.scrollHeight-e.clientHeight<=1&&b.top>=0&&b.bottom<=innerHeight}"))[2] for w, h in ((1440, 900), (844, 390), (740, 360), (667, 375)))
     P.set_viewport_size({"width": 1440, "height": 900}); P.locator(".era-m .btn--primary").click(); P.wait_for_timeout(200); up(); r["once"] = P.locator(".era-m").count() == 0
@@ -1989,8 +1976,6 @@ def t_v114_era(g):
     put({"homa_save": json.dumps(me), "homa_save:backup": cur, "homa_save_1_1_3": old, "homa_memento": '{"name":"Tên Cũ Thử"}', "homa_seen": '{"c":{"%s":{"a":1}}}' % cid, "homa_found": '{"set":1}'}, True); up(); ls = g.ls()
     r["mine"] = json.loads(ls["homa_save"])["cl"] == 12 and "homa_save:backup" in ls and "homa_save_1_1_3" not in ls and "homa_memento" not in ls and cid in ls["homa_seen"] and '"set":1' in ls["homa_found"] and P.locator(".hub-home").count() == 1 and P.locator(".era-m").count() == 0
     P.locator(".hc-io button", has_text="Save").click(); P.wait_for_timeout(300); r["no memento"] = "memento" not in save_key(g)[1]
-    file_in(P).set_input_files({"name": "old.json", "mimeType": "application/json", "buffer": old.encode()}); P.wait_for_timeout(400)
-    r["import"] = "before v1.1.4" in P.locator(".toast").inner_text() and save_key(g)[1]["cl"] == 12
     # a damaged save is not judged: it stays, with its backup, for the rescue window
     put({"homa_save": cur[:400], "homa_save:backup": cur}, True); up(); ls = g.ls(); r["damaged"] = ls.get("homa_save") == cur[:400] and ls.get("homa_save:backup") == cur
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
@@ -2062,7 +2047,7 @@ def t_v114b(g):
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"season": "1.1.4", "total": 4, "over": False, "first": None, "top": sorted([x for x in top if x["sea"]], key=lambda x: -x["sea"]) })))
     P.route("**/b/near*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps({"near": top[1:3]})))
     k, p = save_key(g); p["achievements"]["endlessBest"] = 34; p["storyCleared"] = True; p["cl"] = 30
-    P.evaluate("([k,v]) => { localStorage.setItem(k, v); const t=JSON.parse(localStorage.homa_tel); Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.6g',v2:'1.1.6g'}); localStorage.homa_tel=JSON.stringify(t) }", [k, json.dumps(p)])
+    P.evaluate("([k,v]) => { localStorage.setItem(k, v); const t=JSON.parse(localStorage.homa_tel); Object.assign(t,{l1:'yes',l2:'yes',v1:'9',v2:'9'}); localStorage.homa_tel=JSON.stringify(t) }", [k, json.dumps(p)])
     P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k)),m=p.martial,tb=martialBranches(m),b=SCHOOL_MAP[m.schoolId].moves;m.moves=b.map((x,i)=>levelMove(x,i,4,{},tb));p.inventory=[makeSkillBook(1),...Array.from({length:3},()=>makeEquip(20,'endless',{slot:'ring',rarity:'epic'}))];
       p.equips=EQUIP_SLOTS.map(s=>{const e=makeEquip(20,'endless',{slot:s.id,rarity:'rare'});e.setId='dragon';return e});localStorage.setItem(k,JSON.stringify(p))}""", k)
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(500)
@@ -2143,7 +2128,7 @@ def t_v114c(g):
     """v1.1.4c: the season boss opens and closes inside the window, sets shown whole, tabs without a wait, all set steps in Hunt, gear off and on in one click, branch texts without repeats, the blessing tree."""
     P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
     k, p = save_key(g); p["achievements"]["endlessBest"] = 34; p["storyCleared"] = True; p["cl"] = 95
-    P.evaluate("([k,v]) => { localStorage.setItem(k, v); const t=JSON.parse(localStorage.homa_tel); Object.assign(t,{l1:'yes',l2:'yes',v1:'1.1.6g',v2:'1.1.6g'}); localStorage.homa_tel=JSON.stringify(t) }", [k, json.dumps(p)])
+    P.evaluate("([k,v]) => { localStorage.setItem(k, v); const t=JSON.parse(localStorage.homa_tel); Object.assign(t,{l1:'yes',l2:'yes',v1:'9',v2:'9'}); localStorage.homa_tel=JSON.stringify(t) }", [k, json.dumps(p)])
     P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k)),m=p.martial,tb=martialBranches(m),b=SCHOOL_MAP[m.schoolId].moves;m.moves=b.map((x,i)=>levelMove(x,i,4,{},tb));p.buffs=[{id:'b1.1'},{id:'b2.12'},{id:'b3.1'},{id:'b9.13'}];
       p.equips=EQUIP_SLOTS.map((s,i)=>{const e=makeEquip(20,'endless',{slot:s.id,rarity:'mythic',setId:'dragon'});e.id='w'+i;e.level=15;return e});p.inventory=Array.from({length:150},(_,i)=>{const e=makeEquip(20,'endless',{rarity:'rare'});e.id='g'+i;return e});localStorage.setItem(k,JSON.stringify(p))}""", k)
     # a card with a different set in every slot, the widest a row can get
@@ -2492,7 +2477,7 @@ def t_v116(g):
 
 
 def t_v116c_files(g):
-    """v1.1.6c — an imported file is checked part by part: what the game exports passes with no mark, what the game cannot make is named and not loaded."""
+    """v1.1.6c — a whole save is checked part by part: what the game makes passes, what it cannot make is named. v1.1.6h: the server asks this of every copy it is sent."""
     import tempfile
     g.create_char(); P = g.page; r = {}
     P.evaluate(r"""()=>{window._homaSetSeed(77);const p=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")||newPlayer("fire");
@@ -2501,15 +2486,8 @@ def t_v116c_files(g):
       h.equips=EQUIP_SLOTS.map(sl=>{let e=makeEquip(60,"endless",{slot:sl.id,rarity:"mythic",setId:"shadow"});while(e.level<9)e=up(e);return e});
       h.inventory=[makeEquip(60,"endless",{slot:"ring",rarity:"legend"}),makeMartialItem(60,"endless"),makeSkillBook(1)];
       const f=fuseSchools(makeMartialItem(60,"endless"),makeMartialItem(60,"endless"));h.martial=f.success?f.result:makeMartialItem(60,"endless");window.__h=h}""")
-    # the file the Export button writes
-    text = P.evaluate("""async()=>{let b=null;const c=URL.createObjectURL,k=HTMLAnchorElement.prototype.click;URL.createObjectURL=x=>{b=x;return c.call(URL,x)};HTMLAnchorElement.prototype.click=function(){};
-      try{exportJSON(window.__h)}finally{URL.createObjectURL=c;HTMLAnchorElement.prototype.click=k}return await b.text()}""")
-    path = os.path.join(tempfile.gettempdir(), "homa_file_test.json")
-    def load(obj):
-        open(path, "w").write(obj if isinstance(obj, str) else json.dumps(obj)); file_in(P).set_input_files(path); P.wait_for_timeout(500)
-    load(text); p = g.state()["player"]
-    r["valid"] = p["cl"] == 42 and P.locator(".badf-m").count() == 0 and "checked" in P.locator(".toast").inner_text()
-    base = json.loads(text); base.pop("sum")
+    base = P.evaluate("()=>JSON.parse(JSON.stringify({...window.__h,era:ERA,bal:BAL,saveVersion:SAVE_VERSION}))")
+    r["valid"] = P.evaluate("q=>saveProblems(q)", base) == []
     def cut(f):
         q = json.loads(json.dumps(base)); f(q); return q
     def st(q, **k): q["equips"][0].update(k)
@@ -2527,38 +2505,14 @@ def t_v116c_files(g):
         "junk": (lambda q: q["inventory"].append(7), ("bag", "unknown"))}
     miss = []
     for k, (f, (what, why)) in cases.items():
-        bad = P.evaluate("q=>{const r=readFile(q);return r.bad||[]}", cut(f))
-        if not any(b["what"] == what and (why is None or b["why"].split(":")[0] == why) for b in bad): miss.append((k, [(b["what"], b["why"]) for b in bad]))
-    r["cases"] = not miss
-    r["sum"] = P.evaluate("t=>{const q=JSON.parse(t);q.essence=9999;return readFile(q).bad.map(b=>b.why).join()}", text) == "sum"
-    # a file without a sum (exported by an older version) passes as well; so does the older half-filled one
-    r["old file"] = P.evaluate("q=>readFile(q).bad.length", base) == 0
-    r["not a save"] = P.evaluate("""()=>[null,7,[],{a:1},{elemId:"x"}].every(x=>readFile(x).none==="save")&&readFile({elemId:"fire",era:1}).none==="era"&&readFile({elemId:"fire",era:ERA,bal:99}).none==="newer" """)
-    # a hero whose level is wrong is refused as a whole; the one that was there stays
-    q = cut(cases["value"][0]); q["cl"] = 300; load(q); w = P.locator(".badf-m")
-    r["refused"] = w.count() == 1 and "Level is not possible" in w.locator(".badf-r").first.inner_text() and w.locator(".win-f .btn").count() == 1 and g.state()["player"]["cl"] == 42
-    w.locator(".win-f .btn").click(); P.wait_for_timeout(250); r["closed"] = P.locator(".badf-m").count() == 0
-    # single wrong things are left out, worked out again or set to 0, and nothing else changes
-    def many(q):
-        q["cl"] = 60; sub(q, val=999); twin(q); q["inventory"][-1] = {**q["equips"][1], "id": "copy"}; q["martial"]["moves"][0]["power"] = 50; q["essence"] = -5; q["inventory"].append({"id": "z", "type": "special", "subtype": "wish", "name": "Wish"})
-    q = cut(many); load(q); t = w.inner_text(); r["window"] = w.locator(".badf-r").count() == 5 and all(x in t for x in ("Left out", "Worked out again", "Set to 0", "outside the possible range"))
-    w.locator(".win-f .btn").first.click(); P.wait_for_timeout(250); r["cancel"] = g.state()["player"]["cl"] == 42
-    load(q); w.locator(".win-f .btn--primary").click(); P.wait_for_timeout(600); p = g.state()["player"]
-    r["mended"] = p["cl"] == 60 and p["equips"][0] is None and all(p["equips"][1:]) and p["essence"] == 0 and abs(p["martial"]["moves"][0]["power"] - base["martial"]["moves"][0]["power"]) < .02 and sorted(x["id"] for x in p["inventory"]) == sorted(x["id"] for x in base["inventory"])
-    r["mended all"] = P.evaluate("""qs=>qs.map(q=>{const r=readFile(q);if(!mendable(r.bad))return null;const m=readFile(mendFile(q,r.bad));return m.p&&m.bad.length===0}).every(x=>x!==false)""", [cut(f) for f, _ in cases.values()])
-    load(text)
+        bad = P.evaluate("q=>saveProblems(q)", cut(f))
+        if not any(b.split(" ")[0] == what and (why is None or b.split(" ", 1)[1].split(":")[0] == why) for b in bad): miss.append((k, bad))
+    r["cases"] = not miss or str(miss)
+    r["forged"] = P.evaluate("qs=>qs.map(q=>!!saveForged(q)).join()", [base, cut(lambda q: sub(q, val=99999)), cut(lambda q: q["inventory"][0]["allSubStats"][0].update(val=99999)), cut(cases["gear level"][0])]) == "false,true,true,true"
     # the change log: the newest version and the main ones are described, small ones are only named, none is lost
     P.evaluate("()=>document.querySelector('.hc-news').click()"); P.wait_for_timeout(400)
     r["log"] = P.evaluate("""()=>{const h=[...document.querySelectorAll('.log-m .cl-ver .sect-n')].map(x=>x.textContent),s=[...document.querySelectorAll('.log-m .cl-small')].flatMap(x=>x.textContent.split(' · '));
       return h[0]===CHANGE_LOGS[0].ver&&h.slice(1).every(v=>!/[a-z]$/.test(v))&&s.every(v=>/[a-z]$/.test(v))&&h.length+s.length===CHANGE_LOGS.length}"""); P.keyboard.press("Escape"); P.wait_for_timeout(250)
-    # and from the screen of a damaged save
-    P.evaluate("()=>{localStorage.setItem(SAVE_KEY,'{broken');localStorage.removeItem(SAVE_KEY+':backup')}"); P.evaluate("()=>{window.__stop=1}")
-    P.add_init_script("if(!sessionStorage.getItem('b1')){sessionStorage.setItem('b1',1);localStorage.setItem('homa_save','{broken');localStorage.removeItem('homa_save:backup')}")
-    P.reload(); P.wait_for_timeout(1500); inp = P.locator(".modal input[type=file]")
-    if inp.count():
-        open(path, "w").write(json.dumps(q)); inp.set_input_files(path); P.wait_for_timeout(500); a = P.locator(".badf-m").count() == 1; P.locator(".badf-m .win-f .btn--primary").click(); P.wait_for_timeout(700)
-        r["damaged screen"] = a and g.state()["player"]["cl"] == 60 and P.evaluate("()=>loadFromLS()?.cl") == 60
-    else: r["damaged screen"] = False
     return {"pass": all(r.values()), "detail": f"{r} missed={miss}"}
 
 
@@ -2611,21 +2565,22 @@ def t_v116c_update(g):
 
 
 def t_v116g_agree(g):
-    """The agreement of v1.1.6g: asked again of those who agreed to an older text, one of two answers, and nothing about the network before it"""
+    """The agreement (v1.1.6g, the only way into the game since v1.1.6h): asked again of those who agreed to an older text, nothing sent about the network before it, and the game opens without a server once it is given"""
     P = g.page; r = {}; g.create_char(); body = []; P.route("**/*workers.dev/**", lambda rt: (body.append(rt.request.post_data or ""), rt.fulfill(status=200, content_type="application/json", body='{"ok":1,"a":[]}'))[1])
     def again(st):
         P.evaluate("st=>{localStorage.homa_tel=JSON.stringify({id:'testagree0000aaa',seq:0,out:[],chars:{},nChar:0,...st});Storage.prototype.setItem=()=>{}}", st); body.clear(); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(1600)
-    ask = lambda: P.locator(".tel-ask").count()
-    old = {"l1": "yes", "l2": "yes", "v1": "1.1.3c", "v2": "1.1.3c"}
-    again(old); r["asked again"] = ask() == 1; r["two answers, no way around"] = P.locator(".tel-ask .win-f .btn").count() == 2 and P.locator(".tel-ask .win-x").count() == 0
-    P.keyboard.press("Escape"); P.wait_for_timeout(300); r["Esc is no answer"] = ask() == 1; r["it says what is kept"] = all(w in P.locator(".tel-ask").inner_text() for w in ("network address", "30 days", "sensitive"))
+    ask = lambda: P.locator(".pact").count(); hero = P.evaluate("()=>localStorage.homa_save")
+    old = {"l1": "yes", "l2": "yes", "v1": "1.1.6g", "v2": "1.1.6g"}
+    again(old); r["asked again"] = ask() == 1 and P.locator(".hub").count() == 0; r["two answers, no way around"] = P.locator(".pact .win-f .btn").count() == 2 and P.locator(".pact .win-x").count() == 0
+    P.keyboard.press("Escape"); P.wait_for_timeout(300); r["Esc is no answer"] = ask() == 1; r["it says what is kept"] = all(w in P.locator(".pact").inner_text() for w in ("network address", "30 days", "recovery code", "under 18"))
     r["board waits for it"] = P.evaluate("()=>BOARD.on()") is False and not any('"nt":1' in b for b in body)
-    P.get_by_role("button", name="Agree and play for the board").click(); P.wait_for_timeout(1500); r["agreed"] = P.evaluate("()=>BOARD.on()&&TEL.netOk()") is True and any('"nt":1' in b for b in body) and ask() == 0
-    again({}); r["a new player is asked"] = ask() == 1; P.get_by_role("button", name="Play without the board").click(); P.wait_for_timeout(1200); r["no is a no"] = ask() == 0 and P.evaluate("()=>TEL.state(2)") == "no" and not any('"nt":1' in b for b in body)
-    r["the game goes on"] = P.locator(".hub-cta").count() >= 1
-    again({"l1": "no", "l2": "no"}); r["and is not asked again"] = ask() == 0
-    r["vi"] = P.evaluate("()=>[TEL_TXT.t,TEL_TXT.why,...TEL_TXT.get,...TEL_TXT.sent,...TEL_TXT.what,'Play without the board','Agree and play for the board',SEASON_OFF.network,SEASON_OFF.locked].filter(x=>!I18N_VI[x])") == []
-    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    P.get_by_role("button", name="Agree and play").click(); P.wait_for_timeout(1500); r["agreed"] = P.evaluate("()=>BOARD.on()&&TEL.netOk()") is True and any('"nt":1' in b for b in body) and ask() == 0
+    r["the same hero"] = P.locator(".hub-cta").count() >= 1 and P.evaluate("()=>JSON.parse(localStorage.homa_save).charId") == json.loads(hero)["charId"]
+    again({"l1": "no", "l2": "no"}); r["an older no is asked as well"] = ask() == 1; P.get_by_role("button", name="Do not agree").click(); P.wait_for_timeout(300); r["no is a no"] = P.locator(".hub").count() == 0 and "untouched" in P.locator("[role=alertdialog]").inner_text() and not body
+    P.unroute("**/*workers.dev/**"); P.route("**/*workers.dev/**", lambda rt: rt.abort()); again({"l1": "yes", "l2": "yes", "v1": "9", "v2": "9"}); r["no server, the game opens"] = ask() == 0 and P.locator(".hub-cta").count() >= 1
+    r["vi"] = P.evaluate("()=>[...TEL_TXT.a,...TEL_TXT.b,...TEL_TXT.full.flat(),...COPY_K.map(x=>x[1]),...Object.values(COPY_NO),...Object.values(RESTORE_ERR),...Object.values(BAR_WHY),...Object.values(SEASON_OFF)].filter(x=>!I18N_VI[x])")
+    r["vi"] = r["vi"] == [] or str(r["vi"])
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e and "ERR_FAILED" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}
 
 
@@ -2665,7 +2620,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
          ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
          ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116),
-         ("v1.1.6c Imported files are checked", t_v116c_files), ("v1.1.6c An open tab updates itself", t_v116c_update), ("1.1.6g season 2 news, end of the season", t_v116g), ("1.1.6g agreement", t_v116g_agree)]
+         ("v1.1.6c A whole save is checked", t_v116c_files), ("v1.1.6c An open tab updates itself", t_v116c_update), ("1.1.6g season 2 news, end of the season", t_v116g), ("1.1.6g agreement", t_v116g_agree)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None

@@ -28,7 +28,7 @@ def ctx(b, up=True, lang="vi-VN"):
     c.route("**/*", h); p = c.new_page(); p.on("pageerror", lambda e: c.err.append(str(e))); return c, p
 ready = lambda p: (p.wait_for_function("window.homaLoaded===true&&!document.getElementById('move-veil')", timeout=60000), p.wait_for_timeout(600))
 LS = "()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))"
-MAKE = "best=>{const p=newPlayer('wood');p.cl=33;p.storyCleared=true;p.achievements={...p.achievements,endlessBest:best};saveToLS(p);localStorage.setItem('homa_theme','kim-da');localStorage.setItem('homa_lang','vi');return p.heroName}"
+MAKE = "best=>{const p=newPlayer('wood');p.cl=33;p.storyCleared=true;p.achievements={...p.achievements,endlessBest:best};saveToLS(p);localStorage.setItem('homa_theme','kim-da');localStorage.setItem('homa_lang','vi');const t=JSON.parse(localStorage.getItem('homa_tel'));localStorage.setItem('homa_tel',JSON.stringify({...t,l1:'yes',l2:'yes',v1:'9',v2:'9'}));Storage.prototype.setItem=()=>{};return p.heroName}"   # v1.1.6h: the player has agreed; without that the game shows the form alone
 with sync_playwright() as pw:
     for kind in ("chromium", "firefox", "webkit"):
         try: b = getattr(pw, kind).launch()
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         c.live = False; p.goto(OLD); ready(p); check("the old page still has its own copy", json.loads(p.evaluate(LS)["homa_save"])["cl"] == 33); check("no page errors", not c.err, c.err); c.close()
         # a hero from before 1.1.4: it is deleted on both pages, the settings come along, and the new start is told on the new page
         c, p = ctx(b, up=False); p.goto(OLD); ready(p)
-        p.evaluate("""()=>{const p=newPlayer('fire');p.cl=70;p.achievements={...p.achievements,endlessBest:52};p.inventory=Array.from({length:500},(_,i)=>makeEquip(40,'endless',{slot:EQUIP_SLOTS[i%6].id,rarity:'legend'}));delete p.era;delete p.memento;const s=JSON.stringify(p);localStorage.setItem('homa_save',s);localStorage.setItem('homa_save:backup',s);localStorage.setItem('homa_lang','vi');window.n=s.length}"""); size = p.evaluate("n")
+        p.evaluate("""()=>{const p=newPlayer('fire');p.cl=70;p.achievements={...p.achievements,endlessBest:52};p.inventory=Array.from({length:500},(_,i)=>makeEquip(40,'endless',{slot:EQUIP_SLOTS[i%6].id,rarity:'legend'}));delete p.era;delete p.memento;const s=JSON.stringify(p);localStorage.setItem('homa_save',s);localStorage.setItem('homa_save:backup',s);localStorage.setItem('homa_lang','vi');const t=JSON.parse(localStorage.getItem('homa_tel'));localStorage.setItem('homa_tel',JSON.stringify({...t,l1:'yes',l2:'yes',v1:'9',v2:'9'}));window.n=s.length}"""); size = p.evaluate("n")
         c.live = True; p.goto(OLD); p.wait_for_url(NEW + "**"); p.wait_for_selector(".era-m", timeout=20000); p.wait_for_timeout(1200); t = p.locator(".era-m").inner_text(); n = p.evaluate(LS)
         check(f"an old save of {size // 1024} KB does not arrive; the new start is told, the settings are there", "đã được xóa" in t and not [k for k in n if k.startswith("homa_save") or k == "homa_memento"] and "homa_tel" in n and n.get("homa_era_note") == "1", (t, list(n)))
         if OUT: p.screenshot(path=os.path.join(OUT, f"{kind}_new_start.png"))
