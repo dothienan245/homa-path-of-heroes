@@ -11,7 +11,7 @@
 .cs-el:hover{--a1:18%}
 .cs-el.sel{--a1:33%;--a2:62%;transform:scale(1.14);z-index:5;box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent)}
 .penta-legend{display:flex;gap:16px;justify-content:center;font-size:var(--fs-xs);color:var(--text-2);white-space:nowrap}
-.penta-legend i{display:inline-block;width:18px;height:0;margin-right:4px;vertical-align:middle}.pl-solid{border-top:2px solid var(--text-3)}.pl-dash{border-top:2px dashed var(--gold)}
+.penta-legend i{display:inline-block;width:18px;height:0;margin-right:4px;vertical-align:middle}.pl-dash{border-top:2px dashed var(--gold)}
 .cs-side{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
 .cs-fac{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;background:var(--inset);border:1px solid var(--line);border-top:4px solid var(--cat,var(--line-strong));border-radius:var(--rad-s);padding:14px 16px;text-align:left}
 .cs-fac-h{display:flex;gap:10px;align-items:center}.cs-fac-h b{font-size:var(--fs-lg)}.cs-fac p{margin:0;line-height:1.5}
@@ -20,6 +20,7 @@
 .cs-load{display:flex;gap:8px;flex-wrap:wrap}
 .cs-l.g-art{width:min(500px,52vw);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(96px,1fr));gap:8px}
 .btn.cs-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px;min-height:0;font-size:var(--fs-sm);font-weight:600;line-height:1.2;white-space:normal;text-align:center;background:var(--inset);border:1px solid var(--line-strong)}
+.btn.cs-art{position:relative}.cs-tip{position:absolute;top:4px;right:4px;padding:0 6px;border-radius:3px;background:var(--text);color:var(--panel);font-size:var(--fs-2xs);font-weight:700;line-height:1.5}
 .cs-ai{font-size:1.75rem;line-height:1}.btn.cs-art.on{background:var(--gold-wash);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .cs-sk{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm);line-height:1.4;padding-top:10px;border-top:1px solid var(--line)}.cs-sk>div{display:flex;justify-content:space-between;gap:8px}
 @media (max-height:500px) and (orientation:landscape){

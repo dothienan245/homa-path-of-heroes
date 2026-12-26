@@ -9,13 +9,13 @@ function useTip(){const[tip,setTip]=useState(null);const[pos,setPos]=useState({x
 
 // v1.1.2f: the item window is measured after it is drawn and kept inside the browser window
 // (beside the pointer when there is room, otherwise on the other side or moved up), so low bag cells no longer cut it
-function Tooltip({tip,pos,equipped}){
+function Tooltip({tip,pos,equipped,who}){
   const ref=useRef(null);
   useLayoutEffect(()=>{const el=ref.current;if(!el||!tip)return;const W=window.innerWidth,H=window.innerHeight;
     const w=el.offsetWidth,h=el.offsetHeight;let x=pos.x+14;if(x+w>W-6)x=pos.x-w-14;x=Math.max(6,Math.min(x,W-w-6));
     let y=pos.y-8;if(y+h>H-6)y=H-h-6;y=Math.max(6,y);el.style.left=`${Math.round(x)}px`;el.style.top=`${Math.round(y)}px`;el.style.visibility="visible"});
   if(!tip)return null;
-  return <div ref={ref} className="tip-layer"><TooltipBody tip={tip} equipped={equipped}/></div>}
+  return <div ref={ref} className="tip-layer"><TooltipBody tip={tip} equipped={equipped} gain={equipped?wearGain(who,tip):null}/></div>}
 // v1.1.4b: the steps of a gear set, one look everywhere — how many pieces on the left, what they give on the right
 function SetSteps({st}){return <span className="ss">{setSteps(st).map(([n,b])=><span key={n} className="ss-r"><b>{`${n} pieces`}</b><span>{b.desc}</span></span>)}</span>}
 // one piece of gear: name, rarity, main stat, substats (hidden ones as ???), set bonuses
@@ -28,12 +28,11 @@ function GearPanel({it,label,children}){const vis=getVisibleSubCount(it);const s
     {(it.allSubStats||[]).map((x,i)=>i<vis?<div key={i} className="gp-s">· <span>{STAT_LABEL[x.key]}</span>{` ${r1(subStatValue(it,x))}${x.rolls>0?` (${x.rolls})`:""}`}</div>:<div key={i} className="gp-s off">· ???</div>)}
     {st&&<div className="gp-set"><div className="b"><span data-notr>{st.icon}</span> <span>{st.name}</span></div><SetSteps st={st}/></div>}
     {children}</div>}
-function TooltipBody({tip,equipped}){
+function TooltipBody({tip,equipped,gain:d}){
   if(tip.type==="equip"){
     if(!equipped||equipped.id===tip.id)return <GearPanel it={tip}/>;
-    const d=calcGearScore(tip)-calcGearScore(equipped);
     return <div className="tipb-two"><GearPanel it={equipped} label="Equipped"/>
-      <GearPanel it={tip} label="Selected"><div className={`gp-d ${d>0?"c-hp":d<0?"c-d":"c-2"}`}>{d>0?`▲ +${d} GS`:d<0?`▼ ${d} GS`:"= Same"}</div></GearPanel></div>}
+      <GearPanel it={tip} label="Selected">{d!=null&&<div className={`gp-d ${d>0?"c-hp":d<0?"c-d":"c-2"}`}><span>Power rating</span> <span data-notr>{d>0?`▲ +${d}`:d<0?`▼ −${-d}`:"="}</span></div>}</GearPanel></div>}
   return(<div className={`tipb r--${tip.rarity||"common"}`}>
     <div className="b fs-sm c-1 mb-1">{tip.icon||SLOT_ICON[tip.slot]||""} {gearLabel(tip)}</div>
     {tip.type==="martial"&&<React.Fragment>

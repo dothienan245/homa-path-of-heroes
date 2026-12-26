@@ -50,9 +50,6 @@ function calcDef(equips,cl=1,buffs,mastery){
   const b=calcBaseDef(cl);const es=getEquipStats(equips);const bb=getBuffBonuses(buffs);const mb=mastery||{};
   return Math.floor((b+es.defFlat+bb.defFlat)*(1+(es.defPct+(mb.defPct||0))/100)*(1+(bb.defPct||0)/200));
 }
-// v6.6.7: SPD Tier round-based turn system
-// Each round, every unit acts once. Order: higher tier first, same tier = higher SPD first, equal = seed
-const SPD_BASE=1000;
 function spdTier(spd){if(spd>=160)return 4;if(spd>=130)return 3;if(spd>=100)return 2;return 1}
 function crFillRate(spd){return spd/SPD_BASE}
 function calcSpd(equips,buffs,mastery){

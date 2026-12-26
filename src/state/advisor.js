@@ -77,9 +77,4 @@ function advPlan(run,cfg){const c=advCtx(run);const u=advUnits(c);const w=advWei
   const unmet=Object.entries(mins).filter(([k,v])=>v&&after[k]<v).map(([k,v])=>`${ADV_LABEL[k]} ${Math.round(after[k])} < ${v}`);
   return{equips:best,before,after,changes,setsGained:sa.filter(n=>!sb.includes(n)),setsLost:sb.filter(n=>!sa.includes(n)),
     cpBefore:powerOf({...run,equips:cur}),cpAfter:powerOf({...run,equips:best}),unmet,noMain,score:bestSc}}
-// single swap: is this bag item better than what it would replace, for the current advisor settings? (bag ▲ marks)
-function advBetter(run,item,cfg,cache){if(!item||item.type!=="equip")return false;const si=EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot);if(si<0)return false;
-  const want=(cfg.main||{})[item.slot];if(want&&item.mainStat!==want)return false;
-  if(!cache.c){cache.c=advCtx(run);cache.u=advUnits(cache.c);cache.w=advWeights(cfg.prio);cache.base=advScore(advStats(run.equips,cache.c),cache.u,cache.w,cfg.mins)+advSetBonus(run.equips,cfg.sets)}
-  const t=[...run.equips];t[si]=item;return advScore(advStats(t,cache.c),cache.u,cache.w,cfg.mins)+advSetBonus(t,cfg.sets)>cache.base+0.05}
 

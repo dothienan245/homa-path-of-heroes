@@ -21,10 +21,10 @@ function fuseSchools(a,b){
   const t2pool=getT2Skills(idxA,idxB);
   if(!t2pool||t2pool.length===0)return{success:false,invalid:true,log:"No T2 skills for this pair"};
   // 8% failure chance
-  if(_globalRng.chance(8))return{success:false,failed:true,log:"⚗ Fusion failed! Both arts consumed."};
+  if(_globalRng.chance(FUSE_FAIL))return{success:false,failed:true,log:"⚗ Fusion failed! Both arts consumed."};
   // Determine how many new skills (probability: 1 new=55%, 2 new=35%, 3 new=10%)
   const roll=_globalRng.next();
-  const newCount=roll<0.10?3:roll<0.45?2:1;
+  const newCount=roll<FUSE_COUNT[0]?3:roll<FUSE_COUNT[1]?2:1;
   // Group T2 by slot
   const bySlot=[[],[],[]];
   t2pool.forEach(sk=>{const s=sk.parentA.slot;if(s>=0&&s<3)bySlot[s].push(sk)});

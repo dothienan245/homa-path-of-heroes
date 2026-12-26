@@ -3,6 +3,8 @@ const HUB_TABS=[{k:"home",l:"Adventure",s:"Play",i:"\uE052"},{k:"hero",l:"Charac
   {k:"board",l:"Hero Board",s:"Board",i:"🏆"}];   // v1.1.2: the Hero Board is a tab of the main menu (v1.1.3b: battles show it too, view only)
 function invCount(inv,sub){return(inv||[]).filter(x=>x.subtype===sub).reduce((a,x)=>a+(x.count||1),0)}
 // v1.0.9: books, stones and pills are counted the same way wherever they show (Items bag, where they are used, Shop)
+// v1.1.6e: how many things wait on a tab
+function TabMark({n}){return n>0?<span className="dot-new dot-n" data-notr>{n>9?"9+":n}</span>:null}
 function bookCount(inv,tier){return(inv||[]).filter(x=>x.subtype==="skillbook"&&x.tier===tier).reduce((a,x)=>a+(x.count||1),0)}
 function pillCount(p,rank){return(p.pills||[]).filter(x=>x.rank===rank).length}
 function ownedMat(p,k){const inv=p.inventory||[];return k==="enhance"?invCount(inv,"enhance_stone"):k==="reforge"?invCount(inv,"reforge_stone")
@@ -98,7 +100,7 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
 
 // v1.1.1b: the first time a kind of item is found, a short card says what it is for (once per browser)
 const FIRST_FIND={
-  equip:{icon:"⚔",t:"Gear",d:"Your hero wears six pieces: helmet, sword, armour, ring, amulet and boots. Open the Character tab, pick a piece and press Equip. ▲ means it suits you better than what you wear."},
+  equip:{icon:"⚔",t:"Gear",d:"Your hero wears six pieces: helmet, sword, armour, ring, amulet and boots. Open the Character tab, pick a piece and press Equip. ▲ means more Power than what you wear."},
   set:{icon:"◈",t:"Set gear",d:"This piece belongs to a set. Two pieces of one set already give a bonus; the more you wear, the stronger it gets."},
   martial:{icon:"📜",t:"Martial art",d:"Three new skills to fight with. Try the art in the Martial Arts tab, or fuse two arts there into a stronger one."},
   skillbook:{icon:"📗",t:"Manual",d:"Read it and one of your skills grows stronger. The number on the book says which skill it is for. You read it in the Martial Arts tab."},

@@ -47,3 +47,10 @@ SELECT h.hid, h.name, h.code, h.cl, h.sea, c.up, ROUND(c.gain / 60000.0) AS minu
 SELECT h.name, h.code, h.status, h.why, s.k, s.ok, s.bad, s.note FROM sources s LEFT JOIN heroes h ON h.hid = s.hid WHERE s.bad > 0 OR s.note IS NOT NULL ORDER BY s.bad DESC;
 SELECT hid, k, datetime(t/1000,'unixepoch') AS at, n, st, substr(log, 1, 120) AS what FROM tickets WHERE st IS NOT NULL ORDER BY t DESC LIMIT 50;
 -- A hero taken off because of its battles (why = 'replay') and put back after a mistake: UPDATE sources SET bad = 0, note = NULL WHERE hid = '...'; UPDATE heroes SET status = 'ok', why = NULL WHERE hid = '...';
+
+-- ===== v1.1.6e =====
+-- Battles still being fought again in parts, and heroes whose long battles never got checked (st unproven: the game never came back to finish the check)
+SELECT p.*, h.name, h.code FROM proofs p LEFT JOIN heroes h ON h.hid = p.hid LIMIT 50;
+SELECT hid, COUNT(*) AS n FROM tickets WHERE st = 'unproven' GROUP BY hid ORDER BY n DESC;
+-- Battles fought with a skill the table does not know (not counted against the hero)
+SELECT h.name, h.code, s.note FROM sources s LEFT JOIN heroes h ON h.hid = s.hid WHERE s.note = 'skills';

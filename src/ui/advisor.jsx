@@ -16,7 +16,7 @@ function ElemChangeModal({onSelect,onCancel,currentElem}){
     <p>Each faction keeps the level you reached in it.</p>
     <div className="g-5">
       {ELEMENTS.filter(e=>e.id!==currentElem).map(e=>(
-        <div className={`el-pick el--${e.id}${sel===e.id?" on":""}`} key={e.id} onClick={()=>setSel(e.id)}>
+        <div className={`el-pick el--${e.id}${sel===e.id?" on":""}`} key={e.id} {...keyPick(true,e.name)} aria-pressed={sel===e.id} onClick={()=>setSel(e.id)}>
           <div className="fs-2xl">{e.icon}</div><div className="fs-sm c-1">{e.name}</div>
         </div>))}
     </div></Win>}

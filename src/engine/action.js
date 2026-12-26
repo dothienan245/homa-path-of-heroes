@@ -22,10 +22,6 @@ function applyEnemyEffect(ne,eff,chance,hitDmg,cs){
   }
   return ne;
 }
-const LS_CAP=0.35;          // Lifesteal and drain count at most this share of max HP per action (twice that for a drain that hits everyone)
-const CLONE_BOMB_LV=1.1;    // Clone Bomb: +110% per skill level
-const STACK_POISON=3;       // v1.1.4: the stacking skill of Poison Mist puts on three stacks at once (it put on one, like S1, with a third of the damage)
-const CLONE_INFUSE=1.2;     // Spectral Infusion: max HP the Clone gains, as a share of ATK
 // v1.1.4: Phantom branches of S1 and S2 that change the Clone or its bomb are read here. They were looked up on S3 only, so four of them did nothing.
 const phantomMods=(mart,s3)=>({...s3,bonusCloneBombPct:mart?.moves?.[0]?.bonusCloneBombPct,overloadBombBonus:mart?.moves?.[1]?.overloadBombBonus,bonusCloneDur:mart?.moves?.[1]?.bonusCloneDur,immortalHealPct:mart?.moves?.[1]?.immortalHealPct});
 // the bomb grows with the skill level and the art's rarity, like every other skill
@@ -70,10 +66,10 @@ function _executeSkill(s,mi){
   const branchOnHit=(ne,hd)=>{
     if(ne.hp<=0){if(move.healOnKill)kills++;return ne}
     const chance=c=>combatChance(Math.max(Math.min(c,15),c+eff-(ne.res||0)));
-    const crHit=move.crDelay&&!ne.held?.cr_delay?chance(60):false;if(move.crDelay)fxAdd(true,(crHit?"land:":"res:")+"cr_delay");
+    const crHit=move.crDelay&&!ne.held?.cr_delay?chance(STATUS.crDelayChance):false;if(move.crDelay)fxAdd(true,(crHit?"land:":"res:")+"cr_delay");
     if(crHit){if(ne.season)ne={...ne,held:{...ne.held,cr_delay:1}};ne={...ne,cr:Math.max(-50,(ne.cr||0)-move.crDelay)};log=[...log.slice(-60),{id:uid(),msg:`⏪ ${ne.name} CR −${move.crDelay}`,cls:"skill"}]}
     if(move.defShred)ne={...ne,defDown:Math.max(ne.defDown||0,move.defShred),defDownTurns:2};
-    if(move.atkDebuff&&!ne.held?.atk_down)ne=ne.season?{...ne,held:{...ne.held,atk_down:1},atkDown:2,atkDownPct:Math.max(ne.atkDownPct||12,move.atkDebuff)}:{...ne,atkDown:2,atkDownPct:Math.max(ne.atkDownPct||12,move.atkDebuff)};
+    if(move.atkDebuff&&!ne.held?.atk_down)ne=ne.season?{...ne,held:{...ne.held,atk_down:1},atkDown:2,atkDownPct:Math.max(ne.atkDownPct||STATUS.foeAtkDown,move.atkDebuff)}:{...ne,atkDown:2,atkDownPct:Math.max(ne.atkDownPct||STATUS.foeAtkDown,move.atkDebuff)};
     if(move.eff2&&move.eff2Chance)ne=applyEnemyEffect(ne,move.eff2,move.eff2Chance+eff,hd,cs);
     if(move.eff3&&move.eff3Chance)ne=applyEnemyEffect(ne,move.eff3,move.eff3Chance+(riderDot(move.eff3)?0:eff),riderDot(move.eff3)?hd*.5:hd,cs);   // v1.1.5b: the rider of a fused skill
     if(move.effChance2&&move.eff&&!move.effChance)ne=applyEnemyEffect(ne,move.eff,move.effChance2+eff,0,cs);
@@ -111,7 +107,7 @@ function _executeSkill(s,mi){
     if(ne.hasAoeResist&&(move.aoe||move.semiAoe))d=Math.floor(d*0.5);
     if(ne.hasReflect&&d>0){const r2=Math.min(Math.floor(d*0.15),Math.floor(maxHp*0.05));reflected+=r2;fxAdd(false,"reflect",r2)}
     if((ne.shield||0)>0){const ab=Math.min(ne.shield,d);ne={...ne,shield:ne.shield-ab};d-=ab;fxAdd(false,"shield",ab)}
-    if((ne.defBreakTurns||0)>0)d=Math.floor(d*1.5);
+    if((ne.defBreakTurns||0)>0)d=Math.floor(d*STATUS.defBreak);
     if(cs.crPull>0&&d>0)ne={...ne,cr:Math.max(-50,(ne.cr||0)-cs.crPull)};   // v1.1.4: Pressure, Steal the Beat
     if(cs.armorShred>0)ne={...ne,shred:Math.min(5,(ne.shred||0)+1)};  // v1.0.2: Metal mastery armor shred
     statDmg+=d;fxDmg(d);

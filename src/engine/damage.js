@@ -1,22 +1,14 @@
-// v1.1.4: one yardstick for every art. What an art scales from is a mix of ATK and its own stat, so each kind of hero hits about equally hard for the same
-// effort in gear (SPD, DEF and HP arts used to be far off). HP is the hero's own max HP, not the doubled HP of a duel.
-const ART_K={spd0:.28,spdPer:285,def:1.35,defAtk:.35,hpAtk:.36,hp:.042,elem:1.05};
 function artStat(ss,st,move){const{atk,spd,def,hp}=st;
   if(ss==="spd")return atk*(ART_K.spd0+spd/ART_K.spdPer);
   if(ss==="def")return def*ART_K.def*(move?.defScale||1)+atk*ART_K.defAtk+(move?.hpScale?hp*move.hpScale/100:0);
   if(ss==="hp")return atk*ART_K.hpAtk+hp*ART_K.hp;
   return ss==="atk_elem"?atk*ART_K.elem:atk}
-// v1.1.4: DEF works the same way for both sides: the damage that passes is K / (K + DEF). It used to be taken off as a flat number, so weak hits did nothing.
-const HERO_DEF_K=1000;
 const afterDef=(raw,def)=>raw*HERO_DEF_K/(HERO_DEF_K+Math.max(0,def));
-// v1.0.2: enemy DEF now reduces player damage: DMG × (1 − DEF/(DEF+DEF_K)), at most −50%.
-// Pierce ignores part of DEF (max 50%). Skills whose type contains "pierce" ignore all of it.
-const DEF_K=1200;
 function enemyDefMult(tgt,move,cs){
   if(!tgt||!tgt.def)return 1;
   if((move?.type||"").includes("pierce"))return 1;
   let d=tgt.def;
-  if((tgt.defBuff||0)>0)d*=1.5;                                             // enemy DEF Up
+  if((tgt.defBuff||0)>0)d*=STATUS.defUp;                                             // enemy DEF Up
   if((tgt.shred||0)>0)d*=Math.max(0,1-tgt.shred*(cs?.armorShred||0)/100);    // Metal mastery armor shred
   if((tgt.defDown||0)>0)d*=1-tgt.defDown/100;                               // v1.0.3: Melt / Ash branches
   d*=1-Math.min(50,(cs?.pierce||0)+(move?.defIgnore||0))/100;               // v1.0.3: Crush adds DEF ignore
@@ -46,7 +38,7 @@ function calcMoveDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,maste
   const rolled=combatChance(effCritR);const isCrit=rolled||(cs.firstCrit>0&&(opts.bt??cs.bt)===0);   // v1.1.4: First Blood
   fxAdd(true,"hit");if(isCrit)fxAdd(true,"crit");if(isCrit)base=Math.floor(base*(critD+(move.bonusCritD||0))/100);
   const em2=elemMult(pElem,tElem);base=Math.floor(base*em2);
-  base=Math.floor(base*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs)*blessDmgMult(cs,opts,calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus));
+  base=Math.floor(base*(1+cs.dmgPct/100)*(opts.atkDown?STATUS.atkDown:1)*(opts.atkUp?STATUS.atkUp:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs)*blessDmgMult(cs,opts,calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus));
   return{dmg:Math.max(1,base+combatInt(-2,3)),isCrit};
 }
 
@@ -60,7 +52,7 @@ function previewDmg(equips,stage,move,school,tElem,pElem,maxHp,cl=1,buffs,master
   if(cs.firstCrit>0&&(opts.bt??cs.bt)===0)critR=100;
   critR=Math.min(critR,100)/100;const critD=(calcCritD(equips,buffs,mastery)+(move.bonusCritD||0))/100;
   base=Math.floor(base*(1+critR*(critD-1)));
-  base=Math.floor(base*elemMult(pElem,tElem)*(1+cs.dmgPct/100)*(opts.atkDown?0.88:1)*(opts.atkUp?1.1:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs)*blessDmgMult(cs,opts,calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus));
+  base=Math.floor(base*elemMult(pElem,tElem)*(1+cs.dmgPct/100)*(opts.atkDown?STATUS.atkDown:1)*(opts.atkUp?STATUS.atkUp:1)*executeMult(move,opts.tgt)*enemyDefMult(opts.tgt,move,cs)*blessDmgMult(cs,opts,calcSpd(equips,buffs,mastery)+martialPassives(school).spdBonus));
   return Math.max(1,base);
 }
 

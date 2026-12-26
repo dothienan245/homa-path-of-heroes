@@ -37,22 +37,30 @@ function takeLoot(s){let inventory=[...s.inventory],pills=[...(s.pills||[])],res
 // ===================== v1.0.7: HUB (main menu), FACTIONS, SHOP, HUNT PREPARATION =====================
 // The main menu is a hub: Adventure in the middle (one big Continue button, then the modes), a bottom bar with
 // Character, Martial Arts, Factions, Shop and Encyclopedia (keys 1–6), currencies at the top.
-// v1.0.8: red dots — a tab shows one while it holds something the player has not looked at yet
+// v1.1.6e — one yardstick for "better": the Power of the whole hero with the piece or art worn. The ▲ in the bag, the marks on the tabs and the box of a piece say the same
+// (the ▲ followed the Gear Advisor's priorities and the mark the gear score, so nearly half of the ▲ pieces made the hero weaker). Kept for the last two heroes asked about
+const _ups=[];
+function gearUps(p){const dep=[p.inventory,p.equips,p.buffs,p.martial,p.cl,p.masteryLv,p.elemId],hit=_ups.find(x=>x.dep.every((d,i)=>d===dep[i]));if(hit)return hit;
+  const base=powerOf(p),gear=new Map(),arts=[],eq=p.equips||[];
+  (p.inventory||[]).forEach(it=>{if(!it)return;if(it.type==="equip"){const si=EQUIP_SLOTS.findIndex(s=>s.id===it.slot);if(si<0)return;const e=[...eq];e[si]=it;if(powerOf({...p,equips:e})>base)gear.set(it.id,it.slot)}
+    else if(it.type==="martial"&&powerOf({...p,martial:it})>base)arts.push(it.id)});
+  const r={dep,gear,arts};_ups.unshift(r);_ups.length=Math.min(_ups.length,2);return r}
+// what the hero gains or loses in Power with this piece on
+function wearGain(p,it){const si=it&&it.type==="equip"&&p?EQUIP_SLOTS.findIndex(s=>s.id===it.slot):-1;if(si<0)return null;const e=[...(p.equips||[])];e[si]=it;return powerOf({...p,equips:e})-powerOf(p)}
+// v1.0.8: red marks. v1.1.6e: only for something that can be done, with how much of it: slots with a stronger piece in the bag, manuals a skill can use and stronger arts,
+// gear the Trophies pay for at the best rarity that is open. What was looked at stays quiet until something new comes
 function newsSigs(p){if(!p)return null;
-  const eq=p.equips||[];const gs={};EQUIP_SLOTS.forEach((sl,i)=>{gs[sl.id]=eq[i]?calcGearScore(eq[i]):-1});
-  const inv=p.inventory||[];
-  const hero=inv.filter(x=>x.type==="equip"&&calcGearScore(x)>gs[x.slot]).map(x=>x.id);
-  const arts=inv.filter(x=>x.type==="martial").map(x=>x.id);
-  const rank=FAC_RANK_LV.filter(r=>(p.masteryLv||0)>=r).length;
-  const tiers=HUNT_GROUPS.reduce((a,g)=>a+((p.huntClears?.[g.id]??-1)>=2?1:0)+((p.huntClears?.[g.id]??-1)>=3?1:0),0);
-  const ess=p.essence||0;const afford=[1,2,3,6,8,12,24].filter(c=>ess>=c).length;
-  return{cid:p.charId||"_",hero,arts,faction:`${p.elemId}:${rank}`,shop:afford>0?`${tiers}:${afford}`:"",book:"v1.0.8",log:CHANGE_LOGS[0].ver}}
-// v1.1.0: what was seen is kept per character (c[charId]); the change log and encyclopedia marks stay shared
-const SEEN_CHAR=["hero","arts","faction","shop"];
-function seenView(seen,cid){const c=seen&&seen.c&&seen.c[cid];return c?{...c,log:seen.log,book:seen.book}:null}
-function newsOf(sig,seen){if(!sig||!seen)return{};const o={};
-  ["hero","arts"].forEach(k=>{const s=new Set(seen[k]||[]);o[k]=sig[k].some(id=>!s.has(id))});
-  ["faction","shop","book","log"].forEach(k=>{o[k]=!!sig[k]&&sig[k]!==seen[k]});return o}
+  const inv=p.inventory||[],up=gearUps(p),mv=p.martial?.moves||[];
+  const arts=[1,2,3].filter(t=>mv[t-1]&&(mv[t-1].skillLv||0)<15&&inv.some(x=>x.subtype==="skillbook"&&x.tier===t)).map(t=>"b"+t).concat(up.arts);
+  const top=Math.max(-1,...HUNT_GROUPS.map(g=>p.huntClears?.[g.id]??-1)),rar=top>=3?"mythic":top>=2?"legend":"epic",n=Math.floor((p.essence||0)/SHOP_PRICE[rar]);
+  return{cid:p.charId||"_",hero:[...up.gear.keys()],arts,slot:up.gear,shop:n>0?rar:"",shopN:n,log:CHANGE_LOGS[0].ver}}
+// v1.1.0: what was seen is kept per character (c[charId]); the change log's mark stays shared
+const SEEN_CHAR=["hero","arts","shop"];
+function seenView(seen,cid){const c=seen&&seen.c&&seen.c[cid];return c?{...c,log:seen.log}:null}
+function newsOf(sig,seen){if(!sig||!seen)return{};const old=new Set(seen.hero||[]),read=new Set(seen.arts||[]);
+  return{hero:new Set(sig.hero.filter(id=>!old.has(id)).map(id=>sig.slot.get(id))).size,arts:sig.arts.filter(k=>!read.has(k)).length,shop:sig.shop&&sig.shop!==seen.shop?sig.shopN:0,log:!!sig.log&&sig.log!==seen.log}}
+// a tab that is open is up to date with what it shows
+const newsStale=(sig,seen,k)=>!!sig&&!!seen&&JSON.stringify(sig[k])!==JSON.stringify(seen[k]);
 function loadSeen(){try{return JSON.parse(localStorage.getItem("homa_seen")||"null")}catch(e){return null}}
 function saveSeen(v){try{localStorage.setItem("homa_seen",JSON.stringify(v))}catch(e){}}
 function loadFound(){try{return JSON.parse(localStorage.getItem("homa_found")||"null")}catch(e){return null}}

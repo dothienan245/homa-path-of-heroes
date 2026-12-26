@@ -1,8 +1,3 @@
-// v6.6.7: Round-based turn order — build ordered list of all actors in a round
-// v1.0.3: CR gauge (ATB). Every unit's CR fills at SPD/1000 per tick; at 100 it acts and drops to 0.
-// Higher SPD = more turns. CR Push / CR Delay add or remove CR directly (CR can go down to −50).
-// Tuned by simulation against 1.0.2 (tests/e2e/sim.py): enemy SPD soft cap 100, excess counts 25%; enemy CR Push = 30.
-const ENEMY_SPD_SOFT=100,ENEMY_SPD_OVER=0.25;   // enemy SPD above 100 counts 25% (keeps Endless enemies near player speed)
 function capEnemySpd(spd){return spd<=ENEMY_SPD_SOFT?spd:Math.floor(ENEMY_SPD_SOFT+(spd-ENEMY_SPD_SOFT)*ENEMY_SPD_OVER)}
 function enemyEffSpd(e,dotSlow){
   let v=e.spd*((e.spdDown||0)>0?0.8:1);
@@ -26,7 +21,7 @@ function initCR(pSpd,enemies){
 function predictTurns(state,n=6){
   const cs=combatStats(state.equips,state.buffs,state.mastery);
   const pBase=state._adjustedPSpd||playerSpdOf(state.equips,state.buffs,state.mastery,state.martial);
-  const pSpd=(state.pfx?.spdDown||0)>0?Math.floor(pBase*0.8):pBase;
+  const pSpd=(state.pfx?.spdDown||0)>0?Math.floor(pBase*STATUS.spdDown):pBase;
   const units=[{key:"player",cr:Math.min(100,state.pCR||0),rate:crFillRate(pSpd),pl:true}];
   (state.enemies||[]).forEach(e=>{if(e.hp>0)units.push({key:e.id,cr:e.cr||0,rate:crFillRate(enemyEffSpd(e,cs.dotSlow)),pl:false})});
   const out=[];
@@ -71,7 +66,7 @@ function reviveBosses(enemies,log){
   let changed=false;
   const out=enemies.map(e=>{if(e.hp<=0&&e.hasRevive&&!e.revived){changed=true;
     log.push({id:uid(),msg:`🔥 ${e.name} revives!`,cls:"boss"});
-    return{...e,hp:Math.floor(e.maxHp*0.3),revived:true,dotTurns:0,poisonStacks:0,stunned:false,cr:0}}return e});
+    return{...e,hp:Math.floor(e.maxHp*REVIVE_HP),revived:true,dotTurns:0,poisonStacks:0,stunned:false,cr:0}}return e});
   return changed?out:enemies;
 }
 // Runs everything between two player turns. Returns the state at the start of the player's next turn (pCR 100),
@@ -99,7 +94,7 @@ function _resolveEnemyPhase(state){
   const dmgReduce=cs.dmgReduce/100;
   let pfx={...(state.pfx||makePfx(cs))};
   const pSpdBase=state._adjustedPSpd||playerSpdOf(equips,buffs,mastery,martial);
-  const curPSpd=()=>(pfx.spdDown||0)>0?Math.floor(pSpdBase*0.8):pSpdBase;
+  const curPSpd=()=>(pfx.spdDown||0)>0?Math.floor(pSpdBase*STATUS.spdDown):pSpdBase;
   const healAmt=a=>(pfx.healBlock||0)>0?0:Math.max(0,Math.floor(a*(1+cs.healPow/100)));
   let defLeft=defBuff||0,defAmt=defBuffAmt||0,ref=reflectActive||false;
   let dg=typeof dodge==="number"?dodge:(dodge?1:0);              // v1.0.3: dodge charges (Void Clone "2x dodge")
@@ -113,7 +108,7 @@ function _resolveEnemyPhase(state){
     _roundNum:roundNum,_statDmgDealt:statDmgDealt,_statHealed:statHealed,_lastActor:lastActor});
   // v1.0.3: Rebirth / Phoenix Blood — revive once per stage at 30% HP
   const tryRevive=()=>{if(hp>0||!mp.revive||reviveStage===state.stage)return false;
-    hp=Math.floor(maxHp*0.3);reviveStage=state.stage;fxAdd(true,"revive");log.push({id:uid(),msg:`🔥 Rebirth! You revive with ${hp} HP`,cls:"merge"});return true};
+    hp=Math.floor(maxHp*REVIVE_HP);reviveStage=state.stage;fxAdd(true,"revive");log.push({id:uid(),msg:`🔥 Rebirth! You revive with ${hp} HP`,cls:"merge"});return true};
   // v1.1.4: Undying (blessing) — once per stage or duel, before the art's own revive
   const saved=()=>{if(hp<=0&&cs.undying>0&&state._undyingStage!==state.stage){hp=Math.max(1,Math.floor(maxHp*cs.undying/100));state={...state,_undyingStage:state.stage};fxAdd(true,"revive");
     log.push({id:uid(),msg:`✦ Undying: you stay up with ${hp} HP`,cls:"merge"});return true}return tryRevive()};
@@ -151,15 +146,15 @@ function _resolveEnemyPhase(state){
       const ga=ghostAct(state,curP,ne);
       hp=ga.cur.hp;pShield=ga.cur.shield;if(ga.cur.clone!==state.clone)state={...state,clone:ga.cur.clone};pfx=ga.cur.pfx;dg=ga.cur.dodge;ref=ga.cur.reflectActive;pcr=Math.max(-50,pcr+(ga.cur._crShift||0));
       
-      state={...state,ghost:ga.ghost,pvp:{...(state.pvp||{}),first:state.pvp?.first||"def"}};
+      state={...state,ghost:ga.ghost,pvp:{...(state.pvp||{}),first:state.pvp?.first||"def",...(state.pvp?.cmd?{cmd:null}:null)}};
       enemies=enemies.map((en,j)=>j===eidx?ga.gv:en);
       ga.log.forEach((l,i)=>log.push(i===0?{...l,msg:`${ne.name}: ${l.msg}`}:l));eFlash={id:e.id,by:e.name,name:ga.name,k:uid()};
       state._statDmgReceived=(state._statDmgReceived||0)+ga.dealt;
       if(hp<=0&&!saved())return"dead";
       return}
     // Enrage check
-    if(ne.isBoss&&!ne.enraged&&ne.hp/ne.maxHp<0.30){
-      ne={...ne,enraged:true,atk:Math.floor(ne.atk*1.5)};
+    if(ne.isBoss&&!ne.enraged&&ne.hp/ne.maxHp<ENRAGE.below){
+      ne={...ne,enraged:true,atk:Math.floor(ne.atk*ENRAGE.atk)};
       log.push({id:uid(),msg:`🔥 ${ne.name} ENRAGED!`,cls:"boss"});sfx("enrage")}
     // Shield regen for bosses
     if(ne.regenShield&&ne.maxShield>0)ne.shield=Math.min(ne.maxShield,ne.shield+Math.floor(ne.maxShield*0.1));
@@ -195,9 +190,9 @@ function _resolveEnemyPhase(state){
     const attackOnce=scale=>{
       const baseDef=calcDef(equips,cl,buffs,mastery);
       const totalDef=sk.pierce?0:baseDef+(defLeft>0?defAmt:0);
-      let rawA=Math.floor(ne.atk*(sk.mult||1.0)*scale*(ne.season?ne.rise:furyMult(state)));if(ne.enraged&&!ne.season)rawA=Math.floor(rawA*1.1);
-      if((ne.atkUp||0)>0)rawA=Math.floor(rawA*1.1);
-      if((ne.atkDown||0)>0)rawA=Math.floor(rawA*(1-(ne.atkDownPct||12)/100));          // ATK Down (branches can raise it)
+      let rawA=Math.floor(ne.atk*(sk.mult||1.0)*scale*(ne.season?ne.rise:furyMult(state)));if(ne.enraged&&!ne.season)rawA=Math.floor(rawA*ENRAGE.hit);
+      if((ne.atkUp||0)>0)rawA=Math.floor(rawA*STATUS.foeAtkUp);
+      if((ne.atkDown||0)>0)rawA=Math.floor(rawA*(1-(ne.atkDownPct||STATUS.foeAtkDown)/100));          // ATK Down (branches can raise it)
       if(mp.afterimageDmgReduce&&(ne.afterimageStacks||0)>0)                          // Phantom: Residual Pressure
         rawA=Math.floor(rawA*(1-Math.min(15,ne.afterimageStacks*mp.afterimageDmgReduce)/100));
       const raw=Math.max(1,rawA+combatInt(-2,3));
@@ -242,7 +237,7 @@ function _resolveEnemyPhase(state){
         if(!combatChance(Math.max(Math.min(base,15),base-res)))fxAdd(false,"res:"+sk.eff);else{
           if((pfx.fortify||0)>0)fxAdd(true,"fortify");else fxAdd(false,"land:"+sk.eff);
           if((pfx.fortify||0)>0)log.push({id:uid(),msg:`🏛 Fortify blocks ${EFFECTS[sk.eff]?.name||sk.eff}`,cls:"skill"});
-          else if(sk.eff==="cr_delay"){pcr=Math.max(-50,pcr-25);log.push({id:uid(),msg:`⏪ CR Delay from ${skName}! (CR −25)`,cls:"boss"})}
+          else if(sk.eff==="cr_delay"){pcr=Math.max(-50,pcr-STATUS.crDelay);log.push({id:uid(),msg:`⏪ CR Delay from ${skName}! (CR −25)`,cls:"boss"})}
           else{pfx=applyPlayerEffect(pfx,sk.eff,raw);
             log.push({id:uid(),msg:`${EFFECTS[sk.eff]?.icon||"✦"} ${EFFECTS[sk.eff]?.name||sk.eff} from ${skName}!`,cls:"boss"})}}}
       if(sk.drain&&!((ne.healBlock||0)>0)){const h=Math.floor(fd*0.15);ne={...ne,hp:Math.min(ne.maxHp,ne.hp+h)}}
@@ -264,6 +259,8 @@ function _resolveEnemyPhase(state){
     enemies=enemies.map((en,j)=>j===eidx?ne:en);
   }
 
+  const pack=o=>({...state,pfx,hp,shield:pShield,enemies,log:log.slice(-80),pCR:100,defBuff:defLeft,defBuffAmt:defAmt,reflectActive:ref,dodge:dg,martial,
+    _roundNum:roundNum,_reviveStage:reviveStage,_lastActor:lastActor,_eFlash:eFlash,_statDmgReceived:state._statDmgReceived||0,_statDmgDealt:statDmgDealt,_statHealed:statHealed,...o});
   // v1.0.3: CR gauge loop — advance time until someone reaches 100 CR
   for(let guard=0;guard<400;guard++){
     const alive=enemies.map((e,i)=>({e,i})).filter(x=>x.e.hp>0);
@@ -273,6 +270,8 @@ function _resolveEnemyPhase(state){
       let best={who:"p",t:(100-pcr)/pRate,spd:curPSpd()};
       alive.forEach(({e,i})=>{const sp=enemyEffSpd(e,cs.dotSlow);const t=(100-(e.cr||0))/crFillRate(sp);
         if(t<best.t-1e-9||(Math.abs(t-best.t)<1e-9&&best.who!=="p"&&sp>best.spd))best={who:i,t,spd:sp}});
+      // v1.1.6e: two people play (engine/match.js) — the battle waits here for the word of the second one, before anything of that turn has happened
+      if(best.who!=="p"&&state.pvp?.two&&!state.pvp.cmd&&enemies[best.who].hero&&!enemies[best.who].stunned)return pack({pCR:pcr,pvp:{...state.pvp,turn:"b"}});
       const dt=Math.max(0,best.t);
       pcr+=pRate*dt;
       enemies=enemies.map(e=>e.hp>0?{...e,cr:(e.cr||0)+crFillRate(enemyEffSpd(e,cs.dotSlow))*dt}:e);
@@ -315,8 +314,6 @@ function _resolveEnemyPhase(state){
     if(pfx.stun){pfx={...pfx,stun:false};pcr=0;fxAdd(true,"skip");log.push({id:uid(),msg:"💫 You are stunned — turn skipped",cls:"boss"});continue}
     break;
   }
-  log=log.slice(-80);
-  return{...state,pfx,hp,shield:pShield,enemies,log,pCR:100,defBuff:defLeft,defBuffAmt:defAmt,reflectActive:ref,dodge:dg,martial,
-    _roundNum:roundNum,_reviveStage:reviveStage,_lastActor:lastActor,_eFlash:eFlash,_statDmgReceived:state._statDmgReceived||0,_statDmgDealt:statDmgDealt,_statHealed:statHealed};
+  return pack(state.pvp?.two?{pvp:{...state.pvp,turn:"a"}}:null);
 }
 

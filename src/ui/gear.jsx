@@ -15,12 +15,17 @@ function itemIcon(it){return it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(
 // close to a second, so two separate clicks could already put a piece on or take it off.
 const DBL_MS=300;let lastTap={k:null,t:0};
 function isDouble(k,t){if(k!=null&&lastTap.k===k&&t-lastTap.t<=DBL_MS){lastTap={k:null,t:0};return true}lastTap={k,t};return false}
-function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up,hold}){
+// v1.1.6e: whatever a click can choose, the keyboard can too: Tab goes there, Enter or Space presses, and in a grid the arrows move to the nearest neighbour
+function gridMove(el,key){const g=el.closest(".bag-grid");if(!g)return false;const a=el.getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2,h=key==="ArrowLeft"||key==="ArrowRight",d=key==="ArrowLeft"||key==="ArrowUp"?-1:1;let best=null,far=1e9;
+  g.querySelectorAll("[data-key]").forEach(e=>{const r=e.getBoundingClientRect(),u=(h?r.left+r.width/2-x:r.top+r.height/2-y)*d,v=Math.abs(h?r.top+r.height/2-y:r.left+r.width/2-x);if(u<4||h&&v>r.height/2)return;const k=u+v*3;if(k<far){far=k;best=e}});
+  if(best){best.focus();best.scrollIntoView({block:"nearest"})}return true}
+const keyPick=(on,label,tab=0)=>on?{role:"button",tabIndex:tab,"data-key":"","aria-label":label,onKeyDown:e=>{if(e.target!==e.currentTarget||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();e.currentTarget.click()}else if(/^Arrow/.test(e.key)&&gridMove(e.currentTarget,e.key))e.preventDefault()}}:null;
+function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up,hold,tab}){
   const[over,setOver]=useState(false);
   const setInfo=item?.setId?SET_MAP[item.setId]:null;
   // v1.0.6: drag a bag item onto its slot (or a worn item back to the bag); double-click equips
   const art=gearArt(item);
-  return <div ref={holdRef(()=>item?(hold?hold():itemSheet(item)):null)} className={`icell${item?` r--${item.rarity||"common"}`:" empty"}${art?" has-art":""}${sel?" is-sel":""}${pick?" pick":""}${dim?" dim":""}${over?" drop":""}`}
+  return <div {...keyPick(item&&onClick,item&&gearLabel(item)+((item.level||0)>0?` +${item.level}`:""),tab)} aria-pressed={item&&onClick?!!sel:undefined} ref={holdRef(()=>item?(hold?hold():itemSheet(item)):null)} className={`icell${item?` r--${item.rarity||"common"}`:" empty"}${art?" has-art":""}${sel?" is-sel":""}${pick?" pick":""}${dim?" dim":""}${over?" drop":""}`}
     onClick={e=>{onClick&&onClick(e);if(onDouble&&isDouble(item?.id,performance.now()))onDouble(e)}} onMouseEnter={onEnter} onMouseLeave={onLeave} onContextMenu={onContext}
     draggable={!!drag} onDragStart={drag?ev=>{ev.dataTransfer.setData("text/plain",JSON.stringify(drag));ev.dataTransfer.effectAllowed="move";window.__homaDrag=drag}:undefined}
     onDragEnd={()=>{window.__homaDrag=null}}
@@ -34,7 +39,7 @@ function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onConte
       {(item.tier||1)>=2&&item.type==="martial"&&<span className="ic-t2" data-notr>T2</span>}
       {item.locked&&<span className="ic-lock">🔒</span>}
       {setInfo&&<span className="ic-set">{setInfo.icon}</span>}{/* v1.1.2d: the set badge stays on painted gear too, like on every other piece */}
-      {up&&<span className="bag-up" title="Better than what you wear in this slot" aria-label="Better than equipped">▲</span>}
+      {up&&<span className="bag-up" title="More Power than what you wear in this slot" aria-label="More Power than equipped">▲</span>}
     </React.Fragment>:<span className="ic-icon ph">{placeholder}</span>}
   </div>;
 }

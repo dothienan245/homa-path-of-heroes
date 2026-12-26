@@ -129,7 +129,6 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
-let _better=null;
 // v1.1.4c: a long bag is drawn in portions. The first one fills the view in the frame the tab opens, the rest follows in the next moments
 function usePortions(n,first=42,step=36){const[k,setK]=useState(first);useEffect(()=>{if(k>=n)return;const t=setTimeout(()=>setK(k+step),k===first?200:24);return()=>clearTimeout(t)},[k,n]);return Math.max(k,first)}
 function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,onUnequipSlot,onSelChange,onAutoDis}){
@@ -164,9 +163,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
   const tally=(but,of)=>{const c={};pool.forEach(it=>{if(pass(it,but))[].concat(of(it)).forEach(k=>{if(k)c[k]=(c[k]||0)+1})});return c};
   let filtered=pool.filter(it=>pass(it));
   const rarCount=tally("rar",it=>it.rarity),typeCount=tally("type",it=>it.slot),setCount=tally("set",it=>it.setId),mainCount=tally("main",it=>it.mainStat),subCount=tally(null,subsOf);
-  // v1.0.9: ▲ on bag gear that would raise your Gear Advisor score in its slot (priorities follow the advisor, by default your art)
-  const better=useMemo(()=>{const dep=[inventory,run.equips,run.buffs,run.martial,run.cl,run.mastery],pre=advSettings(run),key=JSON.stringify(pre);if(_better&&_better.key===key&&dep.every((x,i)=>x===_better.dep[i]))return _better.o;
-    const o=new Set();const cfg=advSettings(run),c={};inventory.forEach(it=>{if(it.type==="equip"&&advBetter(run,it,cfg,c))o.add(it.id)});_better={key,dep,o};return o},[inventory,run.equips,run.buffs,run.martial,run.cl,run.mastery]);
+  const better=gearUps(run).gear;   // v1.1.6e: ▲ = more Power when worn, as the box of the piece says
   const mainOpts=OPT.stat("Any main stat",{keep:k=>tab==="all"?mainCount[k]||k===mainF:mainsOf(tab).includes(k),count:mainCount}),subOpts=OPT.stat("Any substat",{count:subCount}).slice(1);
   filtered=[...filtered].sort((a,b)=>{
     if(sortMode==="set"){const sa=a.setId||"zzz",sb=b.setId||"zzz";if(sa!==sb)return sa<sb?-1:1}
@@ -211,13 +208,13 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
     </React.Fragment>}
     {view==="gear"&&(filtered.length===0?<div className="bag-empty">{(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>
     :<div className={`bag-grid ${locked?"dim45 no-pe":""}`}>
-      {filtered.slice(0,seen).map(item=>{const idx=inventory.indexOf(item);
+      {filtered.slice(0,seen).map((item,n)=>{const idx=inventory.indexOf(item);
         const up=better.has(item.id);
-        return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} up={up}
+        return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} up={up} tab={(selInvIdx>=0?selInvIdx===idx:n===0)?0:-1}
           drag={!locked&&item.type==="equip"?{from:"inv",idx,slot:item.slot}:null}
           onDouble={()=>{if(!locked)onEquip(idx)}}
           onContext={e=>{e.preventDefault();if(!locked)onDismantle(idx)}}
-          hold={()=>{const eq=item.type==="equip"?run.equips[EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot)]:null;return itemSheet(item,eq&&eq.id!==item.id?eq:null)}}
+          hold={()=>{const eq=item.type==="equip"?run.equips[EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot)]:null;return itemSheet(item,eq&&eq.id!==item.id?eq:null,wearGain(run,item))}}
           onEnter={e=>{const si=item.type==="equip"?EQUIP_SLOTS.findIndex(sl=>sl.id===item.slot):-1;const eq=si>=0?run.equips[si]:null;if(selInvIdx!==idx)tip.show(e,item,eq&&eq.id!==item.id?eq:null);if(item.type==="equip"){setHoverEquip?.(item)}}}
           onLeave={()=>{tip.hide();setHoverEquip?.(null)}}
           onClick={()=>{if(locked)return;tip.hide();setSelInvIdx(selInvIdx===idx?-1:idx)}}/>})}</div>)}

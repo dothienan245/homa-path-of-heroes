@@ -25,6 +25,8 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
   :root{--h-ctl:40px;--h-ctl-s:40px}
   .btn,select,input:not([type=checkbox]):not([type=radio]),summary,.sect-h{min-height:40px!important}
   .btn--icon,.btn--sm,.btn-xs{min-width:40px}
+  .btn.hq{width:26px;height:26px;min-width:26px!important;min-height:26px!important}.btn.hq::after{inset:-9px}   /* v1.1.6e: round again; the finger still has 44 px */
+  .shop-ch .seg .btn{min-width:34px}
   .skill2 .fxc{pointer-events:none}                       /* a tap on a skill always uses the skill; hold it to read its effects */
   .actor-card .fxc,.ac-i{position:relative}.actor-card .fxc::after,.ac-i::after{content:"";position:absolute;inset:50% auto auto 50%;width:40px;height:40px;transform:translate(-50%,-50%)}
 }

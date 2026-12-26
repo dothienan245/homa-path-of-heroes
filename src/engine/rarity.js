@@ -1,8 +1,3 @@
-// CONSTANTS
-const RARITIES=["common","uncommon","rare","epic","legend","mythic"];
-const R_NAME={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legend:"Legendary",mythic:"Mythic"};
-const R_COLOR={common:"var(--r-common)",uncommon:"var(--r-uncommon)",rare:"var(--r-rare)",epic:"var(--r-epic)",legend:"var(--r-legend)",mythic:"var(--r-mythic)"};   // v1.0.4: frames only · v1.0.7: CSS colours, so each colour set picks its own
-const R_CP={common:1,uncommon:2,rare:4,epic:8,legend:16,mythic:28};
 const C={gold:"#dcb450",goldL:"#f0d878",goldD:"#9a7a30",ink:"#16182a",muted:"#a3a1b8",bg:"#16182a"};   // v1.0.4: Kim Dạ (muted raised to 6.2:1 contrast)
 // v6.6.5: Element palette for arena/skills/HP bar
 const ELEM_PALETTE={

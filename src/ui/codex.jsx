@@ -119,8 +119,7 @@ function CodexPage({k,run}){
   const{go}=React.useContext(CodexCtx);const IDX=codexIndex();
   const head=(icon,name,sub,cls)=><header className={`cx-h${cls?" "+cls:""}`}><span className="cx-hi">{icon}</span><div className="mw0"><h2>{name}</h2>{sub&&<div className="cx-sub">{sub}</div>}</div></header>;
   if(k==="home"){return <article className="cx-art">{head("\uE0A4","Encyclopedia")}
-    <CxSec t="Basics"><div className="cx-grid cx-bs">{CODEX_BASICS.map(c=><button key={c.k} className="btn cx-card" onClick={()=>go("b:"+c.k)}><span className="cx-ci">{c.i}</span><b>{c.n}</b></button>)}</div></CxSec>
-    <CxSec t="Look up"><div className="cx-grid">{CODEX_CATS.slice(1).map(c=><button key={c.k} className="btn cx-card" onClick={()=>go("cat:"+c.k)}><span className="cx-ci">{c.i}</span><b>{c.l}</b><span className="fs-xs c-2">{`${IDX.list.filter(e=>e.cat===c.k).length} pages`}</span></button>)}</div></CxSec></article>}
+    <CxSec t="Basics"><div className="cx-grid cx-bs">{CODEX_BASICS.map(c=><button key={c.k} className="btn cx-card" onClick={()=>go("b:"+c.k)}><span className="cx-ci">{c.i}</span><b>{c.n}</b></button>)}</div></CxSec></article>}
   if(k.startsWith("cat:")){const c=CODEX_CATS.find(x=>"cat:"+x.k===k);const items=IDX.list.filter(e=>e.cat===c.k&&e.grp!=="T2");
     return <article className="cx-art">{head(c.i,c.l,`${IDX.list.filter(e=>e.cat===c.k).length} pages`)}
       <div className="cx-grid">{items.map(e=><button key={e.key} className="btn cx-card" onClick={()=>go(e.key)}><span className="cx-ci">{e.icon||<Tag cls={e.tag}>{e.name}</Tag>}</span><b>{e.name}</b>{e.sub&&<span className="fs-xs c-2">{e.sub}</span>}</button>)}</div>

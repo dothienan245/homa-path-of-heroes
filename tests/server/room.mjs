@@ -1,0 +1,43 @@
+// v1.1.6e: the trial room (server/room/), run by Cloudflare's own local runner. Two players over real WebSockets, wrong orders, lost connections, a player who leaves.
+//   node tools/build_room.js && node tests/server/room.mjs        (or against a deployed room:  node tests/server/room.mjs https://…)
+import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import crypto from "node:crypto";
+const root = path.join(import.meta.dirname, "../.."), L = createRequire(import.meta.url)(path.join(root, "tools/lab.js")), E = L.engine(), far = process.argv.slice(2).find(x => x.startsWith("http")); let ok = true;
+const check = (n, c, i = "") => { ok = ok && !!c; console.log((c ? "PASS " : "FAIL ") + n, c ? "" : i) }, nap = ms => new Promise(r => setTimeout(r, ms));
+let base = far, dev, log = "", tmp;
+if (!far) {
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "room")); const W = process.env.WRANGLER ? [process.env.WRANGLER] : ["npx", "--yes", "wrangler@4"]; base = "http://localhost:8791";
+  dev = spawn(W[0], [...W.slice(1), "dev", "-c", path.join(root, "server/room/wrangler.jsonc"), "--port", "8791", "--ip", "127.0.0.1", "--inspector-port", "9791", "--persist-to", tmp], { cwd: root, detached: true, env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } });
+  for (const s of [dev.stdout, dev.stderr]) s.on("data", d => log += d); for (let i = 0; i < 240 && !log.includes("Ready on"); i++) await nap(500); if (!log.includes("Ready on")) { console.log(log.slice(-3000)); process.exit(1) }
+}
+const post = async (u, x) => { const r = await fetch(base + u, { method: "POST", body: JSON.stringify(x) }); return { st: r.status, ...await r.json() } };
+const card = D => JSON.parse(JSON.stringify(E.heroCard(L.randomHero(E, D, { cl: 100 }))));
+class P { constructor(code, key) { this.code = code; this.key = key; this.ms = []; this.no = 0; this.bad = 0; this.got = 0; this.auto = 0 }
+  on() { return new Promise(r => { this.ws = new WebSocket(base.replace("http", "ws") + `/room/${this.code}/ws`); this.ws.onopen = () => { this.ws.send(JSON.stringify({ t: "hi", key: this.key })); r() }; this.ws.onclose = e => { this.shut = e.code }; this.ws.onmessage = e => this.hear(JSON.parse(e.data)) }) }
+  hear(x) { this.got++; if (x.t === "open") { this.me = x.you; this.commit = x.commit; this.open = x; const z = E.replayMatch(x); this.s = z.s; this.n = x.orders.length; if (x.end) this.end = x }
+    if (x.t === "o") { if (this.sent && x.o[0] === this.me) { this.ms.push(performance.now() - this.sent); this.sent = 0 } this.s = E.matchAct(this.s, x.o[0], +x.o[1], x.d); this.n = x.i + 1; if (!this.s || E.matchMark(this.s) !== x.m) this.bad++; if (x.late) this.auto++ }
+    if (x.t === "no") this.no++; if (x.t === "end") this.end = x; this.wake?.() }
+  send(x) { this.ws.send(JSON.stringify(x)) }
+  play(mi) { this.sent = performance.now(); this.send({ t: "o", i: this.n, mi }) }
+  until(f, ms = 5000) { return new Promise(r => { const t = setTimeout(() => { this.wake = null; r(false) }, ms), go = () => { if (f(this)) { clearTimeout(t); this.wake = null; r(true) } }; this.wake = go; go() }) } }
+const D = L.dice(4242), pair = async () => { const x = await post("/room", { card: card(D) }), y = await post(`/room/${x.code}/join`, { card: card(D) }), a = new P(x.code, x.key), b = new P(x.code, y.key); await a.on(); await b.on(); await a.until(p => p.open); await b.until(p => p.open); return [a, b] };
+// think: how long each player waits before an order
+async function whole(a, b, think = 0, cut = 0) { let q = 0; while (!a.end && q++ < 500) { const t = E.matchTurn(a.s); if (!t) { await a.until(p => p.end); break } const p = t === "a" ? a : b, o = p === a ? b : a; if (think) await nap(think); await p.until(z => z.n >= a.n);
+    if (cut && q % cut === 0) { p.ws.close(1000); p.open = null; await p.on(); await p.until(z => z.open) } const n = p.n; p.play(E.matchAuto(p.s)); if (!await p.until(z => z.n > n || z.end) || !await o.until(z => z.n > n || z.end)) { check("an order is answered", 0, [t, n, p.no]); break } } await b.until(p => p.end); return q }
+try {
+  check("a foolish card is refused", (await post("/room", { card: { v: 1 } })).error === "card"); const strong = card(D); strong.eq = strong.eq.map(e => e && { ...e, sub: e.sub.map(([k, v, r]) => [k, v * 50, r]) }); const high = card(D); high.cl = 999; check("and one with impossible gear", (await post("/room", { card: strong })).error === "card" && (await post("/room", { card: high })).error === "card");
+  const [a, b] = await pair(), third = new P(a.code, "nokey"); check("a third player finds the room full", (await post(`/room/${a.code}/join`, { card: card(D) })).error === "full"); await third.on(); await nap(300); check("a wrong key is shown the door", third.shut === 1008 && !third.got, third.shut);
+  check("nobody is shown the other one's AI settings or the secret", !a.open.b.art.plan && !JSON.stringify(a.open).includes('"secret"')); check("and the dice are promised before the first order", /^[0-9a-f]{64}$/.test(a.commit) && a.commit === b.commit);
+  const t = E.matchTurn(a.s), on = t === "a" ? a : b, off = on === a ? b : a; off.play(0); await off.until(p => p.no); on.send({ t: "o", i: 7, mi: 0 }); on.send({ t: "o", i: 0, mi: 9 }); on.send({ t: "o", i: 0, mi: "0" }); await on.until(p => p.no >= 3); check("orders out of turn, out of order or unknown change nothing", off.no === 1 && on.no === 3 && a.n === 0 && b.n === 0, [off.no, on.no]); off.sent = 0;
+  on.play(0); on.send({ t: "o", i: 0, mi: 0 }); await on.until(p => p.no >= 4); check("the same order twice counts once", a.n <= 1 && on.n === 1, [a.n, on.n]);
+  await whole(a, b, 0, 9); check("a whole match, with lost connections in between", a.end && b.end && a.bad + b.bad === 0, [a.bad, b.bad, a.end]); const R = a.end;
+  check("both sides agree about the winner", R.res.win === b.end.res.win && R.res.win === (a.s.pvpResult.win ? "a" : "b"), R.res);
+  const all = new P(a.code, a.key); await all.on(); await all.until(p => p.open); const o = all.open; check("after the end the secret opens every die", crypto.createHash("sha256").update(R.secret).digest("hex") === a.commit && o.dice.every((d, i) => (crypto.createHmac("sha256", Buffer.from(R.secret)).update(String(i)).digest().readUInt32BE(0) || 1) === d), o.dice.slice(0, 3));
+  // how long, how much
+  const ms = [], got = []; let orders = 0; const N = 12; for (let k = 0; k < N; k++) { const [x, y] = await pair(); await whole(x, y); ms.push(...x.ms, ...y.ms); got.push(x.got + y.got); orders += x.n; if (x.bad + y.bad) check("marks", 0); x.ws.close(1000); y.ws.close(1000) } ms.sort((p, q) => p - q);
+  check(`${N} more matches, every state the same on three machines`, ms.length === orders, [ms.length, orders]); console.log(`     orders in a match ${(orders / N).toFixed(0)}; from order to answer: median ${ms[ms.length >> 1].toFixed(1)} ms, 95% ${ms[Math.floor(ms.length * .95)].toFixed(1)} ms, most ${ms.at(-1).toFixed(1)} ms`);
+  const busy = await Promise.all([...Array(20)].map(pair)), t0 = performance.now(); await Promise.all(busy.map(([x, y]) => whole(x, y, 40))); const m2 = busy.flatMap(([x, y]) => [...x.ms, ...y.ms]).sort((p, q) => p - q); check("twenty matches at the same time", busy.every(([x, y]) => x.end && y.end && !x.bad && !y.bad)); console.log(`     at the same time: median ${m2[m2.length >> 1].toFixed(1)} ms, 95% ${m2[Math.floor(m2.length * .95)].toFixed(1)} ms (${((performance.now() - t0) / 1000).toFixed(0)} s)`); busy.flat().forEach(p => p.ws.close(1000));
+  if (!process.argv.includes("--quick")) { const [x, y] = await pair(), q = E.matchTurn(x.s) === "a" ? x : y; const s0 = Date.now(); let left = null, other = q === x ? y : x; q.ws.close(1000);   // one leaves for good; the other one goes on playing
+    while (!other.end && Date.now() - s0 < 200e3) { if (E.matchTurn(other.s) === other.me) { const n = other.n; other.play(E.matchAuto(other.s)); await other.until(p => p.n > n || p.end) } else await other.until(p => p.end || E.matchTurn(p.s) === p.me, 40e3) }
+    check("whoever leaves is played by the AI twice, then loses", other.end?.res.left === 1 && other.end.res.win === other.me && other.auto === 2 || other.end && !other.end.res.left, [other.end?.res, other.auto]); console.log(`     ended after ${((Date.now() - s0) / 1000).toFixed(0)} s`, JSON.stringify(other.end?.res)) }
+} catch (e) { check("no error", 0, e.stack) } finally { if (dev) { try { process.kill(-dev.pid, "SIGTERM") } catch { } if (/ERROR|Error/.test(log)) console.log(log.slice(-1500)) } }
+console.log(ok ? "ALL PASS" : "SOME FAILED"); process.exit(ok ? 0 : 1);

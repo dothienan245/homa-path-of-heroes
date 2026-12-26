@@ -8,10 +8,10 @@
 .hb-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto);gap:.75rem;align-items:start;min-height:0;flex:0 1 auto}.hb-grid.two{grid-template-columns:minmax(0,1fr) clamp(300px,34%,440px)}
 .hb-listp,.hb-detp{padding:.6rem;min-width:0;max-height:100%;box-sizing:border-box}.hb-listp{display:flex;flex-direction:column;container-type:inline-size}.hb-detp{overflow:auto;container-type:inline-size}.sea-dock+.hb-grid{flex:1 1 0}.hb-listp>.hb-list{min-height:0}.hb-list>.hb-row{flex:none}
 @container (max-width:350px){.hb-gd{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-.hb-colh,.hb-row{display:grid;grid-template-columns:2rem 2.4rem minmax(0,1.2fr) 3rem minmax(0,1.5fr) 3.4rem 4.6rem 4.4rem;gap:.6rem;align-items:center}
+.hb-colh,.hb-row{display:grid;grid-template-columns:2.2rem 3rem minmax(0,1.2fr) 3rem minmax(0,1.5fr) 3.4rem 4.6rem 4.4rem;gap:.6rem;align-items:center}
 .hb-art{gap:3px}.hb-arts .rar-tag{flex:none}.hb-row .hb-sets{flex-wrap:wrap;white-space:normal;overflow:visible;gap:3px 4px}
 /* the columns follow the width of the list itself: the gaps shrink, but every device shows the same columns (v1.1.6d); the sets are always shown whole */
-@container (max-width:760px){.hb-colh,.hb-row{grid-template-columns:1.6rem 2.3rem minmax(0,1fr) 2rem minmax(8.6rem,1.15fr) 2.9rem 4.1rem 4rem;gap:.4rem}.hb-row .hb-who b,.hb-row .hb-artn{white-space:normal;line-height:1.2}.hb-colh>span{line-height:1.15}}
+@container (max-width:760px){.hb-colh,.hb-row{grid-template-columns:1.8rem 2.5rem minmax(0,1fr) 2rem minmax(8.6rem,1.15fr) 2.9rem 4.1rem 4rem;gap:.4rem}.hb-row .hb-who b,.hb-row .hb-artn{white-space:normal;line-height:1.2}.hb-colh>span{line-height:1.15}}
 @container (max-width:560px){.hb-colh,.hb-row{grid-template-columns:1.3rem 2.1rem minmax(0,1fr) 1.8rem minmax(6.6rem,1fr) 2.5rem 3.4rem 3.2rem;gap:.3rem}.hb-row{padding:.35rem .4rem}.hb-colh{padding-left:.4rem;padding-right:.4rem}.hb-row .hb-who b{white-space:normal;line-height:1.2}}
 @container (max-width:460px){.hb-colh,.hb-row{grid-template-columns:1.2rem 1.9rem minmax(0,1fr) 1.7rem minmax(5rem,.9fr) 2.1rem 3.1rem 2.9rem;gap:.25rem}}
 .hb-colh{padding:0 .6rem .25rem}.hb-colh>span:nth-child(6){white-space:nowrap}.hb-list{display:flex;flex-direction:column;gap:4px;overflow:auto}
@@ -38,4 +38,31 @@
 .pvp-sk td:first-child,.pvp-sk th:first-child,.pvp-sum td:first-child{text-align:left}
 .pvp-k.you{background:var(--hp)}.pvp-k.them{background:var(--danger)}.pvp-sk{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 @media(max-width:600px){.pvp-sk{grid-template-columns:1fr}}.pvp-log{max-height:40vh;overflow:auto;padding:.5rem;border-radius:6px}
-
+/* v1.1.6e — the first three. Same columns as everybody else, so numbers still compare down the list; a medal, the metal of the place and larger type set them apart */
+.hb-rank i{font-style:normal}
+.hb-r1{--m:#c8982c;--mt:#1f1605}.hb-r2{--m:#9aa0a8;--mt:#16181c}.hb-r3{--m:#8f522b;--mt:#fff4e6}[data-theme="kim-da"] .hb-r1{--m:#e0b64a}[data-theme="kim-da"] .hb-r2{--m:#b4bcc9}[data-theme="kim-da"] .hb-r3{--m:#a8653a}
+.hb-row.hb-top3{border-color:var(--m);background:linear-gradient(90deg,color-mix(in srgb,var(--m) 40%,var(--inset)),color-mix(in srgb,var(--m) 9%,var(--inset)) 58%);min-height:58px}
+.hb-row.hb-r1{min-height:78px;border-width:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--m) 58%,var(--inset)),color-mix(in srgb,var(--m) 16%,var(--inset)) 62%)}
+.hb-top3 .hb-rank{display:grid;place-items:center}
+.hb-top3 .hb-rank i{position:relative;z-index:0;display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--m);color:var(--mt);font-size:var(--fs-md);font-weight:700;line-height:1;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mt) 26%,transparent),0 0 0 2px var(--panel)}
+.hb-top3 .hb-rank i::before{content:"";position:absolute;z-index:-1;left:50%;top:62%;width:1.15rem;height:1.2rem;transform:translateX(-50%);background:color-mix(in srgb,var(--m) 72%,#000);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.hb-top3 .hb-rank i::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%;background:var(--m);box-shadow:inherit}
+.hb-r1 .hb-rank i{width:2.15rem;height:2.15rem;font-size:var(--fs-lg)}
+.hb-top3 .hb-el{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--m)}.hb-r1 .hb-el{width:2.9rem;height:2.9rem}
+.hb-top3 .hb-who b,.hb-top3 .hb-sea b{font-size:var(--fs-md)}.hb-r1 .hb-who b,.hb-r1 .hb-sea b{font-size:var(--fs-lg)}.hb-r1 .hb-code{font-size:var(--fs-sm)}
+.hb-top3.sel{outline:2px solid var(--gold);outline-offset:1px}
+@container (max-width:760px){.hb-row.hb-top3{min-height:52px}.hb-row.hb-r1{min-height:62px}.hb-top3 .hb-rank i{width:1.5rem;height:1.5rem;font-size:var(--fs-sm)}.hb-r1 .hb-rank i{width:1.65rem;height:1.65rem;font-size:var(--fs-md)}.hb-top3 .hb-rank i::before{width:.95rem;height:1rem}.hb-r1 .hb-el{width:2.4rem;height:2.4rem}.hb-top3 .hb-who b,.hb-top3 .hb-sea b{font-size:var(--fs-sm)}.hb-r1 .hb-who b,.hb-r1 .hb-sea b{font-size:var(--fs-md)}}
+/* readable on every metal, in both colour schemes */
+.hb-top3 .hb-who .c-2{color:var(--text)}[data-theme="giay-do"] .hb-row .hb-sea{color:color-mix(in srgb,var(--el-void) 74%,#000)}
+[data-theme="kim-da"] .hb-r3{--m:#9c5a32}[data-theme="kim-da"] .hb-row.hb-top3{background:linear-gradient(90deg,color-mix(in srgb,var(--m) 30%,var(--inset)),color-mix(in srgb,var(--m) 9%,var(--inset)) 58%)}[data-theme="kim-da"] .hb-row.hb-r1{background:linear-gradient(90deg,color-mix(in srgb,var(--m) 36%,var(--inset)),color-mix(in srgb,var(--m) 13%,var(--inset)) 62%)}
+/* the podium: first place in the middle and higher; the order in the page stays 1, 2, 3 for the keyboard */
+.pod{display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:10px;align-items:end;padding:16px .6rem 12px;flex:none}.pod>.hb-r1{order:2;align-self:stretch}.pod>:not(.hb-r1){margin-top:16px}.pod>.hb-r2{order:1}.pod>.hb-r3{order:3}
+.btn.pod-c{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:stretch;justify-content:stretch;text-align:left;padding:10px;height:auto;min-height:150px;border:1px solid var(--m);background:linear-gradient(180deg,color-mix(in srgb,var(--m) 40%,var(--inset)),var(--inset) 78%);white-space:normal;color:var(--text)}
+.btn.pod-c.hb-r1{min-height:184px;border-width:2px;grid-template-columns:128px minmax(0,1fr)}.btn.pod-c.sel{outline:2px solid var(--gold);outline-offset:2px}.btn.pod-c.mine{box-shadow:inset 0 -4px 0 var(--gold)}
+.pod-p{position:relative;overflow:hidden;border-radius:6px;border:2px solid var(--m);background:var(--panel);min-height:0}.pod-p>*{position:absolute;inset:0;width:100%;height:100%}
+.pod-m{position:absolute;left:-6px;top:-12px}.pod-m .hb-rank i::before{display:none}
+.pod-t{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;line-height:1.25}.pod-t>b{font-size:var(--fs-md);line-height:1.2;overflow-wrap:anywhere}.pod-t>b:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.hb-r1 .pod-t>b{font-size:var(--fs-lg)}
+.pod-t>.pod-d{color:var(--el-void);font-size:var(--fs-lg)}.hb-r1 .pod-t>.pod-d{font-size:var(--fs-xl)}[data-theme="giay-do"] .pod-d{color:color-mix(in srgb,var(--el-void) 74%,#000)}
+[data-theme="kim-da"] .btn.pod-c{background:linear-gradient(180deg,color-mix(in srgb,var(--m) 28%,var(--inset)),var(--inset) 78%)}
+/* a low window, such as a laptop: a lower podium leaves room for the table */
+@media (max-height:780px){.pod{padding:12px .6rem 8px}.btn.pod-c{min-height:112px;padding:7px;grid-template-columns:78px minmax(0,1fr);gap:9px}.btn.pod-c.hb-r1{min-height:128px;grid-template-columns:90px minmax(0,1fr)}.pod-t{gap:1px;line-height:1.2}.pod-t>.pod-d{font-size:var(--fs-md)}.hb-r1 .pod-t>b{font-size:var(--fs-md)}.hb-r1 .pod-t>.pod-d{font-size:var(--fs-lg)}}

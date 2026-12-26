@@ -628,7 +628,7 @@ def t_effect_tags(g):
 def t_starter_frames(g):
     """1.0.7 — starter martial arts are all Common, so their frames use one rarity colour."""
     g.page.get_by_text("Fire", exact=True).first.click(); g.page.get_by_role("button", name="Next →").click(); g.page.wait_for_timeout(200)
-    cols = g.page.evaluate("""()=>{const cells=[...document.querySelectorAll(".cs-art")];return [...new Set(cells.map(c=>getComputedStyle(c).borderTopColor))]}""")
+    cols = g.page.evaluate("""()=>{const cells=[...document.querySelectorAll(".cs-art:not(.on)")];return [...new Set(cells.map(c=>getComputedStyle(c).borderTopColor))]}""")
     return {"pass": len(cols) == 1, "detail": f"distinct starter frame colours={cols}"}
 
 
@@ -751,7 +751,7 @@ def t_v108(g):
         elif st["phase"] == "loot_ready": g.page.keyboard.press(" ")
         elif st["phase"] == "dead": break
         g.page.wait_for_timeout(150)
-    ok = (r["retarget_fn"] == 1 and min(hov.values()) >= 4.5 and "Encyclopedia" in r["dots_hub"] and r["dot_settings"] == 1
+    ok = (r["retarget_fn"] == 1 and min(hov.values()) >= 4.5 and "Encyclopedia" not in r["dots_hub"] and r["dot_settings"] == 1
           and r["upgrade_box"][0] and r["upgrade_box"][1] == 0 and r["dot_hero_after_visit"] == 0 and r["settings_centre"] and r["dot_settings_after"] == 0
           and r["banner"] and not r["fullscreen_overlay"] and r["nav_top"] and r["intent_dmg"] and r["retarget"][0] == 0 and r["rightclick"] is not False
           and r["run_shop"] == (6, 1) and r["nav_bottom_phone"])
@@ -1627,7 +1627,7 @@ def t_v113d(g):
     for i in range(7):
         P.locator(".hub-tab").nth(i).click(); P.wait_for_timeout(350); sizes.update(P.evaluate(FS))
         if i == 1: P.locator(".hub-note .btn").nth(1).click(); P.wait_for_timeout(400); sizes.update(P.evaluate(FS)); slot("ring").click(); P.wait_for_timeout(150); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); sizes.update(P.evaluate(FS))
-    r["type_scale"] = set(sizes) <= {"11", "12", "14", "16", "18", "22"} or {k2: v for k2, v in sizes.items() if k2 not in ("11", "12", "14", "16", "18", "22")}
+    r["type_scale"] = set(sizes) <= {"12", "13.5", "15.5", "18", "20", "24"} or {k2: v for k2, v in sizes.items() if k2 not in ("12", "13.5", "15.5", "18", "20", "24")}
     r["vi"] = P.evaluate("()=>['Worn now','If worn','Next wave','Boss Wave','Its next hit can defeat you','3 turns',...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items])].filter(x=>trText(x)===x)") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1841,7 +1841,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6d"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6e"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2160,6 +2160,9 @@ def t_v114c(g):
         o.append(P.evaluate("()=>[...document.querySelectorAll('.hb-row .hb-sets')].every(e=>e.children.length===6&&e.scrollWidth<=e.clientWidth+1&&[...e.children].every(c=>c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1))&&[...document.querySelectorAll('.hb-row')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)"))
         P.locator(".hb-row").nth(1).click(); P.wait_for_timeout(250); o.append(P.evaluate(INSIDE, ".hb-sheetp" if narrow else ".hb-detp"))
         (P.locator(".hb-sheetp [data-close]") if narrow else P.locator(".hb-row").nth(1)).first.click(); P.wait_for_timeout(200); o.append(P.locator(".hb-detp,.hb-sheetp").count() == 0)
+        # v1.1.6e: the first three on a podium where there is room, as rows elsewhere; nobody is shown twice or left out
+        o.append(P.evaluate("w=>{const c=[...document.querySelectorAll('.pod-c')],r=document.querySelectorAll('.hb-list .hb-row').length,B=e=>e.getBoundingClientRect();if(w<1101)return c.length===0&&r===8&&document.querySelectorAll('.hb-list .hb-top3').length===3;return c.length===3&&r===5&&c.map(e=>e.querySelector('.hb-rank').textContent).join('')==='123'&&c.every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)&&B(c[0]).top<B(c[1]).top&&B(c[1]).left<B(c[0]).left&&B(c[0]).left<B(c[2]).left&&B(document.querySelector('.hb-list')).height>90}", w))
+        if w >= 1101: P.locator(".pod-c").first.click(); P.wait_for_timeout(200); o.append(P.locator(".hb-detp .hb-stats").count() == 1 and "Khang 0" in P.locator(".hb-detp").inner_text()); P.locator(".pod-c").first.click(); P.wait_for_timeout(200)
         r[f"board{w}"] = all(x is True for x in o) or o
         # Hunt: every step of every set, the Start button in sight
         P.keyboard.press("q"); P.wait_for_timeout(350); o = []

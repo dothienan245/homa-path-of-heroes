@@ -1,4 +1,4 @@
--- Path of Heroes: the tables of the server (v1.1.6d). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
+-- Path of Heroes: the tables of the server (v1.1.6e). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
 CREATE TABLE IF NOT EXISTS feedback (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   pid  TEXT, ver TEXT, kind TEXT, text TEXT, info TEXT, save TEXT, rcv INTEGER
@@ -69,5 +69,10 @@ CREATE TABLE IF NOT EXISTS sources (hid TEXT PRIMARY KEY, pid TEXT, k INTEGER, t
 CREATE INDEX IF NOT EXISTS sources_pid ON sources (pid);
 -- one row per ticket: what was won with it (log). st = why it does not count: form, fast, jump, battle; v = the rules it was drawn by
 CREATE TABLE IF NOT EXISTS tickets (hid TEXT, k INTEGER, t INTEGER, n INTEGER, log TEXT, st TEXT, v TEXT, PRIMARY KEY (hid, k)) WITHOUT ROWID;
+-- <<<
+-- >>> new in v1.1.6e (the Worker runs this part once)
+-- the battle of a hero that is being fought again: r = the battle as it was told, c = the card it was fought with, k = its ticket, s = where the work stands (a long battle is done in
+-- parts), st = 0 open, 1 it ended as told, 2 it did not; miss = tickets in a row with whole battles of which none could be checked
+CREATE TABLE IF NOT EXISTS proofs (hid TEXT PRIMARY KEY, k INTEGER, t INTEGER, st INTEGER, r TEXT, c TEXT, s TEXT, miss INTEGER DEFAULT 0) WITHOUT ROWID;
 -- <<<
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0), (3, 0);
