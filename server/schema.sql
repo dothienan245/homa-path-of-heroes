@@ -1,4 +1,4 @@
--- Path of Heroes: the tables of the server (v1.1.6e). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
+-- Path of Heroes: the tables of the server (v1.1.6f). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
 CREATE TABLE IF NOT EXISTS feedback (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   pid  TEXT, ver TEXT, kind TEXT, text TEXT, info TEXT, save TEXT, rcv INTEGER

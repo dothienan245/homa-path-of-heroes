@@ -691,7 +691,7 @@ function App(){
     return(<div className="menu-screen hub">
       <header className="menu-top">
         <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.6e</span>
+        <span className="c-2 fs-sm ls-2">v1.1.6f</span>
         <NewVer/>
         <CurrencyBar p={hp}/>
         <div className="nav-end">

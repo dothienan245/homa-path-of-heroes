@@ -32,6 +32,7 @@ MAKE = r"""async ([school,elem,best])=>{
  const real=Date.now;let fake=real()-7200e3;Date.now=()=>fake;
  for(let st=1;st<=best;st++){fake+=20e3;p.boardChain=BOARD.clear(p,st)}
  Date.now=real;p.achievements={...p.achievements,endlessBest:best,kills:9e5,stages:9e4};window.__p=p;
+ {const j=await(await fetch(TEL_URL+"/b/ticket",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),n:Date.now(),hid:BOARD.hid(p.charId),best,old:[...p.equips,p.martial].map(oldKey)})})).json();p.tk=takeTicket(null,j)}   // v1.1.6f: clears count only for a hero with a ticket, as in the game
  for(let i=0;i<6;i++){await BOARD.flush();await new Promise(r=>setTimeout(r,150))}
  const j=await BOARD.publish(p);saveToLS(p);return[BOARD.hid(p.charId),j.ok,powerOf(p)|0,pvpPower(p)|0]}"""
 ok = True

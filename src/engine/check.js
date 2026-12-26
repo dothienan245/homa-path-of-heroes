@@ -18,6 +18,12 @@ function gearProblem(e){
 function cardDoubt(c){for(const e of c&&c.eq||[]){if(!e)continue;const L=(e.sub||[]).map(([key,val,rolls])=>({key,val,rolls})),odd=L.findIndex(x=>!(SLOT_SUBS[e.sl]||[]).includes(x.key));
     const w=gearProblem({slot:e.sl,rarity:e.r,mainStat:e.ms,level:e.lv,enhanced:!!e.en,setId:e.set,allSubStats:L,reforgedSub:odd<0?null:odd});if(w)return`${e.sl} ${w}`}
   return null}
+// v1.1.6f — a number no piece of any version could carry: half as much again as the best line of a Mythic piece upgraded five times over, more levels than there are, a fifth line.
+// Nobody gets there by playing, so one is enough. Everything below that is left to cardDoubt, the tickets and the battles that are fought again
+function cardForged(c){if(!c||typeof c!=="object")return null;if(c.cl>MAX_CHAR_LV)return"level";if(c.ml>MAX_MASTERY)return"proficiency";
+  for(const e of Array.isArray(c.eq)?c.eq:[]){if(!e)continue;if(e.lv>15)return`${e.sl} level`;const L=Array.isArray(e.sub)?e.sub:[];if(L.length>4)return`${e.sl} lines`;
+    for(const x of L){const k=x&&x[0],v=x&&x[1];if(typeof v==="number"&&v>(STAT_INCREASE[k]?lineRange("mythic",k,5)[1]:100)*1.5)return`${e.sl} ${k}`}}
+  return null}
 // v1.1.6d — experience and proficiency come from won waves alone, and a wave of the best stage a hero has reached gives the most. So level and proficiency say how many
 // foes must have fallen at the very least (one a wave). Real heroes lie far above it. p: cl, ml, exp, mx (what is left over), fl (proficiency by faction), k foes, s stages, b best stage
 function progressDoubt(p){

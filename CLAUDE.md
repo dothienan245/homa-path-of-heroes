@@ -35,7 +35,7 @@ python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang m�
 npm run test:engine                     # trận mẫu, trận hai người, đánh lại từng phần: khoảng 1 phút, chạy sau mọi lần sửa src/engine hay src/data
 node tools/art_table.js 24              # bảng thắng thua giữa các công pháp (thêm --fused --foes=8 cho công pháp dung hợp)
 
-cd tests/server && for t in lean retire restore duels season record devices verify board clock source nightly; do python3 $t.py; done
+cd tests/server && for t in lean retire restore duels season record devices verify board clock source forged nightly; do python3 $t.py; done
 node proof.mjs                          # kiểm trận dài theo từng phần
 node ../../tools/build_room.js && node room.mjs   # phòng đấu thử, chạy bằng wrangler
 python3 joined.py                       # trang + máy chủ + Worker chuyển tiếp, chạy bằng wrangler như trên Cloudflare
@@ -139,7 +139,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (26/12/2026, v1.1.6e)
+## Hiện trạng (26/12/2026, v1.1.6f)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
@@ -161,17 +161,21 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - v1.1.6e: **mọi trận đều đánh lại được.** Mỗi vé máy chủ chọn ngẫu nhiên một trận dài bất kỳ. Trận tới 45 chiêu kiểm ngay; dài hơn thì cất vào bảng `proofs`, trả về `prove: 1`, trình duyệt gọi `/b/proof` (mỗi lượt 90 chiêu, tối đa 12 lượt). Không gọi thì các vé sau vẫn kiểm tiếp, nên né cũng không lợi. Năm vé liền không kiểm được trận nào thì vé mang `unproven`: đồ trong đó không rõ nguồn, chỉ gắn nhãn. `proof.mjs` canh việc này.
 - v1.1.6e: ba hạng đầu của bảng nổi bật (Ân chọn 26/12): máy tính từ 1101 px có bục danh dự (`Podium` trong `src/ui/board.jsx`, `.pod` trong `src/css/board.css`), điện thoại và máy tính bảng giữ hàng cùng cột (`hb-top3`, `hb-r1..3`). Chưa đủ 3 người thì chỉ có hàng. Công pháp gợi ý cho người mới là `START_ART` (`src/ui/create.jsx`), chọn theo mô phỏng Cốt truyện.
 - v1.1.6e: cách tính chi phí PvP trên gói miễn phí: phòng thức suốt trận, mỗi trận 7 phút tốn khoảng 52 trong 13.000 GB-giây mỗi ngày. **Phải gom mọi phòng vào một Durable Object**, đừng mỗi phòng một cái như phòng thử.
+- v1.1.6f: **chặn bản lưu bị sửa tay**, phạt giống tăng tốc đồng hồ. Thẻ mang con số không món đồ nào mang nổi (`cardForged` trong `src/engine/check.js`, từ gấp rưỡi mức tối đa) thì cả trình duyệt bị gỡ khỏi bảng ngay với lý do `forged` (`barForged`, `clocks.bad = 2`; cách gỡ lệnh phạt ở `queries.sql`); xoá nhân vật thì trình duyệt sạch lại. Ải không được tính khi: Lực chiến quá `POWER_MAX` (500.000, nhân vật đúng luật mạnh nhất tìm được là 419.950), chưa có vé, hoặc đang có trận đánh lại sai chưa được một trận đúng xoá đi. Trong một gói, vé được xét trước nhật ký ải. Vé mang dấu `jump` vẫn bị đánh lại. **Tăng chỉ số trang bị, công pháp hay phúc tinh thì phải tính lại `POWER_MAX`.** `tests/server/forged.py` canh việc này.
 - Nhật ký trong game chỉ mô tả bản mới nhất và các bản không có đuôi chữ (`ChangelogModal`); vẫn viết đủ mục cho bản đuôi chữ trong `CHANGE_LOGS`, nó tự thu gọn khi có bản mới hơn.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
 - Chưa làm từ đợt rà UI/UX 26/12: tên tab trên điện thoại (Ân chưa chọn), Auto tự sang đợt (để sang mùa 2, vì làm người chơi cày nhanh hơn).
-- v1.1.6f: khung nội dung thế giới (mục Thế giới trong Bách khoa, trình đọc truyện, đoạn dẫn ở ải 10/20/30…, bản đồ chỉ xem, huy hiệu trên khung chân dung). Ân viết nội dung.
-- v1.1.8 (sau 15/01/2027): RES và EFF cho quái, tinh anh, boss, chống choáng liên tục; giấu xúc xắc boss mùa bằng cách của `match.js`. v1.1.9: trạm. Sau đó: chợ, xe hàng, bản đồ lục địa; quán trọ và truyện do Ân viết. v1.2.0: đấu trường PvP thời gian thực, dựng từ `server/room/`. **Chờ Ân duyệt từng bản**.
+- v1.1.6g, chờ Ân duyệt: thông báo năm phe ở mùa 2 (chỉ xem) kèm lời báo trước việc làm lại nhân vật; ảnh hạng nhất tự trao ở màn chính; nút "Đánh thử" sau hạn mùa; chữ nhỏ ở tab Phe phái và Cửa hàng trên điện thoại.
+- Sau đó: huân chương trên khung chân dung (không gọi là huy hiệu, vì đó là vật phẩm thăng bậc).
+- v1.1.8 (sau 15/01/2027): RES và EFF cho quái, tinh anh, boss, chống choáng liên tục; giấu xúc xắc boss mùa bằng cách của `match.js`. v1.2.0: đấu trường PvP thời gian thực, dựng từ `server/room/`. **Chờ Ân duyệt từng bản**.
 - Reset sang mùa mới (Ân quyết 26/12): **làm lại tất cả, chỉ giữ thứ trang trí**: tên và hình ảnh, gồm cả ảnh trao cho hạng nhất boss mùa. **Chưa đưa vào bản nào, chờ Ân yêu cầu.** Khi làm phải: ghi riêng các ảnh phe đã mở (nay mở theo tinh thông 10), giữ mã nhân vật và mã khôi phục, đặt lại mốc tiến độ trên máy chủ. Khi đó cân nhắc chặn hẳn đồ không rõ nguồn thay vì chỉ gắn nhãn. Nhân vật nạp từ tệp chỉ lên bảng nếu máy chủ đã biết nhân vật đó: hỏi lại Ân trước khi làm.
 - Đuôi chữ: 36 biểu tượng chiêu thức vẽ riêng; thay dần biểu tượng mượn.
 - Sau khi mùa 1 kết thúc (15/01/2027), vì phải đổi luật đấu: AI đang chấm thấp công pháp phân thân ở boss mùa.
 - Cần Ân quyết: chiêu Kích nổ không mạnh lên theo phẩm chất công pháp.
-- Ý tưởng để sau: cốt truyện (ngày 24/12 Ân bỏ hết truyện cũ, dựng lại từ đầu; thế giới dựng từ bộ câu hỏi Ân trả lời, truyện riêng lẻ Ân tự viết, Claude không tự đặt thêm), huân chương và chân dung theo bậc, nhiệm vụ phe, tên miền riêng, tài khoản.
+- Cốt truyện: chữ đang có trong game ở v1.1.6e vẫn là mốc cho tới khi Ân cho đưa thế giới mới vào. Không tự đặt thêm, hỏi trước.
+- Bộ phe mới, **đã duyệt 26/12 nhưng chưa vào bản nào**: Cựu Lịch (Elder Calendar), Nhát Cuối (Last Cut), Còn Thức (Still Awake), Ngàn Vết (Thousand Scars), Đe Lặng (Quiet Anvil); 25 danh hiệu, mỗi cái hai chữ; màn chọn phe bằng lá cờ thuỷ mặc. Năm biểu tượng dùng chung hình khe hở của Vết Nứt, mỗi phe một kiểu hình khối. Chữ về phe không nhắc hệ, không nhắc nhân vật đại diện.
+- Ý tưởng để sau: huân chương và chân dung theo bậc, nhiệm vụ phe, tên miền riêng, tài khoản.
 
 **Hạn chế đã biết:** chưa thử trên Safari và Firefox.
 
