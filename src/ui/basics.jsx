@@ -72,7 +72,8 @@ const CODEX_BASICS=[
   {k:"season",n:"Season boss",i:"\uE053",body:[
     ["Who it is",SEASON_TEXT.who],["The aim",SEASON_TEXT.how[0][1]],["Element",SEASON_TEXT.how[1][1]],["Control",SEASON_TEXT.how[2][1]],["Its strength",SEASON_TEXT.how[3][1]],
     ["Recording","The server fights every battle again before it goes on the board. Your best one can be watched by others."],
-    ["Reward for first place","A profile picture only the winner has. The ranking closes at the end of 15 January 2027."]],
+    ["Reward for first place","A profile picture only the winner has. The ranking closes at the end of 15 January 2027."],
+    ["Cheating","An edited save or a sped-up page keeps the browser off the Hero Board until the season is over, and what the hero reached no longer counts. Battles that keep ending differently cost a week."]],
     tbT:"Its turns",tb:()=>({h:["Turn","Skill","What it does"],r:SEASON_ORDER.map((s,i)=>[i+1,SEASON_SKILLS[s].name,SEASON_WHAT[i]])}),links:["c:turns","fx:def_break"]},
   {k:"loot",n:"What drops",i:"\uE053",body:[
     ["Every wave","One item, sometimes two (35%). Of 100 items about 66 are gear, 22 martial arts, 6 manuals, 5 Reforge Stones and 1 or 2 Enhance Stones."],

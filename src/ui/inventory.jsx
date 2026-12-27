@@ -179,7 +179,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
     <span>☰</span><span>Filter</span>{nFilt>0&&<b className="bag-fn">{nFilt}</b>}</button>;
   return(<div className="bag" ref={bagRef} onDragOver={ev=>{if(window.__homaDrag?.from==="equip"&&onUnequipSlot)ev.preventDefault()}}
     onDrop={ev=>{const d=window.__homaDrag;if(d?.from==="equip"&&onUnequipSlot){ev.preventDefault();onUnequipSlot(d.idx)}}}>
-    <div className="bag-head"><div className="seg bag-views" role="tablist">
+    <div className="bag-head"><div className={`seg bag-views${phone?" with-f":""}`} role="tablist">
       <button role="tab" aria-selected={view==="gear"} className={`btn btn--sm${view==="gear"?" is-sel":""}`} onClick={()=>setView("gear")}>{`Gear · ${nGear}/${BAG_CAP.equip}`}</button>
       <button role="tab" aria-selected={view==="items"} className={`btn btn--sm${view==="items"?" is-sel":""}`} onClick={()=>{setView("items");setSelInvIdx(-1)}}>{`Items · ${nItems}`}</button></div>{view==="gear"&&filterBtn}</div>
     {view==="items"&&<ItemsList run={run} onUse={onEquip} locked={locked}/>}

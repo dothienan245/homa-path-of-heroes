@@ -155,7 +155,7 @@ function pvpCheckEnd(s0){if(s0.mode!=="pvp"||s0.phase!=="combat")return s0;const
 function pvpPower(p){return p?powerOf(p):0}
 // Fights a finished duel again from its seed and the skills the challenger pressed. The server records only what comes out of this.
 function replayDuel({atk,def,seed,acts}){
-  if(typeof acts!=="string"||!/^[0-2]{0,400}$/.test(acts))return{error:"acts"};
+  if(typeof acts!=="string"||!/^[0-2]{0,2000}$/.test(acts))return{error:"acts"};
   let s=newDuel({},def,{atk,seed});if(!s)return{error:"card"};
   for(let i=0;i<acts.length;i++){if(s.phase!=="combat")return{error:"extra"};
     const r=executeSkill(s,+acts[i]);if(r===s)return{error:"skill",at:i};s=r}

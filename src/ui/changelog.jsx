@@ -1,5 +1,10 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.6j",date:"27/12/2026",changes:[
+    {cat:"Season boss",items:["Very long battles are recorded, up to 30,000 skills and eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own","Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day"]},
+    {cat:"Hero Board",items:["A new best stage counts once the server has fought its battle again. If gear was changed on the way it cannot, and the board says so: clear that stage again, or a higher one","A new hero's level, manuals, dust and stones must fit the battles it has won"]},
+    {cat:"Cheating",items:["An edited save or a sped-up page: what the hero reached this season is gone, and the whole browser stays off the board until the season is over. Starting again with a new hero no longer helps","Battles that end differently again and again: what the hero reached is gone, and it is off the board for a week. The second time, until the season is over","The message says why and until when, and has a button to report a mistake. No hero is ever deleted"]},
+    {cat:"Fixes",items:["Buttons stay where they are when they are pressed or pointed at: Settings on computers, the faction flags, the two views of the bag on phones and Take all off"]}]},
   {ver:"v1.1.6i",date:"27/12/2026",changes:[
     {cat:"Equipment",items:["Two loadouts: buttons 1 and 2 above your gear change all six pieces and the martial art at once. Loadout 2 starts as a copy of loadout 1","A piece of the other loadout carries its number in the bag and is never taken apart"]},
     {cat:"Hero Board",items:["Every midnight the server looks at the heroes on the board by itself. After a day of lawful play the Unverified mark goes away"]},

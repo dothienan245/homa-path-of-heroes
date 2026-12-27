@@ -78,3 +78,13 @@ SELECT p.hid, h.name, h.code, p.miss, p.s FROM proofs p LEFT JOIN heroes h ON h.
 SELECT ver, br, n, datetime(last / 1000, 'unixepoch', '+7 hours') AS last, msg FROM faults ORDER BY last DESC LIMIT 50;
 -- How full the days were (of 100,000 rows written and 100,000 calls; the day begins at 07:00 in Vietnam)
 SELECT date(day * 86400, 'unixepoch') AS day, w AS rows_written, c AS calls FROM gauge ORDER BY day DESC LIMIT 30;
+
+-- ===== v1.1.6j =====
+-- A hero off the board for a week (why = 'pause:' and until when, in ms). To put it back after a mistake; best and sea stand in its case (ev), and for three days its battles are still there (st = 4):
+--   UPDATE heroes SET status = 'ok', why = NULL, best = <best>, sea = <sea> WHERE hid = '...'; UPDATE bossruns SET st = 1 WHERE hid = '...' AND st = 4; UPDATE heads SET hi = <best> WHERE hid = '...';
+--   DELETE FROM pardons WHERE pid IN ('2:<hid>', '2:<pid>'); DELETE FROM cases WHERE hid = '...';
+SELECT h.hid, h.pid, h.name, h.code, datetime(CAST(substr(h.why, 7) AS INTEGER) / 1000, 'unixepoch', '+7 hours') AS until, c.ev FROM heroes h LEFT JOIN cases c ON c.hid = h.hid WHERE h.why LIKE 'pause:%';
+-- Heroes whose save was impossible once (a second time is punished)
+SELECT substr(pid, 3) AS hid, datetime(t / 1000, 'unixepoch', '+7 hours') AS at FROM pardons WHERE pid LIKE 's:%' ORDER BY t DESC;
+-- Season boss battles still waiting to be fought again
+SELECT k, length(j) AS bytes FROM todo;

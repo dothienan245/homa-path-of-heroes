@@ -37,6 +37,10 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 }
 /* v1.1.3b: bag filters behind one button on phones */
 .bag-head{display:flex;gap:6px;align-items:stretch;margin-bottom:var(--sp-2)}.bag-head>.bag-views{flex:1;margin:0;min-width:0}.bag-fb{gap:5px;flex:0 0 auto;white-space:nowrap}
+/* the two views keep their place when the filter button is not there */
+.bag-head{--fb:76px}.bag-head>.bag-fb{width:var(--fb);padding-inline:4px;justify-content:center}.bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 6px)}
+@media (max-width:799px){.bag-head{--fb:62px}}
+@media (min-width:800px){.bag-views.with-f .btn{flex:1 1 auto;padding-inline:6px;white-space:nowrap}}
 .bag>.bag-fb{align-self:stretch;width:100%}.bag-fn{min-width:18px;height:18px;border-radius:9px;background:var(--gold-fill);color:var(--on-gold-fill);font-size:var(--fs-2xs);line-height:18px;text-align:center;padding:0 5px}
 .fsheet .ff{display:flex;flex-direction:column;gap:4px}.ff-l{font-size:var(--fs-xs);color:var(--text-2)}.ff-c{display:flex;flex-wrap:wrap;gap:6px}.ff .sel{width:100%}
 .fsheet-f{display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}

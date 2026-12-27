@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6i</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.6j</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1022,6 +1022,10 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 }
 /* v1.1.3b: bag filters behind one button on phones */
 .bag-head{display:flex;gap:6px;align-items:stretch;margin-bottom:var(--sp-2)}.bag-head>.bag-views{flex:1;margin:0;min-width:0}.bag-fb{gap:5px;flex:0 0 auto;white-space:nowrap}
+/* the two views keep their place when the filter button is not there */
+.bag-head{--fb:76px}.bag-head>.bag-fb{width:var(--fb);padding-inline:4px;justify-content:center}.bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 6px)}
+@media (max-width:799px){.bag-head{--fb:62px}}
+@media (min-width:800px){.bag-views.with-f .btn{flex:1 1 auto;padding-inline:6px;white-space:nowrap}}
 .bag>.bag-fb{align-self:stretch;width:100%}.bag-fn{min-width:18px;height:18px;border-radius:9px;background:var(--gold-fill);color:var(--on-gold-fill);font-size:var(--fs-2xs);line-height:18px;text-align:center;padding:0 5px}
 .fsheet .ff{display:flex;flex-direction:column;gap:4px}.ff-l{font-size:var(--fs-xs);color:var(--text-2)}.ff-c{display:flex;flex-wrap:wrap;gap:6px}.ff .sel{width:100%}
 .fsheet-f{display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -1276,7 +1280,9 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}
 
 /* v1.1.4c: the head of the gear panel on small screens: the figure already shows the faction, the buttons need the room */
-.gh-t>.gh-off{margin-left:auto}
+.gh-t>.gh-off{margin-left:auto;min-width:5.75em}:lang(en) .gh-t>.gh-off{min-width:7em}
+@media (max-height:500px) and (min-width:800px){.gh-t>.gh-off{min-width:5.54em}:lang(en) .gh-t>.gh-off{min-width:6.83em}}
+@media (max-height:500px) and (max-width:799px){.gh-t>.gh-off{min-width:4.9em}:lang(en) .gh-t>.gh-off{min-width:6.15em}}
 @media (max-height:500px) and (orientation:landscape){.gh-t{gap:5px}.gh-seg .btn{white-space:nowrap;padding:0 8px}.gh-adv,.gh-off{padding:0 8px}.wb-a .btn{font-size:var(--fs-xs);letter-spacing:0}}
 @media (max-height:500px) and (max-width:860px){.gh-off{margin-left:auto}}
 @media (max-height:500px) and (max-width:720px){.gh-t>.hq{display:none}.gh-t{gap:3px}.gh-t .btn{font-size:var(--fs-2xs);padding:0 5px}}
@@ -1654,7 +1660,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .fac-ring.panel{position:relative;overflow:hidden;min-height:420px;padding:0}
 .fr-l{fill:var(--bt-ink);opacity:.3}.fr-l.up{fill:var(--hp);opacity:1}.fr-l.dn{fill:var(--danger);opacity:1}
 .fr-n{position:absolute;transform:translate(-50%,-50%);z-index:3;font-weight:700;padding:1px 10px;border-radius:4px;background:var(--panel)}.fr-n.up{color:var(--hp)}.fr-n.dn{color:var(--danger)}
-.fac-card,.fac-card:hover:not(:disabled){position:absolute;transform:translate(-50%,calc(var(--z)*-.5));display:grid;grid-template-columns:auto;justify-items:center;gap:5px;z-index:2;min-height:0;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:center;cursor:pointer}
+.fac-card{position:absolute;transform:translate(-50%,calc(var(--z)*-.5));display:grid;grid-template-columns:auto;justify-items:center;gap:5px;z-index:2;min-height:0;padding:0;font:inherit;text-align:center;cursor:pointer}.fac-card,.fac-card:hover:not(:disabled){border:0;background:none;color:var(--text)}
 .fac-card .fc-emb{position:relative;width:var(--z);height:var(--z);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--z)*.5);line-height:1;border:2.5px solid var(--cat);background:radial-gradient(circle,color-mix(in srgb,var(--cat) 30%,var(--panel)),var(--panel) 78%);transition:box-shadow var(--t-fast)}
 .fac-card.is-sel,.fac-card.is-sel:hover{box-shadow:none;background:none!important}.fac-card.is-sel .fc-emb{background:var(--cat);color:var(--bt-on);box-shadow:0 0 0 7px color-mix(in srgb,var(--cat) 26%,transparent)}.fac-card:hover:not(.is-sel) .fc-emb{box-shadow:0 0 0 5px color-mix(in srgb,var(--cat) 22%,transparent)}
 .fc-n{display:flex;gap:8px;align-items:baseline;line-height:1.1;font-size:var(--fs-lg);white-space:nowrap}.fac-card.top{transform:translate(-50%,calc(var(--z)*.5 - 100%))}.fac-card.top .fc-n{order:-1;margin-bottom:6px}.fc-v,.fac-card .fc-v{position:static;font-size:var(--fs-sm);font-weight:400;color:var(--text-2)}
@@ -1838,7 +1844,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* Settings on computers and tablets: a sign without a frame at the far right */
 @media (min-width:721px) and (min-height:501px){
   .hub>.hub-nav{position:relative;padding-left:12px;padding-right:58px}.hub-nav .nav-end{position:static}
-  .hub-nav .nav-set{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}
+  .hub-nav .nav-set{position:absolute;right:12px;top:calc(50% - 20px);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}
   .hub-nav .nav-set:hover,.hub-nav .nav-set.on{border-color:var(--line-strong)}
 }
 @media (min-width:1300px) and (min-height:501px){.hub>.hub-nav{padding-inline:max(60px,calc((100% - 1230px) / 2))}}
@@ -5454,6 +5460,7 @@ const SEASON = {
   spd: 130,
   grow: 1.12,
   maxTurns: 80,
+  maxActs: 30000,
   from: 20
 };
 const SEASON_SKILLS = [{
@@ -10803,7 +10810,7 @@ function replayDuel({
   seed,
   acts
 }) {
-  if (typeof acts !== "string" || !/^[0-2]{0,400}$/.test(acts)) return {
+  if (typeof acts !== "string" || !/^[0-2]{0,2000}$/.test(acts)) return {
     error: "acts"
   };
   let s = newDuel({}, def, {
@@ -11045,40 +11052,105 @@ function seasonOver(s) {
   };
 }
 function seasonStep(s) {
-  return s.phase === "dead" || s.phase === "combat" && (s.enemies[0].turnN || 0) >= SEASON.maxTurns ? seasonOver(s) : s;
+  return s.phase === "dead" || s.phase === "combat" && ((s.enemies[0].turnN || 0) >= SEASON.maxTurns || s.sea.acts.length >= SEASON.maxActs) ? seasonOver(s) : s;
 }
+const SEASON_ACTS = {
+  test: a => typeof a === "string" && a.length <= SEASON.maxActs && /^[0-2]*$/.test(a)
+};
+function seasonOpen({
+  card,
+  seed
+}) {
+  const s = newSeason({}, {
+    card,
+    seed
+  });
+  return s ? {
+    s: seasonStep(s),
+    at: 0
+  } : {
+    why: "card"
+  };
+}
+function seasonPart(o, acts, n = 1 / 0) {
+  let {
+    s,
+    at
+  } = o;
+  const z = Math.min(acts.length, at + n);
+  if (at && s.sea.acts.length !== at) s = {
+    ...s,
+    sea: {
+      ...s.sea,
+      acts: acts.slice(0, at)
+    }
+  };
+  for (; at < z; at++) {
+    if (s.phase !== "combat") return {
+      done: 1,
+      error: "extra"
+    };
+    const r = executeSkill(s, +acts[at]);
+    if (r === s) return {
+      done: 1,
+      error: "skill",
+      at
+    };
+    s = r;
+  }
+  return at < acts.length ? {
+    s,
+    at
+  } : s.phase === "season_end" ? {
+    done: 1,
+    ok: true,
+    res: s.seaResult
+  } : {
+    done: 1,
+    error: "unfinished"
+  };
+}
+const seasonPack = o => JSON.stringify({
+  s: {
+    ...o.s,
+    log: [],
+    reports: [],
+    sea: {
+      ...o.s.sea,
+      acts: ""
+    }
+  },
+  at: o.at
+});
 function replaySeason({
   card,
   seed,
   acts
 }) {
-  if (typeof acts !== "string" || !/^[0-2]{0,400}$/.test(acts)) return {
+  if (typeof acts !== "string" || !SEASON_ACTS.test(acts)) return {
     error: "acts"
   };
-  let s = newSeason({}, {
+  const o = seasonOpen({
     card,
     seed
   });
-  if (!s) return {
+  if (!o.s) return {
     error: "card"
   };
-  s = seasonStep(s);
-  for (let i = 0; i < acts.length; i++) {
-    if (s.phase !== "combat") return {
-      error: "extra"
-    };
-    const r = executeSkill(s, +acts[i]);
-    if (r === s) return {
-      error: "skill",
-      at: i
-    };
-    s = r;
-  }
-  return s.phase === "season_end" ? {
-    ok: true,
-    res: s.seaResult
+  const {
+    ok,
+    res,
+    error,
+    at
+  } = seasonPart(o, acts);
+  return ok ? {
+    ok,
+    res
+  } : at == null ? {
+    error
   } : {
-    error: "unfinished"
+    error,
+    at
   };
 }
 const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
@@ -11154,18 +11226,41 @@ function progressDoubt(p) {
   const n = v => typeof v === "number" && isFinite(v) && v >= 0;
   if (!p || ![p.k, p.s].every(n)) return null;
   const b = n(p.b) ? p.b : 0;
+  return progressNeed(p) > p.k || p.s > p.k || b - 1 > p.s ? "progress" : null;
+}
+function progressNeed(p) {
+  const n = v => typeof v === "number" && isFinite(v) && v >= 0,
+    b = n(p.b) ? p.b : 0;
   let e = p.cl >= MAX_CHAR_LV ? 0 : n(p.exp) ? p.exp : 0,
     m = 0;
-  for (let i = 1; i < p.cl; i++) if (i % 10) e += EXP_FOR(i);
+  for (let i = 1; i < Math.min(p.cl, MAX_CHAR_LV); i++) if (i % 10) e += EXP_FOR(i);
   const own = Math.max(0, Math.min(MAX_MASTERY, p.ml | 0)),
     fl = Object.values(p.fl || {}).filter(v => v > 0).map(v => Math.min(v, MAX_MASTERY));
   if (!fl.some(v => v >= own)) fl.push(own);
   fl.forEach(v => {
     for (let i = 0; i < v; i++) m += MASTERY_EXP_FOR(i);
   });
-  const most = Math.max(126, Math.floor((25 + 8 * b) * MODES.endless.expMult)),
-    need = Math.ceil(Math.max(e / most, m / (8 + 3 * Math.max(10, b))));
-  return need > p.k || p.s > p.k || b - 1 > p.s ? "progress" : null;
+  const most = Math.max(126, Math.floor((25 + 8 * b) * MODES.endless.expMult));
+  return Math.ceil(Math.max(e / most, m / (8 + 3 * Math.max(10, b))));
+}
+function spentDoubt(c, src, w) {
+  const L = Array.isArray(src) ? src : [];
+  let dust = 0,
+    en = 0,
+    rf = 0,
+    book = 0;
+  (c.eq || []).forEach((e, i) => {
+    if (!e) return;
+    for (let l = 1; l <= (e.lv || 0); l++) dust += DUST_COST[l] || 0;
+    if (e.en) en += enhanceCost({
+      rarity: e.r
+    });
+    rf += L[i] && L[i].r > 0 ? L[i].r : 0;
+  });
+  ((c.art || {}).mv || []).forEach(m => {
+    book += m && m.lv || 0;
+  });
+  return dust > 15 * w + 800 || book > 3.5 * w + 240 || rf > 1.5 * w + 120 || en > 1.5 * w + 120 ? "materials" : null;
 }
 function trueArt(a) {
   try {
@@ -16701,6 +16796,30 @@ Object.assign(I18N_VI, {
   "On small phones the stage label no longer covers the recommended Power": "Trên điện thoại nhỏ, nhãn ải không còn che dòng Lực chiến khuyên dùng",
   "The button for the order of Auto has a sign of its own instead of a second gear": "Nút thứ tự Auto có biểu tượng riêng, không còn giống bánh răng của Cài đặt"
 });
+Object.assign(I18N_VI, {
+  "Cheating": "Gian lận",
+  "An edited save or a sped-up page keeps the browser off the Hero Board until the season is over, and what the hero reached no longer counts. Battles that keep ending differently cost a week.": "Sửa bản lưu hoặc tăng tốc game thì thành tích mùa bị xoá và trình duyệt không được lên Bảng Anh Hùng tới hết mùa. Trận đấu nhiều lần sai kết quả thì mất thành tích và rời bảng một tuần.",
+  "A battle has to end within eight hours.": "Trận đấu phải kết thúc trong tám giờ.",
+  "Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day": "Giữ phím 1, 2, 3 không còn bị coi là tăng tốc trang. Trước đây các trận đánh như vậy bị từ chối, và sau năm trận thì nhân vật chỉ được đánh tập trong một ngày",
+  "Very long battles are recorded, up to 30,000 skills and eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own": "Trận boss mùa rất dài nay được ghi, tối đa 30.000 chiêu và tám giờ. Trước đây trận trên 400 chiêu bị từ chối; những trận như vậy trong mấy ngày qua sẽ tự được kiểm tra lại",
+  "A new best stage counts once the server has fought its battle again. If gear was changed on the way it cannot, and the board says so: clear that stage again, or a higher one": "Ải cao nhất mới chỉ được ghi khi máy chủ đánh lại được trận đó. Nếu bạn đổi trang bị giữa trận thì máy chủ không đánh lại được, và bảng sẽ báo để bạn vượt lại ải đó hoặc ải cao hơn",
+  "A new hero's level, manuals, dust and stones must fit the battles it has won": "Cấp, sách, bụi và đá của nhân vật mới phải khớp với số trận đã thắng",
+  "An edited save or a sped-up page: what the hero reached this season is gone, and the whole browser stays off the board until the season is over. Starting again with a new hero no longer helps": "Sửa bản lưu hoặc tăng tốc game: mất toàn bộ thành tích của mùa, cả trình duyệt không được lên bảng tới hết mùa. Tạo nhân vật mới cũng không lên bảng lại được",
+  "Battles that end differently again and again: what the hero reached is gone, and it is off the board for a week. The second time, until the season is over": "Trận đấu nhiều lần sai kết quả: mất thành tích của mùa và rời bảng một tuần. Tái phạm thì rời bảng tới hết mùa",
+  "The message says why and until when, and has a button to report a mistake. No hero is ever deleted": "Thông báo ghi rõ lý do, ngày hết hạn và có nút báo nhầm lẫn. Không nhân vật nào bị xoá",
+  "Battles of this hero ended differently again and again, so it is off the Hero Board for a week.": "Các trận của nhân vật này nhiều lần sai kết quả, nên nhân vật rời Bảng Anh Hùng một tuần.",
+  "The level or the upgrades of this hero do not match the battles it has won, so it is not on the Hero Board.": "Cấp hoặc mức nâng cấp của nhân vật không khớp với số trận đã thắng, nên nhân vật không được lên Bảng Anh Hùng.",
+  "This browser or network was caught cheating again, so the browser stays off the Hero Board for the rest of the season.": "Trình duyệt hoặc mạng này tái phạm gian lận, nên trình duyệt không được lên Bảng Anh Hùng tới hết mùa.",
+  "Battles of this hero ended differently when the server fought them again, several times in a row.": "Khi máy chủ đánh lại, các trận của nhân vật này nhiều lần liền cho kết quả khác.",
+  "A save in this browser was edited: it held something the game cannot give, or not in that time.": "Bản lưu trong trình duyệt này đã bị sửa: nó có thứ mà game không thể cho, hoặc không thể có trong thời gian ngắn như vậy.",
+  "What it reached this season no longer counts. It may come back after a week. A second time, this browser stays off the board until the season is over.": "Thành tích mùa này của nhân vật không còn được tính. Sau một tuần nhân vật được lên bảng lại. Nếu tái phạm, trình duyệt này không được lên bảng tới hết mùa.",
+  "What it reached this season no longer counts, and no hero of this browser can stand on the board until the season is over. A new hero does not change that.": "Thành tích mùa này của nhân vật không còn được tính, và không nhân vật nào trong trình duyệt này được lên bảng tới hết mùa. Tạo nhân vật mới cũng vậy.",
+  "Until": "Hết hạn ngày",
+  "Buttons stay where they are when they are pressed or pointed at: Settings on computers, the faction flags, the two views of the bag on phones and Take all off": "Các nút không còn lệch khỏi chỗ khi được bấm hoặc rê chuột: Cài đặt trên máy tính, lá cờ phe, hai mục của túi đồ trên điện thoại và nút Tháo hết"
+});
+Object.assign(I18N_VI_NUM, {
+  "Endless # is not counted yet: the server could not check that battle, for example because gear was changed on the way. Clear it again, or a higher stage.": "Ải Vô tận # chưa được ghi, vì máy chủ không kiểm tra lại được trận đó, ví dụ do bạn đổi trang bị giữa trận. Hãy vượt lại ải này hoặc ải cao hơn."
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -17018,7 +17137,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.6i \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.6j \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -18167,11 +18286,16 @@ const BOARD = (() => {
     st.bad = {};
     st.sea = {};
     st.hits = [];
+    st.best = {};
+    st.hi = {};
+    st.redo = {};
     save();
   }
   const hidOf = cid => hash28("poh-hero:" + cid),
     SHUT = ["clock", "replay", "forged", "locked"],
-    shut = hid => SHUT.includes((st.off || {})[hid]);
+    paused = w => typeof w === "string" && w.startsWith("pause:") && +w.slice(6) > Date.now(),
+    isShut = w => SHUT.includes(w) || paused(w),
+    shut = hid => isShut((st.off || {})[hid]);
   if (st.cloudOff) {
     delete st.cloudOff;
     save();
@@ -18262,7 +18386,7 @@ const BOARD = (() => {
   });
   st.off = st.off || {};
   const heed = (hid, j) => {
-    const w = j && [...SHUT, "progress"].includes(j.error) ? j.error : null;
+    const w = j && (j.error === "progress" || isShut(j.error)) ? j.error : null;
     if (w) {
       const was = st.off[hid];
       st.off[hid] = w;
@@ -18304,6 +18428,18 @@ const BOARD = (() => {
     if (j && j.error !== "l2" && j.error !== "net" && (j.ok !== undefined || j._status === 400)) {
       if (j.error === "owner") setMoved(hid);
       heed(hid, j.error || j.odd !== undefined ? j : null);
+      if (j.hi) {
+        st.hi = {
+          ...(st.hi || {}),
+          [hid]: j.hi
+        };
+        const b = (st.best || {})[hid];
+        if (b && b.st <= j.hi) delete st.best[hid];
+      }
+      if (j.redo && !(j.hi >= j.redo) && !(st.best || {})[hid]) st.redo = {
+        ...(st.redo || {}),
+        [hid]: j.redo
+      };else if (j.hi && (st.redo || {})[hid] <= j.hi) delete st.redo[hid];
       const ss = new Set(sent.map(e => e.seq));
       st.out = st.out.filter(e => !(e.hid === hid && ss.has(e.seq)));
       missB = 0;
@@ -18316,6 +18452,55 @@ const BOARD = (() => {
     }
   };
   const buildsOf = ev => Object.fromEntries([...new Set(ev.map(e => e.gh))].filter(g => (st.bld || {})[g]).map(g => [g, st.bld[g]]));
+  st.best = st.best || {};
+  let besting = null;
+  const proveBest = hid => besting || (besting = (async () => {
+    let o = null,
+      p;
+    for (let n = 0; n < 80; n++) {
+      if (st.best[hid] !== o) {
+        o = st.best[hid];
+        p = undefined;
+      }
+      if (!o || o.g) return true;
+      const j = await post("/b/proof", {
+        hid,
+        best: 1,
+        k: o.k,
+        l: [{
+          b: o.b,
+          c: o.c
+        }],
+        p
+      });
+      if (st.best[hid] !== o) continue;
+      if (!j || j.error === "net" || j.error === "busy" || j._status >= 429) return false;
+      if (j.g) {
+        o.g = j.g;
+        save();
+        return true;
+      }
+      if (!j.ok || !j.p) {
+        delete st.best[hid];
+        save();
+        return true;
+      }
+      p = j.p;
+      await new Promise(r => setTimeout(r, 150));
+    }
+    return true;
+  })().finally(() => {
+    besting = null;
+  }));
+  const bestOf = (hid, ev) => {
+    const o = st.best[hid];
+    return o && o.g && ev.some(e => e.st === o.st) ? {
+      rp: {
+        st: o.st,
+        g: o.g
+      }
+    } : null;
+  };
   const flush = () => {
     if (busy) return inflightB || Promise.resolve();
     if (!st.out.length || TEL.state(2) !== "yes" || Date.now() < holdB) return Promise.resolve();
@@ -18326,14 +18511,17 @@ const BOARD = (() => {
     });
     const [hid, ev] = Object.entries(by)[0];
     const sent = ev.slice(0, 50);
-    return inflightB = (TEL.owes() ? TEL.flushAll() : Promise.resolve()).then(() => post("/b/log", {
+    return inflightB = (TEL.owes() ? TEL.flushAll() : Promise.resolve()).then(() => proveBest(hid)).then(y => y ? post("/b/log", {
       hid,
       ev: sent.map(({
         hid: _,
         ...e
       }) => e),
-      b: buildsOf(sent)
-    })).then(j => logged(hid, sent, j)).finally(() => {
+      b: buildsOf(sent),
+      ...bestOf(hid, sent)
+    }) : {
+      error: "busy"
+    }).then(j => logged(hid, sent, j)).finally(() => {
       busy = false;
       inflightB = null;
     });
@@ -18548,12 +18736,13 @@ const BOARD = (() => {
         use.push(f);
       };
     const off = shut(hid),
+      known = off || !st.best[hid] || (await proveBest(hid)),
       ev = off ? null : TEL.parcel(!!o.now);
     if (ev) put({
       p: "/e",
       ev: ev.ev
     }, ev.done);
-    const mine = off || busy || Date.now() < holdB ? [] : st.out.filter(e => e.hid === hid).slice(0, 50);
+    const mine = off || busy || !known || Date.now() < holdB ? [] : st.out.filter(e => e.hid === hid).slice(0, 50);
     if (mine.length) put({
       p: "/b/log",
       hid,
@@ -18561,7 +18750,8 @@ const BOARD = (() => {
         hid: _,
         ...e
       }) => e),
-      b: buildsOf(mine)
+      b: buildsOf(mine),
+      ...bestOf(hid, mine)
     }, j => logged(hid, mine, j));
     ticketParts(p).forEach(x => put(x, j => {
       heed(hid, j && (j.error || j.odd !== undefined || j.net !== undefined) ? j : null);
@@ -18633,7 +18823,7 @@ const BOARD = (() => {
       error: "net"
     };
   };
-  const shut2 = j => SHUT.includes(j.error);
+  const shut2 = j => isShut(j.error);
   const copied = (p, hid, h, j) => {
     if (j && j.ok) {
       if (j.rc) st.rc[hid] = j.rc;
@@ -18665,19 +18855,27 @@ const BOARD = (() => {
     };
     delete st.owe[j.hid];
     if (j.off) st.off[j.hid] = j.off;else delete st.off[j.hid];
+    if (st.best) delete st.best[j.hid];
     held(j.hid, j);
   };
   const later = j => !j || j.error === "net" || j._status >= 500;
   const sendHits = () => hitting || (hitting = (async () => {
     let last = null;
     while (st.hits.length) {
-      const v = st.hits[0],
+      const v = st.hits[0];
+      let j;
+      for (let n = 0; n < 200; n++) {
         j = await post("/b/strike", {
           sid: v.sid,
           acts: v.acts,
           dmg: v.dmg,
-          eng: ENGINE_VER
+          eng: ENGINE_VER,
+          parts: 1,
+          p: v.p
         });
+        if (!j || !j.more) break;
+        v.p = j.p;
+      }
       if (later(j)) {
         last = {
           sid: v.sid,
@@ -18709,6 +18907,7 @@ const BOARD = (() => {
         season: PVP_SEASON
       }, seen = null;
       save();
+      if (paused(j.error)) heed(hidOf(v.cid), j), j.error = "pause";
       told[v.sid] = j;
       last = {
         sid: v.sid,
@@ -18802,6 +19001,17 @@ const BOARD = (() => {
           };
         st.bld = Object.fromEntries(Object.entries(b).filter(([k]) => g.has(k)).slice(-12));
       }
+      if (stage >= PVP_RULES.boardFrom && stage > ((st.hi || {})[hid] || 0) && !((st.best[hid] || {}).st >= stage)) {
+        const k = p.tk,
+          b = k && k.s && (k.bs || [])[k.bs.length - 1],
+          c = b && !b.x && b.k === `endless|${stage}` && (k.cs || []).find(x => x.h === b.c);
+        if (c) st.best[hid] = {
+          st: stage,
+          k: k.k,
+          b,
+          c: c.i
+        };
+      }
       save();
       if (due()) {
         dueT = Date.now();
@@ -18829,7 +19039,7 @@ const BOARD = (() => {
         ...(st.gone || {}),
         [hid]: 1
       };
-      ["rc", "pub", "sent", "bad", "cl", "sea", "won", "moved", "odd", "net", "owe", "back", "off"].forEach(k => {
+      ["rc", "pub", "sent", "bad", "cl", "sea", "won", "moved", "odd", "net", "owe", "back", "off", "best", "hi", "redo"].forEach(k => {
         if (st[k]) delete st[k][hid];
       });
       if (!TEL_URL || !yes && !known) {
@@ -18881,7 +19091,16 @@ const BOARD = (() => {
         return j;
       });
     },
-    off: cid => st.off[hidOf(cid)] || (((st.net || {})[hidOf(cid)] || 0) > Date.now() ? "network" : null),
+    off: cid => {
+      const w = st.off[hidOf(cid)];
+      if (w && w.startsWith("pause:")) return paused(w) ? "pause" : null;
+      return w || (((st.net || {})[hidOf(cid)] || 0) > Date.now() ? "network" : null);
+    },
+    offTill: cid => {
+      const w = st.off[hidOf(cid)] || "";
+      return w.startsWith("pause:") ? +w.slice(6) : 0;
+    },
+    redo: cid => (st.redo || {})[hidOf(cid)] || 0,
     netTill: cid => (st.net || {})[hidOf(cid)] || 0,
     odd: cid => (st.odd || {})[hidOf(cid)] || null,
     pubHeld: () => Date.now() < holdP,
@@ -18960,7 +19179,10 @@ const BOARD = (() => {
           delete st.pub[hidOf(p.charId)];
           save();
         }
-        return j;
+        return j && paused(j.error) ? {
+          ...j,
+          error: "pause"
+        } : j;
       }));
     },
     async strike(v, dmg) {
@@ -19168,6 +19390,9 @@ const BOARD = (() => {
       st.top = {};
       st.odd = {};
       st.owe = {};
+      st.best = {};
+      st.hi = {};
+      st.redo = {};
       st.pub = {};
       st.sent = {};
       st.bad = {};
@@ -22629,7 +22854,7 @@ function InvPanel({
   }, React.createElement("div", {
     className: "bag-head"
   }, React.createElement("div", {
-    className: "seg bag-views",
+    className: `seg bag-views${phone ? " with-f" : ""}`,
     role: "tablist"
   }, React.createElement("button", {
     role: "tab",
@@ -26849,6 +27074,22 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.6j",
+  date: "27/12/2026",
+  changes: [{
+    cat: "Season boss",
+    items: ["Very long battles are recorded, up to 30,000 skills and eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own", "Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day"]
+  }, {
+    cat: "Hero Board",
+    items: ["A new best stage counts once the server has fought its battle again. If gear was changed on the way it cannot, and the board says so: clear that stage again, or a higher one", "A new hero's level, manuals, dust and stones must fit the battles it has won"]
+  }, {
+    cat: "Cheating",
+    items: ["An edited save or a sped-up page: what the hero reached this season is gone, and the whole browser stays off the board until the season is over. Starting again with a new hero no longer helps", "Battles that end differently again and again: what the hero reached is gone, and it is off the board for a week. The second time, until the season is over", "The message says why and until when, and has a button to report a mistake. No hero is ever deleted"]
+  }, {
+    cat: "Fixes",
+    items: ["Buttons stay where they are when they are pressed or pointed at: Settings on computers, the faction flags, the two views of the bag on phones and Take all off"]
+  }]
+}, {
   ver: "v1.1.6i",
   date: "27/12/2026",
   changes: [{
@@ -30818,10 +31059,12 @@ function SeriesDock({
     "aria-hidden": "true"
   }));
 }
+const dayOf = t => new Date(t).toLocaleDateString("en-GB");
 const BAR_WHY = {
   clock: "The clock of this browser ran much faster than real time, as it does with tools that speed up a page.",
   replay: "Battles of this hero ended differently when the server fought them again.",
-  forged: "A save in this browser was edited: it held numbers the game cannot make.",
+  pause: "Battles of this hero ended differently when the server fought them again, several times in a row.",
+  forged: "A save in this browser was edited: it held something the game cannot give, or not in that time.",
   locked: "This browser or network was caught cheating more than once this season."
 };
 const oddNames = l => l.map(k => k === "art" ? "Martial Art" : (EQUIP_SLOTS.find(s => s.id === k) || {}).name || k);
@@ -30858,20 +31101,22 @@ function BarredModal({
   onNew,
   onSay
 }) {
+  const old = why === "replay",
+    till = why === "pause" ? BOARD.offTill(player.charId) : SEASON.end - 1e3;
   return React.createElement(Win, {
     title: "This hero has been taken off the Hero Board",
     size: "s",
     role: "alertdialog",
-    foot: why === "locked" ? React.createElement("button", {
-      className: "btn btn--primary",
-      onClick: onStay
-    }, "Play on without the board") : React.createElement(React.Fragment, null, React.createElement("button", {
+    foot: old ? React.createElement(React.Fragment, null, React.createElement("button", {
       className: "btn",
       onClick: onStay
     }, "Play on without the board"), React.createElement("button", {
       className: "btn btn--primary",
       onClick: onNew
-    }, "Delete and start again"))
+    }, "Delete and start again")) : React.createElement("button", {
+      className: "btn btn--primary",
+      onClick: onStay
+    }, "Play on without the board")
   }, React.createElement("p", {
     className: "mb-2"
   }, React.createElement("b", {
@@ -30880,7 +31125,11 @@ function BarredModal({
     className: "mb-2"
   }, BAR_WHY[why] || BAR_WHY.replay), React.createElement("p", {
     className: "mb-2"
-  }, why === "locked" ? "No hero of this browser can stand on the Hero Board until the season is over." : why === "forged" || why === "clock" ? "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can, but only once: after a second time this browser stays off the board for the season, and new heroes from this network wait a week." : "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can."), React.createElement("button", {
+  }, old ? "It cannot stand on the Hero Board or fight the season boss for a place again. A new hero can." : why === "pause" ? "What it reached this season no longer counts. It may come back after a week. A second time, this browser stays off the board until the season is over." : "What it reached this season no longer counts, and no hero of this browser can stand on the board until the season is over. A new hero does not change that."), !old && React.createElement("p", {
+    className: "mb-2"
+  }, React.createElement("span", null, "Until"), " ", React.createElement("b", {
+    "data-notr": true
+  }, dayOf(till))), React.createElement("button", {
     className: "btn btn--sm",
     onClick: onSay
   }, "This is a mistake"));
@@ -31358,16 +31607,17 @@ const SEASON_OFF = {
   forged: "A save in this browser was edited, so this hero is not on the Hero Board.",
   network: "Somebody on this network was taken off the board for editing saves again and again. New heroes from here can enter it in a few days; you can play on until then.",
   source: "This hero wears gear that did not drop for it. Put on other gear and the battles count again.",
-  locked: "This browser or network has carried an edited save more than once, so the browser stays off the Hero Board for the rest of the season.",
+  locked: "This browser or network was caught cheating again, so the browser stays off the Hero Board for the rest of the season.",
   ticket: "The server is not ready for this hero yet. Try again in a minute.",
-  progress: "The level of this hero does not match the battles it has won, so it is not on the Hero Board.",
+  pause: "Battles of this hero ended differently again and again, so it is off the Hero Board for a week.",
+  progress: "The level or the upgrades of this hero do not match the battles it has won, so it is not on the Hero Board.",
   over: "The season is over.",
   net: "The Hero Board cannot be reached.",
   owner: "This hero is kept by another browser. Take it back with the recovery code.",
   card: "The server did not accept a part of this build.",
   version: "Reload the page to get the newest version.",
   held: "Several battles could not be checked today. They are recorded again tomorrow.",
-  late: "A battle has to end within three hours.",
+  late: "A battle has to end within eight hours.",
   closed: "Another battle was started before this one was sent."
 };
 function SeasonResultModal({
@@ -31576,7 +31826,7 @@ const CODEX_BASICS = [{
   k: "season",
   n: "Season boss",
   i: "\uE053",
-  body: [["Who it is", SEASON_TEXT.who], ["The aim", SEASON_TEXT.how[0][1]], ["Element", SEASON_TEXT.how[1][1]], ["Control", SEASON_TEXT.how[2][1]], ["Its strength", SEASON_TEXT.how[3][1]], ["Recording", "The server fights every battle again before it goes on the board. Your best one can be watched by others."], ["Reward for first place", "A profile picture only the winner has. The ranking closes at the end of 15 January 2027."]],
+  body: [["Who it is", SEASON_TEXT.who], ["The aim", SEASON_TEXT.how[0][1]], ["Element", SEASON_TEXT.how[1][1]], ["Control", SEASON_TEXT.how[2][1]], ["Its strength", SEASON_TEXT.how[3][1]], ["Recording", "The server fights every battle again before it goes on the board. Your best one can be watched by others."], ["Reward for first place", "A profile picture only the winner has. The ranking closes at the end of 15 January 2027."], ["Cheating", "An edited save or a sped-up page keeps the browser off the Hero Board until the season is over, and what the hero reached no longer counts. Battles that keep ending differently cost a week."]],
   tbT: "Its turns",
   tb: () => ({
     h: ["Turn", "Skill", "What it does"],
@@ -32810,7 +33060,9 @@ function HeroBoardView({
     className: "c-w"
   }, "\u26A0 "), React.createElement("span", null, SEASON_OFF[off]), off === "network" && React.createElement("b", {
     "data-notr": true
-  }, ` ${new Date(BOARD.netTill(player.charId)).toLocaleDateString("en-GB")}`))), odd && React.createElement("div", {
+  }, ` ${dayOf(BOARD.netTill(player.charId))}`), off === "pause" && React.createElement(React.Fragment, null, " ", React.createElement("span", null, "Until"), " ", React.createElement("b", {
+    "data-notr": true
+  }, dayOf(BOARD.offTill(player.charId)))))), odd && React.createElement("div", {
     className: "inset hb-me fs-sm",
     role: "status"
   }, React.createElement("span", {
@@ -32819,7 +33071,12 @@ function HeroBoardView({
     className: "c-w"
   }, "\u26A0 "), React.createElement("b", null, "Gear of unknown origin:"), " ", oddNames(odd).map((n, i) => React.createElement(React.Fragment, {
     key: n
-  }, i > 0 && ", ", React.createElement("span", null, n))), ". ", React.createElement("span", null, "Endless clears and season boss battles count again once you wear other gear."))), !off && !odd && (bad != null || waits) && React.createElement("div", {
+  }, i > 0 && ", ", React.createElement("span", null, n))), ". ", React.createElement("span", null, "Endless clears and season boss battles count again once you wear other gear."))), !off && !odd && BOARD.redo(player.charId) > 0 && React.createElement("div", {
+    className: "inset hb-me fs-sm",
+    role: "status"
+  }, React.createElement("span", {
+    className: "f1"
+  }, `Endless ${BOARD.redo(player.charId)} is not counted yet: the server could not check that battle, for example because gear was changed on the way. Clear it again, or a higher stage.`)), !off && !odd && (bad != null || waits) && React.createElement("div", {
     className: "inset hb-me fs-sm",
     role: "status"
   }, bad != null ? React.createElement("span", {

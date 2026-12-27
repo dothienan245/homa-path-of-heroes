@@ -28,11 +28,19 @@ function cardForged(c){if(!c||typeof c!=="object")return null;if(c.cl>MAX_CHAR_L
 // foes must have fallen at the very least (one a wave). Real heroes lie far above it. p: cl, ml, exp, mx (what is left over), fl (proficiency by faction), k foes, s stages, b best stage
 function progressDoubt(p){
   const n=v=>typeof v==="number"&&isFinite(v)&&v>=0;if(!p||![p.k,p.s].every(n))return null;const b=n(p.b)?p.b:0;
-  let e=p.cl>=MAX_CHAR_LV?0:n(p.exp)?p.exp:0,m=0;for(let i=1;i<p.cl;i++)if(i%10)e+=EXP_FOR(i);
+  return progressNeed(p)>p.k||p.s>p.k||b-1>p.s?"progress":null}
+// the fewest won waves that give this level and this proficiency, when each of them was one of the best stage (b)
+function progressNeed(p){
+  const n=v=>typeof v==="number"&&isFinite(v)&&v>=0,b=n(p.b)?p.b:0;
+  let e=p.cl>=MAX_CHAR_LV?0:n(p.exp)?p.exp:0,m=0;for(let i=1;i<Math.min(p.cl,MAX_CHAR_LV);i++)if(i%10)e+=EXP_FOR(i);
   const own=Math.max(0,Math.min(MAX_MASTERY,p.ml|0)),fl=Object.values(p.fl||{}).filter(v=>v>0).map(v=>Math.min(v,MAX_MASTERY));if(!fl.some(v=>v>=own))fl.push(own);
   fl.forEach(v=>{for(let i=0;i<v;i++)m+=MASTERY_EXP_FOR(i)});
-  const most=Math.max(126,Math.floor((25+8*b)*MODES.endless.expMult)),need=Math.ceil(Math.max(e/most,m/(8+3*Math.max(10,b))));
-  return need>p.k||p.s>p.k||b-1>p.s?"progress":null}
+  const most=Math.max(126,Math.floor((25+8*b)*MODES.endless.expMult));return Math.ceil(Math.max(e/most,m/(8+3*Math.max(10,b))))}
+// v1.1.6j: what went into the gear and the art a card shows, held against what w won waves can give at the very most: about twice the richest way to play there is, Trophies spent on nothing
+// else, and enough on top for a hero that has only begun. src: where each piece comes from (sourcesOf), it says how often a line was reforged
+function spentDoubt(c,src,w){const L=Array.isArray(src)?src:[];let dust=0,en=0,rf=0,book=0;
+  (c.eq||[]).forEach((e,i)=>{if(!e)return;for(let l=1;l<=(e.lv||0);l++)dust+=DUST_COST[l]||0;if(e.en)en+=enhanceCost({rarity:e.r});rf+=L[i]&&L[i].r>0?L[i].r:0});((c.art||{}).mv||[]).forEach(m=>{book+=m&&m.lv||0});
+  return dust>15*w+800||book>3.5*w+240||rf>1.5*w+120||en>1.5*w+120?"materials":null}
 // v1.1.6h — a whole save. Until v1.1.6g the game asked this of an imported file; now the server asks it of every copy that is sent to it, so an edited one never takes the place of a
 // sound one. Everything is held against the tables the game makes things from (unchanged since the new start in v1.1.4)
 // the art as the tables make it from its school, its fused skills, its levels and its branches; null when there is no such art

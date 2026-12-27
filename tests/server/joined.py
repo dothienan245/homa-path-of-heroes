@@ -34,6 +34,8 @@ def call(path, data=None, port=8765, origin="http://localhost:8765", method=None
     try:
         with opener.open(r) as x: return x.status, x.read(), dict((k.lower(), v) for k, v in x.headers.items())
     except urllib.error.HTTPError as e: return e.code, e.read(), dict((k.lower(), v) for k, v in e.headers.items())
+# v1.1.6j: this test writes a clear down without having fought, so here a new best stage needs no battle (see serve.mjs; best.py tries the real rule)
+_w = os.path.join(site, "server", "worker.js"); _t = open(_w, encoding="utf-8").read(); assert "const free = Math.max(" in _t; os.path.islink(_w) and os.unlink(_w); open(_w, "w", encoding="utf-8").write(_t.replace("const free = Math.max(", "const free = Math.max(1e6, "))
 srvs = [start(8765, site + "/wrangler.jsonc"), start(8766, fwd + "/wrangler.json", site + "/wrangler.jsonc")]
 try:
     ver = re.search(r'CHANGE_LOGS=\[\s*\{ver:"(v[\d.]+[a-z]?)"', open(os.path.join(ROOT, "src/ui/changelog.jsx"), encoding="utf-8").read())[1]
