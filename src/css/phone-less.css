@@ -1,0 +1,10 @@
+/* v1.1.6i — fewer words on phones. What is hidden here can be read by holding the thing, or in the Encyclopedia. */
+.shop-si{display:none}
+@media (max-height:500px) and (orientation:landscape){
+  /* hunt: a boss shows its marks and their names, a seal its name; hold them to read more */
+  .hunt-prep .hp-sp{align-items:center}.hunt-prep .hp-seal.btn{min-height:40px;align-items:center}
+  /* shop: the picture and the mark of the set; the name of the chosen one stands beside its price */
+  .shop-sn{display:none}.shop-si{display:block;font-size:1rem;line-height:1}
+  /* the agreement: 8 points, as decided by the owner. Its title and its buttons keep their size */
+  .pact .win-b,.pact .win-b .fs-sm,.pact .win-b .tel-ul,.pact .win-b .btn-link,.pact.pact-all .tel-full{font-size:8pt;line-height:1.4}
+}

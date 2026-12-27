@@ -7,7 +7,7 @@ function runToPlayer(run0){
     buffs:run.buffs,storyCleared:run.storyCleared||run.phase==="victory",equips:run.equips,martial:run.martial,
     inventory:run.inventory,dustStore:run.dustStore,masteryLv:run.masteryLv||0,masteryExp:run.masteryExp||0,
     resetPills:run.resetPills||0,lockedGear:run.lockedGear||{},factionLevels:run.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0},
-    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,tk:run.tk||null,endlessAt:run.mode==="endless"&&!run.farm?run.stage:run.endlessAt,storyAt:run.mode==="normal"?storyNow(run):run.storyAt,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined};
+    achievements:ach,essence:run.essence||0,huntClears:run.huntClears||{},endlessMilestone:run.endlessMilestone||0,tk:run.tk||null,endlessAt:run.mode==="endless"&&!run.farm?run.stage:run.endlessAt,storyAt:run.mode==="normal"?storyNow(run):run.storyAt,autoDis:run.autoDis||{},memento:run.memento||undefined,av:run.av||undefined,kit:run.kit||undefined};
 }
 // v1.0.7: the hub's Character and Martial Arts tabs work on a "camp" run (no enemies) built from the character
 // v1.1.4e: where Endless goes on: the stage the last Endless battle stood at, also after a new start from Stage 1. The best stage is a record and stays one

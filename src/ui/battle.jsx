@@ -64,7 +64,8 @@ function CrBar({run}){
   return <div className="panel crbar">
     <div className="cr-info">
       <span className="cr-round">Round {Math.max(1,run._roundNum||1)}</span>
-      <span className="cr-stage">{run.mode==="pvp"?`Duel · turn ${(run._playerTurns||0)+1}`:run.mode==="season"?`Season boss · turn ${(run._playerTurns||0)+1}`:`Stage ${run.stage} · Wave ${run.wave}/${run.tw}`}</span>
+      <span className="cr-stage">{run.mode==="pvp"?`Duel · turn ${(run._playerTurns||0)+1}`:run.mode==="season"?`Season boss · turn ${(run._playerTurns||0)+1}`:run.mode.startsWith("hunt_")?`${MODES[run.mode].name} · Wave ${run.wave}/${run.tw}`:`Stage ${run.stage} · Wave ${run.wave}/${run.tw}`}</span>
+      {run.replay&&<span className="cr-rp"><b className="rp-t">Replay</b> <span data-notr>{run.replay.name}</span></span>}
       {isMilestoneStage(run.mode,run.stage)&&<span className="ms-tag">Milestone</span>}
     </div>
     <div className="cr-track">
@@ -154,6 +155,8 @@ function BossBar({e,run,target,ghost,onPick,lethal}){
     </div>
   </div>}
 const AUTO_ICON=<svg className="auto-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.2-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.2 4L20 15"/><path d="M20 20v-5h-5"/></svg>;
+// the order Auto casts in: an arrow up and down beside a list, so it is not taken for Settings
+const ORDER_ICON=<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M3 7l3-3 3 3"/><path d="M3 17l3 3 3-3"/><path d="M13 6h8"/><path d="M13 12h6"/><path d="M13 18h4"/></svg>;
 const FLAG_ICON=<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5c4-2.4 7 2.4 12 0v8c-5 2.4-8-2.4-12 0"/></svg>;
 function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
@@ -165,7 +168,11 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
   const moves=martial?.moves||[DEFAULT_S1];
   const logRef=useRef(null);const[logView,setLogView]=useState("log");
   const[logOpen,setLogOpen]=useState(false); // v1.1.0: on phones the log stays folded until asked for
-  useEffect(()=>{if(logRef.current)logRef.current.scrollTop=logRef.current.scrollHeight},[run.log.length,logView,logOpen]);
+  // the newest line stands at the bottom and the line on top is a whole one: what is left over goes below the list
+  useEffect(()=>{const fit=()=>{const el=logRef.current;if(!el)return;el.style.paddingBottom="";el.scrollTop=el.scrollHeight;const top=el.getBoundingClientRect().top;
+    const cut=[...el.children].map(x=>x.getBoundingClientRect()).find(b=>b.top<top-1&&b.bottom>top+3);if(!cut||cut.height>=el.clientHeight)return;
+    el.style.paddingBottom=`${parseFloat(getComputedStyle(el).paddingBottom)+cut.bottom-top-3}px`;el.scrollTop=el.scrollHeight};
+    fit();const k=requestAnimationFrame(fit);return()=>cancelAnimationFrame(k)},[run.log[run.log.length-1]?.id,logView,logOpen]);   // once more when the words are translated: that changes how the lines wrap
   const tgt=run.enemies[targetIdx]?.hp>0?run.enemies[targetIdx]:run.enemies.find(e=>e.hp>0);
   const cs=combatStats(equips,buffs,mastery);
   const pSpd=run._adjustedPSpd||playerSpdOf(equips,buffs,mastery,martial);
@@ -241,7 +248,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
               {onCd&&<b className="sk-cdn" data-notr>{m.currentCd}</b>}
               {est&&<span className="sk-dmg" data-notr>{est}</span>}
             </button>})}
-          {!watch&&<button onClick={onShowSkillPlan} className={`btn sk-set${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">⚙</button>}
+          {!watch&&<button onClick={onShowSkillPlan} className={`btn sk-set${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">{ORDER_ICON}</button>}
           {/* v1.1.3d: when the wave is over the way on takes the place of the skills, in the same round shape */}
           {onMenu&&(phase==="hunt_complete"||phase==="loot_ready"&&wave>=tw)&&<button onClick={onMenu} className="btn go2 go2--s" title={hunt?"Go back to the main menu":"Save this run and go back to the main menu"}><span className="sk-icon">☰</span><span className="sk-dmg">Main menu</span></button>}
           {phase==="loot_ready"&&(()=>{const boss=wave===tw-1;return <button onClick={onNext} className={`btn ctl go go2${boss?" boss":""}`}><span className="sk-key in" title="Space" aria-hidden="true">␣</span>

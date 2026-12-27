@@ -15,7 +15,7 @@ function SkillFlow({art,i,sel,look,onSel}){
     const ch=G=>{const c=side(G);return c>=0||lv<=G?c:0};return{bed,ink:lv>0?line(0,lv,ch,7,15,4+i):null,tip:[x(lv),y(lv,ch),7.2*f]}},[b&&b.w,b&&b.h,art.id,lv,JSON.stringify(m.br||{})]);
   return <div className={`ma-fl${sel?" is-sel":""}`} onClick={()=>onSel(i)}>
     <button role="tab" aria-selected={sel} className={`btn ma-s${sel?" is-sel":""}`} onClick={e=>{e.stopPropagation();onSel(i)}}><span className="ma-si">{m.icon}</span>
-      <span className="ma-sn"><b>{m.name}</b><span className="fs-xs c-2">{m.cd?`cooldown ${m.cd}`:"no cooldown"}</span></span></button>
+      <span className="ma-sn"><b>{m.name}</b>{m.cd>0&&<span className="fs-xs c-2">{`cooldown ${m.cd}`}</span>}</span></button>
     <div className="ma-cv" ref={ref}>{d&&<Ink>{d.bed.map((x,k)=><path key={k} className="ink-1" d={x}/>)}{d.ink&&<path className="ink-c" d={d.ink}/>}{lv>0&&<circle className="ink-c" cx={d.tip[0]} cy={d.tip[1]} r={d.tip[2]}/>}</Ink>}
       {b&&BR_LV.map(L=>{const st=lv>=L?"got":nx===L?"next":"far",c=side(L);return <button key={L} className={`ma-gate ${st}${sel&&look===L?" on":""}`} style={{left:`${flX(L)*100}%`}} disabled={st==="far"} title={st==="far"?`Shown once the skill reaches +${L-5}`:undefined}
           aria-label={`+${L}`} onClick={e=>{e.stopPropagation();onSel(i,L)}}><span className="ma-gl" data-notr>{`+${L}`}</span>
@@ -33,7 +33,7 @@ function SkillPage({run,art,i,look,worn,locked,onRead,use}){
     <div className="ma-in"><p className="ma-tx ph-x">{skillText(m,art)}</p>
       {m.power>0&&lv<15&&worn&&<div className="ma-dl fs-sm"><span className="c-2">Power</span> <b data-notr>{`×${pw(m.power)}`}<span className="up">{` → ×${pw(m.power*1.08)}`}</span></b></div>}
       {worn?<div className="ma-rd"><button className="btn btn--primary mv-book" disabled={!n||locked||lv>=15} onClick={()=>onRead(i+1)}>{lv>=15?"This skill is at +15":`Read a manual: +${lv} → +${lv+1}`}</button>
-          <span className="fs-xs c-2">{lv>=15?"":nx===lv+1&&n>0?`${n} manuals for S${i+1} · a branch comes with +${nx}`:n?`${n} manuals for S${i+1}`:`No manuals for S${i+1}. Taking arts apart gives manuals.`}</span></div>:use}</div>
+          <span className="fs-xs c-2">{lv>=15?"":nx===lv+1&&n>0?`${n} manuals for S${i+1} · a branch comes with +${nx}`:`${n} manuals for S${i+1}`}</span></div>:use}</div>
     <div className={`ma-row ${past?"got":"next"}`} role="group" aria-label="Upgrade branches">{(tb[L]||[]).map(o=>{const on=m.br?.[L]===o.n;return <div key={o.n} className={`ma-o${on?" on":past?" no":""}`}><b><span className="ma-l" data-notr>{`+${L}`}</span><span>{o.n}</span></b><span>{branchText(o,from)}</span>
         {on&&<span className="ma-ok">Chosen</span>}</div>})}</div></div>}
 // Fusion: what may come out, with the real chances. Skill k is replaced with the chance that it is among the 1–3 new ones, then one of its list at random
@@ -50,13 +50,13 @@ function FusionPage({run,locked,onSelMerge,onMerge,onCancelMerge,picker}){
 function ArtsView({run,locked,tip,onEquip,onUneq,onLock,onLockInv,onRead,onPickMerge,onSelMerge,onMerge,onCancelMerge,onPlan,onBulkSell,onAutoDis,onDismantle}){
   const phone=useMedia(PHONE_Q),inv=run.inventory||[],worn=run.martial;const[tab,setTab]=useState("skill");const[selId,setSelId]=useState(null);const[sk,setSk]=useState(0),[look,setLook]=useState(null);const[clean,setClean]=useState(false);
   const[school,setSchool]=useState(""),[tier,setTier]=useState(""),[rar,setRar]=useState("");const pick=run.selMergeSlot;
-  const all=inv.filter(x=>x.type==="martial"),F={school:a=>!school||a.schoolId===school||a.schoolIdA===school||a.schoolIdB===school,tier:a=>!tier||String(a.tier||1)===tier,rar:a=>!rar||a.rarity===rar};
+  const other=kitIds(run),all=inv.filter(x=>x.type==="martial"),F={school:a=>!school||a.schoolId===school||a.schoolIdA===school||a.schoolIdB===school,tier:a=>!tier||String(a.tier||1)===tier,rar:a=>!rar||a.rarity===rar};
   const pass=(a,but)=>Object.keys(F).every(k=>k===but||F[k](a)),tally=(but,of)=>{const c={};all.forEach(a=>{if(pass(a,but))c[of(a)]=(c[of(a)]||0)+1});return c};
   const list=all.filter(a=>pass(a)&&(pick==null||!fusionBlock(a))).sort((a,b)=>RARITIES.indexOf(b.rarity)-RARITIES.indexOf(a.rarity)||(b.tier||1)-(a.tier||1)||String(a.name).localeCompare(String(b.name)));
   const idx=inv.findIndex(x=>x.id===selId&&x.type==="martial"),shown=idx>=0?inv[idx]:null,art=!phone&&shown||worn;const rarN=tally("rar",a=>a.rarity);
   useEffect(()=>{if(pick!=null)setTab("fuse")},[pick]);useEffect(()=>{setSk(0);setLook(null)},[art?.id]);
   const tabs=[["skill","Raise skills"],["auto","Auto order"],["fuse","Fusion"],...(phone?[["store",`Store ${all.length}/${BAG_CAP.martial}`]]:[])];
-  const dirty=school||tier||rar,cell=a=>{const i=inv.indexOf(a);return <ItemCell key={a.id} item={a} sel={selId===a.id} pick={pick!=null} hold={()=>itemSheet(a)} onEnter={e=>tip.show(e,a)} onLeave={tip.hide}
+  const dirty=school||tier||rar,cell=a=>{const i=inv.indexOf(a);return <ItemCell key={a.id} item={a} kit={other.has(a.id)?3-kitNo(run):null} sel={selId===a.id} pick={pick!=null} hold={()=>itemSheet(a)} onEnter={e=>tip.show(e,a)} onLeave={tip.hide}
       onDouble={()=>{if(!locked&&pick==null)onEquip(i)}} onContext={e=>{e.preventDefault();if(!locked)onDismantle(i)}} onClick={()=>{tip.hide();if(pick!=null){if(!locked)onPickMerge(i);return}setSelId(selId===a.id?null:a.id);if(!phone)setTab("skill")}}/>};
   const grid=list.length||(!dirty&&worn&&pick==null)?<div className="bag-grid ma-grid">{!dirty&&worn&&pick==null&&!phone&&<div className="ma-w"><ItemCell item={worn} sel={!shown} hold={()=>itemSheet(worn)} onClick={()=>{setSelId(null);setTab("skill")}}/><span className="ma-wt">Worn</span></div>}{list.map(cell)}</div>
     :<div className="bag-empty">{all.length?"No art matches these filters.":"No spare martial arts. Arts you take off or find appear here."}</div>;
@@ -67,7 +67,7 @@ function ArtsView({run,locked,tip,onEquip,onUneq,onLock,onLockInv,onRead,onPickM
   const pd=shown?powerOf({...run,martial:shown})-powerOf(run):0;
   const use=shown&&<div className="ma-rd"><div className="row jc-sb ai-c gap-2"><span className="fs-sm">If worn</span><b className={pd>0?"up":pd<0?"dn":"c-2"}><span>Power</span> <span data-notr>{pd?`${pd>0?"+":"−"}${Math.abs(pd)}`:"="}</span></b></div>
       <div className="row gap-2"><button className="btn btn--primary f1" disabled={locked} onClick={()=>{onEquip(idx);setSelId(null);if(phone)setTab("skill")}}>Wear</button><button className={`btn${shown.locked?" c-hp":""}`} disabled={locked} onClick={()=>onLockInv(idx)}>{shown.locked?"🔓 Unlock":"🔒 Lock"}</button>
-        <button className="btn btn--danger" disabled={locked||shown.locked} onClick={()=>onDismantle(idx)}>Take apart</button></div></div>;
+        <button className="btn btn--danger" disabled={locked||shown.locked||other.has(shown.id)} onClick={()=>onDismantle(idx)}>Take apart</button></div></div>;
   const head=art&&<div className="ma-h"><span className={`art-tile cat-b r--${art.rarity}`}>{art.moves[0]?.icon}</span><div className="mw0 f1"><div className="ma-n"><b className="cut">{art.name}</b>{shown&&!phone&&<span className="wb-w">In the store</span>}</div>
       <div className="fs-sm ma-m"><RarTag r={art.rarity}/>{artMeta(art).map(t=><span key={t}>{t}</span>)}</div></div></div>;
   const seg=<div className="seg ma-tabs" role="tablist">{(shown&&!phone?tabs.slice(0,1):tabs).map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn${tab===k?" is-sel":""}`} onClick={()=>{setTab(k);if(k!=="fuse"&&pick!=null)onSelMerge(null)}}>{l}</button>)}<HelpBtn k={{auto:"b:auto",fuse:"c:fusion",store:"b:bag"}[tab]||"b:arts"}/></div>;

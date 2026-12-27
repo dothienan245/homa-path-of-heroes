@@ -1,5 +1,5 @@
 /* ===== v1.0.5 ===== */
-:root{--cell:56px;--view-h:calc(100vh - 57px)}
+:root{--cell:56px;--view-h:calc(100vh - 50px)}
 .btn--sm{min-height:var(--h-ctl-s);font-size:var(--fs-xs);padding:0 var(--sp-2)}
 .btn--icon.btn--sm{width:var(--h-ctl-s)}
 .sel{min-height:var(--h-ctl-s);font-size:var(--fs-xs);max-width:100%}

@@ -24,7 +24,7 @@
 .enc-tabs .btn.is-sel{color:var(--gold)}
 .enc-body{flex:1;min-height:0;overflow:auto}
 @media(max-width:900px){.enc-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:720px){.enc--inline{height:calc(100vh - 57px - 2 * var(--sp-2))}.enc-tabs .btn{font-size:var(--fs-xs);min-height:var(--h-ctl-s)}}
+@media(max-width:720px){.enc--inline{height:calc(100vh - 2 * var(--sp-2))}.enc-tabs .btn{font-size:var(--fs-xs);min-height:var(--h-ctl-s)}}
 .mode-btn.is-main{border-color:var(--gold);background:var(--gold-wash)}
 .cl-ver{padding:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-2)}
 .cl-h.open .chev{transform:rotate(45deg)}

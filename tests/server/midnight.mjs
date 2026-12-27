@@ -1,0 +1,25 @@
+// v1.1.6i: every midnight the server looks at the heroes on the board. A mark goes after a day in order, and only then.
+//   cd tests/server && node midnight.mjs
+import fs from "node:fs";import os from "node:os";import path from "node:path";import{createRequire}from"node:module";import{DatabaseSync}from"node:sqlite";import{pathToFileURL,fileURLToPath}from"node:url";
+const R=path.join(path.dirname(fileURLToPath(import.meta.url)),"..",".."),L=createRequire(import.meta.url)(R+"/tools/lab.js"),E=L.engine();E.seedEngine({uidPrefix:"m",world:1,user:1});
+const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),"mid-")),"w.mjs");fs.copyFileSync(R+"/server/worker.js",f);let ahead=0;const real=Date.now;Date.now=()=>real()+ahead;const W=(await import(pathToFileURL(f))).default;
+const db=new DatabaseSync(":memory:");db.exec(fs.readFileSync(R+"/server/schema.sql","utf8"));db.exec("INSERT OR IGNORE INTO vault VALUES('ticket','x')");for(const n of[2,3,4,5,6,7,8,9])db.exec(`INSERT OR IGNORE INTO eras(n,t) VALUES(${n},1)`);
+class St{constructor(q){this.q=q;this.a=[]}bind(...a){const s=new St(this.q);s.a=a.map(x=>x===undefined?null:x);return s}async first(){return db.prepare(this.q).get(...this.a)??null}async all(){return{results:db.prepare(this.q).all(...this.a),meta:{}}}async run(){const r=db.prepare(this.q).run(...this.a);return{meta:{changes:r.changes,rows_written:r.changes}}}}
+const env={DB:{prepare:q=>new St(q),batch:async st=>{const o=[];for(const s of st)o.push(/^\s*(SELECT|WITH)/i.test(s.q)?await s.all():await s.run());return o}}};
+let ok=true;const check=(n,c,i)=>{ok=ok&&!!c;console.log((c?"PASS ":"FAIL ")+n,c?"":JSON.stringify(i))};
+const card=k=>{for(let i=k*50;;i++){const h=L.randomHero(E,L.dice(9e6+i*31),{cl:100}),c=JSON.parse(JSON.stringify(E.heroCard(h)));if(!E.cardDoubt(c))return c}};
+const now=()=>Date.now(),id=c=>c.repeat(28),pid=c=>"browser00000"+c;
+const hero=(c,why,x={})=>{const k=x.card||card(c.charCodeAt(0));db.prepare("INSERT INTO heroes(hid,pid,season,name,code,elem,art,cl,best,sea,card,status,why,upd) VALUES(?,?,'1.1.5b',?,'0001',?,?,100,?,?,?,'ok',?,?)").run(id(c),pid(c),"H"+c,k.elem,k.art.s,x.best??50,x.sea??0,JSON.stringify(k),why,now());
+  db.prepare("INSERT INTO sources(hid,pid,k,t,ok,bad) VALUES(?,?,9,?,100,?)").run(id(c),pid(c),now(),x.bad||0);if(x.fresh)db.prepare("INSERT INTO fresh(hid,t) VALUES(?,1)").run(id(c))};
+const why=c=>db.prepare("SELECT why FROM heroes WHERE hid=?").get(id(c)).why,night=async h=>{ahead+=h*36e5;await W.scheduled({},env)},play=(c,n)=>db.prepare("UPDATE sources SET ok=ok+? WHERE hid=?").run(n,id(c));
+await W.fetch(new Request("http://localhost/b/board",{headers:{origin:"http://localhost:8765"}}),env,{});check("the new table is there",db.prepare("SELECT 1 FROM sqlite_master WHERE name='checks'").get());
+hero("a","source");hero("b","file");hero("c","no clears",{best:3,sea:10});hero("d","source");hero("e","source",{bad:1});hero("f","source",{fresh:1});hero("g","source");hero("h","reports");const forged=card(200);forged.eq.find(Boolean).sub[0][1]=61;hero("i",null,{card:forged});hero("j",null);
+db.prepare("INSERT INTO clocks(pid,t,bad) VALUES(?,?,1)").run(pid("g"),now());
+await night(0);check("the first midnight takes nothing away",["a","b","c","d","h"].every(c=>why(c))&&db.prepare("SELECT COUNT(*) n FROM checks").get().n===5,db.prepare("SELECT hid,t,n FROM checks").all());check("gear no table knows is marked by itself",why("i")==="failed check",why("i"));check("a lawful hero gets no mark",why("j")===null);
+for(const c of"abcefgh")play(c,8);play("d",2);await night(12);check("nor does half a day",why("a")==="source");await night(12);
+check("after a day in order the mark is gone",["a","b","c","h"].every(c=>why(c)===null),["a","b","c","h"].map(why));check("too few battles: it waits",why("d")==="source");check("a battle that ended otherwise, a sped-up page, gear a hero of today cannot have: it stays",["e","f","g"].every(c=>why(c)==="source"),["e","f","g"].map(why));
+play("d",4);await night(24);check("and goes once there are enough",why("d")===null);
+const b=async()=>(await W.fetch(new Request("http://localhost/b/hero?hid="+id("c"),{headers:{origin:"http://localhost:8765"}}),env,{})).json();let x=await b();check("looking at the hero does not bring it back",x.why===null&&!("ck"in x),x);
+db.prepare("UPDATE heroes SET why='source' WHERE hid=?").run(id("a"));await night(24);check("a new mark is watched anew",why("a")==="source"&&db.prepare("SELECT done FROM checks WHERE hid=?").get(id("a")).done===0);db.prepare("UPDATE sources SET bad=1 WHERE hid=?").run(id("a"));play("a",9);await night(24);check("something speaks against it: the day begins again",why("a")==="source"&&!db.prepare("SELECT 1 FROM checks WHERE hid=?").get(id("a")));
+db.prepare("UPDATE heroes SET status='removed' WHERE hid=?").run(id("b"));await night(24);check("who left the board leaves the book",!db.prepare("SELECT 1 FROM checks WHERE hid=?").get(id("b")));
+console.log(ok?"ALL PASS":"SOME FAILED");process.exit(ok?0:1);

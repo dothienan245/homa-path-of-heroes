@@ -1,7 +1,7 @@
 const EFFECTS={
   // v1.0.6: the ONE effect table — battle chips, skill cards and the Encyclopedia all read from here.
   // kind: buff (helps its owner) · debuff (harms it) · instant (happens once) · passive (always on)
-  burn:{id:"burn",kind:"debuff",name:"Burn",icon:"🔥",tag:"tag-dot",desc:"Fire DoT: deals flat %ATK DMG each turn for 3 turns. Does not stack — reapplying refreshes duration.",dur:3},
+  burn:{id:"burn",kind:"debuff",name:"Burn",icon:"🔥",tag:"tag-dot",desc:"Deals 18% of the hit that caused it, every turn for 3 turns. It does not stack: a new Burn starts the 3 turns again.",dur:3},
   poison:{id:"poison",kind:"debuff",name:"Poison",icon:"☠",tag:"tag-dot",desc:"Toxic DoT: DMG per turn scales with stack count (max 5). Each stack lasts 3t; on expiry, loses 1 stack. Detonate consumes all stacks for TRUE DMG.",dur:3},
   stun:{id:"stun",kind:"debuff",name:"Stun",icon:"💫",tag:"tag-cc",desc:"Hard CC: target loses next turn entirely. Cannot act or use skills.",dur:1},
   def_up:{id:"def_up",kind:"buff",name:"DEF Up",icon:"\uE058",tag:"tag-def",desc:"Buff: increases DEF stat for 3 turns. Reduces incoming damage.",dur:3},
@@ -14,7 +14,7 @@ const EFFECTS={
   atk_down:{id:"atk_down",kind:"debuff",name:"ATK Down",icon:"⬇",tag:"tag-cc",desc:"Debuff: reduces ATK by 12% for 2 turns. Lowers damage output.",dur:2},
   heal_block:{id:"heal_block",kind:"debuff",name:"Heal Block",icon:"🚫",tag:"tag-eff",desc:"Debuff: prevents all healing (lifesteal, regen, skills) for 2 turns.",dur:2},
   shield:{id:"shield",kind:"buff",name:"Shield",icon:"🔷",tag:"tag-def",desc:"Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after 3 turns.",dur:3},
-  def_break:{id:"def_break",kind:"debuff",name:"DEF Break",icon:"💔",tag:"tag-eff",desc:"Debuff: halves target's DEF for 2 turns. All incoming DMG +50%.",dur:2},
+  def_break:{id:"def_break",kind:"debuff",name:"DEF Break",icon:"💔",tag:"tag-eff",desc:"The target takes 50% more damage for 2 turns.",dur:2},
   eff_resist:{id:"eff_resist",kind:"buff",name:"Fortify",icon:"🏛",tag:"tag-def",desc:"Buff: immunity to enemy debuffs while active (Sage 6pc: your first turn of each wave).",dur:2},
   dual_atk:{id:"dual_atk",kind:"passive",name:"Dual Attack",icon:"\uE05C",tag:"tag-atk",desc:"Passive: 30% chance to attack again after basic attack (S1) at 70% DMG.",dur:0},
   counter_atk:{id:"counter_atk",kind:"passive",name:"Counter",icon:"↩",tag:"tag-def",desc:"Passive: counter-attacks when hit. DMG scales inversely with counter rate.",dur:3},

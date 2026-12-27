@@ -11,12 +11,7 @@ function ownedMat(p,k){const inv=p.inventory||[];return k==="enhance"?invCount(i
   :k==="reset"?(p.resetPills||0)+invCount(inv,"reset_pill"):/^sb[123]$/.test(k)?bookCount(inv,+k[2]):0}
 // v1.1.5d: the game has a newer version than this tab. Loading again keeps the hero and the battle (both are saved when the page closes)
 function NewVer(){const[v,setV]=useState(NEWER.get);useEffect(()=>NEWER.on(setV),[]);
-  return v?<button className="btn btn--sm new-ver" onClick={()=>location.reload()}>New version · Reload</button>:null}
-function CurrencyBar({p}){
-  return <div className="cur-bar">
-    <span className="cur" title="Trophies — spend it in the Shop"><span className="cur-i">✦</span><b>{p.essence||0}</b><span className="cur-l">Trophies</span></span>
-  </div>;
-}
+  return v?<button className="btn btn--sm new-ver" onClick={()=>location.reload()} title="New version · Reload"><span className="nv-i" aria-hidden="true">↺</span><span className="nv-l">New version · Reload</span></button>:null}
 // v1.1.5: a place to go, as a picture: its name, the sets it gives and how far the hero got there (n of of)
 function ModeCard({mode,bg,locked,done,onClick,n,of,children}){const m=MODES[mode];
   return <button className={`btn mode-card${done?" done":locked?" locked":""}`} data-mode={mode} disabled={locked||done} onClick={e=>onClick(e)} style={{"--cat":m.color,...placeBg(bg,true)}} data-vt={mode.startsWith("hunt_")?undefined:"mode"}>
@@ -43,7 +38,7 @@ function Road({story,at,elem,children}){
     <span className="rd-l" style={px(5.4)}><b>{`Stage ${next}`}</b><span>{boss.name}</span></span>
     <span className="rd-h" style={px(here)}><span className="rd-f">{`Stage ${at}`}</span><HeroPic elem={elem}/></span>
     {children}</section>}
-function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt,onSave,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
+function HubHome({rail,player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt,onSave,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const from=endlessFrom(player),sAt=storyFrom(player);
   const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:sAt>1?`Continue Story · Stage ${sAt}`:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,f:e=>onMode("endless",e)};
@@ -52,22 +47,19 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
     ["DEF",calcDef(player.equips,player.cl||1,player.buffs,mastery)],["SPD",playerSpdOf(player.equips,player.buffs,mastery,player.martial)]];
   const latest=CHANGE_LOGS[0];const pw=powerOf(player);
   return <div className="hub-home">
-    <aside className="panel panel--main hub-char">
-      <div className="panel-t">Character</div>
+    <aside className="panel panel--main hub-char" aria-label="Character">
       <div className="hc-top">
         <div className="hc-fig"><Avatar av={myAvatar(player)} elem={player.elemId}/><button className="btn btn--icon hc-av" onClick={onAvatar} aria-label="Change picture" title="Change picture"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V6.500A2.500 2.500 0 0 1 6.500 4H18M15 1l3 3-3 3M20 15v2.500a2.500 2.500 0 0 1-2.500 2.500H6M9 23l-3-3 3-3"/><circle cx="12" cy="10.500" r="2.200"/><path d="M8 16.200c.6-2 2-3 4-3s3.400 1 4 3"/></svg></button></div>
         <div className="hc-info">
           <div className="hc-name can-copy" data-notr>{player.heroName||"—"} <span className="c-2 hc-code">{`#${player.heroCode||"0000"}`}</span></div>
-          <div className="fs-sm c-1 hc-title ph-x"><HeroTitle cl={player.cl} elem={player.elemId}/></div>
           <div className="fs-sm c-2">{`Lv.${player.cl}`}</div>
           <div className="fs-sm c-2"><b className="c-g">{`Power ${powerOf(player)}`}</b></div>
-          <div className="fs-sm c-2 ph-x">{`Proficiency Lv.${player.masteryLv||0}`}</div>
           <div className="mt-1"><ElemBadge elemId={player.elemId}/></div>
           {player.martial&&<div className="fs-sm c-1 mt-1 hc-artl">{player.martial.moves?.[0]?.icon} {player.martial.name} <RarTag r={player.martial.rarity}/></div>}
         </div>
       </div>
       {blessMissing(player)>0&&!hasPausedRun&&<button className="btn btn--sm btn--primary hc-bless" onClick={onBless}>{`${blessMissing(player)} blessings to choose`}</button>}
-      <div className="ph-x"><StatRows P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/></div>
+      <div className="ph-x"><StatRows short P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/></div>
       <div className="hc-io">
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>
         <button onClick={onRecover} className="btn btn--sm hc-rc">Recovery code</button>
@@ -79,6 +71,7 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
         <div className="rd-t"><b className="rd-m"><span>{MODES[player.storyCleared?"endless":"normal"].name}</span><HelpBtn k="b:start"/></b>
           {player.storyCleared?<React.Fragment><span className="fs-sm">{`Best Stage ${Math.max(1,best)}`}</span><RecPw pw={pw} rec={recPower("endless",from<best?from:best+1)}/></React.Fragment>
             :<span className="mc-rec near">{`Recommended ~${recPower("normal",sAt)} · you ${pw}`}</span>}</div>
+        {rail&&<div className="rd-new"><NewVer/></div>}
         <div className="rd-c">
           {hasPausedRun?<div className="rd-w fs-sm"><span className="c-2">An unfinished battle is waiting.</span>{at&&<span className="rd-wa"><b>{`Stage ${at.stage}`}</b> <span>·</span> <b>{MODES[at.mode]?.name}</b></span>}
               <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>
@@ -86,11 +79,11 @@ function HubHome({player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt
           <button className="btn hub-cta" data-mode={hasPausedRun?"resume":player.storyCleared?"endless":"normal"} onClick={e=>cta.f(e)} data-vt="mode">{cta.t}</button></div>
       </Road>
       <div className="hub-modes">
-        {player.storyCleared?<ModeCard mode="normal" bg="story" done n={10} of={10} onClick={()=>{}}><span className="mc-x">Cleared</span></ModeCard>
+        {player.storyCleared?<ModeCard mode="normal" bg="story" done n={10} of={10} onClick={()=>{}}><span className="mc-x sr">Cleared</span></ModeCard>
           :<ModeCard mode="endless" bg="endless" locked onClick={()=>{}}><span className="mc-x">Clear Story first</span></ModeCard>}
         {HUNT_GROUPS.map((g,i)=>{const c=player.huntClears?.[g.id];
           return <ModeCard key={g.id} mode={g.id} bg={["lair","palace","spire","abyss"][i]} locked={!player.storyCleared} n={(c??-1)+1} of={player.storyCleared?HUNT_DIFF.length:0} onClick={()=>onHunt(g.id)}>
-            {!player.storyCleared?<span className="mc-x">Clear Story first</span>:<span className="mc-sets" data-notr title={c!=null&&c>=0?trText(`Best clear: ${HUNT_DIFF[c].name}`):undefined}>{g.sets.map(sid=><span key={sid} title={trText(SET_MAP[sid]?.name)}>{SET_MAP[sid]?.icon}</span>)}</span>}
+            {!player.storyCleared?<span className="mc-x sr">Clear Story first</span>:<span className="mc-sets" data-notr title={c!=null&&c>=0?trText(`Best clear: ${HUNT_DIFF[c].name}`):undefined}>{g.sets.map(sid=><span key={sid} title={trText(SET_MAP[sid]?.name)}>{SET_MAP[sid]?.icon}</span>)}</span>}
           </ModeCard>})}
       </div>
     </main>

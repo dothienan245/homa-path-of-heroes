@@ -13,9 +13,9 @@ function Section({title,open:open0=true,help,children}){
 const PD_L=["weapon","helmet","armor"],PD_R=["necklace","ring","boots"];
 // v1.1.4: the same head for the worn piece and the one in the bag: one line for the name, one for rarity, set and level. Long names are cut, never wrapped,
 // so both boxes keep one size whatever they hold
-function DetHead({it,worn}){const eq=it.type==="equip",st=eq&&it.setId?SET_MAP[it.setId]:null;
+function DetHead({it,worn,kit}){const eq=it.type==="equip",st=eq&&it.setId?SET_MAP[it.setId]:null;
   return <div className="wb-h">{eq?<span className={`up-pic r--${it.rarity}`}><GearPic it={it} size={52} glyph={it.icon||"?"}/></span>:<span className="fs-xl">{it.moves?.[0]?.icon||"📜"}</span>}
-    <div className="mw0 f1"><div className="wb-n"><b title={gearLabel(it)}>{eq?gearLabel(it).split(" · ")[0]:gearLabel(it)}</b>{worn&&<span className="wb-w">Worn</span>}{it.enhanced&&<span className="enh-m" title="Enhanced" aria-label="Enhanced">✦</span>}{eq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}</div>
+    <div className="mw0 f1"><div className="wb-n"><b title={gearLabel(it)}>{eq?gearLabel(it).split(" · ")[0]:gearLabel(it)}</b>{worn&&<span className="wb-w">Worn</span>}{kit&&<span className="wb-w">{`Loadout ${kit}`}</span>}{it.enhanced&&<span className="enh-m" title="Enhanced" aria-label="Enhanced">✦</span>}{eq&&<span className="gear-score">GS:{calcGearScore(it)}</span>}</div>
       <div className="wb-c"><span className={`chip cat-b r--${it.rarity}`}>{eq?R_NAME[it.rarity]:<span><span>{R_NAME[it.rarity]}</span> <span data-notr>{`×${RARITY_MULT[it.rarity]||1}`}</span></span>}</span>{eq&&<b data-notr>{`+${it.level||0}`}</b>}{st&&<span className="wb-set" title={st.name}><span data-notr>{st.icon}</span> <span>{st.name}</span></span>}</div></div></div>}
 function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose}){
   const it=run.equips[fi],slot=EQUIP_SLOTS[fi];
@@ -41,7 +41,7 @@ function EquipPanel({run,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgra
     return <div key={id} className={`gslot${fi===i?" on":""}`} data-slot={id}><ItemCell item={e} placeholder={slot.icon} sel={fi===i}
       drag={e&&!locked?{from:"equip",idx:i}:null} canDrop={d=>d&&d.from==="inv"&&d.slot===id&&!locked} onDrop={d=>{if(d.from==="inv"&&d.slot===id&&!locked)onEquip&&onEquip(d.idx)}}
       onDouble={()=>{if(e&&!locked)onUneq(i)}} onClick={()=>{tip.hide();setShown(e&&shown!==id?id:null)}}
-      onEnter={ev=>e&&fi!==i&&tip.show(ev,e)} onLeave={tip.hide}/><span className="gs-l">{slot.name}</span></div>};
+      onEnter={ev=>e&&fi!==i&&tip.show(ev,e)} onLeave={tip.hide}/>{!e&&<span className="gs-l">{slot.name}</span>}</div>};
   return <div className={`gear-doll${fi>=0?" has-sel":""}`}>
     {locked&&<div className="fs-xs c-2">In combat — gear changes wait until the wave ends</div>}
     <div className="gd-main">
@@ -88,11 +88,11 @@ function ItemsList({run,onUse,locked}){
 function CleanBar({run,arts,locked,init,onRun,onClose,onAutoDis}){
   const[f,setF]=useState({type:"all",sets:[],school:"",tier:"",max:"uncommon",...(init||{})});const[ask,setAsk]=useState(false);
   const up=(k,v)=>{setF(o=>({...o,[k]:v}));setAsk(false)};const mr=RARITIES.indexOf(f.max),gear=it=>it.type==="equip"&&(f.type==="all"||it.slot===f.type);
-  const ids=(run.inventory||[]).filter(it=>{if(it.locked)return false;if(RARITIES.indexOf(it.rarity)>mr)return false;
+  const own=kitIds(run),ids=(run.inventory||[]).filter(it=>{if(it.locked||own.has(it.id))return false;if(RARITIES.indexOf(it.rarity)>mr)return false;
     if(arts)return it.type==="martial"&&(!f.school||it.schoolId===f.school||it.schoolIdA===f.school||it.schoolIdB===f.school)&&(!f.tier||String(it.tier||1)===f.tier);
     return gear(it)&&(!f.sets.length||f.sets.includes(it.setId||"_none"))}).map(it=>it.id);
   // v1.1.4d: tick as many sets as you like; the number says how many pieces of each would go
-  const nSet={};if(!arts)(run.inventory||[]).forEach(it=>{if(!it.locked&&RARITIES.indexOf(it.rarity)<=mr&&gear(it)){const k=it.setId||"_none";nSet[k]=(nSet[k]||0)+1}});
+  const nSet={};if(!arts)(run.inventory||[]).forEach(it=>{if(!it.locked&&!own.has(it.id)&&RARITIES.indexOf(it.rarity)<=mr&&gear(it)){const k=it.setId||"_none";nSet[k]=(nSet[k]||0)+1}});
   const setO=OPT.set("",{none:true,count:nSet}).slice(1),nameOf=v=>v==="_none"?"No set":SET_MAP[v]?.name;
   return(<div className="clean-bar inset">
     <div className="bag-f">
@@ -109,7 +109,7 @@ function CleanBar({run,arts,locked,init,onRun,onClose,onAutoDis}){
     {ask?<div className="clean-ask"><span className="fs-sm">{arts?`Dismantle ${ids.length} arts? You get skill books back. This cannot be undone.`:`Sell ${ids.length} items for dust? This cannot be undone.`}</span>
         <span className="row gap-1"><button className="btn btn--sm btn--danger" disabled={locked||!ids.length} onClick={()=>{onRun(ids);setAsk(false)}}>{arts?"Dismantle":"Sell"}</button>
         <button className="btn btn--sm" onClick={()=>setAsk(false)}>Cancel</button></span></div>
-      :<div className="clean-ask"><span className="fs-xs c-2">{`Locked items are kept. ${ids.length} match.`}</span>
+      :<div className="clean-ask"><span className="fs-xs c-2">{`Locked items and both loadouts are kept. ${ids.length} match.`}</span>
         <span className="row gap-1"><button className="btn btn--sm btn--danger" disabled={locked||!ids.length} onClick={()=>setAsk(true)}>{arts?`Dismantle ${ids.length}…`:`Sell ${ids.length}…`}</button>
         <button className="btn btn--sm" onClick={onClose}>Close</button></span></div>}
     <div className="clean-ask auto-dis"><span className="fs-sm">{arts?"New arts: take apart at once":"New gear: take apart at once"}</span>
@@ -163,6 +163,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
   const tally=(but,of)=>{const c={};pool.forEach(it=>{if(pass(it,but))[].concat(of(it)).forEach(k=>{if(k)c[k]=(c[k]||0)+1})});return c};
   let filtered=pool.filter(it=>pass(it));
   const rarCount=tally("rar",it=>it.rarity),typeCount=tally("type",it=>it.slot),setCount=tally("set",it=>it.setId),mainCount=tally("main",it=>it.mainStat),subCount=tally(null,subsOf);
+  const other=kitIds(run),kitOf=it=>other.has(it.id)?3-kitNo(run):null;   // v1.1.6i
   const better=gearUps(run).gear;   // v1.1.6e: ▲ = more Power when worn, as the box of the piece says
   const mainOpts=OPT.stat("Any main stat",{keep:k=>tab==="all"?mainCount[k]||k===mainF:mainsOf(tab).includes(k),count:mainCount}),subOpts=OPT.stat("Any substat",{count:subCount}).slice(1);
   filtered=[...filtered].sort((a,b)=>{
@@ -210,7 +211,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
     :<div className={`bag-grid ${locked?"dim45 no-pe":""}`}>
       {filtered.slice(0,seen).map((item,n)=>{const idx=inventory.indexOf(item);
         const up=better.has(item.id);
-        return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} up={up} tab={(selInvIdx>=0?selInvIdx===idx:n===0)?0:-1}
+        return <ItemCell key={item.id} item={item} sel={selInvIdx===idx} up={up} kit={kitOf(item)} tab={(selInvIdx>=0?selInvIdx===idx:n===0)?0:-1}
           drag={!locked&&item.type==="equip"?{from:"inv",idx,slot:item.slot}:null}
           onDouble={()=>{if(!locked)onEquip(idx)}}
           onContext={e=>{e.preventDefault();if(!locked)onDismantle(idx)}}
@@ -225,7 +226,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
       const mainDisp=isEq?r1(mainStatValue(it)):it.mainVal;
       return(<div className={`well bag-det cat-b r--${it.rarity}`} role="region" aria-label="Item details">
         <button className="btn btn--icon btn--sm bag-dx" data-close aria-label="Close" onClick={()=>setSelInvIdx(-1)}>✕</button>
-        <DetHead it={it}/>
+        <DetHead it={it} kit={kitOf(it)}/>
         {isEq&&<React.Fragment>
           <div className="wb-m"><span>{STAT_LABEL[it.mainStat]}</span><b data-notr>{String(mainDisp)}</b></div>
           <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{r1(subStatValue(it,x))}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
