@@ -39,16 +39,16 @@ function SheetHost(){const[c,setC]=useState(null);const[out,setOut]=useState(fal
         {c.codex&&<button className="btn btn--sm cx-open" onClick={()=>{close();openCodex(c.codex)}}>📖 Encyclopedia</button>}</div>
     </aside></div>}
 // one effect, one skill, one unit as sheet content
-function FxLine({fx}){const ef=EFFECTS[fx.id];if(!ef)return null;const bad=ef.kind==="debuff";
+function FxRow({fx}){const ef=EFFECTS[fx.id];if(!ef)return null;const bad=ef.kind==="debuff";
   return <div className="sheet-fx"><span className={`fxc sm ${bad?"bad":"good"}`} data-notr><span className="fxc-i">{ef.icon}</span></span>
     <div className="f1 mw0"><div><b>{ef.name}</b>{fx.turns>0&&<span className="c-2">{` · ${fx.turns} turns`}</span>}{fx.stacks>1&&<span className="c-2">{` · ×${fx.stacks}`}</span>}{fx.chance>0&&<span className="c-2">{` · ${fx.chance}%`}</span>}</div>
       <div className="c-1">{fx.desc||ef.desc}</div></div></div>}
 function StatList({rows}){return <div className="stl">{rows.filter(Boolean).map(([k,v])=><div className="stl-r" key={k}><span className="stl-k">{k}</span><b className="stl-v">{v}</b></div>)}</div>}
-const effectSheet=fx=>({title:EFFECTS[fx.id]?.name||fx.id,icon:EFFECTS[fx.id]?.icon,body:<FxLine fx={fx}/>,codex:EFFECTS[fx.id]?"fx:"+fx.id:null});
+const effectSheet=fx=>({title:EFFECTS[fx.id]?.name||fx.id,icon:EFFECTS[fx.id]?.icon,body:<FxRow fx={fx}/>,codex:EFFECTS[fx.id]?"fx:"+fx.id:null});
 const skillSheet=(m,art,est)=>({title:`${m.name}${m.skillLv?` +${m.skillLv}`:""}`,icon:m.icon,body:<React.Fragment><p className="sheet-t">{skillText(m,art)}</p>
   <StatList rows={[["Cooldown",m.cd>0?`${m.cd} turns`:"—"],m.currentCd>0?["Ready in",`${m.currentCd} turns`]:null,["Target",m.aoe?"All enemies":m.semiAoe?`Semi-AoE (${m.semiAoe})`:"One enemy"],est?["Damage to the target",est]:null]}/>
-  {moveEffects(m).map(f=><FxLine key={f.id} fx={f}/>)}</React.Fragment>});
+  {moveEffects(m).map(f=><FxRow key={f.id} fx={f}/>)}</React.Fragment>});
 const itemSheet=(it,eq,gain)=>({title:gearLabel(it),body:<TooltipBody tip={it} equipped={eq} gain={gain}/>});
 const unitSheet=u=>({title:u.name,icon:u.icon,codex:u.codex,body:<React.Fragment>{u.intent&&<div className="ft-n"><span className="ft-l">Next turn</span><IntentTag it={u.intent} full/></div>}<StatList rows={[["HP",`${u.hp}${(u.shield||0)>0?` +${u.shield}`:""} / ${u.maxHp}`],...u.info]}/>
-  {(u.fx||[]).map(f=><FxLine key={f.id} fx={f}/>)}
+  {(u.fx||[]).map(f=><FxRow key={f.id} fx={f}/>)}
   {(u.skills||[]).length>0&&<div><div className="panel-t">Skills</div>{u.skills.map((k,i)=><div key={i} className="sheet-sk"><b>{k.name}</b><span className="c-2">{` · ${enemySkillLine(k)}`}</span></div>)}</div>}</React.Fragment>});

@@ -9,19 +9,21 @@ function newSeason(player,opt={}){
   return resolveEnemyPhase({...player,elemId,elem,cl,masteryLv,equips,martial,buffs,mastery:m,mode:"season",stage:1,wave:1,tw:1,hp:maxHp,maxHp,shield:sh,maxShield:sh,pfx:makePfx(cs),enemies:c.enemies,pCR:c.pCR,phase:"combat",
     defBuff:0,defBuffAmt:0,reflectActive:false,dodge:0,clone:null,targetIdx:0,pendingLoot:[],mergeA:null,mergeB:null,selMergeSlot:null,combatSeq:0,_roundNum:0,_lastActor:null,_adjustedPSpd:pSpd,_undyingStage:null,_reviveStage:null,
     martial:{...P.martial,moves:P.martial.moves.map(x=>x&&{...x,currentCd:0})},autoMode:false,autoSpeed:1,reports:[],
-    sea:{card,seed,sid:opt.sid||null,acts:""},log:[{id:uid(),msg:`✦ ${SEASON.name} cannot fall. Deal as much damage as you can`,cls:"sys"}],...freshCounts(c.enemies)})}
+    sea:{card,seed,sid:opt.sid||null,...(opt.max>SEASON.maxActs?{max:opt.max}:null),acts:""},log:[{id:uid(),msg:`✦ ${SEASON.name} cannot fall. Deal as much damage as you can`,cls:"sys"}],...freshCounts(c.enemies)})}
 const seasonDmg=s=>{const e=s.enemies&&s.enemies[0];return e?e.maxHp-e.hp:0};
 function seasonOver(s){return{...s,phase:"season_end",autoMode:false,seaResult:{dmg:seasonDmg(s),turns:s._playerTurns||0}}}
 // after every action: the battle ends when the hero falls or the turn limit is reached
-function seasonStep(s){return s.phase==="dead"||(s.phase==="combat"&&((s.enemies[0].turnN||0)>=SEASON.maxTurns||s.sea.acts.length>=SEASON.maxActs))?seasonOver(s):s}
+function seasonStep(s){return s.phase==="dead"||(s.phase==="combat"&&((s.enemies[0].turnN||0)>=SEASON.maxTurns||s.sea.acts.length>=(s.sea.max||SEASON.maxActs)))?seasonOver(s):s}
 // v1.1.6j: in parts, for a long battle takes more than the server may work at once. seasonOpen gives the first state, seasonPart fights on for at most n skills; between two parts the state
 // may travel as JSON (seasonPack). A fast hero uses many hundred skills before the last turn of the boss: a battle of 605 was refused while the limit stood at 400
-// a hero that keeps pushing the boss back meets it seldom: lawful battles of 5,968 and 11,000 skills are known, and some would never end. They end at SEASON.maxActs and count
+// v1.1.7: the hero has SEASON.maxActs turns. One that keeps pushing the boss back meets it seldom, and lawful battles of thousands of turns were won by patience alone. Those already
+// on the board stay as they are; to watch one of them its own length is passed (opt.max). The server never passes it. seasonCut: what counts of a longer battle, from a game that is still open
 const SEASON_ACTS={test:a=>typeof a==="string"&&a.length<=SEASON.maxActs&&/^[0-2]*$/.test(a)};
 function seasonOpen({card,seed}){const s=newSeason({},{card,seed});return s?{s:seasonStep(s),at:0}:{why:"card"}}
 function seasonPart(o,acts,n=1/0){let{s,at}=o;const z=Math.min(acts.length,at+n);if(at&&s.sea.acts.length!==at)s={...s,sea:{...s.sea,acts:acts.slice(0,at)}};   // seasonPack leaves the skills out
   for(;at<z;at++){if(s.phase!=="combat")return{done:1,error:"extra"};const r=executeSkill(s,+acts[at]);if(r===s)return{done:1,error:"skill",at};s=r}
   return at<acts.length?{s,at}:s.phase==="season_end"?{done:1,ok:true,res:s.seaResult}:{done:1,error:"unfinished"}}
+const seasonCut=a=>String(a||"").slice(0,SEASON.maxActs);
 const seasonPack=o=>JSON.stringify({s:{...o.s,log:[],reports:[],sea:{...o.s.sea,acts:""}},at:o.at});
 function replaySeason({card,seed,acts}){
   if(typeof acts!=="string"||!SEASON_ACTS.test(acts))return{error:"acts"};

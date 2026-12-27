@@ -54,7 +54,7 @@ def play_until_loot_ready(g, timeout=60):
     return "timeout"
 
 
-NAV = "nav.hub-nav button"          # v1.0.8: one tab bar (Battle, Character, Arts, Factions, Shop, Encyclopedia)
+NAV = "nav.hub-nav button"          # one tab bar: Battle, Character, Arts, Factions, Shop, Hero Board (v1.1.7), then the signs Encyclopedia and Settings
 def open_settings(g):
     if g.page.locator(".set-modal").count() == 0:
         g.page.locator("[data-menu-btn]").first.click(); g.page.wait_for_timeout(200)
@@ -192,7 +192,7 @@ def t_encyclopedia(g):
     g.create_char()
     g.page.locator(".hub-cta").first.click()
     g.page.wait_for_timeout(300)
-    g.page.locator(NAV).nth(5).click(); g.page.wait_for_timeout(300)
+    g.page.locator(".nav-book").click(); g.page.wait_for_timeout(300)
     g.page.locator(".cx-cats button", has_text="Skills").click()
     g.page.locator(".cx-filter select").first.select_option("t2"); g.page.wait_for_timeout(150)
     g.page.locator(".cx-it").nth(3).click(); g.page.wait_for_timeout(200)   # the first three are an art fused with itself: nothing is added
@@ -307,7 +307,7 @@ def t_ui_language(g):
     nav = g.page.locator(NAV)
     views = []
     for i, sel in enumerate([".battle", ".grid-hero", ".ma", ".fac-screen", ".shop", ".enc"]):
-        nav.nth(i).click(); g.page.wait_for_timeout(250)
+        nav.nth(6 if i == 5 else i).click(); g.page.wait_for_timeout(250)
         views.append(g.page.locator(sel).count() > 0 and (i == 0 or g.page.locator(".battle").count() == 0))
     open_settings(g); views.append(g.page.locator(".set-modal").count() == 1)
     g.page.locator(".set-modal button", has_text="Tiếng Việt").click(); g.page.wait_for_timeout(300)
@@ -379,7 +379,7 @@ def t_layout(g):
     g.page.locator(".hub-cta").first.click(); g.page.wait_for_timeout(400)
     nav = g.page.locator(NAV); over = {}; bad = {}
     for i, n in enumerate(["battle", "character", "arts", "factions", "shop", "book"]):
-        nav.nth(i).click(); g.page.wait_for_timeout(250)
+        nav.nth(6 if i == 5 else i).click(); g.page.wait_for_timeout(250)
         over[n] = g.page.evaluate(OVERFLOW_JS); bad[n] = g.page.evaluate(BTN_JS)
     open_settings(g); over["settings"] = g.page.evaluate(OVERFLOW_JS); bad["settings"] = g.page.evaluate(BTN_JS); close_settings(g)
     nav.nth(0).click(); g.page.wait_for_timeout(200)
@@ -424,7 +424,7 @@ def contrast_walk(g, theme):
     nav = g.page.locator(NAV)
     g.page.locator(".hub-cta").first.click(); g.page.wait_for_timeout(1900)
     for i, n in enumerate(["battle", "character", "arts", "factions", "shop", "book"]):
-        nav.nth(i).click(); g.page.wait_for_timeout(300); res[n] = g.page.evaluate(CONTRAST_JS)
+        nav.nth(6 if i == 5 else i).click(); g.page.wait_for_timeout(300); res[n] = g.page.evaluate(CONTRAST_JS)
     open_settings(g); res["settings"] = g.page.evaluate(CONTRAST_JS); close_settings(g)
     nav.nth(0).click(); g.page.wait_for_timeout(200)
     g.page.get_by_role("button", name="Auto", exact=True).click(); g.page.wait_for_timeout(3500); res["battle-auto"] = g.page.evaluate(CONTRAST_JS)
@@ -449,7 +449,7 @@ def t_contrast_old(g):
     g.page.locator(".hub-cta").first.click(); g.page.wait_for_timeout(400)
     nav = g.page.locator(NAV)
     for i, n in enumerate(["battle", "character", "arts", "book"]):
-        nav.nth([0, 1, 2, 5][i]).click(); g.page.wait_for_timeout(250); res[n] = g.page.evaluate(CONTRAST_JS)
+        nav.nth([0, 1, 2, 6][i]).click(); g.page.wait_for_timeout(250); res[n] = g.page.evaluate(CONTRAST_JS)
     open_settings(g); res["settings"] = g.page.evaluate(CONTRAST_JS); close_settings(g)
     bad = {k: v for k, v in res.items() if v}
     return {"pass": not bad, "detail": f"low-contrast texts: {bad if bad else 'none'}"}
@@ -1133,7 +1133,7 @@ def t_v112(g):
     P.set_viewport_size({"width": 844, "height": 390}); P.wait_for_timeout(400)
     bb = P.locator(".hub-nav").bounding_box(); r["rail"] = bb and bb["width"] < 90 and bb["height"] > 300
     ok = not r["texts"]["bad"] and r["texts"]["n"] > 800 and r["new_fx"] and r["found_apart"] and r["hash_no_level"] and r["duel_report"] == ["pvp_end", True, True, True] \
-        and r["tabs"] == 7 and r["board_tab"] and r["clean_bar"] and r["rail"] and not [e for e in g.errors if "Failed to load resource" not in e]
+        and r["tabs"] == 6 and r["board_tab"] and r["clean_bar"] and r["rail"] and not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -1434,7 +1434,7 @@ def t_v113b(g):
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(400)
     r["desktop"] = (P.locator(".bag-f .plist").count() >= 3, P.locator(".bag-fb").count())
     r["errors"] = [e for e in g.errors if "Failed to load resource" not in e]
-    ok = (not r["missing_art"] and r["tabs"] == 7 and r["two"] == ("true", True, False, 2, 1) and r["board"] == (1, True, 1) and r["still_two"] == (2, 1)
+    ok = (not r["missing_art"] and r["tabs"] == 6 and r["two"] == ("true", True, False, 2, 1) and r["board"] == (1, True, 1) and r["still_two"] == (2, 1)
           and r["open_at_home"] and r["kept"] == (2, False) and r["folded"] == (0, 1) and all(r["sheet"]) and r["applied"] == (0, "1", 2) and r["esc"] == 0
           and r["desktop"] == (True, 0) and not r["errors"])
     return {"pass": bool(ok), "detail": str(r)}
@@ -1507,7 +1507,7 @@ def t_v113c(g):
     P.locator(".adv-row .icell").nth(1).hover(); P.wait_for_timeout(250); r["advisor_tip"] = P.locator(".tip-layer").count(); P.mouse.move(5, 5)
     P.locator(".adv [data-close]").first.click(); P.wait_for_timeout(200)
     P.locator(".hub-tab").nth(2).click(); P.wait_for_timeout(300); r["art_tag"] = P.locator(".ma-h .rar-tag").inner_text()
-    P.locator(".hub-tab").nth(6).click(); P.wait_for_timeout(900)
+    P.locator(".hub-tab").nth(5).click(); P.wait_for_timeout(900)
     P.locator(".hb-row").first.click(); P.wait_for_timeout(200); r["board_tag"] = (P.locator(".hb-row .rar-tag").count(), P.locator(".hb-detp .hb-dart .rar-tag").count()); r["no_level"] = "Lv." not in P.locator(".hb-detp .hb-dh").inner_text()
     P.evaluate("()=>localStorage.setItem('homa_lang','vi')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
     r["vi"] = P.evaluate("()=>['Equip','Immortality Achieved','⚔ Spirit strikes again!','Need 2+ martial arts to fuse','Recovery code'].map(trText)")
@@ -1532,7 +1532,7 @@ def t_v113c(g):
     P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); P.locator(".hub-cta").click(); P.wait_for_timeout(1200)
     r["faction_paused"] = g.state()["run"]["elemId"] == "water" and P.locator(".unit.player .hero-pic").get_attribute("src").endswith("water_idle.webp")
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(700)
-    P.locator(".hub-tab").nth(5).click(); P.wait_for_timeout(300); P.locator(".cx-cats button", has_text="Skills").click(); P.wait_for_timeout(200)
+    P.locator(".nav-book").first.click(); P.wait_for_timeout(300); P.locator(".cx-cats button", has_text="Skills").click(); P.wait_for_timeout(200)
     P.locator(".cx-filter select").first.select_option("t2"); P.locator(".cx-search input").fill("burn"); P.wait_for_timeout(150); P.locator(".cx-reset").click(); P.wait_for_timeout(150)
     r["codex_reset"] = P.locator(".cx-filter select").first.input_value() == "all" and P.locator(".cx-search input").input_value() == "" and P.locator(".cx-reset").is_disabled()
     r["errors"] = [e for e in g.errors if "Failed to load resource" not in e]
@@ -1612,7 +1612,7 @@ def t_v113d(g):
     P.evaluate(SET, "r.enemies.forEach(e=>{e.hp=5;e.poisonStacks=3;e.poisonDur=2;e.dotTurns=2});r.phase='combat';r.clone={hp:3,maxHp:4,turnsLeft:2};return r"); P.wait_for_timeout(400); sizes.update(P.evaluate(FS))
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
     for i in range(7):
-        P.locator(".hub-tab").nth(i).click(); P.wait_for_timeout(350); sizes.update(P.evaluate(FS))
+        P.locator(".hub-tab,.nav-book").nth(i).click(); P.wait_for_timeout(350); sizes.update(P.evaluate(FS))
         if i == 1: P.locator(".hub-note .btn").nth(1).click(); P.wait_for_timeout(400); sizes.update(P.evaluate(FS)); slot("ring").click(); P.wait_for_timeout(150); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); sizes.update(P.evaluate(FS))
     r["type_scale"] = set(sizes) <= {"12", "13.5", "15.5", "18", "20", "24"} or {k2: v for k2, v in sizes.items() if k2 not in ("12", "13.5", "15.5", "18", "20", "24")}
     r["vi"] = P.evaluate("()=>['Worn now','If worn','Next wave','Boss Wave','Its next hit can defeat you','3 turns',...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items])].filter(x=>trText(x)===x)") == []
@@ -1640,7 +1640,7 @@ def t_v113e(g):
         r[f"figure{w}"] = P.locator(".gd-fig > *").count() == 1 and not P.evaluate(HIT, [".gh-off", ".gd-fig,.gslot .icell"]) and P.locator(".fac.on.el--fire").count() == 1
     P.locator(".hub-tab").nth(2).click(); P.wait_for_timeout(300)
     r["art_colour"] = P.evaluate("()=>{const a=getComputedStyle(document.querySelector('.art-tile')).backgroundImage;const d=document.createElement('div');d.className='up-pic r--epic';document.body.append(d);const b=getComputedStyle(d).backgroundImage;d.remove();return a.includes('gradient')&&a===b}")
-    P.locator(".hub-tab").nth(6).click(); P.wait_for_timeout(800)
+    P.locator(".hub-tab").nth(5).click(); P.wait_for_timeout(800)
     r["faces"] = P.evaluate("()=>{const a=[...document.querySelectorAll('.hb-row .hb-el')];return a.length>0&&a.every(e=>e.querySelector('img.hero-face')?.src.includes('_face'))}")
     # a hunt from start to end
     P.set_viewport_size({"width": 1440, "height": 900}); P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(300); P.locator("[data-mode^=hunt_]").first.click(); P.wait_for_timeout(400); P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(2600)
@@ -1680,8 +1680,8 @@ def t_v113f(g):
         o = []
         for key in row: P.keyboard.press(key); P.wait_for_timeout(300); o.append(on())
         return o
-    r["badges"] = "".join(P.locator(".hub-tab .nav-k").all_inner_texts()) == "QWERTYU"
-    r["menu"] = tabs("wertyuq") == [1, 2, 3, 4, 5, 6, 0]; r["digits_off"] = tabs("2357") == [0, 0, 0, 0]
+    r["badges"] = "".join(P.locator(".hub-tab .nav-k").all_inner_texts()) == "QWERTU"
+    r["menu"] = tabs("wertyuq") == [1, 2, 3, 4, -1, 5, 0]; r["digits_off"] = tabs("2357") == [0, 0, 0, 0]
     P.evaluate("()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'ư',code:'',bubbles:true}))"); P.wait_for_timeout(300); r["telex_w"] = on() == 1
     # slow second click: nothing is worn or taken off; quick one: it is
     worn = lambda: [e and e["id"] for e in (g.state()["run"] or g.state()["player"])["equips"]]
@@ -1704,7 +1704,7 @@ def t_v113f(g):
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(250); P.locator(".hero-right .plist[aria-label='Filter by set']").click(); P.wait_for_timeout(200)
     r["set_icons"] = P.evaluate("()=>{const a=[...document.querySelectorAll('.pl-pop .pl-i')];return a.length>2&&a.every(e=>getComputedStyle(e).color==='rgb(255, 255, 255)')}"); P.keyboard.press("Escape"); P.wait_for_timeout(150)
     P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".hub-cta").first.click(); P.wait_for_timeout(2500)
-    r["battle"] = tabs("wertyuq") == [1, 2, 3, 4, 5, 6, 0]
+    r["battle"] = tabs("wertyuq") == [1, 2, 3, 4, -1, 5, 0]
     r["vi"] = P.evaluate("()=>[...CHANGE_LOGS.find(c=>c.ver==='v1.1.3f').changes.flatMap(c=>[c.cat,...c.items])].filter(x=>!(x in I18N_VI))") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1828,7 +1828,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6j"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2154,6 +2154,37 @@ def t_v116j_still(g):
             if abs(a[0] - b[0]) > .8 or abs(a[1] - b[1]) > .8: bad.append([w, "chosen", s, a, b])
         P.locator(".gh-off").first.click(); P.locator(".bag-views .btn").first.click()
     return {"pass": not bad and seen > 120, "detail": f"{seen} buttons, moved: {bad[:8]}"}
+
+
+def t_v117_limit(g):
+    """v1.1.7 — a battle with the season boss ends after 400 turns of the hero; the Encyclopedia is a sign beside Settings on every screen, with its key."""
+    g.create_char(); P = g.page; r = {}
+    P.evaluate("()=>{const p=loadFromLS();p.storyCleared=true;p.achievements.endlessBest=31;p.endlessAt=30;p.cl=60;saveToLS(p)}"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(700); bad = []
+    for w, h in ((1440, 900), (1024, 768), (844, 390), (667, 331)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250)
+        x = P.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),a=q('.nav-book'),b=q('.nav-set'),T=[...document.querySelectorAll('.hub-tab')].map(e=>e.getBoundingClientRect());return{size:a.width>=38&&a.height>=36&&b.width>=38&&b.height>=36,in:a.right<=innerWidth+1&&b.right<=innerWidth+1&&a.bottom<=innerHeight+1&&b.bottom<=innerHeight+1,apart:a.right<=b.left+1||a.bottom<=b.top+1,clear:T.every(t=>t.right<=a.left+1||t.bottom<=a.top+1),n:T.length}}")
+        if not (x["size"] and x["in"] and x["apart"] and x["clear"] and x["n"] == 6): bad.append([w, x])
+        P.locator(".nav-book").click(); P.wait_for_timeout(300); a = P.locator(".enc").count() == 1 and P.locator(".nav-book.on").count() == 1; P.keyboard.press("q"); P.wait_for_timeout(250); P.keyboard.press("y"); P.wait_for_timeout(300)
+        if not a or P.locator(".enc").count() != 1: bad.append([w, "does not open"])
+        P.keyboard.press("q"); P.wait_for_timeout(200)
+    P.set_viewport_size({"width": 1280, "height": 800}); P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500)
+    set_run(g, "let q=newSeason({...r,cl:60},{seed:9});q.hp=q.maxHp=9e8;q.sea.acts='0'.repeat(SEASON.maxActs-1);q._playerTurns=SEASON.maxActs-1;return{...q,autoMode:false}"); P.wait_for_timeout(500)
+    r["count"] = P.locator(".cr-stage").inner_text(); r["book in battle"] = P.locator(".nav-book").count() == 1; P.keyboard.press("1"); P.wait_for_timeout(900)
+    r["older record"] = P.evaluate("()=>{const run=max=>{let s=newSeason({},{card:heroCard(loadFromLS()),seed:9,max}),n=0;s={...s,hp:9e8,maxHp:9e8};s.enemies[0].atk=0;while(s.phase==='combat'&&n<600&&(s.enemies[0].turnN||0)<79){const z=executeSkill(s,0);if(z===s)break;s={...z,enemies:z.enemies.map(e=>({...e,cr:-50,turnN:0}))};n++}return n};return[run(),run(459),run(20)]}") == [400, 459, 400]
+    r["over"] = "Turn limit reached" in P.locator(".win").last.inner_text(); r["errors"] = [e for e in g.errors if "FAILED" not in e]
+    return {"pass": not bad and r["count"] == "Season boss · turn 400/400" and r["book in battle"] and r["over"] and r["older record"] and not r["errors"], "detail": f"{r} {bad}"}
+
+
+def t_v117_sheets(g):
+    """v1.1.7 — on a touch screen a held skill, a held piece of gear and a tapped effect open their sheet, and the game goes on."""
+    g.create_char(); P = g.page; r = {}; P.set_viewport_size({"width": 844, "height": 390})
+    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500)
+    set_run(g, "return{...r,autoMode:false,pfx:{...r.pfx,burnTurns:3,burnDmg:5,atkUp:3},enemies:r.enemies.map(e=>({...e,hp:9e6,maxHp:9e6,atk:1,defBreakTurns:3,stunned:false}))}"); P.wait_for_timeout(500)
+    HOLD = """async s=>{const e=[...document.querySelectorAll(s)].find(x=>x.offsetWidth);if(!e)return 'none';const q=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,clientX:q.left+q.width/2,clientY:q.top+q.height/2};
+      e.dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(f=>setTimeout(f,520));e.dispatchEvent(new PointerEvent('pointerup',o));await new Promise(f=>setTimeout(f,300));const t=document.querySelector('.sheet');const out=t?t.innerText.length:document.querySelector('.arena2,.hub-nav')?'closed':'broken';if(t)t.querySelector('[data-close]').click();await new Promise(f=>setTimeout(f,260));return out}"""
+    for k, s in (("skill", ".skill2"), ("skill2", ".skill2 ~ .skill2"), ("effect", ".fxc"), ("unit", ".cr-unit")): r[k] = P.evaluate(HOLD, s)
+    r["alive"] = P.locator(".arena2").count() == 1; r["errors"] = [e for e in g.errors if "FAILED" not in e]
+    return {"pass": all(isinstance(r[k], int) and r[k] > 15 for k in ("skill", "effect")) and "broken" not in r.values() and r["alive"] and not r["errors"], "detail": str(r)}
 
 
 def t_v116i_bar(g):
@@ -2644,7 +2675,7 @@ def t_v116c_update(g):
     back(); P.keyboard.press("y"); P.wait_for_timeout(500); out["v"] = new; quick(ask=300); r["not while a page is read"] = stays()
     P.evaluate("()=>{const i=document.createElement('input');i.type='file';document.body.appendChild(i);i.addEventListener('click',e=>e.preventDefault());i.click();i.remove()}"); P.evaluate(HIDE, True); r["not while a file is chosen"] = stays(); P.evaluate(HIDE, False)
     back(); P.keyboard.press("y"); P.wait_for_timeout(500); out["v"] = new; quick(ask=300); P.evaluate(HIDE, True); r["out of sight it comes"] = comes(); P.wait_for_timeout(700)
-    r["the same tab"] = P.locator(".hub-tab[aria-current=page]").get_attribute("aria-label") == "Encyclopedia"
+    r["the same tab"] = P.locator(".hub-nav [aria-current=page]").get_attribute("aria-label") == "Encyclopedia"
     # a page that stays old (a cache in between) is not loaded again and again
     back(); keep = new_html; out["v"] = new; P.unroute("**/index.html*"); loads = []
     P.route("**/index.html*", lambda rt: (loads.append(rt.request.resource_type), rt.fulfill(status=200, content_type="text/html; charset=utf-8", body=keep if rt.request.resource_type != "document" else old_html))[1])
@@ -2741,7 +2772,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.1.6i settings and bar", t_v116i_bar), ("1.1.6j buttons stay put", t_v116j_still), ("1.1.6i encyclopedia", t_v116i_codex), ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
+         ("1.1.6i settings and bar", t_v116i_bar), ("1.1.6j buttons stay put", t_v116j_still), ("1.1.7 sheets on a phone", t_v117_sheets), ("1.1.7 turn limit, Encyclopedia sign", t_v117_limit), ("1.1.6i encyclopedia", t_v116i_codex), ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
          ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116),
          ("v1.1.6c A whole save is checked", t_v116c_files), ("v1.1.6c An open tab updates itself", t_v116c_update), ("1.1.6g season 2 news, end of the season", t_v116g), ("1.1.6g agreement", t_v116g_agree), ("1.1.6i loadouts", t_v116i)]
 

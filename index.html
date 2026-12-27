@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.6j</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1039,6 +1039,9 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 @media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
 /* v1.1.3b: the play-data form keeps its three answers in view on short screens */
 
+
+/* v1.1.7: 40 px to touch */
+@media (pointer:coarse){.kit .btn{min-width:40px}.shop-mat .btn,.ma-s.btn{position:relative}.shop-mat .btn::after,.ma-s.btn::after{content:"";position:absolute;inset:-4px 0}}
 /* ===== v1.1.3c: the battle field has depth =====
    Every unit stands on the ground at --x (percent from its own edge) and --d (0 front … 1 back); farther means higher and smaller.
    Sizes follow the height of the field (cqh), so a phone and a monitor show the same picture. */
@@ -1805,14 +1808,16 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .rcv-m .rcv-hit{margin-top:6px;padding:4px 6px}.rcv-m .mt-2{margin-top:5px}.rcv-m .rcv-c{gap:6px}.rcv-m .rcv-v{font-size:1.15rem;letter-spacing:.06em}.rcv-m .rcv-c .btn{padding:0 8px}}
 /* v1.1.6i — the header is gone: the tabs stand at the very top (on phones: on the left). Settings is a plain sign apart from them */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.hub-nav{grid-template-columns:repeat(var(--n,7),minmax(0,1fr));grid-auto-columns:auto}
+.hub-nav{grid-template-columns:repeat(var(--n,6),minmax(0,1fr));grid-auto-columns:auto}
 .nav-end{display:flex;gap:var(--sp-1);align-items:stretch;margin:0}
 .nav-set{position:relative;min-width:48px;min-height:0;height:auto;padding:0 10px;background:color-mix(in srgb,var(--btn-bg) 40%,transparent);border-color:var(--line-strong);color:var(--text-2)}.nav-set.on{color:var(--gold);border-color:var(--gold);background:var(--gold-wash)}.nav-set svg{width:22px;height:22px}
+/* v1.1.7: the Encyclopedia is a sign like Settings and stands before it */
+.nav-book{min-width:48px;min-height:0;height:auto;padding:0;color:var(--text-2)}.hub>.hub-nav .nav-book .ht-i{font-size:1.45rem;line-height:1}.nav-book.on{color:var(--gold);border-color:var(--gold);background:var(--gold-wash)}
 .new-ver{height:auto;gap:6px}.nv-i{line-height:1}
 .cr-rp{white-space:nowrap;font-size:var(--fs-sm)}
 /* one line a tab: picture, name, key */
 @media (min-width:721px) and (min-height:501px){
-  .hub>.hub-nav{grid-template-columns:repeat(var(--n,7),minmax(max-content,1fr));padding:5px max(var(--sp-3),calc((100% - 1230px) / 2));gap:6px}
+  .hub>.hub-nav{grid-template-columns:repeat(var(--n,6),minmax(max-content,1fr));padding:5px max(var(--sp-3),calc((100% - 1230px) / 2));gap:6px}
   .hub-nav .hub-tab{flex-direction:row;justify-content:center;gap:8px;min-height:38px;padding:0 8px;white-space:nowrap}
   .hub-nav .ht-i{font-size:1.15rem}.hub-nav .hub-tab .nav-k{position:static;margin-left:4px}.hub-nav .btn .dot-new{top:4px;left:4px;right:auto}
   .hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-2) var(--sp-3)}
@@ -1829,7 +1834,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   /* the foot of the rail: Settings without a frame, under a line */
   .hub>.hub-nav{display:flex;flex-direction:column;gap:2px;padding:3px 4px 0;overflow:hidden}.hub>.hub-nav .hub-tab{flex:1 1 0;min-height:0!important}
   .hub-nav .nav-end{flex:none;margin:1px -4px 0;border-top:1px solid var(--line)}
-  .hub-nav .nav-set{flex:1;min-width:0;width:auto;height:40px;min-height:40px!important;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.hub-nav .nav-set.on{background:var(--gold-wash)}.hub-nav .nav-set .dot-new{top:5px;left:calc(50% - 20px);right:auto}
+  .hub-nav .nav-end{gap:0}.hub-nav .nav-set,.hub-nav .nav-book{flex:1;min-width:0;width:auto;height:40px;min-height:40px!important;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.hub-nav .nav-set.on,.hub-nav .nav-book.on{background:var(--gold-wash)}.hub-nav .nav-set .dot-new{top:5px;left:auto;right:4px}
   .rd-new{position:absolute;right:8px;top:8px;z-index:6}.rd-new .new-ver{min-height:40px;font-size:var(--fs-sm)}.rd-new .new-ver .nv-l{display:inline}
 }
 /* a boss shows its marks with their names, a seal its name: point at them or hold them to read more */
@@ -1843,18 +1848,20 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-width:960px) and (min-width:721px) and (min-height:640px){.hub-char .stl{display:block}}
 /* Settings on computers and tablets: a sign without a frame at the far right */
 @media (min-width:721px) and (min-height:501px){
-  .hub>.hub-nav{position:relative;padding-left:12px;padding-right:58px}.hub-nav .nav-end{position:static}
-  .hub-nav .nav-set{position:absolute;right:12px;top:calc(50% - 20px);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}
-  .hub-nav .nav-set:hover,.hub-nav .nav-set.on{border-color:var(--line-strong)}
+  .hub>.hub-nav{position:relative;padding-left:12px;padding-right:102px}.hub-nav .nav-end{position:static}
+  .hub-nav .nav-set,.hub-nav .nav-book{position:absolute;right:12px;top:calc(50% - 20px);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}.hub-nav .nav-book{right:56px}
+  .hub-nav .nav-set:hover,.hub-nav .nav-set.on,.hub-nav .nav-book:hover,.hub-nav .nav-book.on{border-color:var(--line-strong)}
 }
-@media (min-width:1300px) and (min-height:501px){.hub>.hub-nav{padding-inline:max(60px,calc((100% - 1230px) / 2))}}
+@media (min-width:1300px) and (min-height:501px){.hub>.hub-nav{padding-inline:max(104px,calc((100% - 1230px) / 2))}}
 /* phones from 800 px: the names of the tabs, in English the short ones */
 @media (max-height:500px) and (min-width:800px) and (orientation:landscape){
-  .hub{grid-template-columns:78px minmax(0,1fr)}
+  .hub{grid-template-columns:80px minmax(0,1fr)}
   .hub>.hub-nav .hub-tab{gap:2px}.hub>.hub-nav .ht-i{font-size:1.05rem}
   html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .ht-l,html[lang="en"]:not([data-tabs="compact"]) .hub>.hub-nav .ht-s{display:block!important;font-size:var(--fs-2xs);font-weight:600;letter-spacing:0;line-height:1.05;white-space:nowrap;text-align:center}
   html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .t-board{gap:1px}html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .t-board .ht-l{white-space:normal}html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .t-board .ht-i{font-size:.85rem}
 }
+/* small phones: one sign above the other, each as wide as the rail */
+@media (max-height:500px) and (max-width:799px) and (orientation:landscape){.hub-nav .nav-end{flex-direction:column}.hub-nav .nav-set,.hub-nav .nav-book{flex:none;width:100%}}
 /* small phones: the button already names the stage, its label only covered the recommended Power */
 @media (max-height:500px) and (max-width:799px) and (orientation:landscape){.road .rd-h .rd-f{display:none}}
 /* v1.1.6i — fewer words on phones. What is hidden here can be read by holding the thing, or in the Encyclopedia. */
@@ -5460,7 +5467,7 @@ const SEASON = {
   spd: 130,
   grow: 1.12,
   maxTurns: 80,
-  maxActs: 30000,
+  maxActs: 400,
   from: 20
 };
 const SEASON_SKILLS = [{
@@ -11026,6 +11033,9 @@ function newSeason(player, opt = {}) {
       card,
       seed,
       sid: opt.sid || null,
+      ...(opt.max > SEASON.maxActs ? {
+        max: opt.max
+      } : null),
       acts: ""
     },
     log: [{
@@ -11052,7 +11062,7 @@ function seasonOver(s) {
   };
 }
 function seasonStep(s) {
-  return s.phase === "dead" || s.phase === "combat" && ((s.enemies[0].turnN || 0) >= SEASON.maxTurns || s.sea.acts.length >= SEASON.maxActs) ? seasonOver(s) : s;
+  return s.phase === "dead" || s.phase === "combat" && ((s.enemies[0].turnN || 0) >= SEASON.maxTurns || s.sea.acts.length >= (s.sea.max || SEASON.maxActs)) ? seasonOver(s) : s;
 }
 const SEASON_ACTS = {
   test: a => typeof a === "string" && a.length <= SEASON.maxActs && /^[0-2]*$/.test(a)
@@ -11110,6 +11120,7 @@ function seasonPart(o, acts, n = 1 / 0) {
     error: "unfinished"
   };
 }
+const seasonCut = a => String(a || "").slice(0, SEASON.maxActs);
 const seasonPack = o => JSON.stringify({
   s: {
     ...o.s,
@@ -16801,7 +16812,7 @@ Object.assign(I18N_VI, {
   "An edited save or a sped-up page keeps the browser off the Hero Board until the season is over, and what the hero reached no longer counts. Battles that keep ending differently cost a week.": "Sửa bản lưu hoặc tăng tốc game thì thành tích mùa bị xoá và trình duyệt không được lên Bảng Anh Hùng tới hết mùa. Trận đấu nhiều lần sai kết quả thì mất thành tích và rời bảng một tuần.",
   "A battle has to end within eight hours.": "Trận đấu phải kết thúc trong tám giờ.",
   "Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day": "Giữ phím 1, 2, 3 không còn bị coi là tăng tốc trang. Trước đây các trận đánh như vậy bị từ chối, và sau năm trận thì nhân vật chỉ được đánh tập trong một ngày",
-  "Very long battles are recorded, up to 30,000 skills and eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own": "Trận boss mùa rất dài nay được ghi, tối đa 30.000 chiêu và tám giờ. Trước đây trận trên 400 chiêu bị từ chối; những trận như vậy trong mấy ngày qua sẽ tự được kiểm tra lại",
+  "Very long battles are recorded, up to eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own": "Trận boss mùa rất dài nay được ghi, tối đa tám giờ. Trước đây trận trên 400 chiêu bị từ chối; những trận như vậy trong mấy ngày qua sẽ tự được kiểm tra lại",
   "A new best stage counts once the server has fought its battle again. If gear was changed on the way it cannot, and the board says so: clear that stage again, or a higher one": "Ải cao nhất mới chỉ được ghi khi máy chủ đánh lại được trận đó. Nếu bạn đổi trang bị giữa trận thì máy chủ không đánh lại được, và bảng sẽ báo để bạn vượt lại ải đó hoặc ải cao hơn",
   "A new hero's level, manuals, dust and stones must fit the battles it has won": "Cấp, sách, bụi và đá của nhân vật mới phải khớp với số trận đã thắng",
   "An edited save or a sped-up page: what the hero reached this season is gone, and the whole browser stays off the board until the season is over. Starting again with a new hero no longer helps": "Sửa bản lưu hoặc tăng tốc game: mất toàn bộ thành tích của mùa, cả trình duyệt không được lên bảng tới hết mùa. Tạo nhân vật mới cũng không lên bảng lại được",
@@ -16819,6 +16830,18 @@ Object.assign(I18N_VI, {
 });
 Object.assign(I18N_VI_NUM, {
   "Endless # is not counted yet: the server could not check that battle, for example because gear was changed on the way. Clear it again, or a higher stage.": "Ải Vô tận # chưa được ghi, vì máy chủ không kiểm tra lại được trận đó, ví dụ do bạn đổi trang bị giữa trận. Hãy vượt lại ải này hoặc ải cao hơn."
+});
+Object.assign(I18N_VI, {
+  "A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded. Records already on the board stay as they are": "Mỗi trận kéo dài tối đa 400 lượt của bạn, thanh lượt đánh có đếm. Tới đó trận kết thúc và được ghi. Điểm đã có trên bảng được giữ nguyên",
+  "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked": "Trận đánh dài hơn được tính 400 lượt đầu. Hai trận còn đang được chấm lại cũng tính như vậy",
+  "The Encyclopedia is a book beside Settings instead of a tab, on every screen and in battle. Key Y opens it as before": "Bách khoa là biểu tượng quyển sách cạnh Cài đặt, không còn là một tab, ở mọi màn hình và cả trong trận. Phím Y vẫn mở như trước",
+  "Skills, loadouts and the materials of the Shop are easier to hit on touch screens": "Chiêu, phối đồ và nguyên liệu trong Cửa hàng dễ chạm trúng hơn trên màn hình cảm ứng",
+  "On phones, holding a skill or tapping an effect in battle opens its description again. Since v1.1.6i it could stop the whole game": "Trên điện thoại, nhấn giữ một chiêu hoặc chạm vào một hiệu ứng trong trận lại mở được phần mô tả. Từ v1.1.6i, thao tác này có thể làm game dừng hẳn",
+  "Turn limit reached": "Đã hết lượt"
+});
+Object.assign(I18N_VI_NUM, {
+  "Season boss · turn #/#": "Boss mùa · lượt #/#",
+  "It has no end. The battle lasts until you fall, at most # turns of yours. Your score is the damage you dealt.": "Không ai hạ được nó. Trận đấu kéo dài tới khi bạn gục, tối đa # lượt của bạn. Điểm là tổng sát thương bạn đã gây ra."
 });
 const LANG_PICK_TXT = {
   en: {
@@ -17137,7 +17160,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.6j \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.7 \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -18864,7 +18887,7 @@ const BOARD = (() => {
     while (st.hits.length) {
       const v = st.hits[0];
       let j;
-      for (let n = 0; n < 200; n++) {
+      for (let n = 0; n < 20; n++) {
         j = await post("/b/strike", {
           sid: v.sid,
           acts: v.acts,
@@ -20740,7 +20763,7 @@ function SheetHost() {
     }
   }, "\uD83D\uDCD6 Encyclopedia"))));
 }
-function FxLine({
+function FxRow({
   fx
 }) {
   const ef = EFFECTS[fx.id];
@@ -20782,7 +20805,7 @@ function StatList({
 const effectSheet = fx => ({
   title: EFFECTS[fx.id]?.name || fx.id,
   icon: EFFECTS[fx.id]?.icon,
-  body: React.createElement(FxLine, {
+  body: React.createElement(FxRow, {
     fx: fx
   }),
   codex: EFFECTS[fx.id] ? "fx:" + fx.id : null
@@ -20794,7 +20817,7 @@ const skillSheet = (m, art, est) => ({
     className: "sheet-t"
   }, skillText(m, art)), React.createElement(StatList, {
     rows: [["Cooldown", m.cd > 0 ? `${m.cd} turns` : "—"], m.currentCd > 0 ? ["Ready in", `${m.currentCd} turns`] : null, ["Target", m.aoe ? "All enemies" : m.semiAoe ? `Semi-AoE (${m.semiAoe})` : "One enemy"], est ? ["Damage to the target", est] : null]
-  }), moveEffects(m).map(f => React.createElement(FxLine, {
+  }), moveEffects(m).map(f => React.createElement(FxRow, {
     key: f.id,
     fx: f
   })))
@@ -20820,7 +20843,7 @@ const unitSheet = u => ({
     full: true
   })), React.createElement(StatList, {
     rows: [["HP", `${u.hp}${(u.shield || 0) > 0 ? ` +${u.shield}` : ""} / ${u.maxHp}`], ...u.info]
-  }), (u.fx || []).map(f => React.createElement(FxLine, {
+  }), (u.fx || []).map(f => React.createElement(FxRow, {
     key: f.id,
     fx: f
   })), (u.skills || []).length > 0 && React.createElement("div", null, React.createElement("div", {
@@ -25196,7 +25219,7 @@ function CrBar({
     className: "cr-round"
   }, "Round ", Math.max(1, run._roundNum || 1)), React.createElement("span", {
     className: "cr-stage"
-  }, run.mode === "pvp" ? `Duel · turn ${(run._playerTurns || 0) + 1}` : run.mode === "season" ? `Season boss · turn ${(run._playerTurns || 0) + 1}` : run.mode.startsWith("hunt_") ? `${MODES[run.mode].name} · Wave ${run.wave}/${run.tw}` : `Stage ${run.stage} · Wave ${run.wave}/${run.tw}`), run.replay && React.createElement("span", {
+  }, run.mode === "pvp" ? `Duel · turn ${(run._playerTurns || 0) + 1}` : run.mode === "season" ? `Season boss · turn ${Math.min(run.sea?.max || SEASON.maxActs, (run._playerTurns || 0) + 1)}/${run.sea?.max || SEASON.maxActs}` : run.mode.startsWith("hunt_") ? `${MODES[run.mode].name} · Wave ${run.wave}/${run.tw}` : `Stage ${run.stage} · Wave ${run.wave}/${run.tw}`), run.replay && React.createElement("span", {
     className: "cr-rp"
   }, React.createElement("b", {
     className: "rp-t"
@@ -27074,11 +27097,24 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.7",
+  date: "28/12/2026",
+  changes: [{
+    cat: "Season boss",
+    items: ["A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded. Records already on the board stay as they are", "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked"]
+  }, {
+    cat: "Interface",
+    items: ["The Encyclopedia is a book beside Settings instead of a tab, on every screen and in battle. Key Y opens it as before", "Skills, loadouts and the materials of the Shop are easier to hit on touch screens"]
+  }, {
+    cat: "Fixes",
+    items: ["On phones, holding a skill or tapping an effect in battle opens its description again. Since v1.1.6i it could stop the whole game"]
+  }]
+}, {
   ver: "v1.1.6j",
   date: "27/12/2026",
   changes: [{
     cat: "Season boss",
-    items: ["Very long battles are recorded, up to 30,000 skills and eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own", "Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day"]
+    items: ["Very long battles are recorded, up to eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own", "Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day"]
   }, {
     cat: "Hero Board",
     items: ["A new best stage counts once the server has fought its battle again. If gear was changed on the way it cannot, and the board says so: clear that stage again, or a higher one", "A new hero's level, manuals, dust and stones must fit the battles it has won"]
@@ -31433,7 +31469,7 @@ function SeasonLeft() {
 }
 const SEASON_TEXT = {
   who: "A creature from the bottom of the Rift, with no face and a ring of antler that closes on nothing. Each of the five factions once forged a shackle to hold it. All five are broken.",
-  how: [["Cannot fall", "It has no end. The battle lasts until you fall; your score is the damage you dealt."], ["Void", "No faction is strong or weak against it."], ["Five Broken Shackles", "Stun, SPD Down, ATK Down, CR Delay and DEF Break each work on it once every five of its turns."], ["Growing", "Its damage rises 12% with every turn it takes."]]
+  how: [["Cannot fall", `It has no end. The battle lasts until you fall, at most ${SEASON.maxActs} turns of yours. Your score is the damage you dealt.`], ["Void", "No faction is strong or weak against it."], ["Five Broken Shackles", "Stun, SPD Down, ATK Down, CR Delay and DEF Break each work on it once every five of its turns."], ["Growing", "Its damage rises 12% with every turn it takes."]]
 };
 const SEASON_WHAT = ["Attack ×1", "Attack ×0.8, 60% chance of SPD Down", "Attack ×1", "Does not attack. Takes 50% more damage until its next turn", "Attack ×1.5, ignores DEF"];
 function SeasonOrder({
@@ -31659,7 +31695,7 @@ function SeasonResultModal({
     "data-notr": true
   }, r.dmg.toLocaleString("en-US")), React.createElement("div", {
     className: "fs-sm"
-  }, `damage in ${r.turns} turns`)), React.createElement("div", {
+  }, `damage in ${r.turns} turns`, r.turns === SEASON.maxActs && React.createElement(React.Fragment, null, " \xB7 ", React.createElement("span", null, "Turn limit reached")))), React.createElement("div", {
     className: "seg mb-2 mt-2",
     role: "tablist"
   }, [["sum", "Summary"], ["skills", "Skills"], ["log", "Battle log"]].map(([k, l]) => React.createElement("button", {
@@ -32047,7 +32083,8 @@ const HUB_TABS = [{
   k: "book",
   l: "Encyclopedia",
   s: "Codex",
-  i: "\uE0A4"
+  i: "\uE0A4",
+  sign: 1
 }, {
   k: "board",
   l: "Hero Board",
@@ -34638,7 +34675,8 @@ function App() {
       av: x.card?.av || null
     }, {
       card: j.card,
-      seed: j.seed
+      seed: j.seed,
+      max: j.acts.length
     });
     if (!r) {
       flash("This hero card cannot be rebuilt");
@@ -36768,7 +36806,19 @@ function App() {
   };
   const navEnd = React.createElement("div", {
     className: "nav-end"
-  }, !rail && (!run || screen === "menu" || !run.replay && run.mode !== "pvp" && run.mode !== "season") && React.createElement(NewVer, null), React.createElement("button", {
+  }, !rail && (!run || screen === "menu" || !run.replay && run.mode !== "pvp" && run.mode !== "season") && React.createElement(NewVer, null), (!run || screen === "menu" || tabIn(run, "book")) && (() => {
+    const on = screen === "menu" ? hubTab === "book" : tab === "book";
+    return React.createElement("button", {
+      className: `btn nav-book${on ? " on" : ""}`,
+      onClick: () => screen === "menu" ? goHub("book") : goTab("book"),
+      title: "Encyclopedia",
+      "aria-label": "Encyclopedia",
+      "aria-keyshortcuts": "Y",
+      "aria-current": on ? "page" : undefined
+    }, React.createElement("span", {
+      className: "ht-i"
+    }, HUB_TABS.find(t => t.k === "book").i));
+  })(), React.createElement("button", {
     "data-menu-btn": true,
     className: `btn nav-set has-dot${showMenu ? " on" : ""}`,
     onClick: () => setShowMenu(v => !v),
@@ -36855,9 +36905,9 @@ function App() {
       className: "hub-nav",
       "aria-label": "Main menu",
       style: {
-        "--n": HUB_TABS.length
+        "--n": HUB_TABS.filter(t => !t.sign).length
       }
-    }, HUB_TABS.map((t, i) => React.createElement("button", {
+    }, HUB_TABS.map((t, i) => t.sign ? null : React.createElement("button", {
       key: t.k,
       className: `btn hub-tab t-${t.k}${hubTab === t.k ? " on" : ""}`,
       onClick: () => goHub(t.k),
@@ -36914,9 +36964,9 @@ function App() {
       className: "hub-nav",
       "aria-label": "Battle menu",
       style: {
-        "--n": NAV_TABS.filter(tb => tabIn(run, tb.k)).length
+        "--n": NAV_TABS.filter(tb => tb.k !== "book" && tabIn(run, tb.k)).length
       }
-    }, NAV_TABS.filter(tb => tabIn(run, tb.k)).map(tb => React.createElement("button", {
+    }, NAV_TABS.filter(tb => tb.k !== "book" && tabIn(run, tb.k)).map(tb => React.createElement("button", {
       key: tb.k,
       onClick: () => goTab(tb.k),
       className: `btn hub-tab t-${tb.k}${tab === tb.k ? " on" : ""}`,

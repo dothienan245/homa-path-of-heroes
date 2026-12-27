@@ -26,7 +26,7 @@ AUDIT_JS = r"""()=>{
   if(r<need)txt.push(`${v.slice(0,28)} ${r.toFixed(2)}${dis?' (disabled)':''}`)}
  for(const b of document.querySelectorAll('button,select,label.btn,input[type=text]')){if(!vis(b))continue;
   if(b.closest('.nav-btn,.hub-tab,.sect-h,.cl-h')||b.matches('.ma-s,.ma-gate,.fac-card,.nav-btn,.hub-tab,.sect-h,.cl-h,.btn--ghost,[role=option]'))continue;
-  if(b.matches('.nav-set')){const c=CR(P(getComputedStyle(b).color),bgOf(b));if(c<4.5)edge.push('Settings sign '+c.toFixed(2));continue}   // v1.1.6i: a sign without a frame, so that it is not taken for a tab: the sign itself must be easy to see
+  if(b.matches('.nav-set,.nav-book')){const c=CR(P(getComputedStyle(b).color),bgOf(b));if(c<4.5)edge.push('sign '+c.toFixed(2));continue}   // v1.1.6i: a sign without a frame, so that it is not taken for a tab: the sign itself must be easy to see
   const cs=getComputedStyle(b);const par=bgOf(b.parentElement);const own=P(cs.backgroundColor);const o=opac(b);
   const fill=own&&own.a>0?mix(own,par):par;const fillC=CR(mix(fill,par,o),par);
   const bw=parseFloat(cs.borderTopWidth)||0;const bc=P(cs.borderTopColor);

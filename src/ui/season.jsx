@@ -7,7 +7,7 @@ function SeasonLeft(){const[,tick]=useState(0);useEffect(()=>{const id=setInterv
   return <span>{ms<=0?"The season is over":d>0?`${d} days ${h} hours left`:`${h} hours ${m} minutes left`}</span>}
 const SEASON_TEXT={
   who:"A creature from the bottom of the Rift, with no face and a ring of antler that closes on nothing. Each of the five factions once forged a shackle to hold it. All five are broken.",
-  how:[["Cannot fall","It has no end. The battle lasts until you fall; your score is the damage you dealt."],
+  how:[["Cannot fall",`It has no end. The battle lasts until you fall, at most ${SEASON.maxActs} turns of yours. Your score is the damage you dealt.`],
     ["Void","No faction is strong or weak against it."],
     ["Five Broken Shackles","Stun, SPD Down, ATK Down, CR Delay and DEF Break each work on it once every five of its turns."],
     ["Growing","Its damage rises 12% with every turn it takes."]]};
@@ -35,7 +35,7 @@ const SEASON_OFF={entry:"This hero was taken off the Hero Board.",replay:"Battle
 function SeasonResultModal({run,check,why,saved,onAgain,onBoard,onMenu}){const r=run.seaResult||{};const f=run._fx||newFx();const[tab,setTab]=useState("sum");
   const tot=Object.values(f.sk.p).reduce((a,x)=>a+x.dmg,0),rows=[["Skills",tot],["Burn and poison",(f.p.burn||0)+(f.p.poison||0)],["Counter and reflect",(f.p.counter||0)+(f.p.reflect||0)]].filter(x=>x[1]>0);
   return <Win title={run.replay?<span data-notr>{`${run.replay.name} #${run.replay.code}`}</span>:SEASON.name} label="Battle over" cls="pvp-rep" role="alertdialog" foot={<React.Fragment><button className="btn" onClick={onMenu}>Main menu</button><button className="btn" disabled={check==="wait"} onClick={onAgain}>{run.replay?"Watch again":"Fight again"}</button><button className="btn btn--primary" onClick={onBoard}>Back to the Hero Board</button></React.Fragment>}>
-    <div className="ta-c"><div className="sea-num c-g" data-notr>{r.dmg.toLocaleString("en-US")}</div><div className="fs-sm">{`damage in ${r.turns} turns`}</div></div>
+    <div className="ta-c"><div className="sea-num c-g" data-notr>{r.dmg.toLocaleString("en-US")}</div><div className="fs-sm">{`damage in ${r.turns} turns`}{r.turns===SEASON.maxActs&&<React.Fragment> · <span>Turn limit reached</span></React.Fragment>}</div></div>
     <div className="seg mb-2 mt-2" role="tablist">{[["sum","Summary"],["skills","Skills"],["log","Battle log"]].map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn btn--sm${tab===k?" is-sel":""}`} onClick={()=>setTab(k)}>{l}</button>)}</div>
     {tab==="sum"&&<div className="sea-bars">{rows.map(([l,v])=><div key={l}><span>{l}</span><i style={{"--w":`${v/Math.max(1,...rows.map(x=>x[1]))*100}%`}}/><b data-notr>{fmtDmg(v)}</b></div>)}</div>}
     {tab==="skills"&&<SkillTable sk={f.sk.p}/>}

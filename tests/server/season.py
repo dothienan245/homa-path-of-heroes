@@ -90,7 +90,7 @@ try:
                 p.wait_for_timeout(900); p.screenshot(path=f"{OUT}/{n}_home.png")
                 p.locator(".hc-av").click(); p.wait_for_timeout(500); p.screenshot(path=f"{OUT}/{n}_avatar.png")
                 p.locator(".av-c.off").first.click(force=True); p.wait_for_timeout(250); p.screenshot(path=f"{OUT}/{n}_locked.png"); p.locator(".av-m [data-close]").click(); p.wait_for_timeout(300); p.screenshot(path=f"{OUT}/{n}_home2.png")
-                p.locator(".hub-tab").nth(6).click(); p.wait_for_timeout(1500); p.screenshot(path=f"{OUT}/{n}_board.png")
+                p.locator(".hub-tab").nth(5).click(); p.wait_for_timeout(1500); p.screenshot(path=f"{OUT}/{n}_board.png")
                 p.locator(".sea-b .btn").first.click(); p.wait_for_timeout(400); p.screenshot(path=f"{OUT}/{n}_boss.png")
                 if p.locator(".hb-sheet [data-close]").count() and p.locator(".hb-sheet [data-close]").first.is_visible(): p.locator(".hb-sheet [data-close]").first.click()
                 p.locator(".hb-row").first.click(); p.wait_for_timeout(400); p.screenshot(path=f"{OUT}/{n}_hero.png")

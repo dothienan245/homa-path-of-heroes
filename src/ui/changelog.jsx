@@ -1,7 +1,11 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.7",date:"28/12/2026",changes:[
+    {cat:"Season boss",items:["A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded. Records already on the board stay as they are", "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked"]},
+    {cat:"Interface",items:["The Encyclopedia is a book beside Settings instead of a tab, on every screen and in battle. Key Y opens it as before", "Skills, loadouts and the materials of the Shop are easier to hit on touch screens"]},
+    {cat:"Fixes",items:["On phones, holding a skill or tapping an effect in battle opens its description again. Since v1.1.6i it could stop the whole game"]}]},
   {ver:"v1.1.6j",date:"27/12/2026",changes:[
-    {cat:"Season boss",items:["Very long battles are recorded, up to 30,000 skills and eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own","Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day"]},
+    {cat:"Season boss",items:["Very long battles are recorded, up to eight hours. Those with more than 400 skills used to be refused, and the ones of the last days are checked again on their own","Holding down 1, 2 or 3 is no longer taken for a sped-up page. Battles fought that way used to be refused, and after five of them the hero could only practise for a day"]},
     {cat:"Hero Board",items:["A new best stage counts once the server has fought its battle again. If gear was changed on the way it cannot, and the board says so: clear that stage again, or a higher one","A new hero's level, manuals, dust and stones must fit the battles it has won"]},
     {cat:"Cheating",items:["An edited save or a sped-up page: what the hero reached this season is gone, and the whole browser stays off the board until the season is over. Starting again with a new hero no longer helps","Battles that end differently again and again: what the hero reached is gone, and it is off the board for a week. The second time, until the season is over","The message says why and until when, and has a button to report a mistake. No hero is ever deleted"]},
     {cat:"Fixes",items:["Buttons stay where they are when they are pressed or pointed at: Settings on computers, the faction flags, the two views of the bag on phones and Take all off"]}]},

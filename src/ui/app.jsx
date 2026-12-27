@@ -159,7 +159,7 @@ function App(){
   const watchSeason=useCallback(async(x,ev)=>{const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
     const j=await BOARD.run(x.hid);if(!j?.ok){flash(j?.error==="none"?"No battle has been kept for this hero":"The Hero Board cannot be reached");return}
     if(j.eng!==ENGINE_VER){flash("Reload the page to get the newest version");return}
-    const r=newSeason({...base,heroName:x.name,heroCode:x.code,av:x.card?.av||null},{card:j.card,seed:j.seed});if(!r){flash("This hero card cannot be rebuilt");return}
+    const r=newSeason({...base,heroName:x.name,heroCode:x.code,av:x.card?.av||null},{card:j.card,seed:j.seed,max:j.acts.length});if(!r){flash("This hero card cannot be rebuilt");return}
     r.autoSpeed=getSpeedPref();r.autoMode=true;r.replay={acts:j.acts,dmg:j.dmg,name:x.name,code:x.code,hid:x.hid,x};setSea(null);pvpHome.current=base;pvpSent.current=null;
     withTransition("zoom",()=>{setPlayer(base);setRun(r);setScreen("run");setTab("battle");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer,run,flash]);
   const pickAvatar=useCallback(id=>{const a=AVATAR_MAP[id];if(!a)return;const put=p=>p&&a.ok(p)?{...p,av:id}:p;setPlayer(put);setPausedRun(put);setRun(r=>r?.mode==="camp"?put(r):r);SFX.equip()},[]);
@@ -682,6 +682,7 @@ function App(){
   // v1.1.6i: no header any more. Settings is a plain sign apart from the tabs: at the far right on computers, at the foot of the rail on phones, on every screen.
   // The button of a newer version follows the last tab; on phones it stands on the main menu (HubHome)
   const navEnd=<div className="nav-end">{!rail&&(!run||screen==="menu"||!run.replay&&run.mode!=="pvp"&&run.mode!=="season")&&<NewVer/>}
+    {(!run||screen==="menu"||tabIn(run,"book"))&&(()=>{const on=screen==="menu"?hubTab==="book":tab==="book";return <button className={`btn nav-book${on?" on":""}`} onClick={()=>screen==="menu"?goHub("book"):goTab("book")} title="Encyclopedia" aria-label="Encyclopedia" aria-keyshortcuts="Y" aria-current={on?"page":undefined}><span className="ht-i">{HUB_TABS.find(t=>t.k==="book").i}</span></button>})()}
     <button data-menu-btn className={`btn nav-set has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button></div>;
   // v1.0.7: the hub (main menu)
   if(screen==="menu"&&player){
@@ -702,8 +703,8 @@ function App(){
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
         {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} paused={pausedRun?{resume:onResumeGame,abandon:()=>setPausedRun(null)}:null} flash={flash} onRecover={()=>setShowRcv(true)}/>}
       </div>
-      <nav className="hub-nav" aria-label="Main menu" style={{"--n":HUB_TABS.length}}>
-        {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab t-${t.k}${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
+      <nav className="hub-nav" aria-label="Main menu" style={{"--n":HUB_TABS.filter(t=>!t.sign).length}}>
+        {HUB_TABS.map((t,i)=>t.sign?null:<button key={t.k} className={`btn hub-tab t-${t.k}${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
           <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{TAB_ROW[i].toUpperCase()}</kbd>
           <TabMark n={news[t.k]}/></button>)}
         {navEnd}
@@ -720,8 +721,8 @@ function App(){
 
   if(screen==="run"&&run&&run.mode!=="camp"){
     return(<div className="menu-screen hub run-screen">
-      <nav className="hub-nav" aria-label="Battle menu" style={{"--n":NAV_TABS.filter(tb=>tabIn(run,tb.k)).length}}>
-        {NAV_TABS.filter(tb=>tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab t-${tb.k}${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+      <nav className="hub-nav" aria-label="Battle menu" style={{"--n":NAV_TABS.filter(tb=>tb.k!=="book"&&tabIn(run,tb.k)).length}}>
+        {NAV_TABS.filter(tb=>tb.k!=="book"&&tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab t-${tb.k}${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
           <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
           <TabMark n={news[tb.k]}/></button>)}
         {navEnd}
