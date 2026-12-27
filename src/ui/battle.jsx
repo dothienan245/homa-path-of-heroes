@@ -120,7 +120,7 @@ function FoeHead({e,target,ghost,lethal}){
   const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));const show=target?fx:fx.slice(0,3),more=fx.length-show.length;
   return <div className={`u-head${target?" is-t":""}`}>
     {lethal&&<span className="u-warn" title="Its next hit can defeat you" aria-label="Its next hit can defeat you">!</span>}
-    {target?<div className="uh-n"><span className="uh-w"><ElemDot elem={e.elemId}/><span>{e.name}</span></span><b data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""}`}<span className="uh-mx">{` / ${e.maxHp}`}</span></b></div>:null}
+    {target?<div className="uh-n"><span className="uh-w"><ElemDot elem={e.elemId}/><span>{e.name}</span></span><b data-notr>{`${tellNum(e.hp)}${(e.shield||0)>0?` +${tellNum(e.shield)}`:""}`}<span className="uh-mx">{` / ${tellNum(e.maxHp)}`}</span></b></div>:null}
     {target?<HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={9} ghost={ghost}/>:<div className="uh-b"><ElemDot elem={e.elemId}/><HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={7} ghost={ghost}/></div>}
     {fx.length>0&&<div className="uh-fx">{show.map(f=><EffectChip key={f.id} fx={f} size={target?undefined:"sm"}/>)}{more>0&&<span className="uh-m" data-notr>+{more}</span>}</div>}
   </div>}
@@ -140,7 +140,7 @@ function FoeTip({e,at,info,intent}){
   return ReactDOM.createPortal(<div className="foe-tip" role="tooltip" ref={ref}>
     <div className="ft-h"><span className={`medal el--${e.elemId||"none"}`}>{el?.icon||"·"}</span><b>{e.name}</b><span className="c-2">{e.isMilestone?"Milestone Boss":e.isBoss?"Boss":e.isElite?"Elite":""}</span></div>
     {intent&&<div className="ft-n"><span className="ft-l">Next turn</span><IntentTag it={intent} full/></div>}
-    <div className="ft-s">{!e.season&&<div><span>HP</span><b>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</b></div>}{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
+    <div className="ft-s">{!e.season&&<div><span>HP</span><b>{`${tellNum(e.hp)}${(e.shield||0)>0?` +${tellNum(e.shield)}`:""} / ${tellNum(e.maxHp)}`}</b></div>}{info.map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
     {fx.length>0&&<div className="ft-f"><span className="ft-l">Effects</span>{fx.map(f=>{const d=EFFECTS[f.id];return d&&<div key={f.id} className={d.kind==="debuff"?"bad":"good"}><span className="ico">{d.icon}</span><span>{d.name}</span><b><span data-notr>{f.stacks>1?`×${f.stacks}`:""}</span>{f.turns>0?<span>{`${f.turns} turns`}</span>:null}</b></div>})}</div>}
   </div>,document.body)}
 function BossBar({e,run,target,ghost,onPick,lethal}){
@@ -149,7 +149,7 @@ function BossBar({e,run,target,ghost,onPick,lethal}){
   return <div className={`boss-bar${target?" is-t":""}`} onClick={onPick}>
     <span className={`medal bb-seal el--${e.elemId||"none"}`}>{foeIcon(e)}</span>
     <div className="bb-m">
-      <div className="bb-h"><b className="bb-n"><ElemDot elem={e.elemId}/><span>{e.name}</span></b>{e.season?<span className="bb-s"><span>Damage</span> <span data-notr>{seasonDmg(run).toLocaleString("en-US")}</span></span>:<span className="bb-s" data-notr>{`${e.hp}${(e.shield||0)>0?` +${e.shield}`:""} / ${e.maxHp}`}</span>}</div>
+      <div className="bb-h"><b className="bb-n"><ElemDot elem={e.elemId}/><span>{e.name}</span></b>{e.season?<span className="bb-s"><span>Damage</span> <span data-notr>{seasonDmg(run).toLocaleString("en-US")}</span></span>:<span className="bb-s" data-notr>{`${tellNum(e.hp)}${(e.shield||0)>0?` +${tellNum(e.shield)}`:""} / ${tellNum(e.maxHp)}`}</span>}</div>
       {e.season?<div className="bb-round" aria-hidden="true">{SEASON_ORDER.map((s,i)=><i key={i} className={`${s===2?"open":s===3?"big":""}${(e.turnN||0)%SEASON_ORDER.length===i?" on":""}`}/>)}</div>:<HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={14} ghost={ghost}/>}
       <div className="bb-f"><div className="uh-fx">{fx.map(f=><EffectChip key={f.id} fx={f}/>)}</div>{run.phase==="combat"&&<span className={`bb-i${lethal?" lethal":""}`}><span>Next turn:</span><IntentTag it={enemyIntent(e,run)} full/></span>}</div>
     </div>
@@ -238,7 +238,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
             const cloneLock=m.type==="phantom_s2"&&(!run.clone||run.clone.hp<=0);
             const dis=watch||phase!=="combat"||!pReady||onCd||cloneLock;
             let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp/hpK(run),cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
-              est=`~${d}`}
+              est=`~${tellNum(d)}`}
             /* v1.0.9: aria-disabled instead of disabled, so the effect chips inside (and their Encyclopedia button) still answer the pointer */
             return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} tabIndex={watch?-1:undefined} className={`btn skill2${watch?"":dis?" is-dis":" is-rdy"}${onCd?" is-cd":""}`} style={{"--cdp":onCd?Math.round(100*(1-m.currentCd/Math.max(m.cd||1,m.currentCd))):100}} aria-label={m.name} title={`${trText(m.name)}\n${trText(skillText(m,martial))}`}
               onMouseEnter={()=>onPreviewSkill&&onPreviewSkill(mi)} onMouseLeave={()=>onPreviewSkill&&onPreviewSkill(null)} onFocus={()=>onPreviewSkill&&onPreviewSkill(mi)} onBlur={()=>onPreviewSkill&&onPreviewSkill(null)}>

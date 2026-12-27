@@ -9,6 +9,8 @@ MUSIC
   From FluidR3_GM by Frank Wen, via midi-js-soundfonts (https://github.com/gleitz/midi-js-soundfonts)
   Licensed under Creative Commons Attribution 3.0 — https://creativecommons.org/licenses/by/3.0/
   Changes: trimmed, low-passed at 6 kHz, peak-normalised, MP3 64 kbps mono.
+- music/gong.mp3, "Before the Shackle Closes" (Trước Giờ Khép Gông), was written for the game. © 2026 Đỗ Thiên Ân, see LICENSE.
+  Hammer, steam, đàn tranh, đàn bầu and cồng are synthesised (tools/music_gong.py); the orchestra is FluidR3_GM by Frank Wen, MIT licence.
 - v1.1.0 used tracks by Shane Ivers / Silverman Sound Studios (CC BY 4.0) and BiteMe Games (CC0);
   they were removed in v1.1.0c.
 

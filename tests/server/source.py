@@ -57,7 +57,7 @@ try:
         edit(a, "p=>{p.cl=100;p.masteryLv=100;p.factionLevels={...p.factionLevels,fire:90}}")
         # a Hunt: only a difficulty that was won can be repeated
         a.locator(".hub-tab").first.click(); a.wait_for_timeout(500); a.locator('.mode-card[data-mode="hunt_atk"]').click(); a.wait_for_timeout(600); rep = a.locator(".hunt-prep button", has_text=re.compile("Lặp lại màn săn|Repeat this Hunt"))
-        a.locator(".hunt-prep .seg button").nth(1).click(); check("a difficulty not won yet cannot be repeated", rep.is_disabled()); a.locator(".hunt-prep .seg button").nth(0).click(); check("one that was won can", rep.is_enabled()); pic(a, "hunt")
+        a.locator(".hunt-prep .seg button").nth(1).click(); check("a difficulty not won yet cannot be repeated", rep.count() == 0); a.locator(".hunt-prep .seg button").nth(0).click(); check("one that was won can", rep.is_enabled()); pic(a, "hunt")
         a.locator(".hp-lap .btn", has_text="5").first.click(); rep.click(); a.wait_for_selector(".fd, .death-m", timeout=120000); p = sv(a); check("the Hunt was fought five times", p["tk"]["log"][-1].startswith("hunt_atk|1|0|") and p["tk"]["log"][-1].endswith("*5"), p["tk"]["log"]); pic(a, "huntdone")
         sync(a); a.wait_for_timeout(300); q = tks(A); check("the server agrees", q[-1]["st"] is None and src_of(A)["bad"] == 0 and src_of(A)["ok"] >= 1, (q, src_of(A)))
         # the answer to a report gets lost: told again, nothing is counted twice and nothing is missing

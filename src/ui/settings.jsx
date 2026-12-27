@@ -30,7 +30,7 @@ const TAB_MODES=[{k:"full",l:"Standard"},{k:"compact",l:"Compact"},{k:"hidden",l
 function getTabMode(){try{const m=localStorage.getItem("homa_tabs");if(TAB_MODES.some(x=>x.k===m))return m}catch(e){}return"full"}
 function applyTabMode(m){document.documentElement.dataset.tabs=m;document.documentElement.classList.remove("tabs-open");try{localStorage.setItem("homa_tabs",m)}catch(e){}}
 function TabModeRow(){const[m,setM]=useState(getTabMode);
-  return <div className="set-row"><span>Tab bar</span><div className="seg">{TAB_MODES.map(x=><button key={x.k} className={`btn btn--sm${m===x.k?" is-sel":""}`} onClick={()=>{applyTabMode(x.k);setM(x.k)}}>{x.l}</button>)}</div></div>}
+  return <div className="set-row"><span>Tab bar</span><div className="seg">{TAB_MODES.map(x=><button key={x.k} className={`btn${m===x.k?" is-sel":""}`} onClick={()=>{applyTabMode(x.k);setM(x.k)}}>{x.l}</button>)}</div></div>}
 function applyMotion(m){document.documentElement.dataset.motion=m;try{localStorage.setItem("homa_motion",m)}catch(e){}}
 // v1.0.7: screen changes go through the browser's View Transitions (like PowerPoint transitions):
 // "zoom" = the clicked card grows into the battle (Morph), "back" = fade back to the hub, "push-l/-r" = tabs slide.
@@ -58,15 +58,41 @@ function VolNum({v,label,onSet}){const[d,setD]=useState(String(v));const focused
     onFocus={()=>{focused.current=true}} onChange={e=>{const t=e.target.value.replace(/[^0-9]/g,"").slice(0,3);setD(t);if(t!==""&&+t<=100)commit(t)}}
     onBlur={()=>{focused.current=false;if(!commit(d))setD(String(v));else setD(String(Math.max(0,Math.min(100,Math.round(+d)))))}}
     onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}}/><span aria-hidden="true">%</span></span>}
+// v1.1.7c: light and dark, one switch
+function DaySwitch({theme,setTheme}){const dark=theme==="kim-da";
+  return <button type="button" className={`day-sw${dark?" on":""}`} role="switch" aria-checked={dark} aria-label="Dark" onClick={()=>setTheme(dark?"giay-do":"kim-da")}>
+    <span className="ds-l">Light</span><span className="ds-t" aria-hidden="true"><i><svg viewBox="0 0 24 24">{dark?<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>:<g><circle cx="12" cy="12" r="4.600"/><path className="ray" d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></g>}</svg></i></span><span className="ds-r">Dark</span></button>}
+// v1.1.7c: the songs lie on a record. Turned past SD_TURN degrees, either way, it plays the next one; a tap, Enter and the arrow keys do the same.
+// The rim fills while it is being turned. It goes round slowly by itself, unless animations are reduced.
+const SD_TURN=75,SD_HOLES=[[55.5,[0,14,40,62,75,118,150,171,205,232,260,300,331]],[45.5,[8,50,88,109,160,190,221,246,284,322]],[35.5,[30,95,140,215,275,345]]];
+function SongDisc({song,onSong}){const el=useRef(),face=useRef(),rim=useRef(),st=useRef({a:0,d:0,k:0,h:null}).current,now=useRef();
+  const at=Math.max(0,SONGS.findIndex(x=>x.k===song));now.current=by=>{SFX.ui("toggle");onSong(SONGS[(at+by+SONGS.length)%SONGS.length].k)};
+  const next=by=>now.current(by),tap=by=>{st.k+=140*by;next(by)};
+  useEffect(()=>{let id=0,t0=0;const draw=t=>{const s=Math.min(.05,(t-t0)/1000);t0=t;const full=(document.documentElement.dataset.motion||"full")==="full";
+      if(!st.h){if(full)st.a+=30*s;st.d*=Math.exp(-s*9);const q=full?st.k*(1-Math.exp(-s*7)):st.k;st.a+=q;st.k-=q}
+      face.current.setAttribute("transform",`rotate(${(st.a%360).toFixed(2)} 70 70)`);const l=Math.min(360,Math.abs(st.d)/SD_TURN*360),r=rim.current;
+      r.style.opacity=l<2?0:1;r.setAttribute("stroke-dasharray",`${l.toFixed(1)} 360`);r.setAttribute("transform",st.d<0?"rotate(-90 70 70) translate(0 140) scale(1 -1)":"rotate(-90 70 70)");id=requestAnimationFrame(draw)};
+    id=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(id);SFX.tryMenu(false)}},[]);
+  const dir=e=>{const r=el.current.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+  const down=e=>{if(e.button||st.h)return;try{el.current.setPointerCapture(e.pointerId)}catch(x){}st.h={id:e.pointerId,a:dir(e),x:e.clientX,y:e.clientY,on:false};st.d=0};
+  const move=e=>{const h=st.h;if(!h||h.id!==e.pointerId)return;if(!h.on&&Math.hypot(e.clientX-h.x,e.clientY-h.y)<6)return;h.on=true;const a=dir(e),d=((a-h.a+540)%360)-180;h.a=a;st.a+=d;st.d+=d;if(Math.abs(st.d)>=SD_TURN){const by=Math.sign(st.d);st.d=0;next(by)}};
+  const up=e=>{const h=st.h;if(!h||h.id!==e.pointerId)return;st.h=null;if(!h.on&&e.type==="pointerup")tap(1)};
+  const key=e=>{const by={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1,Enter:1," ":1}[e.key];if(!by)return;e.preventDefault();e.stopPropagation();tap(by)};
+  return <button type="button" ref={el} className="song-disc" aria-label="Turn the record to change the song" title="Turn the record to change the song" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
+    <svg viewBox="0 0 140 140" aria-hidden="true"><circle className="sd-e" cx="70" cy="70" r="67"/><circle className="sd-r" ref={rim} cx="70" cy="70" r="67" pathLength="360"/><circle className="sd-b" cx="70" cy="70" r="62"/>
+      <g ref={face}>{[58,53,48,43,38,33].map(r=><circle key={r} className="sd-g" cx="70" cy="70" r={r}/>)}{SD_HOLES.map(([r,l])=>l.map(a=><rect key={r+"_"+a} className="sd-h" x="68.400" y={70-r-2.6} width="3.200" height="5.200" rx="1.500" transform={`rotate(${a} 70 70)`}/>))}</g>
+      <path className="sd-s" d="M70 70L42 14.500A62 62 0 0 1 98 14.500ZM70 70L98 125.500A62 62 0 0 1 42 125.500Z"/><circle className="sd-m" cx="70" cy="70" r="27"/>
+      <g className={`sd-i${at===0?" on":""}`}><path d="M52 66l9-13 6 8 8-12 13 17" strokeWidth="2.600"/><path d="M60 90c2-6 17-5 16-10s-12-3-10-9" strokeWidth="4"/></g>
+      <g className={`sd-i${at===1?" on":""}`}><path d="M63.500 53.500a18 18 0 0 0-8 29.500M76.500 53.500a18 18 0 0 1 8 29.500M62 87a18 18 0 0 0 16 0" strokeWidth="5"/><path className="sd-c" d="M70 59c4 6 4 16 0 23-4-7-4-17 0-23z"/></g></svg></button>}
 function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onReturnMenu,onChangelog,onCredits,onClose,logNew,onNewChar,onDelChar,onCode}){
   // v1.1.6b: two columns, so that nothing scrolls on a phone; version and copyright stand at the foot
   const seg=(L,v,set,raw)=><div className="seg" {...(raw?{"data-notr":true}:{})}>{L.map(x=><button key={x.k} className={`btn${v===x.k?" is-sel":""}`} onClick={()=>set(x.k)}>{x.l}</button>)}</div>;
-  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7b · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
+  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7c · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
     <div className="set-2"><div>
     <div className="set-row"><span>Language</span>
       {/* v1.0.6: each language is named in itself and never translated */}
       <div className="seg" data-notr>{[["en","English"],["vi","Tiếng Việt"]].map(([k,l])=><button key={k} lang={k} className={`btn${lang===k?" is-sel":""}`} onClick={()=>setLang(k)}>{l}</button>)}</div></div>
-    {setTheme&&<div className="set-row"><span>Colours</span>{seg(THEMES,theme,setTheme,true)}</div>}
+    {setTheme&&<div className="set-row"><span>Brightness</span><DaySwitch theme={theme} setTheme={setTheme}/></div>}
     {setMotion&&<div className="set-row"><span>Animations</span>{seg(MOTIONS,motion,setMotion)}</div>}
     <TabModeRow/>
     {setLootPop&&<div className="set-row"><span>Loot window</span>{seg(LOOT_POPS,lootPop,setLootPop)}</div>}
@@ -75,11 +101,11 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
       {onDelChar&&<button className="btn btn--danger" onClick={()=>{onClose();onDelChar()}}>Delete…</button>}</div></div>}
     </div><div>
     {/* v1.1.0: sound — one switch and a volume for each layer */}
-    <div className="set-row"><span>Sound</span>
+    <div className="set-row"><span>Sound</span>{aud.on&&<b className="set-song" aria-live="polite">{(SONGS.find(x=>x.k===aud.song)||SONGS[0]).n}</b>}
       <button className={`btn${aud.on?" is-sel":""}`} aria-pressed={aud.on} onClick={()=>setAud({on:!aud.on})}>{aud.on?"On":"Off"}</button></div>
-    {aud.on&&<div className="set-vols">{[["music","Music"],["sfx","Battle effects"],["ui","Interface"]].map(([k,l])=><label key={k} className="set-vol">
+    {aud.on&&<div className="set-snd"><SongDisc song={aud.song} onSong={k=>{SFX.tryMenu(true);setAud({song:k})}}/><div className="set-vols">{[["music","Music"],["sfx","Battle"],["ui","Interface"]].map(([k,l])=><label key={k} className="set-vol">
       <span>{l}</span><input type="range" min="0" max="100" step="1" value={Math.round(aud[k]*100)} onChange={e=>setAud({[k]:+e.target.value/100})} aria-label={`${l} volume`}/>
-      <VolNum v={Math.round(aud[k]*100)} label={`${l} volume`} onSet={n=>setAud({[k]:n/100})}/></label>)}</div>}
+      <VolNum v={Math.round(aud[k]*100)} label={`${l} volume`} onSet={n=>setAud({[k]:n/100})}/></label>)}</div></div>}
     <div className={`set-links${onCode?" set-3":""}`}><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>What's new{logNew&&<span className="dot-new" aria-label="New"/>}</button>
       <button className="btn" onClick={()=>{onClose();onCredits&&onCredits()}}>Credits</button>
       {TEL.ready()&&<button className="btn" data-act="data" onClick={()=>{onClose();onData()}}>Your data</button>}
@@ -92,7 +118,7 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
 function CreditsModal({onClose}){
   // v1.1.3: the whole game is the author's; work by others is listed under it and keeps its own licence
   const secs=[{k:"copy",t:"Copyright",sub:"© 2026 Đỗ Thiên Ân · All rights reserved"},{k:"icons",t:"Icons",sub:"game-icons.net · CC BY 3.0"},...ICON_CREDITS.map(c=>({k:"a-"+c.a,t:c.a,sub:`${c.n} icons`,a:c})),
-    {k:"music",t:"Music",sub:"Path of Heroes · FluidR3 CC BY 3.0"},{k:"sfx",t:"Sound effects",sub:"Kenney · CC0 + Path of Heroes"},
+    {k:"music",t:"Music",sub:"Path of Heroes · FluidR3 CC BY 3.0, MIT"},{k:"sfx",t:"Sound effects",sub:"Kenney · CC0 + Path of Heroes"},
     {k:"fonts",t:"Fonts",sub:"SIL Open Font License 1.1"},{k:"code",t:"Libraries",sub:"React · MIT"}];
   const[open,setOpen]=useState(()=>new Set(["copy"]));
   const tog=v=>setOpen(o=>{const n=new Set(o);n.has(v)?n.delete(v):n.add(v);return n});
@@ -103,7 +129,7 @@ function CreditsModal({onClose}){
     :x.k==="icons"?<div className="mt-2 fs-sm"><span>Icons:</span> <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> — CC BY 3.0 (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">license</a>). <span>Recoloured and packed into a font.</span></div>
     :x.a?<div className="mt-2 fs-sm c-2" data-notr>{x.a.icons.join(", ")}</div>
     :x.k==="music"?<div className="mt-2 fs-sm"><div className="mb-1">The theme “Đường Anh Hùng” was written for Path of Heroes and is played live by the game. Đàn tranh, đàn bầu and the cồng are synthesised.</div>
-        <div><span>Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ:</span> <span data-notr>FluidR3_GM by Frank Wen, via</span> <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">midi-js-soundfonts</a> — <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. <span>Trimmed, softened and converted to MP3.</span></div></div>
+        <div><span>Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ:</span> <span data-notr>FluidR3_GM by Frank Wen, via</span> <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">midi-js-soundfonts</a> — <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. <span>Trimmed, softened and converted to MP3.</span></div><div className="mt-1"><span>“Before the Shackle Closes” was written for Path of Heroes. Its hammer, steam, đàn tranh and đàn bầu are synthesised; the orchestra is</span> <span data-notr>FluidR3_GM by Frank Wen — MIT.</span></div></div>
     :x.k==="sfx"?<div className="mt-2 fs-sm"><span>Interface Sounds, UI Audio, RPG Audio and Impact Sounds by</span> <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> — CC0. <span>The element layer of each martial school's skill sounds was made for Path of Heroes.</span></div>
     :x.k==="fonts"?<div className="mt-2 fs-sm">Noto Serif, Noto Sans — SIL Open Font License 1.1.</div>
     :<div className="mt-2 fs-sm"><a href="https://react.dev" target="_blank" rel="noopener">React</a> 18 — MIT, © Meta Platforms, Inc.</div>;
