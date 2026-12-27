@@ -1828,7 +1828,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7b"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}

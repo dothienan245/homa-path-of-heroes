@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.7</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7b</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -16832,7 +16832,8 @@ Object.assign(I18N_VI_NUM, {
   "Endless # is not counted yet: the server could not check that battle, for example because gear was changed on the way. Clear it again, or a higher stage.": "Ải Vô tận # chưa được ghi, vì máy chủ không kiểm tra lại được trận đó, ví dụ do bạn đổi trang bị giữa trận. Hãy vượt lại ải này hoặc ải cao hơn."
 });
 Object.assign(I18N_VI, {
-  "A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded. Records already on the board stay as they are": "Mỗi trận kéo dài tối đa 400 lượt của bạn, thanh lượt đánh có đếm. Tới đó trận kết thúc và được ghi. Điểm đã có trên bảng được giữ nguyên",
+  "Every score with the season boss follows the 400-turn limit now. Battles recorded earlier with more turns count with their first 400, so all heroes compete by the same rule": "Mọi điểm boss mùa nay đều theo giới hạn 400 lượt. Các trận đã ghi trước đó mà dài hơn được tính 400 lượt đầu, để mọi nhân vật thi cùng một luật",
+  "A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded": "Mỗi trận kéo dài tối đa 400 lượt của bạn, thanh lượt đánh có đếm. Tới đó trận kết thúc và được ghi",
   "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked": "Trận đánh dài hơn được tính 400 lượt đầu. Hai trận còn đang được chấm lại cũng tính như vậy",
   "The Encyclopedia is a book beside Settings instead of a tab, on every screen and in battle. Key Y opens it as before": "Bách khoa là biểu tượng quyển sách cạnh Cài đặt, không còn là một tab, ở mọi màn hình và cả trong trận. Phím Y vẫn mở như trước",
   "Skills, loadouts and the materials of the Shop are easier to hit on touch screens": "Chiêu, phối đồ và nguyên liệu trong Cửa hàng dễ chạm trúng hơn trên màn hình cảm ứng",
@@ -17160,7 +17161,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.7 \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.7b \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -18319,6 +18320,13 @@ const BOARD = (() => {
     paused = w => typeof w === "string" && w.startsWith("pause:") && +w.slice(6) > Date.now(),
     isShut = w => SHUT.includes(w) || paused(w),
     shut = hid => isShut((st.off || {})[hid]);
+  if (!st.cut) {
+    st.cut = 1;
+    Object.values(st.sea || {}).forEach(x => {
+      x.old = 1;
+    });
+    save();
+  }
   if (st.cloudOff) {
     delete st.cloudOff;
     save();
@@ -27097,11 +27105,18 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.7b",
+  date: "28/12/2026",
+  changes: [{
+    cat: "Hero Board",
+    items: ["Every score with the season boss follows the 400-turn limit now. Battles recorded earlier with more turns count with their first 400, so all heroes compete by the same rule"]
+  }]
+}, {
   ver: "v1.1.7",
   date: "28/12/2026",
   changes: [{
     cat: "Season boss",
-    items: ["A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded. Records already on the board stay as they are", "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked"]
+    items: ["A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded", "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked"]
   }, {
     cat: "Interface",
     items: ["The Encyclopedia is a book beside Settings instead of a tab, on every screen and in battle. Key Y opens it as before", "Skills, loadouts and the materials of the Shop are easier to hit on touch screens"]
@@ -33012,7 +33027,7 @@ function HeroBoardView({
       rank: null
     } : own0,
     seaMe = seaRow >= 0 ? {
-      best: Math.max(rows[seaRow].sea, own?.best || 0),
+      best: own && !own.old ? Math.max(rows[seaRow].sea, own.best) : rows[seaRow].sea,
       rank: seaRow + 1
     } : own;
   const me = useMemo(() => {

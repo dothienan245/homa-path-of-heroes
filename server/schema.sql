@@ -113,4 +113,8 @@ CREATE TABLE IF NOT EXISTS checks (hid TEXT PRIMARY KEY, t INTEGER, n INTEGER DE
 -- battles with the season boss that a mistake of the server refused (k = bossruns.sid), to be fought again in parts. j = how far it is
 CREATE TABLE IF NOT EXISTS todo (k TEXT PRIMARY KEY, j TEXT) WITHOUT ROWID;
 -- <<<
+-- >>> new in v1.1.7b (the Worker runs this part once)
+-- recorded battles with the season boss that had more turns than the limit of v1.1.7, as they were before their first 400 turns were counted instead. Kept until the season is over
+CREATE TABLE IF NOT EXISTS trims (sid TEXT PRIMARY KEY, hid TEXT, season TEXT, t INTEGER, turns INTEGER, dmg INTEGER, sea INTEGER, acts TEXT) WITHOUT ROWID;
+-- <<<
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0), (3, 0);

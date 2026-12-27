@@ -26,9 +26,19 @@ check(`a battle ends after ${long.a.length} turns`,MAX===400&&long.a.length===MA
 for(const n of[2,3,4,5,6,7,8,9,10])run("INSERT OR IGNORE INTO eras (n, t) VALUES (?, 1)",n);run("INSERT OR IGNORE INTO vault VALUES ('ticket', 'x')");
 const OLD="f".repeat(28);run("INSERT INTO heroes (hid,pid,season,name,code,elem,art,cl,best,sea,card,status,upd) VALUES (?,'browserlong00001',?,'Long','0001','fire','void',100,60,5000,?,'ok',1)",OLD,FIVE,JSON.stringify(LONG));run("INSERT INTO elders (hid) VALUES (?)",OLD);
 run("INSERT INTO bossruns (sid,pid,hid,card,seed,t,st,note,acts) VALUES ('oldlong','browserlong00001',?,?,?,?,2,'acts',?)",OLD,JSON.stringify(LONG),long.seed,Date.now()-HOUR,over);
-let b=await board();ahead+=5*MIN+1e3;run("UPDATE todo SET j=?",JSON.stringify({s:{phase:"combat"},at:2250}));   // half done under the rules before v1.1.7: it begins again
-for(let i=0;i<6;i++){b=await board();ahead+=5*MIN+1e3}
-check("of a longer battle refused before the first turns count, and it stands on the board",b.top[0]&&b.top[0].sea===long.d&&!get("SELECT 1 FROM todo")&&get("SELECT st FROM bossruns WHERE sid='oldlong'").st===1&&get("SELECT acts FROM bossruns WHERE sid='oldlong'").acts===long.a,[b.top,long.d]);
+// v1.1.7b: battles recorded before the limit. The first hero did better than its first 400 turns in a shorter battle, the second one did not; a third never fought that long
+const REC=[["e","browserrecord001",long.d*3,long.d+77],["d","browserrecord002",long.d*2,5000],["c","browserrecord003",70000,70000]];
+for(const[c,pid,sea,short]of REC){const hid=c.repeat(28);run("INSERT INTO heroes (hid,pid,season,name,code,elem,art,cl,best,sea,card,status,upd) VALUES (?,?,?,'Rec','0001','fire','void',100,60,?,?,'ok',1)",hid,pid,FIVE,sea,JSON.stringify(LONG));run("INSERT INTO elders (hid) VALUES (?)",hid);
+  run("INSERT INTO bossruns (sid,pid,hid,card,seed,t,st,dmg,turns,acts) VALUES (?,?,?,?,?,?,1,?,?,?)","short"+c,pid,hid,c==="c"?JSON.stringify(LONG):null,1,Date.now()-HOUR,short,28,c==="c"?"012":null);
+  if(c!=="c")run("INSERT INTO bossruns (sid,pid,hid,card,seed,t,st,dmg,turns,acts) VALUES (?,?,?,?,?,?,1,?,?,?)","rec"+c,pid,hid,JSON.stringify(LONG),long.seed,Date.now()-HOUR,sea,over.length,over)}
+let b=await board();ahead+=5*MIN+1e3;run("UPDATE todo SET j=? WHERE k='oldlong'",JSON.stringify({s:{phase:"combat"},at:2250}));   // half done under the rules before v1.1.7: it begins again
+for(let i=0;i<9;i++){b=await board();ahead+=5*MIN+1e3}
+check("of a longer battle refused before the first turns count, and it stands on the board",b.top.some(x=>x.hid===OLD&&x.sea===long.d)&&!get("SELECT 1 FROM todo")&&get("SELECT st FROM bossruns WHERE sid='oldlong'").st===1&&get("SELECT acts FROM bossruns WHERE sid='oldlong'").acts===long.a,[b.top,long.d]);
+{const seaOf=c=>get("SELECT sea FROM heroes WHERE hid=?",c.repeat(28)).sea,rec=c=>get("SELECT dmg,turns,acts FROM bossruns WHERE sid=?","rec"+c);
+  check("a recorded battle counts with its first 400 turns",seaOf("d")===long.d&&rec("d").dmg===long.d&&rec("d").turns===MAX&&rec("d").acts===long.a,[seaOf("d"),long.d]);check("a better shorter one of the same hero comes first",seaOf("e")===long.d+77,seaOf("e"));check("a hero within the limit is left alone",seaOf("c")===70000&&get("SELECT acts FROM bossruns WHERE sid='shortc'").acts==="012");
+  const t=db.prepare("SELECT sid,turns,dmg,sea,acts FROM trims ORDER BY sid").all();check("what they were is kept and can be put back",t.length===2&&t[0].sid==="recd"&&t[0].dmg===long.d*2&&t[0].sea===long.d*2&&t[0].acts===over&&t[1].turns===over.length,t.map(x=>[x.sid,x.dmg]));
+  check("the board is in order",b.top[0].hid==="e".repeat(28)&&b.top.every((x,i)=>!i||b.top[i-1].sea>=x.sea),b.top.map(x=>x.sea));
+  await W.scheduled({},env);check("the old numbers stay over night",get("SELECT COUNT(*) n FROM trims").n===2)}
 // ---- the same battle today, in parts
 {const h=await person({elder:true}),j=await post(h,"/b/boss",{card:LONG,eng:E.ENGINE_VER,agree:1});run("UPDATE bossruns SET seed=?,t=t-600000 WHERE sid=?",long.seed,j.sid);let p,n=0,r;do{r=await post(h,"/b/strike",{sid:j.sid,acts:long.a,dmg:long.d,eng:E.ENGINE_VER,parts:1,p});p=r.p;n++}while(r.more&&n<20);
   check(`today it is recorded in ${n} parts`,r.ok===1&&r.dmg===long.d&&n>1,r);

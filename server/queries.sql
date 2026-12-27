@@ -88,3 +88,9 @@ SELECT h.hid, h.pid, h.name, h.code, datetime(CAST(substr(h.why, 7) AS INTEGER) 
 SELECT substr(pid, 3) AS hid, datetime(t / 1000, 'unixepoch', '+7 hours') AS at FROM pardons WHERE pid LIKE 's:%' ORDER BY t DESC;
 -- Season boss battles still waiting to be fought again
 SELECT k, length(j) AS bytes FROM todo;
+
+-- ===== v1.1.7b =====
+-- battles whose first 400 turns count now, as they were before
+SELECT substr(hid, 1, 6) AS hero, turns, dmg, sea, length(acts) AS skills FROM trims ORDER BY dmg DESC;
+-- to put one back: UPDATE bossruns SET dmg = (SELECT dmg FROM trims WHERE sid = '...'), turns = (SELECT turns FROM trims WHERE sid = '...'), acts = (SELECT acts FROM trims WHERE sid = '...') WHERE sid = '...';
+--                  UPDATE heroes SET sea = (SELECT sea FROM trims WHERE sid = '...') WHERE hid = '...';
