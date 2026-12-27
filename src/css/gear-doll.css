@@ -60,7 +60,9 @@
 @media (max-height:375px) and (orientation:landscape){.swap-d{padding:3px 6px}.sw-g{gap:0 6px}.sw-g>div{gap:2px}}
 
 /* v1.1.4c: the head of the gear panel on small screens: the figure already shows the faction, the buttons need the room */
-.gh-t>.gh-off{margin-left:auto}
+.gh-t>.gh-off{margin-left:auto;min-width:5.75em}:lang(en) .gh-t>.gh-off{min-width:7em}
+@media (max-height:500px) and (min-width:800px){.gh-t>.gh-off{min-width:5.54em}:lang(en) .gh-t>.gh-off{min-width:6.83em}}
+@media (max-height:500px) and (max-width:799px){.gh-t>.gh-off{min-width:4.9em}:lang(en) .gh-t>.gh-off{min-width:6.15em}}
 @media (max-height:500px) and (orientation:landscape){.gh-t{gap:5px}.gh-seg .btn{white-space:nowrap;padding:0 8px}.gh-adv,.gh-off{padding:0 8px}.wb-a .btn{font-size:var(--fs-xs);letter-spacing:0}}
 @media (max-height:500px) and (max-width:860px){.gh-off{margin-left:auto}}
 @media (max-height:500px) and (max-width:720px){.gh-t>.hq{display:none}.gh-t{gap:3px}.gh-t .btn{font-size:var(--fs-2xs);padding:0 5px}}

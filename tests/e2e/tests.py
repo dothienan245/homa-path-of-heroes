@@ -1828,7 +1828,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6i"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.6j"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2125,6 +2125,36 @@ def t_v116i_codex(g):
     r["layout"] = bad; r["errors"] = g.errors[:3]
     ok = not r["formulas"] and r["chapters"] and r["old_links"] and not bad and not r["errors"]
     return {"pass": ok, "detail": str({**r, "formulas": r["formulas"][:6]})}
+
+def t_v116j_still(g):
+    """v1.1.6j — a button stays where it is while it is pointed at, held down or chosen, on a computer and on a phone."""
+    g.create_char(); P = g.page; bad = []; seen = 0
+    P.evaluate("()=>{const p=loadFromLS();p.storyCleared=true;p.achievements.endlessBest=31;p.endlessAt=30;p.cl=60;p.equips=EQUIP_SLOTS.map(x=>makeEquip(60,'endless',{rarity:'legend',slot:x.id}));p.inventory=[...Array(6)].map((_,i)=>i%3?makeEquip(60,'endless'):makeMartialItem(60,'endless'));saveToLS(p)}")
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
+    LIST = """()=>{document.querySelectorAll('[data-pr]').forEach(e=>e.removeAttribute('data-pr'));let n=0;return[...document.querySelectorAll('button,[role=button],.icell')].filter(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      if(r.width<4||e.disabled||x<0||y<0||x>=innerWidth||y>=innerHeight)return false;const t=document.elementFromPoint(x,y);return t&&(e===t||e.contains(t))}).map(e=>{e.dataset.pr=++n;return n})}"""
+    BOX = "n=>{const e=document.querySelector(`[data-pr='${n}']`);if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,(e.className+' '+e.innerText).slice(0,50),r.left,r.width]}"
+    def hold(where):
+        nonlocal seen
+        P.mouse.move(1, 1); P.wait_for_timeout(150)
+        for n in P.evaluate(LIST):
+            a = P.evaluate(BOX, n)
+            if not a: continue
+            P.mouse.move(a[0], a[1]); P.wait_for_timeout(30); b = P.evaluate(BOX, n); P.mouse.down(); P.wait_for_timeout(30); c = P.evaluate(BOX, n); P.mouse.move(1, 1); P.mouse.up(); seen += 1
+            for k, q in (("hover", b), ("held", c)):
+                if q and max(abs(q[0] - a[0]), abs(q[1] - a[1])) > .8: bad.append([where, k, a[2], round(q[0] - a[0], 1), round(q[1] - a[1], 1)])
+    for w, h in ((1440, 900), (844, 390)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(300)
+        for k in "wertyuq":
+            P.keyboard.press(k); P.wait_for_timeout(400); hold(f"{w} {k}")
+        P.keyboard.press("w"); P.wait_for_timeout(300)
+        AT = "s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left,r.width]}"
+        for s, press in ((".bag-views .btn:nth-child(2)", ".bag-views .btn:nth-child(2)"), (".gh-off", ".gh-off")):
+            a = P.evaluate(AT, s); P.locator(press).first.click(); P.wait_for_timeout(250); b = P.evaluate(AT, s)
+            if abs(a[0] - b[0]) > .8 or abs(a[1] - b[1]) > .8: bad.append([w, "chosen", s, a, b])
+        P.locator(".gh-off").first.click(); P.locator(".bag-views .btn").first.click()
+    return {"pass": not bad and seen > 120, "detail": f"{seen} buttons, moved: {bad[:8]}"}
+
 
 def t_v116i_bar(g):
     """v1.1.6i — Settings is no tab: a plain sign on every screen, in battle too; phones from 800 px name their tabs; the newer-version button is on the main menu of a phone; the log shows whole lines; the stage label covers nothing."""
@@ -2711,7 +2741,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.5 skill settings", t_skill_plan), ("1.0.5 art library", t_art_library), ("1.0.5 layout", t_layout), ("1.0.6 contrast", t_contrast), ("1.0.6 keys + changelog + effects", t_keys_effects),
          ("1.0.7 contrast Kim Dạ", t_contrast_kimda), ("1.0.7 fusion keeps arts", t_fusion_keep), ("1.0.7 hunt systems", t_hunt_systems),
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
-         ("1.1.6i settings and bar", t_v116i_bar), ("1.1.6i encyclopedia", t_v116i_codex), ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
+         ("1.1.6i settings and bar", t_v116i_bar), ("1.1.6j buttons stay put", t_v116j_still), ("1.1.6i encyclopedia", t_v116i_codex), ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
          ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116),
          ("v1.1.6c A whole save is checked", t_v116c_files), ("v1.1.6c An open tab updates itself", t_v116c_update), ("1.1.6g season 2 news, end of the season", t_v116g), ("1.1.6g agreement", t_v116g_agree), ("1.1.6i loadouts", t_v116i)]
 

@@ -1,4 +1,4 @@
--- Path of Heroes: the tables of the server (v1.1.6h). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
+-- Path of Heroes: the tables of the server (v1.1.6j). For a new, empty database run this once. The database in use gets what is new by itself: the part marked "new" below
 CREATE TABLE IF NOT EXISTS feedback (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   pid  TEXT, ver TEXT, kind TEXT, text TEXT, info TEXT, save TEXT, rcv INTEGER
@@ -78,7 +78,8 @@ CREATE TABLE IF NOT EXISTS elders (hid TEXT PRIMARY KEY) WITHOUT ROWID;
 -- every hero after that, and those the server has known from their first minute: it stands on the board only with gear that dropped for it. has = Trophies left by what its tickets earned and spent, ms = last milestone stage paid for,
 -- w = waves won, busy = the least time (ms) all that was won must have taken, over = tickets in which more was bought than could be paid
 CREATE TABLE IF NOT EXISTS fresh (hid TEXT PRIMARY KEY, t INTEGER, has INTEGER DEFAULT 0, ms INTEGER DEFAULT 0, w INTEGER DEFAULT 0, over TEXT, busy INTEGER DEFAULT 0) WITHOUT ROWID;
--- browsers that began again after an edited save. The second time they stay off the board for the season (clocks.bad = 3)
+-- what a season remembers: a browser or a network (n:code) that was punished, 2:browser and 2:hero after a week off the board, s:hero = a save that was impossible, once. The second time
+-- the browser stays off the board for the season (clocks.bad = 3)
 CREATE TABLE IF NOT EXISTS pardons (pid TEXT, season TEXT, t INTEGER, PRIMARY KEY (pid, season)) WITHOUT ROWID;
 -- networks, only of players who agreed to the text of v1.1.6g. nid = a one-way code of the address, made with the key in vault; the address itself is never written down. A row goes
 -- after 30 days. bar = until when a browser that first appeared on a barred network stays off the board
@@ -107,5 +108,9 @@ CREATE INDEX IF NOT EXISTS saves_who ON saves (pid);
 -- >>> new in v1.1.6i (the Worker runs this part once)
 -- heroes with a mark on the board, looked at every midnight. t = since when, n = battles fought again by then, done = when the mark went, gi = what it wore then (cardFps)
 CREATE TABLE IF NOT EXISTS checks (hid TEXT PRIMARY KEY, t INTEGER, n INTEGER DEFAULT 0, done INTEGER DEFAULT 0, gi TEXT) WITHOUT ROWID;
+-- <<<
+-- >>> new in v1.1.6j (the Worker runs this part once)
+-- battles with the season boss that a mistake of the server refused (k = bossruns.sid), to be fought again in parts. j = how far it is
+CREATE TABLE IF NOT EXISTS todo (k TEXT PRIMARY KEY, j TEXT) WITHOUT ROWID;
 -- <<<
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0), (3, 0);

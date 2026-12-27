@@ -22,9 +22,9 @@ try:
         b.evaluate("()=>{const r=Date.now.bind(Date),t0=r();window.__r=r;Date.now=()=>t0+(r()-t0)*600}")
         for i in range(14): b.evaluate("()=>BOARD.publish(loadFromLS())"); b.wait_for_timeout(500)
         check("a sped-up page is found while it plays", (sql("SELECT MAX(bad) b FROM clocks WHERE pid = (SELECT pid FROM heroes WHERE hid = '%s')" % B) or [{}])[0].get("b") == 1, sql("SELECT * FROM clocks"))
-        check("its hero leaves the board, nothing is deleted", row(B)["status"] == "removed" and row(B)["why"] == "clock" and row(B)["sea"] > 0 and on(B) == [] and len(on(A)) == 2, row(B))
+        was = json.loads(sql(f"SELECT ev FROM cases WHERE hid = '{B}'")[0]["ev"]); check("its hero leaves the board; what it had reached is gone, and stands in its case", row(B)["status"] == "removed" and row(B)["why"] == "clock" and row(B)["sea"] == 0 and was["sea"] > 0 and on(B) == [] and len(on(A)) == 2, row(B))
         r = fight(b); check("its battles are not taken", r.get("error") == "clock", r); n = sql(f"SELECT seq n FROM heads WHERE hid = '{B}'")[0]["n"]; b.evaluate(CLEAR, [2, 24]); check("nor its clears", sql(f"SELECT seq n FROM heads WHERE hid = '{B}'")[0]["n"] == n)
-        fresh(b); b.keyboard.press("u"); b.wait_for_timeout(1500); check("the board says why, in words", "ran faster than time" in b.locator(".hb-tab").inner_text() and "rank 2" not in b.locator(".hb-tab").inner_text()); pic(b, "clock")
+        fresh(b); b.keyboard.press("u"); b.wait_for_timeout(1500); check("the board says why, in words", "ran faster than time" in b.locator(".hb-tab").inner_text() and "rank 2" not in b.locator(".hb-tab").inner_text(), b.locator(".hb-tab").inner_text()[:700]); pic(b, "clock")
         r = b.evaluate("async h=>(await fetch(TEL_URL+'/b/publish',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),n:Date.now(),hid:h})})).json()", A)
         check("such a browser cannot take the hero of another player down", r.get("error") == "clock" and row(A)["status"] == "ok", (r, row(A)["status"]))
         # the same hero in another browser with a good clock
@@ -32,10 +32,10 @@ try:
         r = c.evaluate("()=>BOARD.publish(loadFromLS())"); r2 = c.evaluate(START); check("it does not come back through another browser", r.get("error") == "clock" and r2[1] == "clock", (r, r2))
         check("the browser itself stays free", (sql("SELECT MAX(bad) b FROM clocks WHERE pid = (SELECT pid FROM heroes WHERE hid = '%s')" % C) or [{}])[0].get("b") in (None, 0))
         # put back by hand
-        put("DELETE FROM clocks"); put(f"UPDATE heroes SET status = 'ok', why = NULL WHERE hid = '{B}'"); check("the owner can put it back", len(on(B)) == 2)
+        put("DELETE FROM clocks"); put("DELETE FROM pardons"); put(f"UPDATE bossruns SET st = 1 WHERE hid = '{B}' AND st = 4"); put(f"UPDATE heroes SET status = 'ok', why = NULL, sea = {was['sea']}, best = {was['best']} WHERE hid = '{B}'"); check("the owner can put it back", len(on(B)) == 2)
         # a level that its battles cannot have given
         a.evaluate("()=>{const p=loadFromLS();p.achievements={...p.achievements,kills:40,stages:30};saveToLS(p)}"); put(f"UPDATE heroes SET pub = 0 WHERE hid = '{A}'"); r = a.evaluate("()=>BOARD.publish(loadFromLS())"); r2 = a.evaluate(START)
-        check("a level without the battles for it is not taken", r.get("error") == "progress" and r2[1] == "progress", (r, r2)); fresh(a); a.keyboard.press("u"); a.wait_for_timeout(1500); check("and the board says why", "does not match the battles" in a.locator(".hb-tab").inner_text()); pic(a, "progress")
+        check("a level without the battles for it is not taken", r.get("error") == "progress" and r2[1] == "progress", (r, r2)); fresh(a); a.keyboard.press("u"); a.wait_for_timeout(1500); check("and the board says why", "do not match the battles" in a.locator(".hb-tab").inner_text()); pic(a, "progress")
         a.evaluate("()=>{const p=loadFromLS();p.achievements={...p.achievements,kills:9e5,stages:9e4};saveToLS(p)}"); r = a.evaluate("()=>BOARD.publish(loadFromLS())"); check("with them it is", r.get("ok") == 1 and a.evaluate("()=>BOARD.off(loadFromLS().charId)") is None, r)
         # an entry of v1.1.6c that came by a battle alone gets the mark by itself, and loses it with a clear
         put(f"UPDATE heroes SET best = 0, why = NULL WHERE hid = '{A}'"); tick(); x = [x for x in board(1)["top"] if x["hid"] == A][0]; check("an entry without a clear is marked", x["why"] == "no clears" and row(A)["why"] == "no clears", x["why"])

@@ -8,8 +8,8 @@ const BOARD=(()=>{
   // v1.1.4: a new era — codes, entries and clears of the heroes from before belong to the archive
   if((st.era||1)<ERA){st.era=ERA;st.out=[];st.rc={};st.pub={};st.cl={};st.moved={};st.sent={};st.bad={};st.sea={};st.won={};st.hits=[];save()}
   // v1.1.5b: the lists begin again with the new balance. Codes and copies of saves stay; clears still waiting go out as usual, so the chain is not broken
-  if(st.sn!==PVP_SEASON){st.sn=PVP_SEASON;st.pub={};st.sent={};st.bad={};st.sea={};st.hits=[];save()}
-  const hidOf=cid=>hash28("poh-hero:"+cid),SHUT=["clock","replay","forged","locked"],shut=hid=>SHUT.includes((st.off||{})[hid]);
+  if(st.sn!==PVP_SEASON){st.sn=PVP_SEASON;st.pub={};st.sent={};st.bad={};st.sea={};st.hits=[];st.best={};st.hi={};st.redo={};save()}
+  const hidOf=cid=>hash28("poh-hero:"+cid),SHUT=["clock","replay","forged","locked"],paused=w=>typeof w==="string"&&w.startsWith("pause:")&&+w.slice(6)>Date.now(),isShut=w=>SHUT.includes(w)||paused(w),shut=hid=>isShut((st.off||{})[hid]);   // v1.1.6j: "pause:" and until when: off the board for a week
   if(st.cloudOff){delete st.cloudOff;save()}   // v1.1.6h: the copy belongs to what the player agrees to; there is no switch of its own any more
   let leaving=false;   // v1.1.6c: the page is being left: small parcels are sent in a way that outlives it (browsers allow 64 KB)
   const post=(path,o)=>{const body=JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),n:Date.now(),...(TEL.netOk()?{nt:1}:{}),...o});return fetch(TEL_URL+path,{method:"POST",body,headers:{"content-type":"text/plain"},...(leaving&&body.length<6e4?{keepalive:true}:{})})
@@ -28,7 +28,7 @@ const BOARD=(()=>{
   // v1.1.6d: what the hero has fought for its level; the server sees whether the one can come from the other
   const prog=p=>({exp:p.exp||0,fl:p.factionLevels||{},k:p.achievements?.kills||0,s:p.achievements?.stages||0,b:p.achievements?.endlessBest||0});
   // why the board does not take a hero at all: clock (the page ran faster than time) or progress
-  st.off=st.off||{};const heed=(hid,j)=>{const w=j&&[...SHUT,"progress"].includes(j.error)?j.error:null;if(w){const was=st.off[hid];st.off[hid]=w;delete st.pub[hid];save();if(was!==w)offTold.forEach(f=>f(hid))}else if(j&&j.ok&&st.off[hid]){delete st.off[hid];save()}
+  st.off=st.off||{};const heed=(hid,j)=>{const w=j&&(j.error==="progress"||isShut(j.error))?j.error:null;if(w){const was=st.off[hid];st.off[hid]=w;delete st.pub[hid];save();if(was!==w)offTold.forEach(f=>f(hid))}else if(j&&j.ok&&st.off[hid]){delete st.off[hid];save()}
     // v1.1.6g: a browser that is new on a network somebody was barred on: until then its clears do not count
     const til=!j?undefined:j.error==="network"?j.until:j.net;if(til!==undefined&&til!==((st.net||{})[hid]||0)){st.net={...(st.net||{}),[hid]:til||0};save()}
     // v1.1.6g: pieces of unknown origin on a hero made since then (gear slots, "art"); 0 = all is known again. Nothing is lost: it counts again once they are taken off
@@ -37,15 +37,24 @@ const BOARD=(()=>{
   let inflightB=null;let holdB=0,missB=0,noTk=false;   // v1.1.4e: clears wait as well when the server cannot take them; none is lost
   const logged=(hid,sent,j)=>{if(j&&j.error!=="l2"&&j.error!=="net"&&(j.ok!==undefined||j._status===400)){   // v1.1.6: no connection means "not sent": such clears used to be thrown away, and the board never heard of them
         if(j.error==="owner")setMoved(hid);heed(hid,j.error||j.odd!==undefined?j:null);
+        if(j.hi){st.hi={...(st.hi||{}),[hid]:j.hi};const b=(st.best||{})[hid];if(b&&b.st<=j.hi)delete st.best[hid]}
+        if(j.redo&&!(j.hi>=j.redo)&&!(st.best||{})[hid])st.redo={...(st.redo||{}),[hid]:j.redo};else if(j.hi&&(st.redo||{})[hid]<=j.hi)delete st.redo[hid];
         const ss=new Set(sent.map(e=>e.seq));st.out=st.out.filter(e=>!(e.hid===hid&&ss.has(e.seq)));missB=0;save()}
         else{if(j&&j.error==="l2")TEL.tellAgain();noTk=!!j&&j.error==="ticket";missB++;   // v1.1.6f: "ticket": the server counts clears only for a hero with a ticket; they go out as soon as it has one
           // v1.1.5c: "no agreement known" waits as well; it was asked again after every stage
           holdB=Date.now()+Math.min(15*60e3,Math.max(j&&j.wait||0,30e3*2**Math.min(5,missB-1)))}};
   // v1.1.6g: with the clears go the builds they were won with and where each piece comes from
   const buildsOf=ev=>Object.fromEntries([...new Set(ev.map(e=>e.gh))].filter(g=>(st.bld||{})[g]).map(g=>[g,st.bld[g]]));
+  // v1.1.6j: a new best stage goes with the battle that won it. The server fights that one again first (in parts when it is long) and gives a receipt, which goes along with the clears.
+  // false: the server could not be asked, so the clears wait as well
+  st.best=st.best||{};let besting=null;const proveBest=hid=>besting||(besting=(async()=>{let o=null,p;
+    for(let n=0;n<80;n++){if(st.best[hid]!==o){o=st.best[hid];p=undefined}if(!o||o.g)return true;const j=await post("/b/proof",{hid,best:1,k:o.k,l:[{b:o.b,c:o.c}],p});if(st.best[hid]!==o)continue;
+      if(!j||j.error==="net"||j.error==="busy"||j._status>=429)return false;if(j.g){o.g=j.g;save();return true}
+      if(!j.ok||!j.p){delete st.best[hid];save();return true}p=j.p;await new Promise(r=>setTimeout(r,150))}return true})().finally(()=>{besting=null}));
+  const bestOf=(hid,ev)=>{const o=st.best[hid];return o&&o.g&&ev.some(e=>e.st===o.st)?{rp:{st:o.st,g:o.g}}:null};
   const flush=()=>{if(busy)return inflightB||Promise.resolve();if(!st.out.length||TEL.state(2)!=="yes"||Date.now()<holdB)return Promise.resolve();busy=true;
     const by={};st.out.forEach(e=>{(by[e.hid]=by[e.hid]||[]).push(e)});const[hid,ev]=Object.entries(by)[0];
-    const sent=ev.slice(0,50);return inflightB=(TEL.owes()?TEL.flushAll():Promise.resolve()).then(()=>post("/b/log",{hid,ev:sent.map(({hid:_,...e})=>e),b:buildsOf(sent)})).then(j=>logged(hid,sent,j))
+    const sent=ev.slice(0,50);return inflightB=(TEL.owes()?TEL.flushAll():Promise.resolve()).then(()=>proveBest(hid)).then(y=>y?post("/b/log",{hid,ev:sent.map(({hid:_,...e})=>e),b:buildsOf(sent),...bestOf(hid,sent)}):{error:"busy"}).then(j=>logged(hid,sent,j))
       .finally(()=>{busy=false;inflightB=null})};
   const flushAll=async()=>{for(let i=0;i<24&&st.out.length;i++){const n=st.out.length;await flush();if(st.out.length>=n)break}};
   // v1.1.5: clears stay in the browser and go out together: ten of them, or what there is after ten minutes. Entering or updating the hero, a battle with
@@ -85,22 +94,23 @@ const BOARD=(()=>{
       heed(hid,j.error?j:null);if(!j.ok||j.bad){drop();save();continue}
       const seen=new Set();(j.r||[]).forEach(([i,g])=>{o.r[i]=g;seen.add(i)});o.q=o.q.filter(y=>!seen.has(y.b.i));o.p=j.p||undefined;if(!seen.size&&!j.p)drop();save();await new Promise(r=>setTimeout(r,250))}}finally{proving=false}};
   const runSync=async(p,o)=>{const hid=hidOf(p.charId),q=[],use=[],put=(x,f)=>{q.push(x);use.push(f)};
-    const off=shut(hid),ev=off?null:TEL.parcel(!!o.now);if(ev)put({p:"/e",ev:ev.ev},ev.done);
-    const mine=off||busy||Date.now()<holdB?[]:st.out.filter(e=>e.hid===hid).slice(0,50);if(mine.length)put({p:"/b/log",hid,ev:mine.map(({hid:_,...e})=>e),b:buildsOf(mine)},j=>logged(hid,mine,j));
+    const off=shut(hid),known=off||!st.best[hid]||await proveBest(hid),ev=off?null:TEL.parcel(!!o.now);if(ev)put({p:"/e",ev:ev.ev},ev.done);
+    const mine=off||busy||!known||Date.now()<holdB?[]:st.out.filter(e=>e.hid===hid).slice(0,50);if(mine.length)put({p:"/b/log",hid,ev:mine.map(({hid:_,...e})=>e),b:buildsOf(mine),...bestOf(hid,mine)},j=>logged(hid,mine,j));
     ticketParts(p).forEach(x=>put(x,j=>{heed(hid,j&&(j.error||j.odd!==undefined||j.net!==undefined)?j:null);if(j&&j.error==="owner")setMoved(hid);if(j&&j.ok&&j.k){st.top={...st.top,[hid]:j.k};if(noTk){noTk=false;holdB=0;missB=0}}if(j&&j.ok){shown(hid,x,j);owe(hid,x,j.prove);ticketTold.forEach(f=>f(p.charId,j,x.k));if((st.owe[hid]||[]).some(o=>o.q.length))setTimeout(()=>prove(hid),1500)}}));
     const cl=st.cl[hid]||{},body=!st.moved[hid]&&o.save!==false&&(!off||Date.now()-(cl.tryT||0)>=864e5)?bodyOf(p):null,h=body&&stateOf(p);
     if(body&&(h!==cl.h||!st.rc[hid])){const z=await pack(body).catch(()=>null);late=null;st.cl[hid]={...cl,tryT:Date.now()};put({p:"/b/save",hid,...(z?{z,cid:p.charId}:{save:body}),need:st.rc[hid]?0:1},j=>copied(p,hid,h,j))}
     if(!q.length)return{ok:1,a:[]};syncT=Date.now();const j=await post("/sync",{q});if(j)GAP=(j.ease?30:15)*60e3;const a=j&&Array.isArray(j.a)?j.a:null;
     if(!a){syncHold=Date.now()+Math.max(60e3,j&&j.wait||0)}use.forEach((f,i)=>f(a?a[i]:{ok:0,error:j&&j.error||"net",wait:j&&j.wait,_status:j&&j._status||0}));return a?{ok:1,a}:{ok:0,error:"net"}};
-  const shut2=j=>SHUT.includes(j.error);   // v1.1.6h: "check": the copy holds something the game cannot make, so the server kept the one before it
+  const shut2=j=>isShut(j.error);   // v1.1.6h: "check": the copy holds something the game cannot make, so the server kept the one before it
   const copied=(p,hid,h,j)=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.cl[hid]={t:j.t||Date.now(),h,tryT:Date.now()}}else if(j&&j.error==="owner")setMoved(hid);else if(j&&j.error==="check"){st.cl[hid]={...(st.cl[hid]||{}),no:j.why||"hero"};hold(p,60*60e3)}else if(j&&shut2(j))heed(hid,j);else if(later(j)||j.error==="rate")hold(p,Math.max(j&&j.wait||0,j&&j.error==="rate"?1e3:5*60e3)+300);save()};
   const sync=(p,o={})=>{if(!p||!p.charId||TEL.state(2)!=="yes"||!TEL_URL)return Promise.resolve(null);if(syncing)return o.now?syncing.then(()=>sync(p,o)):syncing;return syncing=runSync(p,o).finally(()=>{syncing=null})};
   // a hero that has just come here: its code, its place on the board and, with it, a punishment
-  const got=(j,rc)=>{st.rc[j.hid]=rc;st.cl[j.hid]={t:j.t};delete st.owe[j.hid];if(j.off)st.off[j.hid]=j.off;else delete st.off[j.hid];held(j.hid,j)};
+  const got=(j,rc)=>{st.rc[j.hid]=rc;st.cl[j.hid]={t:j.t};delete st.owe[j.hid];if(j.off)st.off[j.hid]=j.off;else delete st.off[j.hid];if(st.best)delete st.best[j.hid];held(j.hid,j)};
   const later=j=>!j||j.error==="net"||j._status>=500;   // no answer, or a server that is busy: ask again
-  const sendHits=()=>hitting||(hitting=(async()=>{let last=null;while(st.hits.length){const v=st.hits[0],j=await post("/b/strike",{sid:v.sid,acts:v.acts,dmg:v.dmg,eng:ENGINE_VER});
+  const sendHits=()=>hitting||(hitting=(async()=>{let last=null;while(st.hits.length){const v=st.hits[0];let j;   // v1.1.6j: a long battle is fought again in parts ("more"); what is done is kept (v.p), so a lost connection does not start it over
+      for(let n=0;n<200;n++){j=await post("/b/strike",{sid:v.sid,acts:v.acts,dmg:v.dmg,eng:ENGINE_VER,parts:1,p:v.p});if(!j||!j.more)break;v.p=j.p}
       if(later(j)){last={sid:v.sid,j:{...(j||{}),ok:0,kept:1}};break}
-      st.hits=st.hits.filter(x=>x.sid!==v.sid);if(j.ok){const k=hidOf(v.cid);st.sea=st.sea||{};if(j.best!==(st.sea[k]||{}).best)seen=null;st.sea[k]={best:j.best,rank:j.rank,card:j.best===j.dmg&&j.best!==(st.sea[k]||{}).best?v.card||null:(st.sea[k]||{}).card||null}}if(j.on)st.pub[hidOf(v.cid)]={t:Date.now(),best:j.on.best||0,elem:j.on.elem,status:j.on.status,why:j.on.why||null,season:PVP_SEASON},seen=null;save();told[v.sid]=j;last={sid:v.sid,j}}return last})().finally(()=>{hitting=null}));
+      st.hits=st.hits.filter(x=>x.sid!==v.sid);if(j.ok){const k=hidOf(v.cid);st.sea=st.sea||{};if(j.best!==(st.sea[k]||{}).best)seen=null;st.sea[k]={best:j.best,rank:j.rank,card:j.best===j.dmg&&j.best!==(st.sea[k]||{}).best?v.card||null:(st.sea[k]||{}).card||null}}if(j.on)st.pub[hidOf(v.cid)]={t:Date.now(),best:j.on.best||0,elem:j.on.elem,status:j.on.status,why:j.on.why||null,season:PVP_SEASON},seen=null;save();if(paused(j.error))heed(hidOf(v.cid),j),j.error="pause";told[v.sid]=j;last={sid:v.sid,j}}return last})().finally(()=>{hitting=null}));
   if(typeof document!=="undefined"){const beat=()=>{if(due())flushAll();if(st.hits.length)sendHits()};setTimeout(beat,5e3);setInterval(beat,60e3)}
   // v1.1.6d: the clock of the server. A computer that is a minute fast turned the board a minute early, so two devices side by side showed two boards
   // An answer that took long says little about the time: the quickest ones set the clock
@@ -117,19 +127,22 @@ const BOARD=(()=>{
     // a logged Endless clear: returns the new chain to keep in the save
     clear:(p,stage)=>{const hid=hidOf(p.charId);const ch=p.boardChain||{seq:0,head:""};const seq=(ch.seq||0)+1;const t=Date.now();
       const card=heroCard(p);const gh=cardHash(card);const gi=cardFps(card);const pw=powerOf(p)|0;const h=hash28(`${ch.head||""}|${hid}|${seq}|endless|${stage}|${t}|${gh}|${pw}|${gi.join(",")}`);
-      st.out.push({hid,seq,st:stage,t,gh,gi,pw,h,ph:ch.head||""});if(st.out.length>200)st.out=st.out.slice(-200);{const g=new Set(st.out.map(e=>e.gh)),b={...(st.bld||{}),[gh]:{c:card,s:sourcesOf(p)}};st.bld=Object.fromEntries(Object.entries(b).filter(([k])=>g.has(k)).slice(-12))}save();if(due()){dueT=Date.now();flushAll()}
+      st.out.push({hid,seq,st:stage,t,gh,gi,pw,h,ph:ch.head||""});if(st.out.length>200)st.out=st.out.slice(-200);{const g=new Set(st.out.map(e=>e.gh)),b={...(st.bld||{}),[gh]:{c:card,s:sourcesOf(p)}};st.bld=Object.fromEntries(Object.entries(b).filter(([k])=>g.has(k)).slice(-12))}
+      // the battle of a new best stage. Without it (gear changed on the way) the stage does not count, but the next one will
+      if(stage>=PVP_RULES.boardFrom&&stage>((st.hi||{})[hid]||0)&&!((st.best[hid]||{}).st>=stage)){const k=p.tk,b=k&&k.s&&(k.bs||[])[k.bs.length-1],c=b&&!b.x&&b.k===`endless|${stage}`&&(k.cs||[]).find(x=>x.h===b.c);if(c)st.best[hid]={st:stage,k:k.k,b,c:c.i}}
+      save();if(due()){dueT=Date.now();flushAll()}
       return{seq,head:h,best:Math.max(ch.best||0,stage),season:PVP_SEASON}},
     flush,due,waiting:()=>st.out.length,hits:()=>st.hits.length,sendHits,
     gone:cid=>!!(st.gone||{})[hidOf(cid)],
     retire(p){late=null;const hid=hidOf(p.charId),yes=TEL.state(2)==="yes",known=st.pub[hid]||st.rc[hid]||st.cl[hid];st.gone={...(st.gone||{}),[hid]:1};
-      ["rc","pub","sent","bad","cl","sea","won","moved","odd","net","owe","back","off"].forEach(k=>{if(st[k])delete st[k][hid]});
+      ["rc","pub","sent","bad","cl","sea","won","moved","odd","net","owe","back","off","best","hi","redo"].forEach(k=>{if(st[k])delete st[k][hid]});
       if(!TEL_URL||!yes&&!known){st.out=st.out.filter(e=>e.hid!==hid);save();return Promise.resolve({ok:1})}   // nothing of it was ever sent
       st.del=[...(st.del||[]).filter(x=>x!==hid),hid];save();return drop(hid,yes?JSON.stringify({...p,era:ERA,bal:BAL,saveVersion:SAVE_VERSION}):undefined)},
     // v1.1.2: the consent event and the logged clears reach the server before the hero does (it answered "l2" when they were still queued)
     publish:(p)=>{const hid=hidOf(p.charId);return TEL.flushAll().then(()=>p.tk&&p.tk.s?null:sync(p,{now:1})).then(flushAll).then(()=>post("/b/publish",{hid,card:heroCard(p),src:sourcesOf(p),head:p.boardChain?.head||"",imp:p._imported?1:0,prog:prog(p)}))
       .then(pubAnswer).then(j=>heed(hid,j)).then(j=>{if(j&&j.ok){if(j.rc)st.rc[hid]=j.rc;st.pub[hid]={t:Date.now(),best:j.best||0,elem:p.elemId,status:j.status,why:j.why||null,season:PVP_SEASON};st.sent[hid]=sig(p);delete st.bad[hid];seen=null;save()}
         else if(j&&j.error==="card"){st.bad[hid]=String(j.why||"");save()}else if(j&&j.error==="owner")setMoved(hid);return j})},   // a refused build used to stay silent while the stage went on
-    off:cid=>st.off[hidOf(cid)]||(((st.net||{})[hidOf(cid)]||0)>Date.now()?"network":null),netTill:cid=>(st.net||{})[hidOf(cid)]||0,odd:cid=>(st.odd||{})[hidOf(cid)]||null,
+    off:cid=>{const w=st.off[hidOf(cid)];if(w&&w.startsWith("pause:"))return paused(w)?"pause":null;return w||(((st.net||{})[hidOf(cid)]||0)>Date.now()?"network":null)},offTill:cid=>{const w=st.off[hidOf(cid)]||"";return w.startsWith("pause:")?+w.slice(6):0},redo:cid=>(st.redo||{})[hidOf(cid)]||0,netTill:cid=>(st.net||{})[hidOf(cid)]||0,odd:cid=>(st.odd||{})[hidOf(cid)]||null,
     pubHeld:()=>Date.now()<holdP,bad:cid=>st.bad[hidOf(cid)]??null,
     // the Hero Board tab brings the own entry up to date without waiting for a new best (the server takes one such update every 10 minutes)
     refresh(p){const hid=hidOf(p.charId);if(!this.on()||!this.published(p.charId)||!p.boardChain?.head||st.sent[hid]===sig(p)&&(st.pub[hid]||{}).why!=="imported save")return Promise.resolve(null);
@@ -149,7 +162,7 @@ const BOARD=(()=>{
     duel:(atkCid,def)=>post("/b/duel",{atk:hidOf(atkCid),def,eng:ENGINE_VER}).then(j=>j&&j.error==="route"?post("/b/card",{hid:def}):j),
     battle:(v,win)=>post("/b/battle",{did:v.did,card:v.atk,acts:v.acts,win:win?1:0,eng:ENGINE_VER}),
     // v1.1.4: the season boss. The server starts the battle (seed), then fights it again from the skills pressed and records its own damage
-    boss(p){return(this.on()?sync(p,{now:1}):TEL.flushAll()).then(flushAll).then(sendHits).then(()=>st.hits.length?{ok:0,error:"net"}:post("/b/boss",{hid:hidOf(p.charId),card:heroCard(p),src:sourcesOf(p),eng:ENGINE_VER,agree:this.on()?1:0,prog:prog(p)}).then(j=>heed(hidOf(p.charId),j)).then(j=>{if(j&&j.error==="entry"){delete st.pub[hidOf(p.charId)];save()}return j}))},   // v1.1.6c: a hero that does not stand on the board is entered by the battle itself
+    boss(p){return(this.on()?sync(p,{now:1}):TEL.flushAll()).then(flushAll).then(sendHits).then(()=>st.hits.length?{ok:0,error:"net"}:post("/b/boss",{hid:hidOf(p.charId),card:heroCard(p),src:sourcesOf(p),eng:ENGINE_VER,agree:this.on()?1:0,prog:prog(p)}).then(j=>heed(hidOf(p.charId),j)).then(j=>{if(j&&j.error==="entry"){delete st.pub[hidOf(p.charId)];save()}return j&&paused(j.error)?{...j,error:"pause"}:j}))},   // v1.1.6c: a hero that does not stand on the board is entered by the battle itself
     // answers {kept:1} when the server cannot be reached: the result waits here and is sent again every minute and on the next start
     async strike(v,dmg){delete told[v.sid];st.hits=[...st.hits.filter(x=>x.sid!==v.sid),{sid:v.sid,acts:v.acts,dmg,cid:v.cid,card:v.card,t:Date.now()}].slice(-5);save();let r=null;
       for(let i=0;i<3;i++){r=await sendHits();if(told[v.sid]||!r)break;if(i<2)await new Promise(d=>setTimeout(d,4000))}
@@ -189,7 +202,7 @@ const BOARD=(()=>{
     // v1.1.6c: the hero is played on here, with what this browser has: it is held by this browser again and its copy is replaced by the next one
     claim(cid){const hid=hidOf(cid),rc=st.rc[hid],back=()=>this.backTill(cid)>Date.now()?this.fetchBack(cid):Promise.resolve({ok:0,error:"code"});if(!rc)return back();
       return this.take(rc).then(j=>j&&j.error==="nosave"?post("/b/recover",{hid,rc}).then(k=>{if(k&&k.ok)held(hid,k);return k}):j&&j.error==="code"?back():j)},
-    shutNow:cid=>shut(hidOf(cid)),owes:cid=>(st.owe[hidOf(cid)]||[]).reduce((n,o)=>n+o.q.length,0),forgetLocal:()=>{st.rc={};st.top={};st.odd={};st.owe={};st.pub={};st.sent={};st.bad={};st.cl={};st.out=[];st.hits=[];save()},
+    shutNow:cid=>shut(hidOf(cid)),owes:cid=>(st.owe[hidOf(cid)]||[]).reduce((n,o)=>n+o.q.length,0),forgetLocal:()=>{st.rc={};st.top={};st.odd={};st.owe={};st.best={};st.hi={};st.redo={};st.pub={};st.sent={};st.bad={};st.cl={};st.out=[];st.hits=[];save()},
     recover:(cid,code)=>{const hid=hidOf(cid);return post("/b/recover",{hid,rc:String(code||"").trim().toUpperCase()}).then(j=>{if(j&&j.ok){st.rc[hid]=String(code).trim().toUpperCase();save()}return j})},
   };
 })();

@@ -13,9 +13,16 @@ function newSeason(player,opt={}){
 const seasonDmg=s=>{const e=s.enemies&&s.enemies[0];return e?e.maxHp-e.hp:0};
 function seasonOver(s){return{...s,phase:"season_end",autoMode:false,seaResult:{dmg:seasonDmg(s),turns:s._playerTurns||0}}}
 // after every action: the battle ends when the hero falls or the turn limit is reached
-function seasonStep(s){return s.phase==="dead"||(s.phase==="combat"&&(s.enemies[0].turnN||0)>=SEASON.maxTurns)?seasonOver(s):s}
+function seasonStep(s){return s.phase==="dead"||(s.phase==="combat"&&((s.enemies[0].turnN||0)>=SEASON.maxTurns||s.sea.acts.length>=SEASON.maxActs))?seasonOver(s):s}
+// v1.1.6j: in parts, for a long battle takes more than the server may work at once. seasonOpen gives the first state, seasonPart fights on for at most n skills; between two parts the state
+// may travel as JSON (seasonPack). A fast hero uses many hundred skills before the last turn of the boss: a battle of 605 was refused while the limit stood at 400
+// a hero that keeps pushing the boss back meets it seldom: lawful battles of 5,968 and 11,000 skills are known, and some would never end. They end at SEASON.maxActs and count
+const SEASON_ACTS={test:a=>typeof a==="string"&&a.length<=SEASON.maxActs&&/^[0-2]*$/.test(a)};
+function seasonOpen({card,seed}){const s=newSeason({},{card,seed});return s?{s:seasonStep(s),at:0}:{why:"card"}}
+function seasonPart(o,acts,n=1/0){let{s,at}=o;const z=Math.min(acts.length,at+n);if(at&&s.sea.acts.length!==at)s={...s,sea:{...s.sea,acts:acts.slice(0,at)}};   // seasonPack leaves the skills out
+  for(;at<z;at++){if(s.phase!=="combat")return{done:1,error:"extra"};const r=executeSkill(s,+acts[at]);if(r===s)return{done:1,error:"skill",at};s=r}
+  return at<acts.length?{s,at}:s.phase==="season_end"?{done:1,ok:true,res:s.seaResult}:{done:1,error:"unfinished"}}
+const seasonPack=o=>JSON.stringify({s:{...o.s,log:[],reports:[],sea:{...o.s.sea,acts:""}},at:o.at});
 function replaySeason({card,seed,acts}){
-  if(typeof acts!=="string"||!/^[0-2]{0,400}$/.test(acts))return{error:"acts"};
-  let s=newSeason({},{card,seed});if(!s)return{error:"card"};s=seasonStep(s);
-  for(let i=0;i<acts.length;i++){if(s.phase!=="combat")return{error:"extra"};const r=executeSkill(s,+acts[i]);if(r===s)return{error:"skill",at:i};s=r}
-  return s.phase==="season_end"?{ok:true,res:s.seaResult}:{error:"unfinished"}}
+  if(typeof acts!=="string"||!SEASON_ACTS.test(acts))return{error:"acts"};
+  const o=seasonOpen({card,seed});if(!o.s)return{error:"card"};const{ok,res,error,at}=seasonPart(o,acts);return ok?{ok,res}:at==null?{error}:{error,at}}

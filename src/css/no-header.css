@@ -39,7 +39,7 @@
 /* Settings on computers and tablets: a sign without a frame at the far right */
 @media (min-width:721px) and (min-height:501px){
   .hub>.hub-nav{position:relative;padding-left:12px;padding-right:58px}.hub-nav .nav-end{position:static}
-  .hub-nav .nav-set{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}
+  .hub-nav .nav-set{position:absolute;right:12px;top:calc(50% - 20px);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}
   .hub-nav .nav-set:hover,.hub-nav .nav-set.on{border-color:var(--line-strong)}
 }
 @media (min-width:1300px) and (min-height:501px){.hub>.hub-nav{padding-inline:max(60px,calc((100% - 1230px) / 2))}}

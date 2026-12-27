@@ -70,7 +70,7 @@ try:
         check("it plays on with the same ticket", play(a) == 3); a.evaluate("()=>{const s=JSON.parse(localStorage.homa_board);localStorage.homa_board=JSON.stringify(s)}"); fresh(a); sync(a); a.wait_for_timeout(400); x = tks(A)[-1]
         check("told again, the ticket holds all of it", x["k"] == k and x["n"] == 30 and x["log"] == '["endless|6:1-5*6"]' and src_of(A)["k"] == k + 1, x); edit(a, best_new(k)); j = boss(a); check("and every piece of it is known", j.get("ok") == 1 and not j.get("strange"), j)
         # an older copy of the hero is loaded: it cannot draw the same ticket twice
-        was = json.dumps(sv(a)); play(a); sync(a); play(a); sync(a); a.wait_for_timeout(300); k = src_of(A)["k"]; a.evaluate("s=>localStorage.setItem('homa_save',s)", was); fresh(a); sync(a); a.wait_for_timeout(300); check("an older save goes on with a new ticket", src_of(A)["k"] > k and sv(a)["tk"].get("nx", {}).get("k", sv(a)["tk"]["k"]) == src_of(A)["k"], (k, src_of(A), sv(a)["tk"]))
+        was = json.dumps(sv(a)); play(a); sync(a); play(a); sync(a); a.wait_for_timeout(300); k = src_of(A)["k"]; a.evaluate("s=>localStorage.setItem('homa_save',s)", was); fresh(a); sync(a); a.wait_for_timeout(300); check("an older save goes on with the ticket that is open: leaving one brings no other dice", src_of(A)["k"] == k and sv(a)["tk"].get("nx", {}).get("k", sv(a)["tk"]["k"]) == src_of(A)["k"], (k, src_of(A), sv(a)["tk"]))
         # an update of the game changes the rules of drops: what was begun before is only looked up
         play(a); edit(a, "p=>{p.tk.v='1.0/0'}"); play(a); k = sv(a)["tk"]["k"]; check("a ticket from before an update is marked", sv(a)["tk"]["v"] == "mix" and not sv(a)["tk"]["bs"], sv(a)["tk"]["v"]); sync(a); a.wait_for_timeout(300); edit(a, best_new(k)); j = boss(a); check("its pieces count", tks(A)[-1]["st"] is None and tks(A)[-1]["v"] == "mix" and not j.get("strange"), (j, tks(A)[-1]))
         # ---- claims that cannot be true
@@ -81,9 +81,9 @@ try:
         for i in range(2):
             k = src_of(A)["k"]; later(600e3); r = a.evaluate("""async([T,h,k])=>{const p=loadFromLS(),c=JSON.stringify({...heroCard(p),name:undefined,code:undefined,av:undefined}),b={i:0,n0:0,k:'endless|40',c:seedOf(c),l:[p.cl,p.exp,p.masteryLv,p.masteryExp],a:'0'};
               return(0,eval)(T)([h,{k,log:['endless|31:1-5','endless|40:1-5'].slice(1),bs:[b],cs:[{h:seedOf(c),i:c}]}])}""", [T, A, k])["a"][0]
-        check("battles that end differently when fought again take the hero off the board", r.get("error") == "replay" and row(A)["status"] == "removed" and row(A)["why"] == "replay" and src_of(A)["bad"] == 3, (r, row(A), src_of(A)))
+        check("battles that end differently when fought again take the hero off the board", r.get("error", "").startswith("pause:") and row(A)["status"] == "removed" and row(A)["why"] == r["error"] and row(A)["sea"] == 0, (r, row(A), src_of(A)))
         fresh(a); a.wait_for_selector(".win h2, .win", timeout=9000); a.wait_for_timeout(800); txt = a.locator('[role="alertdialog"]').inner_text(); check("the player is told, with a way on", ("bị loại khỏi" in txt or "taken off the Hero Board" in txt), txt); pic(a, "barred")
-        a.locator('[role="alertdialog"] .btn--primary').click(); a.wait_for_timeout(500); check("starting again asks before it deletes", a.locator(".win").count() >= 1); pic(a, "restart")
+        a.locator('[role="alertdialog"] .btn--primary').click(); a.wait_for_timeout(500); check("the hero is kept: it may come back after a week", a.locator(".win").count() == 0 and a.evaluate("()=>!!loadFromLS()"))
         errs = [e for x in g for e in x.errors if not any(k in e for k in ("400", "403", "404", "409", "429", "503", "ERR_FAILED"))]; check("no page errors", not errs, errs[:3])
 finally: srv.kill()
 print("ALL PASS" if ok else "SOME FAILED"); sys.exit(0 if ok else 1)
