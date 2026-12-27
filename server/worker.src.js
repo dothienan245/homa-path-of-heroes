@@ -1,4 +1,4 @@
-// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.7
+// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.7b
 // v1.1.5d: it is part of the Worker con-duong-anh-hung, together with the game's files (wrangler.jsonc). Cloudflare answers with a file when there is one and
 // asks this code for everything else. The older Worker homa-telemetry only passes on what open tabs of older games still send there (server/forward.js).
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
@@ -20,10 +20,10 @@ const GAME_VER = /*{{ver}}*/"";           // the version of the game this server
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 const ERA = 2;                          // saves of an earlier era are refused
 // v1.1.6d — one question when a copy of this Worker starts instead of a dozen "create if missing": row 4 of the table eras says that the tables of v1.1.6d are there
-const NEW_SQL = /*{{schema}}*/[], NEW_E = /*{{schema_e}}*/[], NEW_G = /*{{schema_g}}*/[], NEW_H = /*{{schema_h}}*/[], NEW_I = /*{{schema_i}}*/[], NEW_J = /*{{schema_j}}*/[];   // v1.1.6e: row 6; v1.1.6g: row 8; v1.1.6h: row 9
+const NEW_SQL = /*{{schema}}*/[], NEW_E = /*{{schema_e}}*/[], NEW_G = /*{{schema_g}}*/[], NEW_H = /*{{schema_h}}*/[], NEW_I = /*{{schema_i}}*/[], NEW_J = /*{{schema_j}}*/[], NEW_K = /*{{schema_k}}*/[];   // v1.1.6e: row 6; v1.1.6g: row 8; v1.1.6h: row 9
 let made = null;
 const eraReady = env => made || (made = (async () => {
-  const have = new Set(((await env.DB.prepare("SELECT n FROM eras WHERE n IN (4, 6, 7, 8, 9, 10, 11)").all()).results || []).map(x => x.n));
+  const have = new Set(((await env.DB.prepare("SELECT n FROM eras WHERE n IN (4, 6, 7, 8, 9, 10, 11, 12)").all()).results || []).map(x => x.n));
   if (!have.has(4)) await madeD(env); if (!have.has(6)) await env.DB.batch([...NEW_E.map(q => env.DB.prepare(q)), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (6, ?)").bind(Date.now())]);
   // v1.1.6f: tickets of honest heroes that were marked as a jump only because a stage fell between two of them (see ticket): their gear is known again. Once
   if (!have.has(7)) await env.DB.batch([env.DB.prepare("UPDATE tickets SET st = NULL WHERE st = 'jump' AND hid IN (SELECT s.hid FROM sources s JOIN heroes h ON h.hid = s.hid WHERE s.bad = 0 AND s.ok > 0 AND h.status = 'ok')"), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (7, ?)").bind(Date.now())]);
@@ -40,6 +40,11 @@ const eraReady = env => made || (made = (async () => {
   // says so, and it holds the bar in place until the season is over, also in a browser that took such a hero with its code
   if (!have.has(11)) await env.DB.batch([...NEW_J.map(q => env.DB.prepare(q)), env.DB.prepare("INSERT OR IGNORE INTO todo (k, j) SELECT sid, NULL FROM bossruns WHERE st = 2 AND note = 'acts' AND length(acts) > 400"),
     env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (11, ?)").bind(Date.now())]);
+  // v1.1.7b: one rule for everybody (Ân, 28 December). Battles recorded before the limit of 400 turns count with their first 400 as well: what they were is kept in trims, then they go
+  // the way of the refused ones (see again)
+  if (!have.has(12)) { const max = ENGINE.SEASON.maxActs; await env.DB.batch([...NEW_K.map(q => env.DB.prepare(q)),
+    env.DB.prepare("INSERT OR IGNORE INTO trims (sid, hid, season, t, turns, dmg, sea, acts) SELECT b.sid, b.hid, h.season, ?, b.turns, b.dmg, h.sea, b.acts FROM bossruns b JOIN heroes h ON h.hid = b.hid WHERE b.st = 1 AND b.turns > ? AND b.acts IS NOT NULL AND h.season = ?").bind(Date.now(), max, SEASON),
+    env.DB.prepare("INSERT OR IGNORE INTO todo (k, j) SELECT sid, NULL FROM bossruns WHERE st = 1 AND turns > ? AND acts IS NOT NULL AND card IS NOT NULL").bind(max), env.DB.prepare("INSERT OR IGNORE INTO eras (n, t) VALUES (12, ?)").bind(Date.now())]) }
   return true;
 })().catch(e => { made = null; throw e }));
 // v1.1.6h: tables for cases, older copies and so on (schema.sql), three indexes less, and a case for every hero punished before there were any
@@ -330,10 +335,13 @@ const asFought = x => { const c = x && x.sea > 0 && cardOf(x.bc); if (x) { delet
 // v1.1.6j: battles that a mistake of the server had refused (table todo) are fought again here, a part every time a new list is made, and recorded as they would have been then
 let rested = false;
 async function again(env) {
-  if (rested) return; const x = await env.DB.prepare("SELECT t.k, t.j, b.hid, b.card, b.seed, b.acts, b.t, b.st, h.sea, h.status FROM todo t LEFT JOIN bossruns b ON b.sid = t.k LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ? LIMIT 1").bind(SEASON).first(); if (!x) { rested = true; return }
-  const gone = env.DB.prepare("DELETE FROM todo WHERE k = ?").bind(x.k); const a = ENGINE.seasonCut(x.acts), was = x.j ? JSON.parse(x.j) : null; if (x.st !== 2 || !x.card || !a || !ENGINE.SEASON_ACTS.test(a) || x.status !== "ok") return void await gone.run();
+  if (rested) return; const x = await env.DB.prepare("SELECT t.k, t.j, b.hid, b.card, b.seed, b.acts, b.t, b.st, b.turns, h.sea, h.status FROM todo t LEFT JOIN bossruns b ON b.sid = t.k LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ? ORDER BY b.st LIMIT 1").bind(SEASON).first(); if (!x) { rested = true; return }
+  const gone = env.DB.prepare("DELETE FROM todo WHERE k = ?").bind(x.k); const a = ENGINE.seasonCut(x.acts), was = x.j ? JSON.parse(x.j) : null, trim = x.st === 1 && x.turns > ENGINE.SEASON.maxActs; if (x.st !== 2 && !trim || !x.card || !a || !ENGINE.SEASON_ACTS.test(a) || x.status !== "ok") return void await gone.run();
   const o = was && was.at <= a.length ? was : ENGINE.seasonOpen({ card: JSON.parse(x.card), seed: x.seed }), r = o.s ? ENGINE.seasonPart(o, a, SEA_PART) : { done: 1 };
   if (!r.done) return void await env.DB.prepare("UPDATE todo SET j = ? WHERE k = ?").bind(ENGINE.seasonPack(r), x.k).run();
+  // v1.1.7b: a battle on record is worth its first 400 turns; the hero keeps the best of what it did within them
+  if (trim) return void await env.DB.batch([gone, ...(r.ok ? [env.DB.prepare("UPDATE bossruns SET dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 1").bind(r.res.dmg, r.res.turns, a, x.k),
+    env.DB.prepare("UPDATE heroes SET sea = (SELECT MAX(dmg) FROM bossruns WHERE hid = ?1 AND st = 1 AND turns <= ?2), seat = ?3 WHERE hid = ?1 AND season = ?4").bind(x.hid, ENGINE.SEASON.maxActs, x.t, SEASON)] : [])]);
   const top = r.ok && r.res.dmg > (x.sea || 0);
   await env.DB.batch([gone, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(x.hid), env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ?, note = NULL WHERE sid = ? AND st = 2").bind(r.res.dmg, r.res.turns, a, x.k),
     env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND status = 'ok' AND COALESCE(sea, 0) < ?").bind(r.res.dmg, x.t, x.hid, SEASON, r.res.dmg)] : [])]);
@@ -698,7 +706,7 @@ async function boardPost(path, d, env, origin, now, ver) {
       env.DB.prepare("INSERT INTO retired (hid, pid, ver, t, elem, cl, best, sea, card, data) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(hid) DO NOTHING")
         .bind(hid, d.id, ver, now, keep ? (h ? h.elem : p ? p.elemId : null) : null, keep ? (h ? h.cl : p ? p.cl | 0 : null) : null, keep ? (h ? h.best : p && p.achievements ? p.achievements.endlessBest | 0 : null) : null, keep && h ? h.sea : null, keep && h ? nameless(h.card) : null, data),
       env.DB.prepare("DELETE FROM saves WHERE hid = ? AND pid = ?").bind(hid, d.id), env.DB.prepare("DELETE FROM heads WHERE hid = ?").bind(hid),
-      env.DB.prepare("DELETE FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM tickets WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM proofs WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM fresh WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM copies WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM moves WHERE hid = ?").bind(hid),
+      env.DB.prepare("DELETE FROM sources WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM tickets WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM proofs WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM fresh WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM copies WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM moves WHERE hid = ?").bind(hid), env.DB.prepare("DELETE FROM trims WHERE hid = ?").bind(hid),
       // the next hero of this browser begins clean, once: only for a punishment from before v1.1.6j. Since then the browser stays off until the season is over
       env.DB.prepare("INSERT OR IGNORE INTO pardons (pid, season, t) SELECT pid, ?, ? FROM clocks WHERE pid = ? AND bad IN (1, 2) AND t < (SELECT t FROM eras WHERE n = 11)").bind(SEASON, now, d.id), env.DB.prepare("DELETE FROM clocks WHERE pid = ? AND (bad = 0 OR bad < 3 AND t < (SELECT t FROM eras WHERE n = 11))").bind(d.id),
       ...(keep ? [env.DB.prepare("UPDATE heroes SET status = 'removed', why = 'deleted', name = '', code = '', card = NULL, nxt = NULL, rc = NULL, upd = ? WHERE hid = ? AND pid = ?").bind(now, hid, d.id),
@@ -1079,7 +1087,7 @@ async function one(path, d, env, origin, now, ver) {
         env.DB.prepare("DELETE FROM bossruns WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM saves WHERE pid = ?").bind(d.id),
         env.DB.prepare("DELETE FROM retired WHERE pid = ?").bind(d.id),
-        ...(hs.results || []).map(r => env.DB.prepare("DELETE FROM heads WHERE hid = ?").bind(r.hid)),
+        ...(hs.results || []).flatMap(r => ["heads", "trims"].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE hid = ?`).bind(r.hid))),
         env.DB.prepare("DELETE FROM heroes WHERE pid = ?").bind(d.id)]);
       heard.delete(d.id); return json({ ok: 1 }, origin);
     }
@@ -1118,7 +1126,7 @@ export default {
       env.DB.prepare("DELETE FROM saves WHERE t < ?").bind(ago(330)), env.DB.prepare("DELETE FROM copies WHERE hid NOT IN (SELECT hid FROM saves)"), env.DB.prepare("DELETE FROM moves WHERE t < ?").bind(now - BACK),
       env.DB.prepare("DELETE FROM faults WHERE last < ?").bind(ago(60)), env.DB.prepare("DELETE FROM gauge WHERE day < ?").bind(Math.floor(now / DAY) - 60),
       // v1.1.6h: the record of a punishment goes with its season
-      env.DB.prepare("DELETE FROM marks WHERE hid IN (SELECT hid FROM cases WHERE season != ?)").bind(SEASON), env.DB.prepare("DELETE FROM cases WHERE season != ?").bind(SEASON)]);
+      env.DB.prepare("DELETE FROM marks WHERE hid IN (SELECT hid FROM cases WHERE season != ?)").bind(SEASON), env.DB.prepare("DELETE FROM cases WHERE season != ?").bind(SEASON), env.DB.prepare("DELETE FROM trims WHERE season != ?").bind(SEASON)]);
     // v1.1.6h: three days after a punishment the heavy rows of that hero go. The case, the marks, its line in heroes and its newest copy stay: enough to know it again, and for its player to go on
     await nightCheck(env, now).catch(e => console.error(e)); await env.DB.prepare("DELETE FROM checks WHERE hid NOT IN (SELECT hid FROM heroes WHERE season = ? AND status = 'ok')").bind(SEASON).run();   // v1.1.6i
     const of = "SELECT hid FROM cases WHERE light = 0 AND t < ?1";

@@ -10,6 +10,7 @@ const BOARD=(()=>{
   // v1.1.5b: the lists begin again with the new balance. Codes and copies of saves stay; clears still waiting go out as usual, so the chain is not broken
   if(st.sn!==PVP_SEASON){st.sn=PVP_SEASON;st.pub={};st.sent={};st.bad={};st.sea={};st.hits=[];st.best={};st.hi={};st.redo={};save()}
   const hidOf=cid=>hash28("poh-hero:"+cid),SHUT=["clock","replay","forged","locked"],paused=w=>typeof w==="string"&&w.startsWith("pause:")&&+w.slice(6)>Date.now(),isShut=w=>SHUT.includes(w)||paused(w),shut=hid=>isShut((st.off||{})[hid]);   // v1.1.6j: "pause:" and until when: off the board for a week
+  if(!st.cut){st.cut=1;Object.values(st.sea||{}).forEach(x=>{x.old=1});save()}   // v1.1.7b: scores were counted anew: until the next battle the board knows better than this browser
   if(st.cloudOff){delete st.cloudOff;save()}   // v1.1.6h: the copy belongs to what the player agrees to; there is no switch of its own any more
   let leaving=false;   // v1.1.6c: the page is being left: small parcels are sent in a way that outlives it (browsers allow 64 KB)
   const post=(path,o)=>{const body=JSON.stringify({v:TEL_VER,g:CHANGE_LOGS[0].ver,era:ERA,id:TEL.id(),n:Date.now(),...(TEL.netOk()?{nt:1}:{}),...o});return fetch(TEL_URL+path,{method:"POST",body,headers:{"content-type":"text/plain"},...(leaving&&body.length<6e4?{keepalive:true}:{})})

@@ -1,7 +1,9 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.7b",date:"28/12/2026",changes:[
+    {cat:"Hero Board",items:["Every score with the season boss follows the 400-turn limit now. Battles recorded earlier with more turns count with their first 400, so all heroes compete by the same rule"]}]},
   {ver:"v1.1.7",date:"28/12/2026",changes:[
-    {cat:"Season boss",items:["A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded. Records already on the board stay as they are", "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked"]},
+    {cat:"Season boss",items:["A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded", "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked"]},
     {cat:"Interface",items:["The Encyclopedia is a book beside Settings instead of a tab, on every screen and in battle. Key Y opens it as before", "Skills, loadouts and the materials of the Shop are easier to hit on touch screens"]},
     {cat:"Fixes",items:["On phones, holding a skill or tapping an effect in battle opens its description again. Since v1.1.6i it could stop the whole game"]}]},
   {ver:"v1.1.6j",date:"27/12/2026",changes:[

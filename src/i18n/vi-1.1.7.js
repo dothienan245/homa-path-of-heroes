@@ -1,6 +1,7 @@
 // v1.1.7
 Object.assign(I18N_VI,{
- "A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded. Records already on the board stay as they are": "Mỗi trận kéo dài tối đa 400 lượt của bạn, thanh lượt đánh có đếm. Tới đó trận kết thúc và được ghi. Điểm đã có trên bảng được giữ nguyên",
+ "Every score with the season boss follows the 400-turn limit now. Battles recorded earlier with more turns count with their first 400, so all heroes compete by the same rule": "Mọi điểm boss mùa nay đều theo giới hạn 400 lượt. Các trận đã ghi trước đó mà dài hơn được tính 400 lượt đầu, để mọi nhân vật thi cùng một luật",
+ "A battle lasts at most 400 turns of yours; the turn bar counts them. It ends there and is recorded": "Mỗi trận kéo dài tối đa 400 lượt của bạn, thanh lượt đánh có đếm. Tới đó trận kết thúc và được ghi",
  "Of battles that took longer, the first 400 turns count. That also holds for the two that were still being checked": "Trận đánh dài hơn được tính 400 lượt đầu. Hai trận còn đang được chấm lại cũng tính như vậy",
  "The Encyclopedia is a book beside Settings instead of a tab, on every screen and in battle. Key Y opens it as before": "Bách khoa là biểu tượng quyển sách cạnh Cài đặt, không còn là một tab, ở mọi màn hình và cả trong trận. Phím Y vẫn mở như trước",
  "Skills, loadouts and the materials of the Shop are easier to hit on touch screens": "Chiêu, phối đồ và nguyên liệu trong Cửa hàng dễ chạm trúng hơn trên màn hình cảm ứng",

@@ -94,7 +94,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
   const down=seaT&&(seaT.error||!Array.isArray(seaT.top)),rows=useMemo(()=>(seaT?.top||[]).filter(x=>x.sea>0).slice(0,20),[seaT]);
   const rankOf=x=>{const i=rows.findIndex(y=>y.hid===x.hid);return i<0?x.rank||null:i+1};
   const pod=wide&&rows.length>2;const showBoss=sel==="boss",why=shut?"Locked during another battle.":best<SEASON.from?`Opens when you clear Endless stage ${SEASON.from}.`:!player.martial?"Wear a martial art first.":null;
-  const seaRow=rows.findIndex(x=>x.hid===myHid),own0=BOARD.sea(player.charId),own=own0&&BOARD.off(player.charId)?{...own0,rank:null}:own0,seaMe=seaRow>=0?{best:Math.max(rows[seaRow].sea,own?.best||0),rank:seaRow+1}:own;
+  const seaRow=rows.findIndex(x=>x.hid===myHid),own0=BOARD.sea(player.charId),own=own0&&BOARD.off(player.charId)?{...own0,rank:null}:own0,seaMe=seaRow>=0?{best:own&&!own.old?Math.max(rows[seaRow].sea,own.best):rows[seaRow].sea,rank:seaRow+1}:own;
   // below the twentieth place the own hero still has its line under the table
   const me=useMemo(()=>{if(seaRow>=0||!seaMe||!l2)return null;const b=seaMe.card,c=b?{...b,av:player.av||null}:heroCard(player);return{hid:myHid,name:player.heroName,code:player.heroCode,elem:c.elem,cl:c.cl||1,best,pw:b?pvpPower(heroFromCard(b)):pw,sea:seaMe.best,rank:seaMe.rank>20?seaMe.rank:null,card:c}},[seaRow,seaMe?.best,seaMe?.rank,player,l2]);
   const cur=sel&&sel!=="boss"?rows.find(x=>x.hid===sel)||(me&&me.hid===sel?me:null):null;
