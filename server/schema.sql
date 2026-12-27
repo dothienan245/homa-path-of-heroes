@@ -104,4 +104,8 @@ CREATE TABLE IF NOT EXISTS faults (k TEXT PRIMARY KEY, ver TEXT, br TEXT, msg TE
 CREATE TABLE IF NOT EXISTS gauge (day INTEGER PRIMARY KEY, w INTEGER DEFAULT 0, c INTEGER DEFAULT 0) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS saves_who ON saves (pid);
 -- <<<
+-- >>> new in v1.1.6i (the Worker runs this part once)
+-- heroes with a mark on the board, looked at every midnight. t = since when, n = battles fought again by then, done = when the mark went, gi = what it wore then (cardFps)
+CREATE TABLE IF NOT EXISTS checks (hid TEXT PRIMARY KEY, t INTEGER, n INTEGER DEFAULT 0, done INTEGER DEFAULT 0, gi TEXT) WITHOUT ROWID;
+-- <<<
 INSERT OR IGNORE INTO eras (n, t) VALUES (2, 0), (3, 0);

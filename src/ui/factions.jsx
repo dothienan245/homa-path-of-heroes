@@ -17,7 +17,6 @@ function FactionView({player,onChangeFaction,onNews}){
     <div className={`panel fac-detail el--${sel}`}>
       <div className="fd-id"><div className="fd-t"><div className="fd-name">{FACTION_INFO[sel]?.name||`${e.name} Faction`}</div><div className="fs-sm c-2">{FACTION_INFO[sel]?.role}</div></div>
         <div className="fd-lv">{(isOwn||lv>0)&&<React.Fragment><b>{`Proficiency Lv.${lv}`}</b><span>{getElemTitle(sel,lv)}</span></React.Fragment>}</div><HelpBtn k="b:prof"/></div>
-      <p className="fs-sm c-1 fd-line">{FACTION_INFO[sel]?.line}</p>
       {isOwn?<div className="fd-xp"><div className="fd-bar" role="progressbar" aria-valuenow={exp} aria-valuemax={need||1}><div style={{width:`${need?Math.min(100,exp/need*100):100}%`}}/></div><span className="fs-xs c-2" data-notr>{need?`${exp} / ${need}`:"MAX"}</span></div>
         :<div className="fd-join">{onChangeFaction?<button className="btn btn--primary" disabled={!stones} onClick={()=>onChangeFaction(sel)}>{`Join · 1 Attunement Stone (have ${stones})`}</button>
             :<span className="fs-sm c-2">Change faction from the main menu.</span>}
@@ -43,4 +42,4 @@ function FacSpine({sel,lv,next}){const e=ELEM_MAP[sel],[ref,b]=useBox();
   const d=useMemo(()=>{if(!b)return null;const X=b.h>380?26:15,f=b.h>380?1:.5,y=l=>b.h*(l/10-.5)/10,pt=(p,q)=>{const P=[];for(let k=0;k<=60;k++){const v=p+(q-p)*k/60;P.push([X+Math.sin(v/9)*2*f,v])}return P},at=Math.min(100,lv);
     return{rest:inkBrush(pt(y(Math.max(6,at)),y(100)),4*f,3*f,7,.4,8),done:at>=6?inkBrush(pt(y(6),y(at)),13*f,8*f,5,.4,8):null}},[b&&b.w,b&&b.h,lv]);
   return <div className="fd-ms" ref={ref}>{d&&<Ink><path className="ink-1" d={d.rest}/>{d.done&&<path className="ink-c" d={d.done}/>}</Ink>}
-    {(e.masteryBonus||[]).map(mb=>{const got=lv>=mb.lv,ri=FAC_RANK_LV.indexOf(mb.lv);return <div key={mb.lv} className={`fd-m${got?" got":""}${mb.lv===next?" next":""}${ri<0?" sm":""}`}><span className="fd-ml">{mb.lv}</span><span className="fd-mt">{mb.desc}</span>{ri>=0&&<b>{ELEM_TITLES[sel][ri]}</b>}</div>})}</div>}
+    {(e.masteryBonus||[]).map(mb=>{const got=lv>=mb.lv,ri=FAC_RANK_LV.indexOf(mb.lv);return <div key={mb.lv} className={`fd-m${got?" got":""}${mb.lv===next?" next":""}${ri<0?" sm":""}`}><span className="fd-ml">{mb.lv}</span><span className="fd-mt">{mb.desc}</span>{ri>=0&&mb.lv===(next||0)&&<b>{ELEM_TITLES[sel][ri]}</b>}</div>})}</div>}

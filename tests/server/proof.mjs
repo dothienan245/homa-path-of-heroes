@@ -21,7 +21,7 @@ const hand = async (h, t, pr, { skip = () => false, max = 120 } = {}) => { const
 // several battles on one ticket
 function row(seed, k, n, from = 0, min = 5, max = 400) { let t = E.newTicket(k, seed), D = L.dice(5e7 + from * 7919), h = L.randomHero(E, D), won = 0; for (let i = 0; i < 400 && won < n; i++) { let s = E.farmRun({ ...h, tk: t }, D.int(1, Math.max(1, h.cl >> 1)), 1), q = 0; while (q++ < 3000 && !["dead", "farm_done"].includes(s.phase)) s = E.stepRun(s, E.autoChoose, take);
     const b = s.tk.bs[s.tk.bs.length - 1]; if (s.phase !== "farm_done" || !b || b.x || b.a.length < min || b.a.length > max) { if (s.phase !== "farm_done") { t = { ...s.tk }; h = L.randomHero(E, D) } else { t = s.tk; won++ } continue } t = s.tk; won++ } return JSON.parse(JSON.stringify(t)) }
-const writes = async f => { const c = async () => (await sql("SELECT total_changes() n"))[0].n, a = await c(); await f(); return await c() - a };
+const writes = async f => { const c = async () => (await sql("SELECT total_changes() n, (SELECT COALESCE(SUM(c), 0) FROM gauge) g"))[0], a = await c(); await f(); const b = await c(); return b.n - a.n - (b.g > a.g ? 1 : 0) };   // v1.1.6i: the meter of the day is not counted
 try {
   { const [h, j] = await start(), t = fight(j.s, 5, 45), r = await tell(h, { ...t, k: 1 }), s = await src(h); check("a short battle is fought again at once", r.ok === 1 && r.prove.l.length === 0 && s.ok === 1 && s.bad === 0, [r, s]) }
   { const [h, j] = await start(), t = fight(j.s, 150, 400), r = await tell(h, { ...t, k: 1 }); check(`a long one (${t.bs[0].a.length} skills) is asked for`, r.prove.l.length === 1 && (await src(h)).ok === 0, r);

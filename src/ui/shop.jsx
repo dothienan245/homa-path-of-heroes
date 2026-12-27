@@ -17,7 +17,7 @@ function ShopView({player,onBuy}){
   return <div className="shop">
     <div className="panel shop-gear"><div className="shop-t"><div className="panel-t">Gear of your choice</div><HelpBtn k="c:hunt"/><span className="shop-ess" title="Trophies">✦ <b data-notr>{ess}</b></span></div>
       <div className="shop-sets" role="radiogroup" aria-label="Set">{shopSetGroups().flatMap(x=>x.sets).map(sid=>{const st=SET_MAP[sid];return <button key={sid} role="radio" aria-checked={set===sid} className={`btn shop-set${set===sid?" is-sel":""}`} onClick={()=>setSet(sid)} title={setSteps(st).map(([n,b])=>`${n}: ${b.desc}`).join(" · ")}>
-        <GearPic set={sid} slot={slot} glyph={st.icon}/><span className="shop-sn">{st.name}</span></button>})}</div>
+        <GearPic set={sid} slot={slot} glyph={st.icon}/><span className="shop-sn">{st.name}</span><span className="shop-si" data-notr aria-hidden="true">{st.icon}</span></button>})}</div>
       <div className="shop-ch"><div className="seg" aria-label="Slot">{EQUIP_SLOTS.map(sl=><button key={sl.id} className={`btn${slot===sl.id?" is-sel":""}`} onClick={()=>setSlot(sl.id)}><span>{sl.icon}</span><span className="shop-sl">{sl.name}</span></button>)}</div>
         <div className="seg" aria-label="Rarity">{["epic","legend","mythic"].map(r=>{const lk=shopLock(player,set,r);return <button key={r} className={`btn r--${r} shop-rar${rar===r?" is-sel":""}`} onClick={()=>setRar(r)}>
           <span>{R_NAME[r]}</span>{lk&&<span aria-label="Locked">🔒</span>}</button>})}</div></div></div>
@@ -27,7 +27,7 @@ function ShopView({player,onBuy}){
       {lock&&<div className="fs-sm c-d">{`Locked: ${lock}`}</div>}
       <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy({buy:{rarity:rar,slot,setId:set}},price)}>{`Buy · ✦${price}`}</button></div>
     <div className="panel shop-m"><div className="panel-t">Materials</div>
-      <div className="shop-mats">{SHOP_MATS.map(x=><div key={x.k} className="inset shop-mat"><span className="fs-lg">{x.i}</span><span className="f1"><span>{x.n}</span><span className="fs-xs c-2">{`Owned ${ownedMat(player,x.k)}`}</span></span>
+      <div className="shop-mats">{SHOP_MATS.map(x=><div key={x.k} className="inset shop-mat"><span className="fs-lg">{x.i}</span><span className="f1"><span>{x.n}</span><span className="fs-xs c-2">{`×${ownedMat(player,x.k)}`}</span></span>
           <button className="btn btn--sm" disabled={ess<x.p} onClick={()=>onBuy(x.make(),x.p)}>{`Buy · ✦${x.p}`}</button></div>)}</div>
     </div>
   </div>;

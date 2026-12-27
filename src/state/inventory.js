@@ -21,10 +21,22 @@ function takeApart(s,items){let inventory=s.inventory,dustStore=s.dustStore||{};
   return{...s,inventory,dustStore}}
 // what goes first when the bag is full: the lowest rarity, then the lowest level, then the lowest score
 const keepRank=it=>it.type==="martial"?(it.tier||1)*1e6+RARITIES.indexOf(it.rarity)*1e4+(it.moves||[]).reduce((a,m)=>a+(m?.skillLv||0),0)*100:RARITIES.indexOf(it.rarity)*1e5+(it.level||0)*1e3+calcGearScore(it);
-function capBag(s,keep=[]){let r=s,n=0;for(const type of["equip","martial"]){const over=bagCount(r,type)-BAG_CAP[type];if(over<=0)continue;
-    const out=r.inventory.filter(it=>it.type===type&&!it.locked&&!keep.includes(it.id)).sort((a,b)=>keepRank(a)-keepRank(b)).slice(0,over);if(!out.length)continue;
+function capBag(s,keep=[]){const own=kitIds(s);let r=s,n=0;for(const type of["equip","martial"]){const over=bagCount(r,type)-BAG_CAP[type];if(over<=0)continue;
+    const out=r.inventory.filter(it=>it.type===type&&!it.locked&&!keep.includes(it.id)&&!own.has(it.id)).sort((a,b)=>keepRank(a)-keepRank(b)).slice(0,over);if(!out.length)continue;
     const ids=new Set(out.map(x=>x.id));n+=out.length;r=takeApart({...r,inventory:r.inventory.filter(it=>!ids.has(it.id))},out)}
   return n?{...r,_apart:(r._apart||0)+n}:r}
+// v1.1.6i — two loadouts. The one that is worn is simply what the hero wears; kit holds the other one as ids: {on: which is worn (0, 1), eq: six ids or null, art}.
+// Its pieces lie in the bag like all others, so both loadouts may share a piece, and an upgrade counts in both. They are never taken apart (kitIds)
+const kitIds=s=>new Set(s.kit?[...(s.kit.eq||[]),s.kit.art].filter(Boolean):[]);
+const kitNo=s=>s.kit&&s.kit.on===1?2:1;                      // the loadout that is worn
+// changes places with the other loadout; the first time that is a copy of this one. A piece that is gone leaves what is worn in its slot; gone: how many
+function swapKit(s){const k=s.kit,now={eq:s.equips.map(e=>e?e.id:null),art:s.martial?s.martial.id:null};if(!k)return{s:{...s,kit:{on:1,...now}},first:true,gone:0};
+  const pool=new Map(s.inventory.map(x=>[x.id,x]));s.equips.forEach(e=>e&&pool.set(e.id,e));if(s.martial)pool.set(s.martial.id,s.martial);let gone=0;
+  const equips=s.equips.map((e,i)=>{const id=k.eq?.[i];if(!id)return null;const x=pool.get(id);if(x&&x.type==="equip"&&x.slot===EQUIP_SLOTS[i].id)return x;gone++;return e});
+  let martial=s.martial;if(k.art){const x=pool.get(k.art);if(x&&x.type==="martial")martial=x;else gone++}
+  const on=new Set([...equips,martial].filter(Boolean).map(x=>x.id)),off=[...s.equips,s.martial].filter(x=>x&&!on.has(x.id));
+  const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);
+  return{s:{...s,equips,martial,inventory:[...s.inventory.filter(x=>!on.has(x.id)),...off],kit:{on:k.on===1?0:1,...now},maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp))},first:false,gone}}
 const autoApart=(s,it)=>{const lim=(s.autoDis||{})[it.type];return!!lim&&!it.locked&&(it.type==="equip"||it.type==="martial")&&RARITIES.indexOf(it.rarity)<=RARITIES.indexOf(lim)};
 // everything a wave dropped goes to its place. _apart = how many pieces were taken apart on the way
 function takeLoot(s){let inventory=[...s.inventory],pills=[...(s.pills||[])],resetPills=s.resetPills||0;const cut=[];const L=s.pendingLoot||[];

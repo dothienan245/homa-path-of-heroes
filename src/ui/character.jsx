@@ -12,10 +12,10 @@ function statRows({equips,stage=1,cl=1,buffs,mastery,martial}){
   const ex={...cs,dmgReduce:Math.min(50,cs.dmgReduce+mp.dmgReduce),counter:clamp(cs.counter+mp.counterChance,0,100)};
   const extra=STAT_EXTRA.map(([id,label])=>({id,label,v:Math.round((ex[id]||0)*10)/10,u:"%"})).filter(r=>r.v);
   return{core,extra}}
-function StatRows({P,pre}){const{core,extra}=statRows(P);const pv={};if(pre){const q=statRows(pre);[...q.core,...q.extra].forEach(r=>pv[r.id]=r.v)}
+function StatRows({P,pre,short}){const{core,extra}=statRows(P);const pv={};if(pre){const q=statRows(pre);[...q.core,...q.extra].forEach(r=>pv[r.id]=r.v)}
   const row=r=>{const d=pre?Math.round(((pv[r.id]||0)-r.v)*10)/10:0;
     return <div key={r.id} className="stl-r"><span className="stl-k">{r.label}</span><span className="stl-v">{`${r.v}${r.u}`}{d!==0&&<span className={`stl-d ${d>0?"c-hp":"c-d"}`}>{`${d>0?"+":""}${d}${r.u}`}</span>}</span></div>};
-  return <div className="stl">{core.map(row)}{extra.length>0&&<div className="stl-h fs-xs c-2">Combat</div>}{extra.map(row)}</div>}
+  return <div className="stl">{core.map(row)}{!short&&extra.length>0&&<div className="stl-h fs-xs c-2">Combat</div>}{!short&&extra.map(row)}</div>}
 function StatsPanel({run,hoverEquip,showLv=true}){
   const{equips,stage,martial,cl,buffs,mastery,elemId,masteryLv}=run;
   const calc=(eq)=>({hp:calcMaxHp(eq,stage,cl,buffs,mastery),atk:calcAtk(eq,stage,cl,buffs,mastery),def:calcDef(eq,cl,buffs,mastery),
@@ -45,11 +45,6 @@ function StatsPanel({run,hoverEquip,showLv=true}){
       {activeNames.map((n,i)=><span className="chip b" key={i}>{n}</span>)}</div>}
     {/* v1.1.2f: all fight numbers as rows */}
     <StatRows P={{equips,stage,cl,buffs,mastery,martial}} pre={hoverPre?{equips:hoverPre,stage,cl,buffs,mastery,martial}:null}/>
-    {/* Base stats breakdown */}
-    <div className="row gap-1 wrap rule-t">
-      <span className="fs-xs c-3">Base: HP {Math.floor(250+(run.stage||1)*18)} ATK {Math.floor(12+(run.stage||1)*3.5)} SPD 100</span>
-      <span className="fs-xs c-3">Gear: +{Math.round((getEquipStats(equips).atkPct||0))}%ATK +{Math.round((getEquipStats(equips).hpPct||0))}%HP</span>
-    </div>
   </div>)}
 
 function PathPanel({run,onChangeElem,onBreakthrough}){

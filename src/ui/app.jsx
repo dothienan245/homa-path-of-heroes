@@ -62,6 +62,7 @@ function App(){
   const[motion,setMotionState]=useState(getMotion);const setMotion=useCallback(m=>{applyMotion(m);setMotionState(m)},[]);
   const[lootPop,setLootPopState]=useState(getLootPop);const setLootPop=useCallback(v=>{setLootPopLS(v);setLootPopState(v)},[]);
   useEffect(()=>{applyTheme(getTheme());applyMotion(getMotion())},[]);
+  const rail=useMedia("(max-height:500px) and (orientation:landscape)");
   const[hubTab,setHubTab]=useState("home");const[huntPrep,setHuntPrep]=useState(null);
   const[previewMove,setPreviewMove]=useState(null);   // v1.0.7: skill under the pointer → HP ghost on its targets
   const tip=useTip();
@@ -293,6 +294,10 @@ function App(){
     const equips=s.equips.map(()=>null),maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp,maxHp)),inventory:[...s.inventory,...s.equips.filter(Boolean)]}}),[]);
   const doWearBack=useCallback(()=>{SFX.equip();setRun(s=>{const ids=offRef.current;if(s.phase==="combat"||!ids||s.equips.some(Boolean))return s;const by=new Map(s.inventory.map(x=>[x.id,x])),equips=ids.map(id=>id&&by.get(id)||null),on=new Set(ids);
     const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);return{...s,equips,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp)),inventory:s.inventory.filter(x=>!on.has(x.id))}})},[]);
+  // v1.1.6i: the other loadout goes on
+  const doKit=useCallback(n=>{const s=run;if(!s||s.phase==="combat"||kitNo(s)===n)return;const r=swapKit(returnMergeSlots(s));setRun(x=>x&&x.phase!=="combat"&&kitNo(x)!==n?swapKit(returnMergeSlots(x)).s:x);SFX.equip();setUpgradeTarget(null);
+    if(r.first)flash("Loadout 2 starts as a copy of loadout 1. Change any piece or art and it stays in loadout 2",5200);else if(r.gone)flash(`${r.gone} pieces of this loadout are gone; you keep what you wore`,4200)},[run]);
+  const inKit=item=>{if(!run||!item||!kitIds(run).has(item.id))return false;flash(`This belongs to loadout ${3-kitNo(run)}, so it cannot be taken apart`,2600);return true};
   const doUneqMartial=useCallback(()=>setRun(s=>{if(!s.martial)return s;return{...s,inventory:[...s.inventory,s.martial],martial:null,log:[...s.log.slice(-60),{id:uid(),msg:"📜 Martial unequipped — using basic Action",cls:"sys"}]}}),[]);
 
   // v6.3: Fix — upgrade milestone actually increases substat value
@@ -362,12 +367,12 @@ function App(){
     return{...s,inventory}}),[]);
 
   const doDismantle=useCallback(idx=>setRun(s=>{
-    if(s.phase==="combat")return s;const item=s.inventory[idx];if(!item||item.locked)return s;
+    if(s.phase==="combat")return s;const item=s.inventory[idx];if(!item||item.locked||kitIds(s).has(item.id))return s;
     return takeApart({...s,inventory:s.inventory.filter((_,i)=>i!==idx)},[item])}),[]);
 
   // v6.3: Bulk sell up to mythic
   // v1.1.1b: exactly the pieces the clean-up bar counted; locked ones never
-  const doBulkSell=useCallback(idList=>setRun(s=>{if(s.phase==="combat")return s;const ids=new Set(idList);
+  const doBulkSell=useCallback(idList=>setRun(s=>{if(s.phase==="combat")return s;const own=kitIds(s),ids=new Set(idList.filter(id=>!own.has(id)));
     const out=s.inventory.filter(it=>ids.has(it.id)&&!it.locked&&(it.type==="equip"||it.type==="martial")),go=new Set(out.map(x=>x.id));
     return takeApart({...s,inventory:s.inventory.filter(it=>!go.has(it.id))},out)}),[]);
 
@@ -390,7 +395,8 @@ function App(){
     if(martial&&martial.id===s.mergeA.id)martial=r.result;else inventory=[...inventory,r.result];
     // v6.6.5: Track fusions
     const ach={...(s.achievements||{kills:0,items:0,arts:0,stages:0,fusions:0,enhances:0,endlessBest:0})};ach.fusions=(ach.fusions||0)+1;
-    return{...s,martial,inventory,mergeA:null,mergeB:null,selMergeSlot:null,achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`⚗ ${r.log}`,cls:"merge"}]}}),[]);
+    const kit=s.kit&&[s.mergeA.id,s.mergeB.id].includes(s.kit.art)?{...s.kit,art:r.result.id}:s.kit;   // v1.1.6i: the other loadout follows its art into the fusion
+    return{...s,kit,martial,inventory,mergeA:null,mergeB:null,selMergeSlot:null,achievements:ach,log:[...s.log.slice(-60),{id:uid(),msg:`⚗ ${r.log}`,cls:"merge"}]}}),[]);
 
   const doTarget=useCallback(idx=>setRun(s=>s.replay?s:{...s,targetIdx:idx}),[]);
   // v1.1.4: the blessing tree. bless = null | {rankUp: the rank being reached, if any}
@@ -612,10 +618,11 @@ function App(){
               <Section title="Blessing tree"><BlessSummary run={run} onOpen={()=>setBless({})}/></Section>
             </div>
             <div className="hero-mid">
-              <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Equipment"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
+              <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Gear"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
+                <span className="kit" role="group" aria-label="Loadout"><span className="kit-l">Loadout</span><span className="kit-i" data-notr aria-hidden="true">{SLOT_ICON.armor}</span><span className="seg">{[1,2].map(n=>{const on=kitNo(run)===n;return <button key={n} className={`btn btn--sm${on?" is-sel":""}`} disabled={inCombat} aria-pressed={on} aria-label={`Loadout ${n}`} title={`Loadout ${n}: six pieces of gear and a martial art`} onClick={()=>doKit(n)} data-notr>{n}</button>})}</span></span>
                 {(()=>{const any=run.equips.some(Boolean),ids=(offRef.current||[]).filter(Boolean),back=!any&&ids.length>0&&ids.every(id=>run.inventory.some(x=>x.id===id));
                   return <button className="btn btn--sm gh-off" disabled={inCombat||!any&&!back} onClick={any?doUneqAll:doWearBack} title={back?"Wear the same pieces again":"Take off all six pieces"}>{back?"Wear again":"Take all off"}</button>})()}
-                <button className="btn btn--sm gh-adv" onClick={()=>setShowEquipRec(true)}>Gear Advisor</button></div>
+                <button className="btn btn--sm gh-adv" aria-label="Gear Advisor" onClick={()=>setShowEquipRec(true)}><span className="gh-lg">Gear Advisor</span><span className="gh-sm">Advisor</span></button></div>
                 <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
               </div>
@@ -628,14 +635,14 @@ function App(){
             </div>
             <div className="panel hero-right"><div className="panel-t">Inventory</div>
               <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
-                onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook")setDismTarget({item,idx})}}
+                onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook"&&!inKit(item))setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onAutoDis={setAutoDis} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
             </div>
           </div>);
   const artsView=run&&<ArtsView run={run} locked={inCombat} tip={tip} onEquip={doEquip} onUneq={doUneqMartial} onLock={doToggleLockMartial} onLockInv={doToggleLockInv}
     onRead={t=>{const i=(run.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}} onPickMerge={pickMerge} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} onPlan={setSkillPlan}
-    onBulkSell={doBulkSell} onAutoDis={setAutoDis} onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked)setDismTarget({item,idx})}}/>;
+    onBulkSell={doBulkSell} onAutoDis={setAutoDis} onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&!inKit(item))setDismTarget({item,idx})}}/>;
   // dialogs both the run screen and the hub can open
   const sharedModals=<React.Fragment>
     {stagePick&&(run||hubPlayer)&&<StagePick at={run?.farm?{st:run.stage,laps:run.farm.n}:null} player={run&&ownRun(run)?runToPlayer(run):hubPlayer} onRepeat={startStageAt} onClimb={(st,ev)=>startStageAt(st,0,ev)} onClose={()=>setStagePick(false)}/>}
@@ -672,22 +679,17 @@ function App(){
     {run&&run.mode!=="camp"&&<p className="mb-2">The battle in progress ends too.</p>}</ConfirmModal>;
   const settingsProps={onData:()=>setShowData(true),onFeedback:()=>setShowFb(true),lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onChangelog:()=>setShowChangelog(true),onCredits:()=>setShowCredits(true),onClose:()=>setShowMenu(false),logNew:news.log};
 
+  // v1.1.6i: no header any more. Settings is a plain sign apart from the tabs: at the far right on computers, at the foot of the rail on phones, on every screen.
+  // The button of a newer version follows the last tab; on phones it stands on the main menu (HubHome)
+  const navEnd=<div className="nav-end">{!rail&&(!run||screen==="menu"||!run.replay&&run.mode!=="pvp"&&run.mode!=="season")&&<NewVer/>}
+    <button data-menu-btn className={`btn nav-set has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button></div>;
   // v1.0.7: the hub (main menu)
   if(screen==="menu"&&player){
     const hp=hubPlayer;
     const campTab=hubTab==="hero"||hubTab==="arts";
     return(<div className="menu-screen hub">
-      <header className="menu-top">
-        <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm ls-2">v1.1.6h</span>
-        <NewVer/>
-        <CurrencyBar p={hp}/>
-        <div className="nav-end">
-          <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
-        </div>
-      </header>
       <div className={`hub-view hv-${hubTab}`} key={hubTab}>
-        {hubTab==="home"&&<HubHome player={hp} hasPausedRun={!!pausedRun} at={pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
+        {hubTab==="home"&&<HubHome rail={rail} player={hp} hasPausedRun={!!pausedRun} at={pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
           onMode={onSelectMode} onPick={()=>setStagePick(true)} onHunt={id=>setHuntPrep(id)}
 
           onSave={doSave} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} onBless={()=>{goHub("hero");setBless({})}} onAvatar={()=>setShowAv(true)} flash={flash}/>}
@@ -700,10 +702,11 @@ function App(){
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
         {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} paused={pausedRun?{resume:onResumeGame,abandon:()=>setPausedRun(null)}:null} flash={flash} onRecover={()=>setShowRcv(true)}/>}
       </div>
-      <nav className="hub-nav" aria-label="Main menu">
-        {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
+      <nav className="hub-nav" aria-label="Main menu" style={{"--n":HUB_TABS.length}}>
+        {HUB_TABS.map((t,i)=><button key={t.k} className={`btn hub-tab t-${t.k}${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
           <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{TAB_ROW[i].toUpperCase()}</kbd>
           <TabMark n={news[t.k]}/></button>)}
+        {navEnd}
       </nav>
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
         onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}} onRepeat={(opt,n,e)=>startHunts(huntPrep,opt,n,e)}/>}
@@ -717,20 +720,11 @@ function App(){
 
   if(screen==="run"&&run&&run.mode!=="camp"){
     return(<div className="menu-screen hub run-screen">
-      {/* v1.0.8: same frame as the main menu: header, then the six tabs (top on computers, bottom on phones) */}
-      <header className="menu-top">
-        <span className="menu-title">Path of Heroes</span>
-        <span className="c-2 fs-sm run-where">{run.replay?<React.Fragment><b className="rp-t">Replay</b><span> · </span><span data-notr>{run.replay.name}</span></React.Fragment>:run.mode==="season"?"Season boss":run.mode==="pvp"?"Duel":<React.Fragment>{!run.mode.startsWith("hunt_")&&<React.Fragment>{`Stage ${run.stage}`}<span> · </span></React.Fragment>}{MODES[run.mode]?.name}{run.farm&&<React.Fragment><span> · </span><b className="c-g">{`Repeat ${Math.min(run.farm.n,run.farm.done+1)}/${run.farm.n}`}</b></React.Fragment>}</React.Fragment>}</span>
-        {!run.replay&&run.mode!=="pvp"&&run.mode!=="season"&&<NewVer/>}
-        <CurrencyBar p={run}/>
-        <div className="nav-end">
-          <button data-menu-btn className={`btn nav-btn btn--icon has-dot${showMenu?" on":""}`} onClick={()=>setShowMenu(v=>!v)} title="Settings" aria-label="Settings">{NAV_ICON.settings}{news.log&&<span className="dot-new" aria-label="New"/>}</button>
-        </div>
-      </header>
-      <nav className="hub-nav" aria-label="Battle menu">
-        {NAV_TABS.filter(tb=>tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+      <nav className="hub-nav" aria-label="Battle menu" style={{"--n":NAV_TABS.filter(tb=>tabIn(run,tb.k)).length}}>
+        {NAV_TABS.filter(tb=>tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab t-${tb.k}${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
           <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
           <TabMark n={news[tb.k]}/></button>)}
+        {navEnd}
       </nav>
       <div className={`hub-view rv-${tab}`} key={tab}>
         <div className="view">

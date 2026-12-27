@@ -67,7 +67,7 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onCl
 // the part of a build the server refused, in words a player knows
 const badPart=w=>/skill|martial/.test(w)?"Martial Art":/gear|stat|enhance/.test(w)?"Gear":"Hero";
 // v1.1.6c: what takes the mark away
-const BOARD_NEXT={"source":"The mark goes with a better battle against the season boss, fought with gear from the game.","no clears":"The mark goes with the next logged clear of Endless stage 20 or higher.","older save":"The mark goes when the next Endless clears are logged.","imported save":"It is being checked automatically.","failed check":"The mark goes once that gear is replaced."};
+const BOARD_NEXT={"source":"The server checks every midnight. Play on: when a whole day is in order, the mark goes.","no clears":"The mark goes with the next logged clear of Endless stage 20 or higher, or after a day in order.","older save":"The mark goes when the next Endless clears are logged.","imported save":"It is being checked automatically.","failed check":"The mark goes once that gear is replaced."};
 const BOARD_WHY={"source":"gear that did not drop in the game","no clears":"no Endless clear on record yet","older save":"an older save","imported save":"an imported save","failed check":"gear that cannot exist in the game","reports":"reports from players","power mismatch":"Power does not match its build"};
 function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,onRecover}){
   const shut=locked||!!paused;   // v1.1.4b: one battle at a time — also when it waits on the main menu
@@ -106,7 +106,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
   return <div className="hb-tab">
     <div className="hb-top"><b className="fs-xl">Hero Board</b><span className="fs-xs c-2 f1">{`Season ${SEASON.id.slice(1)}`}</span>
       {l2&&!off&&best>=PVP_RULES.boardFrom&&<span className="hb-mine">
-        <span className="fs-sm">{mine?<React.Fragment>{"Your entry: "}<b>{status}</b><BoardMark why={mine.why} cls="c-w"/></React.Fragment>:"Your hero is entered automatically."}</span>
+        <span className="fs-sm">{mine?<React.Fragment>{"Your entry: "}<b>{status}</b><BoardMark why={mine.why} cls="c-w"/></React.Fragment>:null}</span>
         {!mine&&<button className="btn btn--sm" disabled={busy} onClick={enroll}>Enter now</button>}
         </span>}
       {!locked&&onRecover&&<button className="btn btn--sm" onClick={onRecover}>Recovery code</button>}</div>
@@ -126,7 +126,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
     <div className={`hb-grid${narrow?"":" two"}`}>
       {!narrow&&(cur?<div className="panel hb-detp">{detail}</div>:bossCard())}
       <div className="panel hb-listp">
-        <div className="hb-cap fs-sm"><b>The 20 heroes with the most damage to the season boss</b>{seaT?.t&&<span className="c-2">{`Updated at ${new Date(seaT.t).toTimeString().slice(0,5)}`}{!!seaT.late&&<span className="c-w">{" · "}<span>the server cannot be reached now</span></span>}</span>}</div>
+        <div className="hb-cap fs-sm">{seaT?.t&&<span className="c-2">{`Updated at ${new Date(seaT.t).toTimeString().slice(0,5)}`}{!!seaT.late&&<span className="c-w">{" · "}<span>the server cannot be reached now</span></span>}</span>}</div>
         {pod&&<Podium rows={rows.slice(0,3)} sel={cur&&cur.hid} myHid={myHid} onOpen={toggle}/>}
         {(!pod||rows.length>3)&&<div className="hb-colh fs-xs c-2" aria-hidden="true"><span className="ta-c">Rank</span><span/><span>Hero</span><span className="ta-c">Level</span><span>Martial Art · sets</span><span className="ta-c">Endless</span><span className="ta-c">Boss damage</span><span className="ta-c">Total Power</span></div>}
         <div className="hb-list">

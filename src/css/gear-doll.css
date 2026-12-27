@@ -44,16 +44,16 @@
   .gh2>.hero-left{display:none}.gh2.pane-stat>.hero-left{display:block;grid-column:1;grid-row:1;z-index:2;padding-top:50px}.gh2.pane-stat .gear-doll{visibility:hidden}.gh2>.hero-mid{grid-column:1;grid-row:1}.gh2.pane-stat>.hero-mid{z-index:3;pointer-events:none}.gh2.pane-stat .gh-seg{pointer-events:auto}
   .gh2.pane-stat>.hero-mid>.panel{background:none;border-color:transparent;box-shadow:none}
   .gh-seg{display:inline-flex}.gh-tt{display:none}}
-@media (max-width:1100px) and (min-height:501px){.gd-main{--gc:78px;flex:0 0 clamp(300px,calc(100dvh - 500px),420px);padding:0 4px}.gd-low{flex-basis:232px}}
+@media (max-width:1100px) and (min-height:501px){.gd-main{--gc:78px;flex:0 0 clamp(300px,calc(100dvh - 443px),420px);padding:0 4px}.gd-low{flex-basis:232px}}
 @media (max-width:720px) and (min-height:501px){.gh2{grid-template-columns:minmax(0,1fr)!important}.gh2>.hero-right{grid-row:2}}
 @media (max-height:500px) and (orientation:landscape){
-  .gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(100dvh - 60px)}
+  .gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(100dvh - 14px)}
   .gh2>.hero-mid{overflow:hidden!important;display:flex}.gh2>.hero-mid>.panel{padding:4px 6px;flex:1;min-height:0}.gh-t{margin:0 0 3px}.gh-seg .btn{padding:0 12px}
-  .gd-main{--gc:clamp(50px,min(calc((100dvh - 146px)/3),8.1vw),84px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gslot .icell{border-width:2px!important}
+  .gd-main{--gc:clamp(50px,min(calc((100dvh - 100px)/3),8.1vw),84px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gslot .icell{border-width:2px!important}
   .gslot .ic-lv{font-size:var(--fs-xs);padding:2px 5px}.gslot .ic-set{font-size:1.125rem;padding:3px 5px}
   .gd-low{gap:4px}.set-list{flex-direction:row;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.set-list>.wb-t,.sl-d{display:none}.sl{display:flex;gap:5px;padding:1px 8px;white-space:nowrap;border-radius:12px;align-items:center}.sl .ico{font-size:.875rem}
   /* a chosen piece opens between the two columns, where the figure stands: no slot is covered and none moves (a double-click must hit the same slot twice) */
-  .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((100dvh - 146px)/3),8.1vw),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
+  .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((100dvh - 100px)/3),8.1vw),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
   .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
   .gh2 .bag-det{gap:3px;max-height:68dvh;padding:5px 8px}.gh2 .bag-det>.row:last-child .btn{padding:0 4px;white-space:nowrap}.gh2 .bag-det .wb-s{gap:0 16px}.gh2 .bag-det>.row:nth-child(2){padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 8px;grid-template-columns:repeat(4,minmax(max-content,1fr))}}
@@ -68,3 +68,12 @@
 @media (min-width:1101px) and (max-height:700px){.gd-main{--gc:62px;gap:6px}.gs-l{display:none}.gh2 .hero-mid>.panel{overflow:auto}.gh2 .gear-doll{flex:1 0 auto;min-height:452px}}
 @media (max-height:500px) and (max-width:720px){.gh2 .worn-box{padding-left:4px;padding-right:4px}.gh2 .worn-box .wb-a .btn{padding:0;gap:1px}.worn-box .wb-w{display:none}.worn-box .wb-a{display:flex}.worn-box .wb-a .btn{flex:1 1 auto;font-size:var(--fs-2xs);padding:0 3px;gap:2px;letter-spacing:0}}
 @media (max-height:500px) and (max-width:720px){.gh2 .bag-det .swap-d{padding:3px 4px}.gh2 .bag-det .sw-g{gap:0 4px;font-size:var(--fs-2xs);letter-spacing:-.02em}.gh2 .bag-det .sw-g>div{gap:1px}}
+/* v1.1.6i — two loadouts: 1 and 2 in the head of the gear, the number of the other one on its pieces in the bag */
+.kit{display:inline-flex;align-items:center;gap:6px;flex:none}.kit-l{font-size:var(--fs-sm);color:var(--text-2);letter-spacing:0;text-transform:none;white-space:nowrap}.kit .seg{flex:none}.kit .btn{min-width:34px;padding:0;font-weight:700}
+.ic-lock{display:inline-flex;align-items:center;gap:2px}.ic-kit{font-size:var(--fs-2xs);line-height:1;min-width:1em;text-align:center;color:var(--text)}
+.gh-sm{display:none}
+@media (max-height:500px) and (orientation:landscape){.kit .btn{min-width:40px}.gh-t>.hq,.gh-lg{display:none}.gh-sm{display:inline}.gh-t>.btn,.gh-t .gh-seg{flex:none}.gh-t{gap:4px}}
+@media (max-height:500px) and (max-width:720px){.kit .btn{min-width:34px}.gh2 .gh-t>.btn,.gh2 .gh-t .gh-seg .btn{letter-spacing:-.02em;padding:0 2px}}
+.kit-i{display:none;font-size:1.15rem;line-height:1;color:var(--text-2)}
+@media (max-width:1100px){.kit-l{display:none}.kit-i{display:inline}}
+@media (max-height:500px) and (max-width:720px){.kit-i{display:none}}

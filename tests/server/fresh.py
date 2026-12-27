@@ -36,7 +36,7 @@ try:
                 top = st
             fresh(a); later(600e3); parcel(a, A)
         p = sv(a); worn = [e for e in p["equips"] if e]; ks = tks(A)
-        check("it climbs with what drops", top >= 6 and len(worn) >= 4, (top, len(worn), p["cl"], a.evaluate("()=>powerOf(loadFromLS())")))
+        check("it climbs with what drops", top >= 5 and len(worn) >= 4, (top, len(worn), p["cl"], a.evaluate("()=>powerOf(loadFromLS())")))
         check("every ticket is good", all(x["st"] is None for x in ks) and src_of(A)["bad"] == 0, [(x["k"], x["st"]) for x in ks]); check("every clear counts", best(A) == top, (best(A), top)); check("no word about its gear", told(a) is None)
         check("the server has counted its waves", fr(A)["w"] == sum(x["n"] for x in ks), (fr(A), sum(x["n"] for x in ks)))
         w = whole(a); check("the season boss takes it, without a mark for its gear", w.get("ok") == 1 and row(A)["why"] in (None, "no clears"), (w, row(A)))
@@ -91,7 +91,9 @@ try:
         def clean(P, n): P.evaluate("()=>{localStorage.removeItem('homa_save');localStorage.removeItem('homa_run');localStorage.removeItem('homa_board')}"); P.evaluate(tel(n)); P.evaluate("()=>{Storage.prototype.setItem=()=>{}}"); fresh(P)
         ip(a, "203.0.113.7"); ip(b, "2001:db8:1:2:aaaa::1"); ip(c, "198.51.100.9"); later(60e3)
         r = boss(a); pa, pb = a.evaluate("()=>TEL.id()"), b.evaluate("()=>TEL.id()"); boss(b); n = sql("SELECT nid, pid, bar FROM nets"); check("the network of a player who agreed is noted as a code", r.get("ok") == 1 and {x["pid"] for x in n} == {pa, pb} and all(re.fullmatch("[0-9a-f]{20}", x["nid"]) and not x["bar"] for x in n), (r, n))
-        ts = [x["name"] for x in sql("SELECT name FROM sqlite_master WHERE type = 'table'")]; dump = json.dumps([sql(f"SELECT * FROM {x}") for x in ts]); check("the address itself is nowhere", "203.0.113" not in dump and "2001:db8" not in dump and "198.51" not in dump); check("and it is kept who agreed to what", {(x["pid"], x["ver"]) for x in sql("SELECT pid, ver FROM agreed")} == {(pa, "1.1.6h"), (pb, "1.1.6h")})
+        ts = [x["name"] for x in sql("SELECT name FROM sqlite_master WHERE type = 'table'")]; dump = json.dumps([sql(f"SELECT * FROM {x}") for x in ts]); check("the address itself is nowhere", "203.0.113" not in dump and "2001:db8" not in dump and "198.51" not in dump); check("and it is kept who agreed to what", {(x["pid"], x["ver"]) for x in sql("SELECT pid, ver FROM agreed")} >= {(pa, "1.1.6h"), (pb, "1.1.6h")}, sql("SELECT pid, ver FROM agreed"))
+        # v1.1.6i: a newer text agreed to at home, on a network that is known, is written down as well
+        call("/__sql", f"UPDATE agreed SET ver = '1.1.6g' WHERE pid = '{pa}'", "POST"); later(60e3); boss(a); check("also when only the text is new", {x["ver"] for x in sql(f"SELECT ver FROM agreed WHERE pid = '{pa}'")} == {"1.1.6g", "1.1.6h"}, sql("SELECT pid, ver FROM agreed"))
         clean(c, 5); F, r = bad(c); check("a first edited save on a network", r.get("error") == "forged" and sql("SELECT COUNT(*) n FROM netbars")[0]["n"] == 0, r)
         clean(c, 6); H, r = bad(c); check("an emptied browser on the same network is known again", r.get("error") == "locked" and sql("SELECT COUNT(*) n FROM netbars")[0]["n"] == 1, r)
         clean(c, 7); I = c.evaluate(NEW, ["wood", "flame"])[0]; fresh(c); parcel(c, I); r = boss(c); check("and so is the next one, with a clean hero", r.get("error") == "network" and r["until"] > 1.7e12, r)

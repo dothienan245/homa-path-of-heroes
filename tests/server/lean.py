@@ -22,6 +22,8 @@ try:
     for q in re.findall(r"(?m)^SELECT[^;]*events_all[^;]*;", open(os.path.join(ROOT, "server", "queries.sql"), encoding="utf-8").read()): sql(q)
     s, b = e([E(1)], "leanstranger001"); check("no agreement, no details", s == 400 and b["error"] == "l2" and not sql("SELECT * FROM evb WHERE pid='leanstranger001'")); s, b = e([E(1, "consent", best=0), E(2, stage=1)], "leanstranger001"); check("agreement in the parcel", b["ok"] == 2)
     call("/__sql", f"UPDATE meter SET n = 6000 WHERE pid = '{ID}'", "POST"); s, b = e([E(6, stage=8)]); check("too much is let go, not sent back", s == 200 and b.get("full") == 1 and len(sql(f"SELECT * FROM evb WHERE pid='{ID}'")) == 3)
+    for i in range(8): e([E(20 + i, stage=9)], "leanstranger001")
+    m = sql("SELECT w, c FROM gauge"); check("a quiet day is counted too", len(m) == 1 and m[0]["c"] >= 6 and m[0]["w"] >= 1, m)   # v1.1.6i
     # the daily limit: the game waits and keeps everything
     with sync_playwright() as pw:
         g = Game(pw, os.path.join(ROOT, "index.html"), "a", viewport={"width": 1440, "height": 900}); wire(g); g.open(); P = g.page

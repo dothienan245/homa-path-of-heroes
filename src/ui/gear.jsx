@@ -20,7 +20,7 @@ function gridMove(el,key){const g=el.closest(".bag-grid");if(!g)return false;con
   g.querySelectorAll("[data-key]").forEach(e=>{const r=e.getBoundingClientRect(),u=(h?r.left+r.width/2-x:r.top+r.height/2-y)*d,v=Math.abs(h?r.top+r.height/2-y:r.left+r.width/2-x);if(u<4||h&&v>r.height/2)return;const k=u+v*3;if(k<far){far=k;best=e}});
   if(best){best.focus();best.scrollIntoView({block:"nearest"})}return true}
 const keyPick=(on,label,tab=0)=>on?{role:"button",tabIndex:tab,"data-key":"","aria-label":label,onKeyDown:e=>{if(e.target!==e.currentTarget||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();e.currentTarget.click()}else if(/^Arrow/.test(e.key)&&gridMove(e.currentTarget,e.key))e.preventDefault()}}:null;
-function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up,hold,tab}){
+function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onContext,drag,onDrop,canDrop,onDouble,up,hold,tab,kit}){
   const[over,setOver]=useState(false);
   const setInfo=item?.setId?SET_MAP[item.setId]:null;
   // v1.0.6: drag a bag item onto its slot (or a worn item back to the bag); double-click equips
@@ -37,7 +37,7 @@ function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onConte
       {(item.level||0)>0&&<span className="ic-lv">+{item.level}</span>}
       {(item.count||0)>1&&<span className="ic-n">×{item.count}</span>}
       {(item.tier||1)>=2&&item.type==="martial"&&<span className="ic-t2" data-notr>T2</span>}
-      {item.locked&&<span className="ic-lock">🔒</span>}
+      {(item.locked||kit)&&<span className="ic-lock">{item.locked&&"🔒"}{kit&&<b className="ic-kit" title={`Loadout ${kit}`} data-notr>{kit}</b>}</span>}{/* v1.1.6i: this piece belongs to the other loadout */}
       {setInfo&&<span className="ic-set">{setInfo.icon}</span>}{/* v1.1.2d: the set badge stays on painted gear too, like on every other piece */}
       {up&&<span className="bag-up" title="More Power than what you wear in this slot" aria-label="More Power than equipped">▲</span>}
     </React.Fragment>:<span className="ic-icon ph">{placeholder}</span>}
