@@ -2,7 +2,7 @@
 // Used by tools/build_worker.js (server), tools/lab.js (simulations) and tests/engine/ (tests).
 const fs=require("fs"),path=require("path");
 const Babel=require("@babel/standalone");
-const EXPORTS=["ENGINE_VER","PVP_SEASON","PVP_RULES","replayDuel","SEASON","newSeason","replaySeason","seasonOpen","seasonPart","seasonPack","SEASON_ACTS","newDuel","executeSkill","resolveEnemyPhase","autoChoose","pvpPower","powerOf","heroCard","heroFromCard","cardHash","cardFps","seedEngine",
+const EXPORTS=["ENGINE_VER","PVP_SEASON","PVP_RULES","replayDuel","SEASON","newSeason","replaySeason","seasonOpen","seasonPart","seasonPack","SEASON_ACTS","seasonCut","newDuel","executeSkill","resolveEnemyPhase","autoChoose","pvpPower","powerOf","heroCard","heroFromCard","cardHash","cardFps","seedEngine",
   "RARITY_CONFIG","BASE_SUB","STAT_INCREASE","SLOT_MAIN","SLOT_SUBS","EQUIP_SETS","MARTIAL_SCHOOLS","BLESS_NODES","blessProblem","ELEMENTS","MAX_CHAR_LV","MAX_MASTERY",
   "skillBranches","getT2Skills","cardDoubt","cardForged","progressDoubt","progressNeed","spentDoubt","saveProblems","saveForged","readLog","readKey","replayBattle","replayOpen","replayPart","replayPack","replayOpenPack","pieceOf","sameGear","seedOf","oldKey","fuseArts","nextWave","stepRun","sourceOf","sourcesOf","trophies","buyGear","newTicket","ticketVer","takeTicket","upGear","rfGear","huntFarm","farmRun","stageWaves","checkCleared",
   "makeEquip","EQUIP_SLOTS","RARITIES","createRNG","hash32","uid","MODES","newRun"];

@@ -19,6 +19,8 @@ const read=f=>fs.readFileSync(path.join(dir,f),"utf8").replace(/\n$/,"");
 const files=JSON.parse(read("files.json"));
 const put=(t,mark,body)=>{const i=t.indexOf(mark);if(i<0)throw new Error("page.html has no "+mark);return t.slice(0,i)+body+t.slice(i+mark.length)};
 const jsx=[...files.engine,...files.js].map(read).join("\n");
+// v1.1.6k: all modules share one scope, so of two functions with one name only the last is left. That broke every sheet about a skill or an effect on phones in v1.1.6i
+{const at={};for(const f of[...files.engine,...files.js])for(const m of read(f).matchAll(/^(?:async )?(?:function\*?|const|let|var|class)\s+([\w$]+)/gm)){if(at[m[1]])throw new Error(`the name ${m[1]} is used twice: ${at[m[1]]} and ${f}`);at[m[1]]=f}}
 const t0=Date.now();
 const out=Babel.transform("\n"+jsx+"\n",{presets:[["react",{runtime:"classic"}]],compact:false,comments:false,sourceType:"script"}).code;
 let html=put(read("page.html"),"/*{{css}}*/",files.css.map(read).join("\n"));

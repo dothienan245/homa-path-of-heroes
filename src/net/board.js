@@ -108,7 +108,7 @@ const BOARD=(()=>{
   const got=(j,rc)=>{st.rc[j.hid]=rc;st.cl[j.hid]={t:j.t};delete st.owe[j.hid];if(j.off)st.off[j.hid]=j.off;else delete st.off[j.hid];if(st.best)delete st.best[j.hid];held(j.hid,j)};
   const later=j=>!j||j.error==="net"||j._status>=500;   // no answer, or a server that is busy: ask again
   const sendHits=()=>hitting||(hitting=(async()=>{let last=null;while(st.hits.length){const v=st.hits[0];let j;   // v1.1.6j: a long battle is fought again in parts ("more"); what is done is kept (v.p), so a lost connection does not start it over
-      for(let n=0;n<200;n++){j=await post("/b/strike",{sid:v.sid,acts:v.acts,dmg:v.dmg,eng:ENGINE_VER,parts:1,p:v.p});if(!j||!j.more)break;v.p=j.p}
+      for(let n=0;n<20;n++){j=await post("/b/strike",{sid:v.sid,acts:v.acts,dmg:v.dmg,eng:ENGINE_VER,parts:1,p:v.p});if(!j||!j.more)break;v.p=j.p}
       if(later(j)){last={sid:v.sid,j:{...(j||{}),ok:0,kept:1}};break}
       st.hits=st.hits.filter(x=>x.sid!==v.sid);if(j.ok){const k=hidOf(v.cid);st.sea=st.sea||{};if(j.best!==(st.sea[k]||{}).best)seen=null;st.sea[k]={best:j.best,rank:j.rank,card:j.best===j.dmg&&j.best!==(st.sea[k]||{}).best?v.card||null:(st.sea[k]||{}).card||null}}if(j.on)st.pub[hidOf(v.cid)]={t:Date.now(),best:j.on.best||0,elem:j.on.elem,status:j.on.status,why:j.on.why||null,season:PVP_SEASON},seen=null;save();if(paused(j.error))heed(hidOf(v.cid),j),j.error="pause";told[v.sid]=j;last={sid:v.sid,j}}return last})().finally(()=>{hitting=null}));
   if(typeof document!=="undefined"){const beat=()=>{if(due())flushAll();if(st.hits.length)sendHits()};setTimeout(beat,5e3);setInterval(beat,60e3)}

@@ -1,13 +1,15 @@
 /* v1.1.6i — the header is gone: the tabs stand at the very top (on phones: on the left). Settings is a plain sign apart from them */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.hub-nav{grid-template-columns:repeat(var(--n,7),minmax(0,1fr));grid-auto-columns:auto}
+.hub-nav{grid-template-columns:repeat(var(--n,6),minmax(0,1fr));grid-auto-columns:auto}
 .nav-end{display:flex;gap:var(--sp-1);align-items:stretch;margin:0}
 .nav-set{position:relative;min-width:48px;min-height:0;height:auto;padding:0 10px;background:color-mix(in srgb,var(--btn-bg) 40%,transparent);border-color:var(--line-strong);color:var(--text-2)}.nav-set.on{color:var(--gold);border-color:var(--gold);background:var(--gold-wash)}.nav-set svg{width:22px;height:22px}
+/* v1.1.7: the Encyclopedia is a sign like Settings and stands before it */
+.nav-book{min-width:48px;min-height:0;height:auto;padding:0;color:var(--text-2)}.hub>.hub-nav .nav-book .ht-i{font-size:1.45rem;line-height:1}.nav-book.on{color:var(--gold);border-color:var(--gold);background:var(--gold-wash)}
 .new-ver{height:auto;gap:6px}.nv-i{line-height:1}
 .cr-rp{white-space:nowrap;font-size:var(--fs-sm)}
 /* one line a tab: picture, name, key */
 @media (min-width:721px) and (min-height:501px){
-  .hub>.hub-nav{grid-template-columns:repeat(var(--n,7),minmax(max-content,1fr));padding:5px max(var(--sp-3),calc((100% - 1230px) / 2));gap:6px}
+  .hub>.hub-nav{grid-template-columns:repeat(var(--n,6),minmax(max-content,1fr));padding:5px max(var(--sp-3),calc((100% - 1230px) / 2));gap:6px}
   .hub-nav .hub-tab{flex-direction:row;justify-content:center;gap:8px;min-height:38px;padding:0 8px;white-space:nowrap}
   .hub-nav .ht-i{font-size:1.15rem}.hub-nav .hub-tab .nav-k{position:static;margin-left:4px}.hub-nav .btn .dot-new{top:4px;left:4px;right:auto}
   .hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-2) var(--sp-3)}
@@ -24,7 +26,7 @@
   /* the foot of the rail: Settings without a frame, under a line */
   .hub>.hub-nav{display:flex;flex-direction:column;gap:2px;padding:3px 4px 0;overflow:hidden}.hub>.hub-nav .hub-tab{flex:1 1 0;min-height:0!important}
   .hub-nav .nav-end{flex:none;margin:1px -4px 0;border-top:1px solid var(--line)}
-  .hub-nav .nav-set{flex:1;min-width:0;width:auto;height:40px;min-height:40px!important;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.hub-nav .nav-set.on{background:var(--gold-wash)}.hub-nav .nav-set .dot-new{top:5px;left:calc(50% - 20px);right:auto}
+  .hub-nav .nav-end{gap:0}.hub-nav .nav-set,.hub-nav .nav-book{flex:1;min-width:0;width:auto;height:40px;min-height:40px!important;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.hub-nav .nav-set.on,.hub-nav .nav-book.on{background:var(--gold-wash)}.hub-nav .nav-set .dot-new{top:5px;left:auto;right:4px}
   .rd-new{position:absolute;right:8px;top:8px;z-index:6}.rd-new .new-ver{min-height:40px;font-size:var(--fs-sm)}.rd-new .new-ver .nv-l{display:inline}
 }
 /* a boss shows its marks with their names, a seal its name: point at them or hold them to read more */
@@ -38,17 +40,19 @@
 @media (max-width:960px) and (min-width:721px) and (min-height:640px){.hub-char .stl{display:block}}
 /* Settings on computers and tablets: a sign without a frame at the far right */
 @media (min-width:721px) and (min-height:501px){
-  .hub>.hub-nav{position:relative;padding-left:12px;padding-right:58px}.hub-nav .nav-end{position:static}
-  .hub-nav .nav-set{position:absolute;right:12px;top:calc(50% - 20px);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}
-  .hub-nav .nav-set:hover,.hub-nav .nav-set.on{border-color:var(--line-strong)}
+  .hub>.hub-nav{position:relative;padding-left:12px;padding-right:102px}.hub-nav .nav-end{position:static}
+  .hub-nav .nav-set,.hub-nav .nav-book{position:absolute;right:12px;top:calc(50% - 20px);width:40px;min-width:40px;height:40px;padding:0;border-color:transparent;background:none}.hub-nav .nav-book{right:56px}
+  .hub-nav .nav-set:hover,.hub-nav .nav-set.on,.hub-nav .nav-book:hover,.hub-nav .nav-book.on{border-color:var(--line-strong)}
 }
-@media (min-width:1300px) and (min-height:501px){.hub>.hub-nav{padding-inline:max(60px,calc((100% - 1230px) / 2))}}
+@media (min-width:1300px) and (min-height:501px){.hub>.hub-nav{padding-inline:max(104px,calc((100% - 1230px) / 2))}}
 /* phones from 800 px: the names of the tabs, in English the short ones */
 @media (max-height:500px) and (min-width:800px) and (orientation:landscape){
-  .hub{grid-template-columns:78px minmax(0,1fr)}
+  .hub{grid-template-columns:80px minmax(0,1fr)}
   .hub>.hub-nav .hub-tab{gap:2px}.hub>.hub-nav .ht-i{font-size:1.05rem}
   html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .ht-l,html[lang="en"]:not([data-tabs="compact"]) .hub>.hub-nav .ht-s{display:block!important;font-size:var(--fs-2xs);font-weight:600;letter-spacing:0;line-height:1.05;white-space:nowrap;text-align:center}
   html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .t-board{gap:1px}html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .t-board .ht-l{white-space:normal}html:not([data-tabs="compact"]):not([lang="en"]) .hub>.hub-nav .t-board .ht-i{font-size:.85rem}
 }
+/* small phones: one sign above the other, each as wide as the rail */
+@media (max-height:500px) and (max-width:799px) and (orientation:landscape){.hub-nav .nav-end{flex-direction:column}.hub-nav .nav-set,.hub-nav .nav-book{flex:none;width:100%}}
 /* small phones: the button already names the stage, its label only covered the recommended Power */
 @media (max-height:500px) and (max-width:799px) and (orientation:landscape){.road .rd-h .rd-f{display:none}}

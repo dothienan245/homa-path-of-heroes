@@ -29,7 +29,7 @@ def check(name,cond,info=""):
     global ok; ok=ok and bool(cond); print(("PASS " if cond else "FAIL ")+name,"" if cond else info,flush=True)
 def ready(P): P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
 def press(P):
-    LOG.clear(); P.locator(".hub-tab").nth(6).click(); P.wait_for_timeout(1300); P.locator(".hb-fight,.sea-b .btn--primary").locator("visible=true").first.click(); P.wait_for_timeout(1500)
+    LOG.clear(); P.locator(".hub-tab").nth(5).click(); P.wait_for_timeout(1300); P.locator(".hb-fight,.sea-b .btn--primary").locator("visible=true").first.click(); P.wait_for_timeout(1500)
     d=P.locator("[role=alertdialog][aria-label='This battle will not be recorded']"); return d.locator("p").inner_text() if d.count() else None
 def finish(P):
     if P.locator(".ctl.auto").get_attribute("aria-pressed")!="true": P.locator(".ctl.auto").click()

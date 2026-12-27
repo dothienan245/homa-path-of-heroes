@@ -15,34 +15,30 @@ const person=async(o={})=>{const n=++no,cid="rules"+n,h={no:n,cid,hid:E.hash28("
   await post(h,"/e",{ev:[{s:1,t:Date.now(),lvl:1,k:"consent",best:0},{s:2,t:Date.now(),lvl:2,k:"consent",best:0}]});h.t=await post(h,"/b/ticket",{best:0,old:[]});return h};
 const FIVE="1.1.5b";
 // ---- before v1.1.6j: a long battle was refused only for its length. It is there when the Worker starts
-const fight0=(card,seed)=>{let s=E.newSeason({},{card,seed}),n=0;if(!s)return 0;while(s.phase==="combat"&&n<2000){const z=E.executeSkill(s,E.autoChoose(s).mi);if(z===s)break;s=z;n++}return n};
-// a made-up hero that lives on: every art in turn, gear of one set out of the dice, until a battle takes more than 400 skills
-const LONG=(()=>{for(let k=0;k<6000;k++){const D=L.dice(5e6+k*7919),h=L.randomHero(E,D,{cl:100}),set=D.pick(["phoenix","shadow","dragon","jade","aegis"].filter(x=>E.SET_MAP[x])),art=L.makeArt(E,D.pick(E.MARTIAL_SCHOOLS).id,D.R()<.7?D.pick(E.MARTIAL_SCHOOLS).id:null,{pick:(i,l,x)=>D.pick(x)});if(!art)continue;
-  const equips=E.EQUIP_SLOTS.map(s=>{let e={...E.withDice(D.int(1,2e9),()=>E.makeEquip(200,"endless",{rarity:"mythic",slot:s.id,setId:set})),q:D.int(1,2e9)};for(let v;(v=E.upGear(e));)e=v;return{...e,enhanced:true}});
-  const c=JSON.parse(JSON.stringify(E.heroCard({...h,masteryLv:100,heroName:"Long",heroCode:"0001",martial:art,equips})));if(!E.cardDoubt(c)&&fight0(c,k+1)>420)return c}return null})();
+// a made-up hero that pushes the boss back with every blow. Left alone it fights on for thousands of turns: v1.1.7 ends the battle after SEASON.maxActs of them
+const LONG={v:1,season:FIVE,name:"Push",code:"0002",elem:"fire",cl:100,ml:100,buffs:["b1.3","b2.32","b3.3","b4.1","b5.3","b6.1","b7.3","b8.3","b9.32"],
+  art:{s:"void",a:"void",b:"void",t:2,f:1,r:"mythic",lv:0,plan:null,mv:[{k:"t2:2:2:0:0",lv:15,br:{5:"Flicker",10:"Mirage",15:"Shadow Kill"}},{k:"t2:2:2:1:1",lv:15,br:{5:"Afterimage",10:"Stealth",15:"Assassinate"}},{k:"t1:2",lv:15,br:{5:"Warp Field",10:"Collapse",15:"Event Horizon"}}]},
+  eq:[["helmet","hpFlat"],["weapon","atkFlat"],["armor","defFlat"],["ring","atkPct"],["necklace","atkPct"],["boots","spd"]].map(([sl,ms])=>({sl,r:"mythic",ms,lv:15,en:1,set:"phoenix",sub:[ms==="spd"?["critD",12,1]:["spd",13,2],["critR",12,2],ms==="atkPct"?["atkFlat",95,1]:["atkPct",12,1],ms==="spd"?["atkFlat",95,1]:["critD",6,0]]}))};
+check("the made-up hero is lawful",!E.cardDoubt(LONG)&&!E.cardProblem?.(LONG),E.cardDoubt(LONG));
 const fight=(card,seed)=>{let s=E.newSeason({},{card,seed}),a="";while(s.phase==="combat"&&a.length<2000){const c=E.autoChoose(s).mi,z=E.executeSkill(s,c);if(z===s)break;a+=c;s=z}return{a,d:s.seaResult&&s.seaResult.dmg}};
-let long=null;for(let z=1;z<400&&!long;z++){const x=fight(LONG,z);if(x.a.length>420)long={...x,seed:z}}
-check(`a battle of ${long&&long.a.length} skills to try with`,!!long);
+const MAX=E.SEASON.maxActs,long={...fight(LONG,5),seed:5},over=long.a+"0".repeat(700);
+check(`a battle ends after ${long.a.length} turns`,MAX===400&&long.a.length===MAX&&long.d>0,long);
 for(const n of[2,3,4,5,6,7,8,9,10])run("INSERT OR IGNORE INTO eras (n, t) VALUES (?, 1)",n);run("INSERT OR IGNORE INTO vault VALUES ('ticket', 'x')");
 const OLD="f".repeat(28);run("INSERT INTO heroes (hid,pid,season,name,code,elem,art,cl,best,sea,card,status,upd) VALUES (?,'browserlong00001',?,'Long','0001','fire','void',100,60,5000,?,'ok',1)",OLD,FIVE,JSON.stringify(LONG));run("INSERT INTO elders (hid) VALUES (?)",OLD);
-run("INSERT INTO bossruns (sid,pid,hid,card,seed,t,st,note,acts) VALUES ('oldlong','browserlong00001',?,?,?,?,2,'acts',?)",OLD,JSON.stringify(LONG),long.seed,Date.now()-HOUR,long.a);
-let b;for(let i=0;i<6;i++){b=await board();ahead+=5*MIN+1e3}
-check("a long battle refused before is fought again and stands on the board",b.top[0]&&b.top[0].sea===long.d&&!get("SELECT 1 FROM todo")&&get("SELECT st FROM bossruns WHERE sid='oldlong'").st===1,[b.top,long.d]);
+run("INSERT INTO bossruns (sid,pid,hid,card,seed,t,st,note,acts) VALUES ('oldlong','browserlong00001',?,?,?,?,2,'acts',?)",OLD,JSON.stringify(LONG),long.seed,Date.now()-HOUR,over);
+let b=await board();ahead+=5*MIN+1e3;run("UPDATE todo SET j=?",JSON.stringify({s:{phase:"combat"},at:2250}));   // half done under the rules before v1.1.7: it begins again
+for(let i=0;i<6;i++){b=await board();ahead+=5*MIN+1e3}
+check("of a longer battle refused before the first turns count, and it stands on the board",b.top[0]&&b.top[0].sea===long.d&&!get("SELECT 1 FROM todo")&&get("SELECT st FROM bossruns WHERE sid='oldlong'").st===1&&get("SELECT acts FROM bossruns WHERE sid='oldlong'").acts===long.a,[b.top,long.d]);
 // ---- the same battle today, in parts
 {const h=await person({elder:true}),j=await post(h,"/b/boss",{card:LONG,eng:E.ENGINE_VER,agree:1});run("UPDATE bossruns SET seed=?,t=t-600000 WHERE sid=?",long.seed,j.sid);let p,n=0,r;do{r=await post(h,"/b/strike",{sid:j.sid,acts:long.a,dmg:long.d,eng:E.ENGINE_VER,parts:1,p});p=r.p;n++}while(r.more&&n<20);
   check(`today it is recorded in ${n} parts`,r.ok===1&&r.dmg===long.d&&n>1,r);
   const k=await post(h,"/b/boss",{card:LONG,eng:E.ENGINE_VER,agree:1});run("UPDATE bossruns SET seed=?,t=t-600000 WHERE sid=?",long.seed,k.sid);r=await post(h,"/b/strike",{sid:k.sid,acts:long.a,dmg:long.d,eng:E.ENGINE_VER,parts:1});const o=JSON.parse(r.p.s);o.s.enemies[0].hp-=1e6;r=await post(h,"/b/strike",{sid:k.sid,acts:long.a,dmg:long.d,eng:E.ENGINE_VER,parts:1,p:{s:JSON.stringify(o),g:r.p.g}});check("a state changed on the way is not taken",r.error==="input",r)}
-// ---- a made-up hero that pushes the boss back with every blow: the battle ends at SEASON.maxActs and counts. Refusals of the old rules hold nobody back
-{let c=null,x=null;const full=(card,seed)=>{let s=E.newSeason({},{card,seed});const a=[];while(s&&s.phase==="combat"){const m=E.autoChoose(s).mi,z=E.executeSkill(s,m);if(z===s)break;a.push(m);s=z}return{a:a.join(""),d:s&&s.seaResult&&s.seaResult.dmg}};
-  const sub=(...l)=>l.map(([k,v,n])=>[k,v,n]),mk=q=>({...JSON.parse(JSON.stringify(LONG)),name:"Push",code:"0002",elem:"fire",buffs:["b1.3","b2.32","b3.3","b4.1","b5.3","b6.1","b7.3","b8.3","b9.32"],
-    art:{s:"void",a:"void",b:"void",t:2,f:1,r:"mythic",lv:0,plan:null,mv:[{k:"t2:2:2:0:0",lv:15,br:{5:"Flicker",10:"Mirage",15:"Shadow Kill"}},{k:"t2:2:2:1:1",lv:15,br:{5:"Afterimage",10:"Stealth",15:"Assassinate"}},{k:"t1:2",lv:15,br:{5:"Warp Field",10:"Collapse",15:"Event Horizon"}}]},
-    eq:[["helmet","hpFlat"],["weapon","atkFlat"],["armor","defFlat"],["ring","atkPct"],["necklace","atkPct"],["boots","spd"]].map(([sl,ms])=>({sl,r:"mythic",ms,lv:15,en:1,set:"phoenix",sub:sub(ms==="spd"?["critD",12,1]:["spd",q,2],["critR",12,2],ms==="atkPct"?["atkFlat",95,1]:["atkPct",12,1],ms==="spd"?["atkFlat",95,1]:["critD",6,0])}))});
-  for(let q=10;q<20&&!c;q++){const y=mk(q),bad=E.cardDoubt(y);if(bad){x=x||{a:"",bad};continue}x=full(y,5);if(x.a.length>6000)c=y}
-  check(`a battle of ${x&&x.a.length} skills`,!!c&&x.a.length<=E.SEASON.maxActs,x&&x.bad);
-  if(c){const h=await person({elder:true});for(let i=0;i<7;i++)run("INSERT INTO bossruns (sid,pid,hid,t,st,note) VALUES (?,?,?,?,2,?)","alt"+i,h.pid,h.hid,Date.now()-HOUR,i%2?"fast":"acts");
-    const j=await post(h,"/b/boss",{card:c,eng:E.ENGINE_VER,agree:1});check("refusals for speed or length hold nobody back",j.ok===1,j);run("UPDATE bossruns SET seed=5 WHERE sid=?",j.sid);let p,n=0,r,big=0;do{r=await post(h,"/b/strike",{sid:j.sid,acts:x.a,dmg:x.d,eng:E.ENGINE_VER,parts:1,p});p=r.p;if(p)big=Math.max(big,p.s.length);n++}while(r.more&&n<200);
-    check(`it is recorded in ${n} parts, ${big} bytes on the way`,r.ok===1&&r.dmg===x.d&&big<2e4,r);const w=await post(h,"/b/run",{hid:h.hid});check("and can be watched whole",w.acts===x.a,w&&w.acts&&w.acts.length)}
-  const a="0".repeat(E.SEASON.maxActs+1);check("more skills than that are no battle",E.replaySeason({card:LONG,seed:1,acts:a}).error==="acts")}
+// ---- a tab from before the limit sends all the turns it fought; refusals of the old rules hold nobody back
+{const h=await person({elder:true});for(let i=0;i<7;i++)run("INSERT INTO bossruns (sid,pid,hid,t,st,note) VALUES (?,?,?,?,2,?)","alt"+i,h.pid,h.hid,Date.now()-HOUR,i%2?"fast":"acts");
+  const j=await post(h,"/b/boss",{card:LONG,eng:E.ENGINE_VER,agree:1});check("refusals for speed or length hold nobody back",j.ok===1,j);run("UPDATE bossruns SET seed=? WHERE sid=?",long.seed,j.sid);let p,n=0,r,big=0;do{r=await post(h,"/b/strike",{sid:j.sid,acts:over,dmg:long.d*3,eng:E.ENGINE_VER,parts:1,p});p=r.p;if(p)big=Math.max(big,p.s.length);n++}while(r.more&&n<20);
+  check(`its first ${MAX} turns count, in ${n} parts, ${big} bytes on the way`,r.ok===1&&r.dmg===long.d&&n===2&&big<2e4,r);const w=await post(h,"/b/run",{hid:h.hid});check("and can be watched whole",w.acts===long.a,w&&w.acts&&w.acts.length);
+  const k=await post(h,"/b/boss",{card:LONG,eng:E.ENGINE_VER,agree:1});run("UPDATE bossruns SET seed=? WHERE sid=?",long.seed,k.sid);r=await post(h,"/b/strike",{sid:k.sid,acts:long.a,dmg:long.d+1,eng:E.ENGINE_VER});check("a wrong number is still refused",r.error==="mismatch",r);
+  check("more turns than that are no battle",E.replaySeason({card:LONG,seed:1,acts:over}).error==="acts")}
 // ---- tickets
 {const h=await person(),s=new Set([h.t.s]);for(let i=0;i<60;i++)s.add((await post(h,"/b/ticket",i%2?{log:[]}:{k:1,tv:E.ticketVer(),rate:h.t.rate,log:[]})).s);check("asking again brings the same ticket, not other dice",s.size===1&&get("SELECT k FROM sources WHERE hid=?",h.hid).k===1,[...s])}
 // ---- a new best stage and its battle

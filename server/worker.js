@@ -1,5 +1,5 @@
 // Built by tools/build_worker.js — edit server/worker.src.js and src/engine/, not this file.
-// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.6j
+// Path of Heroes: play data, feedback and Hero Board (D1 binding named DB). v1.1.7
 // v1.1.5d: it is part of the Worker con-duong-anh-hung, together with the game's files (wrangler.jsonc). Cloudflare answers with a file when there is one and
 // asks this code for everything else. The older Worker homa-telemetry only passes on what open tabs of older games still send there (server/forward.js).
 // Routes: POST /e (events), POST /f (feedback), POST /forget (delete a browser's data), GET /config.
@@ -17,7 +17,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 200, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.6j";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.7";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 const ERA = 2;                          // saves of an earlier era are refused
 // v1.1.6d — one question when a copy of this Worker starts instead of a dozen "create if missing": row 4 of the table eras says that the tables of v1.1.6d are there
@@ -3613,7 +3613,7 @@ const SEASON = {
   spd: 130,
   grow: 1.12,
   maxTurns: 80,
-  maxActs: 30000,
+  maxActs: 400,
   from: 20
 };
 const SEASON_SKILLS = [{
@@ -9179,6 +9179,9 @@ function newSeason(player, opt = {}) {
       card,
       seed,
       sid: opt.sid || null,
+      ...(opt.max > SEASON.maxActs ? {
+        max: opt.max
+      } : null),
       acts: ""
     },
     log: [{
@@ -9205,7 +9208,7 @@ function seasonOver(s) {
   };
 }
 function seasonStep(s) {
-  return s.phase === "dead" || s.phase === "combat" && ((s.enemies[0].turnN || 0) >= SEASON.maxTurns || s.sea.acts.length >= SEASON.maxActs) ? seasonOver(s) : s;
+  return s.phase === "dead" || s.phase === "combat" && ((s.enemies[0].turnN || 0) >= SEASON.maxTurns || s.sea.acts.length >= (s.sea.max || SEASON.maxActs)) ? seasonOver(s) : s;
 }
 const SEASON_ACTS = {
   test: a => typeof a === "string" && a.length <= SEASON.maxActs && /^[0-2]*$/.test(a)
@@ -9263,6 +9266,7 @@ function seasonPart(o, acts, n = 1 / 0) {
     error: "unfinished"
   };
 }
+const seasonCut = a => String(a || "").slice(0, SEASON.maxActs);
 const seasonPack = o => JSON.stringify({
   s: {
     ...o.s,
@@ -10407,7 +10411,7 @@ function skillPlanOf(art, n) {
     })
   };
 }
-return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,SEASON,newSeason,replaySeason,seasonOpen,seasonPart,seasonPack,SEASON_ACTS,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BLESS_NODES,blessProblem,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,skillBranches,getT2Skills,cardDoubt,cardForged,progressDoubt,progressNeed,spentDoubt,saveProblems,saveForged,readLog,readKey,replayBattle,replayOpen,replayPart,replayPack,replayOpenPack,pieceOf,sameGear,seedOf,oldKey,fuseArts,nextWave,stepRun,sourceOf,sourcesOf,trophies,buyGear,newTicket,ticketVer,takeTicket,upGear,rfGear,huntFarm,farmRun,stageWaves,checkCleared,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
+return{ENGINE_VER,PVP_SEASON,PVP_RULES,replayDuel,SEASON,newSeason,replaySeason,seasonOpen,seasonPart,seasonPack,SEASON_ACTS,seasonCut,newDuel,executeSkill,resolveEnemyPhase,autoChoose,pvpPower,powerOf,heroCard,heroFromCard,cardHash,cardFps,seedEngine,RARITY_CONFIG,BASE_SUB,STAT_INCREASE,SLOT_MAIN,SLOT_SUBS,EQUIP_SETS,MARTIAL_SCHOOLS,BLESS_NODES,blessProblem,ELEMENTS,MAX_CHAR_LV,MAX_MASTERY,skillBranches,getT2Skills,cardDoubt,cardForged,progressDoubt,progressNeed,spentDoubt,saveProblems,saveForged,readLog,readKey,replayBattle,replayOpen,replayPart,replayPack,replayOpenPack,pieceOf,sameGear,seedOf,oldKey,fuseArts,nextWave,stepRun,sourceOf,sourcesOf,trophies,buyGear,newTicket,ticketVer,takeTicket,upGear,rfGear,huntFarm,farmRun,stageWaves,checkCleared,makeEquip,EQUIP_SLOTS,RARITIES,createRNG,hash32,uid,MODES,newRun};
 })();
 // what a card may hold, read from the engine's own tables
 const RULES = { RARITY_CONFIG: ENGINE.RARITY_CONFIG, BASE_SUB: ENGINE.BASE_SUB, STAT_INCREASE: ENGINE.STAT_INCREASE, SLOT_MAIN: ENGINE.SLOT_MAIN, SLOT_SUBS: ENGINE.SLOT_SUBS,
@@ -10671,11 +10675,11 @@ const asFought = x => { const c = x && x.sea > 0 && cardOf(x.bc); if (x) { delet
 let rested = false;
 async function again(env) {
   if (rested) return; const x = await env.DB.prepare("SELECT t.k, t.j, b.hid, b.card, b.seed, b.acts, b.t, b.st, h.sea, h.status FROM todo t LEFT JOIN bossruns b ON b.sid = t.k LEFT JOIN heroes h ON h.hid = b.hid AND h.season = ? LIMIT 1").bind(SEASON).first(); if (!x) { rested = true; return }
-  const gone = env.DB.prepare("DELETE FROM todo WHERE k = ?").bind(x.k); if (x.st !== 2 || !x.card || !ENGINE.SEASON_ACTS.test(x.acts || "-") || x.status !== "ok") return void await gone.run();
-  const o = x.j ? JSON.parse(x.j) : ENGINE.seasonOpen({ card: JSON.parse(x.card), seed: x.seed }), r = o.s ? ENGINE.seasonPart(o, x.acts, SEA_PART) : { done: 1 };
+  const gone = env.DB.prepare("DELETE FROM todo WHERE k = ?").bind(x.k); const a = ENGINE.seasonCut(x.acts), was = x.j ? JSON.parse(x.j) : null; if (x.st !== 2 || !x.card || !a || !ENGINE.SEASON_ACTS.test(a) || x.status !== "ok") return void await gone.run();
+  const o = was && was.at <= a.length ? was : ENGINE.seasonOpen({ card: JSON.parse(x.card), seed: x.seed }), r = o.s ? ENGINE.seasonPart(o, a, SEA_PART) : { done: 1 };
   if (!r.done) return void await env.DB.prepare("UPDATE todo SET j = ? WHERE k = ?").bind(ENGINE.seasonPack(r), x.k).run();
   const top = r.ok && r.res.dmg > (x.sea || 0);
-  await env.DB.batch([gone, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(x.hid), env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, note = NULL WHERE sid = ? AND st = 2").bind(r.res.dmg, r.res.turns, x.k),
+  await env.DB.batch([gone, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(x.hid), env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ?, note = NULL WHERE sid = ? AND st = 2").bind(r.res.dmg, r.res.turns, a, x.k),
     env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND status = 'ok' AND COALESCE(sea, 0) < ?").bind(r.res.dmg, x.t, x.hid, SEASON, r.res.dmg)] : [])]);
 }
 async function boardList(env) {
@@ -11248,9 +11252,10 @@ async function boardPost(path, d, env, origin, now, ver) {
     if (q.st) return json({ ok: 0, error: q.st === 3 ? "closed" : "dup" }, origin, 409);
     if (seaOver()) return json({ ok: 0, error: "over" }, origin, 410);
     // v1.1.6h: a refused battle keeps its card and its skills for three days, so it can be seen what was wrong with it
-    const close = (st, dmg, turns, note) => st === 2 ? env.DB.prepare("UPDATE bossruns SET st = 2, note = ?, acts = ? WHERE sid = ? AND st = 0").bind(note, String(d.acts || "").slice(0, ENGINE.SEASON.maxActs), d.sid) : env.DB.prepare("UPDATE bossruns SET st = ?, dmg = ?, turns = ?, note = ?, card = NULL WHERE sid = ? AND st = 0").bind(st, dmg, turns, note, d.sid);
+    const close = (st, dmg, turns, note) => st === 2 ? env.DB.prepare("UPDATE bossruns SET st = 2, note = ?, acts = ? WHERE sid = ? AND st = 0").bind(note, ENGINE.seasonCut(d.acts), d.sid) : env.DB.prepare("UPDATE bossruns SET st = ?, dmg = ?, turns = ?, note = ?, card = NULL WHERE sid = ? AND st = 0").bind(st, dmg, turns, note, d.sid);
     if (now - q.t > RUN_LIFE) { await close(3, null, null, "late").run(); return json({ ok: 0, error: "late" }, origin) }
-    const acts = String(d.acts || "");
+    // v1.1.7: of a battle with more turns than the limit (a tab from before it) the first ones count
+    const acts = ENGINE.seasonCut(d.acts), cut = acts.length < String(d.acts || "").length;
     // v1.1.6j: how fast it was fought says nothing. Holding down 1, 2 or 3 is allowed and uses a skill every 13 to 30 ms, while the limit of v1.1.4 (120 ms) took such players for cheats:
     // battles were refused, five of them kept a hero from the board for a day. Speed brings no more damage here, and the replay below checks everything that counts
     // v1.1.6j: a long battle is fought again in parts: the answer "more" carries how far it is (p, signed), and the game asks again with it
@@ -11259,7 +11264,7 @@ async function boardPost(path, d, env, origin, now, ver) {
       const o = d.p ? JSON.parse(d.p.s) : ENGINE.seasonOpen({ card: JSON.parse(q.card), seed: q.seed }), r = o.s ? ENGINE.seasonPart(o, acts, SEA_PART) : { done: 1, error: o.why };
       if (!r.done) { const t = ENGINE.seasonPack(r); return json({ ok: 0, more: 1, p: { s: t, g: await mark(t) } }, origin) } out = r;
     } else out = ENGINE.replaySeason({ card: JSON.parse(q.card), seed: q.seed, acts });
-    if (!out.ok || out.res.dmg !== d.dmg) { await close(2, null, null, out.error || "damage").run(); return json({ ok: 0, error: "mismatch", why: out.error || "damage" }, origin) }
+    if (!out.ok || !cut && out.res.dmg !== d.dmg) { await close(2, null, null, out.error || "damage").run(); return json({ ok: 0, error: "mismatch", why: out.error || "damage" }, origin) }
     // the best battle of a hero is kept whole (card, seed, skills pressed): everyone can fight it again with /b/run and find the same number
     const top = out.res.dmg > (q.sea || 0), stands = q.status === "ok";
     // v1.1.6b: what the hero wore in a checked battle is known from now on, so the card on the board can follow it
@@ -11279,7 +11284,7 @@ async function boardPost(path, d, env, origin, now, ver) {
       learn.push(...enter(env, { hid: q.hid, pid: d.id, ver, c: worn, best, status: "ok", why, rc: q.rc || s && s.rc || null, head: mine ? q.eh : null, imp: 0, nxt: null, now }));
     }
     const [h] = (await ask(env, ...(top ? [env.DB.prepare("UPDATE bossruns SET card = NULL, acts = NULL WHERE hid = ? AND st = 1 AND acts IS NOT NULL").bind(q.hid),
-      env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 0").bind(out.res.dmg, out.res.turns, d.acts, d.sid)] : [close(1, out.res.dmg, out.res.turns, q.note)]), ...learn,
+      env.DB.prepare("UPDATE bossruns SET st = 1, dmg = ?, turns = ?, acts = ? WHERE sid = ? AND st = 0").bind(out.res.dmg, out.res.turns, acts, d.sid)] : [close(1, out.res.dmg, out.res.turns, q.note)]), ...learn,
       env.DB.prepare("UPDATE heroes SET sea = ?, seat = ? WHERE hid = ? AND season = ? AND COALESCE(sea, 0) < ?").bind(out.res.dmg, now, q.hid, SEASON, out.res.dmg),
       env.DB.prepare(RANK).bind(SEASON, q.hid))).pop();
     return json({ ok: 1, dmg: out.res.dmg, best: h ? h.sea : out.res.dmg, rank: h ? h.rank : null, on: stands ? undefined : { best, elem: worn.elem, status: "ok", why } }, origin);

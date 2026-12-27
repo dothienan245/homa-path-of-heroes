@@ -31,6 +31,7 @@ cd tests/e2e && npm install && pip install playwright && python3 -m playwright i
 
 python3 tests/e2e/tests.py              # toàn bộ, khoảng 15 phút: chạy nền, ghi ra file
 python3 tests/e2e/tests.py "1.1.5b"     # chỉ các mục có tên chứa chuỗi này
+python3 tests/e2e/press.py              # bấm và nhấn giữ mọi thứ ở mọi màn hình, khoảng 12 phút: chạy trước mỗi lần phát hành
 python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang mới
 npm run test:engine                     # trận mẫu, trận hai người, đánh lại từng phần: khoảng 1 phút, chạy sau mọi lần sửa src/engine hay src/data
 node tools/art_table.js 24              # bảng thắng thua giữa các công pháp (thêm --fused --foes=8 cho công pháp dung hợp)
@@ -53,7 +54,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 
 | Chỗ | Là gì |
 |---|---|
-| `src/files.json` | Thứ tự ghép file. Tạo file mới thì phải thêm vào đây. Mọi file dùng chung một phạm vi, không có `import` |
+| `src/files.json` | Thứ tự ghép file. Tạo file mới thì phải thêm vào đây. Mọi file dùng chung một phạm vi, không có `import`: hai hàm trùng tên thì cái sau đè cái trước (từng làm sập game trên điện thoại ở v1.1.6i), nay `tools/build.js` báo lỗi khi trùng |
 | `src/engine/` | Luật chiến đấu, dùng chung cho trình duyệt và máy chủ |
 | `src/data/` | **Mọi con số cân bằng** và bảng (trang bị, bộ, quái, rơi đồ, trạng thái, mùa); `data/arts/` mỗi công pháp một file: chiêu, nhánh, phần dung hợp. Thứ tự công pháp trong `files.json` nằm trong save, không được đổi |
 | `src/engine/match.js` | Trận giữa hai người: lệnh từ hai phía, mỗi lệnh có xúc xắc riêng do máy chủ rút sau khi ra lệnh. Game chưa dùng |
@@ -145,17 +146,19 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (27/12/2026, v1.1.6j)
+## Hiện trạng (27/12/2026, v1.1.7)
 
 - Mùa 1 của boss mùa kết thúc lúc 23:59 ngày 15/01/2027 (`SEASON.end` trong `src/engine/season.js`). Ảnh hạng nhất chỉ mở sau đó, và chỉ được trao khi người thắng mở game sau hạn.
 - v1.1.5b làm lại chiêu dung hợp: chiêu của công pháp chính + một hiệu ứng của công pháp phụ (`src/engine/fused.js`), bảng nhánh ở `src/engine/branches.js`. Bảng cũ cất ở các bảng `*_1_1_5`.
 - v1.1.6: chọn ải Vô tận để đánh lại tối đa 20 lượt (`run.farm`, `farmRun` trong `src/engine/run.js`, màn chọn ở `src/ui/stage-pick.jsx`); tiến độ leo ải `endlessAt` không đổi theo chuỗi đánh lại. Bảng độ hiếm riêng cho trang bị và công pháp (`rarityRow` trong `gear.js`), món boss luôn rơi từ ải 50 (`lootMain` trong `loot.js`): Bách khoa và màn chọn ải đọc thẳng hai hàm này, đừng chép số. Chỉ còn một AI chiêu thức là `autoChoose`. Luật chiến đấu không đổi nên `ENGINE_VER` vẫn là 1.1.5b.
 - v1.1.6b: boss mùa nhận mọi thẻ nhân vật đúng luật, không cần vượt ải trước; trận được ghi thì máy chủ nhớ luôn trang bị đó (`learn`, `promote` trong `worker.src.js`). Trận sẽ không được ghi thì hỏi trước khi vào (`askSea` trong `app.jsx`, lý do ở `SEASON_OFF`). Nút lá cờ để bỏ cuộc (`giveUp`). Chuỗi đánh lại ghi hai lượt thắng đầu của mỗi bộ trang bị, vì máy chủ bỏ qua lượt đầu sau khi chuỗi bị đứt (`brk`). Mọi cửa sổ dùng chung khung `Win`; Bách khoa thêm trang Từ hay gặp và Boss mùa.
 - v1.1.6c: một nhân vật, nhiều thiết bị. Lấy bằng mã thì nối tiếp chuỗi vượt ải của máy chủ (`handOver` trong `worker.src.js`). Chỉ trình duyệt đang giữ nhân vật (`saves.pid`, nếu không có thì `heroes.pid`) mới ghi được `/b/log`. Game hỏi `/b/where` lúc mở và sau 5 phút vắng; bị chuyển đi thì hiện `MovedModal`. Bản lưu bị hoãn thì gửi bù (`hold` trong `board.js`), rời trang cũng gửi (`leave`). Nhãn do bản lưu cũ mất ở lần vượt ải Vô tận kế tiếp nối đúng chuỗi. `tests/server/devices.py` canh các việc này.
+- v1.1.7: **boss mùa tối đa 400 lượt của nhân vật** (`SEASON.maxActs`, Ân duyệt 27/12), đủ lượt thì trận kết thúc và được ghi. Lý do: công pháp Hư Không cùng phúc tinh đẩy lượt giữ được boss hàng nghìn lượt. Trận dài hơn, từ tab cũ hoặc trong hàng `todo`, được tính 400 lượt đầu (`seasonCut`). Điểm ghi trước đó giữ nguyên, kể cả trận quá 400 lượt; xem lại trận như vậy thì truyền độ dài của nó (`opt.max`), máy chủ không bao giờ truyền. Không tăng `ENGINE_VER` vì trận trong 400 lượt ra kết quả như cũ.
+- v1.1.7: **Bách khoa là biểu tượng cạnh Cài đặt** (`.nav-book`, Ân duyệt 27/12), còn 6 tab; `HUB_TABS` vẫn giữ mục `book` với `sign:1` vì phím và thứ tự dùng chung.
 - v1.1.6j: **khung phạt ba mức, dừng ở hết mùa** (Ân quyết 27/12), tất cả qua `punish` trong `worker.src.js`. Mức 1 chưa rõ: chỉ không tính, không bao giờ cộng dồn lên mức trên. Mức 2 sai lặp lại (`SOFT`: 3 vé liền sai): xoá thành tích mùa, rời bảng 7 ngày (`heroes.why = "pause:<tới khi nào>"`, hỏi bằng `barred()`), tái phạm thì trình duyệt bị chặn tới hết mùa. Mức 3 không thể có (sửa bản lưu, cấp tăng quá mức thời gian cho phép, tăng tốc, đồ của người bị phạt): trình duyệt bị chặn tới hết mùa, **xoá nhân vật không mở khoá nữa**, tái phạm trên cùng mạng thì mạng bị chặn thêm 7 ngày. Không xoá nhân vật; số cũ nằm trong `cases.ev`, trận boss giữ 3 ngày (`st = 4`), cách gỡ ở cuối `queries.sql`. Ai bị phạt trước bản này giữ luật cũ (dấu `eras` 11).
 - v1.1.6j: **ải cao nhất từ 20 trở lên phải nộp trận thắng ải đó** (`bestGo`, `/b/proof` với `best: 1`; game giữ trận trong `st.best` của `board.js`), không có trận thì ải không được ghi và bảng nói rõ (`redo`). Xin lại vé thì nhận **đúng vé đang mở**. `spentDoubt` và `progressNeed` (`src/engine/check.js`) so cấp, sách, bụi, đá với số đợt đã thắng: **đổi tỉ lệ rơi, giá Cửa hàng, giá nâng cấp hay kinh nghiệm thì phải xem lại hai hàm này**, rồi chạy `rules.mjs`. `tooFast` so hai bản lưu theo đồng hồ máy chủ: lần đầu chỉ từ chối, lần sau vẫn sai mới phạt; chưa có bản lưu trước thì không phạt.
 - v1.1.6j: **đánh nhanh không phải là gian lận.** Giữ phím 1, 2, 3 ra một chiêu mỗi 13 đến 30 ms (Auto là 180 ms). Mốc 120 ms cũ từng từ chối oan trận thật nên đã bỏ; tốc độ không làm tăng sát thương, vì máy chủ đánh lại từng chiêu. Tăng tốc trang vẫn bị bắt bằng đồng hồ (`fastClock`) và tốc độ vượt đợt (`WAVE_MS`). Muốn đặt mốc thời gian mới thì đo bằng cả giữ phím trên trang thật trước.
-- v1.1.6j: trận boss mùa được tới 30.000 chiêu (`SEASON.maxActs`, đủ số thì trận tự kết thúc và được ghi) và tám giờ (`RUN_LIFE`); trước là 400 chiêu, các trận hợp lệ 605 và 5.968 chiêu từng bị từ chối. Công pháp Hư Không cùng phúc tinh đẩy lượt có thể giữ boss gần như vô tận, chưa sửa vì là đổi luật giữa mùa. Trận dài được đánh lại từng phần (`seasonPart`). Trận bị từ chối oan nằm ở bảng `todo`, máy chủ tự chấm lại (`again`).
+- v1.1.6j: trận boss mùa được đánh tới tám giờ (`RUN_LIFE`), trận dài được đánh lại từng phần (`seasonPart`). Trận bị từ chối oan nằm ở bảng `todo`, máy chủ tự chấm lại (`again`).
 - v1.1.6i: **hai phối đồ** (`swapKit`, `kitIds`, `kitNo` trong `src/state/inventory.js`). Phối đồ đang mặc chính là `equips` + `martial`; `kit` trong bản lưu giữ phối đồ còn lại bằng id: `{on, eq, art}`. Món của phối đồ kia vẫn nằm trong túi, dùng chung được, và **mọi đường phân rã phải bỏ qua `kitIds`**. Chữ trong game là “phối đồ”, vì “bộ” đã dùng cho bộ trang bị.
 - v1.1.6i: **tự kiểm lúc 00:00** (`nightCheck`, bảng `checks`, cùng lượt với dọn): so thẻ mọi nhân vật trên bảng với bảng số; ai mang nhãn thì được theo dõi từ nửa đêm đầu, nửa đêm sau gỡ nhãn nếu đã có ít nhất 5 trận đánh lại đúng và không có dấu gian lận nào. Tối đa 40 nhân vật mỗi đêm. `tests/server/midnight.mjs` canh việc này.
 - v1.1.6i: **không còn thanh đầu trang** (Ân yêu cầu 27/12). **Cài đặt không phải một tab** (Ân yêu cầu 27/12): biểu tượng không khung (`.nav-set`, `data-menu-btn`), màn nào cũng có, ở mép phải trên máy tính và chân cột tab trên điện thoại. Nút "Có bản mới" đứng sau tab cuối; trên điện thoại chỉ có ở màn chính (`rail` trong `app.jsx`, `.rd-new`). Điện thoại từ 800 px hiện tên tab, tiếng Anh dùng tên ngắn (`HUB_TABS.s`). Tất cả ở `src/css/no-header.css`, mục test "1.1.6i settings and bar" canh. Chiến tích chỉ hiện ở Cửa hàng; tên chế độ ở hàng lượt đánh. Đừng thêm lại đoạn mô tả đã bỏ: để ở `title` hoặc nhấn giữ, nút ? và Bách khoa.
@@ -195,7 +198,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Nhật ký trong game chỉ mô tả bản mới nhất và các bản không có đuôi chữ (`ChangelogModal`); vẫn viết đủ mục cho bản đuôi chữ trong `CHANGE_LOGS`, nó tự thu gọn khi có bản mới hơn.
 
 **Đang chờ, chưa làm khi chưa được yêu cầu:**
-- **Giữ 7 tab** (Ân huỷ phương án 5 tab ngày 27/12): đừng đề xuất lại khi chưa được hỏi.
+- **Giữ 6 tab** (Ân huỷ phương án 5 tab ngày 27/12, rồi duyệt đưa Bách khoa thành biểu tượng): đừng đề xuất bớt thêm khi chưa được hỏi.
 - Chưa làm từ đợt rà UI/UX 26/12: Auto tự sang đợt (để sang mùa 2, vì làm người chơi cày nhanh hơn).
 - Bản sau: huân chương trên khung chân dung (không gọi là huy hiệu, vì đó là vật phẩm thăng bậc).
 - v1.1.8 (sau 15/01/2027): RES và EFF cho quái, tinh anh, boss, chống choáng liên tục; giấu xúc xắc boss mùa bằng cách của `match.js`. v1.2.0: đấu trường PvP thời gian thực, dựng từ `server/room/`. **Chờ Ân duyệt từng bản**.

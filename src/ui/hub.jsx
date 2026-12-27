@@ -1,6 +1,6 @@
 const HUB_TABS=[{k:"home",l:"Adventure",s:"Play",i:"\uE052"},{k:"hero",l:"Character",s:"Hero",i:"\uE0A0"},{k:"arts",l:"Martial Arts",s:"Arts",i:"\uE0A1"},
-  {k:"faction",l:"Factions",s:"Factions",i:"\uE0A2"},{k:"shop",l:"Shop",s:"Shop",i:"\uE0A3"},{k:"book",l:"Encyclopedia",s:"Codex",i:"\uE0A4"},
-  {k:"board",l:"Hero Board",s:"Board",i:"🏆"}];   // v1.1.2: the Hero Board is a tab of the main menu (v1.1.3b: battles show it too, view only)
+  {k:"faction",l:"Factions",s:"Factions",i:"\uE0A2"},{k:"shop",l:"Shop",s:"Shop",i:"\uE0A3"},{k:"book",l:"Encyclopedia",s:"Codex",i:"\uE0A4",sign:1},
+  {k:"board",l:"Hero Board",s:"Board",i:"🏆"}];   // v1.1.7: sign = no tab, a plain sign beside Settings (Ân, 27 December). The key stays. v1.1.2: the Hero Board is a tab of the main menu (v1.1.3b: battles show it too, view only)
 function invCount(inv,sub){return(inv||[]).filter(x=>x.subtype===sub).reduce((a,x)=>a+(x.count||1),0)}
 // v1.0.9: books, stones and pills are counted the same way wherever they show (Items bag, where they are used, Shop)
 // v1.1.6e: how many things wait on a tab

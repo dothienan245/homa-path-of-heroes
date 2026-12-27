@@ -54,3 +54,6 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 @media (hover:none){.controls .ctl:not(.on):not(.go):not(.hot):hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-line)}}
 /* v1.1.3b: the play-data form keeps its three answers in view on short screens */
 
+
+/* v1.1.7: 40 px to touch */
+@media (pointer:coarse){.kit .btn{min-width:40px}.shop-mat .btn,.ma-s.btn{position:relative}.shop-mat .btn::after,.ma-s.btn::after{content:"";position:absolute;inset:-4px 0}}
