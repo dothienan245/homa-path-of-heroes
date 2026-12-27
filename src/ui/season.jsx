@@ -1,6 +1,11 @@
 // v1.1.4: the season boss on the Hero Board: who it is, how the battle works, the skills in their order, the deadline and the reward
-const shortPow=n=>n>=1e6?`${(n/1e6).toFixed(2)}M`:n>=1e5?`${Math.floor(n/1e3)}K`:String(n);   // v1.1.6h: where there is little room (the card in a battle)
-const fmtDmg=n=>n>=1e6?`${(n/1e6).toFixed(n>=1e7?1:2)}M`:n>=1e4?`${Math.round(n/1e3)}K`:String(n||0);
+// v1.1.7c: numbers go on after millions: M, B (a thousand M), T (a thousand B). Three digits at least, and never "1000M"
+const BIG_UNITS=[[1e12,"T"],[1e9,"B"],[1e6,"M"]];
+function bigNum(n){const u=BIG_UNITS.find(([v])=>n>=v*.9995);if(!u)return null;const x=n/u[0];return`${x.toFixed(x>=99.95?0:x>=9.995?1:2)}${u[1]}`}
+// a number in full as long as it is short enough to be read at a glance (seven digits)
+const tellNum=n=>n>=1e7?bigNum(n):String(n);
+const shortPow=n=>bigNum(n)||(n>=1e5?`${Math.floor(n/1e3)}K`:String(n));   // v1.1.6h: where there is little room (the card in a battle)
+const fmtDmg=n=>bigNum(n)||(n>=1e4?`${Math.round(n/1e3)}K`:String(n||0));
 const seaLeft=()=>Math.max(0,SEASON.end-Date.now()),seaVerb=()=>seaLeft()>0?"⚔ Fight":"Practise";   // v1.1.6g: after the deadline nothing is recorded, and the button says so
 function SeasonLeft(){const[,tick]=useState(0);useEffect(()=>{const id=setInterval(()=>tick(n=>n+1),30e3);return()=>clearInterval(id)},[]);
   const ms=seaLeft(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;

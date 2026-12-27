@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.7b</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7c</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -1874,6 +1874,42 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   /* the agreement: 8 points, as decided by the owner. Its title and its buttons keep their size */
   .pact .win-b,.pact .win-b .fs-sm,.pact .win-b .tel-ul,.pact .win-b .btn-link,.pact.pact-all .tel-full{font-size:8pt;line-height:1.4}
 }
+/* v1.1.7c: Settings. One size of text for every row and button, a switch for light and dark, the record with the songs */
+.set-modal .set-row,.set-modal .btn:not(.win-x),.set-modal .set-vol,.set-modal .vol-num input,.set-modal .win-n,.set-modal .win-n>*{font-size:var(--fs-sm)}
+.set-modal .set-2 .btn{min-height:36px}
+.day-sw{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0;border:0;background:none;color:var(--text-2);font:inherit;cursor:pointer}
+.day-sw .ds-t{position:relative;width:54px;height:28px;box-sizing:border-box;border:1px solid var(--btn-line,var(--line-strong));border-radius:14px;background:var(--gold-wash)}
+.day-sw i{position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--on-gold);transition:transform var(--t-base)}
+.day-sw.on i{transform:translateX(26px)}.day-sw svg{width:16px;height:16px;fill:currentColor}.day-sw .ray{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round}
+.day-sw:not(.on) .ds-l,.day-sw.on .ds-r{color:var(--text);font-weight:600}
+.set-song{flex:1;min-width:0;text-align:right;font-weight:600;color:var(--gold)}
+.set-snd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:8px 0 4px}.set-snd .set-vols{padding:0}
+.set-snd .set-vol{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 4.5rem;min-height:40px}
+.song-disc{position:relative;flex:none;width:128px;height:128px;padding:0;border:0;border-radius:50%;background:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.song-disc:active{cursor:grabbing}.song-disc:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.song-disc svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sd-e,.sd-r{fill:none;stroke:var(--line-strong);stroke-width:3}.sd-r{stroke:var(--gold);stroke-width:4;stroke-linecap:round;opacity:0}
+.sd-b{fill:#2c261d}.sd-g{fill:none;stroke:#40372a;stroke-width:1.600}.sd-h{fill:#d8caad}.sd-s{fill:#fff;opacity:.07}.sd-m{fill:#f3ead6;stroke:var(--line-strong)}
+.sd-i{fill:none;stroke:#5c430f;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity var(--t-base)}.sd-i.on{opacity:1}.sd-c{fill:#a03a2a;stroke:none}
+[data-theme="kim-da"] .sd-b{fill:#0b0c16}[data-theme="kim-da"] .sd-g{stroke:#1f2238}[data-theme="kim-da"] .sd-h{fill:#8f8bb0}
+@media (max-height:500px) and (orientation:landscape){.set-modal .set-2 .btn{min-height:38px}.day-sw{min-height:40px}.set-snd{gap:10px;padding:2px 0 0}.set-snd .set-vol{min-height:38px}.song-disc{width:120px;height:120px}}
+@media (max-height:500px) and (max-width:799px) and (orientation:landscape){.set-snd{gap:8px}.song-disc{width:92px;height:92px}.set-snd .set-vol{gap:4px;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 4.300rem}}
+.set-modal .set-links .btn{padding:0 6px}
+/* v1.1.7c: the Adventure tab, looked through on every size of screen */
+/* the words over the landscape fade into it instead of ending at an edge */
+.rd-t{padding-right:64px;background:linear-gradient(90deg,color-mix(in srgb,var(--panel) 88%,transparent) 0 70%,transparent);border-radius:0}
+/* a card shows every set of its hunt, however narrow it is */
+.mc-sets{gap:0;justify-content:flex-start}.mc-sets>span{flex:0 1 29px;min-width:0}
+/* hunts: one row of buttons on computers and tablets */
+@media (min-width:860px) and (min-height:501px){.hunt-prep .win-f{flex-wrap:nowrap}.hunt-prep .win-f .btn{white-space:nowrap;padding:0 13px}.hunt-prep .win-f .win-n{flex:1 1 0}.hunt-prep .hp-lap{gap:8px}.hunt-prep .hp-lap .btn{min-width:40px;padding:0}}
+/* the window itself takes the keyboard when it opens; the ring belongs to its buttons */
+.win:focus{outline:none}
+@media (max-height:500px) and (orientation:landscape){
+  .hunt-prep .hp-grid{grid-template-columns:minmax(0,5fr) minmax(0,4fr)}.hunt-prep .hp-rar{gap:4px}.hunt-prep .hp-set.btn{padding:2px 3px;gap:3px}
+  .rd-t{padding-right:44px}
+  /* a waiting battle: its box stands beside the button, off the hero and the boss */
+  .rd-c:has(.rd-w){left:8px;max-width:none;flex-direction:row;align-items:center;justify-content:space-between}.rd-c .rd-w{flex-wrap:nowrap;white-space:nowrap}}
+@media (max-height:500px) and (max-width:799px) and (orientation:landscape){.rd-t .fs-sm,.rd-t .mc-rec,.mc-x,.mc-lk{font-size:var(--fs-xs)}.hunt-prep .hp-sets{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-w .rd-wa>span,.rd-w .rd-wa>b:last-child{display:none}.hunt-prep .win-f{flex-wrap:nowrap;gap:5px}.hunt-prep .win-f .btn{padding:0 8px;white-space:nowrap}.hunt-prep .hp-lap .btn{min-width:38px;padding:0}.hunt-prep .stp-x.hp-lap>.fs-sm{display:none}.hunt-prep .win-f .win-n{flex:1 1 0}}
+@media (max-height:500px) and (min-width:800px) and (orientation:landscape){.hunt-prep .hp-sets{grid-template-columns:repeat(4,auto)}.hunt-prep .hp-sets:has(>:nth-child(5)){grid-template-columns:repeat(5,auto)}}
 </style>
 </head>
 <body>
@@ -16844,6 +16880,24 @@ Object.assign(I18N_VI_NUM, {
   "Season boss · turn #/#": "Boss mùa · lượt #/#",
   "It has no end. The battle lasts until you fall, at most # turns of yours. Your score is the damage you dealt.": "Không ai hạ được nó. Trận đấu kéo dài tới khi bạn gục, tối đa # lượt của bạn. Điểm là tổng sát thương bạn đã gây ra."
 });
+Object.assign(I18N_VI, {
+  "Brightness": "Độ sáng",
+  "Light": "Sáng",
+  "Dark": "Tối",
+  "Before the Shackle Closes": "Trước Giờ Khép Gông",
+  "Turn the record to change the song": "Xoay đĩa để đổi bài",
+  "Win this difficulty once to repeat it": "Thắng độ khó này một lần để đánh lặp lại",
+  "“Before the Shackle Closes” was written for Path of Heroes. Its hammer, steam, đàn tranh and đàn bầu are synthesised; the orchestra is": "“Trước Giờ Khép Gông” được viết riêng cho Con đường Anh Hùng. Tiếng búa, hơi nước, đàn tranh và đàn bầu do máy tổng hợp; dàn nhạc dùng",
+  "A second song for the main menu: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it": "Màn chính có thêm bản nhạc thứ hai: “Trước Giờ Khép Gông”. Xoay hoặc chạm đĩa nhạc trong Cài đặt để đổi bài",
+  "Brightness is now one switch between light and dark": "Độ sáng nay là một công tắc giữa sáng và tối",
+  "All text in Settings has the same size": "Mọi chữ trong Cài đặt có cùng một cỡ",
+  "Damage and health beyond ten million are shortened: M for million, B for billion, T for trillion. The score of a season battle is still written in full": "Sát thương và sinh lực từ mười triệu trở lên được viết gọn: M là triệu, B là tỉ, T là nghìn tỉ. Điểm của trận boss mùa vẫn được ghi đủ từng số",
+  "Leaving an unfinished battle for good asks first. One tap used to end it": "Bỏ hẳn một trận đang đánh dở thì game hỏi lại trước. Trước đây chỉ chạm một lần là mất trận",
+  "On phones the box of an unfinished battle no longer covers the hero and the stage": "Trên điện thoại, ô báo trận đánh dở không còn che nhân vật và ải",
+  "Hunts say what is missing before they can be repeated, and fit phones without scrolling at every difficulty": "Màn săn chưa đánh lặp lại được thì nói rõ còn thiếu điều gì, và ở độ khó nào cũng vừa màn hình điện thoại mà không phải cuộn",
+  "Shadow Abyss shows all five of its sets on tablets": "Trên máy tính bảng, Vực Bóng hiện đủ cả năm bộ trang bị",
+  "With a keyboard, a window that opens takes the keys with it. Enter used to press the button behind the window again": "Khi dùng bàn phím, cửa sổ vừa mở sẽ nhận phím. Trước đây phím Enter bấm lại cái nút nằm phía sau cửa sổ"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -17025,7 +17079,7 @@ function TabModeRow() {
     className: "seg"
   }, TAB_MODES.map(x => React.createElement("button", {
     key: x.k,
-    className: `btn btn--sm${m === x.k ? " is-sel" : ""}`,
+    className: `btn${m === x.k ? " is-sel" : ""}`,
     onClick: () => {
       applyTabMode(x.k);
       setM(x.k);
@@ -17122,6 +17176,220 @@ function VolNum({
     "aria-hidden": "true"
   }, "%"));
 }
+function DaySwitch({
+  theme,
+  setTheme
+}) {
+  const dark = theme === "kim-da";
+  return React.createElement("button", {
+    type: "button",
+    className: `day-sw${dark ? " on" : ""}`,
+    role: "switch",
+    "aria-checked": dark,
+    "aria-label": "Dark",
+    onClick: () => setTheme(dark ? "giay-do" : "kim-da")
+  }, React.createElement("span", {
+    className: "ds-l"
+  }, "Light"), React.createElement("span", {
+    className: "ds-t",
+    "aria-hidden": "true"
+  }, React.createElement("i", null, React.createElement("svg", {
+    viewBox: "0 0 24 24"
+  }, dark ? React.createElement("path", {
+    d: "M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"
+  }) : React.createElement("g", null, React.createElement("circle", {
+    cx: "12",
+    cy: "12",
+    r: "4.600"
+  }), React.createElement("path", {
+    className: "ray",
+    d: "M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"
+  }))))), React.createElement("span", {
+    className: "ds-r"
+  }, "Dark"));
+}
+const SD_TURN = 75,
+  SD_HOLES = [[55.5, [0, 14, 40, 62, 75, 118, 150, 171, 205, 232, 260, 300, 331]], [45.5, [8, 50, 88, 109, 160, 190, 221, 246, 284, 322]], [35.5, [30, 95, 140, 215, 275, 345]]];
+function SongDisc({
+  song,
+  onSong
+}) {
+  const el = useRef(),
+    face = useRef(),
+    rim = useRef(),
+    st = useRef({
+      a: 0,
+      d: 0,
+      k: 0,
+      h: null
+    }).current,
+    now = useRef();
+  const at = Math.max(0, SONGS.findIndex(x => x.k === song));
+  now.current = by => {
+    SFX.ui("toggle");
+    onSong(SONGS[(at + by + SONGS.length) % SONGS.length].k);
+  };
+  const next = by => now.current(by),
+    tap = by => {
+      st.k += 140 * by;
+      next(by);
+    };
+  useEffect(() => {
+    let id = 0,
+      t0 = 0;
+    const draw = t => {
+      const s = Math.min(.05, (t - t0) / 1000);
+      t0 = t;
+      const full = (document.documentElement.dataset.motion || "full") === "full";
+      if (!st.h) {
+        if (full) st.a += 30 * s;
+        st.d *= Math.exp(-s * 9);
+        const q = full ? st.k * (1 - Math.exp(-s * 7)) : st.k;
+        st.a += q;
+        st.k -= q;
+      }
+      face.current.setAttribute("transform", `rotate(${(st.a % 360).toFixed(2)} 70 70)`);
+      const l = Math.min(360, Math.abs(st.d) / SD_TURN * 360),
+        r = rim.current;
+      r.style.opacity = l < 2 ? 0 : 1;
+      r.setAttribute("stroke-dasharray", `${l.toFixed(1)} 360`);
+      r.setAttribute("transform", st.d < 0 ? "rotate(-90 70 70) translate(0 140) scale(1 -1)" : "rotate(-90 70 70)");
+      id = requestAnimationFrame(draw);
+    };
+    id = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(id);
+      SFX.tryMenu(false);
+    };
+  }, []);
+  const dir = e => {
+    const r = el.current.getBoundingClientRect();
+    return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+  };
+  const down = e => {
+    if (e.button || st.h) return;
+    try {
+      el.current.setPointerCapture(e.pointerId);
+    } catch (x) {}
+    st.h = {
+      id: e.pointerId,
+      a: dir(e),
+      x: e.clientX,
+      y: e.clientY,
+      on: false
+    };
+    st.d = 0;
+  };
+  const move = e => {
+    const h = st.h;
+    if (!h || h.id !== e.pointerId) return;
+    if (!h.on && Math.hypot(e.clientX - h.x, e.clientY - h.y) < 6) return;
+    h.on = true;
+    const a = dir(e),
+      d = (a - h.a + 540) % 360 - 180;
+    h.a = a;
+    st.a += d;
+    st.d += d;
+    if (Math.abs(st.d) >= SD_TURN) {
+      const by = Math.sign(st.d);
+      st.d = 0;
+      next(by);
+    }
+  };
+  const up = e => {
+    const h = st.h;
+    if (!h || h.id !== e.pointerId) return;
+    st.h = null;
+    if (!h.on && e.type === "pointerup") tap(1);
+  };
+  const key = e => {
+    const by = {
+      ArrowRight: 1,
+      ArrowDown: 1,
+      ArrowLeft: -1,
+      ArrowUp: -1,
+      Enter: 1,
+      " ": 1
+    }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    e.stopPropagation();
+    tap(by);
+  };
+  return React.createElement("button", {
+    type: "button",
+    ref: el,
+    className: "song-disc",
+    "aria-label": "Turn the record to change the song",
+    title: "Turn the record to change the song",
+    onPointerDown: down,
+    onPointerMove: move,
+    onPointerUp: up,
+    onPointerCancel: up,
+    onKeyDown: key
+  }, React.createElement("svg", {
+    viewBox: "0 0 140 140",
+    "aria-hidden": "true"
+  }, React.createElement("circle", {
+    className: "sd-e",
+    cx: "70",
+    cy: "70",
+    r: "67"
+  }), React.createElement("circle", {
+    className: "sd-r",
+    ref: rim,
+    cx: "70",
+    cy: "70",
+    r: "67",
+    pathLength: "360"
+  }), React.createElement("circle", {
+    className: "sd-b",
+    cx: "70",
+    cy: "70",
+    r: "62"
+  }), React.createElement("g", {
+    ref: face
+  }, [58, 53, 48, 43, 38, 33].map(r => React.createElement("circle", {
+    key: r,
+    className: "sd-g",
+    cx: "70",
+    cy: "70",
+    r: r
+  })), SD_HOLES.map(([r, l]) => l.map(a => React.createElement("rect", {
+    key: r + "_" + a,
+    className: "sd-h",
+    x: "68.400",
+    y: 70 - r - 2.6,
+    width: "3.200",
+    height: "5.200",
+    rx: "1.500",
+    transform: `rotate(${a} 70 70)`
+  })))), React.createElement("path", {
+    className: "sd-s",
+    d: "M70 70L42 14.500A62 62 0 0 1 98 14.500ZM70 70L98 125.500A62 62 0 0 1 42 125.500Z"
+  }), React.createElement("circle", {
+    className: "sd-m",
+    cx: "70",
+    cy: "70",
+    r: "27"
+  }), React.createElement("g", {
+    className: `sd-i${at === 0 ? " on" : ""}`
+  }, React.createElement("path", {
+    d: "M52 66l9-13 6 8 8-12 13 17",
+    strokeWidth: "2.600"
+  }), React.createElement("path", {
+    d: "M60 90c2-6 17-5 16-10s-12-3-10-9",
+    strokeWidth: "4"
+  })), React.createElement("g", {
+    className: `sd-i${at === 1 ? " on" : ""}`
+  }, React.createElement("path", {
+    d: "M63.500 53.500a18 18 0 0 0-8 29.500M76.500 53.500a18 18 0 0 1 8 29.500M62 87a18 18 0 0 0 16 0",
+    strokeWidth: "5"
+  }), React.createElement("path", {
+    className: "sd-c",
+    d: "M70 59c4 6 4 16 0 23-4-7-4-17 0-23z"
+  }))));
+}
 function SettingsMenu({
   onData,
   onFeedback,
@@ -17161,7 +17429,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.7b \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.7c \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -17183,7 +17451,10 @@ function SettingsMenu({
     onClick: () => setLang(k)
   }, l)))), setTheme && React.createElement("div", {
     className: "set-row"
-  }, React.createElement("span", null, "Colours"), seg(THEMES, theme, setTheme, true)), setMotion && React.createElement("div", {
+  }, React.createElement("span", null, "Brightness"), React.createElement(DaySwitch, {
+    theme: theme,
+    setTheme: setTheme
+  })), setMotion && React.createElement("div", {
     className: "set-row"
   }, React.createElement("span", null, "Animations"), seg(MOTIONS, motion, setMotion)), React.createElement(TabModeRow, null), setLootPop && React.createElement("div", {
     className: "set-row"
@@ -17205,15 +17476,28 @@ function SettingsMenu({
     }
   }, "Delete\u2026")))), React.createElement("div", null, React.createElement("div", {
     className: "set-row"
-  }, React.createElement("span", null, "Sound"), React.createElement("button", {
+  }, React.createElement("span", null, "Sound"), aud.on && React.createElement("b", {
+    className: "set-song",
+    "aria-live": "polite"
+  }, (SONGS.find(x => x.k === aud.song) || SONGS[0]).n), React.createElement("button", {
     className: `btn${aud.on ? " is-sel" : ""}`,
     "aria-pressed": aud.on,
     onClick: () => setAud({
       on: !aud.on
     })
   }, aud.on ? "On" : "Off")), aud.on && React.createElement("div", {
+    className: "set-snd"
+  }, React.createElement(SongDisc, {
+    song: aud.song,
+    onSong: k => {
+      SFX.tryMenu(true);
+      setAud({
+        song: k
+      });
+    }
+  }), React.createElement("div", {
     className: "set-vols"
-  }, [["music", "Music"], ["sfx", "Battle effects"], ["ui", "Interface"]].map(([k, l]) => React.createElement("label", {
+  }, [["music", "Music"], ["sfx", "Battle"], ["ui", "Interface"]].map(([k, l]) => React.createElement("label", {
     key: k,
     className: "set-vol"
   }, React.createElement("span", null, l), React.createElement("input", {
@@ -17232,7 +17516,7 @@ function SettingsMenu({
     onSet: n => setAud({
       [k]: n / 100
     })
-  })))), React.createElement("div", {
+  }))))), React.createElement("div", {
     className: `set-links${onCode ? " set-3" : ""}`
   }, React.createElement("button", {
     className: "btn has-dot",
@@ -17291,7 +17575,7 @@ function CreditsModal({
   })), {
     k: "music",
     t: "Music",
-    sub: "Path of Heroes · FluidR3 CC BY 3.0"
+    sub: "Path of Heroes · FluidR3 CC BY 3.0, MIT"
   }, {
     k: "sfx",
     t: "Sound effects",
@@ -17348,7 +17632,11 @@ function CreditsModal({
     href: "https://creativecommons.org/licenses/by/3.0/",
     target: "_blank",
     rel: "noopener"
-  }, "CC BY 3.0"), ". ", React.createElement("span", null, "Trimmed, softened and converted to MP3."))) : x.k === "sfx" ? React.createElement("div", {
+  }, "CC BY 3.0"), ". ", React.createElement("span", null, "Trimmed, softened and converted to MP3.")), React.createElement("div", {
+    className: "mt-1"
+  }, React.createElement("span", null, "\u201CBefore the Shackle Closes\u201D was written for Path of Heroes. Its hammer, steam, \u0111\xE0n tranh and \u0111\xE0n b\u1EA7u are synthesised; the orchestra is"), " ", React.createElement("span", {
+    "data-notr": true
+  }, "FluidR3_GM by Frank Wen \u2014 MIT."))) : x.k === "sfx" ? React.createElement("div", {
     className: "mt-2 fs-sm"
   }, React.createElement("span", null, "Interface Sounds, UI Audio, RPG Audio and Impact Sounds by"), " ", React.createElement("a", {
     href: "https://kenney.nl",
@@ -17388,8 +17676,18 @@ const AUDIO_DEF = {
   on: true,
   music: 0.5,
   sfx: 0.7,
-  ui: 0.5
+  ui: 0.5,
+  song: "road"
 };
+const SONGS = [{
+  k: "road",
+  n: "Đường Anh Hùng"
+}, {
+  k: "gong",
+  n: "Before the Shackle Closes",
+  piece: "gong"
+}];
+const songPiece = k => SONGS.find(x => x.k === k)?.piece || "menu";
 function getAudioPrefs() {
   try {
     const v = JSON.parse(localStorage.getItem("homa_audio") || "null");
@@ -17404,6 +17702,7 @@ function getAudioPrefs() {
 }
 const MUS = (() => {
   const SECS = {
+      gong: 161.5,
       menu: 120,
       story: 96,
       endless: 512 * 60 / 92 / 4,
@@ -17415,6 +17714,7 @@ const MUS = (() => {
     out = null,
     base = "",
     want = "menu",
+    home = "menu",
     cur = null,
     running = false,
     turn = 0;
@@ -17447,7 +17747,7 @@ const MUS = (() => {
       b = await load(k);
     if (!b || n !== turn || !running || cur && cur.piece === k) return;
     if (cur) end(cur, .8);
-    for (const x in bufs) if (x !== k && x !== "menu") delete bufs[x];
+    for (const x in bufs) if (x !== k && x !== home) delete bufs[x];
     const src = ctx.createBufferSource(),
       g = ctx.createGain(),
       t = ctx.currentTime + .05;
@@ -17492,6 +17792,7 @@ const MUS = (() => {
     },
     set(w) {
       const k = w && SECS[w.piece] ? w.piece : "menu";
+      if (k === "menu" || k === "gong") home = k;
       if (k === want) return;
       want = k;
       if (running) go();
@@ -17501,7 +17802,7 @@ const MUS = (() => {
       piece: want,
       playing: cur ? cur.piece : null,
       running,
-      calm: want === "menu"
+      calm: want === home
     })
   };
 })();
@@ -17706,17 +18007,26 @@ const SFX = (() => {
       if (kit === k && !k.hit && ready()) strike(false);
     }, 0);
   };
+  let trial = false;
+  const pick = w => w && (trial || w.piece === "menu") ? {
+    piece: songPiece(prefs.song)
+  } : w;
   const sync = () => {
     if (!ctx) return;
     if (prefs.on && prefs.music > 0 && unlocked && music) {
-      MUS.set(music);
+      MUS.set(pick(music));
       MUS.start(ctx, gMusic, base());
     } else MUS.stop();
   };
   const setMusic = w => {
     music = w;
-    if (w && typeof MUS !== "undefined") MUS.set(w);
+    if (w && typeof MUS !== "undefined") MUS.set(pick(w));
     sync();
+  };
+  const tryMenu = v => {
+    if (trial === v) return;
+    trial = v;
+    setMusic(music);
   };
   const unlock = () => {
     if (unlocked) return;
@@ -17815,6 +18125,7 @@ const SFX = (() => {
       fire("ui_" + k, true);
     },
     music: setMusic,
+    tryMenu,
     duck: v => {
       duck = v;
       apply();
@@ -20571,12 +20882,40 @@ function Win({
   label,
   over
 }) {
+  const box = useRef(null);
+  useEffect(() => {
+    const w = box.current,
+      was = document.activeElement;
+    if (w && !w.contains(was)) w.focus({
+      preventScroll: true
+    });
+    return () => {
+      if (was && was !== document.body && was.isConnected && (!document.activeElement || document.activeElement === document.body)) was.focus({
+        preventScroll: true
+      });
+    };
+  }, []);
+  const round = e => {
+    if (e.key !== "Tab" || !box.current) return;
+    const all = [...box.current.querySelectorAll("button,a[href],input,select,textarea,[tabindex='0']")].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length);
+    if (!all.length) return;
+    const at = document.activeElement,
+      a = all[0],
+      z = all[all.length - 1];
+    if (e.shiftKey ? at === a || at === box.current : at === z) {
+      e.preventDefault();
+      (e.shiftKey ? z : a).focus();
+    }
+  };
   return React.createElement("div", {
     className: `ovl${over ? " " + over : ""}`,
     onClick: onClose ? e => {
       if (e.target === e.currentTarget) onClose();
     } : undefined
   }, React.createElement("div", {
+    ref: box,
+    tabIndex: -1,
+    onKeyDown: round,
     className: `panel panel--main modal win win-${size} fade-in${cls ? " " + cls : ""}`,
     role: role,
     "aria-modal": "true",
@@ -25382,9 +25721,9 @@ function FoeHead({
     elem: e.elemId
   }), React.createElement("span", null, e.name)), React.createElement("b", {
     "data-notr": true
-  }, `${e.hp}${(e.shield || 0) > 0 ? ` +${e.shield}` : ""}`, React.createElement("span", {
+  }, `${tellNum(e.hp)}${(e.shield || 0) > 0 ? ` +${tellNum(e.shield)}` : ""}`, React.createElement("span", {
     className: "uh-mx"
-  }, ` / ${e.maxHp}`))) : null, target ? React.createElement(HpBar, {
+  }, ` / ${tellNum(e.maxHp)}`))) : null, target ? React.createElement(HpBar, {
     hp: e.hp,
     max: e.maxHp,
     shield: e.shield,
@@ -25486,7 +25825,7 @@ function FoeTip({
     full: true
   })), React.createElement("div", {
     className: "ft-s"
-  }, !e.season && React.createElement("div", null, React.createElement("span", null, "HP"), React.createElement("b", null, `${e.hp}${(e.shield || 0) > 0 ? ` +${e.shield}` : ""} / ${e.maxHp}`)), info.map(([k, v]) => React.createElement("div", {
+  }, !e.season && React.createElement("div", null, React.createElement("span", null, "HP"), React.createElement("b", null, `${tellNum(e.hp)}${(e.shield || 0) > 0 ? ` +${tellNum(e.shield)}` : ""} / ${tellNum(e.maxHp)}`)), info.map(([k, v]) => React.createElement("div", {
     key: k
   }, React.createElement("span", null, k), React.createElement("b", null, v)))), fx.length > 0 && React.createElement("div", {
     className: "ft-f"
@@ -25533,7 +25872,7 @@ function BossBar({
   }, seasonDmg(run).toLocaleString("en-US"))) : React.createElement("span", {
     className: "bb-s",
     "data-notr": true
-  }, `${e.hp}${(e.shield || 0) > 0 ? ` +${e.shield}` : ""} / ${e.maxHp}`)), e.season ? React.createElement("div", {
+  }, `${tellNum(e.hp)}${(e.shield || 0) > 0 ? ` +${tellNum(e.shield)}` : ""} / ${tellNum(e.maxHp)}`)), e.season ? React.createElement("div", {
     className: "bb-round",
     "aria-hidden": "true"
   }, SEASON_ORDER.map((s, i) => React.createElement("i", {
@@ -25930,7 +26269,7 @@ function BattleView({
         atkDown: (run.pfx?.atkDown || 0) > 0,
         atkUp: (run.pfx?.atkUp || 0) > 0
       });
-      est = `~${d}`;
+      est = `~${tellNum(d)}`;
     }
     return React.createElement("button", {
       key: m.id || mi,
@@ -27105,6 +27444,25 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.7c",
+  date: "28/12/2026",
+  changes: [{
+    cat: "Music",
+    items: ["A second song for the main menu: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it"]
+  }, {
+    cat: "Settings",
+    items: ["Brightness is now one switch between light and dark", "All text in Settings has the same size"]
+  }, {
+    cat: "Interface",
+    items: ["Damage and health beyond ten million are shortened: M for million, B for billion, T for trillion. The score of a season battle is still written in full"]
+  }, {
+    cat: "Adventure",
+    items: ["Leaving an unfinished battle for good asks first. One tap used to end it", "On phones the box of an unfinished battle no longer covers the hero and the stage", "Hunts say what is missing before they can be repeated, and fit phones without scrolling at every difficulty", "Shadow Abyss shows all five of its sets on tablets"]
+  }, {
+    cat: "Fixes",
+    items: ["With a keyboard, a window that opens takes the keys with it. Enter used to press the button behind the window again"]
+  }]
+}, {
   ver: "v1.1.7b",
   date: "28/12/2026",
   changes: [{
@@ -28071,7 +28429,7 @@ function RepTable({
     key: i
   }, React.createElement("td", null, React.createElement("span", {
     className: "rep-ic"
-  }, r.icon), " ", r.name), React.createElement("td", null, r.dmg), React.createElement("td", null, r.recv), React.createElement("td", null, r.heal), React.createElement("td", null, r.turns)))));
+  }, r.icon), " ", r.name), React.createElement("td", null, tellNum(r.dmg)), React.createElement("td", null, tellNum(r.recv)), React.createElement("td", null, tellNum(r.heal)), React.createElement("td", null, r.turns)))));
 }
 function SkillTable({
   sk
@@ -28085,7 +28443,9 @@ function SkillTable({
     className: "sum-table"
   }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Skill"), React.createElement("th", null, "Uses"), React.createElement("th", null, "Damage"), React.createElement("th", null, "Share"), React.createElement("th", null, "Healing"))), React.createElement("tbody", null, rows.map(([n, x]) => React.createElement("tr", {
     key: n
-  }, React.createElement("td", null, n), React.createElement("td", null, x.n), React.createElement("td", null, x.dmg), React.createElement("td", null, tot ? `${Math.round(x.dmg / tot * 100)}%` : "—"), React.createElement("td", null, x.heal || "—")))));
+  }, React.createElement("td", null, n), React.createElement("td", null, x.n), React.createElement("td", {
+    title: x.dmg >= 1e7 ? x.dmg.toLocaleString("en-US") : undefined
+  }, tellNum(x.dmg)), React.createElement("td", null, tot ? `${Math.round(x.dmg / tot * 100)}%` : "—"), React.createElement("td", null, x.heal ? tellNum(x.heal) : "—")))));
 }
 const FX_ROWS = [["Critical hits", o => o.hit ? `${o.crit || 0} / ${o.hit}` : null], ["Burn damage", o => o.burn], ["Poison damage", o => o.poison], ["Shield absorbed", o => o.shield], ["Taken by the Shadow", o => o.clone], ["Attacks dodged", o => o.dodge], ["Counter-attacks", o => o.counterN ? `${o.counterN} · ${o.counter || 0}` : null], ["Damage reflected", o => o.reflect], ["Dual Attacks", o => o.dual], ["Extra turns", o => o.extra], ["Effects blocked by Fortify", o => o.fortify], ["Revived", o => o.revive], ["Regeneration", o => o.regen], ["Turns lost to Stun", o => o.skip]];
 function FxTable({
@@ -28196,7 +28556,7 @@ function BattleReports({
     className: "c-d"
   }, "Fallen"), React.createElement("span", {
     className: "rep-q"
-  }, `${r.dmg} / ${r.recv}`), React.createElement("span", {
+  }, `${tellNum(r.dmg)} / ${tellNum(r.recv)}`), React.createElement("span", {
     className: "chev"
   })), open === r.k && React.createElement("div", {
     className: "rep-b"
@@ -31466,8 +31826,16 @@ function saveFound(v) {
     localStorage.setItem("homa_found", JSON.stringify(v));
   } catch (e) {}
 }
-const shortPow = n => n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e5 ? `${Math.floor(n / 1e3)}K` : String(n);
-const fmtDmg = n => n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}K` : String(n || 0);
+const BIG_UNITS = [[1e12, "T"], [1e9, "B"], [1e6, "M"]];
+function bigNum(n) {
+  const u = BIG_UNITS.find(([v]) => n >= v * .9995);
+  if (!u) return null;
+  const x = n / u[0];
+  return `${x.toFixed(x >= 99.95 ? 0 : x >= 9.995 ? 1 : 2)}${u[1]}`;
+}
+const tellNum = n => n >= 1e7 ? bigNum(n) : String(n);
+const shortPow = n => bigNum(n) || (n >= 1e5 ? `${Math.floor(n / 1e3)}K` : String(n));
+const fmtDmg = n => bigNum(n) || (n >= 1e4 ? `${Math.round(n / 1e3)}K` : String(n || 0));
 const seaLeft = () => Math.max(0, SEASON.end - Date.now()),
   seaVerb = () => seaLeft() > 0 ? "⚔ Fight" : "Practise";
 function SeasonLeft() {
@@ -33406,7 +33774,7 @@ function HuntPrepModal({
   const foot = React.createElement(React.Fragment, null, React.createElement("button", {
     className: "btn",
     onClick: onGear
-  }, "Check gear"), React.createElement("div", {
+  }, "Check gear"), open ? React.createElement("div", {
     className: "stp-x hp-lap"
   }, React.createElement("span", {
     className: "fs-sm c-2"
@@ -33418,10 +33786,11 @@ function HuntPrepModal({
     key: n,
     className: `btn${laps === n ? " is-sel" : ""}`,
     "aria-pressed": laps === n,
-    disabled: !open,
     onClick: () => setLaps(_huntLaps = n),
     "data-notr": true
-  }, n)))), React.createElement("button", {
+  }, n)))) : React.createElement("span", {
+    className: "fs-sm c-2 hp-lap"
+  }, "Win this difficulty once to repeat it"), React.createElement("button", {
     className: `btn${open ? "" : " btn--primary"}`,
     "data-vt": "mode",
     onClick: e => onStart({
@@ -33430,10 +33799,8 @@ function HuntPrepModal({
       boss,
       seals
     }, e)
-  }, "Start Hunt"), React.createElement("button", {
-    className: `btn${open ? " btn--primary" : ""}`,
-    disabled: !open,
-    title: open ? undefined : "Win this difficulty once first",
+  }, "Start Hunt"), open && React.createElement("button", {
+    className: "btn btn--primary",
     onClick: e => onRepeat({
       diff,
       set,
@@ -34585,6 +34952,7 @@ function App() {
   const [showAv, setShowAv] = useState(false);
   const [askSea, setAskSea] = useState(null);
   const [askQuit, setAskQuit] = useState(null);
+  const [askDrop, setAskDrop] = useState(null);
   const [sea, setSea] = useState(null);
   const startSeason = useCallback(async (ev, anyway) => {
     setAskSea(null);
@@ -36779,6 +37147,15 @@ function App() {
     onCancel: keepOn,
     onConfirm: giveUp
   }, React.createElement("p", null, pve ? "Your level, gear and items are kept." : run.mode === "season" ? "The damage of this battle will not be recorded." : "The duel ends without a result."));
+  const dropConfirm = askDrop && pausedRun && React.createElement(ConfirmModal, {
+    title: "Give up this battle?",
+    confirmLabel: "Give up",
+    onCancel: () => setAskDrop(null),
+    onConfirm: () => {
+      askDrop.f();
+      setAskDrop(null);
+    }
+  }, React.createElement("p", null, pausedRun.mode === "season" ? "The damage of this battle will not be recorded." : "Your level, gear and items are kept."));
   const newCharConfirm = askNewChar && React.createElement(ConfirmModal, {
     title: "Start a new character?",
     confirmLabel: "Start a new character",
@@ -36857,7 +37234,9 @@ function App() {
       hasPausedRun: !!pausedRun,
       at: pausedRun,
       onResume: onResumeGame,
-      onAbandon: () => setPausedRun(null),
+      onAbandon: () => setAskDrop({
+        f: () => setPausedRun(null)
+      }),
       onMode: onSelectMode,
       onPick: () => setStagePick(true),
       onHunt: id => setHuntPrep(id),
@@ -36884,10 +37263,12 @@ function App() {
       onClick: onResumeGame
     }, "\u2694 Resume Battle"), React.createElement("button", {
       className: "btn",
-      onClick: () => {
-        setPausedRun(null);
-        setRun(campRun(player));
-      }
+      onClick: () => setAskDrop({
+        f: () => {
+          setPausedRun(null);
+          setRun(campRun(player));
+        }
+      })
     }, "Abandon it"))), campTab && !pausedRun && run?.mode === "camp" && (hubTab === "hero" ? React.createElement(Still, {
       key: "hero",
       on: !!bless
@@ -36912,7 +37293,9 @@ function App() {
       onWatch: watchSeason,
       paused: pausedRun ? {
         resume: onResumeGame,
-        abandon: () => setPausedRun(null)
+        abandon: () => setAskDrop({
+          f: () => setPausedRun(null)
+        })
       } : null,
       flash: flash,
       onRecover: () => setShowRcv(true)
@@ -36965,7 +37348,7 @@ function App() {
       onNewChar: () => setAskNewChar(true),
       onDelChar: () => setAskDel(true),
       onCode: () => setShowRcv(true)
-    })), newCharConfirm, seaConfirm, askDel && React.createElement(DeleteCharModal, {
+    })), newCharConfirm, seaConfirm, dropConfirm, askDel && React.createElement(DeleteCharModal, {
       p: hp,
       shares: TEL.state(2) === "yes",
       onCancel: () => setAskDel(false),
@@ -37101,7 +37484,7 @@ function App() {
     }), sharedModals, showMenu && React.createElement(SettingsMenu, _extends({}, settingsProps, {
       onReturnMenu: onReturnMenu,
       onNewChar: () => setAskNewChar(true)
-    })), newCharConfirm, seaConfirm, quitConfirm, askRestart && React.createElement(ConfirmModal, {
+    })), newCharConfirm, seaConfirm, dropConfirm, quitConfirm, askRestart && React.createElement(ConfirmModal, {
       title: `Start ${MODES[run.mode]?.name || ""} again from Stage 1?`,
       danger: false,
       confirmLabel: "Start from Stage 1",

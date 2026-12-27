@@ -1,0 +1,16 @@
+/* v1.1.7c: the Adventure tab, looked through on every size of screen */
+/* the words over the landscape fade into it instead of ending at an edge */
+.rd-t{padding-right:64px;background:linear-gradient(90deg,color-mix(in srgb,var(--panel) 88%,transparent) 0 70%,transparent);border-radius:0}
+/* a card shows every set of its hunt, however narrow it is */
+.mc-sets{gap:0;justify-content:flex-start}.mc-sets>span{flex:0 1 29px;min-width:0}
+/* hunts: one row of buttons on computers and tablets */
+@media (min-width:860px) and (min-height:501px){.hunt-prep .win-f{flex-wrap:nowrap}.hunt-prep .win-f .btn{white-space:nowrap;padding:0 13px}.hunt-prep .win-f .win-n{flex:1 1 0}.hunt-prep .hp-lap{gap:8px}.hunt-prep .hp-lap .btn{min-width:40px;padding:0}}
+/* the window itself takes the keyboard when it opens; the ring belongs to its buttons */
+.win:focus{outline:none}
+@media (max-height:500px) and (orientation:landscape){
+  .hunt-prep .hp-grid{grid-template-columns:minmax(0,5fr) minmax(0,4fr)}.hunt-prep .hp-rar{gap:4px}.hunt-prep .hp-set.btn{padding:2px 3px;gap:3px}
+  .rd-t{padding-right:44px}
+  /* a waiting battle: its box stands beside the button, off the hero and the boss */
+  .rd-c:has(.rd-w){left:8px;max-width:none;flex-direction:row;align-items:center;justify-content:space-between}.rd-c .rd-w{flex-wrap:nowrap;white-space:nowrap}}
+@media (max-height:500px) and (max-width:799px) and (orientation:landscape){.rd-t .fs-sm,.rd-t .mc-rec,.mc-x,.mc-lk{font-size:var(--fs-xs)}.hunt-prep .hp-sets{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-w .rd-wa>span,.rd-w .rd-wa>b:last-child{display:none}.hunt-prep .win-f{flex-wrap:nowrap;gap:5px}.hunt-prep .win-f .btn{padding:0 8px;white-space:nowrap}.hunt-prep .hp-lap .btn{min-width:38px;padding:0}.hunt-prep .stp-x.hp-lap>.fs-sm{display:none}.hunt-prep .win-f .win-n{flex:1 1 0}}
+@media (max-height:500px) and (min-width:800px) and (orientation:landscape){.hunt-prep .hp-sets{grid-template-columns:repeat(4,auto)}.hunt-prep .hp-sets:has(>:nth-child(5)){grid-template-columns:repeat(5,auto)}}

@@ -140,7 +140,7 @@ function App(){
   // v1.1.3: the server gives the seed and the opponent's card, then fights the duel again from the skills pressed and records its own result
   const[duelCheck,setDuelCheck]=useState(null);   // null | "wait" | "ok" | "no" | "off"
   // v1.1.4: the season boss works the same way: a copy of the hero fights, the server gives the seed and checks the result. Without the server it is practice
-  const[showAv,setShowAv]=useState(false);const[askSea,setAskSea]=useState(null);const[askQuit,setAskQuit]=useState(null);const[sea,setSea]=useState(null);   // {check:"wait"|"ok"|"no"|"off", why, saved}
+  const[showAv,setShowAv]=useState(false);const[askSea,setAskSea]=useState(null);const[askQuit,setAskQuit]=useState(null);const[askDrop,setAskDrop]=useState(null);const[sea,setSea]=useState(null);   // {check:"wait"|"ok"|"no"|"off", why, saved}
   const startSeason=useCallback(async(ev,anyway)=>{setAskSea(null);const base=pvpHome.current&&run?.mode==="season"?pvpHome.current:hubPlayer;if(!base)return;
     if(pausedRun){flash("Finish or abandon the unfinished battle first");return}   // v1.1.4b
     if(!base.martial){flash("Wear a martial art first");return}
@@ -672,6 +672,8 @@ function App(){
   const seaConfirm=askSea&&<ConfirmModal title="This battle will not be recorded" danger={false} confirmLabel="Fight for practice" onCancel={()=>setAskSea(null)} onConfirm={ev=>startSeason(ev,true)}><p>{SEASON_OFF[askSea]||SEASON_OFF.net}</p></ConfirmModal>;
   const pve=run&&run.mode!=="pvp"&&run.mode!=="season";
   const quitConfirm=askQuit&&run&&["combat","loot","loot_ready","transition"].includes(run.phase)&&<ConfirmModal title="Give up this battle?" confirmLabel="Give up" onCancel={keepOn} onConfirm={giveUp}><p>{pve?"Your level, gear and items are kept.":run.mode==="season"?"The damage of this battle will not be recorded.":"The duel ends without a result."}</p></ConfirmModal>;
+  // v1.1.7c: a waiting battle is given up only after the same question
+  const dropConfirm=askDrop&&pausedRun&&<ConfirmModal title="Give up this battle?" confirmLabel="Give up" onCancel={()=>setAskDrop(null)} onConfirm={()=>{askDrop.f();setAskDrop(null)}}><p>{pausedRun.mode==="season"?"The damage of this battle will not be recorded.":"Your level, gear and items are kept."}</p></ConfirmModal>;
   const newCharConfirm=askNewChar&&<ConfirmModal title="Start a new character?" confirmLabel="Start a new character" onCancel={()=>setAskNewChar(false)}
     onConfirm={()=>{setAskNewChar(false);setShowMenu(false);setRun(null);setPlayer(null);setPausedRun(null);setScreen("char_select")}}>
     <p className="mb-2">The character saved in this browser is replaced once the new one starts. Its recovery code can bring it back.</p>
@@ -690,18 +692,18 @@ function App(){
     const campTab=hubTab==="hero"||hubTab==="arts";
     return(<div className="menu-screen hub">
       <div className={`hub-view hv-${hubTab}`} key={hubTab}>
-        {hubTab==="home"&&<HubHome rail={rail} player={hp} hasPausedRun={!!pausedRun} at={pausedRun} onResume={onResumeGame} onAbandon={()=>setPausedRun(null)}
+        {hubTab==="home"&&<HubHome rail={rail} player={hp} hasPausedRun={!!pausedRun} at={pausedRun} onResume={onResumeGame} onAbandon={()=>setAskDrop({f:()=>setPausedRun(null)})}
           onMode={onSelectMode} onPick={()=>setStagePick(true)} onHunt={id=>setHuntPrep(id)}
 
           onSave={doSave} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} onBless={()=>{goHub("hero");setBless({})}} onAvatar={()=>setShowAv(true)} flash={flash}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>
           <div className="fs-sm c-2 mb-3">Gear and arts can be changed here once that battle is finished or abandoned.</div>
-          <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>{setPausedRun(null);setRun(campRun(player))}}>Abandon it</button></div></div>}
+          <div className="row gap-2 jc-c"><button className="btn btn--primary" onClick={onResumeGame}>⚔ Resume Battle</button><button className="btn" onClick={()=>setAskDrop({f:()=>{setPausedRun(null);setRun(campRun(player))}})}>Abandon it</button></div></div>}
         {campTab&&!pausedRun&&run?.mode==="camp"&&(hubTab==="hero"?<Still key="hero" on={!!bless}>{heroView}</Still>:<React.Fragment key="arts">{artsView}</React.Fragment>)}
         {hubTab==="faction"&&<FactionView player={hp} onChangeFaction={changeFactionHub} onNews={()=>setS2(true)}/>}
         {hubTab==="shop"&&<ShopView player={hp} onBuy={buyHub}/>}
         {hubTab==="book"&&<EncyclopediaModal inline onClose={()=>goHub("home")} run={run||hp} openKey={codexReq}/>}
-        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} paused={pausedRun?{resume:onResumeGame,abandon:()=>setPausedRun(null)}:null} flash={flash} onRecover={()=>setShowRcv(true)}/>}
+        {hubTab==="board"&&<HeroBoardView player={hp} onChallenge={x=>startDuel(x)} onSeason={startSeason} onWatch={watchSeason} paused={pausedRun?{resume:onResumeGame,abandon:()=>setAskDrop({f:()=>setPausedRun(null)})}:null} flash={flash} onRecover={()=>setShowRcv(true)}/>}
       </div>
       <nav className="hub-nav" aria-label="Main menu" style={{"--n":HUB_TABS.filter(t=>!t.sign).length}}>
         {HUB_TABS.map((t,i)=>t.sign?null:<button key={t.k} className={`btn hub-tab t-${t.k}${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
@@ -714,7 +716,7 @@ function App(){
       {sharedModals}
       {showAv&&<AvatarModal player={hp} flash={flash} onPick={pickAvatar} onClose={()=>setShowAv(false)}/>}
       {showMenu&&<SettingsMenu {...settingsProps} onNewChar={()=>setAskNewChar(true)} onDelChar={()=>setAskDel(true)} onCode={()=>setShowRcv(true)}/>}
-      {newCharConfirm}{seaConfirm}
+      {newCharConfirm}{seaConfirm}{dropConfirm}
       {askDel&&<DeleteCharModal p={hp} shares={TEL.state(2)==="yes"} onCancel={()=>setAskDel(false)} onConfirm={doDeleteChar}/>}
     </div>);
   }
@@ -753,7 +755,7 @@ function App(){
       {showEncyclopedia&&<EncyclopediaModal onClose={()=>setShowEncyclopedia(false)} run={run}/>}
       {sharedModals}
       {showMenu&&<SettingsMenu {...settingsProps} onReturnMenu={onReturnMenu} onNewChar={()=>setAskNewChar(true)}/>}
-      {newCharConfirm}{seaConfirm}{quitConfirm}
+      {newCharConfirm}{seaConfirm}{dropConfirm}{quitConfirm}
       {askRestart&&<ConfirmModal title={`Start ${MODES[run.mode]?.name||""} again from Stage 1?`} danger={false} confirmLabel="Start from Stage 1"
         onCancel={()=>setAskRestart(false)} onConfirm={()=>{setAskRestart(false);TEL.l2("choice",run.charId,{c:"restart",mode:run.mode,stage:run.stage});onRetry()}}>
         <p className="mb-2">{`You fell on Stage ${run.stage}. This run ends and a new one starts at Stage 1.`}</p>

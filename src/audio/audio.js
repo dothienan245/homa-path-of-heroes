@@ -1,27 +1,30 @@
 // v1.1.0 — SOUND: music, battle and interface effects, one volume per layer.
 // Files live in assets/audio (sfx/ effects, music/ one piece for each mode) and load only once sound is on and the player has touched the page.
-const AUDIO_DEF={on:true,music:0.5,sfx:0.7,ui:0.5};
+const AUDIO_DEF={on:true,music:0.5,sfx:0.7,ui:0.5,song:"road"};
+// v1.1.7c: the songs of the main menu, turned on the record in Settings. "road": the theme, with its own piece for each mode; the others take the place of the menu piece only
+const SONGS=[{k:"road",n:"Đường Anh Hùng"},{k:"gong",n:"Before the Shackle Closes",piece:"gong"}];
+const songPiece=k=>SONGS.find(x=>x.k===k)?.piece||"menu";
 function getAudioPrefs(){try{const v=JSON.parse(localStorage.getItem("homa_audio")||"null");if(v&&typeof v==="object")return{...AUDIO_DEF,...v}}catch(e){}return{...AUDIO_DEF}}
 // v1.1.0d — MUSIC: the theme "Đường Anh Hùng" on Vietnamese instruments (đàn tranh, đàn bầu, sáo trúc, t'rưng, trống, mõ, cồng), one fixed piece for each mode.
 // v1.1.6h: the pieces are rendered beforehand (tools/music/player.js → tools/music_render.py) and played as one looping sound. Until then hundreds of notes a minute were made while
 // the game ran. Each file holds its piece once around and a little more, so the loop has no seam wherever the decoder begins. The music has nothing above 4 kHz: it is
 // kept at 12,000 values a second, a quarter of the memory
 const MUS=(()=>{
-  const SECS={menu:120,story:96,endless:512*60/92/4,hunt:512*60/100/4,pvp:512*60/108/4},RATE=12000;
-  let ctx=null,out=null,base="",want="menu",cur=null,running=false,turn=0;const bufs={};   // cur: {piece, src, g}
+  const SECS={gong:161.5,menu:120,story:96,endless:512*60/92/4,hunt:512*60/100/4,pvp:512*60/108/4},RATE=12000;
+  let ctx=null,out=null,base="",want="menu",home="menu",cur=null,running=false,turn=0;const bufs={};   // cur: {piece, src, g}
   const load=k=>bufs[k]||(bufs[k]=fetch(base+"music/"+k+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
     return new Promise((ok,no)=>{const p=new O(2,1,RATE).decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)})}).catch(()=>{delete bufs[k];return null}));
   const end=(c,s)=>{const t=ctx.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,s/3);try{c.src.stop(t+s*1.5)}catch(e){}c.src.onended=()=>{c.src.disconnect();c.g.disconnect()}};
   const go=async()=>{const n=++turn,k=want,b=await load(k);if(!b||n!==turn||!running||cur&&cur.piece===k)return;if(cur)end(cur,.8);
-    for(const x in bufs)if(x!==k&&x!=="menu")delete bufs[x];   // the menu and the mode being played, no more
+    for(const x in bufs)if(x!==k&&x!==home)delete bufs[x];   // the song of the menu and the mode being played, no more
     const src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+.05;src.buffer=b;src.loop=true;src.loopStart=.1;src.loopEnd=.1+SECS[k];g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(1,t,.5);src.connect(g);g.connect(out);src.start(t,.1);cur={piece:k,src,g}};
   return{
     start(c,dest,b){base=b||base;if(!ctx){ctx=c;out=ctx.createBiquadFilter();out.type="lowpass";out.frequency.value=4200;out.Q.value=.5;out.connect(dest)}if(running&&cur&&cur.piece===want)return;running=true;go()},
     stop(){if(!running)return;running=false;turn++;if(cur){end(cur,.6);cur=null}},
     // set({piece}): a new mode starts its own piece; anything else is ignored
-    set(w){const k=w&&SECS[w.piece]?w.piece:"menu";if(k===want)return;want=k;if(running)go()},
+    set(w){const k=w&&SECS[w.piece]?w.piece:"menu";if(k==="menu"||k==="gong")home=k;if(k===want)return;want=k;if(running)go()},
     cue(){},   // v1.1.1: kept so older calls stay harmless; the music does not answer fight events
-    state:()=>({piece:want,playing:cur?cur.piece:null,running,calm:want==="menu"})};
+    state:()=>({piece:want,playing:cur?cur.piece:null,running,calm:want===home})};
 })();
 const SFX_FILES={hit:4,skill:3,crit:4,hurt:4,shield:1,kill:1,death:1,boss:1,enrage:1,wave:1,stage:1,loot:1,rare:1,level:1,equip:1,fuse:1,book:1,save:1,
   ui_click:1,ui_open:1,ui_close:1,ui_tab:1,ui_toggle:1,ui_error:1,ui_confirm:1};
@@ -65,8 +68,11 @@ const SFX=(()=>{
     // single-target hit: the hit itself plays the sound; if no hit follows (dodged, special path) play it here
     k.hit=false;setTimeout(()=>{if(kit===k&&!k.hit&&ready())strike(false)},0)};
   // music: one theme played live (see MUS); it only runs while sound and music are on
-  const sync=()=>{if(!ctx)return;if(prefs.on&&prefs.music>0&&unlocked&&music){MUS.set(music);MUS.start(ctx,gMusic,base())}else MUS.stop()};
-  const setMusic=w=>{music=w;if(w&&typeof MUS!=="undefined")MUS.set(w);sync()};
+  // what the menu plays is the song the player chose; a turn of the record in the middle of a battle lets it be heard until Settings close
+  let trial=false;const pick=w=>w&&(trial||w.piece==="menu")?{piece:songPiece(prefs.song)}:w;
+  const sync=()=>{if(!ctx)return;if(prefs.on&&prefs.music>0&&unlocked&&music){MUS.set(pick(music));MUS.start(ctx,gMusic,base())}else MUS.stop()};
+  const setMusic=w=>{music=w;if(w&&typeof MUS!=="undefined")MUS.set(pick(w));sync()};
+  const tryMenu=v=>{if(trial===v)return;trial=v;setMusic(music)};
   // browsers allow sound only after a tap or key press
   const unlock=()=>{if(unlocked)return;unlocked=true;if(!prefs.on)return;init();try{ctx.resume()}catch(e){}preload();sync()};
   if(typeof window!=="undefined"){["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,unlock,{once:false,passive:true,capture:true}));
@@ -81,6 +87,7 @@ const SFX=(()=>{
     die:()=>{fire("death");if(ready())MUS.cue("dead")},levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>{fire("boss");if(ready())MUS.cue("boss")},wave:()=>{fire("wave");if(ready())MUS.cue("wave")},stage:()=>{fire("stage");if(ready())MUS.cue("stage")},
     equip:()=>fire("equip"),fuse:()=>fire("fuse"),save:()=>fire("save"),enrage:()=>fire("enrage"),book:()=>fire("book"),
     ui:k=>{const n=performance.now();if(n-lastUi<70)return;lastUi=n;fire("ui_"+k,true)},music:setMusic,   // v1.1.0d: one sound per click, no stackingmood:m=>setMusic({piece:m==="calm"||!m?"menu":"story"}),
+    tryMenu,
     duck:v=>{duck=v;apply()},
     prefs:()=>({...prefs}),setPrefs,
     setSfxMuted:m=>setPrefs({on:!m}),isSfxMuted:()=>!prefs.on,
