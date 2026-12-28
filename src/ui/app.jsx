@@ -494,10 +494,6 @@ function App(){
       const ac=autoChoose(s);
       return executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)})},delay);return()=>clearInterval(id)},[run?.autoMode,run?.autoSpeed,!!run?.farm]);
 
-  // v1.1.1: one piece per mode, chosen by the screen alone; it does not follow the fight
-  const isHunt=!!run&&String(run.mode).startsWith("hunt");
-  const musPiece=screen!=="run"||!run||run.mode==="camp"?"menu":run.mode==="pvp"?"pvp":isHunt||run.mode==="season"?"hunt":run.mode==="endless"?"endless":"story";
-  useEffect(()=>{SFX.music({piece:musPiece})},[musPiece]);
   useEffect(()=>{if(run?.martial)SFX.prepare(run.martial)},[run?.martial?.id]);
   useEffect(()=>{SFX.duck(run&&run.phase==="dead"?0.35:1)},[run?.phase]);
   // v1.1.0: sounds for what happens in a fight, read from the state changes

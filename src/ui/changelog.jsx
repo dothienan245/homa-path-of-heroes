@@ -1,11 +1,11 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
   {ver:"v1.1.7c",date:"28/12/2026",changes:[
-    {cat:"Music",items:["A second song for the main menu: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it"]},
+    {cat:"Music",items:["A second song: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it. The song you choose plays through the whole game"]},
     {cat:"Settings",items:["Brightness is now one switch between light and dark","All text in Settings has the same size"]},
     {cat:"Interface",items:["Damage and health beyond ten million are shortened: M for million, B for billion, T for trillion. The score of a season battle is still written in full"]},
     {cat:"Adventure",items:["Leaving an unfinished battle for good asks first. One tap used to end it","On phones the box of an unfinished battle no longer covers the hero and the stage","Hunts say what is missing before they can be repeated, and fit phones without scrolling at every difficulty","Shadow Abyss shows all five of its sets on tablets"]},
-    {cat:"Fixes",items:["With a keyboard, a window that opens takes the keys with it. Enter used to press the button behind the window again"]}]},
+    {cat:"Fixes",items:["With a keyboard, a window that opens takes the keys with it. Enter used to press the button behind the window again","The music no longer changes when you go from one mode to another","Turning the record quickly no longer lets two songs play over each other"]}]},
   {ver:"v1.1.7b",date:"28/12/2026",changes:[
     {cat:"Hero Board",items:["Every score with the season boss follows the 400-turn limit now. Battles recorded earlier with more turns count with their first 400, so all heroes compete by the same rule"]}]},
   {ver:"v1.1.7",date:"28/12/2026",changes:[

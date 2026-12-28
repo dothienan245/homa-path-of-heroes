@@ -72,7 +72,7 @@ function SongDisc({song,onSong}){const el=useRef(),face=useRef(),rim=useRef(),st
       if(!st.h){if(full)st.a+=30*s;st.d*=Math.exp(-s*9);const q=full?st.k*(1-Math.exp(-s*7)):st.k;st.a+=q;st.k-=q}
       face.current.setAttribute("transform",`rotate(${(st.a%360).toFixed(2)} 70 70)`);const l=Math.min(360,Math.abs(st.d)/SD_TURN*360),r=rim.current;
       r.style.opacity=l<2?0:1;r.setAttribute("stroke-dasharray",`${l.toFixed(1)} 360`);r.setAttribute("transform",st.d<0?"rotate(-90 70 70) translate(0 140) scale(1 -1)":"rotate(-90 70 70)");id=requestAnimationFrame(draw)};
-    id=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(id);SFX.tryMenu(false)}},[]);
+    id=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(id)}},[]);
   const dir=e=>{const r=el.current.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
   const down=e=>{if(e.button||st.h)return;try{el.current.setPointerCapture(e.pointerId)}catch(x){}st.h={id:e.pointerId,a:dir(e),x:e.clientX,y:e.clientY,on:false};st.d=0};
   const move=e=>{const h=st.h;if(!h||h.id!==e.pointerId)return;if(!h.on&&Math.hypot(e.clientX-h.x,e.clientY-h.y)<6)return;h.on=true;const a=dir(e),d=((a-h.a+540)%360)-180;h.a=a;st.a+=d;st.d+=d;if(Math.abs(st.d)>=SD_TURN){const by=Math.sign(st.d);st.d=0;next(by)}};
@@ -103,7 +103,7 @@ function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,
     {/* v1.1.0: sound — one switch and a volume for each layer */}
     <div className="set-row"><span>Sound</span>{aud.on&&<b className="set-song" aria-live="polite">{(SONGS.find(x=>x.k===aud.song)||SONGS[0]).n}</b>}
       <button className={`btn${aud.on?" is-sel":""}`} aria-pressed={aud.on} onClick={()=>setAud({on:!aud.on})}>{aud.on?"On":"Off"}</button></div>
-    {aud.on&&<div className="set-snd"><SongDisc song={aud.song} onSong={k=>{SFX.tryMenu(true);setAud({song:k})}}/><div className="set-vols">{[["music","Music"],["sfx","Battle"],["ui","Interface"]].map(([k,l])=><label key={k} className="set-vol">
+    {aud.on&&<div className="set-snd"><SongDisc song={aud.song} onSong={k=>{setAud({song:k})}}/><div className="set-vols">{[["music","Music"],["sfx","Battle"],["ui","Interface"]].map(([k,l])=><label key={k} className="set-vol">
       <span>{l}</span><input type="range" min="0" max="100" step="1" value={Math.round(aud[k]*100)} onChange={e=>setAud({[k]:+e.target.value/100})} aria-label={`${l} volume`}/>
       <VolNum v={Math.round(aud[k]*100)} label={`${l} volume`} onSet={n=>setAud({[k]:n/100})}/></label>)}</div></div>}
     <div className={`set-links${onCode?" set-3":""}`}><button className="btn has-dot" onClick={()=>{onClose();onChangelog()}}>What's new{logNew&&<span className="dot-new" aria-label="New"/>}</button>

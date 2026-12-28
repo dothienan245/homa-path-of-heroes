@@ -1,30 +1,36 @@
 // v1.1.0 — SOUND: music, battle and interface effects, one volume per layer.
-// Files live in assets/audio (sfx/ effects, music/ one piece for each mode) and load only once sound is on and the player has touched the page.
+// Files live in assets/audio (sfx/ effects, music/ the songs) and load only once sound is on and the player has touched the page.
 const AUDIO_DEF={on:true,music:0.5,sfx:0.7,ui:0.5,song:"road"};
-// v1.1.7c: the songs of the main menu, turned on the record in Settings. "road": the theme, with its own piece for each mode; the others take the place of the menu piece only
-const SONGS=[{k:"road",n:"Đường Anh Hùng"},{k:"gong",n:"Before the Shackle Closes",piece:"gong"}];
-const songPiece=k=>SONGS.find(x=>x.k===k)?.piece||"menu";
+// v1.1.7c: two songs, chosen on the record in Settings. The chosen one plays through the whole game: menus, battles and Hunts alike, without starting over
+const SONGS=[{k:"road",n:"Đường Anh Hùng",piece:"menu"},{k:"gong",n:"Before the Shackle Closes",piece:"gong"}];
+const songPiece=k=>(SONGS.find(x=>x.k===k)||SONGS[0]).piece;
 function getAudioPrefs(){try{const v=JSON.parse(localStorage.getItem("homa_audio")||"null");if(v&&typeof v==="object")return{...AUDIO_DEF,...v}}catch(e){}return{...AUDIO_DEF}}
-// v1.1.0d — MUSIC: the theme "Đường Anh Hùng" on Vietnamese instruments (đàn tranh, đàn bầu, sáo trúc, t'rưng, trống, mõ, cồng), one fixed piece for each mode.
+// v1.1.0d — MUSIC: the theme "Đường Anh Hùng" on Vietnamese instruments (đàn tranh, đàn bầu, sáo trúc, t'rưng, trống, mõ, cồng).
 // v1.1.6h: the pieces are rendered beforehand (tools/music/player.js → tools/music_render.py) and played as one looping sound. Until then hundreds of notes a minute were made while
 // the game ran. Each file holds its piece once around and a little more, so the loop has no seam wherever the decoder begins. The music has nothing above 4 kHz: it is
 // kept at 12,000 values a second, a quarter of the memory
+// v1.1.7c: never two songs at once. The one that plays is silenced the moment another is chosen, also when that one is still on its way; the new one begins once the
+// choice has rested for a moment. A song that comes back goes on from where it was. Quick turns of the record used to leave up to four sounds over each other.
 const MUS=(()=>{
-  const SECS={gong:161.5,menu:120,story:96,endless:512*60/92/4,hunt:512*60/100/4,pvp:512*60/108/4},RATE=12000;
-  let ctx=null,out=null,base="",want="menu",home="menu",cur=null,running=false,turn=0;const bufs={};   // cur: {piece, src, g}
+  const SECS={menu:120,gong:161.5},RATE=12000,FADE=.12,REST=260,AGAIN=[2000,6000,15000,60000];
+  let ctx=null,out=null,base="",want="menu",cur=null,running=false,timer=0,turn=0,fails=0;const bufs={},pos={};   // cur: {piece, src, g, t0, from}
   const load=k=>bufs[k]||(bufs[k]=fetch(base+"music/"+k+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
     return new Promise((ok,no)=>{const p=new O(2,1,RATE).decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)})}).catch(()=>{delete bufs[k];return null}));
-  const end=(c,s)=>{const t=ctx.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,s/3);try{c.src.stop(t+s*1.5)}catch(e){}c.src.onended=()=>{c.src.disconnect();c.g.disconnect()}};
-  const go=async()=>{const n=++turn,k=want,b=await load(k);if(!b||n!==turn||!running||cur&&cur.piece===k)return;if(cur)end(cur,.8);
-    for(const x in bufs)if(x!==k&&x!==home)delete bufs[x];   // the song of the menu and the mode being played, no more
-    const src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+.05;src.buffer=b;src.loop=true;src.loopStart=.1;src.loopEnd=.1+SECS[k];g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(1,t,.5);src.connect(g);g.connect(out);src.start(t,.1);cur={piece:k,src,g}};
+  const end=()=>{const c=cur;if(!c)return;cur=null;const t=ctx.currentTime;pos[c.piece]=(c.from+Math.max(0,t-c.t0))%SECS[c.piece];
+    const off=()=>{try{c.src.disconnect();c.g.disconnect()}catch(e){}};c.src.onended=off;if(ctx.state!=="running"){try{c.src.stop()}catch(e){}off();return}   // a paused browser would keep the fade for later
+    try{c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,FADE/3);c.src.stop(t+FADE)}catch(e){off()}};
+  const later=ms=>{clearTimeout(timer);const n=++turn;timer=setTimeout(()=>go(n),ms)};
+  const go=async n=>{const k=want,b=await load(k);if(n!==turn||!running||k!==want||cur)return;
+    if(!b){later(AGAIN[Math.min(fails++,AGAIN.length-1)]);return}fails=0;
+    const src=ctx.createBufferSource(),g=ctx.createGain(),t0=ctx.currentTime+.05,from=pos[k]||0;src.buffer=b;src.loop=true;src.loopStart=.1;src.loopEnd=.1+SECS[k];
+    g.gain.setValueAtTime(0,t0);g.gain.setTargetAtTime(1,t0,.4);src.connect(g);g.connect(out);src.start(t0,.1+from);cur={piece:k,src,g,t0,from}};
   return{
-    start(c,dest,b){base=b||base;if(!ctx){ctx=c;out=ctx.createBiquadFilter();out.type="lowpass";out.frequency.value=4200;out.Q.value=.5;out.connect(dest)}if(running&&cur&&cur.piece===want)return;running=true;go()},
-    stop(){if(!running)return;running=false;turn++;if(cur){end(cur,.6);cur=null}},
-    // set({piece}): a new mode starts its own piece; anything else is ignored
-    set(w){const k=w&&SECS[w.piece]?w.piece:"menu";if(k==="menu"||k==="gong")home=k;if(k===want)return;want=k;if(running)go()},
+    start(c,dest,b){base=b||base;if(!ctx){ctx=c;out=ctx.createBiquadFilter();out.type="lowpass";out.frequency.value=4200;out.Q.value=.5;out.connect(dest)}if(running)return;running=true;fails=0;later(0)},
+    stop(){if(!running)return;running=false;turn++;clearTimeout(timer);end()},
+    // the piece of the chosen song; the same one again changes nothing
+    set(piece){const k=SECS[piece]?piece:"menu";if(k===want)return;want=k;fails=0;if(running){end();later(REST)}},
     cue(){},   // v1.1.1: kept so older calls stay harmless; the music does not answer fight events
-    state:()=>({piece:want,playing:cur?cur.piece:null,running,calm:want===home})};
+    state:()=>({piece:want,playing:cur?cur.piece:null,running,at:cur?(cur.from+Math.max(0,ctx.currentTime-cur.t0))%SECS[cur.piece]:pos[want]||0})};
 })();
 const SFX_FILES={hit:4,skill:3,crit:4,hurt:4,shield:1,kill:1,death:1,boss:1,enrage:1,wave:1,stage:1,loot:1,rare:1,level:1,equip:1,fuse:1,book:1,save:1,
   ui_click:1,ui_open:1,ui_close:1,ui_tab:1,ui_toggle:1,ui_error:1,ui_confirm:1};
@@ -34,7 +40,7 @@ const SCHOOL_SFX=["thunder","flame","void","iron","heaven","poison","mountain","
 const SFX_KIT_PARTS=["b0","b1","ba","x","xa","c"];
 const SFX=(()=>{
   let prefs=getAudioPrefs(),ctx=null,master,gMusic,gSfx,gUi,unlocked=false;
-  const bufs={},loading={};let music=null,duck=1,kit=null,lastUi=0;const kitCache={};
+  const bufs={},loading={};let duck=1,kit=null,lastUi=0;const kitCache={};
   const base=()=>{try{return new URL("assets/audio/",document.baseURI).href}catch(e){return"assets/audio/"}};
   const setG=(g,v)=>{if(g&&ctx)g.gain.setTargetAtTime(v,ctx.currentTime,0.05)};
   const apply=()=>{if(!ctx)return;setG(master,prefs.on?1:0);setG(gMusic,prefs.music*duck*0.45);setG(gSfx,prefs.sfx);setG(gUi,prefs.ui)};
@@ -68,11 +74,8 @@ const SFX=(()=>{
     // single-target hit: the hit itself plays the sound; if no hit follows (dodged, special path) play it here
     k.hit=false;setTimeout(()=>{if(kit===k&&!k.hit&&ready())strike(false)},0)};
   // music: one theme played live (see MUS); it only runs while sound and music are on
-  // what the menu plays is the song the player chose; a turn of the record in the middle of a battle lets it be heard until Settings close
-  let trial=false;const pick=w=>w&&(trial||w.piece==="menu")?{piece:songPiece(prefs.song)}:w;
-  const sync=()=>{if(!ctx)return;if(prefs.on&&prefs.music>0&&unlocked&&music){MUS.set(pick(music));MUS.start(ctx,gMusic,base())}else MUS.stop()};
-  const setMusic=w=>{music=w;if(w&&typeof MUS!=="undefined")MUS.set(pick(w));sync()};
-  const tryMenu=v=>{if(trial===v)return;trial=v;setMusic(music)};
+  // what plays is the song the player chose, whatever is on the screen
+  const sync=()=>{if(!ctx)return;MUS.set(songPiece(prefs.song));if(prefs.on&&prefs.music>0&&unlocked)MUS.start(ctx,gMusic,base());else MUS.stop()};
   // browsers allow sound only after a tap or key press
   const unlock=()=>{if(unlocked)return;unlocked=true;if(!prefs.on)return;init();try{ctx.resume()}catch(e){}preload();sync()};
   if(typeof window!=="undefined"){["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,unlock,{once:false,passive:true,capture:true}));
@@ -86,8 +89,7 @@ const SFX=(()=>{
     hurt:()=>fire("hurt"),shield:()=>fire("shield"),kill:()=>{fire("kill");if(ready())MUS.cue("kill")},
     die:()=>{fire("death");if(ready())MUS.cue("dead")},levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>{fire("boss");if(ready())MUS.cue("boss")},wave:()=>{fire("wave");if(ready())MUS.cue("wave")},stage:()=>{fire("stage");if(ready())MUS.cue("stage")},
     equip:()=>fire("equip"),fuse:()=>fire("fuse"),save:()=>fire("save"),enrage:()=>fire("enrage"),book:()=>fire("book"),
-    ui:k=>{const n=performance.now();if(n-lastUi<70)return;lastUi=n;fire("ui_"+k,true)},music:setMusic,   // v1.1.0d: one sound per click, no stackingmood:m=>setMusic({piece:m==="calm"||!m?"menu":"story"}),
-    tryMenu,
+    ui:k=>{const n=performance.now();if(n-lastUi<70)return;lastUi=n;fire("ui_"+k,true)},   // v1.1.0d: one sound per click, no stacking
     duck:v=>{duck=v;apply()},
     prefs:()=>({...prefs}),setPrefs,
     setSfxMuted:m=>setPrefs({on:!m}),isSfxMuted:()=>!prefs.on,

@@ -996,12 +996,12 @@ t_v110.tel_ask = True
 
 
 def t_v110c(g):
-    """1.1.0c — skill sounds load for the character's school. v1.1.6h: the music of a mode is one file, asked for when it is needed; menu and battle have their own."""
+    """1.1.0c — skill sounds load for the character's school. v1.1.7c: one song through the whole game, one file."""
     r = {}; P = g.page; reqs = []
     P.on("request", lambda q: reqs.append(q.url) if "/assets/audio/" in q.url else None)
     g.create_char()
     P.mouse.click(5, 5); P.wait_for_timeout(600)          # a tap unlocks sound
-    r["menu"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.calm,s.playing]})()")
+    r["menu"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.at,s.playing]})()")
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(2500)
     for _ in range(6):
         sk = P.locator(".skill2:not(.is-dis)")
@@ -1010,11 +1010,11 @@ def t_v110c(g):
     P.wait_for_timeout(1500)
     r["school_files"] = sorted({u.split("/school/")[1].split("_")[0] for u in reqs if "/school/" in u})
     r["music_files"] = sorted({u.split("/music/")[1].split("_")[0] for u in reqs if "/music/" in u})   # v1.1.0d: single instrument notes only
-    r["battle"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.calm,s.playing]})()")
-    r["loop"] = P.evaluate("""async()=>{const o=[];for(const[k,L]of[["menu",120],["story",96],["endless",512*60/92/4],["hunt",512*60/100/4],["pvp",512*60/108/4]]){const b=await new OfflineAudioContext(2,1,12000).decodeAudioData(await(await fetch("assets/audio/music/"+k+".mp3")).arrayBuffer());o.push(b.duration>L+.3&&b.duration<L+.8)}return o.every(Boolean)}""")   # every file holds its loop
+    r["battle"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.at,s.playing]})()")
+    r["loop"] = P.evaluate("""async()=>{const o=[];for(const[k,L]of[["menu",120],["gong",161.5]]){const b=await new OfflineAudioContext(2,1,12000).decodeAudioData(await(await fetch("assets/audio/music/"+k+".mp3")).arrayBuffer());o.push(b.duration>L+.3&&b.duration<L+.8)}return o.every(Boolean)}""")   # every file holds its loop
     r["errors"] = [e for e in g.errors if "favicon" not in e][:2]
-    ok = (r["menu"][0] and r["menu"][1] and r["menu"][2] == "menu" and len(r["school_files"]) >= 1 and r["music_files"] == ["menu.mp3", "story.mp3"] and r["loop"]
-          and r["battle"] == [True, False, "story"] and not r["errors"])
+    ok = (r["menu"][0] and r["menu"][2] == "menu" and len(r["school_files"]) >= 1 and r["music_files"] == ["menu.mp3"] and r["loop"]
+          and r["battle"][0] and r["battle"][2] == "menu" and r["battle"][1] > r["menu"][1] + 3 and not r["errors"])
     return {"pass": bool(ok), "detail": str(r)}
 
 
@@ -2753,6 +2753,14 @@ def t_v117c(g):
         for i in range(1, 13): x = math.radians(deg * i / 12); P.mouse.move(cx + R * math.sin(x), cy - R * math.cos(x)); P.wait_for_timeout(15)
         P.mouse.up(); P.wait_for_timeout(500); return song()
     r["a short turn changes nothing"] = turn(45) == a; r["a longer turn does"] = turn(110) == b
+    # one song at a time, whatever is done to the record, and the same one through every mode without starting over
+    P.evaluate("""()=>{window.__src=[];const p=(window.AudioContext||window.webkitAudioContext).prototype,o=p.createBufferSource;p.createBufferSource=function(){const s=o.call(this),c=this,st=s.start.bind(s),sp=s.stop.bind(s);
+      s.start=(...a)=>{if(s.loop)__src.push({s,c,t:a[0]||c.currentTime,z:1e9});return st(...a)};s.stop=(...a)=>{const e=__src.find(x=>x.s===s);if(e)e.z=a[0]??c.currentTime;return sp(...a)};return s}}""")
+    for n in (2, 3, 5, 8, 9):
+        for _ in range(n): D.click(); P.wait_for_timeout(45)
+        P.wait_for_timeout(700)
+    r["one song at a time"] = P.evaluate("()=>__src.length>1&&__src.every((a,i)=>__src.every((b,j)=>j<=i||b.t>=a.z-.001))&&__src.filter(x=>x.z>1e8).length===1&&MUS.state().playing===songPiece(SFX.prefs().song)") or P.evaluate("()=>[__src.map(x=>[x.t,x.z]),MUS.state()]")
+    P.evaluate("k=>SFX.setPrefs({song:SONGS.find(x=>I18N_VI[x.n]===k||x.n===k).k})", a) if song() != a else None
     r["song file"] = os.path.getsize(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "audio", "music", "gong.mp3")) > 500000
     sw = P.locator(".day-sw"); t0 = P.evaluate("()=>document.documentElement.dataset.theme||document.body.dataset.theme||document.documentElement.className"); c0 = sw.get_attribute("aria-checked"); sw.click(); P.wait_for_timeout(300)
     r["switch"] = sw.get_attribute("aria-checked") != c0 and P.evaluate("()=>document.documentElement.dataset.theme||document.body.dataset.theme||document.documentElement.className") != t0; sw.click()
@@ -2776,7 +2784,9 @@ def t_v117c(g):
     for _ in range(30): P.keyboard.press("Tab")
     k.append(inw()); P.keyboard.press("Escape"); P.wait_for_timeout(300); k.append(P.evaluate("()=>document.activeElement.dataset.mode") == "hunt_atk"); r["keyboard"] = all(k) or k
     # a battle that waits: its box covers neither the hero nor the stage, and it is given up only after a question
-    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); load(); P.set_viewport_size({"width": 667, "height": 331}); P.wait_for_timeout(300)
+    P.wait_for_timeout(500); n0 = P.evaluate("()=>[__src.length,MUS.state().at,MUS.state().playing]")
+    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); n1 = P.evaluate("()=>[__src.length,MUS.state().at,MUS.state().playing]"); r["song goes on in battle"] = n1[0] == n0[0] and n1[2] == n0[2] and 1 < (n1[1] - n0[1]) % 120 < 6 or [n0, n1]
+    load(); P.set_viewport_size({"width": 667, "height": 331}); P.wait_for_timeout(300)
     r["box"] = P.evaluate("()=>{const q=document.querySelector('.rd-w').getBoundingClientRect(),hit=e=>{const b=e.getBoundingClientRect();return b.width&&b.left<q.right-2&&b.right>q.left+2&&b.top<q.bottom-2&&b.bottom>q.top+2};return[...document.querySelectorAll('.road .rd-l,.rd-c>.btn,.rd-t')].filter(hit).map(e=>e.className)}") == [] 
     for tab in (0, 5):
         P.locator(".hub-tab").nth(tab).click(); P.wait_for_timeout(500); P.locator("button", has_text="Abandon").first.click(); P.wait_for_timeout(250); P.keyboard.press("Escape"); P.wait_for_timeout(250); r[f"asks {tab}"] = P.evaluate("()=>!!localStorage.homa_run") and P.locator(".win").count() == 0
