@@ -16888,7 +16888,9 @@ Object.assign(I18N_VI, {
   "Turn the record to change the song": "Xoay đĩa để đổi bài",
   "Win this difficulty once to repeat it": "Thắng độ khó này một lần để đánh lặp lại",
   "“Before the Shackle Closes” was written for Path of Heroes. Its hammer, steam, đàn tranh and đàn bầu are synthesised; the orchestra is": "“Trước Giờ Khép Gông” được viết riêng cho Con đường Anh Hùng. Tiếng búa, hơi nước, đàn tranh và đàn bầu do máy tổng hợp; dàn nhạc dùng",
-  "A second song for the main menu: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it": "Màn chính có thêm bản nhạc thứ hai: “Trước Giờ Khép Gông”. Xoay hoặc chạm đĩa nhạc trong Cài đặt để đổi bài",
+  "A second song: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it. The song you choose plays through the whole game": "Có thêm bản nhạc thứ hai: “Trước Giờ Khép Gông”. Xoay hoặc chạm đĩa nhạc trong Cài đặt để đổi bài. Bài đã chọn được phát xuyên suốt cả game",
+  "The music no longer changes when you go from one mode to another": "Nhạc không còn bị đổi khi chuyển từ màn chơi này sang màn chơi khác",
+  "Turning the record quickly no longer lets two songs play over each other": "Xoay đĩa nhanh không còn làm hai bản nhạc phát chồng lên nhau",
   "Brightness is now one switch between light and dark": "Độ sáng nay là một công tắc giữa sáng và tối",
   "All text in Settings has the same size": "Mọi chữ trong Cài đặt có cùng một cỡ",
   "Damage and health beyond ten million are shortened: M for million, B for billion, T for trillion. The score of a season battle is still written in full": "Sát thương và sinh lực từ mười triệu trở lên được viết gọn: M là triệu, B là tỉ, T là nghìn tỉ. Điểm của trận boss mùa vẫn được ghi đủ từng số",
@@ -17259,7 +17261,6 @@ function SongDisc({
     id = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(id);
-      SFX.tryMenu(false);
     };
   }, []);
   const dir = e => {
@@ -17490,7 +17491,6 @@ function SettingsMenu({
   }, React.createElement(SongDisc, {
     song: aud.song,
     onSong: k => {
-      SFX.tryMenu(true);
       setAud({
         song: k
       });
@@ -17681,13 +17681,14 @@ const AUDIO_DEF = {
 };
 const SONGS = [{
   k: "road",
-  n: "Đường Anh Hùng"
+  n: "Đường Anh Hùng",
+  piece: "menu"
 }, {
   k: "gong",
   n: "Before the Shackle Closes",
   piece: "gong"
 }];
-const songPiece = k => SONGS.find(x => x.k === k)?.piece || "menu";
+const songPiece = k => (SONGS.find(x => x.k === k) || SONGS[0]).piece;
 function getAudioPrefs() {
   try {
     const v = JSON.parse(localStorage.getItem("homa_audio") || "null");
@@ -17702,23 +17703,24 @@ function getAudioPrefs() {
 }
 const MUS = (() => {
   const SECS = {
-      gong: 161.5,
       menu: 120,
-      story: 96,
-      endless: 512 * 60 / 92 / 4,
-      hunt: 512 * 60 / 100 / 4,
-      pvp: 512 * 60 / 108 / 4
+      gong: 161.5
     },
-    RATE = 12000;
+    RATE = 12000,
+    FADE = .12,
+    REST = 260,
+    AGAIN = [2000, 6000, 15000, 60000];
   let ctx = null,
     out = null,
     base = "",
     want = "menu",
-    home = "menu",
     cur = null,
     running = false,
-    turn = 0;
-  const bufs = {};
+    timer = 0,
+    turn = 0,
+    fails = 0;
+  const bufs = {},
+    pos = {};
   const load = k => bufs[k] || (bufs[k] = fetch(base + "music/" + k + ".mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => {
     const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     return new Promise((ok, no) => {
@@ -17729,41 +17731,67 @@ const MUS = (() => {
     delete bufs[k];
     return null;
   }));
-  const end = (c, s) => {
+  const end = () => {
+    const c = cur;
+    if (!c) return;
+    cur = null;
     const t = ctx.currentTime;
-    c.g.gain.cancelScheduledValues(t);
-    c.g.gain.setTargetAtTime(0, t, s / 3);
-    try {
-      c.src.stop(t + s * 1.5);
-    } catch (e) {}
-    c.src.onended = () => {
-      c.src.disconnect();
-      c.g.disconnect();
+    pos[c.piece] = (c.from + Math.max(0, t - c.t0)) % SECS[c.piece];
+    const off = () => {
+      try {
+        c.src.disconnect();
+        c.g.disconnect();
+      } catch (e) {}
     };
+    c.src.onended = off;
+    if (ctx.state !== "running") {
+      try {
+        c.src.stop();
+      } catch (e) {}
+      off();
+      return;
+    }
+    try {
+      c.g.gain.cancelScheduledValues(t);
+      c.g.gain.setTargetAtTime(0, t, FADE / 3);
+      c.src.stop(t + FADE);
+    } catch (e) {
+      off();
+    }
   };
-  const go = async () => {
-    const n = ++turn,
-      k = want,
+  const later = ms => {
+    clearTimeout(timer);
+    const n = ++turn;
+    timer = setTimeout(() => go(n), ms);
+  };
+  const go = async n => {
+    const k = want,
       b = await load(k);
-    if (!b || n !== turn || !running || cur && cur.piece === k) return;
-    if (cur) end(cur, .8);
-    for (const x in bufs) if (x !== k && x !== home) delete bufs[x];
+    if (n !== turn || !running || k !== want || cur) return;
+    if (!b) {
+      later(AGAIN[Math.min(fails++, AGAIN.length - 1)]);
+      return;
+    }
+    fails = 0;
     const src = ctx.createBufferSource(),
       g = ctx.createGain(),
-      t = ctx.currentTime + .05;
+      t0 = ctx.currentTime + .05,
+      from = pos[k] || 0;
     src.buffer = b;
     src.loop = true;
     src.loopStart = .1;
     src.loopEnd = .1 + SECS[k];
-    g.gain.setValueAtTime(0, t);
-    g.gain.setTargetAtTime(1, t, .5);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.setTargetAtTime(1, t0, .4);
     src.connect(g);
     g.connect(out);
-    src.start(t, .1);
+    src.start(t0, .1 + from);
     cur = {
       piece: k,
       src,
-      g
+      g,
+      t0,
+      from
     };
   };
   return {
@@ -17777,32 +17805,34 @@ const MUS = (() => {
         out.Q.value = .5;
         out.connect(dest);
       }
-      if (running && cur && cur.piece === want) return;
+      if (running) return;
       running = true;
-      go();
+      fails = 0;
+      later(0);
     },
     stop() {
       if (!running) return;
       running = false;
       turn++;
-      if (cur) {
-        end(cur, .6);
-        cur = null;
-      }
+      clearTimeout(timer);
+      end();
     },
-    set(w) {
-      const k = w && SECS[w.piece] ? w.piece : "menu";
-      if (k === "menu" || k === "gong") home = k;
+    set(piece) {
+      const k = SECS[piece] ? piece : "menu";
       if (k === want) return;
       want = k;
-      if (running) go();
+      fails = 0;
+      if (running) {
+        end();
+        later(REST);
+      }
     },
     cue() {},
     state: () => ({
       piece: want,
       playing: cur ? cur.piece : null,
       running,
-      calm: want === home
+      at: cur ? (cur.from + Math.max(0, ctx.currentTime - cur.t0)) % SECS[cur.piece] : pos[want] || 0
     })
   };
 })();
@@ -17845,8 +17875,7 @@ const SFX = (() => {
     unlocked = false;
   const bufs = {},
     loading = {};
-  let music = null,
-    duck = 1,
+  let duck = 1,
     kit = null,
     lastUi = 0;
   const kitCache = {};
@@ -18007,26 +18036,10 @@ const SFX = (() => {
       if (kit === k && !k.hit && ready()) strike(false);
     }, 0);
   };
-  let trial = false;
-  const pick = w => w && (trial || w.piece === "menu") ? {
-    piece: songPiece(prefs.song)
-  } : w;
   const sync = () => {
     if (!ctx) return;
-    if (prefs.on && prefs.music > 0 && unlocked && music) {
-      MUS.set(pick(music));
-      MUS.start(ctx, gMusic, base());
-    } else MUS.stop();
-  };
-  const setMusic = w => {
-    music = w;
-    if (w && typeof MUS !== "undefined") MUS.set(pick(w));
-    sync();
-  };
-  const tryMenu = v => {
-    if (trial === v) return;
-    trial = v;
-    setMusic(music);
+    MUS.set(songPiece(prefs.song));
+    if (prefs.on && prefs.music > 0 && unlocked) MUS.start(ctx, gMusic, base());else MUS.stop();
   };
   const unlock = () => {
     if (unlocked) return;
@@ -18124,8 +18137,6 @@ const SFX = (() => {
       lastUi = n;
       fire("ui_" + k, true);
     },
-    music: setMusic,
-    tryMenu,
     duck: v => {
       duck = v;
       apply();
@@ -27448,7 +27459,7 @@ const CHANGE_LOGS = [{
   date: "28/12/2026",
   changes: [{
     cat: "Music",
-    items: ["A second song for the main menu: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it"]
+    items: ["A second song: “Before the Shackle Closes”. Turn the record in Settings to change the song, or tap it. The song you choose plays through the whole game"]
   }, {
     cat: "Settings",
     items: ["Brightness is now one switch between light and dark", "All text in Settings has the same size"]
@@ -27460,7 +27471,7 @@ const CHANGE_LOGS = [{
     items: ["Leaving an unfinished battle for good asks first. One tap used to end it", "On phones the box of an unfinished battle no longer covers the hero and the stage", "Hunts say what is missing before they can be repeated, and fit phones without scrolling at every difficulty", "Shadow Abyss shows all five of its sets on tablets"]
   }, {
     cat: "Fixes",
-    items: ["With a keyboard, a window that opens takes the keys with it. Enter used to press the button behind the window again"]
+    items: ["With a keyboard, a window that opens takes the keys with it. Enter used to press the button behind the window again", "The music no longer changes when you go from one mode to another", "Turning the record quickly no longer lets two songs play over each other"]
   }]
 }, {
   ver: "v1.1.7b",
@@ -36292,13 +36303,6 @@ function App() {
     }, delay);
     return () => clearInterval(id);
   }, [run?.autoMode, run?.autoSpeed, !!run?.farm]);
-  const isHunt = !!run && String(run.mode).startsWith("hunt");
-  const musPiece = screen !== "run" || !run || run.mode === "camp" ? "menu" : run.mode === "pvp" ? "pvp" : isHunt || run.mode === "season" ? "hunt" : run.mode === "endless" ? "endless" : "story";
-  useEffect(() => {
-    SFX.music({
-      piece: musPiece
-    });
-  }, [musPiece]);
   useEffect(() => {
     if (run?.martial) SFX.prepare(run.martial);
   }, [run?.martial?.id]);
