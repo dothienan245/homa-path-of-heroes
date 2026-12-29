@@ -21,7 +21,7 @@ function readLog(log){const out=[];let n=0;if(!Array.isArray(log)||log.length>40
     const b=readKey(m[2]),a=+m[3],z=+m[4];if(!b||!whole(a,1,9)||!whole(z,a,stageWaves(b.mode,b.stage)))return null;out.push({b,w:a,c:z-a+1,x,n});n+=(z-a+1)*x}
   return{list:out,n}}
 // SRC_VER goes up whenever drops, upgrades, reforges, fusing or the waves change: pieces of older tickets are then only looked up, not drawn again
-const SRC_VER=1,ticketVer=()=>`${ENGINE_VER}/${SRC_VER}`;
+const SRC_VER=2,ticketVer=()=>`${ENGINE_VER}/${SRC_VER}`;
 const newTicket=(k,s,rate)=>({k,s,rate,v:ticketVer(),n:0,b:0,log:[],bs:[],cs:[]});
 const thisVer=t=>t&&t.s&&t.v!==ticketVer()&&t.v!=="mix"?{...t,v:"mix",bs:[],cs:[]}:t;   // begun under other rules
 // what the server answered to a report of ticket "sent": the next ticket waits until the next battle begins

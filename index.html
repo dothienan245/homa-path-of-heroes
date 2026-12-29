@@ -7,7 +7,7 @@
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.7c</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7d</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -909,11 +909,29 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
 [data-theme="kim-da"] .btn.pod-c{background:linear-gradient(180deg,color-mix(in srgb,var(--m) 28%,var(--inset)),var(--inset) 78%)}
 /* a low window, such as a laptop: a lower podium leaves room for the table */
 @media (max-height:780px){.pod{padding:12px .6rem 8px}.btn.pod-c{min-height:112px;padding:7px;grid-template-columns:78px minmax(0,1fr);gap:9px}.btn.pod-c.hb-r1{min-height:128px;grid-template-columns:90px minmax(0,1fr)}.pod-t{gap:1px;line-height:1.2}.pod-t>.pod-d{font-size:var(--fs-md)}.hb-r1 .pod-t>b{font-size:var(--fs-md)}.hb-r1 .pod-t>.pod-d{font-size:var(--fs-lg)}}
+/* v1.1.7d: the dates of the season, on the line of the title: its name and both dates look alike, a thin line runs between them */
+.hb-sn,.hb-dates>b{font-size:var(--fs-sm);font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb-dates{flex:1 1 0;min-width:min-content;max-width:620px;margin-right:auto;display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+.hb-dw{position:relative;flex:1;min-width:80px;height:4px}.hb-db{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--w),var(--line-strong) var(--w))}
+.hb-dn{position:absolute;top:7px;left:50%;transform:translateX(-50%);font-size:var(--fs-xs);line-height:1;color:var(--text-2)}
+@media (max-height:500px),(max-width:700px){.hb-dates{gap:.3rem}.hb-dw{flex:none;min-width:0;height:auto}.hb-dw>*{display:none}.hb-dw::before{content:"–"}}
+/* v1.1.7d: the tab looked through. In a battle the panels of a tablet had no height of their own and fell in */
+@media (max-width:1100px) and (min-width:701px) and (min-height:501px){.rv-board{display:flex;flex-direction:column;overflow:hidden}.rv-board>.view{display:flex;flex-direction:column;overflow:hidden;padding:0;flex:1 1 0}}
+/* names are read whole: the rarity goes under a long art, a long name takes a second line, the sets of the podium wrap */
+.hb-row .hb-arts:first-child{flex-wrap:wrap;gap:2px 4px}.hb-row .hb-artn{white-space:normal;overflow:visible;line-height:1.2}.hb-row .hb-who b{white-space:normal;line-height:1.2}
+.pod-t .hb-sets{flex-wrap:wrap;white-space:normal;overflow:visible;gap:3px 4px}
+/* the buttons of a hero keep to one line each; the row wraps instead */
+.hb-det>.hb-dact{flex-wrap:wrap}.hb-det>.hb-dact>.f1{display:none}.hb-det>.hb-dact>.btn:not(.btn--sm){flex:1 1 auto;min-height:42px}.hb-det>.hb-dact>.btn--sm{order:3}.hb-dact>.btn{white-space:nowrap}
+[data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .hb-who .hb-unv{color:#6d4200}
+/* a hero on a phone: two columns of numbers, the six pieces in one row, nothing to scroll */
+@media (max-height:500px) and (min-width:701px){.hb-one .hb-det{gap:.35rem}.hb-one .hb-dm{gap:2px}.hb-one .hb-dm .hb-stats{display:grid;grid-template-columns:1fr 1fr!important;gap:0 1.25rem}.hb-one .hb-dart{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.hb-one .hb-dsk{margin-top:0}
+  .hb-one .hb-gd{grid-template-columns:repeat(6,minmax(0,1fr))!important}.hb-one .hb-gdi{min-height:0;padding:3px 5px;column-gap:.35rem}.hb-one .hb-gdi .icell{--cell:38px}.hb-one .hb-gds{line-height:1.15}.hb-one .hb-unvb{padding:.15rem .5rem}}
 /* ===== v1.1.3 battle reports: wave, defeat, duel ===== */
 .rep-none{padding:var(--sp-2) 0}
 .rep-tabs{margin-bottom:var(--sp-1)}
 .rep-w .sum-table,.pvp-rep .sum-table{width:100%;font-variant-numeric:tabular-nums}
 .rep-w{text-align:left}
+.rep-log{max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-2);font-size:var(--fs-sm)}@media (max-height:500px){.rep-log{max-height:148px}}
 .rep-cut td{border-top:2px solid var(--line-strong)}
 .rep-h .c-d{font-size:var(--fs-xs)}
 .death-rep{margin-top:var(--sp-3);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-2,8px);text-align:left}
@@ -1041,7 +1059,7 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 
 
 /* v1.1.7: 40 px to touch */
-@media (pointer:coarse){.kit .btn{min-width:40px}.shop-mat .btn,.ma-s.btn{position:relative}.shop-mat .btn::after,.ma-s.btn::after{content:"";position:absolute;inset:-4px 0}}
+@media (pointer:coarse){.kit .seg .btn{min-width:40px}.shop-mat .btn,.ma-s.btn{position:relative}.shop-mat .btn::after,.ma-s.btn::after{content:"";position:absolute;inset:-4px 0}}
 /* ===== v1.1.3c: the battle field has depth =====
    Every unit stands on the ground at --x (percent from its own edge) and --d (0 front … 1 back); farther means higher and smaller.
    Sizes follow the height of the field (cqh), so a phone and a monitor show the same picture. */
@@ -1302,6 +1320,16 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .kit-i{display:none;font-size:1.15rem;line-height:1;color:var(--text-2)}
 @media (max-width:1100px){.kit-l{display:none}.kit-i{display:inline}}
 @media (max-height:500px) and (max-width:720px){.kit-i{display:none}}
+/* v1.1.7d: a set bonus that is not reached yet looks like one; bag and figure of a tablet share one height */
+.sl:not(.on) .sl-d{opacity:.86}.sl-w{color:var(--gold-text,var(--text-2));font-weight:700}.sl.on .sl-d{font-weight:700}
+.gd-wait{padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);text-align:center}
+@media (max-width:1100px) and (min-width:721px) and (min-height:501px){.gh2{align-items:stretch}}
+/* the hero tab holds the line of a running series itself: at the edge of the screen it lay on the buttons of the chosen piece */
+.gd-ser{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.gd-ser .sv-dk{position:static}.gd-ser .btn{box-shadow:none}
+@media (max-height:500px){.view>.sv-dk .hp-r,.run-screen>.sv-dk .hp-r{display:none}.gd-wait{padding:1px 8px;line-height:1.25}.gd-ser{gap:4px}.gd-ser>span{display:none}.gd-ser .btn{min-height:40px}}
+.wb-n .wb-w,.icell .ic-lv{font-size:max(12px,var(--fs-2xs))}.bag-f>.plist{flex:1 1 30%}
+@media (pointer:coarse){.gh2 .bag-det .det-bk{min-width:40px}.ff-c .btn,.ff-clean .btn,.clean-bar .btn{min-height:40px}}
+@media (max-width:1100px) and (min-height:501px){.gh2 .bag .bag-det{height:auto;min-height:var(--det-h);bottom:6px}}
 /* ===== v1.1.4: one ruler =====
    --mt is one metre in pixels, --m the height of a picture in metres, from field.jsx. v1.1.4b: a metre is the same in every battle: as long as the tallest
    creature of the game (--tall, 4.6 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
@@ -1596,6 +1624,9 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media(max-width:600px){.av-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* the ring of antler stands at the right under the bar: the next move is written at the left there */
 .bb-m:has(>.bb-round) .bb-f{flex-direction:row-reverse}.bb-m:has(>.bb-round) .bb-f .uh-fx{justify-content:flex-end}
+/* v1.1.7d: the boss's own turn and the growth of its damage */
+.bb-rise{font-size:var(--fs-xs);font-weight:700;white-space:nowrap;text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo)}
+@media (max-width:1100px){.bb-m:has(>.bb-round) .bb-f{flex-wrap:wrap-reverse;row-gap:2px}.bb-rise{flex:1 0 100%;order:-1;text-align:left}}
 /* ===== v1.1.5: screens drawn in ink — the road (Adventure), the three flows (Martial Arts), the ring (Factions), the boss beside the board ===== */
 .ink-l{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .ink-0{fill:var(--bt-ink);opacity:.82}.ink-1{fill:var(--bt-ink);opacity:.34}.ink-c{fill:var(--cat,var(--gold))}[data-theme="kim-da"] .ink-1{opacity:.45}
@@ -1753,10 +1784,11 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .sv-bar{height:8px;border-radius:4px;background:var(--line,rgba(0,0,0,.15));overflow:hidden}.sv-bar i,.sv-dock>i{display:block;height:100%;background:var(--gold);transition:width .3s}
 .sv-got{min-height:104px;display:flex;flex-direction:column;gap:8px}.sv-best{display:flex;flex-wrap:wrap;gap:6px}
 .sv-f{display:flex;align-items:center;justify-content:space-between}
-.sv-dock{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.sv-dk{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:8px}.sv-new{box-shadow:0 4px 14px rgba(0,0,0,.28);font-weight:700}
+.sv-dock{position:relative;display:flex;align-items:center;gap:8px;padding:8px 14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 .sv-dock>i{position:absolute;left:0;bottom:0;height:3px}.sv-dl{font-weight:700}
 .hp-lap{margin-right:auto}
-@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}.sv-dock{bottom:8px;right:8px;padding:5px 10px}}
+@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}.sv-dk{bottom:8px;right:8px}.sv-dock{padding:5px 10px}}
 /* v1.1.6g: the five factions of season 2 (ui/new-factions.jsx) */
 .nf-cl{--c:#75550f;--p:#75550f}.nf-nc{--c:#8f2036;--p:#8f2036}.nf-ct{--c:#1c626b;--p:#1c626b}.nf-nv{--c:#71305f;--p:#71305f}.nf-dl{--c:#56616d;--p:#4b5561}
 [data-theme="kim-da"] .nf-cl{--p:#dcb45c}[data-theme="kim-da"] .nf-nc{--p:#ee8494}[data-theme="kim-da"] .nf-ct{--p:#6fc3cc}[data-theme="kim-da"] .nf-nv{--p:#d594c4}[data-theme="kim-da"] .nf-dl{--p:#b4bac4}
@@ -2207,17 +2239,8 @@ const EFFECTS = {
     name: "Reflect",
     icon: "\uE0A7",
     tag: "tag-def",
-    desc: "Buff: returns 28% of received DMG back to the attacker for 2 turns.",
+    desc: "Buff: returns 28% of the DMG of the next hit to the attacker, then ends.",
     dur: 2
-  },
-  bleed: {
-    id: "bleed",
-    kind: "debuff",
-    name: "Bleed",
-    icon: "\uE05E",
-    tag: "tag-dot",
-    desc: "HP-based DoT: deals 5% of target's max HP per turn for 3 turns. Ignores DEF.",
-    dur: 3
   },
   atk_down: {
     id: "atk_down",
@@ -2243,7 +2266,7 @@ const EFFECTS = {
     name: "Shield",
     icon: "🔷",
     tag: "tag-def",
-    desc: "Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after 3 turns.",
+    desc: "Barrier: absorbs incoming DMG before HP. Shown in blue on the HP bar. Stays until it is used up or the wave ends.",
     dur: 3
   },
   def_break: {
@@ -2326,7 +2349,7 @@ const EFFECTS = {
     name: "Detonate",
     icon: "\uE05B",
     tag: "tag-dot",
-    desc: "Instant: consumes ALL debuffs on target. Deals TRUE DMG (ignores DEF), +35% per debuff consumed.",
+    desc: "Instant: deals TRUE DMG (ignores DEF), +35% for each turn of Burn, each stack of Poison, and for SPD Down, Stun and DEF Break. Burn and Poison are used up, the others stay.",
     dur: 0
   },
   def_shield: {
@@ -5496,13 +5519,14 @@ const SEASON = {
   id: "s1",
   boss: "boss_season",
   name: "Primal Hollow",
+  start: 1797958800000,
   end: 1800032400000,
   hp: 1e12,
   atk: 600,
   def: 500,
   spd: 130,
   grow: 1.12,
-  maxTurns: 80,
+  pastTurns: 80,
   maxActs: 400,
   from: 20
 };
@@ -6057,7 +6081,7 @@ function makeEquip(stage = 1, mode = "normal", opt = {}) {
       rolls: 0
     };
   });
-  const activeSetPool = EQUIP_SETS.filter(s => s.id !== "vitality" && s.b2);
+  const activeSetPool = EQUIP_SETS.filter(s => s.id !== "vitality");
   const setId = opt.setId || er.pick(activeSetPool).id;
   const names = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
   return {
@@ -7707,7 +7731,7 @@ function _resolveEnemyPhase(state) {
       if (hp <= 0 && !saved()) return deadState();
     }
     roundNum++;
-    if ((state._playerTurns || 0) === FURY_FROM - 1) log.push({
+    if ((state._playerTurns || 0) === FURY_FROM - 1) (state.mode !== "season" ? log : []).push({
       id: uid(),
       msg: state.mode === "pvp" ? "🔥 Both heroes grow furious: damage +10% every turn" : "🔥 The enemies grow furious: ATK +10% every turn",
       cls: "boss"
@@ -11098,7 +11122,7 @@ function seasonOver(s) {
   };
 }
 function seasonStep(s) {
-  return s.phase === "dead" || s.phase === "combat" && ((s.enemies[0].turnN || 0) >= SEASON.maxTurns || s.sea.acts.length >= (s.sea.max || SEASON.maxActs)) ? seasonOver(s) : s;
+  return s.phase === "dead" || s.phase === "combat" && s.sea.acts.length >= (s.sea.max || SEASON.maxActs) ? seasonOver(s) : s;
 }
 const SEASON_ACTS = {
   test: a => typeof a === "string" && a.length <= SEASON.maxActs && /^[0-2]*$/.test(a)
@@ -11144,6 +11168,7 @@ function seasonPart(o, acts, n = 1 / 0) {
     };
     s = r;
   }
+  if (at === acts.length && s.phase === "combat" && s.enemies[0].turnN >= SEASON.pastTurns) s = seasonOver(s);
   return at < acts.length ? {
     s,
     at
@@ -11533,7 +11558,7 @@ function readLog(log) {
     n
   };
 }
-const SRC_VER = 1,
+const SRC_VER = 2,
   ticketVer = () => `${ENGINE_VER}/${SRC_VER}`;
 const newTicket = (k, s, rate) => ({
   k,
@@ -13928,7 +13953,7 @@ _R(/^🔷 Phantom Inheritance: shield \+(\d+)$/, m => `🔷 Ảo Ảnh Kế Th�
 _R(/^🔷 Shield \+(\d+)$/, m => `🔷 Khiên +${m[1]}`);
 _R(/^🔷 Stun landed! Shield \+(\d+)$/, m => `🔷 Choáng thành công! Khiên +${m[1]}`);
 _R(/^🔷 (.+) shields (\d+)$/, m => `🔷 ${T(m[1])} tạo khiên ${m[2]}`);
-_R(/^↳ Elem:×([\d.]+) (Crit|NoCrit)(.*)$/, m => `↳ Nguyên tố:×${m[1]} ${m[2] === "Crit" ? "Bạo kích" : "Không bạo kích"}${m[3]}`);
+_R(/^↳ Elem:×([\d.]+) (Crit|NoCrit)(.*)$/, m => `↳ Nguyên tố:×${m[1]} ${m[2] === "Crit" ? "Bạo kích" : "Không bạo kích"}${m[3].replace("Pre-heal:", " · hồi máu trước đòn ").replace("Pre-shield:", " · khiên trước đòn ")}`);
 _R(/^✦ T2 FUSION! (\d+) new skills?: (.+)$/, m => `✦ DUNG HỢP T2! ${m[1]} chiêu mới: ${m[2]}`);
 _R(/^(\S+) (.+) from (.+)!$/, m => `${m[1]} ${T(m[2])} từ ${T(m[3])}!`);
 _R(/^(.+) Lv\.(\d+) · (.+)$/, m => `${T(m[1])} cấp ${m[2]} · ${T(m[3])}`);
@@ -16900,6 +16925,62 @@ Object.assign(I18N_VI, {
   "Shadow Abyss shows all five of its sets on tablets": "Trên máy tính bảng, Vực Bóng hiện đủ cả năm bộ trang bị",
   "With a keyboard, a window that opens takes the keys with it. Enter used to press the button behind the window again": "Khi dùng bàn phím, cửa sổ vừa mở sẽ nhận phím. Trước đây phím Enter bấm lại cái nút nằm phía sau cửa sổ"
 });
+Object.assign(I18N_VI, {
+  "Report cheating": "Tố cáo gian lận",
+  "Report this hero for cheating?": "Tố cáo nhân vật này gian lận?",
+  "Three reports from different players mark a hero as unverified until it is checked.": "Ba người chơi khác nhau cùng tố cáo thì nhân vật mang nhãn “Chưa xác minh” cho tới khi được kiểm tra.",
+  "During a battle the board fills the screen of a tablet again; its panels had fallen in": "Đang trong trận, Bảng Anh Hùng trên máy tính bảng hiện đủ trở lại. Trước đây các khung bị sập lại, không thấy gì",
+  "A hero on a phone fits the screen without scrolling, and long names, arts and sets are shown whole": "Trên điện thoại, cửa sổ một nhân vật vừa màn hình mà không phải cuộn. Tên nhân vật, công pháp và bộ trang bị dài được hiện đủ",
+  "Reporting a hero asks first. One tap used to send the report": "Tố cáo một nhân vật thì game hỏi lại trước. Trước đây chỉ chạm một lần là gửi đi",
+  "Vietnam time (UTC+7)": "Giờ Việt Nam",
+  "The dates of season 1 stand beside the title, with a line that shows how far it has gone": "Cạnh tiêu đề có ngày mở và ngày kết thúc mùa 1, kèm thanh cho biết mùa đã đi tới đâu",
+  "Sell": "Phân rã",
+  "Unlock": "Mở khóa",
+  "Lock": "Khóa",
+  "Look and compare; gear changes wait until the series ends": "Cứ xem và so sánh, đổi trang bị thì chờ chuỗi kết thúc",
+  "In combat: gear changes wait until the wave ends": "Đang chiến đấu: đổi trang bị sau khi hết đợt",
+  "Element Crit": "Bạo kích nguyên tố",
+  "Critical hits · Pierce": "Bạo kích · Xuyên giáp",
+  "Its damage rises 12% with every turn it takes": "Sát thương của nó tăng 12% sau mỗi lượt nó đi",
+  "All sets, Warlord included, now drop in Story and Endless. Warlord used to come only from Hunts and the Shop": "Cốt truyện và Vô tận nay rơi đủ mọi bộ, kể cả Chiến Vương. Trước đây bộ này chỉ có ở màn săn và Cửa hàng",
+  "While a series runs, the bag and the other tabs stand still, so you can look, compare and filter in peace. A button shows what came in since. Gear changes wait until the series ends": "Khi chuỗi lặp ải đang chạy, túi đồ và các tab khác đứng yên để bạn xem, so sánh và lọc đồ. Món mới nhặt được hiện ra khi bạn bấm nút. Đổi trang bị thì chờ chuỗi kết thúc",
+  "Clearing the bag, taking apart and selling were three words for one thing. In Vietnamese it is one now": "Dọn túi nay chỉ dùng một chữ “phân rã”, không lúc gọi là bán, lúc gọi là phân rã",
+  "Details, filters and buttons of the bag are easier to hit on phones and tablets, and the buttons of a chosen piece are no longer cut at the foot of a tablet": "Trên điện thoại và máy tính bảng, các nút lọc và nút của món đồ dễ chạm hơn. Hàng nút của món đang chọn không còn bị cắt ở mép dưới máy tính bảng",
+  "Gear in the bag can be opened and compared during a battle too": "Đang trong trận cũng mở xem và so sánh được đồ trong túi",
+  "Set bonuses you have not reached yet are dimmed and say from how many pieces they count": "Hiệu ứng bộ chưa đủ món được làm mờ và ghi rõ cần từ mấy món",
+  "A stage that is won is finished. Going back to the main menu no longer leaves the next stage as an unfinished battle that closes the Character and Martial Arts tabs": "Thắng xong một ải là ải đó kết thúc. Về màn chính không còn bị tính ải kế tiếp là trận đánh dở, nên tab Nhân vật và Công pháp không bị khoá nữa",
+  "The window after a fall has the battle log of the last wave, and the report keeps it when you try again": "Cửa sổ khi gục ngã có thêm nhật ký của đợt cuối. Đánh lại ải thì báo cáo vẫn giữ nhật ký đó",
+  "The battle shows the boss's own turn and how much its damage has grown, and the result says why it ended": "Trong trận có ghi boss đang ở lượt thứ mấy và sát thương của nó đã tăng bao nhiêu lần. Kết quả nói rõ vì sao trận kết thúc",
+  "A battle no longer stops after 80 turns of the boss. No text named that limit; only your own 400 turns count now. Battles on record keep their score": "Trận không còn dừng khi boss đi đủ 80 lượt. Giới hạn đó chưa từng được ghi ra, nay chỉ còn tính 400 lượt của bạn. Các trận đã ghi giữ nguyên điểm",
+  "The time left follows the clock of the server, not the one of your device": "Thời gian còn lại tính theo giờ máy chủ, không theo giờ trên máy của bạn",
+  "The log of a season battle no longer says that enemies grow furious on turn 40": "Nhật ký trận boss mùa không còn báo nhầm là kẻ địch nổi cuồng ở lượt 40",
+  "Four descriptions now say what the battle does: Reflect, Shield, Detonate, and Bleed, which nothing in the game causes, is gone": "Sửa mô tả cho đúng với trận đấu: Phản sát thương, Khiên, Kích nổ. Bỏ mục Xuất huyết vì trong game không có gì gây ra hiệu ứng này"
+});
+Object.assign(I18N_VI_NUM, {
+  "Day # of #": "Ngày #/#",
+  "Sell # items for dust? This cannot be undone.": "Phân rã # món lấy bụi nâng cấp? Không thể hoàn tác.",
+  "Sell #…": "Phân rã #…",
+  "Locked items and both loadouts are kept. # match.": "Đồ đã khóa và đồ trong hai phối đồ được giữ lại. Có # món phù hợp.",
+  "From # pieces:": "Đủ # món:",
+  "Show # new": "Xem # món mới",
+  "Boss turn #": "Lượt boss #",
+  "damage ×#": "sát thương ×#",
+  "You fell on turn # of the boss, when its damage stood at ×#": "Bạn gục ở lượt thứ # của boss, khi sát thương của nó đã gấp # lần lúc đầu",
+  "damage ×#K": "sát thương ×#K",
+  "You fell on turn # of the boss, when its damage stood at ×#K": "Bạn gục ở lượt thứ # của boss, khi sát thương của nó đã gấp #K lần lúc đầu",
+  "damage ×#M": "sát thương ×#M",
+  "You fell on turn # of the boss, when its damage stood at ×#M": "Bạn gục ở lượt thứ # của boss, khi sát thương của nó đã gấp #M lần lúc đầu",
+  "damage ×#B": "sát thương ×#B",
+  "You fell on turn # of the boss, when its damage stood at ×#B": "Bạn gục ở lượt thứ # của boss, khi sát thương của nó đã gấp #B lần lúc đầu",
+  "damage ×#T": "sát thương ×#T",
+  "You fell on turn # of the boss, when its damage stood at ×#T": "Bạn gục ở lượt thứ # của boss, khi sát thương của nó đã gấp #T lần lúc đầu",
+  "You used all # turns. The boss had taken #": "Bạn đã dùng hết # lượt. Boss đi được # lượt",
+  "Its damage rises #% with every turn it takes: ×# after # turns, ×# after #.": "Mỗi lượt của nó, sát thương tăng #%: gấp # lần sau # lượt, gấp # lần sau # lượt.",
+  "Buff: returns #% of the DMG of the next hit to the attacker, then ends.": "Có lợi: trả lại #% sát thương của đòn kế tiếp cho kẻ tấn công, rồi hết tác dụng.",
+  "Barrier: absorbs incoming DMG before HP. Shown in blue on the HP bar. Stays until it is used up or the wave ends.": "Khiên: hấp thụ sát thương trước khi trừ HP. Hiện bằng lớp xanh trên thanh máu. Còn cho tới khi bị phá hết hoặc hết đợt.",
+  "Instant: deals TRUE DMG (ignores DEF), #% for each turn of Burn, each stack of Poison, and for SPD Down, Stun and DEF Break. Burn and Poison are used up, the others stay.": "Tức thì: gây SÁT THƯƠNG CHUẨN (bỏ qua DEF), #% cho mỗi lượt Thiêu đốt, mỗi tầng Trúng độc, và cho Giảm SPD, Choáng, Phá DEF. Thiêu đốt và Trúng độc bị tiêu hao, các hiệu ứng khác vẫn còn.",
+  "Strong vs element: +#% damage · Weak vs element: −#% crit rate, −#% damage": "Khắc hệ: +#% sát thương · Bị khắc: −#% tỉ lệ bạo kích, −#% sát thương"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -17430,7 +17511,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.7c \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.7d \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -19463,6 +19544,7 @@ const BOARD = (() => {
       if (!this.on() || !this.published(p.charId) || !p.boardChain?.head || st.sent[hid] === sig(p) && (st.pub[hid] || {}).why !== "imported save") return Promise.resolve(null);
       return TEL.flushAll().then(flushAll).then(() => st.out.some(e => e.hid === hid) ? null : this.publish(p));
     },
+    now: clock,
     published: cid => {
       const x = st.pub[hidOf(cid)];
       return x && x.season === PVP_SEASON ? x : null;
@@ -20719,6 +20801,15 @@ function wipeHero(cid) {
   } catch (e) {}
   TEL.dropChar(cid);
 }
+const notBegun = r => !r.farm && (r.mode === "normal" || r.mode === "endless") && (r.phase === "transition" || r.phase === "combat" && r.wave === 1 && !r._playerTurns);
+const settleRun = r0 => {
+  let r = r0.phase === "loot" ? takeLoot(r0) : r0;
+  if (r.phase === "loot_ready" && r.wave >= r.tw) r = nextWave(r);
+  return {
+    hero: runToPlayer(r),
+    r: ["combat", "loot_ready", "transition"].includes(r.phase) && !notBegun(r) ? r : null
+  };
+};
 const saveRun = run => {
   const {
     hero,
@@ -20778,10 +20869,20 @@ function readSave() {
         player: null
       };
       const p = migrateSave(o);
-      if (isPlayerSave(p)) return {
-        player: p,
-        run: readRun(p)
-      };
+      if (isPlayerSave(p)) {
+        const r = readRun(p);
+        if (!r || r.phase === "dead") return {
+          player: p,
+          run: r
+        };
+        const z = settleRun(r);
+        return z.r ? {
+          player: p,
+          run: r
+        } : {
+          player: z.hero
+        };
+      }
     } catch (e) {}
     return {
       player: null,
@@ -21640,7 +21741,9 @@ function PathPanel({
     className: "fs-sm c-g b"
   }, REALMS[rr], React.createElement("span", null, " \xB7 "), `Lv.${cl || 1}`), React.createElement("div", {
     className: "fs-xs c-1 mt-1"
-  }, "EXP ", (cl || 1) < MAX_CHAR_LV ? `${exp || 0} / ${expNeed}` : "MAX", " \xB7 Proficiency Lv.", mlv, mlv < MAX_MASTERY ? ` (${mexp} / ${needExp})` : ""), (cl || 1) < MAX_CHAR_LV && rr < PILL_NAMES.length && React.createElement("div", {
+  }, "EXP ", (cl || 1) < MAX_CHAR_LV ? `${exp || 0} / ${expNeed}` : "MAX"), React.createElement("div", {
+    className: "fs-xs c-1"
+  }, "Proficiency Lv.", mlv, mlv < MAX_MASTERY ? ` (${mexp} / ${needExp})` : ""), (cl || 1) < MAX_CHAR_LV && rr < PILL_NAMES.length && React.createElement("div", {
     className: "fs-xs c-2 mt-1"
   }, React.createElement("span", {
     className: "item-ic"
@@ -21719,7 +21822,7 @@ function PathPanel({
       level: facStanding(run, e.id),
       isActive: e.id === elemId,
       isCountered: e.id === counteredElem
-    }))), resetPills > 0 && phase !== "combat" && React.createElement("button", {
+    }))), resetPills > 0 && phase !== "combat" && !run.farm && React.createElement("button", {
       onClick: onChangeElem,
       className: "btn btn--s"
     }, "\uD83D\uDD2E Change"));
@@ -22554,7 +22657,6 @@ function WornBox({
     className: "wb-a"
   }, React.createElement("button", {
     className: "btn btn--s",
-    disabled: locked,
     onClick: () => onSelectForUpgrade(it, fi)
   }, React.createElement("span", {
     className: "ph-x"
@@ -22602,13 +22704,16 @@ function SetList({
       "data-notr": true
     }, `${x.c}/${x.got && !x.nx ? x.got : x.nx}`), React.createElement("span", {
       className: "sl-d"
-    }, b?.desc || ""));
+    }, !x.got && React.createElement("span", {
+      className: "sl-w"
+    }, `From ${x.nx} pieces:`), " ", React.createElement("span", null, b?.desc || "")));
   }) : React.createElement("div", {
     className: "c-2"
   }, "No set pieces worn"));
 }
 function EquipPanel({
   run,
+  dock,
   onUneq,
   onEquip,
   tip,
@@ -22663,9 +22768,13 @@ function EquipPanel({
   };
   return React.createElement("div", {
     className: `gear-doll${fi >= 0 ? " has-sel" : ""}`
-  }, locked && React.createElement("div", {
-    className: "fs-xs c-2"
-  }, "In combat \u2014 gear changes wait until the wave ends"), React.createElement("div", {
+  }, locked && (dock ? React.createElement("div", {
+    className: "gd-ser"
+  }, dock, React.createElement("span", {
+    className: "fs-sm c-2"
+  }, "Look and compare; gear changes wait until the series ends")) : React.createElement("div", {
+    className: "fs-sm c-2 gd-wait"
+  }, "In combat: gear changes wait until the wave ends")), React.createElement("div", {
     className: "gd-main"
   }, React.createElement("div", {
     className: "gd-col"
@@ -23349,14 +23458,15 @@ function InvPanel({
     onPick: setSetF,
     label: "Filter by set",
     options: setOpts
-  }), React.createElement("select", {
-    className: "sel",
+  }), React.createElement(PickList, {
     value: sortMode,
-    onChange: e => setSortMode(e.target.value)
-  }, [["rarity", "Sort: rarity"], ["set", "Sort: set"], ["level", "Sort: level"], ["gs", "Sort: gear score"]].map(([k, l]) => React.createElement("option", {
-    key: k,
-    value: k
-  }, l))), resetBtn, React.createElement("button", {
+    onPick: setSortMode,
+    label: "Sort by",
+    options: [["rarity", "Sort: rarity"], ["set", "Sort: set"], ["level", "Sort: level"], ["gs", "Sort: gear score"]].map(([v, l]) => ({
+      v,
+      l
+    }))
+  }), resetBtn, React.createElement("button", {
     className: `btn btn--sm${showSell ? " is-sel" : ""}`,
     onClick: () => setShowSell(!showSell)
   }, "\uD83D\uDDD1 Clear bag")), !phone && showSell && React.createElement(CleanBar, {
@@ -23373,7 +23483,7 @@ function InvPanel({
   })), view === "gear" && (filtered.length === 0 ? React.createElement("div", {
     className: "bag-empty"
   }, nGear ? "No gear matches these filters." : "Your bag is empty. Clear waves in Story or Endless to find gear.") : React.createElement("div", {
-    className: `bag-grid ${locked ? "dim45 no-pe" : ""}`
+    className: "bag-grid"
   }, filtered.slice(0, seen).map((item, n) => {
     const idx = inventory.indexOf(item);
     const up = better.has(item.id);
@@ -23413,7 +23523,6 @@ function InvPanel({
         setHoverEquip?.(null);
       },
       onClick: () => {
-        if (locked) return;
         tip.hide();
         setSelInvIdx(selInvIdx === idx ? -1 : idx);
       }
@@ -23457,6 +23566,7 @@ function InvPanel({
     })), React.createElement("div", {
       className: "row gap-1 mt-2"
     }, isEq && React.createElement("button", {
+      disabled: locked,
       onClick: () => {
         onEquip(si);
         setSelInvIdx(-1);
@@ -23471,13 +23581,16 @@ function InvPanel({
     }, React.createElement("span", {
       className: "ph-x"
     }, "\u2692 "), "Upgrade"), isEq && React.createElement("button", {
+      disabled: locked,
+      "aria-label": it.locked ? "Unlock" : "Lock",
+      title: it.locked ? "Unlock" : "Lock",
       onClick: () => onToggleLockInv(si),
       className: `btn btn--s f1 ${it.locked ? "c-hp" : "c-2"}`
     }, it.locked ? "🔓" : "🔒"), (() => {
       const ck = it.setId ? "set:" + it.setId : null;
       return ck && codexIndex().map[ck] ? React.createElement("button", {
         onClick: () => openCodex(ck),
-        className: "btn btn--s",
+        className: "btn btn--s det-bk",
         title: "Encyclopedia",
         "aria-label": "Encyclopedia"
       }, "\uD83D\uDCD6") : null;
@@ -25698,13 +25811,13 @@ function IntentTag({
     className: `intent${soon ? " soon" : ""}${it.lethal ? " lethal" : ""}${full ? " full" : ""}`,
     title: tip,
     "aria-label": tip
-  }, React.createElement("span", null, it.icon), full && React.createElement("span", null, it.name), it.dmg != null && React.createElement("b", null, `≈${it.dmg}`), full && it.dmg != null && React.createElement("span", {
+  }, React.createElement("span", null, it.icon), full && React.createElement("span", null, it.name), it.dmg != null && React.createElement("b", null, `≈${tellNum(it.dmg)}`), full && it.dmg != null && React.createElement("span", {
     className: "fs-xs"
   }, "DMG"), it.eff && React.createElement("span", {
     className: "int-eff"
   }, it.eff.icon, full && React.createElement("span", null, it.eff.name), it.eff.chance != null && React.createElement("span", null, `${it.eff.chance}%`)), full && it.fx && React.createElement("span", null, it.fx), it.dmg == null && !full && it.kind !== "atk" && React.createElement("span", null, it.name));
 }
-const FX_ORDER = ["stun", "provoke", "def_break", "def_down", "shred", "def_up", "enraged", "atk_up", "burn", "poison", "bleed", "afterimage", "heal_block", "spd_down", "atk_down", "revive", "reflect", "dual_atk", "aoe_resist"];
+const FX_ORDER = ["stun", "provoke", "def_break", "def_down", "shred", "def_up", "enraged", "atk_up", "burn", "poison", "afterimage", "heal_block", "spd_down", "atk_down", "revive", "reflect", "dual_atk", "aoe_resist"];
 const fxRank = f => {
   const i = FX_ORDER.indexOf(f.id);
   return i < 0 ? 99 : i;
@@ -25902,7 +26015,10 @@ function BossBar({
   }, fx.map(f => React.createElement(EffectChip, {
     key: f.id,
     fx: f
-  }))), run.phase === "combat" && React.createElement("span", {
+  }))), e.season && e.turnN > 0 && React.createElement("span", {
+    className: "bb-rise",
+    title: "Its damage rises 12% with every turn it takes"
+  }, React.createElement("span", null, `Boss turn ${e.turnN}`), " \xB7 ", React.createElement("span", null, `damage ×${riseOf(e)}`)), run.phase === "combat" && React.createElement("span", {
     className: `bb-i${lethal ? " lethal" : ""}`
   }, React.createElement("span", null, "Next turn:"), React.createElement(IntentTag, {
     it: enemyIntent(e, run),
@@ -27455,6 +27571,25 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.7d",
+  date: "29/12/2026",
+  changes: [{
+    cat: "Character",
+    items: ["While a series runs, the bag and the other tabs stand still, so you can look, compare and filter in peace. A button shows what came in since. Gear changes wait until the series ends", "Gear in the bag can be opened and compared during a battle too", "Set bonuses you have not reached yet are dimmed and say from how many pieces they count", "Details, filters and buttons of the bag are easier to hit on phones and tablets, and the buttons of a chosen piece are no longer cut at the foot of a tablet", "Clearing the bag, taking apart and selling were three words for one thing. In Vietnamese it is one now"]
+  }, {
+    cat: "Battle",
+    items: ["The window after a fall has the battle log of the last wave, and the report keeps it when you try again", "A stage that is won is finished. Going back to the main menu no longer leaves the next stage as an unfinished battle that closes the Character and Martial Arts tabs"]
+  }, {
+    cat: "Hero Board",
+    items: ["The dates of season 1 stand beside the title, with a line that shows how far it has gone", "During a battle the board fills the screen of a tablet again; its panels had fallen in", "A hero on a phone fits the screen without scrolling, and long names, arts and sets are shown whole", "Reporting a hero asks first. One tap used to send the report"]
+  }, {
+    cat: "Season boss",
+    items: ["The battle shows the boss's own turn and how much its damage has grown, and the result says why it ended", "A battle no longer stops after 80 turns of the boss. No text named that limit; only your own 400 turns count now. Battles on record keep their score", "The time left follows the clock of the server, not the one of your device"]
+  }, {
+    cat: "Fixes",
+    items: ["All sets, Warlord included, now drop in Story and Endless. Warlord used to come only from Hunts and the Shop", "Four descriptions now say what the battle does: Reflect, Shield, Detonate, and Bleed, which nothing in the game causes, is gone", "The log of a season battle no longer says that enemies grow furious on turn 40"]
+  }]
+}, {
   ver: "v1.1.7c",
   date: "28/12/2026",
   changes: [{
@@ -28505,6 +28640,45 @@ function RepTabs({
     onClick: () => setTab(k)
   }, l)));
 }
+const waveLog = log => {
+  const l = log || [],
+    at = l.map(x => /^(--- Stage|⚔ Wave|🔁 Repeat|🔄 Retry|✦ .+ begins)/.test(String(x.msg || ""))).lastIndexOf(true);
+  return l.slice(at < 0 ? 0 : at);
+};
+const keepLog = run => {
+  const L = run.reports || [],
+    i = run.phase === "dead" ? L.map(r => !!r.lost).lastIndexOf(true) : -1;
+  return i < 0 ? L : L.map((r, k) => k === i ? {
+    ...r,
+    log: waveLog(run.log).map(x => ({
+      id: x.id,
+      msg: x.msg,
+      cls: x.cls
+    }))
+  } : r.log ? {
+    ...r,
+    log: undefined
+  } : r);
+};
+function LogLines({
+  log
+}) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [log[log.length - 1]?.id]);
+  return React.createElement("div", {
+    className: "rep-log inset",
+    ref: ref,
+    tabIndex: 0,
+    role: "log",
+    "aria-label": "Battle log"
+  }, log.map(l => React.createElement("div", {
+    key: l.id,
+    className: `log-l ${l.cls || ""}`
+  }, l.msg)));
+}
 function WaveReport({
   r,
   elem
@@ -28532,8 +28706,10 @@ function WaveReport({
   }, React.createElement(RepTabs, {
     tab: tab,
     setTab: setTab,
-    tabs: [["sum", "Summary"], ["skills", "Skills"], ["fx", "Effects"]]
-  }), tab === "sum" ? React.createElement(RepTable, {
+    tabs: [["sum", "Summary"], ["skills", "Skills"], ["fx", "Effects"], ...(r.log?.length ? [["log", "Battle log"]] : [])]
+  }), tab === "log" && r.log ? React.createElement(LogLines, {
+    log: r.log
+  }) : tab === "sum" ? React.createElement(RepTable, {
     rows: rows
   }) : tab === "skills" ? React.createElement(SkillTable, {
     sk: r.fx?.sk?.p
@@ -31459,11 +31635,24 @@ function SeriesView({
 }
 function SeriesDock({
   run,
+  seen,
+  kind,
+  onNew,
   onOpen
 }) {
   const f = run.farm,
+    fresh = useMemo(() => {
+      if (!kind || !seen || seen === run) return 0;
+      const had = new Set((seen.inventory || []).map(x => x.id));
+      return (run.inventory || []).filter(x => x.type === kind && !had.has(x.id)).length;
+    }, [run.inventory, seen, kind]),
     c = r => ["equip", "martial"].reduce((a, k) => a + ((f.got?.[k] || {})[r] || 0), 0);
-  return React.createElement("button", {
+  return React.createElement("div", {
+    className: "sv-dk"
+  }, fresh > 0 && React.createElement("button", {
+    className: "btn sv-new",
+    onClick: onNew
+  }, `Show ${fresh} new`), React.createElement("button", {
     className: "btn sv-dock",
     onClick: onOpen,
     title: "Back to the series"
@@ -31479,7 +31668,7 @@ function SeriesDock({
       width: `${f.done / f.n * 100}%`
     },
     "aria-hidden": "true"
-  }));
+  })));
 }
 const dayOf = t => new Date(t).toLocaleDateString("en-GB");
 const BAR_WHY = {
@@ -31847,7 +32036,16 @@ function bigNum(n) {
 const tellNum = n => n >= 1e7 ? bigNum(n) : String(n);
 const shortPow = n => bigNum(n) || (n >= 1e5 ? `${Math.floor(n / 1e3)}K` : String(n));
 const fmtDmg = n => bigNum(n) || (n >= 1e4 ? `${Math.round(n / 1e3)}K` : String(n || 0));
-const seaLeft = () => Math.max(0, SEASON.end - Date.now()),
+const riseOf = e => {
+  const r = e && e.rise || 1;
+  return r >= 1e4 ? fmtDmg(r) : r >= 100 ? String(Math.round(r)) : r >= 10 ? r.toFixed(0) : r.toFixed(1);
+};
+const seaEnd = run => {
+  const e = (run.enemies || [])[0] || {},
+    n = e.turnN || 0;
+  return run.replay && run.hp > 0 ? null : !(run.hp > 0) ? `You fell on turn ${n} of the boss, when its damage stood at ×${riseOf(e)}` : (run.sea?.acts || "").length >= (run.sea?.max || SEASON.maxActs) ? `You used all ${run.sea?.max || SEASON.maxActs} turns. The boss had taken ${n}` : null;
+};
+const seaLeft = () => Math.max(0, SEASON.end - BOARD.now()),
   seaVerb = () => seaLeft() > 0 ? "⚔ Fight" : "Practise";
 function SeasonLeft() {
   const [, tick] = useState(0);
@@ -31863,7 +32061,7 @@ function SeasonLeft() {
 }
 const SEASON_TEXT = {
   who: "A creature from the bottom of the Rift, with no face and a ring of antler that closes on nothing. Each of the five factions once forged a shackle to hold it. All five are broken.",
-  how: [["Cannot fall", `It has no end. The battle lasts until you fall, at most ${SEASON.maxActs} turns of yours. Your score is the damage you dealt.`], ["Void", "No faction is strong or weak against it."], ["Five Broken Shackles", "Stun, SPD Down, ATK Down, CR Delay and DEF Break each work on it once every five of its turns."], ["Growing", "Its damage rises 12% with every turn it takes."]]
+  how: [["Cannot fall", `It has no end. The battle lasts until you fall, at most ${SEASON.maxActs} turns of yours. Your score is the damage you dealt.`], ["Void", "No faction is strong or weak against it."], ["Five Broken Shackles", "Stun, SPD Down, ATK Down, CR Delay and DEF Break each work on it once every five of its turns."], ["Growing", "Its damage rises 12% with every turn it takes: ×10 after 20 turns, ×164 after 45."]]
 };
 const SEASON_WHAT = ["Attack ×1", "Attack ×0.8, 60% chance of SPD Down", "Attack ×1", "Does not attack. Takes 50% more damage until its next turn", "Attack ×1.5, ignores DEF"];
 function SeasonOrder({
@@ -32062,6 +32260,7 @@ function SeasonResultModal({
   const r = run.seaResult || {};
   const f = run._fx || newFx();
   const [tab, setTab] = useState("sum");
+  const end = seaEnd(run);
   const tot = Object.values(f.sk.p).reduce((a, x) => a + x.dmg, 0),
     rows = [["Skills", tot], ["Burn and poison", (f.p.burn || 0) + (f.p.poison || 0)], ["Counter and reflect", (f.p.counter || 0) + (f.p.reflect || 0)]].filter(x => x[1] > 0);
   return React.createElement(Win, {
@@ -32089,7 +32288,9 @@ function SeasonResultModal({
     "data-notr": true
   }, r.dmg.toLocaleString("en-US")), React.createElement("div", {
     className: "fs-sm"
-  }, `damage in ${r.turns} turns`, r.turns === SEASON.maxActs && React.createElement(React.Fragment, null, " \xB7 ", React.createElement("span", null, "Turn limit reached")))), React.createElement("div", {
+  }, `damage in ${r.turns} turns`), end && React.createElement("div", {
+    className: "fs-sm"
+  }, end)), React.createElement("div", {
     className: "seg mb-2 mt-2",
     role: "tablist"
   }, [["sum", "Summary"], ["skills", "Skills"], ["log", "Battle log"]].map(([k, l]) => React.createElement("button", {
@@ -32110,12 +32311,9 @@ function SeasonResultModal({
     "data-notr": true
   }, fmtDmg(v))))), tab === "skills" && React.createElement(SkillTable, {
     sk: f.sk.p
-  }), tab === "log" && React.createElement("div", {
-    className: "pvp-log inset"
-  }, (run.log || []).slice(-60).map(l => React.createElement("div", {
-    key: l.id,
-    className: `lg-${l.cls || ""} fs-xs`
-  }, l.msg))), check && React.createElement("div", {
+  }), tab === "log" && React.createElement(LogLines, {
+    log: run.log || []
+  }), check && React.createElement("div", {
     className: `pvp-chk${check === "ok" || check === "same" ? " ok" : ""}`,
     role: "status"
   }, SEASON_CHECK[check], (check === "off" || check === "no") && SEASON_OFF[why] ? React.createElement("span", {
@@ -33163,6 +33361,7 @@ function HeroDetail({
   docked
 }) {
   const m = useMemo(() => artFromCard(x.card?.art), [x.card]);
+  const [ask, setAsk] = useState(false);
   if (!x.card) return React.createElement("div", {
     className: "c-2 fs-sm"
   }, "This card cannot be read.");
@@ -33177,8 +33376,8 @@ function HeroDetail({
     }, `#${x.code}`));
   const acts = React.createElement(React.Fragment, null, !mine && React.createElement("button", {
     className: "btn btn--sm",
-    onClick: onReport
-  }, "Report"), React.createElement("span", {
+    onClick: () => setAsk(true)
+  }, "Report cheating"), React.createElement("span", {
     className: "f1"
   }), x.sea > 0 && onWatch && React.createElement("button", {
     className: "btn",
@@ -33233,7 +33432,7 @@ function HeroDetail({
     className: "fs-xs c-2"
   }, "Part of this gear came with a save file, before files were taken out of the game. It is lawful."), x.why && x.why !== "file" && React.createElement("div", {
     className: "fs-xs c-w hb-unvb"
-  }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), " · ", React.createElement("span", null, BOARD_NEXT[x.why] || "It stays on the board until it is checked.")), m && React.createElement("div", {
+  }, React.createElement("span", null, "\u26A0 "), React.createElement("b", null, "Unverified"), " · ", React.createElement("span", null, BOARD_WHY[x.why] || x.why), mine && React.createElement(React.Fragment, null, " · ", React.createElement("span", null, BOARD_NEXT[x.why] || "It stays on the board until it is checked."))), m && React.createElement("div", {
     className: "fs-sm hb-dart"
   }, React.createElement("div", {
     className: "row gap-1 ai-c wrap"
@@ -33255,14 +33454,23 @@ function HeroDetail({
   }), !win && React.createElement("div", {
     className: "row gap-2 ai-c hb-dact"
   }, acts));
-  return win ? React.createElement(Win, {
+  const sure = ask && React.createElement(ConfirmModal, {
+    title: "Report this hero for cheating?",
+    confirmLabel: "Report cheating",
+    onCancel: () => setAsk(false),
+    onConfirm: () => {
+      setAsk(false);
+      onReport();
+    }
+  }, React.createElement("p", null, name), React.createElement("p", null, "Three reports from different players mark a hero as unverified until it is checked."));
+  return React.createElement(React.Fragment, null, win ? React.createElement(Win, {
     title: name,
     size: "l",
-    cls: "hb-sheetp",
+    cls: "hb-sheetp hb-one",
     label: x.name,
     onClose: onClose,
     foot: acts
-  }, body) : body;
+  }, body) : body, sure);
 }
 const badPart = w => /skill|martial/.test(w) ? "Martial Art" : /gear|stat|enhance/.test(w) ? "Gear" : "Hero";
 const BOARD_NEXT = {
@@ -33281,6 +33489,41 @@ const BOARD_WHY = {
   "reports": "reports from players",
   "power mismatch": "Power does not match its build"
 };
+const viDay = t => {
+  const d = new Date(t + 7 * 36e5),
+    z = n => String(n).padStart(2, "0");
+  return `${z(d.getUTCDate())}/${z(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+};
+function SeasonDates() {
+  const now = BOARD.now(),
+    {
+      start,
+      end
+    } = SEASON,
+    D = 864e5,
+    all = Math.round((end - start) / D),
+    over = now >= end,
+    w = clamp((now - start) / (end - start) * 100, 0, 100),
+    text = over ? "The season is over" : `Day ${clamp(Math.floor((now - start) / D) + 1, 1, all)} of ${all}`;
+  return React.createElement("span", {
+    className: "hb-dates",
+    title: "Vietnam time (UTC+7)"
+  }, React.createElement("b", {
+    "data-notr": true
+  }, viDay(start)), React.createElement("span", {
+    className: "hb-dw"
+  }, React.createElement("span", {
+    className: "hb-db",
+    style: {
+      "--w": `${w}%`
+    },
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "hb-dn"
+  }, text)), React.createElement("b", {
+    "data-notr": true
+  }, viDay(end - 1)));
+}
 function HeroBoardView({
   player,
   onChallenge,
@@ -33463,8 +33706,8 @@ function HeroBoardView({
   }, React.createElement("b", {
     className: "fs-xl"
   }, "Hero Board"), React.createElement("span", {
-    className: "fs-xs c-2 f1"
-  }, `Season ${SEASON.id.slice(1)}`), l2 && !off && best >= PVP_RULES.boardFrom && React.createElement("span", {
+    className: "hb-sn"
+  }, `Season ${SEASON.id.slice(1)}`), React.createElement(SeasonDates, null), l2 && !off && best >= PVP_RULES.boardFrom && React.createElement("span", {
     className: "hb-mine"
   }, React.createElement("span", {
     className: "fs-sm"
@@ -33539,7 +33782,7 @@ function HeroBoardView({
     className: "fs-sm sea-me"
   }, seaMe ? React.createElement(React.Fragment, null, React.createElement("span", null, "Your best:"), " ", React.createElement("b", {
     "data-notr": true
-  }, fmtDmg(seaMe.best)), seaMe.rank ? React.createElement("span", null, ` · rank ${seaMe.rank}`) : null) : why && !paused && !locked ? React.createElement("span", {
+  }, fmtDmg(seaMe.best))) : why && !paused && !locked ? React.createElement("span", {
     className: "c-2"
   }, why) : null), React.createElement("span", {
     className: "row gap-2"
@@ -33614,9 +33857,7 @@ function HeroBoardView({
     onOpen: () => toggle(me.hid)
   })), locked ? React.createElement("div", {
     className: "fs-xs c-2 mt-2"
-  }, "A battle is in progress: you can look, but duels and the season boss are locked.") : best < PVP_RULES.boardFrom && React.createElement("div", {
-    className: "fs-xs c-2 mt-2"
-  }, "Opens at Endless stage 20."))), sel && narrow && (showBoss ? bossCard(close) : cur && React.createElement(HeroDetail, {
+  }, "A battle is in progress: you can look, but duels and the season boss are locked.") : null)), sel && narrow && (showBoss ? bossCard(close) : cur && React.createElement(HeroDetail, {
     x: cur,
     me: player,
     mine: cur.hid === myHid,
@@ -33710,7 +33951,7 @@ function PvpResultModal({
     "data-notr": true
   }, them))), React.createElement("tbody", null, rows.map(([l, a, b]) => React.createElement("tr", {
     key: l
-  }, React.createElement("td", null, l), React.createElement("td", null, a), React.createElement("td", null, b))))), pts.length > 1 && React.createElement("figure", {
+  }, React.createElement("td", null, l), React.createElement("td", null, typeof a === "number" ? tellNum(a) : a), React.createElement("td", null, typeof b === "number" ? tellNum(b) : b))))), pts.length > 1 && React.createElement("figure", {
     className: "pvp-hp"
   }, React.createElement("svg", {
     viewBox: `0 0 ${W} ${H}`,
@@ -33749,12 +33990,9 @@ function PvpResultModal({
   }))), tab === "fx" && React.createElement(FxTable, {
     fx: f,
     them: them
-  }), tab === "log" && React.createElement("div", {
-    className: "pvp-log inset"
-  }, (run.log || []).slice(-60).map(l => React.createElement("div", {
-    key: l.id,
-    className: `lg-${l.cls || ""} fs-xs`
-  }, l.msg))), check && React.createElement("div", {
+  }), tab === "log" && React.createElement(LogLines, {
+    log: run.log || []
+  }), check && React.createElement("div", {
     className: `pvp-chk${check === "ok" ? " ok" : ""}`,
     role: "status"
   }, DUEL_CHECK[check]));
@@ -34633,21 +34871,34 @@ function App() {
   const [hoverEquip, setHoverEquip] = useState(null);
   const [heroPane, setHeroPane] = useState("gear");
   const [upgradeTarget, setUpgradeTarget] = useState(null);
+  const still = useRef(null),
+    [, redraw] = useState(0);
+  const farmLook = !!run?.farm && screen === "run" && tab !== "battle" && !["farm_done", "dead"].includes(run.phase);
+  if (!farmLook) still.current = null;else if (!still.current || still.current.farm.id !== run.farm.id || still.current.charId !== run.charId) still.current = run;
+  const seenRun = farmLook ? still.current : run,
+    newLook = () => {
+      still.current = null;
+      redraw(n => n + 1);
+    },
+    onLive = f => farmLook ? (...a) => {
+      f(...a);
+      newLook();
+    } : f;
   const liveUpgradeTarget = useMemo(() => {
-    if (!upgradeTarget || !run) return null;
+    if (!upgradeTarget || !seenRun) return null;
     const {
       source,
       idx
     } = upgradeTarget;
-    const liveIdx = source === "inv" ? (run.inventory || []).findIndex(x => x.id === upgradeTarget.item?.id) : idx;
-    const liveItem = source === "equip" ? run.equips[idx] : run.inventory?.[liveIdx];
+    const liveIdx = source === "inv" ? (seenRun.inventory || []).findIndex(x => x.id === upgradeTarget.item?.id) : idx;
+    const liveItem = source === "equip" ? seenRun.equips[idx] : seenRun.inventory?.[liveIdx];
     if (!liveItem || liveItem.type !== "equip") return null;
     return {
       ...upgradeTarget,
       idx: liveIdx,
       item: liveItem
     };
-  }, [upgradeTarget, run?.equips, run?.inventory]);
+  }, [upgradeTarget, seenRun?.equips, seenRun?.inventory]);
   const [showTransition, setShowTransition] = useState(null);
   useEffect(() => {
     if (!showTransition) return;
@@ -34804,7 +35055,7 @@ function App() {
     };
   }, []);
   const [seen, setSeen] = useState(loadSeen);
-  const newsSrc = screen === "run" && run && run.mode !== "camp" && !run.replay ? run : hubPlayer;
+  const newsSrc = screen === "run" && run && run.mode !== "camp" && !run.replay ? seenRun : hubPlayer;
   const sig = useMemo(() => newsSigs(newsSrc), [newsSrc]);
   const markSeen = useCallback(keys => {
     if (!sig) return;
@@ -35173,12 +35424,12 @@ function App() {
       return;
     }
     if (run) {
-      let r = run.phase === "loot" ? takeLoot(run) : run;
-      if (r.phase === "loot_ready" && r.wave >= r.tw) r = nextWave(r);
-      const isResumable = r.phase === "combat" || r.phase === "loot_ready" || r.phase === "transition";
-      const p = runToPlayer(r);
+      const {
+        hero: p,
+        r
+      } = settleRun(run);
       withTransition("back", () => {
-        setPausedRun(isResumable && drop !== "drop" ? {
+        setPausedRun(r && drop !== "drop" ? {
           ...returnMergeSlots(r),
           _seed: _battleSeed
         } : null);
@@ -35251,7 +35502,10 @@ function App() {
       mode: run.mode,
       stage: run.stage
     });
-    setRun(s => retryRun(s));
+    setRun(s => retryRun(s.phase === "dead" ? {
+      ...s,
+      reports: keepLog(s)
+    } : s));
   }, [run]);
   const onVictoryEndless = useCallback(() => {
     if (!run) return;
@@ -36241,9 +36495,9 @@ function App() {
   const farmOn = !!run && !!run.farm && screen === "run" && !["farm_done", "dead"].includes(run.phase);
   useEffect(() => {
     if (!farmOn) return;
-    let t = Date.now();
+    let t = performance.now();
     const id = setInterval(() => {
-      const now = Date.now(),
+      const now = performance.now(),
         n = Math.min(1600, Math.floor((now - t) / 180));
       if (n < 1) return;
       t = now - t > 3e5 ? now : t + n * 180;
@@ -36685,7 +36939,7 @@ function App() {
       if (j && !j.ok) flash("The character was deleted here. It leaves the Hero Board as soon as the server can be reached", 5000);
     });
   };
-  const inCombat = run?.phase === "combat";
+  const inCombat = run?.phase === "combat" || farmLook;
   const keyRef = useRef({});
   keyRef.current = {
     screen,
@@ -36838,6 +37092,13 @@ function App() {
   }), toast && React.createElement("div", {
     className: "toast"
   }, toast));
+  const dock = farmOn && React.createElement(SeriesDock, {
+    run: run,
+    seen: seenRun,
+    kind: tab === "hero" ? "equip" : tab === "arts" ? "martial" : null,
+    onNew: newLook,
+    onOpen: () => goTab("battle")
+  });
   const heroView = run && React.createElement("div", {
     className: `grid-hero gh2${heroPane === "stat" ? " pane-stat" : ""}`
   }, React.createElement("div", {
@@ -36846,20 +37107,20 @@ function App() {
     title: "Rank & Factions",
     help: "b:rank"
   }, React.createElement(PathPanel, {
-    run: run,
+    run: seenRun,
     onChangeElem: () => setShowElemChange(true),
     onBreakthrough: doBreakthrough
   })), React.createElement(Section, {
     title: "Stats",
     open: typeof window === "undefined" || window.innerWidth > 720
   }, React.createElement(StatsPanel, {
-    run: run,
+    run: seenRun,
     hoverEquip: hoverEquip,
     showLv: false
   })), React.createElement(Section, {
     title: "Blessing tree"
   }, React.createElement(BlessSummary, {
-    run: run,
+    run: seenRun,
     onOpen: () => setBless({})
   }))), React.createElement("div", {
     className: "hero-mid"
@@ -36891,7 +37152,7 @@ function App() {
   }, SLOT_ICON.armor), React.createElement("span", {
     className: "seg"
   }, [1, 2].map(n => {
-    const on = kitNo(run) === n;
+    const on = kitNo(seenRun) === n;
     return React.createElement("button", {
       key: n,
       className: `btn btn--sm${on ? " is-sel" : ""}`,
@@ -36903,9 +37164,9 @@ function App() {
       "data-notr": true
     }, n);
   }))), (() => {
-    const any = run.equips.some(Boolean),
+    const any = seenRun.equips.some(Boolean),
       ids = (offRef.current || []).filter(Boolean),
-      back = !any && ids.length > 0 && ids.every(id => run.inventory.some(x => x.id === id));
+      back = !any && ids.length > 0 && ids.every(id => seenRun.inventory.some(x => x.id === id));
     return React.createElement("button", {
       className: "btn btn--sm gh-off",
       disabled: inCombat || !any && !back,
@@ -36921,7 +37182,8 @@ function App() {
   }, "Gear Advisor"), React.createElement("span", {
     className: "gh-sm"
   }, "Advisor"))), React.createElement(EquipPanel, {
-    run: run,
+    run: seenRun,
+    dock: tab === "hero" && dock,
     onUneq: doUneqEquip,
     onEquip: doEquip,
     onUpgrade: doUpgradeEquip,
@@ -36941,7 +37203,7 @@ function App() {
     item: liveUpgradeTarget.item,
     source: liveUpgradeTarget.source,
     idx: liveUpgradeTarget.idx,
-    run: run,
+    run: seenRun,
     locked: inCombat,
     onClose: () => setUpgradeTarget(null),
     onUpgrade: (eqIdx, invIdx) => {
@@ -36970,20 +37232,20 @@ function App() {
   }, React.createElement("div", {
     className: "panel-t"
   }, "Inventory"), React.createElement(InvPanel, {
-    run: run,
+    run: seenRun,
     onEquip: doEquip,
     onUnequipSlot: doUneqEquip,
     onPickMerge: pickMerge,
     onUpgradeInv: doUpgradeInv,
     onDismantle: idx => {
-      const item = run.inventory[idx];
+      const item = seenRun.inventory[idx];
       if (item && !inCombat && !item.locked && item.subtype !== "enhance_stone" && item.subtype !== "reforge_stone" && item.subtype !== "skillbook" && !inKit(item)) setDismTarget({
         item,
         idx
       });
     },
     onBulkSell: doBulkSell,
-    onAutoDis: setAutoDis,
+    onAutoDis: onLive(setAutoDis),
     onToggleLockInv: doToggleLockInv,
     tip: tip,
     locked: inCombat,
@@ -36996,26 +37258,26 @@ function App() {
     onSelChange: () => setUpgradeTarget(null)
   })));
   const artsView = run && React.createElement(ArtsView, {
-    run: run,
+    run: seenRun,
     locked: inCombat,
     tip: tip,
     onEquip: doEquip,
     onUneq: doUneqMartial,
-    onLock: doToggleLockMartial,
+    onLock: onLive(doToggleLockMartial),
     onLockInv: doToggleLockInv,
     onRead: t => {
-      const i = (run.inventory || []).findIndex(x => x.subtype === "skillbook" && x.tier === t);
+      const i = (seenRun.inventory || []).findIndex(x => x.subtype === "skillbook" && x.tier === t);
       if (i >= 0) doEquip(i);
     },
     onPickMerge: pickMerge,
     onSelMerge: selMerge,
     onMerge: doFuse,
     onCancelMerge: cancMerge,
-    onPlan: setSkillPlan,
+    onPlan: onLive(setSkillPlan),
     onBulkSell: doBulkSell,
-    onAutoDis: setAutoDis,
+    onAutoDis: onLive(setAutoDis),
     onDismantle: idx => {
-      const item = run.inventory[idx];
+      const item = seenRun.inventory[idx];
       if (item && !inCombat && !item.locked && !inKit(item)) setDismTarget({
         item,
         idx
@@ -37048,10 +37310,10 @@ function App() {
     },
     onCancel: () => setDismTarget(null)
   }), run && bless && React.createElement(BlessModal, {
-    run: run,
+    run: seenRun,
     rankUp: bless.rankUp,
     locked: inCombat,
-    onPick: doPickBless,
+    onPick: onLive(doPickBless),
     onClose: () => setBless(null)
   }), run && skillBranch && React.createElement(SkillBranchModal, {
     skillName: skillBranch.skillName,
@@ -37063,10 +37325,10 @@ function App() {
   }), run && showEquipRec && React.createElement(EquipRecModal, {
     tip: tip,
     onClose: () => setShowEquipRec(false),
-    run: run,
+    run: seenRun,
     onApply: doApplyLoadout,
     onUndo: doUndoLoadout,
-    locked: run.phase === "combat"
+    locked: inCombat
   }), showChangelog && React.createElement(ChangelogModal, {
     onClose: () => setShowChangelog(false)
   }), showCredits && React.createElement(CreditsModal, {
@@ -37417,10 +37679,10 @@ function App() {
     }), tab === "hero" && React.createElement(Still, {
       on: !!bless
     }, heroView), tab === "arts" && artsView, tab === "faction" && React.createElement(FactionView, {
-      player: run
+      player: seenRun
     }), tab === "shop" && React.createElement(ShopView, {
-      player: run,
-      onBuy: buyRun
+      player: seenRun,
+      onBuy: onLive(buyRun)
     }), tab === "board" && boardHero && React.createElement(HeroBoardInRun, {
       player: boardHero,
       flash: flash,
@@ -37428,7 +37690,7 @@ function App() {
     }), tab === "book" && React.createElement(EncyclopediaModal, {
       inline: true,
       onClose: () => goTab("battle"),
-      run: run,
+      run: seenRun,
       openKey: codexReq
     }))), run.phase === "loot" && lootWin && React.createElement(LootModal, {
       elem: run.elem?.id,
@@ -37438,10 +37700,7 @@ function App() {
       essence: run._lootEssence || 0,
       onCollect: collectLoot,
       report: (run.reports || []).slice(-1)[0]
-    }), farmOn && tab !== "battle" && React.createElement(SeriesDock, {
-      run: run,
-      onOpen: () => goTab("battle")
-    }), run.phase === "farm_done" && !stagePick && React.createElement(FarmDoneModal, {
+    }), farmOn && tab !== "battle" && tab !== "hero" && dock, run.phase === "farm_done" && !stagePick && React.createElement(FarmDoneModal, {
       run: run,
       onMenu: onReturnMenu,
       onPick: farmOther,
@@ -37462,7 +37721,7 @@ function App() {
       },
       onRetry: () => setAskRestart(true),
       onRetryStage: onRetryStage,
-      report: (run.reports || []).filter(r => r.lost).slice(-1)[0]
+      report: keepLog(run).filter(r => r.lost).slice(-1)[0]
     }), run.phase === "victory" && React.createElement(VictoryModal, {
       onMenu: onReturnMenu,
       onEndless: onVictoryEndless

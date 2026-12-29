@@ -66,3 +66,20 @@
 [data-theme="kim-da"] .btn.pod-c{background:linear-gradient(180deg,color-mix(in srgb,var(--m) 28%,var(--inset)),var(--inset) 78%)}
 /* a low window, such as a laptop: a lower podium leaves room for the table */
 @media (max-height:780px){.pod{padding:12px .6rem 8px}.btn.pod-c{min-height:112px;padding:7px;grid-template-columns:78px minmax(0,1fr);gap:9px}.btn.pod-c.hb-r1{min-height:128px;grid-template-columns:90px minmax(0,1fr)}.pod-t{gap:1px;line-height:1.2}.pod-t>.pod-d{font-size:var(--fs-md)}.hb-r1 .pod-t>b{font-size:var(--fs-md)}.hb-r1 .pod-t>.pod-d{font-size:var(--fs-lg)}}
+/* v1.1.7d: the dates of the season, on the line of the title: its name and both dates look alike, a thin line runs between them */
+.hb-sn,.hb-dates>b{font-size:var(--fs-sm);font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb-dates{flex:1 1 0;min-width:min-content;max-width:620px;margin-right:auto;display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+.hb-dw{position:relative;flex:1;min-width:80px;height:4px}.hb-db{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--w),var(--line-strong) var(--w))}
+.hb-dn{position:absolute;top:7px;left:50%;transform:translateX(-50%);font-size:var(--fs-xs);line-height:1;color:var(--text-2)}
+@media (max-height:500px),(max-width:700px){.hb-dates{gap:.3rem}.hb-dw{flex:none;min-width:0;height:auto}.hb-dw>*{display:none}.hb-dw::before{content:"–"}}
+/* v1.1.7d: the tab looked through. In a battle the panels of a tablet had no height of their own and fell in */
+@media (max-width:1100px) and (min-width:701px) and (min-height:501px){.rv-board{display:flex;flex-direction:column;overflow:hidden}.rv-board>.view{display:flex;flex-direction:column;overflow:hidden;padding:0;flex:1 1 0}}
+/* names are read whole: the rarity goes under a long art, a long name takes a second line, the sets of the podium wrap */
+.hb-row .hb-arts:first-child{flex-wrap:wrap;gap:2px 4px}.hb-row .hb-artn{white-space:normal;overflow:visible;line-height:1.2}.hb-row .hb-who b{white-space:normal;line-height:1.2}
+.pod-t .hb-sets{flex-wrap:wrap;white-space:normal;overflow:visible;gap:3px 4px}
+/* the buttons of a hero keep to one line each; the row wraps instead */
+.hb-det>.hb-dact{flex-wrap:wrap}.hb-det>.hb-dact>.f1{display:none}.hb-det>.hb-dact>.btn:not(.btn--sm){flex:1 1 auto;min-height:42px}.hb-det>.hb-dact>.btn--sm{order:3}.hb-dact>.btn{white-space:nowrap}
+[data-theme="giay-do"] .hb-unv,[data-theme="giay-do"] .hb-who .hb-unv{color:#6d4200}
+/* a hero on a phone: two columns of numbers, the six pieces in one row, nothing to scroll */
+@media (max-height:500px) and (min-width:701px){.hb-one .hb-det{gap:.35rem}.hb-one .hb-dm{gap:2px}.hb-one .hb-dm .hb-stats{display:grid;grid-template-columns:1fr 1fr!important;gap:0 1.25rem}.hb-one .hb-dart{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.hb-one .hb-dsk{margin-top:0}
+  .hb-one .hb-gd{grid-template-columns:repeat(6,minmax(0,1fr))!important}.hb-one .hb-gdi{min-height:0;padding:3px 5px;column-gap:.35rem}.hb-one .hb-gdi .icell{--cell:38px}.hb-one .hb-gds{line-height:1.15}.hb-one .hb-unvb{padding:.15rem .5rem}}

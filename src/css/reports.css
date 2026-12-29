@@ -3,6 +3,7 @@
 .rep-tabs{margin-bottom:var(--sp-1)}
 .rep-w .sum-table,.pvp-rep .sum-table{width:100%;font-variant-numeric:tabular-nums}
 .rep-w{text-align:left}
+.rep-log{max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-2);font-size:var(--fs-sm)}@media (max-height:500px){.rep-log{max-height:148px}}
 .rep-cut td{border-top:2px solid var(--line-strong)}
 .rep-h .c-d{font-size:var(--fs-xs)}
 .death-rep{margin-top:var(--sp-3);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-2,8px);text-align:left}

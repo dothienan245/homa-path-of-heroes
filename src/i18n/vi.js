@@ -73,7 +73,7 @@ _R(/^🔷 Phantom Inheritance: shield \+(\d+)$/,m=>`🔷 Ảo Ảnh Kế Thừa:
 _R(/^🔷 Shield \+(\d+)$/,m=>`🔷 Khiên +${m[1]}`);
 _R(/^🔷 Stun landed! Shield \+(\d+)$/,m=>`🔷 Choáng thành công! Khiên +${m[1]}`);
 _R(/^🔷 (.+) shields (\d+)$/,m=>`🔷 ${T(m[1])} tạo khiên ${m[2]}`);
-_R(/^↳ Elem:×([\d.]+) (Crit|NoCrit)(.*)$/,m=>`↳ Nguyên tố:×${m[1]} ${m[2]==="Crit"?"Bạo kích":"Không bạo kích"}${m[3]}`);
+_R(/^↳ Elem:×([\d.]+) (Crit|NoCrit)(.*)$/,m=>`↳ Nguyên tố:×${m[1]} ${m[2]==="Crit"?"Bạo kích":"Không bạo kích"}${m[3].replace("Pre-heal:"," · hồi máu trước đòn ").replace("Pre-shield:"," · khiên trước đòn ")}`);
 _R(/^✦ T2 FUSION! (\d+) new skills?: (.+)$/,m=>`✦ DUNG HỢP T2! ${m[1]} chiêu mới: ${m[2]}`);
 _R(/^(\S+) (.+) from (.+)!$/,m=>`${m[1]} ${T(m[2])} từ ${T(m[3])}!`);
 _R(/^(.+) Lv\.(\d+) · (.+)$/,m=>`${T(m[1])} cấp ${m[2]} · ${T(m[3])}`);

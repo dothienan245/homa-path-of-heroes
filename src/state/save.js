@@ -96,6 +96,11 @@ function saveGame(p,r,live){
 function wipeHero(cid){try{[SAVE_KEY,backupKey(),brokenKey(),RUN_KEY].forEach(k=>localStorage.removeItem(k));_disk=null;_copied=0;
   ["homa_auto","homa_advisor"].forEach(k=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");if(v&&v.cid===cid)localStorage.removeItem(k)}catch(e){}});
   const s=JSON.parse(localStorage.getItem("homa_seen")||"null");if(s&&s.c&&s.c[cid]){delete s.c[cid];localStorage.setItem("homa_seen",JSON.stringify(s))}}catch(e){}TEL.dropChar(cid)}
+// v1.1.7d: a stage that is won is finished, also when the battle screen has already opened the next one: nothing of that has been fought, so it is no battle to go on with.
+// It used to wait as an "unfinished battle" and kept the Character and Martial Arts tabs, duels and the season boss closed
+const notBegun=r=>!r.farm&&(r.mode==="normal"||r.mode==="endless")&&(r.phase==="transition"||r.phase==="combat"&&r.wave===1&&!r._playerTurns);
+const settleRun=r0=>{let r=r0.phase==="loot"?takeLoot(r0):r0;if(r.phase==="loot_ready"&&r.wave>=r.tw)r=nextWave(r);
+  return{hero:runToPlayer(r),r:["combat","loot_ready","transition"].includes(r.phase)&&!notBegun(r)?r:null}};
 const saveRun=run=>{const{hero,r}=heroOfRun(run);return saveGame(hero,r,true)};
 // the battle that belongs to this hero, ready to go on; null when there is none or it does not fit
 function readRun(p){try{const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");if(!d||!p)return null;const r=d.run;
@@ -105,7 +110,7 @@ function readRun(p){try{const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null"
 function readBackupSave(){try{const b=localStorage.getItem(backupKey());if(!b)return null;const p=migrateSave(JSON.parse(b));return isPlayerSave(p)?p:null}catch(e){return null}}
 // v1.0.9: a save that exists but cannot be read is reported instead of silently opening character creation
 function readSave(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}
-  if(raw){try{const o=JSON.parse(raw);if(oldEra(o))return{player:null};const p=migrateSave(o);if(isPlayerSave(p))return{player:p,run:readRun(p)}}catch(e){}
+  if(raw){try{const o=JSON.parse(raw);if(oldEra(o))return{player:null};const p=migrateSave(o);if(isPlayerSave(p)){const r=readRun(p);if(!r||r.phase==="dead")return{player:p,run:r};const z=settleRun(r);return z.r?{player:p,run:r}:{player:z.hero}}}catch(e){}
     return{player:null,broken:raw,backup:readBackupSave()}}
   return{player:loadFromLS()}}
 function loadFromLS(){

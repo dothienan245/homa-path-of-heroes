@@ -25,7 +25,7 @@ function makeEquip(stage=1,mode="normal",opt={}){
   const allSubStats=subPool.slice(0,Math.min(totalSubs,subPool.length)).map(k=>{
     const sr=BASE_SUB[rarity][k]||[10,20];return{key:k,val:rng(sr[0],sr[1]),rolls:0}});
   // v6.6.5: Only active equipment sets (exclude removed vitality)
-  const activeSetPool=EQUIP_SETS.filter(s=>s.id!=="vitality"&&s.b2);
+  const activeSetPool=EQUIP_SETS.filter(s=>s.id!=="vitality");
   const setId=opt.setId||er.pick(activeSetPool).id;
   const names=["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
   return{id:uid(),type:"equip",slot:slotDef.id,slotName:slotDef.name,rarity,icon:SLOT_ICON[slotDef.id],

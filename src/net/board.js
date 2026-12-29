@@ -148,7 +148,7 @@ const BOARD=(()=>{
     // the Hero Board tab brings the own entry up to date without waiting for a new best (the server takes one such update every 10 minutes)
     refresh(p){const hid=hidOf(p.charId);if(!this.on()||!this.published(p.charId)||!p.boardChain?.head||st.sent[hid]===sig(p)&&(st.pub[hid]||{}).why!=="imported save")return Promise.resolve(null);
       return TEL.flushAll().then(flushAll).then(()=>st.out.some(e=>e.hid===hid)?null:this.publish(p))},
-    published:cid=>{const x=st.pub[hidOf(cid)];return x&&x.season===PVP_SEASON?x:null},rc:cid=>st.rc[hidOf(cid)]||null,
+    now:clock,published:cid=>{const x=st.pub[hidOf(cid)];return x&&x.season===PVP_SEASON?x:null},rc:cid=>st.rc[hidOf(cid)]||null,
     lastPub:cid=>(st.pub[hidOf(cid)]||{}).t||0,
     // v1.1.5: the 20 heroes with the most damage to the season boss; the same answer serves until the minute is over
     board(){if(seen&&seen.d.t>=minute())return Promise.resolve(seen.d);const a=Date.now();return get(`/b/board?season=${PVP_SEASON}&by=sea&n=20`).then(d=>{

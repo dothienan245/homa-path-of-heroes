@@ -78,7 +78,7 @@ try:
         d = a.evaluate("async()=>BOARD.board('sea')"); check("nobody shows the reward picture before the end", all(not x["card"].get("av") for x in d["top"]), [x["card"].get("av") for x in d["top"]])
         # the season picture stays shut before the end, also for somebody who edits the browser's data
         r = a.evaluate("""async()=>{const p=window.__p,h=BOARD.hid(p.charId);const st=JSON.parse(localStorage.getItem('homa_board'));st.won={[h]:1};localStorage.setItem('homa_board',JSON.stringify(st));BOARD.setWon(h);
-          const at=t=>{const now=Date.now;Date.now=()=>t;const x=[AVATAR_MAP['s:s1'].ok(p),myAvatar({...p,av:'s:s1'})];Date.now=now;return x};return[SEASON.end,at(SEASON.end-1),at(SEASON.end)]}""")
+          const off=BOARD.now()-Date.now();const at=t=>{const now=Date.now;Date.now=()=>t-off;const x=[AVATAR_MAP['s:s1'].ok(p),myAvatar({...p,av:'s:s1'})];Date.now=now;return x};return[SEASON.end,at(SEASON.end-1),at(SEASON.end)]}""")
         check("the picture opens at 00:00 on 16 January 2027 in Vietnam, not a millisecond before", r[0] == 1800032400000 and r[1] == [False, None] and r[2] == [True, "s:s1"], r)
         a.evaluate("()=>{const p={...window.__p,av:'s:s1'};saveToLS(p)}"); a.reload(); a.wait_for_selector(".hc-av"); src = a.locator(".hc-fig .hero-por").first.get_attribute("src"); a.locator(".hc-av").click(); a.wait_for_timeout(300)
         check("a save edited to wear it shows the faction portrait, and the tile is locked", "season" not in src and "off" in a.locator(".av-c").last.get_attribute("class"), src)

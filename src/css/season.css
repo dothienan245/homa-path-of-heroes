@@ -36,3 +36,6 @@
 @media(max-width:600px){.av-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* the ring of antler stands at the right under the bar: the next move is written at the left there */
 .bb-m:has(>.bb-round) .bb-f{flex-direction:row-reverse}.bb-m:has(>.bb-round) .bb-f .uh-fx{justify-content:flex-end}
+/* v1.1.7d: the boss's own turn and the growth of its damage */
+.bb-rise{font-size:var(--fs-xs);font-weight:700;white-space:nowrap;text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo)}
+@media (max-width:1100px){.bb-m:has(>.bb-round) .bb-f{flex-wrap:wrap-reverse;row-gap:2px}.bb-rise{flex:1 0 100%;order:-1;text-align:left}}

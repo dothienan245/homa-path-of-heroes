@@ -6,7 +6,10 @@ function bigNum(n){const u=BIG_UNITS.find(([v])=>n>=v*.9995);if(!u)return null;c
 const tellNum=n=>n>=1e7?bigNum(n):String(n);
 const shortPow=n=>bigNum(n)||(n>=1e5?`${Math.floor(n/1e3)}K`:String(n));   // v1.1.6h: where there is little room (the card in a battle)
 const fmtDmg=n=>bigNum(n)||(n>=1e4?`${Math.round(n/1e3)}K`:String(n||0));
-const seaLeft=()=>Math.max(0,SEASON.end-Date.now()),seaVerb=()=>seaLeft()>0?"⚔ Fight":"Practise";   // v1.1.6g: after the deadline nothing is recorded, and the button says so
+// v1.1.7d: what the boss deals now against its first turn, and how a battle ended. The growth ends most of them long before a limit does, and nothing on the screen said so
+const riseOf=e=>{const r=(e&&e.rise)||1;return r>=1e4?fmtDmg(r):r>=100?String(Math.round(r)):r>=10?r.toFixed(0):r.toFixed(1)};
+const seaEnd=run=>{const e=(run.enemies||[])[0]||{},n=e.turnN||0;return run.replay&&run.hp>0?null:!(run.hp>0)?`You fell on turn ${n} of the boss, when its damage stood at ×${riseOf(e)}`:(run.sea?.acts||"").length>=(run.sea?.max||SEASON.maxActs)?`You used all ${run.sea?.max||SEASON.maxActs} turns. The boss had taken ${n}`:null};
+const seaLeft=()=>Math.max(0,SEASON.end-BOARD.now()),seaVerb=()=>seaLeft()>0?"⚔ Fight":"Practise";   // v1.1.6g: after the deadline nothing is recorded, and the button says so
 function SeasonLeft(){const[,tick]=useState(0);useEffect(()=>{const id=setInterval(()=>tick(n=>n+1),30e3);return()=>clearInterval(id)},[]);
   const ms=seaLeft(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
   return <span>{ms<=0?"The season is over":d>0?`${d} days ${h} hours left`:`${h} hours ${m} minutes left`}</span>}
@@ -15,7 +18,7 @@ const SEASON_TEXT={
   how:[["Cannot fall",`It has no end. The battle lasts until you fall, at most ${SEASON.maxActs} turns of yours. Your score is the damage you dealt.`],
     ["Void","No faction is strong or weak against it."],
     ["Five Broken Shackles","Stun, SPD Down, ATK Down, CR Delay and DEF Break each work on it once every five of its turns."],
-    ["Growing","Its damage rises 12% with every turn it takes."]]};
+    ["Growing","Its damage rises 12% with every turn it takes: ×10 after 20 turns, ×164 after 45."]]};
 const SEASON_WHAT=["Attack ×1","Attack ×0.8, 60% chance of SPD Down","Attack ×1","Does not attack. Takes 50% more damage until its next turn","Attack ×1.5, ignores DEF"];
 function SeasonOrder({at}){return <ol className="so-l">{SEASON_ORDER.map((s,i)=><li key={i} className={at===i?"on":s===2?"open":""}><b>{SEASON_SKILLS[s].name}</b><span>{SEASON_WHAT[i]}</span></li>)}</ol>}
 function SeasonDetail({player,onFight,canFight,locked,why,me,over,firstName,onClose,paused}){
@@ -37,14 +40,14 @@ function SeasonFight({onFight,canFight,locked,why,me}){return <div className="ro
 const SEASON_CHECK={wait:"The server is checking this battle…",ok:"✓ Checked by the server and recorded",no:"This battle could not be checked, so it was not recorded",off:"Practice battle: not recorded",keep:"Kept on this device: the server cannot be reached now, it is sent again on its own",
   same:"✓ Fought again on this device: the same damage as on the board",diff:"⚠ Fought again on this device: the damage is not the one on the board"};
 const SEASON_OFF={entry:"This hero was taken off the Hero Board.",replay:"Battles of this hero ended differently when the server fought them again, so it is not on the Hero Board.",clock:"The clock of this browser ran faster than time, so this hero is not on the Hero Board.",forged:"A save in this browser was edited, so this hero is not on the Hero Board.",network:"Somebody on this network was taken off the board for editing saves again and again. New heroes from here can enter it in a few days; you can play on until then.",source:"This hero wears gear that did not drop for it. Put on other gear and the battles count again.",locked:"This browser or network was caught cheating again, so the browser stays off the Hero Board for the rest of the season.",ticket:"The server is not ready for this hero yet. Try again in a minute.",pause:"Battles of this hero ended differently again and again, so it is off the Hero Board for a week.",progress:"The level or the upgrades of this hero do not match the battles it has won, so it is not on the Hero Board.",over:"The season is over.",net:"The Hero Board cannot be reached.",owner:"This hero is kept by another browser. Take it back with the recovery code.",card:"The server did not accept a part of this build.",version:"Reload the page to get the newest version.",held:"Several battles could not be checked today. They are recorded again tomorrow.",late:"A battle has to end within eight hours.",closed:"Another battle was started before this one was sent."};
-function SeasonResultModal({run,check,why,saved,onAgain,onBoard,onMenu}){const r=run.seaResult||{};const f=run._fx||newFx();const[tab,setTab]=useState("sum");
+function SeasonResultModal({run,check,why,saved,onAgain,onBoard,onMenu}){const r=run.seaResult||{};const f=run._fx||newFx();const[tab,setTab]=useState("sum");const end=seaEnd(run);
   const tot=Object.values(f.sk.p).reduce((a,x)=>a+x.dmg,0),rows=[["Skills",tot],["Burn and poison",(f.p.burn||0)+(f.p.poison||0)],["Counter and reflect",(f.p.counter||0)+(f.p.reflect||0)]].filter(x=>x[1]>0);
   return <Win title={run.replay?<span data-notr>{`${run.replay.name} #${run.replay.code}`}</span>:SEASON.name} label="Battle over" cls="pvp-rep" role="alertdialog" foot={<React.Fragment><button className="btn" onClick={onMenu}>Main menu</button><button className="btn" disabled={check==="wait"} onClick={onAgain}>{run.replay?"Watch again":"Fight again"}</button><button className="btn btn--primary" onClick={onBoard}>Back to the Hero Board</button></React.Fragment>}>
-    <div className="ta-c"><div className="sea-num c-g" data-notr>{r.dmg.toLocaleString("en-US")}</div><div className="fs-sm">{`damage in ${r.turns} turns`}{r.turns===SEASON.maxActs&&<React.Fragment> · <span>Turn limit reached</span></React.Fragment>}</div></div>
+    <div className="ta-c"><div className="sea-num c-g" data-notr>{r.dmg.toLocaleString("en-US")}</div><div className="fs-sm">{`damage in ${r.turns} turns`}</div>{end&&<div className="fs-sm">{end}</div>}</div>
     <div className="seg mb-2 mt-2" role="tablist">{[["sum","Summary"],["skills","Skills"],["log","Battle log"]].map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn btn--sm${tab===k?" is-sel":""}`} onClick={()=>setTab(k)}>{l}</button>)}</div>
     {tab==="sum"&&<div className="sea-bars">{rows.map(([l,v])=><div key={l}><span>{l}</span><i style={{"--w":`${v/Math.max(1,...rows.map(x=>x[1]))*100}%`}}/><b data-notr>{fmtDmg(v)}</b></div>)}</div>}
     {tab==="skills"&&<SkillTable sk={f.sk.p}/>}
-    {tab==="log"&&<div className="pvp-log inset">{(run.log||[]).slice(-60).map(l=><div key={l.id} className={`lg-${l.cls||""} fs-xs`}>{l.msg}</div>)}</div>}
+    {tab==="log"&&<LogLines log={run.log||[]}/>}
     {check&&<div className={`pvp-chk${check==="ok"||check==="same"?" ok":""}`} role="status">{SEASON_CHECK[check]}{(check==="off"||check==="no")&&SEASON_OFF[why]?<span className="c-2">{" · "}<span>{SEASON_OFF[why]}</span></span>:null}
       {check==="ok"&&saved&&<span>{" · "}<span>{saved.best===r.dmg?"New best":"Your best:"}</span>{saved.best!==r.dmg&&<b data-notr> {saved.best.toLocaleString("en-US")}</b>}{saved.rank?<span>{` · rank ${saved.rank}`}</span>:null}</span>}</div>}
   </Win>}

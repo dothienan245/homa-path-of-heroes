@@ -8,8 +8,9 @@ function SeriesView({run,onStop}){const f=run.farm,over=["farm_done","dead"].inc
     <div className="sv-got"><FarmHaul got={f.got} ess={f.ess}/>{!f.done&&<div className="fs-sm c-2">The first battle is under way</div>}
       {(f.best||[]).length>0&&<div className="sv-best">{[...f.best].reverse().slice(0,4).map((x,i)=><span key={f.best.length-i} className={`hp-r r--${x.r}`}><span>{x.n}</span></span>)}</div>}</div>
     <div className="sv-f"><span className="fs-sm c-2">{`Lv.${run.cl||1}`}</span><button className="btn" disabled={over} onClick={onStop}>Stop here</button></div></section></div>}
-function SeriesDock({run,onOpen}){const f=run.farm,c=r=>["equip","martial"].reduce((a,k)=>a+((f.got?.[k]||{})[r]||0),0);
-  return <button className="btn sv-dock" onClick={onOpen} title="Back to the series"><span className="sv-dl">{`Repeat ${seriesNow(f)}/${f.n}`}</span>{["mythic","legend"].filter(r=>c(r)).map(r=><span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b data-notr>{c(r)}</b></span>)}<i style={{width:`${f.done/f.n*100}%`}} aria-hidden="true"/></button>}
+// v1.1.7d: the tabs stand still while a series runs (seen); the button beside the line says how many pieces came in since and shows them
+function SeriesDock({run,seen,kind,onNew,onOpen}){const f=run.farm,fresh=useMemo(()=>{if(!kind||!seen||seen===run)return 0;const had=new Set((seen.inventory||[]).map(x=>x.id));return(run.inventory||[]).filter(x=>x.type===kind&&!had.has(x.id)).length},[run.inventory,seen,kind]),c=r=>["equip","martial"].reduce((a,k)=>a+((f.got?.[k]||{})[r]||0),0);
+  return <div className="sv-dk">{fresh>0&&<button className="btn sv-new" onClick={onNew}>{`Show ${fresh} new`}</button>}<button className="btn sv-dock" onClick={onOpen} title="Back to the series"><span className="sv-dl">{`Repeat ${seriesNow(f)}/${f.n}`}</span>{["mythic","legend"].filter(r=>c(r)).map(r=><span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b data-notr>{c(r)}</b></span>)}<i style={{width:`${f.done/f.n*100}%`}} aria-hidden="true"/></button></div>}
 // v1.1.6d: a hero taken off the board for good. It says why, what still works and what to do
 // v1.1.6j: one of three degrees (see punish in worker.src.js). Until when it lasts is said as a date; the season ends with the season boss
 const dayOf=t=>new Date(t).toLocaleDateString("en-GB");
