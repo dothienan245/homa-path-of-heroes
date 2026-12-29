@@ -309,7 +309,7 @@ function _resolveEnemyPhase(state){
       if(hp<=0&&!saved())return deadState();
     }
     roundNum++;
-    if((state._playerTurns||0)===FURY_FROM-1)log.push({id:uid(),msg:state.mode==="pvp"?"🔥 Both heroes grow furious: damage +10% every turn":"🔥 The enemies grow furious: ATK +10% every turn",cls:"boss"});
+    if((state._playerTurns||0)===FURY_FROM-1)(state.mode!=="season"?log:[]).push({id:uid(),msg:state.mode==="pvp"?"🔥 Both heroes grow furious: damage +10% every turn":"🔥 The enemies grow furious: ATK +10% every turn",cls:"boss"});
     // v1.0.2: a stunned player loses this turn
     if(pfx.stun){pfx={...pfx,stun:false};pcr=0;fxAdd(true,"skip");log.push({id:uid(),msg:"💫 You are stunned — turn skipped",cls:"boss"});continue}
     break;

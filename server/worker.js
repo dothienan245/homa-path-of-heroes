@@ -17,7 +17,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 200, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.7c";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.7d";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 const ERA = 2;                          // saves of an earlier era are refused
 // v1.1.6d — one question when a copy of this Worker starts instead of a dozen "create if missing": row 4 of the table eras says that the tables of v1.1.6d are there
@@ -322,17 +322,8 @@ const EFFECTS = {
     name: "Reflect",
     icon: "\uE0A7",
     tag: "tag-def",
-    desc: "Buff: returns 28% of received DMG back to the attacker for 2 turns.",
+    desc: "Buff: returns 28% of the DMG of the next hit to the attacker, then ends.",
     dur: 2
-  },
-  bleed: {
-    id: "bleed",
-    kind: "debuff",
-    name: "Bleed",
-    icon: "\uE05E",
-    tag: "tag-dot",
-    desc: "HP-based DoT: deals 5% of target's max HP per turn for 3 turns. Ignores DEF.",
-    dur: 3
   },
   atk_down: {
     id: "atk_down",
@@ -358,7 +349,7 @@ const EFFECTS = {
     name: "Shield",
     icon: "🔷",
     tag: "tag-def",
-    desc: "Barrier: absorbs incoming DMG before HP. Shown as blue overlay on HP bar. Decays after 3 turns.",
+    desc: "Barrier: absorbs incoming DMG before HP. Shown in blue on the HP bar. Stays until it is used up or the wave ends.",
     dur: 3
   },
   def_break: {
@@ -441,7 +432,7 @@ const EFFECTS = {
     name: "Detonate",
     icon: "\uE05B",
     tag: "tag-dot",
-    desc: "Instant: consumes ALL debuffs on target. Deals TRUE DMG (ignores DEF), +35% per debuff consumed.",
+    desc: "Instant: deals TRUE DMG (ignores DEF), +35% for each turn of Burn, each stack of Poison, and for SPD Down, Stun and DEF Break. Burn and Poison are used up, the others stay.",
     dur: 0
   },
   def_shield: {
@@ -3611,13 +3602,14 @@ const SEASON = {
   id: "s1",
   boss: "boss_season",
   name: "Primal Hollow",
+  start: 1797958800000,
   end: 1800032400000,
   hp: 1e12,
   atk: 600,
   def: 500,
   spd: 130,
   grow: 1.12,
-  maxTurns: 80,
+  pastTurns: 80,
   maxActs: 400,
   from: 20
 };
@@ -4172,7 +4164,7 @@ function makeEquip(stage = 1, mode = "normal", opt = {}) {
       rolls: 0
     };
   });
-  const activeSetPool = EQUIP_SETS.filter(s => s.id !== "vitality" && s.b2);
+  const activeSetPool = EQUIP_SETS.filter(s => s.id !== "vitality");
   const setId = opt.setId || er.pick(activeSetPool).id;
   const names = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
   return {
@@ -5822,7 +5814,7 @@ function _resolveEnemyPhase(state) {
       if (hp <= 0 && !saved()) return deadState();
     }
     roundNum++;
-    if ((state._playerTurns || 0) === FURY_FROM - 1) log.push({
+    if ((state._playerTurns || 0) === FURY_FROM - 1) (state.mode !== "season" ? log : []).push({
       id: uid(),
       msg: state.mode === "pvp" ? "🔥 Both heroes grow furious: damage +10% every turn" : "🔥 The enemies grow furious: ATK +10% every turn",
       cls: "boss"
@@ -9213,7 +9205,7 @@ function seasonOver(s) {
   };
 }
 function seasonStep(s) {
-  return s.phase === "dead" || s.phase === "combat" && ((s.enemies[0].turnN || 0) >= SEASON.maxTurns || s.sea.acts.length >= (s.sea.max || SEASON.maxActs)) ? seasonOver(s) : s;
+  return s.phase === "dead" || s.phase === "combat" && s.sea.acts.length >= (s.sea.max || SEASON.maxActs) ? seasonOver(s) : s;
 }
 const SEASON_ACTS = {
   test: a => typeof a === "string" && a.length <= SEASON.maxActs && /^[0-2]*$/.test(a)
@@ -9259,6 +9251,7 @@ function seasonPart(o, acts, n = 1 / 0) {
     };
     s = r;
   }
+  if (at === acts.length && s.phase === "combat" && s.enemies[0].turnN >= SEASON.pastTurns) s = seasonOver(s);
   return at < acts.length ? {
     s,
     at
@@ -9648,7 +9641,7 @@ function readLog(log) {
     n
   };
 }
-const SRC_VER = 1,
+const SRC_VER = 2,
   ticketVer = () => `${ENGINE_VER}/${SRC_VER}`;
 const newTicket = (k, s, rate) => ({
   k,
@@ -10905,7 +10898,7 @@ const SOURCE = "source", FILED = "file";   // marks on the board: a piece that d
 // tickets have earned has edited the number; what was bought with that ticket is then unknown
 // A game that says its ticket was drawn by other rules has its pieces only looked up, not drawn again. So a hero of today may say so only of rules there really were:
 // when SRC_VER or ENGINE_VER goes up, the former ticketVer() is added here
-const OLD_RULES = [], ruled = v => v === ENGINE.ticketVer() || OLD_RULES.length > 0 && (v === "mix" || OLD_RULES.includes(v));
+const OLD_RULES = ["1.1.5b/1"], ruled = v => v === ENGINE.ticketVer() || OLD_RULES.length > 0 && (v === "mix" || OLD_RULES.includes(v));
 const BEST_R = new Set(["epic", "legend", "mythic"]), SRC_ROW = "SELECT s.pid, s.k, s.t, s.far, s.bad, f.hid AS fresh, f.t AS since, f.busy, f.has, f.ms, f.w, f.over FROM sources s LEFT JOIN fresh f ON f.hid = s.hid WHERE s.hid = ?";
 function purse(env, hid, src, k, log, was, st, busy = 0) {
   if (!src.fresh || !log || ["form", "fast", "battle", "unproven", "rush"].includes(st)) return src.fresh && busy ? [env.DB.prepare("UPDATE fresh SET busy = busy + ? WHERE hid = ?").bind(busy, hid)] : [];

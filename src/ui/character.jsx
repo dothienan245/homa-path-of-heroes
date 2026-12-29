@@ -60,7 +60,8 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
       <div className="dot-g"/>
       <div className="f1">
         <div className="fs-sm c-g b">{REALMS[rr]}<span> · </span>{`Lv.${cl||1}`}</div>
-        <div className="fs-xs c-1 mt-1">EXP {(cl||1)<MAX_CHAR_LV?`${exp||0} / ${expNeed}`:"MAX"} · Proficiency Lv.{mlv}{mlv<MAX_MASTERY?` (${mexp} / ${needExp})`:""}</div>
+        <div className="fs-xs c-1 mt-1">EXP {(cl||1)<MAX_CHAR_LV?`${exp||0} / ${expNeed}`:"MAX"}</div>
+        <div className="fs-xs c-1">Proficiency Lv.{mlv}{mlv<MAX_MASTERY?` (${mexp} / ${needExp})`:""}</div>
         {(cl||1)<MAX_CHAR_LV&&rr<PILL_NAMES.length&&<div className="fs-xs c-2 mt-1"><span className="item-ic">{PILL_ICONS[rr]}</span>{` ${PILL_NAMES[rr]} ×${pillCount(run,rr)} · `}{`rank-up at Lv.${(rr+1)*10}`}</div>}
       </div>
       {canBreak&&<button onClick={onBreakthrough} className="btn btn--sm">{pillForRank.icon} Rank-up</button>}
@@ -94,7 +95,7 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
         <div className="row gap-1 jc-sb p-1">
           {ELEMENTS.map(e=><FlagSVG key={e.id} eData={e} level={facStanding(run,e.id)} isActive={e.id===elemId} isCountered={e.id===counteredElem}/>)}
         </div>
-        {resetPills>0&&phase!=="combat"&&<button onClick={onChangeElem} className="btn btn--s">🔮 Change</button>}
+        {resetPills>0&&phase!=="combat"&&!run.farm&&<button onClick={onChangeElem} className="btn btn--s">🔮 Change</button>}
       </div>)})()}
   </div>)}
 

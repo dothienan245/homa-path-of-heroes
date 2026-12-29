@@ -79,3 +79,13 @@
 .kit-i{display:none;font-size:1.15rem;line-height:1;color:var(--text-2)}
 @media (max-width:1100px){.kit-l{display:none}.kit-i{display:inline}}
 @media (max-height:500px) and (max-width:720px){.kit-i{display:none}}
+/* v1.1.7d: a set bonus that is not reached yet looks like one; bag and figure of a tablet share one height */
+.sl:not(.on) .sl-d{opacity:.86}.sl-w{color:var(--gold-text,var(--text-2));font-weight:700}.sl.on .sl-d{font-weight:700}
+.gd-wait{padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);text-align:center}
+@media (max-width:1100px) and (min-width:721px) and (min-height:501px){.gh2{align-items:stretch}}
+/* the hero tab holds the line of a running series itself: at the edge of the screen it lay on the buttons of the chosen piece */
+.gd-ser{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.gd-ser .sv-dk{position:static}.gd-ser .btn{box-shadow:none}
+@media (max-height:500px){.view>.sv-dk .hp-r,.run-screen>.sv-dk .hp-r{display:none}.gd-wait{padding:1px 8px;line-height:1.25}.gd-ser{gap:4px}.gd-ser>span{display:none}.gd-ser .btn{min-height:40px}}
+.wb-n .wb-w,.icell .ic-lv{font-size:max(12px,var(--fs-2xs))}.bag-f>.plist{flex:1 1 30%}
+@media (pointer:coarse){.gh2 .bag-det .det-bk{min-width:40px}.ff-c .btn,.ff-clean .btn,.clean-bar .btn{min-height:40px}}
+@media (max-width:1100px) and (min-height:501px){.gh2 .bag .bag-det{height:auto;min-height:var(--det-h);bottom:6px}}

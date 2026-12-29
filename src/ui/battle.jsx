@@ -110,11 +110,11 @@ function IntentTag({it,soon,full}){if(!it)return null;
   const tip=[`${it.name}${it.mult?" "+it.mult:""}`,it.dmg!=null?`≈${it.dmg} DMG${it.kind==="aoe"?" (all)":""}${it.dual?" · 30% to strike again":""}`:"",
     it.eff?`${it.eff.name}${it.eff.chance!=null?` ${it.eff.chance}%`:""}`:"",it.fx].filter(Boolean).join(" · ");
   return <span className={`intent${soon?" soon":""}${it.lethal?" lethal":""}${full?" full":""}`} title={tip} aria-label={tip}>
-  <span>{it.icon}</span>{full&&<span>{it.name}</span>}{it.dmg!=null&&<b>{`≈${it.dmg}`}</b>}{full&&it.dmg!=null&&<span className="fs-xs">DMG</span>}
+  <span>{it.icon}</span>{full&&<span>{it.name}</span>}{it.dmg!=null&&<b>{`≈${tellNum(it.dmg)}`}</b>}{full&&it.dmg!=null&&<span className="fs-xs">DMG</span>}
   {it.eff&&<span className="int-eff">{it.eff.icon}{full&&<span>{it.eff.name}</span>}{it.eff.chance!=null&&<span>{`${it.eff.chance}%`}</span>}</span>}
   {full&&it.fx&&<span>{it.fx}</span>}{it.dmg==null&&!full&&it.kind!=="atk"&&<span>{it.name}</span>}</span>}
 // v1.1.3d (A): what stands over an enemy's head — HP and effects. The target shows all of them, the others the 3 that matter most.
-const FX_ORDER=["stun","provoke","def_break","def_down","shred","def_up","enraged","atk_up","burn","poison","bleed","afterimage","heal_block","spd_down","atk_down","revive","reflect","dual_atk","aoe_resist"];
+const FX_ORDER=["stun","provoke","def_break","def_down","shred","def_up","enraged","atk_up","burn","poison","afterimage","heal_block","spd_down","atk_down","revive","reflect","dual_atk","aoe_resist"];
 const fxRank=f=>{const i=FX_ORDER.indexOf(f.id);return i<0?99:i};
 function FoeHead({e,target,ghost,lethal}){
   const fx=enemyEffects(e).filter(f=>f.id!=="shield").sort((a,b)=>fxRank(a)-fxRank(b));const show=target?fx:fx.slice(0,3),more=fx.length-show.length;
@@ -151,7 +151,7 @@ function BossBar({e,run,target,ghost,onPick,lethal}){
     <div className="bb-m">
       <div className="bb-h"><b className="bb-n"><ElemDot elem={e.elemId}/><span>{e.name}</span></b>{e.season?<span className="bb-s"><span>Damage</span> <span data-notr>{seasonDmg(run).toLocaleString("en-US")}</span></span>:<span className="bb-s" data-notr>{`${tellNum(e.hp)}${(e.shield||0)>0?` +${tellNum(e.shield)}`:""} / ${tellNum(e.maxHp)}`}</span>}</div>
       {e.season?<div className="bb-round" aria-hidden="true">{SEASON_ORDER.map((s,i)=><i key={i} className={`${s===2?"open":s===3?"big":""}${(e.turnN||0)%SEASON_ORDER.length===i?" on":""}`}/>)}</div>:<HpBar hp={e.hp} max={e.maxHp} shield={e.shield} h={14} ghost={ghost}/>}
-      <div className="bb-f"><div className="uh-fx">{fx.map(f=><EffectChip key={f.id} fx={f}/>)}</div>{run.phase==="combat"&&<span className={`bb-i${lethal?" lethal":""}`}><span>Next turn:</span><IntentTag it={enemyIntent(e,run)} full/></span>}</div>
+      <div className="bb-f"><div className="uh-fx">{fx.map(f=><EffectChip key={f.id} fx={f}/>)}</div>{e.season&&e.turnN>0&&<span className="bb-rise" title="Its damage rises 12% with every turn it takes"><span>{`Boss turn ${e.turnN}`}</span> · <span>{`damage ×${riseOf(e)}`}</span></span>}{run.phase==="combat"&&<span className={`bb-i${lethal?" lethal":""}`}><span>Next turn:</span><IntentTag it={enemyIntent(e,run)} full/></span>}</div>
     </div>
   </div>}
 const AUTO_ICON=<svg className="auto-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.2-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.2 4L20 15"/><path d="M20 20v-5h-5"/></svg>;

@@ -27,16 +27,21 @@ function App(){
   const[heroPane,setHeroPane]=useState("gear");
   // v6.6.5: Universal Upgrade Dropbox state
   const[upgradeTarget,setUpgradeTarget]=useState(null); // {item, source:'equip'|'inv', idx}
+  // v1.1.7d: while a series runs, every other tab shows the hero as it was when you left the series: the bag no longer moves under your hand. seen = what those tabs draw.
+  // Looking, comparing and filtering go on; what changes gear waits. onLive = the few things that may still change at once (locks, rank-up, buying); the picture is taken anew after them
+  const still=useRef(null),[,redraw]=useState(0);const farmLook=!!run?.farm&&screen==="run"&&tab!=="battle"&&!["farm_done","dead"].includes(run.phase);
+  if(!farmLook)still.current=null;else if(!still.current||still.current.farm.id!==run.farm.id||still.current.charId!==run.charId)still.current=run;
+  const seenRun=farmLook?still.current:run,newLook=()=>{still.current=null;redraw(n=>n+1)},onLive=f=>farmLook?(...a)=>{f(...a);newLook()}:f;
   // Keep upgradeTarget synced with live run state
   const liveUpgradeTarget=useMemo(()=>{
-    if(!upgradeTarget||!run)return null;
+    if(!upgradeTarget||!seenRun)return null;
     const{source,idx}=upgradeTarget;
     // v1.0.1: inventory items are tracked by id, because consuming a stone can shift indexes
-    const liveIdx=source==="inv"?(run.inventory||[]).findIndex(x=>x.id===upgradeTarget.item?.id):idx;
-    const liveItem=source==="equip"?run.equips[idx]:run.inventory?.[liveIdx];
+    const liveIdx=source==="inv"?(seenRun.inventory||[]).findIndex(x=>x.id===upgradeTarget.item?.id):idx;
+    const liveItem=source==="equip"?seenRun.equips[idx]:seenRun.inventory?.[liveIdx];
     if(!liveItem||liveItem.type!=="equip")return null;
     return{...upgradeTarget,idx:liveIdx,item:liveItem};
-  },[upgradeTarget,run?.equips,run?.inventory]);
+  },[upgradeTarget,seenRun?.equips,seenRun?.inventory]);
   const[showTransition,setShowTransition]=useState(null);
   // v1.0.8: the stage banner lasts 1.5 s, then combat starts (timer lives here so other tabs do not stall it)
   useEffect(()=>{if(!showTransition)return;const t=setTimeout(()=>{setShowTransition(null);setRun(prev=>{
@@ -94,7 +99,7 @@ function App(){
     return()=>{window.removeEventListener("homa:codex",h);document.removeEventListener("contextmenu",ctx)}},[]);
   // v1.0.8: red dots
   const[seen,setSeen]=useState(loadSeen);
-  const newsSrc=screen==="run"&&run&&run.mode!=="camp"&&!run.replay?run:hubPlayer;
+  const newsSrc=screen==="run"&&run&&run.mode!=="camp"&&!run.replay?seenRun:hubPlayer;
   const sig=useMemo(()=>newsSigs(newsSrc),[newsSrc]);
   const markSeen=useCallback(keys=>{if(!sig)return;setSeen(prev=>{const n={...(prev||{}),c:{...(prev?.c||{})}};const mine={...(n.c[sig.cid]||{})};
     keys.forEach(k=>{if(SEEN_CHAR.includes(k))mine[k]=sig[k];else n[k]=sig[k]});n.c[sig.cid]=mine;saveSeen(n);return n})},[sig]);
@@ -180,11 +185,9 @@ function App(){
     r.win?SFX.levelUp():SFX.die()},[run]);
   const onReturnMenu=useCallback(drop=>{if(run?.mode==="pvp"||run?.mode==="season"){leaveDuel(false);return}if(run){
     // v1.1.4d: loot still on the table comes along, and a stage whose last wave has fallen is finished: the next one waits, and after the last stage of Story the other modes open
-    let r=run.phase==="loot"?takeLoot(run):run;if(r.phase==="loot_ready"&&r.wave>=r.tw)r=nextWave(r);
-    const isResumable=r.phase==="combat"||r.phase==="loot_ready"||r.phase==="transition";   // v1.1.3e: a finished hunt has nothing left to resume
-    
-    const p=runToPlayer(r);
-    withTransition("back",()=>{setPausedRun(isResumable&&drop!=="drop"?{...returnMergeSlots(r),_seed:_battleSeed}:null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
+    // v1.1.7d: that next stage is not a battle left open (settleRun in state/save.js): every tab stays open
+    const{hero:p,r}=settleRun(run);
+    withTransition("back",()=>{setPausedRun(r&&drop!=="drop"?{...returnMergeSlots(r),_seed:_battleSeed}:null);setPlayer(p);setRun(null);setScreen("menu");setHubTab("home");setShowMenu(false)})}},[run]);
   // v1.1.6b: giving up ends the battle at once. What was earned stays, as with "Abandon it" on the main menu; a duel or a season battle ends without a result. Auto rests while the question stands
   const askGiveUp=()=>{setAskQuit({auto:!!run?.autoMode});setRun(r=>r&&r.autoMode?{...r,autoMode:false}:r)};
   const keepOn=()=>{const a=askQuit?.auto;setAskQuit(null);if(a)setRun(r=>r&&r.phase!=="dead"&&r.phase!=="season_end"&&r.phase!=="pvp_end"?{...r,autoMode:true}:r)};
@@ -197,7 +200,7 @@ function App(){
     const p={...cur,_huntDiff:run.huntDiff||0,_hunt:run.hunt||null};
     const r=startRun(p,run.mode);setRun(r)}},[run]);
   const onRetryStage=useCallback(()=>{if(!run||storyShut(run,run.mode))return;TEL.again("choice",run.charId,{c:"retry",mode:run.mode,stage:run.stage});
-    setRun(s=>retryRun(s))},[run]);
+    setRun(s=>retryRun(s.phase==="dead"?{...s,reports:keepLog(s)}:s))},[run]);
   // v6.6.5: Reset skill CDs when transitioning to endless
   const onVictoryEndless=useCallback(()=>{if(!run)return;const p=runToPlayer({...run,storyCleared:true});
     if(p.martial)p.martial={...p.martial,moves:p.martial.moves.map(m=>({...m,currentCd:0}))};
@@ -475,7 +478,7 @@ function App(){
   // v1.1.6d: a series runs by itself, without the battlefield: as many actions as time has passed for (one every 180 ms, the pace of Auto at 2×). A tab out of sight gets
   // fewer beats from the browser and catches up at the next one, at most five minutes at a time. No sounds; what it brings stands in the small window (ui/series.jsx)
   const farmOn=!!run&&!!run.farm&&screen==="run"&&!["farm_done","dead"].includes(run.phase);
-  useEffect(()=>{if(!farmOn)return;let t=Date.now();const id=setInterval(()=>{const now=Date.now(),n=Math.min(1600,Math.floor((now-t)/180));if(n<1)return;t=now-t>3e5?now:t+n*180;
+  useEffect(()=>{if(!farmOn)return;let t=performance.now();const id=setInterval(()=>{const now=performance.now(),n=Math.min(1600,Math.floor((now-t)/180));if(n<1)return;t=now-t>3e5?now:t+n*180;
       setRun(s=>{if(!s||!s.farm)return s;let x=s;_battleSeed=s.bt?s.bt.sd:_battleSeed;hush(()=>{for(let i=0;i<n&&x.phase!=="farm_done"&&x.phase!=="dead";){const free=x.phase==="loot";x=stepRun(x,autoChoose,takeLoot);if(!free)i++}});return x})},200);return()=>clearInterval(id)},[farmOn]);
 
   useEffect(()=>{if(!run?.autoMode||run.farm)return;const delay=run?.autoSpeed===2?180:400;
@@ -576,7 +579,7 @@ function App(){
     TEL.l2("choice",p.charId,{c:"delete",stage:p.achievements?.endlessBest||0,cl:p.cl||1});TEL.l1(p);const sent=BOARD.retire(p);wipeHero(p.charId);
     pvpHome.current=null;setPausedRun(null);setRun(null);setPlayer(null);setSavedPlayer(null);setSeen(loadSeen());setBless(null);setUpgradeTarget(null);setHubTab("home");setShowMenu(false);setScreen("char_select");
     flash("The character was deleted",2600);sent.then(j=>{if(j&&!j.ok)flash("The character was deleted here. It leaves the Hero Board as soon as the server can be reached",5000)})};
-  const inCombat=run?.phase==="combat";
+  const inCombat=run?.phase==="combat"||farmLook;
   // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
   const keyRef=useRef({});keyRef.current={screen,tab,run,doSkill,doNext,doHuntReplay,doAutoToggle,setTab:goTab,showMenu,setShowMenu,goHub};codexRef.current={screen,run,goTab,goHub};
   // v1.0.6: Esc closes the top dialog / the ⚙ menu anywhere; Q W E R switch the main tabs during a run
@@ -607,47 +610,48 @@ function App(){
       onCode={()=>{keep();setShowRcv(true)}} onNew={()=>{keep();try{localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{rcvModal}{toast&&<div className="toast">{toast}</div>}</>}
   if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&<EraModal onClose={()=>{eraNoteDone();setEraNote(false)}}/>}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
+  const dock=farmOn&&<SeriesDock run={run} seen={seenRun} kind={tab==="hero"?"equip":tab==="arts"?"martial":null} onNew={newLook} onOpen={()=>goTab("battle")}/>;
   const heroView=run&&(<div className={`grid-hero gh2${heroPane==="stat"?" pane-stat":""}`}>
             <div className="panel hero-left">
-              <Section title="Rank & Factions" help="b:rank"><PathPanel run={run} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
-              <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={run} hoverEquip={hoverEquip} showLv={false}/></Section>
-              <Section title="Blessing tree"><BlessSummary run={run} onOpen={()=>setBless({})}/></Section>
+              <Section title="Rank & Factions" help="b:rank"><PathPanel run={seenRun} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
+              <Section title="Stats" open={typeof window==="undefined"||window.innerWidth>720}><StatsPanel run={seenRun} hoverEquip={hoverEquip} showLv={false}/></Section>
+              <Section title="Blessing tree"><BlessSummary run={seenRun} onOpen={()=>setBless({})}/></Section>
             </div>
             <div className="hero-mid">
               <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Gear"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
-                <span className="kit" role="group" aria-label="Loadout"><span className="kit-l">Loadout</span><span className="kit-i" data-notr aria-hidden="true">{SLOT_ICON.armor}</span><span className="seg">{[1,2].map(n=>{const on=kitNo(run)===n;return <button key={n} className={`btn btn--sm${on?" is-sel":""}`} disabled={inCombat} aria-pressed={on} aria-label={`Loadout ${n}`} title={`Loadout ${n}: six pieces of gear and a martial art`} onClick={()=>doKit(n)} data-notr>{n}</button>})}</span></span>
-                {(()=>{const any=run.equips.some(Boolean),ids=(offRef.current||[]).filter(Boolean),back=!any&&ids.length>0&&ids.every(id=>run.inventory.some(x=>x.id===id));
+                <span className="kit" role="group" aria-label="Loadout"><span className="kit-l">Loadout</span><span className="kit-i" data-notr aria-hidden="true">{SLOT_ICON.armor}</span><span className="seg">{[1,2].map(n=>{const on=kitNo(seenRun)===n;return <button key={n} className={`btn btn--sm${on?" is-sel":""}`} disabled={inCombat} aria-pressed={on} aria-label={`Loadout ${n}`} title={`Loadout ${n}: six pieces of gear and a martial art`} onClick={()=>doKit(n)} data-notr>{n}</button>})}</span></span>
+                {(()=>{const any=seenRun.equips.some(Boolean),ids=(offRef.current||[]).filter(Boolean),back=!any&&ids.length>0&&ids.every(id=>seenRun.inventory.some(x=>x.id===id));
                   return <button className="btn btn--sm gh-off" disabled={inCombat||!any&&!back} onClick={any?doUneqAll:doWearBack} title={back?"Wear the same pieces again":"Take off all six pieces"}>{back?"Wear again":"Take all off"}</button>})()}
                 <button className="btn btn--sm gh-adv" aria-label="Gear Advisor" onClick={()=>setShowEquipRec(true)}><span className="gh-lg">Gear Advisor</span><span className="gh-sm">Advisor</span></button></div>
-                <EquipPanel run={run} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
+                <EquipPanel run={seenRun} dock={tab==="hero"&&dock} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
               </div>
               {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
-              {liveUpgradeTarget&&<UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={run} locked={inCombat}
+              {liveUpgradeTarget&&<UniversalUpgradeBox item={liveUpgradeTarget.item} source={liveUpgradeTarget.source} idx={liveUpgradeTarget.idx} run={seenRun} locked={inCombat}
                 onClose={()=>setUpgradeTarget(null)}
                 onUpgrade={(eqIdx,invIdx)=>{if(eqIdx!==null)doUpgradeEquip(eqIdx);else if(invIdx!==null)doUpgradeInv(invIdx)}}
                 onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
                 onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/>}
             </div>
             <div className="panel hero-right"><div className="panel-t">Inventory</div>
-              <InvPanel run={run} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
-                onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook"&&!inKit(item))setDismTarget({item,idx})}}
-                onBulkSell={doBulkSell} onAutoDis={setAutoDis} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
+              <InvPanel run={seenRun} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
+                onDismantle={idx=>{const item=seenRun.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook"&&!inKit(item))setDismTarget({item,idx})}}
+                onBulkSell={doBulkSell} onAutoDis={onLive(setAutoDis)} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
             </div>
           </div>);
-  const artsView=run&&<ArtsView run={run} locked={inCombat} tip={tip} onEquip={doEquip} onUneq={doUneqMartial} onLock={doToggleLockMartial} onLockInv={doToggleLockInv}
-    onRead={t=>{const i=(run.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}} onPickMerge={pickMerge} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} onPlan={setSkillPlan}
-    onBulkSell={doBulkSell} onAutoDis={setAutoDis} onDismantle={idx=>{const item=run.inventory[idx];if(item&&!inCombat&&!item.locked&&!inKit(item))setDismTarget({item,idx})}}/>;
+  const artsView=run&&<ArtsView run={seenRun} locked={inCombat} tip={tip} onEquip={doEquip} onUneq={doUneqMartial} onLock={onLive(doToggleLockMartial)} onLockInv={doToggleLockInv}
+    onRead={t=>{const i=(seenRun.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}} onPickMerge={pickMerge} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} onPlan={onLive(setSkillPlan)}
+    onBulkSell={doBulkSell} onAutoDis={onLive(setAutoDis)} onDismantle={idx=>{const item=seenRun.inventory[idx];if(item&&!inCombat&&!item.locked&&!inKit(item))setDismTarget({item,idx})}}/>;
   // dialogs both the run screen and the hub can open
   const sharedModals=<React.Fragment>
     {stagePick&&(run||hubPlayer)&&<StagePick at={run?.farm?{st:run.stage,laps:run.farm.n}:null} player={run&&ownRun(run)?runToPlayer(run):hubPlayer} onRepeat={startStageAt} onClimb={(st,ev)=>startStageAt(st,0,ev)} onClose={()=>setStagePick(false)}/>}
     {balNote&&screen==="menu"&&<BalModal note={balNote} onClose={()=>{balNoteDone();setBalNote(null)}}/>}
     {findQ.length>0&&(!run||run.phase!=="combat"&&!run.farm||!run.autoMode||run.phase==="farm_done")&&<FirstFindModal k={findQ[0]} onClose={()=>setFindQ(q=>q.slice(1))}/>}
       {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
-      {run&&bless&&<BlessModal run={run} rankUp={bless.rankUp} locked={inCombat} onPick={doPickBless} onClose={()=>setBless(null)}/>}
+      {run&&bless&&<BlessModal run={seenRun} rankUp={bless.rankUp} locked={inCombat} onPick={onLive(doPickBless)} onClose={()=>setBless(null)}/>}
       {run&&skillBranch&&<SkillBranchModal skillName={skillBranch.skillName} level={skillBranch.level} branches={skillBranch.branches} base={skillBranch.base} art={skillBranch.art} onPick={doPickSkillBranch}/>}
-      {run&&showEquipRec&&<EquipRecModal tip={tip} onClose={()=>setShowEquipRec(false)} run={run} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={run.phase==="combat"}/>}
+      {run&&showEquipRec&&<EquipRecModal tip={tip} onClose={()=>setShowEquipRec(false)} run={seenRun} onApply={doApplyLoadout} onUndo={doUndoLoadout} locked={inCombat}/>}
       {showChangelog&&<ChangelogModal onClose={()=>setShowChangelog(false)}/>}
       {showCredits&&<CreditsModal onClose={()=>setShowCredits(false)}/>}
       {showSkillPlan&&run?.martial&&<SkillPlanModal art={run.martial} onChange={setSkillPlan} onClose={()=>setShowSkillPlan(false)}
@@ -735,16 +739,16 @@ function App(){
           {/* v1.0.5: Character and Gear are one screen — stats once (left), equipped (middle), bag (right) */}
           {tab==="hero"&&<Still on={!!bless}>{heroView}</Still>}
           {tab==="arts"&&artsView}
-          {tab==="faction"&&<FactionView player={run}/>}
-          {tab==="shop"&&<ShopView player={run} onBuy={buyRun}/>}
+          {tab==="faction"&&<FactionView player={seenRun}/>}
+          {tab==="shop"&&<ShopView player={seenRun} onBuy={onLive(buyRun)}/>}
           {tab==="board"&&boardHero&&<HeroBoardInRun player={boardHero} flash={flash} locked/>}
-          {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={run} openKey={codexReq}/>}
+          {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={seenRun} openKey={codexReq}/>}
         </div>
       </div>
       {run.phase==="loot"&&lootWin&&<LootModal elem={run.elem?.id} loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
-      {farmOn&&tab!=="battle"&&<SeriesDock run={run} onOpen={()=>goTab("battle")}/>}
+      {farmOn&&tab!=="battle"&&tab!=="hero"&&dock}
       {run.phase==="farm_done"&&!stagePick&&<FarmDoneModal run={run} onMenu={onReturnMenu} onPick={farmOther} onAgain={farmAgain}/>}
-      {run.phase==="dead"&&!askRestart&&!stagePick&&<DeathModal elem={run.elem?.id} stage={run.stage} farm={run.farm} mode={run.mode} onPick={farmOther} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={(run.reports||[]).filter(r=>r.lost).slice(-1)[0]}/>}
+      {run.phase==="dead"&&!askRestart&&!stagePick&&<DeathModal elem={run.elem?.id} stage={run.stage} farm={run.farm} mode={run.mode} onPick={farmOther} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={keepLog(run).filter(r=>r.lost).slice(-1)[0]}/>}
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
       {run.phase==="season_end"&&<SeasonResultModal run={run} check={sea?.check} why={sea?.why} saved={sea?.saved} onAgain={run.replay?ev=>watchSeason(run.replay.x,ev):startSeason} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)}/>}
       {run.phase==="pvp_end"&&<PvpResultModal run={run} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)} onAgain={()=>startDuel({hid:run.pvp.defHash})} check={duelCheck}/>}

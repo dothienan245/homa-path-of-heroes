@@ -56,4 +56,4 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 
 
 /* v1.1.7: 40 px to touch */
-@media (pointer:coarse){.kit .btn{min-width:40px}.shop-mat .btn,.ma-s.btn{position:relative}.shop-mat .btn::after,.ma-s.btn::after{content:"";position:absolute;inset:-4px 0}}
+@media (pointer:coarse){.kit .seg .btn{min-width:40px}.shop-mat .btn,.ma-s.btn{position:relative}.shop-mat .btn::after,.ma-s.btn::after{content:"";position:absolute;inset:-4px 0}}

@@ -40,12 +40,12 @@ function Podium({rows,sel,myHid,onOpen}){return <div className="pod">{rows.map((
     <span className="pod-t"><b title={x.name} data-notr>{x.name}</b><span className="fs-xs pod-h"><HeroTitle cl={x.cl} elem={x.elem}/>{x.hid===myHid&&<span>{" · You"}</span>}<BoardMark why={x.why} cls="pod-w"/></span>
       <b className="pod-d" data-notr>{fmtDmg(x.sea)}</b><span className="fs-xs">{m?.name}</span><SetChips eq={x.card?.eq}/></span></button>})}</div>}
 function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onClose,docked}){
-  const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
+  const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);const[ask,setAsk]=useState(false);if(!x.card)return <div className="c-2 fs-sm">This card cannot be read.</div>;
   const pw=x.pw;const old=mine&&me&&(me.elemId!==x.elem||(me.cl||1)!==(x.cl||1)||me.martial?.name!==m?.name);const el=ELEM_MAP[x.elem];
   // v1.1.6b: on a phone the sheet is a window like every other
   const win=onClose&&!docked,name=<span data-notr>{x.name} <span className="c-2 hb-code">{`#${x.code}`}</span></span>;
   const acts=<React.Fragment>
-      {!mine&&<button className="btn btn--sm" onClick={onReport}>Report</button>}<span className="f1"/>
+      {!mine&&<button className="btn btn--sm" onClick={()=>setAsk(true)}>Report cheating</button>}<span className="f1"/>
       {x.sea>0&&onWatch&&<button className="btn" disabled={locked} onClick={ev=>onWatch(x,ev)}>▶ Watch boss battle</button>}
       {!mine&&<button className="btn btn--primary hb-fight" disabled={!canFight||locked} onClick={onChallenge} title={locked?"Locked during another battle.":undefined}>{locked?"🔒 Challenge":"⚔ Challenge"}</button>}</React.Fragment>;
   const body=<div className="hb-det">
@@ -57,18 +57,23 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onCl
           <span><span>Sets</span><SetChips eq={x.card?.eq}/></span></div></div></div>
     {old&&<div className="fs-xs c-2 hb-old">Your hero as of its last logged clear.</div>}
     {x.why==="file"&&<div className="fs-xs c-2">Part of this gear came with a save file, before files were taken out of the game. It is lawful.</div>}
-    {x.why&&x.why!=="file"&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{" · "}<span>{BOARD_NEXT[x.why]||"It stays on the board until it is checked."}</span></div>}
+    {x.why&&x.why!=="file"&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{mine&&<React.Fragment>{" · "}<span>{BOARD_NEXT[x.why]||"It stays on the board until it is checked."}</span></React.Fragment>}</div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
       <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
     <CardGearDetail eq={x.card?.eq}/>
     {!win&&<div className="row gap-2 ai-c hb-dact">{acts}</div>}
   </div>;
-  return win?<Win title={name} size="l" cls="hb-sheetp" label={x.name} onClose={onClose} foot={acts}>{body}</Win>:body}
+  const sure=ask&&<ConfirmModal title="Report this hero for cheating?" confirmLabel="Report cheating" onCancel={()=>setAsk(false)} onConfirm={()=>{setAsk(false);onReport()}}><p>{name}</p><p>Three reports from different players mark a hero as unverified until it is checked.</p></ConfirmModal>;
+  return <React.Fragment>{win?<Win title={name} size="l" cls="hb-sheetp hb-one" label={x.name} onClose={onClose} foot={acts}>{body}</Win>:body}{sure}</React.Fragment>}
 // the part of a build the server refused, in words a player knows
 const badPart=w=>/skill|martial/.test(w)?"Martial Art":/gear|stat|enhance/.test(w)?"Gear":"Hero";
 // v1.1.6c: what takes the mark away
 const BOARD_NEXT={"source":"The server checks every midnight. Play on: when a whole day is in order, the mark goes.","no clears":"The mark goes with the next logged clear of Endless stage 20 or higher, or after a day in order.","older save":"The mark goes when the next Endless clears are logged.","imported save":"It is being checked automatically.","failed check":"The mark goes once that gear is replaced."};
 const BOARD_WHY={"source":"gear that did not drop in the game","no clears":"no Endless clear on record yet","older save":"an older save","imported save":"an imported save","failed check":"gear that cannot exist in the game","reports":"reports from players","power mismatch":"Power does not match its build"};
+// v1.1.7d: when the season opened and when it closes, in the time of Vietnam, beside its name. The line between the dates fills as the days go by; small screens keep the dates alone
+const viDay=t=>{const d=new Date(t+7*36e5),z=n=>String(n).padStart(2,"0");return`${z(d.getUTCDate())}/${z(d.getUTCMonth()+1)}/${d.getUTCFullYear()}`};
+function SeasonDates(){const now=BOARD.now(),{start,end}=SEASON,D=864e5,all=Math.round((end-start)/D),over=now>=end,w=clamp((now-start)/(end-start)*100,0,100),text=over?"The season is over":`Day ${clamp(Math.floor((now-start)/D)+1,1,all)} of ${all}`;
+  return <span className="hb-dates" title="Vietnam time (UTC+7)"><b data-notr>{viDay(start)}</b><span className="hb-dw"><span className="hb-db" style={{"--w":`${w}%`}} aria-hidden="true"/><span className="hb-dn">{text}</span></span><b data-notr>{viDay(end-1)}</b></span>}
 function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,onRecover}){
   const shut=locked||!!paused;   // v1.1.4b: one battle at a time — also when it waits on the main menu
   const[seaT,setSeaT]=useState(null);const[sel,setSel]=useState(null);
@@ -104,7 +109,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
   const detail=cur&&<HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={shut} onChallenge={()=>onChallenge(cur)} onWatch={onWatch}
     onReport={()=>BOARD.report(cur.hid,"player report").then(()=>flash("Thank you — the entry will be checked"))} onClose={close} docked/>;
   return <div className="hb-tab">
-    <div className="hb-top"><b className="fs-xl">Hero Board</b><span className="fs-xs c-2 f1">{`Season ${SEASON.id.slice(1)}`}</span>
+    <div className="hb-top"><b className="fs-xl">Hero Board</b><span className="hb-sn">{`Season ${SEASON.id.slice(1)}`}</span><SeasonDates/>
       {l2&&!off&&best>=PVP_RULES.boardFrom&&<span className="hb-mine">
         <span className="fs-sm">{mine?<React.Fragment>{"Your entry: "}<b>{status}</b><BoardMark why={mine.why} cls="c-w"/></React.Fragment>:null}</span>
         {!mine&&<button className="btn btn--sm" disabled={busy} onClick={enroll}>Enter now</button>}
@@ -120,7 +125,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
       <button className="btn btn--sm btn--primary" onClick={paused.resume}>⚔ Resume Battle</button><button className="btn btn--sm" onClick={paused.abandon}>Abandon it</button></div>}
     {narrow&&<div className="sea-b"><span className="sea-f"><img src={`${foeSrc(SEASON.boss,"void")}_face.webp`} alt="" draggable={false}/></span>
       <p><b>{SEASON.name}</b> <span className="c-2 fs-sm"><span>Season boss</span> · <SeasonLeft/></span></p>
-      <span className="fs-sm sea-me">{seaMe?<React.Fragment><span>Your best:</span> <b data-notr>{fmtDmg(seaMe.best)}</b>{seaMe.rank?<span>{` · rank ${seaMe.rank}`}</span>:null}</React.Fragment>:why&&!paused&&!locked?<span className="c-2">{why}</span>:null}</span>
+      <span className="fs-sm sea-me">{seaMe?<React.Fragment><span>Your best:</span> <b data-notr>{fmtDmg(seaMe.best)}</b></React.Fragment>:why&&!paused&&!locked?<span className="c-2">{why}</span>:null}</span>
       <span className="row gap-2"><button className={`btn sea-tg${showBoss?" is-sel":""}`} aria-expanded={showBoss} onClick={()=>toggle("boss")}><span>Details</span><span className="chev" aria-hidden="true"/></button>
         <button className="btn btn--primary" disabled={!seaOpen||shut} onClick={onSeason}>{!seaOpen||shut?"🔒 Fight":seaVerb()}</button></span></div>}
     {/* v1.1.5: the boss stands beside the table; a hero that is opened takes its place until it is closed */}
@@ -137,8 +142,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
           {(pod?rows.slice(3):rows).map(x=><BoardRow key={x.hid} x={x} rank={rankOf(x)} sel={cur&&cur.hid===x.hid} mine={x.hid===myHid} onOpen={()=>toggle(x.hid)}/>)}
         </div>
         {me&&<div className="hb-own"><BoardRow x={me} rank={me.rank||"—"} sel={cur&&cur.hid===me.hid} mine onOpen={()=>toggle(me.hid)}/></div>}
-        {locked?<div className="fs-xs c-2 mt-2">A battle is in progress: you can look, but duels and the season boss are locked.</div>
-          :best<PVP_RULES.boardFrom&&<div className="fs-xs c-2 mt-2">Opens at Endless stage 20.</div>}
+        {locked?<div className="fs-xs c-2 mt-2">A battle is in progress: you can look, but duels and the season boss are locked.</div>:null}
       </div>
     </div>
     {sel&&narrow&&(showBoss?bossCard(close):cur&&<HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={shut} onChallenge={()=>{close();onChallenge(cur)}} onWatch={onWatch&&((x,ev)=>{close();onWatch(x,ev)})} onClose={close}
@@ -157,14 +161,14 @@ function PvpResultModal({run,onBoard,onAgain,onMenu,check}){const r=run.pvpResul
     <div className="seg mb-2" role="tablist">{[["sum","Summary"],["skills","Skills"],["fx","Effects"],["log","Battle log"]].map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={`btn btn--sm${tab===k?" is-sel":""}`} onClick={()=>setTab(k)}>{l}</button>)}</div>
     {tab==="sum"&&<div className="pvp-2">
       <table className="sum-table pvp-sum"><thead><tr><th></th><th>You</th><th data-notr>{them}</th></tr></thead>
-        <tbody>{rows.map(([l,a,b])=><tr key={l}><td>{l}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+        <tbody>{rows.map(([l,a,b])=><tr key={l}><td>{l}</td><td>{typeof a==="number"?tellNum(a):a}</td><td>{typeof b==="number"?tellNum(b):b}</td></tr>)}</tbody></table>
       {pts.length>1&&<figure className="pvp-hp"><svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="HP after each of your turns">
         <polyline points={line(0)} fill="none" stroke="var(--hp)" strokeWidth="2"/><polyline points={line(1)} fill="none" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 3"/></svg>
         <figcaption className="fs-xs c-2"><span className="pvp-k you"/>You <span className="pvp-k them"/>Opponent · HP after each of your turns</figcaption></figure>}
     </div>}
     {tab==="skills"&&<div className="pvp-sk"><div><div className="panel-t">You</div><SkillTable sk={f.sk.p}/></div><div><div className="panel-t" data-notr>{them}</div><SkillTable sk={f.sk.e}/></div></div>}
     {tab==="fx"&&<FxTable fx={f} them={them}/>}
-    {tab==="log"&&<div className="pvp-log inset">{(run.log||[]).slice(-60).map(l=><div key={l.id} className={`lg-${l.cls||""} fs-xs`}>{l.msg}</div>)}</div>}
+    {tab==="log"&&<LogLines log={run.log||[]}/>}
     {check&&<div className={`pvp-chk${check==="ok"?" ok":""}`} role="status">{DUEL_CHECK[check]}</div>}
   </Win>}
 

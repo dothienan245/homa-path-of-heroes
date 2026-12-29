@@ -561,7 +561,7 @@ const SOURCE = "source", FILED = "file";   // marks on the board: a piece that d
 // tickets have earned has edited the number; what was bought with that ticket is then unknown
 // A game that says its ticket was drawn by other rules has its pieces only looked up, not drawn again. So a hero of today may say so only of rules there really were:
 // when SRC_VER or ENGINE_VER goes up, the former ticketVer() is added here
-const OLD_RULES = [], ruled = v => v === ENGINE.ticketVer() || OLD_RULES.length > 0 && (v === "mix" || OLD_RULES.includes(v));
+const OLD_RULES = ["1.1.5b/1"], ruled = v => v === ENGINE.ticketVer() || OLD_RULES.length > 0 && (v === "mix" || OLD_RULES.includes(v));
 const BEST_R = new Set(["epic", "legend", "mythic"]), SRC_ROW = "SELECT s.pid, s.k, s.t, s.far, s.bad, f.hid AS fresh, f.t AS since, f.busy, f.has, f.ms, f.w, f.over FROM sources s LEFT JOIN fresh f ON f.hid = s.hid WHERE s.hid = ?";
 function purse(env, hid, src, k, log, was, st, busy = 0) {
   if (!src.fresh || !log || ["form", "fast", "battle", "unproven", "rush"].includes(st)) return src.fresh && busy ? [env.DB.prepare("UPDATE fresh SET busy = busy + ? WHERE hid = ?").bind(busy, hid)] : [];
