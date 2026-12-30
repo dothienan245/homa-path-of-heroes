@@ -41,7 +41,7 @@ function Road({story,at,elem,children}){
 function HubHome({rail,player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,onHunt,onSave,onChangelog,onBoard,onRecover,onBless,onAvatar,flash}){
   // v1.0.7c: whiteboard proportions — character 1/3 with a large figure, Adventure 2/3 with modes 2 × 3 filling the column
   const best=player.achievements?.endlessBest||0;const from=endlessFrom(player),sAt=storyFrom(player);
-  const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:sAt>1?`Continue Story · Stage ${sAt}`:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,f:e=>onMode("endless",e)};
+  const cta=hasPausedRun?{t:"⚔ Resume Battle",f:onResume}:!player.storyCleared?{t:sAt>1?`Continue Story · Stage ${sAt}`:"Start Story",s:sAt>1?`Continue · Stage ${sAt}`:"Start Story",f:e=>onMode("normal",e)}:{t:`Continue Endless · Stage ${from}`,s:`Continue · Stage ${from}`,f:e=>onMode("endless",e)};
   const mastery=getMasteryBonuses(player.elemId,player.masteryLv||0);
   const stats=[["HP",calcMaxHp(player.equips,1,player.cl||1,player.buffs,mastery)],["ATK",calcAtk(player.equips,1,player.cl||1,player.buffs,mastery)],
     ["DEF",calcDef(player.equips,player.cl||1,player.buffs,mastery)],["SPD",playerSpdOf(player.equips,player.buffs,mastery,player.martial)]];
@@ -58,7 +58,7 @@ function HubHome({rail,player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,o
           {player.martial&&<div className="fs-sm c-1 mt-1 hc-artl">{player.martial.moves?.[0]?.icon} {player.martial.name} <RarTag r={player.martial.rarity}/></div>}
         </div>
       </div>
-      {blessMissing(player)>0&&!hasPausedRun&&<button className="btn btn--sm btn--primary hc-bless" onClick={onBless}>{`${blessMissing(player)} blessings to choose`}</button>}
+      {blessMissing(player)>0&&!hasPausedRun&&<button className="btn btn--sm btn--primary hc-bless" onClick={onBless}><Ph l={`${blessMissing(player)} blessings to choose`} s={`Choose ${blessMissing(player)} blessings`}/></button>}
       <div className="ph-x"><StatRows short P={{equips:player.equips,stage:1,cl:player.cl||1,buffs:player.buffs,mastery,martial:player.martial}}/></div>
       <div className="hc-io">
         <button onClick={onSave} className="btn btn--sm">💾 Save</button>
@@ -69,14 +69,14 @@ function HubHome({rail,player,hasPausedRun,at,onResume,onAbandon,onMode,onPick,o
     <main className="hub-adv">
       <Road story={!player.storyCleared} at={player.storyCleared?from:sAt} elem={player.elemId}>
         <div className="rd-t"><b className="rd-m"><span>{MODES[player.storyCleared?"endless":"normal"].name}</span><HelpBtn k="b:start"/></b>
-          {player.storyCleared?<React.Fragment><span className="fs-sm">{`Best Stage ${Math.max(1,best)}`}</span><RecPw pw={pw} rec={recPower("endless",from<best?from:best+1)}/></React.Fragment>
-            :<span className="mc-rec near">{`Recommended ~${recPower("normal",sAt)} · you ${pw}`}</span>}</div>
+          {player.storyCleared?<React.Fragment><span className="fs-sm ph-x">{`Best Stage ${Math.max(1,best)}`}</span><RecPw own pw={pw} rec={recPower("endless",from<best?from:best+1)}/></React.Fragment>
+            :<span className="mc-rec near"><Ph l={`Recommended ~${recPower("normal",sAt)} · you ${pw}`} s={`Recommended ~${recPower("normal",sAt)}`}/></span>}</div>
         {rail&&<div className="rd-new"><NewVer/></div>}
         <div className="rd-c">
           {hasPausedRun?<div className="rd-w fs-sm"><span className="c-2">An unfinished battle is waiting.</span>{at&&<span className="rd-wa"><b>{`Stage ${at.stage}`}</b> <span>·</span> <b>{MODES[at.mode]?.name}</b></span>}
               <button className="btn btn--sm" onClick={onAbandon}>Abandon it</button></div>
             :player.storyCleared&&<button className="btn btn--sm mc-best" onClick={onPick}>Choose a stage</button>}
-          <button className="btn hub-cta" data-mode={hasPausedRun?"resume":player.storyCleared?"endless":"normal"} onClick={e=>cta.f(e)} data-vt="mode">{cta.t}</button></div>
+          <button className="btn hub-cta" data-mode={hasPausedRun?"resume":player.storyCleared?"endless":"normal"} onClick={e=>cta.f(e)} data-vt="mode">{cta.s&&cta.s!==cta.t?<Ph l={cta.t} s={cta.s}/>:cta.t}</button></div>
       </Road>
       <div className="hub-modes">
         {player.storyCleared?<ModeCard mode="normal" bg="story" done n={10} of={10} onClick={()=>{}}><span className="mc-x sr">Cleared</span></ModeCard>
@@ -105,5 +105,5 @@ function findKey(it){if(!it)return null;if(it.type==="equip")return it.setId?"se
 function FirstFindModal({k,onClose}){const f=FIRST_FIND[k];if(!f)return null;
   return <Win title={<React.Fragment><span>New find:</span> <span>{f.t}</span></React.Fragment>} label={f.t} size="s" onClose={onClose} foot={<button className="btn btn--primary" onClick={onClose} autoFocus>Got it</button>}>
     <div className="win-lead"><span className="win-i" aria-hidden="true">{f.icon}</span><div className="lh-15">{f.d}</div></div></Win>}
-function RecPw({pw,rec}){const c=pw>=rec?"ok":pw>=rec*0.85?"near":"low";
-  return <span className={`mc-rec ${c}`}>{`Recommended ~${rec} · you ${pw}`}</span>}
+function RecPw({pw,rec,own}){const c=pw>=rec?"ok":pw>=rec*0.85?"near":"low";
+  return <span className={`mc-rec ${c}`}>{own?<Ph l={`Recommended ~${rec} · you ${pw}`} s={`Recommended ~${rec}`}/>:`Recommended ~${rec} · you ${pw}`}</span>}

@@ -142,7 +142,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
           {(pod?rows.slice(3):rows).map(x=><BoardRow key={x.hid} x={x} rank={rankOf(x)} sel={cur&&cur.hid===x.hid} mine={x.hid===myHid} onOpen={()=>toggle(x.hid)}/>)}
         </div>
         {me&&<div className="hb-own"><BoardRow x={me} rank={me.rank||"—"} sel={cur&&cur.hid===me.hid} mine onOpen={()=>toggle(me.hid)}/></div>}
-        {locked?<div className="fs-xs c-2 mt-2">A battle is in progress: you can look, but duels and the season boss are locked.</div>:null}
+        {locked?<div className="fs-xs c-2 mt-2 ph-x">A battle is in progress: you can look, but duels and the season boss are locked.</div>:null}
       </div>
     </div>
     {sel&&narrow&&(showBoss?bossCard(close):cur&&<HeroDetail x={cur} me={player} mine={cur.hid===myHid} canFight={canFight} locked={shut} onChallenge={()=>{close();onChallenge(cur)}} onWatch={onWatch&&((x,ev)=>{close();onWatch(x,ev)})} onClose={close}

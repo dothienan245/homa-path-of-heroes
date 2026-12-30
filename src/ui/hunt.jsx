@@ -8,10 +8,10 @@ function HuntPrepModal({groupId,player,onStart,onRepeat,onClose,onGear}){
   const b=g.bosses[boss];const w=HUNT_RARITY[diff];const tot=w.reduce((a,x)=>a+x,0);
   const ess=HUNT_ESSENCE[diff]+seals.length;const cnt=diff>=2?"2–3":"1–2";
   const foot=<React.Fragment><button className="btn" onClick={onGear}>Check gear</button>
-        {open?<div className="stp-x hp-lap"><span className="fs-sm c-2">Repeats</span><div className="seg" role="group" aria-label="Repeats">{FARM_LAPS.map(n=><button key={n} className={`btn${laps===n?" is-sel":""}`} aria-pressed={laps===n} onClick={()=>setLaps(_huntLaps=n)} data-notr>{n}</button>)}</div></div>:<span className="fs-sm c-2 hp-lap">Win this difficulty once to repeat it</span>}
+        {open?<div className="stp-x hp-lap"><span className="fs-sm c-2">Repeats</span><div className="seg" role="group" aria-label="Repeats">{FARM_LAPS.map(n=><button key={n} className={`btn${laps===n?" is-sel":""}`} aria-pressed={laps===n} onClick={()=>setLaps(_huntLaps=n)} data-notr>{n}</button>)}</div></div>:<span className="fs-sm c-2 hp-lap" title="Win this difficulty once to repeat it"><Ph l="Win this difficulty once to repeat it" s="Win once to repeat"/></span>}
         <button className={`btn${open?"":" btn--primary"}`} data-vt="mode" onClick={e=>onStart({diff,set,boss,seals},e)}>Start Hunt</button>
         {open&&<button className="btn btn--primary" onClick={e=>onRepeat({diff,set,boss,seals},laps,e)}>Repeat this Hunt</button>}</React.Fragment>;
-  return <Win title={m.name} size="l" cls="hunt-prep" help="c:hunt" onClose={onClose} foot={foot} note={<span className="hp-rew"><b>{`${cnt} items`}</b> · <b>{`${SET_MAP[set].name} set`}</b> · <b className="c-g">{`+${ess} Trophies`}</b></span>}>
+  return <Win title={m.name} size="l" cls="hunt-prep" help="c:hunt" onClose={onClose} foot={foot} note={<span className="hp-rew"><b>{`${cnt} items`}</b><span className="ph-x"> · <b>{`${SET_MAP[set].name} set`}</b></span> · <b className="c-g">{`+${ess} Trophies`}</b></span>}>
     <div className="hp-grid">
       <section>
         <div className="panel-t">1 · Difficulty</div>

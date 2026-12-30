@@ -1,9 +1,9 @@
 /* ===== v1.1.4: one ruler =====
    --mt is one metre in pixels, --m the height of a picture in metres, from field.jsx. v1.1.4b: a metre is the same in every battle: as long as the tallest
-   creature of the game (--tall, 4.6 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
+   creature of the game (--tall, 4.4 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
    The hero's picture has a margin (its body is 94.7% of it, the feet 2.2% above its lower edge), so it is drawn a little larger and lower to match. */
 .unit.player,.unit.rival,.unit.rival.boss,.unit.clone{--m:1.795}
-.unit{--tall:4.6;--mt:min(187px,9.2*var(--cw),(100*var(--ch) - var(--base,60px) - .08*var(--rz) - 4px)/(var(--tall)*.992))}
+.unit{--tall:4.4;--mt:min(187px,9.2*var(--cw),(100*var(--ch) - var(--base,60px) - .08*var(--rz) - 4px)/(var(--tall)*.992))}
 /* the bar of a boss stands on the left, over the hero's side, so a tall boss has the whole height on the right */
 .giant .boss-bar{left:10px;transform:none}
 .unit.player .hero-pic,.unit.rival .hero-pic,.unit.clone .hero-pic{margin-bottom:calc(var(--u)*-.022)}
@@ -18,7 +18,7 @@
 /* a creature smaller than a fingertip can still be tapped */
 .unit.enemy.pic::after{content:"";position:absolute;inset:min(0px,(100% - 46px)/2)}
 .unit.enemy.pic.boss::before{width:92%;height:calc(var(--u)*.11);bottom:calc(var(--u)*-.03)}
-.foe-pic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.foe-pic{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .unit.pic:not(.fly) .an-idle{animation:heroBreath 4.6s ease-in-out infinite}
 .unit.pic.acted .u-sprite{filter:brightness(1.12)}
 /* the element beside a name or a bar */

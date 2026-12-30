@@ -48,7 +48,7 @@ function SkillPlan({art,onChange,run}){
         <span className="medal medal--28">{mv[x.i]?.icon}</span><span className="fs-xs c-1">{`S${x.i+1}`}</span></span>)}
     </div>
     <div className="row gap-2 mt-4">
-      <button className="btn btn--primary f1" disabled={plan.freq.every(f=>f==="ai")} onClick={()=>onChange(null)} title="Every skill back to AI decides">Let the AI decide everything</button>
+      <button className="btn btn--primary f1" disabled={plan.freq.every(f=>f==="ai")} onClick={()=>onChange(null)} title="Every skill back to AI decides"><Ph l="Let the AI decide everything" s="All to the AI"/></button>
     </div>
   </div>;
 }

@@ -497,14 +497,15 @@ function App(){
       const ac=autoChoose(s);
       return executeSkill({...s,targetIdx:ac.targetIdx},ac.mi)})},delay);return()=>clearInterval(id)},[run?.autoMode,run?.autoSpeed,!!run?.farm]);
 
-  useEffect(()=>{if(run?.martial)SFX.prepare(run.martial)},[run?.martial?.id]);
+  useEffect(()=>{if(run?.martial)SFX.prepare(run.martial);if(run?.ghost?.martial)SFX.prepare(run.ghost.martial)},[run?.martial?.id,run?.ghost?.martial?.id]);
   useEffect(()=>{SFX.duck(run&&run.phase==="dead"?0.35:1)},[run?.phase]);
   // v1.1.0: sounds for what happens in a fight, read from the state changes
   const sndRef=useRef({});
   const farmTold=f=>{if(!f.n)return;TEL.l2("stage",f.cid,{mode:f.mode||"endless",stage:f.stage,sec:Math.max(1,Math.round(f.sec/f.n)),hpLost:Math.round(100*(1-f.low)),tries:0,...f.info,farm:f.n});f.n=0;f.sec=0;f.low=1};
   useEffect(()=>{if(!run||run.mode==="camp"){if(sndRef.current.farm)farmTold(sndRef.current.farm);sndRef.current={};return}const o=sndRef.current;
     const loud=!run.farm;if(loud&&o.wave!=null&&run.stage===o.stage&&run.wave!==o.wave&&run.wave===run.tw)SFX.boss();
-    if(loud&&o.hp!=null&&run.hp<o.hp&&run.stage===o.stage&&run.wave===o.wave)SFX.hurt();
+    const foe=loud&&o.sk&&run.ghost?.martial&&skillPic(skillUsed(run.ghost.martial.moves,o.sk,run._fx?.sk?.e));if(foe)SFX.rival(foe);
+    else if(loud&&o.hp!=null&&run.hp<o.hp&&run.stage===o.stage&&run.wave===o.wave)SFX.hurt();
     const dead=(run.enemies||[]).filter(e=>e.hp<=0).length;if(loud&&o.dead!=null&&dead>o.dead&&run.wave===o.wave)SFX.kill();
     if(o.phase!==run.phase){if(run.phase==="dead")SFX.die();else if(run.phase==="farm_done")SFX.wave();else if(!loud);else if(run.phase==="loot"||(run.phase==="loot_ready"&&o.phase==="combat"))SFX.wave();
       else if(run.phase==="transition")SFX.stage();else if(run.phase==="victory")SFX.levelUp()}
@@ -542,7 +543,7 @@ function App(){
     if(o.phase!==run.phase&&run.phase==="dead"){TEL.death(run.charId);{const k=run.mode+run.stage+(run.huntDiff||0);tel.fn=tel.fk===k?(tel.fn||0)+1:1;tel.fk=k}tel.t0=0;tel.stage=null;   // v1.1.4: falls on a stage are counted again (the count was always 0)
      
       TEL.again("death",run.charId,{mode:run.mode,stage:run.stage,wave:run.wave,boss:run.wave===run.tw,auto:!!run.autoMode,cl:run.cl||1})}
-    sndRef.current={stage:run.stage,wave:run.wave,hp:run.hp,dead,phase:run.phase,cl:run.cl,tel,stc,farm:fm}},[run]);
+    SFX.see(run);sndRef.current={sk:run._fx?.sk?.e,stage:run.stage,wave:run.wave,hp:run.hp,dead,phase:run.phase,cl:run.cl,tel,stc,farm:fm}},[run]);
   // v1.1.0 play data (level 1): play time while the game is in view, and a short summary every 10 minutes and when the tab is left
   const telP=useRef(null);telP.current=run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player);
   useEffect(()=>{let n=0;const id=setInterval(()=>{const p=telP.current;if(!p||document.hidden)return;TEL.tick(p.charId,30);if(++n%20===0)TEL.l1(p)},30000);
@@ -610,7 +611,7 @@ function App(){
       onCode={()=>{keep();setShowRcv(true)}} onNew={()=>{keep();try{localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{rcvModal}{toast&&<div className="toast">{toast}</div>}</>}
   if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&<EraModal onClose={()=>{eraNoteDone();setEraNote(false)}}/>}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
-  const dock=farmOn&&<SeriesDock run={run} seen={seenRun} kind={tab==="hero"?"equip":tab==="arts"?"martial":null} onNew={newLook} onOpen={()=>goTab("battle")}/>;
+  const fresh=kind=>farmOn?<SeriesNew run={run} seen={seenRun} kind={kind} onNew={newLook}/>:null;
   const heroView=run&&(<div className={`grid-hero gh2${heroPane==="stat"?" pane-stat":""}`}>
             <div className="panel hero-left">
               <Section title="Rank & Factions" help="b:rank"><PathPanel run={seenRun} onChangeElem={()=>setShowElemChange(true)} onBreakthrough={doBreakthrough}/></Section>
@@ -623,7 +624,7 @@ function App(){
                 {(()=>{const any=seenRun.equips.some(Boolean),ids=(offRef.current||[]).filter(Boolean),back=!any&&ids.length>0&&ids.every(id=>seenRun.inventory.some(x=>x.id===id));
                   return <button className="btn btn--sm gh-off" disabled={inCombat||!any&&!back} onClick={any?doUneqAll:doWearBack} title={back?"Wear the same pieces again":"Take off all six pieces"}>{back?"Wear again":"Take all off"}</button>})()}
                 <button className="btn btn--sm gh-adv" aria-label="Gear Advisor" onClick={()=>setShowEquipRec(true)}><span className="gh-lg">Gear Advisor</span><span className="gh-sm">Advisor</span></button></div>
-                <EquipPanel run={seenRun} dock={tab==="hero"&&dock} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
+                <EquipPanel run={seenRun} series={farmOn} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
               </div>
               {/* v1.1.2: upgrading opens over the screen, so nothing has to be scrolled to reach it */}
@@ -634,13 +635,13 @@ function App(){
                 onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/>}
             </div>
             <div className="panel hero-right"><div className="panel-t">Inventory</div>
-              <InvPanel run={seenRun} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
+              <InvPanel run={seenRun} fresh={fresh("equip")} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=seenRun.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook"&&!inKit(item))setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onAutoDis={onLive(setAutoDis)} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
             </div>
           </div>);
-  const artsView=run&&<ArtsView run={seenRun} locked={inCombat} tip={tip} onEquip={doEquip} onUneq={doUneqMartial} onLock={onLive(doToggleLockMartial)} onLockInv={doToggleLockInv}
+  const artsView=run&&<ArtsView run={seenRun} fresh={fresh("martial")} locked={inCombat} tip={tip} onEquip={doEquip} onUneq={doUneqMartial} onLock={onLive(doToggleLockMartial)} onLockInv={doToggleLockInv}
     onRead={t=>{const i=(seenRun.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}} onPickMerge={pickMerge} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} onPlan={onLive(setSkillPlan)}
     onBulkSell={doBulkSell} onAutoDis={onLive(setAutoDis)} onDismantle={idx=>{const item=seenRun.inventory[idx];if(item&&!inCombat&&!item.locked&&!inKit(item))setDismTarget({item,idx})}}/>;
   // dialogs both the run screen and the hub can open
@@ -724,8 +725,8 @@ function App(){
   if(screen==="run"&&run&&run.mode!=="camp"){
     return(<div className="menu-screen hub run-screen">
       <nav className="hub-nav" aria-label="Battle menu" style={{"--n":NAV_TABS.filter(tb=>tb.k!=="book"&&tabIn(run,tb.k)).length}}>
-        {NAV_TABS.filter(tb=>tb.k!=="book"&&tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab t-${tb.k}${tab===tb.k?" on":""}`} aria-label={tb.l} title={`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
-          <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span><kbd className="nav-k" data-notr>{tb.key}</kbd>
+        {NAV_TABS.filter(tb=>tb.k!=="book"&&tabIn(run,tb.k)).map(tb=><button key={tb.k} onClick={()=>goTab(tb.k)} className={`btn hub-tab t-${tb.k}${tab===tb.k?" on":""}${farmOn&&tb.k==="battle"?" sv-tab":""}`} aria-label={farmOn&&tb.k==="battle"?"Back to the series":tb.l} title={farmOn&&tb.k==="battle"?"Back to the series":`${tb.l} (${tb.key})`} aria-keyshortcuts={tb.key} aria-current={tab===tb.k?"page":undefined}>
+          <span className="ht-i">{tb.k==="battle"?NAV_ICON.battle:HUB_TABS.find(h=>h.k===tb.k)?.i}</span>{farmOn&&tb.k==="battle"?<SeriesTab run={run}/>:<React.Fragment><span className="ht-l">{tb.l}</span><span className="ht-s" aria-hidden="true" data-notr>{tb.k==="battle"?"Battle":HUB_TABS.find(h=>h.k===tb.k)?.s}</span></React.Fragment>}<kbd className="nav-k" data-notr>{tb.key}</kbd>
           <TabMark n={news[tb.k]}/></button>)}
         {navEnd}
       </nav>
@@ -746,7 +747,6 @@ function App(){
         </div>
       </div>
       {run.phase==="loot"&&lootWin&&<LootModal elem={run.elem?.id} loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
-      {farmOn&&tab!=="battle"&&tab!=="hero"&&dock}
       {run.phase==="farm_done"&&!stagePick&&<FarmDoneModal run={run} onMenu={onReturnMenu} onPick={farmOther} onAgain={farmAgain}/>}
       {run.phase==="dead"&&!askRestart&&!stagePick&&<DeathModal elem={run.elem?.id} stage={run.stage} farm={run.farm} mode={run.mode} onPick={farmOther} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={keepLog(run).filter(r=>r.lost).slice(-1)[0]}/>}
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}

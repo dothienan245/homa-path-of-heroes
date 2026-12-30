@@ -21,6 +21,9 @@ SOUND EFFECTS (assets/audio/sfx)
 - v1.1.0d: ui_*, loot, equip, book, save, wave, stage, level, rare rebuilt with tools/ui_render.py from Kenney RPG Audio
   (coins, books, leather) and Impact Sounds (bell → chiêng): single clinks cut out, pitched down, soft starts, low-passed
   near 3 kHz. kill, fuse and skill0-2 low-passed.
-- assets/audio/sfx/school/* — skill sounds per martial school (v1.1.0c).
+- assets/audio/sfx/art/* — one sound for each of the 36 skills, plus critical hit, rage and being hit (v1.1.7f).
+  Synthesised for Path of Heroes (© 2026 Đỗ Thiên Ân, see LICENSE), some with samples from Kenney Impact Sounds and RPG Audio (CC0),
+  slowed down and softened. Made with tools/sfx_skills.py.
+- assets/audio/sfx/school/* — skill sounds per martial school (v1.1.0c), only for tabs still open on v1.1.7e.
   *_b0, *_b1, *_ba: Kenney Impact Sounds / RPG Audio (CC0), re-pitched; *_ba with added reverb.
   *_x, *_xa, *_c: synthesised for Path of Heroes (© 2026 Đỗ Thiên Ân, see LICENSE). Made with tools/sfx_render.py.

@@ -28,13 +28,13 @@ function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose})
     <div className="wb-s">{(it.allSubStats||[]).map((x,k)=>k<vis?<span key={k}><span>{STAT_LABEL[x.key]}</span><b data-notr>{r1(subStatValue(it,x))}{x.rolls>0?` (${x.rolls})`:""}</b></span>:<span key={k} className="off"><span data-notr>??? (+12)</span></span>)}</div>
     <div className="wb-a"><button className="btn btn--s" onClick={()=>onSelectForUpgrade(it,fi)}><span className="ph-x">⚒ </span>Upgrade</button>
       <button className={`btn btn--s ${it.locked?"c-hp":""}`} disabled={locked} onClick={()=>onToggleLock(fi)}>{it.locked?"🔓 Unlock":"🔒 Lock"}</button>
-      <button className="btn btn--s btn--danger" disabled={locked} onClick={()=>onUneq(fi)}>✕ Unequip</button></div>
+      <button className="btn btn--s btn--danger" disabled={locked} onClick={()=>onUneq(fi)}><span className="ph-x">✕ </span><span>Unequip</span></button></div>
   </div>}
 function SetList({run}){
   const n={};run.equips.forEach(e=>{if(e&&e.setId)n[e.setId]=(n[e.setId]||0)+1});
   const L=Object.entries(n).map(([id,c])=>{const st=SET_MAP[id];const steps=[2,3,4,6].filter(k=>st&&st["b"+k]);return{id,st,c,got:steps.filter(k=>k<=c).pop(),nx:steps.find(k=>k>c)}}).filter(x=>x.st).sort((a,b)=>(b.got||0)-(a.got||0)||b.c-a.c);
   return <div className="set-list"><div className="wb-t">Gear sets</div>{L.length?L.map(x=>{const b=x.st["b"+(x.got||x.nx)];return <div key={x.id} className={`sl${x.got?" on":""}`}><span className="ico">{x.st.icon}</span><b>{x.st.name}</b><span className="sl-n" data-notr>{`${x.c}/${x.got&&!x.nx?x.got:x.nx}`}</span><span className="sl-d">{!x.got&&<span className="sl-w">{`From ${x.nx} pieces:`}</span>} <span>{b?.desc||""}</span></span></div>}):<div className="c-2">No set pieces worn</div>}</div>}
-function EquipPanel({run,dock,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,onSelChange}){
+function EquipPanel({run,series,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,onSelChange}){
   const[shown,setShown]=useState(null);const first=useRef(true);useEffect(()=>{if(first.current){first.current=false;return}onSelChange&&onSelChange()},[shown]);
   const fi0=shown?EQUIP_SLOTS.findIndex(x=>x.id===shown):-1,fi=fi0>=0&&run.equips[fi0]?fi0:-1;   // an empty slot has nothing to open
   const cell=id=>{const i=EQUIP_SLOTS.findIndex(x=>x.id===id),slot=EQUIP_SLOTS[i],e=run.equips[i];
@@ -43,7 +43,7 @@ function EquipPanel({run,dock,onUneq,onEquip,tip,locked,onToggleLock,onSelectFor
       onDouble={()=>{if(e&&!locked)onUneq(i)}} onClick={()=>{tip.hide();setShown(e&&shown!==id?id:null)}}
       onEnter={ev=>e&&fi!==i&&tip.show(ev,e)} onLeave={tip.hide}/>{!e&&<span className="gs-l">{slot.name}</span>}</div>};
   return <div className={`gear-doll${fi>=0?" has-sel":""}`}>
-    {locked&&(dock?<div className="gd-ser">{dock}<span className="fs-sm c-2">Look and compare; gear changes wait until the series ends</span></div>:<div className="fs-sm c-2 gd-wait">In combat: gear changes wait until the wave ends</div>)}
+    {locked&&<div className={`fs-sm c-2 gd-wait${series?" ph-x":""}`}>{series?"Look and compare; gear changes wait until the series ends":"In combat: gear changes wait until the wave ends"}</div>}
     <div className="gd-main">
       <div className="gd-col">{PD_L.map(cell)}</div>
       <div className="gd-fig"><HeroPic elem={run.elemId}/></div>
@@ -60,7 +60,7 @@ function SwapDiff({run,item}){
     ["CRT",Math.min(100,calcCritR(eq,run.buffs,run.mastery)),"%"],["CDM",calcCritD(eq,run.buffs,run.mastery),"%"],["EFF",calcEff(eq,run.buffs,run.mastery),"%"],["RES",calcEffRes(eq,run.buffs,run.mastery),"%"]];
   const a=f(run.equips),b=f(te);const pw=powerOf({...run,equips:te})-powerOf(run);
   const cls=d=>d>0?"up":d<0?"dn":"eq",sg=(d,u="")=>d?`${d>0?"+":"−"}${Math.abs(d)}${u}`:"–";
-  return <div className="swap-d"><div className="sw-p"><span>If worn</span><span><span>Power rating</span>{pw?<b className={cls(pw)} data-notr>{`${pw>0?"▲ ":"▼ "}${sg(pw)}`}</b>:<b className="eq">No change</b>}</span></div>
+  return <div className="swap-d"><div className="sw-p"><span className="ph-x">If worn</span><span><span>Power rating</span>{pw?<b className={cls(pw)} data-notr>{`${pw>0?"▲ ":"▼ "}${sg(pw)}`}</b>:<b className="eq">No change</b>}</span></div>
     <div className="sw-g">{a.map((x,i)=>{const d=Math.round((b[i][1]-x[1])*10)/10;return <div key={x[0]} className={cls(d)}><span>{x[0]}</span><b data-notr>{sg(d,x[2])}</b></div>})}</div></div>}
 
 // v1.0.9: the Items page of the bag — every consumable with its count and where it is used
@@ -131,7 +131,7 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
     </aside></div>,document.body)}
 // v1.1.4c: a long bag is drawn in portions. The first one fills the view in the frame the tab opens, the rest follows in the next moments
 function usePortions(n,first=42,step=36){const[k,setK]=useState(first);useEffect(()=>{if(k>=n)return;const t=setTimeout(()=>setK(k+step),k===first?200:24);return()=>clearTimeout(t)},[k,n]);return Math.max(k,first)}
-function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,onUnequipSlot,onSelChange,onAutoDis}){
+function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,onUnequipSlot,onSelChange,onAutoDis}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory}=run;
   const[subF,setSubF]=useState([]);const[mainF,setMainF]=useState("");   // v1.1.3h: main stat and substat are two filters, both always there
@@ -194,7 +194,7 @@ function InvPanel({run,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked
         :<button className="btn btn--sm" onClick={()=>setShowSell(true)}>🗑 Clear bag</button>}</div>
     </FilterSheet>}
     {view==="gear"&&<React.Fragment>
-      <div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>
+      <div className="dust-line"><div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>{fresh}</div>
       {!phone&&<div className="bag-f">
         <PickList value={tab} onPick={pickType} label="Filter by type" options={OPT.slot(typeCount)}/>
         <PickList value={mainF} onPick={setMainF} label="Filter by main stat" options={mainOpts}/>

@@ -13,7 +13,7 @@
   .hub-nav .hub-tab{flex-direction:row;justify-content:center;gap:8px;min-height:38px;padding:0 8px;white-space:nowrap}
   .hub-nav .ht-i{font-size:1.15rem}.hub-nav .hub-tab .nav-k{position:static;margin-left:4px}.hub-nav .btn .dot-new{top:4px;left:4px;right:auto}
   .hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-2) var(--sp-3)}
-  .enc--inline{height:calc(100dvh - 66px)}
+  .enc--inline{height:calc(var(--dvh) - 66px)}
 }
 @media (max-width:1290px) and (min-height:501px){.hub-nav .hub-tab .nav-k{display:none}}
 @media (max-width:1100px) and (min-width:721px) and (min-height:501px){.hub-nav .hub-tab{gap:6px;padding:0 4px;min-height:42px}}
@@ -21,7 +21,7 @@
 @media (max-width:1100px){.new-ver .nv-l{display:none}.new-ver{min-width:44px;font-size:1.25rem}}
 @media (max-height:500px) and (orientation:landscape){
   .hub>.hub-nav{grid-template-columns:minmax(0,1fr)}
-  .hub-view>.fac-screen,.hub-view>.enc{margin:4px 6px}.enc--inline{height:calc(100dvh - 10px)}.fac-screen{height:auto}
+  .hub-view>.fac-screen,.hub-view>.enc{margin:4px 6px}.enc--inline{height:calc(var(--dvh) - 10px)}.fac-screen{height:auto}
   .hub-char .hc-io{margin-top:auto}
   /* the foot of the rail: Settings without a frame, under a line */
   .hub>.hub-nav{display:flex;flex-direction:column;gap:2px;padding:3px 4px 0;overflow:hidden}.hub>.hub-nav .hub-tab{flex:1 1 0;min-height:0!important}

@@ -105,7 +105,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .log-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:0 8px;font-size:var(--fs-xs);background:transparent}
   .logpanel.panel.open{top:0;z-index:41}.logpanel.open>.log-toggle{position:absolute;top:2px;right:2px;z-index:1;width:40px;min-height:36px;justify-content:center;border:0;padding:0}.logpanel.open .log-tabs{flex-direction:row;padding-right:48px}
 }
-@media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(100dvh - 93px)}}
+@media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(var(--dvh) - 93px)}}
 /* a tall phone (only when "turn your phone" was passed): the skills over the card */
 @media (max-width:720px) and (min-height:501px){.battle-main{--base:236px}.cards{justify-self:stretch;width:auto;margin:0 8px 8px}.skills2{height:auto;margin:0 10px 126px 0;gap:10px}.logpanel.panel:not(.open){justify-self:start;margin:0 0 212px 10px}.unit{--rise:30}
   .skill2{flex-basis:76px;width:76px;height:76px}.boss-bar{top:58px;width:94%}}
@@ -130,7 +130,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .bag-dx{position:absolute;top:6px;right:6px}.bag-det>.row:nth-child(2){padding-right:36px}
 @media(min-width:1101px){.bag-det{bottom:calc(2px - var(--sp-3))}}
 @media (max-height:500px) and (orientation:landscape){.hero-right .bag-det{bottom:-6px}.bag-det{max-height:58dvh;padding:6px 8px;font-size:var(--fs-xs)}.bag-det .up-pic{flex-basis:44px;width:44px;height:44px}.bag-det .mb-2{margin-bottom:2px}.bag-det .mt-2{margin-top:4px}.bag-det .sub-l{display:inline-block;width:49%;box-sizing:border-box}
-  .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 14px)!important}}
+  .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(var(--dvh) - 14px)!important}}
 /* v1.1.3c: gear advisor — worn → suggested, as pictures */
 .adv .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
 .adv .adv-row{display:flex;align-items:center;gap:7px;padding:6px;min-width:0}

@@ -5,8 +5,13 @@
 <!-- v1.1.2f: the game has its own Vietnamese; a browser translation rewrites the page under React and crashes it (removeChild) -->
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.7e</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,viewport-fit=cover"/>
+<script>
+// v1.1.7f: which side the notch is on when the phone is held sideways (src/css/safe.css). 90 = turned left, the top of the phone is on the left
+(function(){var f=function(){var a=window.orientation;if(a===undefined)a=screen.orientation?screen.orientation.angle:0;a=(a+360)%360;var d=document.documentElement;
+  if(a===90)d.dataset.notch="left";else if(a===270)d.dataset.notch="right";else delete d.dataset.notch};f();addEventListener("orientationchange",f);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",f)})();
+</script>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7f</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>

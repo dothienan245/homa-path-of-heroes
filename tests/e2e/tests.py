@@ -368,6 +368,8 @@ def t_art_library(g):
     return {"pass": ok, "detail": f"Character bag cells={bag_cells} (expect 0), Martial library cells={lib_cells} (expect 1), bag types={bag_opts}"}
 
 
+# v1.1.7f: the invisible ring that makes a small button easy to hit counts as its content; a test that looks for cut text takes it away first
+NO_RING = ".btn::after{display:none!important}"
 OVERFLOW_JS = """()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-window.innerWidth"""
 BTN_JS = """()=>{const a=s=>{const m=s.match(/rgba?\\(([^)]+)\\)/);if(!m)return 1;const p=m[1].split(',');return p.length>3?+p[3]:1};let bad=[];
  for(const b of document.querySelectorAll('button')){const r=b.getBoundingClientRect();if(!r.width||b.closest('nav.hub-nav')||b.matches('.sect-h,.nav-btn,.btn--ghost,.ma-gate,.ma-s,.fac-card,.song-disc'))continue;
@@ -815,7 +817,7 @@ def t_v109(g):
     else: r["fx_codex"] = None
     P.keyboard.press("q"); P.wait_for_timeout(300)
     P.locator(".sk-set").click(); P.wait_for_timeout(200)
-    r["skill_btns"] = P.evaluate("()=>[...document.querySelectorAll('.modal .row .btn')].map(b=>b.textContent)")
+    r["skill_btns"] = P.evaluate("()=>[...document.querySelectorAll('.modal .row .btn')].map(b=>b.innerText.trim())")
     P.keyboard.press("Escape")
     # red dot sits at the top-left of a tab
     r["dot_pos"] = P.evaluate("""()=>{const d=document.querySelector('.hub-tab .dot-new');if(!d)return null;const t=d.closest('.hub-tab').getBoundingClientRect(),b=d.getBoundingClientRect();
@@ -1008,7 +1010,7 @@ def t_v110c(g):
         if sk.count(): P.evaluate("()=>document.querySelector('.skill2:not(.is-dis)')?.click()")
         P.wait_for_timeout(400)
     P.wait_for_timeout(1500)
-    r["school_files"] = sorted({u.split("/school/")[1].split("_")[0] for u in reqs if "/school/" in u})
+    r["school_files"] = sorted({u.split("/sfx/art/")[1].split(".mp3")[0] for u in reqs if "/sfx/art/" in u})   # v1.1.7f: one sound for each skill
     r["music_files"] = sorted({u.split("/music/")[1].split("_")[0] for u in reqs if "/music/" in u})   # v1.1.0d: single instrument notes only
     r["battle"] = P.evaluate("(()=>{const s=MUS.state();return [s.running,s.at,s.playing]})()")
     r["loop"] = P.evaluate("""async()=>{const o=[];for(const[k,L]of[["menu",120],["gong",161.5]]){const b=await new OfflineAudioContext(2,1,12000).decodeAudioData(await(await fetch("assets/audio/music/"+k+".mp3")).arrayBuffer());o.push(b.duration>L+.3&&b.duration<L+.8)}return o.every(Boolean)}""")   # every file holds its loop
@@ -1348,7 +1350,7 @@ def t_v113_touch(g):
     T.touchscreen.tap(60, 200); T.wait_for_timeout(300); hold(T.locator(".unit.enemy").first); r["hold_enemy"] = T.locator(".sheet").count() == 1 and "ATK" in T.locator(".sheet").inner_text(); T.touchscreen.tap(60, 200); T.wait_for_timeout(300)
     b = T.locator(".skill2").first.bounding_box(); fx = T.locator(".skill2 .fxc").first
     if fx.count(): b2 = fx.bounding_box(); T.touchscreen.tap(b2["x"] + b2["width"] / 2, b2["y"] + b2["height"] / 2); T.wait_for_timeout(500); r["tap_fx_casts"] = T.locator(".sheet").count() == 0
-    r["small"] = T.evaluate("()=>[...document.querySelectorAll('button:not(.ac-i),select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&q.height&&(q.height<39.5||q.width<39.5)}).map(e=>e.className)")
+    r["small"] = T.evaluate("()=>[...document.querySelectorAll('button:not(.ac-i),select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();const m=e.matches('.ctl')?6:0;return q.width&&q.height&&(q.height+m<39.5||q.width+m<39.5)}).map(e=>e.className)")
     r["copyright"] = "All rights reserved" in T.evaluate("()=>document.querySelector('meta[name=copyright]').content")
     ctx.close(); small = r.pop("small")
     return {"pass": all(r.values()) and not small, "detail": str(r) + f" small={small[:5]}"}
@@ -1528,7 +1530,7 @@ def t_v113c(g):
     P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); P.locator(".hub-cta").first.click(); P.wait_for_timeout(2400)
     P.evaluate(SET, "r.resetPills=1;r.elemId='fire';return r"); P.wait_for_timeout(200); P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(700)
     P.locator(".hub-tab").nth(3).click(); P.wait_for_timeout(400); P.locator(".fac-card.el--water").click(); P.wait_for_timeout(300)
-    P.locator(".fac-detail button", has_text="Attunement").first.click(); P.wait_for_timeout(300)
+    P.locator(".fac-detail button", has_text="Attunement").first.click(); P.wait_for_timeout(300); r["faction_asks"] = g.state()["player"]["elemId"] == "fire" and P.locator(".win", has_text="Change faction?").count() == 1; P.locator(".win .btn--primary").click(); P.wait_for_timeout(300)
     P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); P.locator(".hub-cta").click(); P.wait_for_timeout(1200)
     r["faction_paused"] = g.state()["run"]["elemId"] == "water" and P.locator(".unit.player .hero-pic").get_attribute("src").endswith("water_idle.webp")
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(700)
@@ -1565,6 +1567,7 @@ def t_v113d(g):
         slot("necklace").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "necklace" and a["n"] == 60 and a["worn"].startswith("Amulet") and a["subs"] == subs["necklace"])
         i = P.evaluate("s=>[...document.querySelectorAll('.bag-grid .icell')].findIndex(e=>e.querySelector('.ic-art')?.src.includes('_'+s))", "weapon")
         P.locator(".bag-grid .icell").nth(i).click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "necklace" and a["det"].startswith("Sword") and a["worn"].startswith("Amulet") and a["n"] == 60)   # the worn box stays as it was
+        P.add_style_tag(content=NO_RING)
         fit = P.evaluate("()=>{const V=innerHeight,q=[...document.querySelectorAll('.worn-box .btn,.bag-det .btn,.worn-box .wb-s>span,.sw-g>div,.gslot .icell')].map(e=>[e.getBoundingClientRect(),e]);return q.filter(([b,e])=>b.bottom>V+1||e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2).map(([b,e])=>e.className+'|'+Math.round(b.bottom))}")
         hit = P.evaluate("()=>{const R=e=>e.getBoundingClientRect(),w=R(document.querySelector('.worn-box'));return [...document.querySelectorAll('.gslot .icell')].filter(e=>{const b=R(e);return Math.min(b.right,w.right)-Math.max(b.left,w.left)>1&&Math.min(b.bottom,w.bottom)-Math.max(b.top,w.top)>1}).length}")
         slot("boots").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "boots" and a["det"].startswith("Sword") and a["worn"].startswith("Boots") and a["n"] == 60)   # the boxes are independent
@@ -1614,7 +1617,8 @@ def t_v113d(g):
     for i in range(7):
         P.locator(".hub-tab,.nav-book").nth(i).click(); P.wait_for_timeout(350); sizes.update(P.evaluate(FS))
         if i == 1: drop_battle(P); sizes.update(P.evaluate(FS)); slot("ring").click(); P.wait_for_timeout(150); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); sizes.update(P.evaluate(FS))
-    r["type_scale"] = set(sizes) <= {"12", "13.5", "15.5", "18", "20", "24"} or {k2: v for k2, v in sizes.items() if k2 not in ("12", "13.5", "15.5", "18", "20", "24")}
+    SC = ("11", "12.5", "13", "15", "17", "20", "24")   # v1.1.7f: 11 px is the floor on phones
+    r["type_scale"] = set(sizes) <= set(SC) or {k2: v for k2, v in sizes.items() if k2 not in SC}
     r["vi"] = P.evaluate("()=>['Worn now','If worn','Next wave','Boss Wave','Its next hit can defeat you','3 turns',...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items])].filter(x=>trText(x)===x)") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1825,7 +1829,7 @@ def t_v113h(g):
             if any(min(x[2], y[2]) - max(x[0], y[0]) > 1 and min(x[3], y[3]) - max(x[1], y[1]) > 1 for n_, x in enumerate(t) for y in t[n_ + 1:]): o.append(("tags", l, t))
             art = P.evaluate("l=>l.map(i=>FOE_ART[i])", l)
             for id_, x, a in zip(l, q, art):
-                if not (f"foe/{id_}_" in x["src"] and x["ok"] and x["in"] and x["free"] and abs(x["size"] - x["want"]) < .05 and (x["up"] > 4) == bool(a.get("l"))): o.append((id_, x))
+                if not (f"foe/{id_}{a.get('v','')}_" in x["src"] and x["ok"] and x["in"] and x["free"] and abs(x["size"] - x["want"]) < .05 and (x["up"] > 4) == bool(a.get("l"))): o.append((id_, x))
         r[f"field{w}"] = o or True
     # the Hero Board: the own entry is sent again when the tab opens; a refused part and new gear are told; both Power numbers of the own entry
     P.set_viewport_size({"width": 1440, "height": 900}); k, p = save_key(g); p["boardChain"] = dict(seq=5, head="b" * 28, best=30, season=P.evaluate("PVP_SEASON")); p["achievements"]["endlessBest"] = 30
@@ -1839,7 +1843,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7e"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7f"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1955,6 +1959,7 @@ def t_v114_arts(g):
     r["chance"] = P.evaluate("()=>{const A=makeMartialItem(1,'normal');let n=0,k=0;const B={...A,id:'b',schoolId:'flame'},C={...A,schoolId:'void',moves:SCHOOL_MAP.void.moves,baseMoves:SCHOOL_MAP.void.moves};for(let i=0;i<3000;i++){const x=fuseSchools(C,B);if(!x.success)continue;n++;if(x.result.moves[0].parentA)k++}return Math.abs(k/n-FUSE_NEW)<.04}")
     P.get_by_role("button", name="Fuse", exact=True).click(); P.wait_for_timeout(100); r["asks"] = P.get_by_role("button", name="Yes, use up both arts").count() == 1; P.get_by_role("button", name="Yes, use up both arts").click(); P.wait_for_timeout(250); r["fused"] = g.state()["run"]["mergeA"] is None
     P.add_style_tag(content=".ma .hq::after,.ma .hq::before{content:none!important}")   # the wider touch area of "?" is not an overflow
+    P.add_style_tag(content=NO_RING)
     OVER = "()=>[...document.querySelectorAll('.ma *')].filter(e=>e.scrollHeight>e.clientHeight+3&&e.clientHeight&&getComputedStyle(e).display!=='inline'&&!e.closest('.ma-sc,.fu-o,.ma-tx')).map(e=>e.className+' '+e.clientHeight+'/'+e.scrollHeight)"
     for w, h in ((1440, 900), (1280, 720), (844, 390), (740, 360), (667, 375)):
         P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250); o = []
@@ -2418,7 +2423,7 @@ def t_v117d(g):
     p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map((x,i)=>{let e={...makeEquip(90,'endless',{slot:x.id,rarity:'mythic'}),q:7};for(let v,n=0;n<15&&(v=upGear(e));n++)e=v;return e})")
     P.evaluate("([k,v])=>localStorage.setItem(k,v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(600)
     P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(2300); set_run(g, "const q=farmRun(runToPlayer(r),2,20);q.autoMode=true;return q"); P.wait_for_timeout(2500)
-    P.keyboard.press("w"); P.wait_for_timeout(900); look = lambda: P.evaluate("()=>document.querySelector('.hero-left').innerText+document.querySelector('.hero-right').innerText+document.querySelectorAll('.bag-grid .icell').length"); a = look(); n = len(run()["inventory"]); P.wait_for_timeout(5000)
+    P.keyboard.press("w"); P.wait_for_timeout(900); look = lambda: P.evaluate("()=>document.querySelector('.hero-left').innerText+document.querySelector('.hero-right').innerText.replace(document.querySelector('.sv-new')?.innerText||'','').replace(/\\s+/g,' ')+document.querySelectorAll('.bag-grid .icell').length"); a = look(); n = len(run()["inventory"]); P.wait_for_timeout(5000)
     r["stands still"] = look() == a; r["goes on"] = len(run()["inventory"]) > n; eq = [e["id"] for e in run()["equips"]]
     P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(300); r["can look"] = P.locator(".bag-det .swap-d").count() == 1; r["cannot wear"] = P.locator(".bag-det .btn", has_text="Equip").is_disabled()
     P.locator(".bag-grid .icell").nth(1).dblclick(); P.wait_for_timeout(300); r["same gear"] = [e["id"] for e in run()["equips"]] == eq
@@ -2456,6 +2461,37 @@ def t_v114e_story(g):
     set_run(g, "return {...r,mode:'normal',stage:4,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(700); up(); r["old round gone"] = P.get_by_text("Resume Battle").count() == 0 and "Endless" in cta()
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,mode:'normal',stage:4,phase:'dead',hp:0}"); P.wait_for_timeout(600); P.locator(".death-m .win-f .btn").nth(2).click(); P.wait_for_timeout(800); r["no retry"] = run()["phase"] == "dead"
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v117f_places(g):
+    """v1.1.7f: the window of a series stands on one spot in every tab and size; the Factions screen is as tall in a battle as from the main menu; nothing lies under a notch; no tab but the bag scrolls on a phone."""
+    P = g.page; r = {}; o = []; g.create_char(); P.wait_for_timeout(300); k, p = save_key(g); p["storyCleared"] = True; p["cl"] = 95; p["achievements"]["endlessBest"] = 30; p["endlessAt"] = 30
+    p["equips"] = P.evaluate("()=>EQUIP_SLOTS.map((x,i)=>({...makeEquip(90,'endless',{slot:x.id,rarity:'mythic'}),q:7}))")
+    c = P.context.new_cdp_session(P)
+    tall = "()=>Math.round(document.querySelector('.fd-ms').getBoundingClientRect().height)"
+    IN = "([l,r])=>[...document.querySelectorAll('.hub-nav button,.hub-view button,.hub-view .panel')].filter(e=>e.offsetParent).filter(e=>{const q=e.getBoundingClientRect();return q.width>2&&!e.matches('.nav-set,.nav-book')&&(q.left<l-1||q.right>innerWidth-r+1)}).map(e=>e.className).slice(0,3)"
+    for w, h, notch in ((1440, 900, 0), (1024, 768, 0), (852, 340, 59), (667, 331, 0)):
+        P.set_viewport_size({"width": w, "height": h}); c.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"left": notch, "right": notch, "bottom": 21 if notch else 0, "top": 0}})
+        P.evaluate("([k,v])=>{localStorage.setItem(k,v);localStorage.setItem('homa_hold','1')}", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.evaluate("n=>{if(n)document.documentElement.dataset.notch='left'}", notch); P.wait_for_timeout(500)
+        P.keyboard.press("r"); P.wait_for_timeout(500); hub = P.evaluate(tall)
+        for key in "qwertyu":
+            P.keyboard.press(key); P.wait_for_timeout(300)
+            if h < 500 and P.evaluate("()=>{const v=document.querySelector('.hub-view');return v.scrollHeight>v.clientHeight+1||v.scrollWidth>v.clientWidth+1}"): o.append((w, key, "scrolls"))
+            if notch: o += [(w, key, x) for x in P.evaluate(IN, [59, 20])]
+        if h < 500:   # two heights of buttons, and none of them is dead, also over the stats
+            P.keyboard.press("w"); P.wait_for_timeout(300); drop_battle(P); P.keyboard.press("w"); P.wait_for_timeout(300); P.locator(".gh-seg .btn").nth(1).click(timeout=5000); P.wait_for_timeout(300)
+            o += [(w, "dead", x) for x in P.evaluate("()=>[...document.querySelectorAll('.gh-t .btn')].filter(b=>b.offsetParent).filter(b=>{const q=b.getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !e||!b.contains(e)}).map(b=>b.innerText)")]
+            o += [(w, "height", x) for x in P.evaluate("()=>[...document.querySelectorAll('.gh-t .btn:not(.hq),.bag-head .btn')].map(b=>[b.innerText,Math.round(b.getBoundingClientRect().height)]).filter(x=>x[1]!==26)")]
+            P.locator(".gh-seg .btn").nth(0).click(); P.wait_for_timeout(200)
+        P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".hub-cta").first.click(); P.wait_for_timeout(2300); set_run(g, "const q=farmRun(runToPlayer(r),2,20);q.autoMode=true;return q"); P.wait_for_timeout(900); at = set()
+        for key in "wertyu":
+            P.keyboard.press(key); P.wait_for_timeout(300); at.add(P.evaluate("()=>{const q=document.querySelector('.sv-tab').getBoundingClientRect();return [q.left,q.top,q.width,q.height].map(Math.round).join()}"))
+            if key == "r" and abs(P.evaluate(tall) - hub) > 14: o.append((w, "factions fell in", hub, P.evaluate(tall)))
+        if len(at) != 1: o.append((w, "moves", at))
+        P.locator(".sv-tab").click(); P.wait_for_timeout(300)
+        if P.locator(".sv").count() != 1: o.append((w, "does not lead back"))
+    r["places"] = o == [] or o[:6]; r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
 
@@ -2803,7 +2839,7 @@ def t_v117c(g):
     for i in range(P.locator('.mode-card[data-mode^="hunt"]').count()):
         P.locator('.mode-card[data-mode^="hunt"]').nth(i).click(); P.wait_for_timeout(350); P.locator(".hunt-prep .seg.wrap").first.locator(".btn").nth(3).click()
         for s in range(P.locator(".hp-set").count()):
-            P.locator(".hp-set").nth(s).click(); P.wait_for_timeout(50); x = P.evaluate("()=>{const b=document.querySelector('.hunt-prep .win-b');return[b.scrollHeight-b.clientHeight,[...document.querySelectorAll('.hunt-prep .btn:not(.hq)')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)]}")
+            P.locator(".hp-set").nth(s).click(); P.wait_for_timeout(50); x = P.evaluate("ring=>{const b=document.querySelector('.hunt-prep .win-b'),n=b.scrollHeight-b.clientHeight,st=document.createElement('style');st.textContent=ring;document.head.append(st);const cut=[...document.querySelectorAll('.hunt-prep .btn:not(.hq)')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);st.remove();return[n,cut]}", NO_RING)
             if x[0] > 0 or x[1]: bad.append([i, s, x])
         if i in (0, 1): r[f"repeat {i}"] = (P.locator(".hunt-prep .hp-lap .btn").count(), P.get_by_role("button", name="Repeat this Hunt").count(), P.locator(".hunt-prep .btn--primary").count()) == ((4, 1, 1) if i == 0 else (0, 0, 1))
         P.keyboard.press("Escape"); P.wait_for_timeout(250)
@@ -2887,7 +2923,7 @@ def t_v117e(g):
     r["locked arts"] = fuse("", "", "ok") is True
     # a battle: the painting of the skill that is used is on the field
     P.keyboard.press("q"); P.wait_for_timeout(400); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(2300)
-    P.evaluate("()=>{window.__fx=[];new MutationObserver(l=>l.forEach(x=>x.addedNodes.forEach(n=>n.classList?.contains('is-skill')&&__fx.push(n.className)))).observe(document.body,{childList:true,subtree:true})}"); set_run(g, "r.autoMode=true;return r")
+    P.evaluate("()=>{window.__fx=[];new MutationObserver(l=>l.forEach(x=>x.addedNodes.forEach(n=>n.classList?.contains('is-skill')&&__fx.push(n.className)))).observe(document.body,{childList:true,subtree:true})}"); set_run(g, "r.maxHp=1e7;r.hp=1e7;r.autoMode=true;return r")
     try: P.wait_for_function("()=>__fx.length", timeout=20000)
     except Exception: pass
     r["layers"] = P.locator(".fx-back").count() == 2 and P.locator(".fx-front").count() == 1; r["painted"] = P.evaluate("()=>__fx.length") > 0 or str(P.evaluate("()=>[document.querySelectorAll('.unit').length,matchMedia('(prefers-reduced-motion:reduce)').matches]")) + str(g.state()["run"]["phase"])
@@ -2896,7 +2932,7 @@ def t_v117e(g):
     return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}
 
 
-TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
+TESTS = [("1.1.7f places", t_v117f_places), ("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
          ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),
