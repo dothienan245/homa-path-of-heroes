@@ -1,0 +1,35 @@
+/* v1.1.7f — phones: the size of every button follows its words (11 px). Two heights only: 26 px for a choice, 30 px for the one that decides and for a list that opens (it cannot carry a ring); 9 and 14 px beside the words.
+   A button is as wide as its words need, not as its column. The finger gets more than is drawn: an invisible ring of 7 px above and below, and rows of buttons stand 34 px apart */
+@media (max-height:500px) and (orientation:landscape){
+  :root{--bh:26px;--bl:30px}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(.btn,.plist){min-height:var(--bh)!important}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(select,.plist),.hub-view .cx-br :is(.cx-it,.cx-card).btn,.hub-view .enc--inline :is(.cx-it,.cx-card).btn{min-height:var(--bl)!important}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),summary){min-height:var(--bh)!important}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(.btn--icon,.btn--sm,.btn-xs){min-width:var(--bh)}
+  :where(.hub-view:not(.rv-battle),.win,.fsheet) :where(.btn){position:relative}
+  :where(.hub-view:not(.rv-battle),.win,.fsheet) :where(.btn:not(.hb-row,.mode-card,.shop-set,.fu-s,.fu-c,.ma-s,.ma-gate,.cs-art,.bl-opt,.cx-it,.cx-card,.hq))::after{content:"";position:absolute;inset:-7px -2px}
+  /* the one that decides */
+  .modal.win>.win-f .btn,.fsheet-f .btn,.hub-view .hub-cta,.hub-view .shop-sum>.btn,.hub-view .ma .ma-in>.ma-rd .btn,.hub-view .fd-join>.btn,.hub-view .sea-go,.sv .btn{min-height:var(--bl)!important}
+  .modal.win>.win-f .btn{padding:0 14px}.modal.win>.win-f{padding-top:5px;padding-bottom:5px}.hub-view .hub-cta{padding:0 14px}
+  /* windows */
+  .modal.win>.modal-h{padding-top:4px;padding-bottom:3px;min-height:0}.modal.win>.modal-h .win-x,.fsheet .btn--icon{min-height:28px!important;width:28px;min-width:28px!important;padding:0}
+  .win .win-b .btn.hq,.modal.win>.modal-h .hq{width:24px;height:24px;min-width:24px;min-height:24px!important}
+  .win .stp-n .sp-st{min-width:36px;min-height:var(--bl)!important;padding:0 6px}.hp-sets,.hp-seals{gap:8px 5px}.hunt-prep .hp-set.btn,.hunt-prep .hp-seal.btn{min-height:var(--bh)!important;padding:0 7px}
+  .win .advp .adv-ch{gap:8px 6px}.win .advp-b{gap:8px 6px}.advp-g{padding:3px 0 4px}.ff-c{gap:8px 5px}.fsheet .ff-c .btn{padding:0 8px}.fsheet-f{padding-top:6px;padding-bottom:calc(6px + var(--sb))}.fsheet-f .btn.f1{flex:none;margin-left:auto;padding:0 18px}
+  .set-modal .set-2 .btn,.set-modal .vol-num input{min-height:var(--bh)!important}.set-modal .set-2 .btn{padding:0 9px}.set-modal .set-links{gap:8px 6px}
+  :where(.hunt-prep,.advp) :where(.btn)::after{inset:-4px -2px}   /* a longer ring of the last row would make the window scroll */
+  /* adventure */
+  .hub-char .hc-bless{width:auto;align-self:flex-start;padding:0 12px}.hc-io{display:flex;gap:6px}.hc-io .btn{padding:0 9px}
+  /* gear */
+  .sv .btn{position:relative}.sv .btn::after{content:"";position:absolute;inset:-5px}
+  .gh2 .gh-t .btn{padding:0 7px}.gh2 .kit .seg .btn{min-width:28px;padding:0}:root[data-notch] .gh2 .gh-t .btn{padding:0 6px}:root[data-notch] .gh2 .kit .seg .btn{padding:0}
+  .gh2 .hero-left .row.col>.btn:only-of-type{align-self:center;padding:0 18px}.gh2.pane-stat .gh-t .btn{pointer-events:auto}   /* the loadouts, Take all off and the Advisor were dead while the stats were open */
+  .gh2 .gh-t>.gh-off{min-width:5.7em}:lang(en) .gh2 .gh-t>.gh-off{min-width:7em}
+  /* martial arts */
+  .ma-tabs .btn{padding:0 9px}.ma .ma-in>.ma-rd{flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;text-align:left}.ma .ma-in>.ma-rd .btn{flex:none;padding:0 14px}.ma-none~.btn{align-self:center}.ma .sp-row .sel{justify-self:end;width:auto;padding:0 6px}
+  /* shop */
+  .shop-ch{gap:8px}.shop-mat .btn{padding:0 8px}.shop-sum>.btn{margin-top:auto;align-self:center;padding:0 22px}
+  /* battle: icons and speed. The ring closes the gap between them */
+  .controls{gap:6px}.controls .ctl,.controls .ctl.auto{min-width:34px!important;min-height:34px!important;padding:0 5px;position:relative}.controls .ctl::after{content:"";position:absolute;inset:-3px}
+}
+@media (max-height:500px) and (max-width:720px) and (orientation:landscape){.gh2 .gh-t .btn{padding:0 5px}.ma .ma-in>.ma-rd{flex-direction:column;align-items:flex-start;gap:2px}}

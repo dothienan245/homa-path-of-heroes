@@ -35,7 +35,7 @@
 /* phones: header and tabs in one line, the three skills in a column, everything in one screen */
 .ma.ph{grid-template-columns:minmax(0,1fr)}
 @media (max-height:500px) and (orientation:landscape){
-  .hub-view>.ma,.ma{margin:4px 6px;height:calc(100dvh - 10px)}.ma>.panel{gap:6px;padding:7px 8px;overflow:hidden}.ma-top{gap:8px;flex-wrap:nowrap}.ma-h{flex:1 1 0;gap:8px}.ma-h .art-tile{display:none}.ma-n{font-size:var(--fs-md)}.ma-m{font-size:var(--fs-xs);gap:7px;margin-top:0;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .hub-view>.ma,.ma{margin:4px 6px;height:calc(var(--dvh) - 10px)}.ma>.panel{gap:6px;padding:7px 8px;overflow:hidden}.ma-top{gap:8px;flex-wrap:nowrap}.ma-h{flex:1 1 0;gap:8px}.ma-h .art-tile{display:none}.ma-n{font-size:var(--fs-md)}.ma-m{font-size:var(--fs-xs);gap:7px;margin-top:0;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
   .ma-tabs .btn{padding:0 9px;min-height:38px;font-size:var(--fs-sm)}
   .ma-bd{display:grid;grid-template-columns:minmax(150px,.52fr) minmax(0,1.5fr);gap:8px}.ma-sk{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}.ma-s{min-height:0;padding:4px 8px;gap:8px}.ma-si{font-size:1.6rem}.ma-sn{font-size:var(--fs-sm);gap:0}.ma-lv{font-size:var(--fs-md)}
   .ma-pg{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px}.ma-in{display:contents}.ma-tx{grid-row:1;font-size:var(--fs-xs);line-height:1.35;max-height:4.1em;overflow:auto}.ma-dl{display:none}.ma-br{grid-row:2;padding:6px;gap:5px}.ma-rd{grid-row:3;margin:0;flex-direction:row;align-items:center;gap:8px;text-align:left}.ma-rd .btn{min-height:38px;flex:0 0 auto}

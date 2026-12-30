@@ -28,7 +28,7 @@ function ShopView({player,onBuy}){
       <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy({buy:{rarity:rar,slot,setId:set}},price)}>{`Buy · ✦${price}`}</button></div>
     <div className="panel shop-m"><div className="panel-t">Materials</div>
       <div className="shop-mats">{SHOP_MATS.map(x=><div key={x.k} className="inset shop-mat"><span className="fs-lg">{x.i}</span><span className="f1"><span>{x.n}</span><span className="fs-xs c-2">{`×${ownedMat(player,x.k)}`}</span></span>
-          <button className="btn btn--sm" disabled={ess<x.p} onClick={()=>onBuy(x.make(),x.p)}>{`Buy · ✦${x.p}`}</button></div>)}</div>
+          <button className="btn btn--sm" disabled={ess<x.p} onClick={()=>onBuy(x.make(),x.p)} aria-label={`Buy · ✦${x.p}`}><span className="ph-x">{`Buy · ✦${x.p}`}</span><span className="ph-o" aria-hidden="true" data-notr>{`✦${x.p}`}</span></button></div>)}</div>
     </div>
   </div>;
 }

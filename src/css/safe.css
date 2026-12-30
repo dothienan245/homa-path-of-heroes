@@ -1,0 +1,14 @@
+/* v1.1.7f — screens with a notch or an island (iPhone held sideways). The page is drawn from edge to edge (viewport-fit=cover); what is read or pressed stays inside.
+   iOS reports the same width on both sides, though only one side has the notch: data-notch (page.html) says which, and the other side gives most of its share back */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:max(0px,env(safe-area-inset-bottom,0px) - 8px);
+  --dvh:calc(100dvh - var(--st) - var(--sb));--dvw:calc(100vw - var(--sl) - var(--sr))}
+:root[data-notch="left"]{--sr:min(env(safe-area-inset-right,0px),20px)}:root[data-notch="right"]{--sl:min(env(safe-area-inset-left,0px),20px)}
+.menu-screen:not(.hub),.hub{padding-top:var(--st)}
+.ovl{padding:var(--st) var(--sr) var(--sb) var(--sl)}.sheet{padding-right:var(--sr)!important}
+.hub>.hub-view{padding-right:var(--sr);padding-bottom:var(--sb)}
+html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px + var(--sb))}
+@media (max-height:500px) and (orientation:landscape){
+  .hub{grid-template-columns:calc(56px + var(--sl)) minmax(0,1fr)}.hub>.hub-nav{padding-left:calc(4px + var(--sl));padding-bottom:calc(var(--sb)*.6)}.hub-nav .nav-end{margin-left:calc(-4px - var(--sl));padding-left:var(--sl)}
+  html[data-tabs="compact"] .hub{grid-template-columns:calc(44px + var(--sl)) minmax(0,1fr)}html[data-tabs="hidden"]:not(.tabs-open) .hub{grid-template-columns:var(--sl) minmax(0,1fr)}
+}
+@media (max-height:500px) and (min-width:800px) and (orientation:landscape){html:not([data-tabs="compact"]):not([data-tabs="hidden"]) .hub,html[data-tabs="hidden"].tabs-open .hub{grid-template-columns:calc(80px + var(--sl)) minmax(0,1fr)}.hub>.hub-nav{padding-inline:calc(4px + var(--sl)) 4px}}

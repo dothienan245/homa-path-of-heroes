@@ -6,8 +6,13 @@
 <!-- v1.1.2f: the game has its own Vietnamese; a browser translation rewrites the page under React and crashes it (removeChild) -->
 <meta name="google" content="notranslate"/>
 <link rel="manifest" href="manifest.webmanifest"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.7e</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,viewport-fit=cover"/>
+<script>
+// v1.1.7f: which side the notch is on when the phone is held sideways (src/css/safe.css). 90 = turned left, the top of the phone is on the left
+(function(){var f=function(){var a=window.orientation;if(a===undefined)a=screen.orientation?screen.orientation.angle:0;a=(a+360)%360;var d=document.documentElement;
+  if(a===90)d.dataset.notch="left";else if(a===270)d.dataset.notch="right";else delete d.dataset.notch};f();addEventListener("orientationchange",f);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",f)})();
+</script>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7f</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#f3ecdd"/>
@@ -106,6 +111,8 @@ body{color:var(--text);font-family:var(--font);font-size:var(--fs-md);line-heigh
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:3px}
 input,select,textarea{font-family:var(--font);font-size:var(--fs-sm);color:var(--text);background:var(--inset);border:1px solid var(--line);border-radius:var(--rad-s);min-height:var(--h-ctl-s);padding:0 var(--sp-2)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* iOS makes text larger by itself when the phone is turned sideways; buttons then ran out of their frames */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.ph-o{display:none}
 /* layer 0 — the world behind every screen */
 .world{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 35%,#1c1f36 0%,var(--world) 55%,var(--world-0) 100%)}
 .world::after{content:"";position:absolute;inset:0;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .7 0 0 0 0 .31 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -987,7 +994,7 @@ html[data-motion="full"] .fade-in{animation-duration:var(--t-base)}
   /* Character and Martial Arts: three columns that each scroll on their own, instead of one long page */
   .grid-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.15fr)!important;gap:6px;padding:4px 0}
   .grid-hero>.hero-right{grid-column:auto!important}
-  .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 10px)!important;overflow:auto;min-height:0}
+  .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(var(--dvh) - 10px)!important;overflow:auto;min-height:0}
   .menu-body{padding:4px 6px;gap:6px}.sect-h{min-height:26px;font-size:var(--fs-xs)}.sect{padding:2px 0}
 }
 
@@ -1167,7 +1174,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .log-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:0 8px;font-size:var(--fs-xs);background:transparent}
   .logpanel.panel.open{top:0;z-index:41}.logpanel.open>.log-toggle{position:absolute;top:2px;right:2px;z-index:1;width:40px;min-height:36px;justify-content:center;border:0;padding:0}.logpanel.open .log-tabs{flex-direction:row;padding-right:48px}
 }
-@media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(100dvh - 93px)}}
+@media (max-width:1100px) and (min-height:501px){.battle{min-height:calc(var(--dvh) - 93px)}}
 /* a tall phone (only when "turn your phone" was passed): the skills over the card */
 @media (max-width:720px) and (min-height:501px){.battle-main{--base:236px}.cards{justify-self:stretch;width:auto;margin:0 8px 8px}.skills2{height:auto;margin:0 10px 126px 0;gap:10px}.logpanel.panel:not(.open){justify-self:start;margin:0 0 212px 10px}.unit{--rise:30}
   .skill2{flex-basis:76px;width:76px;height:76px}.boss-bar{top:58px;width:94%}}
@@ -1192,7 +1199,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .bag-dx{position:absolute;top:6px;right:6px}.bag-det>.row:nth-child(2){padding-right:36px}
 @media(min-width:1101px){.bag-det{bottom:calc(2px - var(--sp-3))}}
 @media (max-height:500px) and (orientation:landscape){.hero-right .bag-det{bottom:-6px}.bag-det{max-height:58dvh;padding:6px 8px;font-size:var(--fs-xs)}.bag-det .up-pic{flex-basis:44px;width:44px;height:44px}.bag-det .mb-2{margin-bottom:2px}.bag-det .mt-2{margin-top:4px}.bag-det .sub-l{display:inline-block;width:49%;box-sizing:border-box}
-  .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 14px)!important}}
+  .hub-view>.grid-hero{margin:4px 6px}.grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(var(--dvh) - 14px)!important}}
 /* v1.1.3c: gear advisor — worn → suggested, as pictures */
 .adv .adv-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:6px;max-height:none}
 .adv .adv-row{display:flex;align-items:center;gap:7px;padding:6px;min-width:0}
@@ -1285,16 +1292,16 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .gh2>.hero-left{display:none}.gh2.pane-stat>.hero-left{display:block;grid-column:1;grid-row:1;z-index:2;padding-top:50px}.gh2.pane-stat .gear-doll{visibility:hidden}.gh2>.hero-mid{grid-column:1;grid-row:1}.gh2.pane-stat>.hero-mid{z-index:3;pointer-events:none}.gh2.pane-stat .gh-seg{pointer-events:auto}
   .gh2.pane-stat>.hero-mid>.panel{background:none;border-color:transparent;box-shadow:none}
   .gh-seg{display:inline-flex}.gh-tt{display:none}}
-@media (max-width:1100px) and (min-height:501px){.gd-main{--gc:78px;flex:0 0 clamp(300px,calc(100dvh - 443px),420px);padding:0 4px}.gd-low{flex-basis:232px}}
+@media (max-width:1100px) and (min-height:501px){.gd-main{--gc:78px;flex:0 0 clamp(300px,calc(var(--dvh) - 443px),420px);padding:0 4px}.gd-low{flex-basis:232px}}
 @media (max-width:720px) and (min-height:501px){.gh2{grid-template-columns:minmax(0,1fr)!important}.gh2>.hero-right{grid-row:2}}
 @media (max-height:500px) and (orientation:landscape){
-  .gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(100dvh - 14px)}
+  .gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(var(--dvh) - 14px)}
   .gh2>.hero-mid{overflow:hidden!important;display:flex}.gh2>.hero-mid>.panel{padding:4px 6px;flex:1;min-height:0}.gh-t{margin:0 0 3px}.gh-seg .btn{padding:0 12px}
-  .gd-main{--gc:clamp(50px,min(calc((100dvh - 100px)/3),8.1vw),84px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gslot .icell{border-width:2px!important}
+  .gd-main{--gc:clamp(50px,min(calc((var(--dvh) - 100px)/3),calc(var(--dvw)*.081)),84px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gslot .icell{border-width:2px!important}
   .gslot .ic-lv{font-size:var(--fs-xs);padding:2px 5px}.gslot .ic-set{font-size:1.125rem;padding:3px 5px}
   .gd-low{gap:4px}.set-list{flex-direction:row;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.set-list>.wb-t,.sl-d{display:none}.sl{display:flex;gap:5px;padding:1px 8px;white-space:nowrap;border-radius:12px;align-items:center}.sl .ico{font-size:.875rem}
   /* a chosen piece opens between the two columns, where the figure stands: no slot is covered and none moves (a double-click must hit the same slot twice) */
-  .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((100dvh - 100px)/3),8.1vw),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
+  .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((var(--dvh) - 100px)/3),calc(var(--dvw)*.081)),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
   .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
   .gh2 .bag-det{gap:3px;max-height:68dvh;padding:5px 8px}.gh2 .bag-det>.row:last-child .btn{padding:0 4px;white-space:nowrap}.gh2 .bag-det .wb-s{gap:0 16px}.gh2 .bag-det>.row:nth-child(2){padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 8px;grid-template-columns:repeat(4,minmax(max-content,1fr))}}
@@ -1324,18 +1331,16 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .sl:not(.on) .sl-d{opacity:.86}.sl-w{color:var(--gold-text,var(--text-2));font-weight:700}.sl.on .sl-d{font-weight:700}
 .gd-wait{padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);text-align:center}
 @media (max-width:1100px) and (min-width:721px) and (min-height:501px){.gh2{align-items:stretch}}
-/* the hero tab holds the line of a running series itself: at the edge of the screen it lay on the buttons of the chosen piece */
-.gd-ser{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.gd-ser .sv-dk{position:static}.gd-ser .btn{box-shadow:none}
-@media (max-height:500px){.view>.sv-dk .hp-r,.run-screen>.sv-dk .hp-r{display:none}.gd-wait{padding:1px 8px;line-height:1.25}.gd-ser{gap:4px}.gd-ser>span{display:none}.gd-ser .btn{min-height:40px}}
+@media (max-height:500px){.gd-wait{padding:1px 8px;line-height:1.25}}
 .wb-n .wb-w,.icell .ic-lv{font-size:max(12px,var(--fs-2xs))}.bag-f>.plist{flex:1 1 30%}
 @media (pointer:coarse){.gh2 .bag-det .det-bk{min-width:40px}.ff-c .btn,.ff-clean .btn,.clean-bar .btn{min-height:40px}}
 @media (max-width:1100px) and (min-height:501px){.gh2 .bag .bag-det{height:auto;min-height:var(--det-h);bottom:6px}}
 /* ===== v1.1.4: one ruler =====
    --mt is one metre in pixels, --m the height of a picture in metres, from field.jsx. v1.1.4b: a metre is the same in every battle: as long as the tallest
-   creature of the game (--tall, 4.6 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
+   creature of the game (--tall, 4.4 m) needs to stand between the cards and the upper edge. Nothing on the field changes size between stages and modes.
    The hero's picture has a margin (its body is 94.7% of it, the feet 2.2% above its lower edge), so it is drawn a little larger and lower to match. */
 .unit.player,.unit.rival,.unit.rival.boss,.unit.clone{--m:1.795}
-.unit{--tall:4.6;--mt:min(187px,9.2*var(--cw),(100*var(--ch) - var(--base,60px) - .08*var(--rz) - 4px)/(var(--tall)*.992))}
+.unit{--tall:4.4;--mt:min(187px,9.2*var(--cw),(100*var(--ch) - var(--base,60px) - .08*var(--rz) - 4px)/(var(--tall)*.992))}
 /* the bar of a boss stands on the left, over the hero's side, so a tall boss has the whole height on the right */
 .giant .boss-bar{left:10px;transform:none}
 .unit.player .hero-pic,.unit.rival .hero-pic,.unit.clone .hero-pic{margin-bottom:calc(var(--u)*-.022)}
@@ -1350,7 +1355,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* a creature smaller than a fingertip can still be tapped */
 .unit.enemy.pic::after{content:"";position:absolute;inset:min(0px,(100% - 46px)/2)}
 .unit.enemy.pic.boss::before{width:92%;height:calc(var(--u)*.11);bottom:calc(var(--u)*-.03)}
-.foe-pic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.foe-pic{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .unit.pic:not(.fly) .an-idle{animation:heroBreath 4.6s ease-in-out infinite}
 .unit.pic.acted .u-sprite{filter:brightness(1.12)}
 /* the element beside a name or a bar */
@@ -1556,7 +1561,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 /* phones: header and tabs in one line, the three skills in a column, everything in one screen */
 .ma.ph{grid-template-columns:minmax(0,1fr)}
 @media (max-height:500px) and (orientation:landscape){
-  .hub-view>.ma,.ma{margin:4px 6px;height:calc(100dvh - 10px)}.ma>.panel{gap:6px;padding:7px 8px;overflow:hidden}.ma-top{gap:8px;flex-wrap:nowrap}.ma-h{flex:1 1 0;gap:8px}.ma-h .art-tile{display:none}.ma-n{font-size:var(--fs-md)}.ma-m{font-size:var(--fs-xs);gap:7px;margin-top:0;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .hub-view>.ma,.ma{margin:4px 6px;height:calc(var(--dvh) - 10px)}.ma>.panel{gap:6px;padding:7px 8px;overflow:hidden}.ma-top{gap:8px;flex-wrap:nowrap}.ma-h{flex:1 1 0;gap:8px}.ma-h .art-tile{display:none}.ma-n{font-size:var(--fs-md)}.ma-m{font-size:var(--fs-xs);gap:7px;margin-top:0;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
   .ma-tabs .btn{padding:0 9px;min-height:38px;font-size:var(--fs-sm)}
   .ma-bd{display:grid;grid-template-columns:minmax(150px,.52fr) minmax(0,1.5fr);gap:8px}.ma-sk{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}.ma-s{min-height:0;padding:4px 8px;gap:8px}.ma-si{font-size:1.6rem}.ma-sn{font-size:var(--fs-sm);gap:0}.ma-lv{font-size:var(--fs-md)}
   .ma-pg{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px}.ma-in{display:contents}.ma-tx{grid-row:1;font-size:var(--fs-xs);line-height:1.35;max-height:4.1em;overflow:auto}.ma-dl{display:none}.ma-br{grid-row:2;padding:6px;gap:5px}.ma-rd{grid-row:3;margin:0;flex-direction:row;align-items:center;gap:8px;text-align:left}.ma-rd .btn{min-height:38px;flex:0 0 auto}
@@ -1612,7 +1617,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .cs-ai{font-size:1.75rem;line-height:1}.btn.cs-art.on{background:var(--gold-wash);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .cs-sk{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm);line-height:1.4;padding-top:10px;border-top:1px solid var(--line)}.cs-sk>div{display:flex;justify-content:space-between;gap:8px}
 @media (max-height:500px) and (orientation:landscape){
-  .cs-open{--ring:min(100dvh - 162px,38vw);gap:6px 12px;grid-template-columns:auto minmax(0,1fr)}.cs-win .win-b{padding-bottom:8px}
+  .cs-open{--ring:min(var(--dvh) - 162px,38vw);gap:6px 12px;grid-template-columns:auto minmax(0,1fr)}.cs-win .win-b{padding-bottom:8px}
   .cs-rb{gap:4px}.penta-legend{font-size:var(--fs-2xs);gap:10px}
   .cs-side{gap:6px}.cs-fac{gap:5px;padding:7px 10px;border-top-width:3px}.cs-fac-h{gap:8px}.cs-fac-h b{font-size:var(--fs-md)}.cs-fac p{font-size:var(--fs-xs);line-height:1.35}
   .fac-bars{gap:1px}.fb-pips i{height:5px;width:18px}
@@ -1636,6 +1641,8 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .fd-line{margin:0;line-height:1.5}
 .fd-join{display:flex;flex-direction:column;gap:6px;margin-top:auto}
 .fd-t{min-width:0}
+/* v1.1.7f: opened during a battle or a series, the screen had no height of its own on phones and tablets and fell in: the ten steps lay on one another */
+@media (max-width:1100px),(max-height:500px){.rv-faction{display:flex;flex-direction:column}.rv-faction>.view{flex:1 0 auto;display:flex;flex-direction:column;box-sizing:border-box}.rv-faction .fac-screen{flex:1 0 auto;width:100%}}
 /* v1.1.4: season boss and profile pictures */
 :root{--el-void:#6b52b0}[data-theme="kim-da"]{--el-void:#a992ec}.el--void{--cat:var(--el-void)}
 .sea-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:8px 12px;border:1px solid var(--el-void);border-left-width:5px;border-radius:var(--rad-m);background:color-mix(in srgb,var(--el-void) 12%,var(--panel));text-align:left}
@@ -1806,7 +1813,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media(min-width:961px) and (min-height:501px) and (max-height:680px){.ma-sk{grid-template-rows:repeat(3,minmax(64px,1fr));gap:2px}.ma-fl .ma-si{width:42px;height:42px;font-size:1.4rem}.ma>.panel{gap:8px}.ma .art-tile{width:46px;height:46px}}
 @media(min-width:961px) and (min-height:501px) and (max-height:880px) and (max-width:1300px){.ma-nn{font-size:var(--fs-xs);max-width:calc(143% - 42px);overflow:hidden;text-overflow:ellipsis;line-height:1.3}}
 /* v1.1.6b: the one frame of every window (ui/win.jsx) */
-.modal.win{--wp:16px;display:flex;flex-direction:column;overflow:hidden;text-align:left;padding:0;width:calc(100% - 32px);max-height:calc(100dvh - 32px)}
+.modal.win{--wp:16px;display:flex;flex-direction:column;overflow:hidden;text-align:left;padding:0;width:calc(100% - 32px);max-height:calc(var(--dvh) - 32px)}
 .modal.win-s{max-width:440px}.modal.win-m{max-width:600px}.modal.win-l{max-width:840px}.modal.win-xl{max-width:1080px}
 .win>.modal-h{flex:none;margin:0;padding:12px var(--wp) 10px;min-height:36px;gap:var(--sp-2);justify-content:flex-start}
 .win>.modal-h .modal-t{margin:0;min-width:0;font-size:var(--fs-lg);line-height:1.25;font-weight:600}.win>.modal-h .hq{margin:0}.win>.modal-h .win-x{margin-left:auto;flex:none}
@@ -1820,7 +1827,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-height:500px) and (orientation:landscape){.ph-x{display:none!important}}
 @media (max-width:700px) and (orientation:portrait){.set-2,.pvp-2{grid-template-columns:minmax(0,1fr)}}
 /* phones: 440 and 600 stay, the two wide steps take the whole width */
-@media (max-height:500px) and (orientation:landscape){.modal.win{--wp:12px;width:calc(100% - 16px);max-height:calc(100dvh - 12px)}.modal.win-l,.modal.win-xl{max-width:none}
+@media (max-height:500px) and (orientation:landscape){.modal.win{--wp:12px;width:calc(100% - 16px);max-height:calc(var(--dvh) - 12px)}.modal.win-l,.modal.win-xl{max-width:none}
   .set-2{gap:0 20px}.set-modal .set-row{padding:2px 0;font-size:var(--fs-sm)}.set-modal .btn{min-height:38px;padding:0 10px;font-size:var(--fs-sm)}.set-modal .set-vol{min-height:38px}.set-modal .set-links{margin-top:6px;gap:6px}
   .death-m .win-b{padding-bottom:4px}.death-m .death-rep{padding-top:4px;padding-bottom:4px}.tel-m .tel-row{padding:4px 10px}.tel-m .tel-ul,.tel-m p,.tel-ask .tel-ul,.tel-ask p{margin-bottom:3px}.tel-ask details summary{min-height:30px}.fb-text{min-height:5.4rem}.fb-m .fb-chk{margin-top:2px}.win>.modal-h{padding:6px 12px 4px}.win>.win-f{padding:6px 12px}.win-f .btn{min-height:40px;padding:0 14px;font-size:var(--fs-sm)}.win-b>p{line-height:1.4;font-size:var(--fs-sm)}}
 /* v1.1.6c: one hero, two devices */
@@ -1831,14 +1838,16 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 .sv-w{flex:1;min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:12px;background:var(--night) 50% 34%/cover no-repeat}[data-theme="giay-do"] .sv-w{background-image:var(--day)}
 .sv{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;padding:16px 18px;overflow:auto}
 .sv-h{display:flex;align-items:baseline;gap:10px;font-size:1.1rem}.sv-c{margin-left:auto;font-weight:700;white-space:nowrap}
-.sv-bar{height:8px;border-radius:4px;background:var(--line,rgba(0,0,0,.15));overflow:hidden}.sv-bar i,.sv-dock>i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.sv-bar{height:8px;border-radius:4px;background:var(--line,rgba(0,0,0,.15));overflow:hidden}.sv-bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
 .sv-got{min-height:104px;display:flex;flex-direction:column;gap:8px}.sv-best{display:flex;flex-wrap:wrap;gap:6px}
 .sv-f{display:flex;align-items:center;justify-content:space-between}
-.sv-dk{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:8px}.sv-new{box-shadow:0 4px 14px rgba(0,0,0,.28);font-weight:700}
-.sv-dock{position:relative;display:flex;align-items:center;gap:8px;padding:8px 14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
-.sv-dock>i{position:absolute;left:0;bottom:0;height:3px}.sv-dl{font-weight:700}
+/* the small window: the Battle tab of the bar while a series runs. Digits of one width, so nothing beside it moves when the count goes on */
+.hub-nav .sv-tab{position:relative;overflow:hidden;border-color:var(--gold);background:var(--gold-wash)}.sv-tl{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.05;text-align:center}
+.sv-tb{position:absolute;left:0;bottom:0;height:4px;background:var(--gold);transition:width .3s}.sv-tab .hp-r{display:none}
+@media (min-width:1291px) and (min-height:501px){.sv-tab .hp-r{display:inline-flex;gap:4px;padding:0 5px}.sv-tab .hp-r>span{display:none}}
+.dust-line{display:flex;align-items:center;gap:6px}.dust-line>.dust-row{flex:1}.sv-new{font-weight:700;white-space:nowrap;border-color:var(--gold)}
 .hp-lap{margin-right:auto}
-@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}.sv-dk{bottom:8px;right:8px}.sv-dock{padding:5px 10px}}
+@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}}
 /* v1.1.6g: the five factions of season 2 (ui/new-factions.jsx) */
 .nf-cl{--c:#75550f;--p:#75550f}.nf-nc{--c:#8f2036;--p:#8f2036}.nf-ct{--c:#1c626b;--p:#1c626b}.nf-nv{--c:#71305f;--p:#71305f}.nf-dl{--c:#56616d;--p:#4b5561}
 [data-theme="kim-da"] .nf-cl{--p:#dcb45c}[data-theme="kim-da"] .nf-nc{--p:#ee8494}[data-theme="kim-da"] .nf-ct{--p:#6fc3cc}[data-theme="kim-da"] .nf-nv{--p:#d594c4}[data-theme="kim-da"] .nf-dl{--p:#b4bac4}
@@ -1904,7 +1913,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .hub-nav .hub-tab{flex-direction:row;justify-content:center;gap:8px;min-height:38px;padding:0 8px;white-space:nowrap}
   .hub-nav .ht-i{font-size:1.15rem}.hub-nav .hub-tab .nav-k{position:static;margin-left:4px}.hub-nav .btn .dot-new{top:4px;left:4px;right:auto}
   .hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-2) var(--sp-3)}
-  .enc--inline{height:calc(100dvh - 66px)}
+  .enc--inline{height:calc(var(--dvh) - 66px)}
 }
 @media (max-width:1290px) and (min-height:501px){.hub-nav .hub-tab .nav-k{display:none}}
 @media (max-width:1100px) and (min-width:721px) and (min-height:501px){.hub-nav .hub-tab{gap:6px;padding:0 4px;min-height:42px}}
@@ -1912,7 +1921,7 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
 @media (max-width:1100px){.new-ver .nv-l{display:none}.new-ver{min-width:44px;font-size:1.25rem}}
 @media (max-height:500px) and (orientation:landscape){
   .hub>.hub-nav{grid-template-columns:minmax(0,1fr)}
-  .hub-view>.fac-screen,.hub-view>.enc{margin:4px 6px}.enc--inline{height:calc(100dvh - 10px)}.fac-screen{height:auto}
+  .hub-view>.fac-screen,.hub-view>.enc{margin:4px 6px}.enc--inline{height:calc(var(--dvh) - 10px)}.fac-screen{height:auto}
   .hub-char .hc-io{margin-top:auto}
   /* the foot of the rail: Settings without a frame, under a line */
   .hub>.hub-nav{display:flex;flex-direction:column;gap:2px;padding:3px 4px 0;overflow:hidden}.hub>.hub-nav .hub-tab{flex:1 1 0;min-height:0!important}
@@ -1993,6 +2002,109 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
   .rd-c:has(.rd-w){left:8px;max-width:none;flex-direction:row;align-items:center;justify-content:space-between}.rd-c .rd-w{flex-wrap:nowrap;white-space:nowrap}}
 @media (max-height:500px) and (max-width:799px) and (orientation:landscape){.rd-t .fs-sm,.rd-t .mc-rec,.mc-x,.mc-lk{font-size:var(--fs-xs)}.hunt-prep .hp-sets{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-w .rd-wa>span,.rd-w .rd-wa>b:last-child{display:none}.hunt-prep .win-f{flex-wrap:nowrap;gap:5px}.hunt-prep .win-f .btn{padding:0 8px;white-space:nowrap}.hunt-prep .hp-lap .btn{min-width:38px;padding:0}.hunt-prep .stp-x.hp-lap>.fs-sm{display:none}.hunt-prep .win-f .win-n{flex:1 1 0}}
 @media (max-height:500px) and (min-width:800px) and (orientation:landscape){.hunt-prep .hp-sets{grid-template-columns:repeat(4,auto)}.hunt-prep .hp-sets:has(>:nth-child(5)){grid-template-columns:repeat(5,auto)}}
+/* v1.1.7f — screens with a notch or an island (iPhone held sideways). The page is drawn from edge to edge (viewport-fit=cover); what is read or pressed stays inside.
+   iOS reports the same width on both sides, though only one side has the notch: data-notch (page.html) says which, and the other side gives most of its share back */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:max(0px,env(safe-area-inset-bottom,0px) - 8px);
+  --dvh:calc(100dvh - var(--st) - var(--sb));--dvw:calc(100vw - var(--sl) - var(--sr))}
+:root[data-notch="left"]{--sr:min(env(safe-area-inset-right,0px),20px)}:root[data-notch="right"]{--sl:min(env(safe-area-inset-left,0px),20px)}
+.menu-screen:not(.hub),.hub{padding-top:var(--st)}
+.ovl{padding:var(--st) var(--sr) var(--sb) var(--sl)}.sheet{padding-right:var(--sr)!important}
+.hub>.hub-view{padding-right:var(--sr);padding-bottom:var(--sb)}
+html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px + var(--sb))}
+@media (max-height:500px) and (orientation:landscape){
+  .hub{grid-template-columns:calc(56px + var(--sl)) minmax(0,1fr)}.hub>.hub-nav{padding-left:calc(4px + var(--sl));padding-bottom:calc(var(--sb)*.6)}.hub-nav .nav-end{margin-left:calc(-4px - var(--sl));padding-left:var(--sl)}
+  html[data-tabs="compact"] .hub{grid-template-columns:calc(44px + var(--sl)) minmax(0,1fr)}html[data-tabs="hidden"]:not(.tabs-open) .hub{grid-template-columns:var(--sl) minmax(0,1fr)}
+}
+@media (max-height:500px) and (min-width:800px) and (orientation:landscape){html:not([data-tabs="compact"]):not([data-tabs="hidden"]) .hub,html[data-tabs="hidden"].tabs-open .hub{grid-template-columns:calc(80px + var(--sl)) minmax(0,1fr)}.hub>.hub-nav{padding-inline:calc(4px + var(--sl)) 4px}}
+/* v1.1.7f — phones: every tab is packed like the gear screen (buttons: phone-buttons.css); 6 px between panels, 5 inside them; a title that the tab already says is gone.
+   The battlefield keeps its own sizes (.rv-battle) */
+@media (max-height:500px) and (orientation:landscape){
+  :root{--fs-2xs:.6875rem;--fs-xs:.6875rem;--fs-sm:.6875rem;--fs-md:.78125rem;--fs-lg:.8125rem;--fs-xl:.9375rem;--fs-2xl:1.0625rem}   /* 11 px is the floor, 12.5 for names and main numbers, 15 and 17 for titles (asked for by the owner, 30/12) */
+  .ph-o{display:inline}.hub-view,.win,.sheet{font-size:var(--fs-sm);line-height:1.35}.btn{letter-spacing:0;line-height:1.15}
+  .hub-view:not(.rv-battle){--h-ctl:26px;--h-ctl-s:26px}
+  .hub-view:not(.rv-battle)>*{margin:0!important;padding:4px 5px!important}.hub-view:not(.rv-battle)>.view>*{margin:0!important}.hub-view:not(.rv-battle)>.hub-note,.hub-view:not(.rv-battle)>.view>.hub-note{margin:14px auto!important;padding:10px 16px!important}
+  .hub-view:not(.rv-battle) .panel{border-radius:6px}.hub-view:not(.rv-battle) .btn.hq{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}
+  /* a tab opened in a battle fills the screen as it does from the main menu */
+  .hub-view:not(.rv-battle)>.view{flex:1 0 auto;display:flex;flex-direction:column;box-sizing:border-box;min-height:var(--dvh)}.hub-view:not(.rv-battle)>.view>*{flex:1 0 auto;width:100%;max-width:none}
+  .sv-tab .ht-i{display:none}.sv-tl{font-size:var(--fs-xs);line-height:1.25}
+  /* fewer words: a set that is not reached shows its sign and count, a thing you do not own its name alone, the card in battle the name and the health */
+  .set-list .sl:not(.on) b:not(.sl-n){display:none}.item-row.none .item-n>span{display:none}.actor-card .ac-sub{display:none}.actor-card .ac-head{min-height:24px!important}
+  .cx-hi{width:30px;height:30px;font-size:1.05rem}.cx-h{gap:8px;padding-bottom:4px;margin-bottom:6px;border-bottom-width:1px}
+  /* gear */
+  .grid-hero.gh2{gap:6px;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)!important}.gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(var(--dvh) - 8px);max-height:none!important}
+  .gh2>.hero-mid>.panel,.gh2>.panel.hero-right{padding:5px 6px}.gh2>.hero-right>.panel-t{display:none}
+  .gh2 .gh-t{gap:3px;margin:0 0 4px}.gh2 .gh-t .kit{gap:2px}.gh2 .gh-t .seg{gap:3px}:root[data-notch] .gh2 .kit-i{display:none}.gh2 .gh-t>.gh-off{min-width:5.3em}:lang(en) .gh2 .gh-t>.gh-off{min-width:6.7em}
+  .gh2{--gc0:clamp(46px,min(calc((var(--dvh) - 92px)/3.5),calc(var(--dvw)*.075)),64px)}.gh2 .gd-main{--gc:var(--gc0)}.gh2 .has-sel .gd-low{--gcp:var(--gc0)}
+  .gh2 .bag{--cell:46px}.gh2 .bag-head{margin-bottom:4px;gap:4px}.gh2 .bag-head .btn{padding:0 5px;white-space:nowrap;font-variant-numeric:tabular-nums}.gh2 .bag-views.with-f .btn{flex:1 1 auto}.gh2 .bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 4px)}.gh2 .dust-line{margin-bottom:4px;min-height:20px}
+  .gh2 .dust-row{display:flex;justify-content:space-between;gap:4px}.gh2 .dust-row>span{border:0;background:none;padding:0;min-height:0}
+  .gh2 .bag-grid{gap:4px;justify-content:space-between}.gh2 .bag-grid .icell{border-width:1.5px!important}
+  .gh2.pane-stat>.hero-left{padding:38px 8px 5px!important}.gh2 .sect-h{min-height:28px!important}.gh2 .hero-left .bar-in{padding:4px 8px;line-height:1.3}
+  .gh2 .has-sel .gd-low{left:calc(var(--gcp) + 9px);right:calc(var(--gcp) + 9px)}.gh2 .worn-box .wb-w{display:none}.gh2 .worn-box .wb-h,.gh2 .bag-det .wb-h{min-height:34px;padding-right:32px}.gh2 .worn-box .wb-a{gap:3px;display:flex}.gh2 .worn-box .wb-a .btn{flex:1 1 auto;padding:0 1px;gap:2px;letter-spacing:-.015em}
+  .gh2{--det-h:206px}.gh2 .bag .item-row{grid-template-columns:auto minmax(0,1fr) auto auto;padding:3px 8px;line-height:1.2}.gh2 .bag .item-row>.btn{grid-column:auto;justify-self:end}
+  /* adventure */
+  .hub-home{gap:6px!important;grid-template-columns:minmax(0,31fr) minmax(0,69fr)}.hub-char{padding:6px 7px!important;gap:5px}.hub-char .hc-top{grid-template-columns:86px minmax(0,1fr);gap:8px}.hub-char .hc-info{line-height:1.25}.hub-char .hc-av.btn{width:30px;height:30px;right:3px;bottom:3px}
+  .hc-code{display:none}.hub-adv{gap:5px}.hub-modes{gap:4px}.mc-p{min-height:34px}.mc-b{padding:2px 6px 5px}
+  /* martial arts */
+  .hub-view .ma{height:var(--dvh);box-sizing:border-box}.hub-view>.view>.ma{height:calc(var(--dvh) - 8px)}.ma>.panel{padding:5px 8px}
+  /* factions */
+  .hub-view>.fac-screen{height:var(--dvh);box-sizing:border-box}.fac-screen{gap:6px}.fac-detail.panel{padding:5px 9px;gap:3px}.fac-detail .fd-lv{line-height:1.2;flex:none}.fac-detail .fd-lv span{display:block}.fac-card .fc-v{font-size:var(--fs-xs)}.fac-news{left:5px;top:5px;padding:0 8px}
+  /* shop: the piece and its price take the whole height, the materials stand under the sets, nothing has to be scrolled */
+  .hub-view .shop{gap:6px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.hub-view>.shop{min-height:var(--dvh);box-sizing:border-box}
+  .shop-gear.panel,.shop-sum.panel,.shop-m.panel{padding:5px 7px}.shop .shop-sum{grid-column:2;grid-row:1/3}.shop .shop-m{grid-column:1}.shop-m>.panel-t,.shop-t>.panel-t{display:none}.shop-t{margin-bottom:3px;min-height:24px}
+  .shop-sets{gap:4px}.shop-set.btn{flex-direction:row;padding:1px 3px;gap:2px}.shop-set .gear-pic,.shop-set img{width:min(38px,68%)}.shop-si{font-size:.9rem}.shop-ch{margin-top:5px;gap:4px;flex-wrap:wrap}.shop-ch .seg{flex:1 1 100%;gap:4px}.shop-ch .seg .btn{flex:1 1 0;font-size:var(--fs-xs)}
+  .shop-mats{gap:4px}.shop-mat{padding:2px 5px;gap:5px;line-height:1.15}.shop-mat>.f1{display:block}.shop-mat>.f1>:first-child{margin-right:5px}.shop .ph-o{display:inline}
+  .shop-sum{gap:3px}.shop-big{flex:0 0 auto;min-height:0}.shop-big .icell{--cell:64px;width:64px;height:64px}.shop-sum .shop-st{line-height:1.25}
+  /* hero board */
+  .fac-detail .fd-join{flex-wrap:nowrap;gap:8px}.fac-detail .fd-join>.btn{flex:none;padding:0 10px}.fac-detail .fd-join .fd-get{display:inline;line-height:1.1;font-size:var(--fs-xs)}.fac-card:not(.top) .fc-n{flex-direction:column;align-items:center;gap:0;line-height:1.05}.hub-view .hb-tab{gap:5px}.view>.hb-tab{padding:0}
+  /* encyclopedia */
+  .hub-view .enc--inline{height:var(--dvh);box-sizing:border-box}.hub-view>.view>.enc--inline{height:calc(var(--dvh) - 8px)}.hub-view .cx-gs .cx-card{min-height:32px!important;padding:2px 8px}
+}
+@media (max-height:500px) and (max-width:880px) and (orientation:landscape){.shop-mat>.fs-lg{display:none}}
+@media (max-height:500px) and (max-width:720px) and (orientation:landscape){.gh2 .bag-head{--fb:52px;gap:3px}.gh2 .bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 3px)}.gh2 .bag-head .btn{padding:0 3px;letter-spacing:-.02em}}
+/* Safari with its bars open leaves 320 to 345 px: the tag over the hero of the road lay on the recommended Power (the button names the stage anyway), and a skill's cooldown stands behind its name */
+@media (max-height:360px) and (orientation:landscape){.road .rd-h .rd-f{display:none}.ma .ma-fl{grid-template-columns:minmax(0,170px) minmax(0,1fr) auto}.ma-sn>b{white-space:nowrap}}
+/* v1.1.7f: Settings whole on Safari with its bars, and the two paths of a skill start at the same height */
+@media (max-height:360px) and (orientation:landscape){.set-modal .set-row{padding:0;min-height:34px}.set-modal .day-sw{min-height:32px}.set-modal .set-snd .set-vol{min-height:32px}.set-modal .set-snd .set-vols{gap:0}.set-modal .set-snd .set-vol input[type=range]{min-height:34px!important;height:34px}.set-modal .song-disc{width:92px;height:92px}.set-modal .set-links{margin-top:4px;gap:5px}}
+@media (max-height:500px) and (orientation:landscape){.icell .ic-lv,.wb-n .wb-w{font-size:var(--fs-2xs)}}
+/* the blessing tree and its three cards together, without scrolling */
+@media (max-height:345px) and (orientation:landscape){.bl-modal .bt{height:128px;--nz:40px}.bl-modal .bt-n.peak{--nz:44px}}
+/* the wider name of the target only where there is room: at 740 px it lay on the next enemy's bar */
+@media (max-height:500px) and (min-width:800px) and (orientation:landscape){.unit.enemy.pic .u-head.is-t{width:150px}.unit.enemy.pic.elite .u-head.is-t{width:158px}}
+/* v1.1.7f — phones: the size of every button follows its words (11 px). Two heights only: 26 px for a choice, 30 px for the one that decides and for a list that opens (it cannot carry a ring); 9 and 14 px beside the words.
+   A button is as wide as its words need, not as its column. The finger gets more than is drawn: an invisible ring of 7 px above and below, and rows of buttons stand 34 px apart */
+@media (max-height:500px) and (orientation:landscape){
+  :root{--bh:26px;--bl:30px}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(.btn,.plist){min-height:var(--bh)!important}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(select,.plist),.hub-view .cx-br :is(.cx-it,.cx-card).btn,.hub-view .enc--inline :is(.cx-it,.cx-card).btn{min-height:var(--bl)!important}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),summary){min-height:var(--bh)!important}
+  :is(.hub-view:not(.rv-battle),.win,.fsheet) :is(.btn--icon,.btn--sm,.btn-xs){min-width:var(--bh)}
+  :where(.hub-view:not(.rv-battle),.win,.fsheet) :where(.btn){position:relative}
+  :where(.hub-view:not(.rv-battle),.win,.fsheet) :where(.btn:not(.hb-row,.mode-card,.shop-set,.fu-s,.fu-c,.ma-s,.ma-gate,.cs-art,.bl-opt,.cx-it,.cx-card,.hq))::after{content:"";position:absolute;inset:-7px -2px}
+  /* the one that decides */
+  .modal.win>.win-f .btn,.fsheet-f .btn,.hub-view .hub-cta,.hub-view .shop-sum>.btn,.hub-view .ma .ma-in>.ma-rd .btn,.hub-view .fd-join>.btn,.hub-view .sea-go,.sv .btn{min-height:var(--bl)!important}
+  .modal.win>.win-f .btn{padding:0 14px}.modal.win>.win-f{padding-top:5px;padding-bottom:5px}.hub-view .hub-cta{padding:0 14px}
+  /* windows */
+  .modal.win>.modal-h{padding-top:4px;padding-bottom:3px;min-height:0}.modal.win>.modal-h .win-x,.fsheet .btn--icon{min-height:28px!important;width:28px;min-width:28px!important;padding:0}
+  .win .win-b .btn.hq,.modal.win>.modal-h .hq{width:24px;height:24px;min-width:24px;min-height:24px!important}
+  .win .stp-n .sp-st{min-width:36px;min-height:var(--bl)!important;padding:0 6px}.hp-sets,.hp-seals{gap:8px 5px}.hunt-prep .hp-set.btn,.hunt-prep .hp-seal.btn{min-height:var(--bh)!important;padding:0 7px}
+  .win .advp .adv-ch{gap:8px 6px}.win .advp-b{gap:8px 6px}.advp-g{padding:3px 0 4px}.ff-c{gap:8px 5px}.fsheet .ff-c .btn{padding:0 8px}.fsheet-f{padding-top:6px;padding-bottom:calc(6px + var(--sb))}.fsheet-f .btn.f1{flex:none;margin-left:auto;padding:0 18px}
+  .set-modal .set-2 .btn,.set-modal .vol-num input{min-height:var(--bh)!important}.set-modal .set-2 .btn{padding:0 9px}.set-modal .set-links{gap:8px 6px}
+  :where(.hunt-prep,.advp) :where(.btn)::after{inset:-4px -2px}   /* a longer ring of the last row would make the window scroll */
+  /* adventure */
+  .hub-char .hc-bless{width:auto;align-self:flex-start;padding:0 12px}.hc-io{display:flex;gap:6px}.hc-io .btn{padding:0 9px}
+  /* gear */
+  .sv .btn{position:relative}.sv .btn::after{content:"";position:absolute;inset:-5px}
+  .gh2 .gh-t .btn{padding:0 7px}.gh2 .kit .seg .btn{min-width:28px;padding:0}:root[data-notch] .gh2 .gh-t .btn{padding:0 6px}:root[data-notch] .gh2 .kit .seg .btn{padding:0}
+  .gh2 .hero-left .row.col>.btn:only-of-type{align-self:center;padding:0 18px}.gh2.pane-stat .gh-t .btn{pointer-events:auto}   /* the loadouts, Take all off and the Advisor were dead while the stats were open */
+  .gh2 .gh-t>.gh-off{min-width:5.7em}:lang(en) .gh2 .gh-t>.gh-off{min-width:7em}
+  /* martial arts */
+  .ma-tabs .btn{padding:0 9px}.ma .ma-in>.ma-rd{flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;text-align:left}.ma .ma-in>.ma-rd .btn{flex:none;padding:0 14px}.ma-none~.btn{align-self:center}.ma .sp-row .sel{justify-self:end;width:auto;padding:0 6px}
+  /* shop */
+  .shop-ch{gap:8px}.shop-mat .btn{padding:0 8px}.shop-sum>.btn{margin-top:auto;align-self:center;padding:0 22px}
+  /* battle: icons and speed. The ring closes the gap between them */
+  .controls{gap:6px}.controls .ctl,.controls .ctl.auto{min-width:34px!important;min-height:34px!important;padding:0 5px;position:relative}.controls .ctl::after{content:"";position:absolute;inset:-3px}
+}
+@media (max-height:500px) and (max-width:720px) and (orientation:landscape){.gh2 .gh-t .btn{padding:0 5px}.ma .ma-in>.ma-rd{flex-direction:column;align-items:flex-start;gap:2px}}
 </style>
 </head>
 <body>
@@ -17055,6 +17167,44 @@ Object.assign(I18N_VI, {
   "Both arts are back in the store.": "Cả hai đã trở về kho.",
   "is locked. Fusing uses it up all the same.": "đang khóa. Dung hợp vẫn làm mất công pháp này."
 });
+Object.assign(I18N_VI_NUM, {
+  "Continue · Stage #": "Tiếp tục · Ải #",
+  "Choose # blessings": "Chọn # phúc tinh",
+  "Recommended ~#": "Khuyên dùng ~#",
+  "No manuals for S#": "Chưa có sách S#",
+  "Join · # stone (have #)": "Gia nhập · # đá (có #)",
+  "#% fail and lose both arts": "#% thất bại, mất cả hai",
+  "Skills go back to #, the lower rarity counts": "Chiêu về #, độ hiếm theo món thấp",
+  "Takes # Attunement Stone. You keep level # in your old faction.": "Tốn # Đá hoán hệ. Bạn giữ nguyên cấp # ở phe cũ.",
+  "The # points toward the next level are lost.": "# điểm đang dồn cho cấp kế tiếp sẽ mất."
+});
+Object.assign(I18N_VI, {
+  "On phones buttons are as large as their words need, in two heights only, and still answer to a finger a little outside them": "Trên điện thoại, nút to vừa đủ cho chữ của nó, chỉ còn hai chiều cao, và chạm lệch ra ngoài một chút vẫn nhận",
+  "With the stats open on a phone, the loadouts, Take all off and the Advisor could not be pressed. Now they can": "Khi mở Chỉ số trên điện thoại, nút đổi phối đồ, Tháo hết và Cố vấn từng không bấm được, nay đã bấm được",
+  "On phones the text is smaller and says only what you need. Every label stays inside its button, in both languages; the longer explanations are in the Encyclopedia": "Trên điện thoại, chữ nhỏ hơn và chỉ còn điều cần biết. Chữ trên nút không tràn ra ngoài ở cả hai ngôn ngữ, phần giải thích dài nằm trong Bách khoa",
+  "While a series runs, its small window has one place on every tab: it stands in the bar, where the Battle tab is. It covers nothing any more. The button for new pieces is in the bag and in the art store": "Khi lặp ải, cửa sổ nhỏ nằm cố định một chỗ ở mọi tab: ngay trên thanh tab, chỗ của tab Chiến đấu. Nó không còn che nội dung. Nút xem món mới nằm trong Túi đồ và Kho công pháp",
+  "On iPhones with a notch the game fills the whole width. Nothing that is read or pressed lies under the notch, a round corner or the bar at the foot": "Trên iPhone có tai thỏ, game dùng hết bề ngang màn hình. Chữ và nút không nằm dưới tai thỏ, góc bo hay vạch ở mép dưới",
+  "On phones every tab is packed closer: the bag shows about twice as many pieces, and the Shop fits one screen": "Trên điện thoại, mọi tab gọn hơn: Túi đồ thấy được gần gấp đôi số món, Cửa hàng nằm trọn một màn hình",
+  "Opened during a battle or a series, the screen keeps its full size on phones and tablets. Its ten steps used to lie on one another": "Mở giữa trận hoặc khi lặp ải, tab Phe phái giữ đủ kích thước trên điện thoại và máy tính bảng. Trước đây mười mốc dính vào nhau",
+  "Changing faction asks first and says what it takes and what is lost. Without a stone, the screen says where to get one": "Đổi phe nay có hỏi lại, nói rõ tốn gì và mất gì. Chưa có đá thì màn hình chỉ chỗ kiếm",
+  "Unequip": "Tháo",
+  "Win once to repeat": "Thắng 1 lần để lặp",
+  "After the battle": "Chờ hết trận",
+  "Choose two arts": "Chọn hai công pháp",
+  "Choose an art": "Chọn công pháp",
+  "All to the AI": "Giao hết cho AI",
+  "Sold in the Shop": "Có ở Cửa hàng",
+  "Gear and level are kept.": "Đồ và cấp còn nguyên.",
+  "Change faction?": "Đổi phe?",
+  "The Shop sells the stone, and bosses drop it.": "Đá có bán ở Cửa hàng và rơi từ boss.",
+  "Every creature now has one of six sizes, by its rank: common small, common large, hero, elite, and two for bosses. All bosses are equally tall, in the story, on hunts and in the season": "Mọi hình trên sân nay thuộc một trong sáu cỡ theo cấp bậc: thường nhỏ, thường lớn, nhân vật, tinh anh và hai cỡ boss. Boss cốt truyện, boss săn và boss mùa cao bằng nhau",
+  "A skill lands on the body itself, not on a wing or beside a snake, and has one size for each of the six": "Chiêu đánh trúng thân, không còn rơi vào cánh hay ra ngoài thân rắn, và mỗi cỡ hình có một cỡ hiệu ứng riêng",
+  "Enemies move when they strike: beasts leap, birds dive, snakes snap. The stronger the enemy, the larger the mark of its blow": "Quái có chuyển động khi ra đòn: thú chồm lên, chim bổ nhào, rắn mổ tới. Quái càng mạnh thì vết đòn càng lớn",
+  "When you fight by hand, enemies wait until your skill has burned out before they answer": "Khi bạn đánh tay, quái chờ chiêu của bạn tắt rồi mới đáp trả",
+  "Seven enemies have new paintings that fill their size: Dire Wolf, Sea Dragon, Celestial, Elder Drake, Bone Archer, Shadow Blade and Spirit Healer": "Bảy quái có hình mới cho đầy đúng cỡ: Hung Lang, Hải Long, Thiên Nhân, Cổ Long, Cốt Cung Thủ, Ảnh Đao và Linh Y",
+  "Each of the 36 skills has a sound of its own, in time with its painting. Blood Fang, Chaos Void, Dream Demon and Phantom Severance used to have none. The sharp tones are gone, and no skill is much louder than another": "Mỗi chiêu trong 36 chiêu có tiếng riêng, khớp với hình vẽ của nó. Huyết Nha Công, Hỗn Độn Hư Không, Mộng Ma Thuật và Ảo Ảnh Đoạn Hồn trước đây chưa có. Những âm chói đã bỏ và không chiêu nào to vượt hẳn chiêu khác",
+  "You hear it when you are hit, at the moment the blow lands": "Khi bị đánh trúng, bạn nghe thấy đúng lúc đòn chạm vào người"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -17585,7 +17735,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.7e \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.7f \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -17982,7 +18132,6 @@ const MUS = (() => {
         later(REST);
       }
     },
-    cue() {},
     state: () => ({
       piece: want,
       playing: cur ? cur.piece : null,
@@ -17993,14 +18142,9 @@ const MUS = (() => {
 })();
 const SFX_FILES = {
   hit: 4,
-  skill: 3,
-  crit: 4,
-  hurt: 4,
-  shield: 1,
   kill: 1,
   death: 1,
   boss: 1,
-  enrage: 1,
   wave: 1,
   stage: 1,
   loot: 1,
@@ -18010,6 +18154,10 @@ const SFX_FILES = {
   fuse: 1,
   book: 1,
   save: 1,
+  shield: 1,
+  "art/hurt": 3,
+  "art/crit": 1,
+  "art/rage": 1,
   ui_click: 1,
   ui_open: 1,
   ui_close: 1,
@@ -18018,8 +18166,7 @@ const SFX_FILES = {
   ui_error: 1,
   ui_confirm: 1
 };
-const SCHOOL_SFX = ["thunder", "flame", "void", "iron", "heaven", "poison", "mountain", "star"];
-const SFX_KIT_PARTS = ["b0", "b1", "ba", "x", "xa", "c"];
+const SFX_BLOW = k => k.endsWith("3") ? .15 : .1;
 const SFX = (() => {
   let prefs = getAudioPrefs(),
     ctx = null,
@@ -18031,9 +18178,14 @@ const SFX = (() => {
   const bufs = {},
     loading = {};
   let duck = 1,
-    kit = null,
-    lastUi = 0;
-  const kitCache = {};
+    lastUi = 0,
+    cur = null,
+    voice = null,
+    seen = {
+      fast: false,
+      slow: true,
+      clone: false
+    };
   const base = () => {
     try {
       return new URL("assets/audio/", document.baseURI).href;
@@ -18060,7 +18212,14 @@ const SFX = (() => {
       gMusic = ctx.createGain();
       gSfx = ctx.createGain();
       gUi = ctx.createGain();
-      [gMusic, gSfx].forEach(g => g.connect(master));
+      gMusic.connect(master);
+      const soft = ctx.createDynamicsCompressor();
+      soft.threshold.value = -15;
+      soft.ratio.value = 5;
+      soft.attack.value = .004;
+      soft.release.value = .14;
+      gSfx.connect(soft);
+      soft.connect(master);
       const uiTone = ctx.createBiquadFilter();
       uiTone.type = "lowpass";
       uiTone.frequency.value = 3200;
@@ -18076,6 +18235,10 @@ const SFX = (() => {
     if (bufs[name] || loading[name] || !ctx) return;
     loading[name] = 1;
     fetch(base() + "sfx/" + name + ".mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(d => {
+      const x = d.getChannelData(0);
+      let i = 0;
+      while (i < x.length && Math.abs(x[i]) < 2e-4) i++;
+      d.t0 = i < x.length ? i / d.sampleRate : 0;
       bufs[name] = d;
     }).catch(() => {}).finally(() => {
       loading[name] = 0;
@@ -18084,112 +18247,116 @@ const SFX = (() => {
   const preload = () => Object.entries(SFX_FILES).forEach(([k, n]) => {
     for (let i = 0; i < n; i++) load(n > 1 ? k + i : k);
   });
-  const play = (name, gain, bus, rate) => {
+  const play = (name, gain, bus, rate, {
+    wait = 0,
+    from = 0,
+    len = 0
+  } = {}) => {
     const b = bufs[name];
     if (!b) {
       load(name);
-      return false;
+      return null;
     }
     try {
-      const src = ctx.createBufferSource();
+      const src = ctx.createBufferSource(),
+        g = ctx.createGain(),
+        t = ctx.currentTime + wait;
       src.buffer = b;
       src.playbackRate.value = rate || 1;
-      let n = src;
-      if (gain != null && gain !== 1) {
-        const g = ctx.createGain();
-        g.gain.value = gain;
-        src.connect(g);
-        n = g;
+      g.gain.setValueAtTime(gain == null ? 1 : gain, t);
+      src.connect(g);
+      g.connect(bus);
+      if (from > .01) {
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(gain == null ? 1 : gain, t + .006);
       }
-      n.connect(bus);
-      src.start();
-      return true;
+      if (len) g.gain.setTargetAtTime(0, t + len, .05);
+      src.onended = () => {
+        src.disconnect();
+        g.disconnect();
+      };
+      src.start(t, (b.t0 || 0) + from);
+      return {
+        g,
+        src
+      };
     } catch (e) {
-      return false;
+      return null;
     }
   };
   const ready = () => prefs.on && unlocked && init();
-  const fire = (k, ui) => {
+  const fire = (k, ui, wait) => {
     if (!ready()) return;
     const n = SFX_FILES[k];
     if (!n) return;
     const name = n > 1 ? k + Math.floor(Math.random() * n) : k;
-    play(name, 1, ui ? gUi : gSfx, ui ? 1 : 0.96 + Math.random() * 0.08);
+    play(name, 1, ui ? gUi : gSfx, ui ? 1 : 0.96 + Math.random() * 0.08, {
+      wait: wait || 0
+    });
   };
-  const kitOf = move => {
-    if (!move || !move.id) return null;
-    if (kitCache[move.id] !== undefined) return kitCache[move.id];
-    let k = null;
-    const S = typeof MARTIAL_SCHOOLS !== "undefined" ? MARTIAL_SCHOOLS : [];
-    if (move.parentA && move.parentB) {
-      const a = S[move.parentA.school]?.id,
-        b = S[move.parentB.school]?.id;
-      if (SCHOOL_SFX.includes(a)) k = {
-        a,
-        b: SCHOOL_SFX.includes(b) ? b : a
-      };
-    } else {
-      const sc = S.find(x => (x.moves || []).some(m => m.id === move.id));
-      if (sc && SCHOOL_SFX.includes(sc.id)) k = {
-        a: sc.id,
-        b: sc.id
-      };
+  const picOf = k => k === "ps3" && !seen.clone ? "ps0" : k,
+    file = k => "art/" + k;
+  const now = () => performance.now(),
+    fresh = () => cur && now() - cur.t < 250 ? cur : null;
+  const blowIn = k => {
+    const ms = k.endsWith("3") ? seen.fast ? 360 : 700 : seen.fast ? 270 : 480;
+    return ms * .21 / 1000;
+  };
+  const cast = (k, gain, wait) => {
+    const from = Math.max(0, SFX_BLOW(k) - blowIn(k)),
+      v = play(file(k), gain, gSfx, .985 + Math.random() * .03, {
+        wait: Math.max(0, blowIn(k) - SFX_BLOW(k)) + (wait || 0),
+        from,
+        len: seen.fast ? k.endsWith("3") ? .5 : .34 : 0
+      });
+    return v;
+  };
+  const speak = crit => {
+    const c = cur;
+    if (!c || !c.k) return false;
+    if (c.said) {
+      if (crit) play("art/crit", .8, gSfx, 1, {
+        wait: blowIn(c.k)
+      });
+      return true;
     }
-    return kitCache[move.id] = k;
+    c.said = true;
+    if (voice) try {
+      voice.g.gain.cancelScheduledValues(ctx.currentTime);
+      voice.g.gain.setTargetAtTime(0, ctx.currentTime, .045);
+    } catch (e) {}
+    voice = cast(c.k, 1);
+    if (crit) play("art/crit", .8, gSfx, 1, {
+      wait: blowIn(c.k)
+    });
+    return true;
   };
-  const prepKit = k => {
-    if (!k || !ctx) return;
-    [k.a, k.b].forEach(s => SFX_KIT_PARTS.forEach(p => load("school/" + s + "_" + p)));
-  };
+  let step = false,
+    other = false;
+  const has = (l, m) => !!l?.some(x => x?.id === m?.id);
   const use = move => {
-    const k = kitOf(move);
-    if (!k) {
-      kit = null;
-      return;
+    other = step || has(seen.foe, move) && (!has(seen.mine, move) || seen.foe.includes(move));
+    if (!step) {
+      step = true;
+      Promise.resolve().then(() => {
+        step = false;
+        other = false;
+      });
     }
-    const t = move.type || "";
-    kit = {
-      ...k,
-      aoe: !!move.aoe || /aoe/.test(t),
-      dmg: (move.power || 0) > 0 && !/^buff|^def_shield|^heal|summon/.test(t),
-      hit: false
+    if (other) return;
+    const k = typeof skillPic !== "undefined" ? skillPic(move) : null;
+    cur = {
+      k: k && picOf(k),
+      t: now(),
+      said: false
     };
-    if (ready()) prepKit(kit);
-  };
-  const strike = crit => {
-    const k = kit;
-    if (!k) return false;
-    k.hit = true;
-    const r = 0.97 + Math.random() * 0.06;
-    const ok = play("school/" + k.a + "_b" + (Math.random() < 0.5 ? 0 : 1), 0.9, gSfx, r);
-    play("school/" + k.b + "_x", 0.62, gSfx, crit ? 1.08 : 1);
-    if (crit && ok) fire("crit");
-    MUS.cue(crit ? "crit" : "act");
-    return ok;
   };
   const skill = () => {
-    if (!ready()) return;
-    const k = kit;
-    if (!k) {
-      fire("skill");
-      return;
-    }
-    if (k.aoe && k.dmg) {
-      play("school/" + k.a + "_ba", 0.95, gSfx, 1);
-      play("school/" + k.b + "_xa", 0.7, gSfx, 1);
-      k.hit = true;
-      MUS.cue("act");
-      return;
-    }
-    if (!k.dmg) {
-      play("school/" + k.b + "_c", 0.75, gSfx, 1);
-      MUS.cue("act");
-      return;
-    }
-    k.hit = false;
-    setTimeout(() => {
-      if (kit === k && !k.hit && ready()) strike(false);
-    }, 0);
+    if (!other && ready() && !speak(false)) fire("hit");
+  };
+  const answer = () => {
+    const c = fresh();
+    return c && c.k ? fxLate(/3$|^ps0/.test(c.k) ? 2 : 1, seen.fast, seen.slow) / 1000 : 0;
   };
   const sync = () => {
     if (!ctx) return;
@@ -18238,53 +18405,63 @@ const SFX = (() => {
     sync();
   };
   return {
-    hit: () => {
-      if (ready() && !strike(false)) {
-        fire("hit");
-        MUS.cue("act");
-      }
-    },
-    crit: () => {
-      if (ready() && !strike(true)) {
-        fire("crit");
-        MUS.cue("crit");
-      }
-    },
-    skill,
     use,
+    skill,
+    hit: skill,
+    crit: () => {
+      if (!other && ready() && !speak(true)) {
+        fire("hit");
+        fire("art/crit");
+      }
+    },
     prepare: martial => {
       if (!ready() || !martial) return;
-      (martial.moves || []).forEach(m => prepKit(kitOf(m)));
+      (martial.moves || []).forEach(m => {
+        const k = skillPic(m);
+        if (k) {
+          load(file(k));
+          if (k === "ps3") load(file("ps0"));
+        }
+      });
     },
-    hurt: () => fire("hurt"),
+    see: run => {
+      seen = {
+        fast: run?.autoSpeed === 2,
+        slow: run?.autoSpeed !== 2 && !run?.autoMode,
+        clone: (run?.clone?.hp || 0) > 0,
+        mine: run?.martial?.moves,
+        foe: run?.ghost?.martial?.moves
+      };
+    },
+    rival: k => {
+      if (ready() && k) cast(k, .8, answer());
+    },
+    hurt: () => {
+      const a = answer();
+      fire("art/hurt", false, a ? a + (seen.fast ? .04 : .07) : seen.fast ? .095 : .19);
+    },
     shield: () => fire("shield"),
     kill: () => {
-      fire("kill");
-      if (ready()) MUS.cue("kill");
+      const c = fresh();
+      fire("kill", false, c && c.k ? blowIn(c.k) + .06 : 0);
     },
-    die: () => {
-      fire("death");
-      if (ready()) MUS.cue("dead");
-    },
+    die: () => fire("death"),
     levelUp: () => fire("level"),
     loot: () => fire("loot"),
     rare: () => fire("rare"),
-    boss: () => {
-      fire("boss");
-      if (ready()) MUS.cue("boss");
-    },
+    boss: () => fire("boss"),
     wave: () => {
-      fire("wave");
-      if (ready()) MUS.cue("wave");
+      const c = fresh();
+      fire("wave", false, c && c.k ? seen.fast ? .25 : .5 : 0);
     },
     stage: () => {
-      fire("stage");
-      if (ready()) MUS.cue("stage");
+      const c = fresh();
+      fire("stage", false, c && c.k ? seen.fast ? .25 : .5 : 0);
     },
     equip: () => fire("equip"),
     fuse: () => fire("fuse"),
     save: () => fire("save"),
-    enrage: () => fire("enrage"),
+    enrage: () => fire("art/rage", false, answer()),
     book: () => fire("book"),
     ui: k => {
       const n = performance.now();
@@ -21054,6 +21231,16 @@ function newPlayer(elemId, hero) {
     endlessMilestone: 0
   };
 }
+function Ph({
+  l,
+  s
+}) {
+  return React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "ph-x"
+  }, l), React.createElement("span", {
+    className: "ph-o"
+  }, s));
+}
 function Win({
   title,
   size = "m",
@@ -22112,7 +22299,10 @@ function SkillPlan({
     disabled: plan.freq.every(f => f === "ai"),
     onClick: () => onChange(null),
     title: "Every skill back to AI decides"
-  }, "Let the AI decide everything")));
+  }, React.createElement(Ph, {
+    l: "Let the AI decide everything",
+    s: "All to the AI"
+  }))));
 }
 function PickList({
   value,
@@ -22744,7 +22934,9 @@ function WornBox({
     className: "btn btn--s btn--danger",
     disabled: locked,
     onClick: () => onUneq(fi)
-  }, "\u2715 Unequip")));
+  }, React.createElement("span", {
+    className: "ph-x"
+  }, "\u2715 "), React.createElement("span", null, "Unequip"))));
 }
 function SetList({
   run
@@ -22789,7 +22981,7 @@ function SetList({
 }
 function EquipPanel({
   run,
-  dock,
+  series,
   onUneq,
   onEquip,
   tip,
@@ -22844,13 +23036,9 @@ function EquipPanel({
   };
   return React.createElement("div", {
     className: `gear-doll${fi >= 0 ? " has-sel" : ""}`
-  }, locked && (dock ? React.createElement("div", {
-    className: "gd-ser"
-  }, dock, React.createElement("span", {
-    className: "fs-sm c-2"
-  }, "Look and compare; gear changes wait until the series ends")) : React.createElement("div", {
-    className: "fs-sm c-2 gd-wait"
-  }, "In combat: gear changes wait until the wave ends")), React.createElement("div", {
+  }, locked && React.createElement("div", {
+    className: `fs-sm c-2 gd-wait${series ? " ph-x" : ""}`
+  }, series ? "Look and compare; gear changes wait until the series ends" : "In combat: gear changes wait until the wave ends"), React.createElement("div", {
     className: "gd-main"
   }, React.createElement("div", {
     className: "gd-col"
@@ -22895,7 +23083,9 @@ function SwapDiff({
     className: "swap-d"
   }, React.createElement("div", {
     className: "sw-p"
-  }, React.createElement("span", null, "If worn"), React.createElement("span", null, React.createElement("span", null, "Power rating"), pw ? React.createElement("b", {
+  }, React.createElement("span", {
+    className: "ph-x"
+  }, "If worn"), React.createElement("span", null, React.createElement("span", null, "Power rating"), pw ? React.createElement("b", {
     className: cls(pw),
     "data-notr": true
   }, `${pw > 0 ? "▲ " : "▼ "}${sg(pw)}`) : React.createElement("b", {
@@ -23257,6 +23447,7 @@ function usePortions(n, first = 42, step = 36) {
 }
 function InvPanel({
   run,
+  fresh,
   onEquip,
   onDismantle,
   onBulkSell,
@@ -23500,13 +23691,15 @@ function InvPanel({
     className: "btn btn--sm",
     onClick: () => setShowSell(true)
   }, "\uD83D\uDDD1 Clear bag"))), view === "gear" && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "dust-line"
+  }, React.createElement("div", {
     className: "dust-row"
   }, EQUIP_SLOTS.map(sl => React.createElement("span", {
     key: sl.id,
     title: sl.name
   }, React.createElement("span", {
     className: "ico"
-  }, sl.icon), " ", run.dustStore[sl.id] || 0))), !phone && React.createElement("div", {
+  }, sl.icon), " ", run.dustStore[sl.id] || 0))), fresh), !phone && React.createElement("div", {
     className: "bag-f"
   }, React.createElement(PickList, {
     value: tab,
@@ -23857,7 +24050,16 @@ function SkillPage({
     onClick: () => onRead(i + 1)
   }, lv >= 15 ? "This skill is at +15" : `Read a manual: +${lv} → +${lv + 1}`), React.createElement("span", {
     className: "fs-xs c-2"
-  }, lv >= 15 ? "" : locked ? "Manuals are read outside battles." : !n ? `No manuals for S${i + 1}. Taking arts apart gives manuals.` : nx === lv + 1 ? `${n} manuals for S${i + 1} · a branch comes with +${nx}` : `${n} manuals for S${i + 1}`)) : use), React.createElement("div", {
+  }, lv >= 15 ? "" : locked ? React.createElement(Ph, {
+    l: "Manuals are read outside battles.",
+    s: "After the battle"
+  }) : !n ? React.createElement(Ph, {
+    l: `No manuals for S${i + 1}. Taking arts apart gives manuals.`,
+    s: `No manuals for S${i + 1}`
+  }) : nx === lv + 1 ? React.createElement(Ph, {
+    l: `${n} manuals for S${i + 1} · a branch comes with +${nx}`,
+    s: `${n} manuals for S${i + 1}`
+  }) : `${n} manuals for S${i + 1}`)) : use), React.createElement("div", {
     className: `ma-row ${past ? "got" : "next"}`,
     role: "group",
     "aria-label": "Upgrade branches"
@@ -23955,9 +24157,15 @@ function FusionPage({
     className: "ph-x"
   }, "The result keeps the main art's skills; one to three of them become fused skills."), React.createElement("li", {
     className: "ph-x"
-  }, "A fused skill hits harder and takes one effect from the second art."), React.createElement("li", null, "Its rarity is the lower of the two. Skill levels start again at +0."), React.createElement("li", {
+  }, "A fused skill hits harder and takes one effect from the second art."), React.createElement("li", null, React.createElement(Ph, {
+    l: "Its rarity is the lower of the two. Skill levels start again at +0.",
+    s: "Skills go back to +0, the lower rarity counts"
+  })), React.createElement("li", {
     className: "c-d"
-  }, "8% of fusions fail, and both arts are lost."), kept.length > 0 && React.createElement("li", {
+  }, React.createElement(Ph, {
+    l: "8% of fusions fail, and both arts are lost.",
+    s: "8% fail and lose both arts"
+  })), kept.length > 0 && React.createElement("li", {
     className: "c-d"
   }, React.createElement("b", null, kept.join(", ")), " ", React.createElement("span", null, "is locked. Fusing uses it up all the same."))), React.createElement("div", {
     className: "row gap-2"
@@ -24021,10 +24229,14 @@ function FusionPage({
     className: "fs-lg"
   }, out.lost ? "The fusion failed" : "These two arts cannot be fused"), React.createElement("span", null, out.lost ? "Both arts are lost." : "Both arts are back in the store."))) : React.createElement("div", {
     className: "ma-none"
-  }, "Choose two arts to see what can come out.")));
+  }, React.createElement(Ph, {
+    l: "Choose two arts to see what can come out.",
+    s: "Choose two arts"
+  }))));
 }
 function ArtsView({
   run,
+  fresh,
   locked,
   tip,
   onEquip,
@@ -24080,7 +24292,7 @@ function ArtsView({
     setSk(0);
     setLook(null);
   }, [art?.id]);
-  const tabs = [["skill", "Raise skills"], ["auto", "Auto order"], ["fuse", "Fusion"], ...(phone ? [["store", `Store ${all.length}/${BAG_CAP.martial}`]] : [])];
+  const tabs = [["skill", "Raise skills"], ["auto", phone ? "Auto" : "Auto order"], ["fuse", "Fusion"], ...(phone ? [["store", `Store ${all.length}/${BAG_CAP.martial}`]] : [])];
   const dirty = school || tier || rar,
     cell = a => {
       const i = inv.indexOf(a);
@@ -24181,7 +24393,7 @@ function ArtsView({
   }, React.createElement("div", {
     className: "row jc-sb ai-c gap-2"
   }, React.createElement("span", {
-    className: "fs-sm"
+    className: "fs-sm ph-x"
   }, "If you use it"), React.createElement("b", {
     className: pd > 0 ? "up" : pd < 0 ? "dn" : "c-2"
   }, React.createElement("span", null, "Total Power"), " ", React.createElement("span", {
@@ -24261,7 +24473,7 @@ function ArtsView({
     className: "ma-st"
   }, React.createElement("div", {
     className: "ma-sl"
-  }, filters, cleaner || React.createElement("div", {
+  }, fresh, filters, cleaner || React.createElement("div", {
     className: "ma-sc"
   }, grid)), React.createElement("div", {
     className: "well ma-det"
@@ -24287,7 +24499,10 @@ function ArtsView({
     "data-notr": true
   }, `+${m.skillLv || 0}`)))), use) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "ma-none"
-  }, "Choose an art to see it here."), !clean && React.createElement("button", {
+  }, React.createElement(Ph, {
+    l: "Choose an art to see it here.",
+    s: "Choose an art"
+  })), !clean && React.createElement("button", {
     className: "btn",
     onClick: () => setClean(true)
   }, "\uD83D\uDDD1 Bulk dismantle")))) : tab === "fuse" ? React.createElement(FusionPage, {
@@ -24346,7 +24561,7 @@ function ArtsView({
     className: "ma-lh"
   }, React.createElement("b", {
     className: "panel-t"
-  }, "Art store"), React.createElement("span", {
+  }, "Art store"), fresh, React.createElement("span", {
     className: "fs-sm",
     "data-notr": true
   }, React.createElement("b", null, all.length), ` / ${BAG_CAP.martial}`)), React.createElement("span", {
@@ -25013,6 +25228,153 @@ function riderText(m) {
   I18N_VI[en] = _cap(c.vi);
   return en;
 }
+const FRAMES = {
+  small: {
+    w: 1.26,
+    h: 1.2,
+    s: [1.25, 1.5, 1.95],
+    hit: 1.1,
+    ring: .65,
+    z: .8
+  },
+  large: {
+    w: 1.83,
+    h: 1.7,
+    s: [1.7, 2.05, 2.65],
+    hit: 1.35,
+    ring: .8,
+    z: 1
+  },
+  hero: {
+    w: 1.35,
+    h: 1.8,
+    s: [1.7, 2.05, 2.65],
+    hit: 1.35,
+    ring: .7,
+    z: 1
+  },
+  elite: {
+    w: 1.47,
+    h: 2,
+    s: [1.85, 2.2, 2.85],
+    hit: 1.55,
+    ring: .75,
+    z: 1.1
+  },
+  tall: {
+    w: 3.15,
+    h: 4.2,
+    s: [2.9, 3.4, 4.2],
+    hit: 2,
+    ring: 1.6,
+    z: 1.5
+  },
+  wide: {
+    w: 4.03,
+    h: 4.2,
+    s: [2.9, 3.4, 4.2],
+    hit: 2,
+    ring: 1.8,
+    z: 1.5
+  }
+};
+const FX_LONG = 1.4;
+const skillRank = k => +k.slice(-1) - 1;
+const FRAME_BEND = .06,
+  FRAME_MISS = .11;
+const frameMiss = (id, r) => {
+  const f = FRAMES[bodyOf(id)[0]];
+  return Math.log(f.w / f.h / r);
+};
+const frameFit = (id, r) => {
+  const f = FRAMES[bodyOf(id)[0]],
+    d = frameMiss(id, r),
+    q = Math.abs(d) > FRAME_MISS ? r : r * Math.exp(Math.max(-FRAME_BEND, Math.min(FRAME_BEND, d))),
+    h = Math.min(f.h, f.w / q);
+  return {
+    r: q,
+    h
+  };
+};
+const BODY = {
+  sprite: ["small", .425, .51, .19, .255, .31, .5, "foe", "dive"],
+  bat: ["small", .48, .53, .15, .24, .38, .8, "foe", "dive"],
+  hawk: ["small", .38, .66, .18, .18, .17, .87, "foe", "dive"],
+  leech: ["small", .37, .5, .22, .42, .09, .32, "bite", "bite"],
+  serpent: ["small", .19, .42, .15, .38, .02, .08, "bite", "bite"],
+  shade: ["large", .55, .32, .24, .26, .1, .82, "foe", "dash"],
+  nightmare: ["large", .42, .45, .3, .3, .1, .5, "chill", "drift"],
+  archer: ["large", .5, .45, .12, .2, .02, .32, "shot", "cast"],
+  golem: ["large", .47, .36, .3, .34, .12, .85, "slam", "slam"],
+  hero: ["hero", .51, .38, .18, .25, .75, .42, "cut", "step"],
+  e_assassin: ["elite", .44, .38, .17, .2, .04, .12, "cut", "dash"],
+  e_healer: ["elite", .52, .41, .17, .2, .1, .13, "force", "cast"],
+  e_mage: ["elite", .54, .42, .24, .33, .04, .27, "force", "cast"],
+  e_knight: ["elite", .52, .38, .3, .33, .12, .4, "slam", "step"],
+  celestial: ["tall", .48, .42, .18, .26, .04, .41, "force", "cast"],
+  hb_guardian: ["tall", .5, .36, .33, .34, .1, .4, "slam", "slam"],
+  hb_wind: ["tall", .46, .4, .21, .3, .3, .4, "force", "cast"],
+  hb_shadow: ["tall", .52, .42, .27, .32, .1, .35, "cut", "step"],
+  thunder_g: ["tall", .57, .47, .26, .32, .1, .52, "slam", "step"],
+  wolf: ["wide", .48, .48, .3, .17, .06, .2, "foe", "leap"],
+  tiger: ["wide", .47, .39, .38, .26, .08, .35, "foe", "leap"],
+  dragon: ["wide", .42, .62, .3, .16, .05, .27, "foe", "leap"],
+  hb_drake: ["wide", .42, .42, .25, .24, .06, .2, "foe", "leap"],
+  hb_wyvern: ["wide", .45, .63, .25, .15, .05, .72, "foe", "leap"],
+  hb_tortoise: ["wide", .56, .55, .38, .25, .04, .42, "slam", "slam"],
+  boss_season: ["wide", .53, .5, .3, .19, .1, .4, "foe", "leap"],
+  phoenix: ["wide", .4, .48, .14, .2, .11, .13, "foe", "bite"],
+  hb_phoenix: ["wide", .43, .57, .17, .2, .2, .84, "foe", "dive"],
+  hb_wraith: ["wide", .52, .4, .3, .34, .08, .73, "chill", "drift"],
+  wraith: ["wide", .5, .42, .24, .36, .05, .46, "chill", "drift"],
+  wind: ["wide", .46, .42, .17, .27, .12, .45, "shot", "cast"],
+  void_g: ["wide", .43, .36, .25, .34, .07, .42, "cut", "step"],
+  ancient: ["wide", .5, .42, .33, .36, .12, .82, "slam", "slam"]
+};
+const bodyOf = art => BODY[art] || BODY.hero,
+  frameOf = art => FRAMES[bodyOf(art)[0]];
+const FX_BLOWS = ["foe"];
+const blowPic = art => {
+  const k = bodyOf(art)[7];
+  return FX_BLOWS.includes(k) ? k : "foe";
+};
+const FRAME_MOVE = {
+  cast: [[-.06, 0, 2.5, .28], [.12, 0, -2.5, .44], [.08, 0, -1.5, .62]],
+  step: [[-.07, 0, 1, .22], [.34, 0, -3, .45], [.28, 0, -2, .6]],
+  slam: [[-.1, .06, 3.5, .32], [.26, 0, -5, .46], [.24, -.02, -4.5, .66]],
+  dash: [[-.12, -.03, 2, .2], [.85, .02, -5, .42], [.7, 0, -3, .55]],
+  leap: [[-.16, -.03, 2.5, .25], [.6, .17, -4, .4], [.72, 0, -2, .5]],
+  dive: [[-.14, .3, 5, .28], [.8, -.12, -11, .46], [.6, .05, -4, .62]],
+  bite: [[-.06, .03, 5, .3], [.2, -.02, -13, .42], [.16, 0, -10, .55]],
+  drift: [[-.1, .08, 1.5, .3], [.42, .05, -3, .5], [.36, .02, -2, .68]]
+};
+function strikers(a, b) {
+  const old = new Set((a.log || []).map(l => l.id)),
+    o = {
+      p: [],
+      clone: []
+    },
+    turns = e => (b._enemyTurns?.[e.id] || 0) - (a._enemyTurns?.[e.id] || 0);
+  const free = b.enemies.filter(e => turns(e) > 0),
+    take = (n, side) => {
+      const same = free.filter(e => e.name === n),
+        e = same.find(e => !o.p.includes(e.id) && !o.clone.includes(e.id)) || same[0];
+      if (e && !o[side].includes(e.id)) o[side].push(e.id);
+    };
+  const L = (b.log || []).filter(l => !old.has(l.id));
+  let shield = null;
+  L.forEach(l => {
+    let m;
+    if (m = l.msg.match(/^(.+) \[.+\] → 👻 Clone: /)) take(m[1], "clone");else if (m = l.msg.match(/^(.+) → 🔷 Shield: /)) {
+      take(m[1], "p");
+      shield = m[1];
+    } else if (m = l.msg.match(/^(.+) \[.+\]: \d/)) {
+      if (shield !== m[1]) take(m[1], "p");
+      shield = null;
+    }
+  });
+  return o;
+}
 const FIELD = {
   hero: [21, .3],
   clone: [34, 0],
@@ -25041,7 +25403,6 @@ const FOE_ART = {
   sprite: {
     e: FOE_ALL,
     r: 1.062,
-    m: .4,
     f: .51,
     h: .4,
     l: .55,
@@ -25050,7 +25411,6 @@ const FOE_ART = {
   bat: {
     e: FOE_ALL,
     r: 1.122,
-    m: .75,
     f: .51,
     h: .42,
     l: .75,
@@ -25059,7 +25419,6 @@ const FOE_ART = {
   leech: {
     e: FOE_ALL,
     r: 1.048,
-    m: .85,
     f: .6,
     h: .42,
     o: [.2, .1, .3]
@@ -25067,7 +25426,6 @@ const FOE_ART = {
   hawk: {
     e: FOE_ALL,
     r: .989,
-    m: .9,
     f: .48,
     h: .45,
     l: .6,
@@ -25076,7 +25434,6 @@ const FOE_ART = {
   serpent: {
     e: FOE_ALL,
     r: 1.028,
-    m: 1.1,
     f: .45,
     h: .22,
     o: [.16, 0, .26]
@@ -25084,7 +25441,6 @@ const FOE_ART = {
   shade: {
     e: FOE_ALL,
     r: 1.191,
-    m: 1.15,
     f: .5,
     h: .33,
     o: [.31, 0, .18]
@@ -25092,50 +25448,47 @@ const FOE_ART = {
   nightmare: {
     e: FOE_ALL,
     r: .982,
-    m: 1.45,
     f: .46,
     h: .25,
     l: .3,
     o: [.14, .22, .3]
   },
   archer: {
+    v: 2,
     e: FOE_ALL,
-    r: .783,
-    m: 1.72,
-    b: .875,
-    f: .55,
-    h: .56,
-    o: [.57, .12, .17]
+    r: 1.077,
+    b: .86,
+    f: .53,
+    h: .48,
+    o: [.48, .15, .14]
   },
   golem: {
     e: FOE_ALL,
     r: .968,
-    m: 1.95,
     f: .48,
     h: .38,
     o: [.38, .06, .18]
   },
   e_assassin: {
+    v: 2,
     e: FOE_ALL,
-    r: 1.054,
-    m: 1.42,
-    f: .54,
-    h: .34,
-    o: [.34, .02, .19]
+    r: .687,
+    f: .45,
+    h: .42,
+    o: [.41, .05, .19]
   },
   e_healer: {
+    v: 2,
     e: FOE_ALL,
-    r: .493,
-    m: 1.66,
-    b: .933,
-    f: .57,
-    h: .6,
-    o: [.63, .07, .27]
+    r: .739,
+    b: .91,
+    f: .52,
+    h: .54,
+    o: [.54, .1, .19]
   },
   e_mage: {
     e: FOE_ALL,
     r: .728,
-    m: 1.74,
     f: .54,
     h: .5,
     o: [.5, .05, .17]
@@ -25143,23 +25496,21 @@ const FOE_ART = {
   e_knight: {
     e: FOE_ALL,
     r: .747,
-    m: 1.9,
     f: .56,
     h: .48,
     o: [.48, 0, .22]
   },
   wolf: {
+    v: 2,
     e: hbE("fire"),
-    r: 1.164,
-    m: 3,
-    f: .55,
-    h: .12,
-    o: [.16, .16, .28]
+    r: .966,
+    f: .54,
+    h: .2,
+    o: [.23, .06, .24]
   },
   tiger: {
     e: hbE("water"),
     r: 1.002,
-    m: 3.1,
     b: .892,
     f: .52,
     h: .12,
@@ -25168,7 +25519,6 @@ const FOE_ART = {
   wraith: {
     e: hbE("wood"),
     r: .865,
-    m: 3.2,
     f: .58,
     h: .38,
     o: [.39, .01, .22]
@@ -25176,24 +25526,22 @@ const FOE_ART = {
   wind: {
     e: hbE("metal"),
     r: .958,
-    m: 3.2,
     b: .849,
     f: .48,
     h: .38,
     o: [.41, .15, .15]
   },
   dragon: {
+    v: 2,
     e: hbE("earth"),
-    r: 1.188,
-    m: 3.6,
-    f: .45,
-    h: .15,
-    o: [.2, .1, .22]
+    r: .96,
+    f: .44,
+    h: .18,
+    o: [.21, .11, .2]
   },
   thunder_g: {
     e: hbE("fire"),
     r: .822,
-    m: 3.4,
     b: .85,
     f: .61,
     h: .55,
@@ -25202,23 +25550,21 @@ const FOE_ART = {
   phoenix: {
     e: hbE("water"),
     r: .983,
-    m: 3.8,
     f: .4,
     h: .27,
     o: [.27, .03, .13]
   },
   celestial: {
+    v: 2,
     e: hbE("wood"),
-    r: .495,
-    m: 3.9,
-    f: .48,
-    h: .42,
-    o: [.4, .1, .17]
+    r: .756,
+    f: .47,
+    h: .48,
+    o: [.47, .1, .13]
   },
   void_g: {
     e: hbE("metal"),
     r: .959,
-    m: 4.1,
     f: .44,
     h: .45,
     o: [.42, 0, .16]
@@ -25226,23 +25572,21 @@ const FOE_ART = {
   ancient: {
     e: hbE("earth"),
     r: .921,
-    m: 4.6,
     f: .57,
     h: .3,
     o: [.3, .18, .17]
   },
   hb_drake: {
+    v: 2,
     e: hbE("fire"),
-    r: 1.293,
-    m: 4,
-    f: .48,
+    r: .967,
+    f: .53,
     h: .14,
-    o: [.12, .16, .22]
+    o: [.17, .04, .24]
   },
   hb_wyvern: {
     e: hbE("metal"),
     r: .984,
-    m: 2,
     b: .56,
     f: .43,
     h: .14,
@@ -25251,7 +25595,6 @@ const FOE_ART = {
   hb_guardian: {
     e: hbE("wood"),
     r: .68,
-    m: 4.2,
     f: .51,
     h: .48,
     o: [.49, 0, .17]
@@ -25259,7 +25602,6 @@ const FOE_ART = {
   hb_tortoise: {
     e: hbE("water"),
     r: 1.021,
-    m: 2.9,
     b: .71,
     f: .5,
     h: .12,
@@ -25268,17 +25610,15 @@ const FOE_ART = {
   hb_phoenix: {
     e: hbE("fire"),
     r: 1.05,
-    m: 2.3,
     b: .69,
     f: .5,
     h: .3,
-    l: .3,
+    l: .2,
     o: [.29, .34, .17]
   },
   hb_wind: {
     e: hbE("metal"),
     r: .714,
-    m: 3.9,
     b: .935,
     f: .44,
     h: .49,
@@ -25287,7 +25627,6 @@ const FOE_ART = {
   boss_season: {
     e: ["void"],
     r: .929,
-    m: 3.1,
     full: 1,
     b: .735,
     f: .52,
@@ -25297,7 +25636,6 @@ const FOE_ART = {
   hb_shadow: {
     e: hbE("earth"),
     r: .765,
-    m: 4.1,
     b: .93,
     f: .43,
     h: .48,
@@ -25306,14 +25644,19 @@ const FOE_ART = {
   hb_wraith: {
     e: hbE("wood"),
     r: .991,
-    m: 3.8,
     f: .6,
     h: .32,
     o: [.32, .08, .2]
   }
 };
+for (const k in FOE_ART) {
+  const a = FOE_ART[k],
+    f = frameFit(k, a.r);
+  a.r = f.r;
+  a.m = f.h * (a.b || 1);
+}
 const HERO_HEAD = [.5, .04, .15];
-const TALLEST = 4.6;
+const TALLEST = 4.4;
 const picM = id => {
   const a = FOE_ART[id];
   return a.m / (a.b || 1);
@@ -25427,7 +25770,7 @@ function HeroPortrait({
 const isRival = e => !!(e && (e.hero || e.defId === "hero"));
 const foeSrc = (id, elem) => {
   const a = FOE_ART[id];
-  return a ? `assets/foe/${id}_${a.e.includes(elem) ? elem : a.e[0]}` : null;
+  return a ? `assets/foe/${id}${a.v || ""}_${a.e.includes(elem) ? elem : a.e[0]}` : null;
 };
 function FoePic({
   e
@@ -25610,18 +25953,34 @@ function battleMarks(a, b) {
       late
     })));
   } else {
-    if ((b._statDmgReceived || 0) > (a._statDmgReceived || 0) || up("shield")) o.push({
-      u: "p",
-      k: "foe",
-      l: "hit",
-      late
-    });
-    if (up("clone")) o.push({
-      u: "clone",
-      k: "foe",
-      l: "hit",
-      late
-    });
+    const by = strikers(a, b),
+      go = new Set(),
+      blow = (u, ids) => {
+        const E = ids.map(id => b.enemies.find(e => e.id === id)).filter(Boolean),
+          ks = [...new Set(E.map(e => blowPic(e.defId)))].slice(0, 2);
+        E.forEach(e => go.add(e.id));
+        (ks.length ? ks : ["foe"]).forEach((k, i) => {
+          const F = E.filter(e => blowPic(e.defId) === k).map(e => bodyOf(e.defId)[0]).sort((a, b) => FRAMES[b].hit - FRAMES[a].hit);
+          o.push({
+            u,
+            k,
+            l: "hit",
+            late,
+            go: E.length > 0,
+            nth: i,
+            by: F[0]
+          });
+        });
+      };
+    if ((b._statDmgReceived || 0) > (a._statDmgReceived || 0) || up("shield")) blow("p", by.p);
+    if (up("clone")) blow("clone", by.clone);
+    [...go].forEach((u, i) => o.push({
+      u,
+      l: "go",
+      late,
+      at: i,
+      art: b.enemies.find(e => e.id === u).defId
+    }));
   }
   const x = markIds(playerEffects(a)),
     y = markIds(playerEffects(b)),
@@ -25696,200 +26055,187 @@ const FX_PIC = {
     x: [.12, .88],
     y: [.13, .89],
     cut: 0,
-    w: 1.35,
-    b: .8
+    c: [.5, .5]
   },
   t1: {
     x: [.02, .97],
     y: [.04, .98],
     cut: 0,
-    w: 2.1,
-    b: 1.25
+    c: [.45, .56],
+    n: 1.14
   },
   f1: {
     x: [.11, .87],
     y: [.15, .86],
     cut: 0,
-    w: 1.5,
-    b: .9
+    c: [.45, .55],
+    n: .93
   },
   v1: {
     x: [.03, .97],
     y: [.15, .87],
     cut: 0,
-    w: 2.1,
-    b: 1.25
+    c: [.5, .5],
+    n: 1.14
   },
   i1: {
     x: [.13, .87],
     y: [.13, .87],
     cut: 0,
-    w: 1.25,
-    b: .8
+    c: [.5, .5],
+    n: .91
   },
   h1: {
     x: [.32, .92],
     y: [.12, .88],
     cut: 0,
-    w: 1.2,
-    b: .75
+    n: 1.02
   },
   p1: {
     x: [.08, .92],
     y: [.2, .86],
     cut: 0,
-    w: 1.6,
-    b: 1,
-    at: .36
+    at: .36,
+    c: [.49, .54],
+    n: 1.04
   },
   m1: {
     x: [.1, .9],
     y: [.12, .88],
     cut: 0,
-    w: 1.6,
-    b: .95
+    c: [.48, .51],
+    n: 1.02
   },
   s1: {
     x: [.07, .93],
     y: [.1, .9],
     cut: 0,
-    w: 2,
-    b: 1.2
+    c: [.5, .5],
+    n: 1.14
   },
   b1: {
     x: [.1, .9],
     y: [.08, .92],
     cut: 0,
-    w: 1.6,
-    b: 1
+    c: [.48, .5],
+    n: .95
   },
   c1: {
     x: [.1, .9],
     y: [.1, .9],
     cut: 0,
-    w: 1.65,
-    b: 1
+    c: [.48, .5]
   },
   dr1: {
     x: [.08, .92],
     y: [.16, .86],
     cut: 0,
-    w: 1.7,
-    b: 1.05
+    c: [.5, .5],
+    n: .94
   },
   ps1: {
     x: [.14, .84],
     y: [.14, .89],
     cut: 0,
-    w: 1.6,
-    b: 1
+    c: [.52, .51],
+    n: 1.05
   },
   f2: {
     x: [.06, .94],
     y: [.1, .93],
     cut: 0,
-    w: 2.2,
-    b: 1.15,
     foot: .86
   },
   t3: {
     x: [.07, .93],
     y: [.13, .95],
     cut: .42,
-    w: 2.9,
-    b: 1.75,
     foot: .9,
-    sky: 1
+    sky: 1,
+    n: 1.14
   },
   f3: {
     x: [.03, .97],
     y: [.04, .98],
     cut: .74,
-    w: 2.9,
-    b: 1.6,
     foot: .9,
-    sky: 1
+    sky: 1,
+    n: .99
   },
   p3: {
     x: [.05, .95],
     y: [.28, .82],
     cut: .64,
-    w: 3,
-    b: 1.7,
-    foot: .68
+    foot: .68,
+    n: .96
   },
   m3: {
     x: [.04, .95],
     y: [.25, .87],
     cut: .56,
-    w: 3,
-    b: 1.7,
-    foot: .79
+    foot: .79,
+    n: .93
   },
   p2: {
     x: [.06, .94],
     y: [.08, .92],
     cut: 0,
-    w: 2,
-    b: 1.15
+    c: [.5, .51],
+    n: 1.14
   },
   h2: {
     x: [.05, .95],
     y: [.27, .8],
     cut: .52,
-    w: 2.3,
-    b: 1.35,
-    at: .48
+    at: .48,
+    c: [.51, .55]
   },
   b3: {
     x: [.08, .92],
     y: [.05, .95],
     cut: 0,
-    w: 3.3,
-    b: 1.9
+    c: [.5, .5],
+    n: 1.08
   },
   v2: {
     on: "self",
     x: [.1, .92],
     y: [.11, .92],
     cut: 1,
-    w: 1.95,
-    b: 1.25,
-    foot: .9
+    foot: .9,
+    n: .97
   },
   i2: {
     on: "self",
     x: [.1, .9],
     y: [.1, .92],
     cut: 0,
-    w: 1.9,
-    b: 1.15,
-    foot: .88
+    foot: .88,
+    n: .9
   },
   m2: {
     on: "self",
     x: [.03, .97],
     y: [.16, .9],
     cut: .68,
-    w: 2.5,
-    b: 1.5,
-    foot: .72
+    foot: .72,
+    n: .9
   },
   ps2: {
     on: "self",
     x: [.06, .94],
     y: [.06, .95],
     cut: 0,
-    w: 1.8,
-    b: 1.1,
-    foot: .9
+    foot: .9,
+    n: .96
   },
   t2: {
     on: "field",
     x: [.05, .95],
     y: [.28, .8],
     cut: 0,
-    g: 1.1
+    g: 1.1,
+    n: 1.14
   },
   s2: {
     on: "field",
@@ -25897,7 +26243,8 @@ const FX_PIC = {
     y: [.08, .95],
     cut: 1,
     g: 1.05,
-    one: 1
+    one: 1,
+    n: 1.12
   },
   b2: {
     on: "field",
@@ -25905,21 +26252,23 @@ const FX_PIC = {
     y: [.18, .85],
     cut: .6,
     g: 1,
-    foot: .72
+    foot: .72,
+    n: .99
   },
   c2: {
     x: [.05, .95],
     y: [.1, .9],
     cut: 0,
-    w: 2.2,
-    b: 1.25
+    c: [.5, .53],
+    n: .96
   },
   dr2: {
     on: "field",
     x: [.03, .97],
     y: [.27, .82],
     cut: 0,
-    g: 1.1
+    g: 1.1,
+    n: 1.14
   },
   v3: {
     on: "field",
@@ -25937,7 +26286,8 @@ const FX_PIC = {
     cut: .6,
     in: [.5, .62, .24, .1],
     g: 1.3,
-    foot: .63
+    foot: .63,
+    n: .96
   },
   h3: {
     on: "field",
@@ -25946,14 +26296,16 @@ const FX_PIC = {
     cut: .55,
     in: [.5, .5, .35, .17],
     g: 1.1,
-    foot: .84
+    foot: .84,
+    n: .86
   },
   s3: {
     on: "field",
     x: [.04, .96],
     y: [.04, .96],
     cut: 0,
-    g: 1.6
+    g: 1.6,
+    n: 1.14
   },
   c3: {
     on: "field",
@@ -25961,14 +26313,15 @@ const FX_PIC = {
     y: [.06, .98],
     cut: 1,
     g: 1.35,
-    foot: .53
+    foot: .53,
+    n: .9
   },
   dr3: {
     x: [.06, .94],
     y: [.07, .95],
     cut: 0,
-    w: 2.9,
-    b: 1.6
+    c: [.47, .52],
+    n: 1.05
   },
   ps3: {
     on: "field",
@@ -26000,7 +26353,12 @@ function fxBody(u) {
     left = X + (W0 - W) / 2,
     o = foe?.o || HERO_HEAD,
     own = u.querySelector(".u-head");
-  const roof = Math.max(FX_GAP, own ? Math.max(Y + own.offsetTop + own.offsetHeight + FX_GAP, crown - h * .12) : crown - metre * .35);
+  const T = bodyOf(foe ? u.dataset.art : "hero"),
+    cx = img?.classList.contains("flip") ? 1 - T[1] : T[1],
+    tw = W * T[3] * 2,
+    th = h * T[4] * 2,
+    fr = FRAMES[T[0]];
+  const roof = Math.max(FX_GAP, own ? Math.max(Y + own.offsetTop + own.offsetHeight + FX_GAP, crown - h * .12) : Math.min(crown - metre * .35, low - h));
   return {
     X,
     Y,
@@ -26019,7 +26377,12 @@ function fxBody(u) {
     skull: W * o[2],
     head: left + W * o[0],
     top: low - h + h * o[1],
-    size: Math.max(.52, Math.min(1.5, Math.sqrt((low - crown) / metre / 1.7)))
+    cx: left + W * cx,
+    cy: low - h + h * T[2],
+    tw,
+    th,
+    size: fr.z,
+    fr
   };
 }
 function fxStrokes(k, B) {
@@ -26082,6 +26445,10 @@ function fxStrokes(k, B) {
   return o;
 }
 const skillClass = k => isSkillPic(k) ? ` is-skill${isThird(k) ? " is-3rd" : ""}` : "";
+const fxWide = (P, size) => {
+  const q = (P.x[1] - P.x[0]) / (P.y[1] - P.y[0]);
+  return Math.min(size * Math.sqrt(q) * (P.n || 1), size * FX_LONG * Math.min(1, q));
+};
 function putPic(k, P, w, t, c, turn, at, host, put, own) {
   const s = w / (P.x[1] - P.x[0]),
     x = c - w / 2 - s * (turn ? 1 - P.x[1] : P.x[0]),
@@ -26123,10 +26490,10 @@ function fieldParts(root, back, front, us, k, ms, still, turn, room) {
     x1 = Math.max(...L.map(B => B.mid + B.wide / 2)),
     f0 = Math.min(...L.map(B => B.floor)),
     f1 = Math.max(...L.map(B => B.floor)),
-    mid = L.reduce((s, B) => s + (B.low + B.crown) / 2, 0) / L.length;
+    mid = L.reduce((s, B) => s + B.cy, 0) / L.length;
   const up = P.foot ? (P.foot - P.y[0]) / (P.x[1] - P.x[0]) : 0,
     high = (P.y[1] - P.y[0]) / (P.x[1] - P.x[0]);
-  const w = Math.min(Math.max((x1 - x0) * P.g, L[0].metre * 3.4), W * .66, (H - 12) / high, room ? room * 1.5 : W),
+  const w = Math.min(Math.max(L.length > 1 ? (x1 - x0) * P.g : 0, Math.max(...L.map(B => B.metre * fxWide(P, B.fr.s[skillRank(k)])))), W * .66, (H - 12) / high, room ? room * 1.5 : W),
     edge = w * (isThird(k) ? .28 : .5) + 4,
     c = Math.max(edge, Math.min(W - edge, (x0 + x1) / 2)),
     t = Math.max(6, Math.min(H - 6 - w * high, P.foot ? (f0 + f1 * 1.6) / 2.6 - up * w : mid - w * high / 2));
@@ -26181,7 +26548,7 @@ function thirdStage(root, back, us, k, ms, turn) {
     });
   });
 }
-function markParts(back, u, k, ms, still, turn, wash, room) {
+function markParts(back, u, k, ms, still, turn, wash, room, by) {
   const own = skillClass(k),
     B = fxBody(u),
     l = [],
@@ -26196,7 +26563,7 @@ function markParts(back, u, k, ms, still, turn, wash, room) {
     };
   const at = (near, x, y) => near ? `left:${x - B.X}px;top:${y - B.Y}px;` : `left:${x}px;top:${y}px;`;
   if (B.img) {
-    const m = `url("${B.img.currentSrc || B.img.src}") 50% 100%/contain no-repeat`;
+    const m = `url("${B.img.currentSrc || B.img.src}") 50% 100%/${B.img.classList.contains("foe-pic") ? "100% 100%" : "contain"} no-repeat`;
     put(B.img.parentElement, `fx-wash fx-${k}${own}`, `--c:${fxTint(k)};left:${B.img.offsetLeft}px;top:${B.img.offsetTop}px;width:${B.img.offsetWidth}px;height:${B.img.offsetHeight}px;-webkit-mask:${m};mask:${m};${B.img.classList.contains("flip") ? "transform:scaleX(-1);" : ""}`);
   }
   const P = wash ? null : FX_PIC[k];
@@ -26204,20 +26571,23 @@ function markParts(back, u, k, ms, still, turn, wash, room) {
     let w, t, c;
     const share = (P.x[1] - P.x[0]) / (P.y[1] - P.y[0]);
     if (k === "stun") {
-      w = Math.max(42, B.skull * 1.5 + B.h * .17);
+      w = Math.max(42, B.metre * B.fr.ring);
       const r = w / share;
       c = B.head;
       t = Math.max(B.roof, B.top + B.skull * .03 - r / 2);
     } else {
       const up = P.foot ? (P.foot - P.y[0]) / (P.x[1] - P.x[0]) : 0;
-      w = Math.max(isSkillPic(k) ? (P.x[1] - P.x[0]) * 60 : 0, Math.min(B.metre * B.size * (P.w || 2), (B.low - B.crown) * (P.b || 1.2)));
+      w = Math.max(isSkillPic(k) ? (P.x[1] - P.x[0]) * 60 : 0, B.metre * fxWide(P, isSkillPic(k) ? B.fr.s[skillRank(k)] : FRAMES[by || "large"].hit));
       if (room) w = Math.min(w, Math.max(room * (isThird(k) ? 1.75 : 1.3), (P.x[1] - P.x[0]) * 60));
       if (P.foot && !P.sky) w = Math.min(w, (B.floor - B.roof) / up);
       {
-        const e = w * (isThird(k) ? .28 : .5) + 2;
-        c = Math.max(e, Math.min(back.clientWidth - e, (B.mid + B.feet) / 2));
+        const z = w / (P.x[1] - P.x[0]),
+          ink = P.c || [(P.x[0] + P.x[1]) / 2, (P.y[0] + P.y[1]) / 2],
+          dx = ((P.x[0] + P.x[1]) / 2 - ink[0]) * z * (turn ? -1 : 1),
+          e = w * (isThird(k) ? .28 : .5) + 2;
+        c = Math.max(e, Math.min(back.clientWidth - e, B.cx + dx));
+        t = P.foot ? B.floor - up * w : Math.max(B.roof, B.cy + (B.low - B.crown) * (.54 - (P.at || .54)) - (ink[1] - P.y[0]) * z);
       }
-      t = P.foot ? B.floor - up * w : Math.max(B.roof, B.low - (B.low - B.crown) * (P.at || .54) - w / share / 2);
     }
     const over = isThird(k) && back.nextElementSibling;
     putPic(k, P, w, t, c, turn, (near, x, y) => at(near && !over, x, y), near => near ? over || u : back, put, own);
@@ -26231,7 +26601,34 @@ function markParts(back, u, k, ms, still, turn, wash, room) {
   });
   return l;
 }
+const fxLate = (n, fast, slow) => n === 2 ? fast ? 120 : slow ? 500 : 320 : n ? fast ? 80 : slow ? 350 : 210 : 0;
 const fxTime = (m, fast) => isThird(m.k) ? fast ? 360 : 700 : isSkillPic(m.k) ? fast ? 270 : 480 : m.l === "hit" ? fast ? 210 : 340 : fast ? 380 : 720;
+function strikeMove(root, m, fast, wait) {
+  const u = [...root.querySelectorAll("[data-u]")].find(x => x.dataset.u === String(m.u)),
+    s = u?.querySelector(".u-sprite");
+  if (!s?.animate || fxStill()) return;
+  setTimeout(() => {
+    if (!u.isConnected) return;
+    const B = fxBody(u),
+      z = B.metre * B.size,
+      K = FRAME_MOVE[bodyOf(m.art)[8]];
+    s.animate([{
+      translate: "0 0",
+      rotate: "0deg",
+      easing: "ease-out"
+    }, ...K.map(([x, y, r, t], i) => ({
+      translate: `${-x * z}px ${-y * z}px`,
+      rotate: `${r}deg`,
+      offset: t,
+      easing: i ? "ease-in-out" : "cubic-bezier(.5,0,.9,.5)"
+    })), {
+      translate: "0 0",
+      rotate: "0deg"
+    }], {
+      duration: fast ? 300 : 520
+    });
+  }, wait);
+}
 const roomFor = (root, u, ids) => {
   const X = id => {
       const e = [...root.querySelectorAll("[data-u]")].find(x => x.dataset.u === String(id));
@@ -26248,13 +26645,13 @@ function playMark(root, layers, live, m, fast, wait) {
   if (!u) return;
   const still = fxStill(),
     ms = fxTime(m, fast),
-    key = `${m.l === "field" ? "" : m.u} ${m.l}`,
+    key = `${m.l === "field" ? "" : m.u} ${m.l}${m.nth || ""}`,
     drop = l => l?.forEach(x => x.remove());
   setTimeout(() => {
     if (!u.isConnected || !back.isConnected) return;
     drop(live.get(key));
     if (isSkillPic(m.k)) tagWindows(root, layers);
-    const l = m.l === "field" ? (isThird(m.k) && m.us.length === 2 ? m.us.map(x => [x]) : [m.us]).flatMap(us => fieldParts(root, back, front, us, m.k, ms, still, m.turn, m.us.length === 2 ? roomFor(root, us[0], m.us) : 0)) : markParts(back, u, m.k, ms, still, m.turn, m.wash, m.many && roomFor(root, m.u, m.many));
+    const l = m.l === "field" ? (isThird(m.k) && m.us.length === 2 ? m.us.map(x => [x]) : [m.us]).flatMap(us => fieldParts(root, back, front, us, m.k, ms, still, m.turn, m.us.length === 2 ? roomFor(root, us[0], m.us) : 0)) : markParts(back, u, m.k, ms, still, m.turn, m.wash, m.many && roomFor(root, m.u, m.many), m.by);
     if (isThird(m.k) && m.first && !still) thirdStage(root, back, m.first, m.k, ms, m.turn);
     live.set(key, l);
     setTimeout(() => {
@@ -26369,16 +26766,22 @@ function BattleFx({
     }
     const fast = run.autoSpeed === 2,
       after = k => isThird(k) ? fast ? 170 : 380 : isSkillPic(k) ? fast ? 130 : 270 : fast ? 70 : 160,
-      lateBy = n => n === 2 ? fast ? 120 : 320 : n ? fast ? 80 : 210 : 0,
+      slow = !fast && !run.autoMode,
+      lateBy = n => fxLate(n, fast, slow),
       seen = new Set();
+    const lead = fast ? 55 : 120;
     L.forEach(m => {
-      const on = L.filter(x => x !== m && x.u === m.u && x.l !== "state"),
+      if (m.l === "go") {
+        strikeMove(root, m, fast, Math.max(0, lateBy(m.late) - (m.late ? lead : 0)) + m.at * (fast ? 20 : 45));
+        return;
+      }
+      const on = L.filter(x => x !== m && x.u === m.u && x.l !== "state" && x.l !== "go"),
         own = m.turn ? "e" : "p";
       if (isThird(m.k) && !seen.has(own)) {
         seen.add(own);
         m.first = [...new Set(L.filter(x => x.k === m.k && !!x.turn === !!m.turn && x.l === "hit").map(x => x.u))];
       }
-      playMark(root, [back.current, front.current], live.current, m, fast, m.l === "state" ? Math.max(0, ...on.map(x => lateBy(x.late) + after(x.k))) : lateBy(m.late) + (m.at || 0) * (fast ? 25 : 45));
+      playMark(root, [back.current, front.current], live.current, m, fast, m.l === "state" ? Math.max(0, ...on.map(x => lateBy(x.late) + after(x.k))) : lateBy(m.late) + (m.go && !m.late ? lead : 0) + (m.nth || 0) * (fast ? 50 : 110) + (m.at || 0) * (fast ? 25 : 45));
     });
   }, [run]);
   return React.createElement(React.Fragment, null, React.createElement("div", {
@@ -26705,7 +27108,7 @@ function CrBar({
   }, React.createElement("div", {
     className: "cr-info"
   }, React.createElement("span", {
-    className: "cr-round"
+    className: "cr-round ph-x"
   }, "Round ", Math.max(1, run._roundNum || 1)), React.createElement("span", {
     className: "cr-stage"
   }, run.mode === "pvp" ? `Duel · turn ${(run._playerTurns || 0) + 1}` : run.mode === "season" ? `Season boss · turn ${Math.min(run.sea?.max || SEASON.maxActs, (run._playerTurns || 0) + 1)}/${run.sea?.max || SEASON.maxActs}` : run.mode.startsWith("hunt_") ? `${MODES[run.mode].name} · Wave ${run.wave}/${run.tw}` : `Stage ${run.stage} · Wave ${run.wave}/${run.tw}`), run.replay && React.createElement("span", {
@@ -28596,6 +28999,22 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.7f",
+  date: "31/12/2026",
+  changes: [{
+    cat: "Battle",
+    items: ["Every creature now has one of six sizes, by its rank: common small, common large, hero, elite, and two for bosses. All bosses are equally tall, in the story, on hunts and in the season", "Seven enemies have new paintings that fill their size: Dire Wolf, Sea Dragon, Celestial, Elder Drake, Bone Archer, Shadow Blade and Spirit Healer", "A skill lands on the body itself, not on a wing or beside a snake, and has one size for each of the six", "Enemies move when they strike: beasts leap, birds dive, snakes snap. The stronger the enemy, the larger the mark of its blow", "When you fight by hand, enemies wait until your skill has burned out before they answer"]
+  }, {
+    cat: "Sound",
+    items: ["Each of the 36 skills has a sound of its own, in time with its painting. Blood Fang, Chaos Void, Dream Demon and Phantom Severance used to have none. The sharp tones are gone, and no skill is much louder than another", "You hear it when you are hit, at the moment the blow lands"]
+  }, {
+    cat: "Interface",
+    items: ["While a series runs, its small window has one place on every tab: it stands in the bar, where the Battle tab is. It covers nothing any more. The button for new pieces is in the bag and in the art store", "On iPhones with a notch the game fills the whole width. Nothing that is read or pressed lies under the notch, a round corner or the bar at the foot", "On phones every tab is packed closer: the bag shows about twice as many pieces, and the Shop fits one screen", "On phones the text is smaller and says only what you need. Every label stays inside its button, in both languages; the longer explanations are in the Encyclopedia", "On phones buttons are as large as their words need, in two heights only, and still answer to a finger a little outside them", "With the stats open on a phone, the loadouts, Take all off and the Advisor could not be pressed. Now they can"]
+  }, {
+    cat: "Factions",
+    items: ["Opened during a battle or a series, the screen keeps its full size on phones and tablets. Its ten steps used to lie on one another", "Changing faction asks first and says what it takes and what is lost. Without a stone, the screen says where to get one"]
+  }]
+}, {
   ver: "v1.1.7e",
   date: "30/12/2026",
   changes: [{
@@ -29870,7 +30289,10 @@ function DeathModal({
     cls: "death-m",
     role: "alertdialog",
     foot: foot
-  }, React.createElement("p", null, "Your level, gear and items are kept."), farm && React.createElement(FarmHaul, {
+  }, React.createElement("p", null, React.createElement(Ph, {
+    l: "Your level, gear and items are kept.",
+    s: "Gear and level are kept."
+  })), farm && React.createElement(FarmHaul, {
     got: farm.got,
     ess: farm.ess
   }), report && React.createElement("div", {
@@ -32652,7 +33074,7 @@ function SeriesView({
     got: f.got,
     ess: f.ess
   }), !f.done && React.createElement("div", {
-    className: "fs-sm c-2"
+    className: "fs-sm c-2 ph-x"
   }, "The first battle is under way"), (f.best || []).length > 0 && React.createElement("div", {
     className: "sv-best"
   }, [...f.best].reverse().slice(0, 4).map((x, i) => React.createElement("span", {
@@ -32668,42 +33090,41 @@ function SeriesView({
     onClick: onStop
   }, "Stop here"))));
 }
-function SeriesDock({
-  run,
-  seen,
-  kind,
-  onNew,
-  onOpen
+function SeriesTab({
+  run
 }) {
   const f = run.farm,
-    fresh = useMemo(() => {
-      if (!kind || !seen || seen === run) return 0;
-      const had = new Set((seen.inventory || []).map(x => x.id));
-      return (run.inventory || []).filter(x => x.type === kind && !had.has(x.id)).length;
-    }, [run.inventory, seen, kind]),
     c = r => ["equip", "martial"].reduce((a, k) => a + ((f.got?.[k] || {})[r] || 0), 0);
-  return React.createElement("div", {
-    className: "sv-dk"
-  }, fresh > 0 && React.createElement("button", {
-    className: "btn sv-new",
-    onClick: onNew
-  }, `Show ${fresh} new`), React.createElement("button", {
-    className: "btn sv-dock",
-    onClick: onOpen,
-    title: "Back to the series"
-  }, React.createElement("span", {
-    className: "sv-dl"
+  return React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "sv-tl"
   }, `Repeat ${seriesNow(f)}/${f.n}`), ["mythic", "legend"].filter(r => c(r)).map(r => React.createElement("span", {
     key: r,
     className: `hp-r r--${r}`
   }, React.createElement("span", null, R_NAME[r]), React.createElement("b", {
     "data-notr": true
   }, c(r)))), React.createElement("i", {
+    className: "sv-tb",
     style: {
       width: `${f.done / f.n * 100}%`
     },
     "aria-hidden": "true"
-  })));
+  }));
+}
+function SeriesNew({
+  run,
+  seen,
+  kind,
+  onNew
+}) {
+  const n = useMemo(() => {
+    if (!seen || seen === run) return 0;
+    const had = new Set((seen.inventory || []).map(x => x.id));
+    return (run.inventory || []).filter(x => x.type === kind && !had.has(x.id)).length;
+  }, [run.inventory, seen, kind]);
+  return n > 0 ? React.createElement("button", {
+    className: "btn btn--sm sv-new",
+    onClick: onNew
+  }, `Show ${n} new`) : null;
 }
 const dayOf = t => new Date(t).toLocaleDateString("en-GB");
 const BAR_WHY = {
@@ -33899,9 +34320,11 @@ function HubHome({
     f: onResume
   } : !player.storyCleared ? {
     t: sAt > 1 ? `Continue Story · Stage ${sAt}` : "Start Story",
+    s: sAt > 1 ? `Continue · Stage ${sAt}` : "Start Story",
     f: e => onMode("normal", e)
   } : {
     t: `Continue Endless · Stage ${from}`,
+    s: `Continue · Stage ${from}`,
     f: e => onMode("endless", e)
   };
   const mastery = getMasteryBonuses(player.elemId, player.masteryLv || 0);
@@ -33967,7 +34390,10 @@ function HubHome({
   })))), blessMissing(player) > 0 && !hasPausedRun && React.createElement("button", {
     className: "btn btn--sm btn--primary hc-bless",
     onClick: onBless
-  }, `${blessMissing(player)} blessings to choose`), React.createElement("div", {
+  }, React.createElement(Ph, {
+    l: `${blessMissing(player)} blessings to choose`,
+    s: `Choose ${blessMissing(player)} blessings`
+  })), React.createElement("div", {
     className: "ph-x"
   }, React.createElement(StatRows, {
     short: true,
@@ -34003,13 +34429,17 @@ function HubHome({
   }, React.createElement("span", null, MODES[player.storyCleared ? "endless" : "normal"].name), React.createElement(HelpBtn, {
     k: "b:start"
   })), player.storyCleared ? React.createElement(React.Fragment, null, React.createElement("span", {
-    className: "fs-sm"
+    className: "fs-sm ph-x"
   }, `Best Stage ${Math.max(1, best)}`), React.createElement(RecPw, {
+    own: true,
     pw: pw,
     rec: recPower("endless", from < best ? from : best + 1)
   })) : React.createElement("span", {
     className: "mc-rec near"
-  }, `Recommended ~${recPower("normal", sAt)} · you ${pw}`)), rail && React.createElement("div", {
+  }, React.createElement(Ph, {
+    l: `Recommended ~${recPower("normal", sAt)} · you ${pw}`,
+    s: `Recommended ~${recPower("normal", sAt)}`
+  }))), rail && React.createElement("div", {
     className: "rd-new"
   }, React.createElement(NewVer, null)), React.createElement("div", {
     className: "rd-c"
@@ -34030,7 +34460,10 @@ function HubHome({
     "data-mode": hasPausedRun ? "resume" : player.storyCleared ? "endless" : "normal",
     onClick: e => cta.f(e),
     "data-vt": "mode"
-  }, cta.t))), React.createElement("div", {
+  }, cta.s && cta.s !== cta.t ? React.createElement(Ph, {
+    l: cta.t,
+    s: cta.s
+  }) : cta.t))), React.createElement("div", {
     className: "hub-modes"
   }, player.storyCleared ? React.createElement(ModeCard, {
     mode: "normal",
@@ -34145,12 +34578,16 @@ function FirstFindModal({
 }
 function RecPw({
   pw,
-  rec
+  rec,
+  own
 }) {
   const c = pw >= rec ? "ok" : pw >= rec * 0.85 ? "near" : "low";
   return React.createElement("span", {
     className: `mc-rec ${c}`
-  }, `Recommended ~${rec} · you ${pw}`);
+  }, own ? React.createElement(Ph, {
+    l: `Recommended ~${rec} · you ${pw}`,
+    s: `Recommended ~${rec}`
+  }) : `Recommended ~${rec} · you ${pw}`);
 }
 function CardGear({
   eq,
@@ -34891,7 +35328,7 @@ function HeroBoardView({
     mine: true,
     onOpen: () => toggle(me.hid)
   })), locked ? React.createElement("div", {
-    className: "fs-xs c-2 mt-2"
+    className: "fs-xs c-2 mt-2 ph-x"
   }, "A battle is in progress: you can look, but duels and the season boss are locked.") : null)), sel && narrow && (showBoss ? bossCard(close) : cur && React.createElement(HeroDetail, {
     x: cur,
     me: player,
@@ -35073,8 +35510,12 @@ function HuntPrepModal({
     onClick: () => setLaps(_huntLaps = n),
     "data-notr": true
   }, n)))) : React.createElement("span", {
-    className: "fs-sm c-2 hp-lap"
-  }, "Win this difficulty once to repeat it"), React.createElement("button", {
+    className: "fs-sm c-2 hp-lap",
+    title: "Win this difficulty once to repeat it"
+  }, React.createElement(Ph, {
+    l: "Win this difficulty once to repeat it",
+    s: "Win once to repeat"
+  })), React.createElement("button", {
     className: `btn${open ? "" : " btn--primary"}`,
     "data-vt": "mode",
     onClick: e => onStart({
@@ -35101,7 +35542,9 @@ function HuntPrepModal({
     foot: foot,
     note: React.createElement("span", {
       className: "hp-rew"
-    }, React.createElement("b", null, `${cnt} items`), " \xB7 ", React.createElement("b", null, `${SET_MAP[set].name} set`), " \xB7 ", React.createElement("b", {
+    }, React.createElement("b", null, `${cnt} items`), React.createElement("span", {
+      className: "ph-x"
+    }, " \xB7 ", React.createElement("b", null, `${SET_MAP[set].name} set`)), " \xB7 ", React.createElement("b", {
       className: "c-g"
     }, `+${ess} Trophies`))
   }, React.createElement("div", {
@@ -35438,6 +35881,7 @@ function ElemHits({
     "data-notr": true
   }, elemPct(ELEM_DOWN))));
 }
+const facName = id => FACTION_INFO[id]?.name || `${ELEM_MAP[id].name} Faction`;
 function FactionView({
   player,
   onChangeFaction,
@@ -35445,12 +35889,17 @@ function FactionView({
 }) {
   const own = player.elemId;
   const [sel, setSel] = useState(own);
-  useEffect(() => setSel(own), [own]);
+  useEffect(() => {
+    setSel(own);
+    setAsk(false);
+  }, [own]);
+  const [ask, setAsk] = useState(false);
   const e = ELEM_MAP[sel],
     isOwn = sel === own,
     lv = facStanding(player, sel),
     exp = player.masteryExp || 0,
-    need = lv < MAX_MASTERY ? MASTERY_EXP_FOR(lv) : 0;
+    need = lv < MAX_MASTERY ? MASTERY_EXP_FOR(lv) : 0,
+    need0 = (player.masteryLv || 0) < MAX_MASTERY ? 1 : 0;
   const next = (e.masteryBonus || []).find(m => m.lv > lv)?.lv,
     stones = player.resetPills || 0;
   return React.createElement("div", {
@@ -35479,11 +35928,14 @@ function FactionView({
     className: "fd-t"
   }, React.createElement("div", {
     className: "fd-name"
-  }, FACTION_INFO[sel]?.name || `${e.name} Faction`), React.createElement("div", {
+  }, facName(sel)), React.createElement("div", {
     className: "fs-sm c-2"
   }, FACTION_INFO[sel]?.role)), React.createElement("div", {
     className: "fd-lv"
-  }, (isOwn || lv > 0) && React.createElement(React.Fragment, null, React.createElement("b", null, `Proficiency Lv.${lv}`), React.createElement("span", null, getElemTitle(sel, lv)))), React.createElement(HelpBtn, {
+  }, (isOwn || lv > 0) && React.createElement(React.Fragment, null, React.createElement("b", null, React.createElement(Ph, {
+    l: `Proficiency Lv.${lv}`,
+    s: `Lv.${lv}`
+  })), React.createElement("span", null, getElemTitle(sel, lv)))), React.createElement(HelpBtn, {
     k: "b:prof"
   })), isOwn ? React.createElement("div", {
     className: "fd-xp"
@@ -35504,16 +35956,34 @@ function FactionView({
   }, onChangeFaction ? React.createElement("button", {
     className: "btn btn--primary",
     disabled: !stones,
-    onClick: () => onChangeFaction(sel)
-  }, `Join · 1 Attunement Stone (have ${stones})`) : React.createElement("span", {
+    onClick: () => setAsk(true)
+  }, React.createElement(Ph, {
+    l: `Join · 1 Attunement Stone (have ${stones})`,
+    s: `Join · 1 stone (have ${stones})`
+  })) : React.createElement("span", {
     className: "fs-sm c-2"
-  }, "Change faction from the main menu."), React.createElement("span", {
+  }, "Change faction from the main menu."), onChangeFaction && !stones ? React.createElement("span", {
+    className: "fs-sm c-2 fd-get"
+  }, React.createElement(Ph, {
+    l: "The Shop sells the stone, and bosses drop it.",
+    s: "Sold in the Shop"
+  })) : React.createElement("span", {
     className: "fs-xs c-2"
   }, "Each faction keeps the level you reached in it.")), React.createElement(FacSpine, {
     sel: sel,
     lv: lv,
     next: isOwn ? next : null
-  })));
+  })), ask && !isOwn && React.createElement(ConfirmModal, {
+    title: "Change faction?",
+    danger: false,
+    confirmLabel: "Change",
+    onCancel: () => setAsk(false),
+    onConfirm: () => onChangeFaction(sel)
+  }, React.createElement("p", {
+    className: "mb-2"
+  }, React.createElement("span", null, facName(own)), " ", React.createElement("span", {
+    "data-notr": true
+  }, "\u2192"), " ", React.createElement("b", null, facName(sel))), React.createElement("p", null, `Takes 1 Attunement Stone. You keep level ${player.masteryLv || 0} in your old faction.`, " ", exp > 0 && need0 > 0 ? React.createElement("b", null, `The ${exp} points toward the next level are lost.`) : null)));
 }
 const FR_ORDER = ["fire", "earth", "metal", "water", "wood"];
 function FacRing({
@@ -35840,8 +36310,15 @@ function ShopView({
   }, `×${ownedMat(player, x.k)}`)), React.createElement("button", {
     className: "btn btn--sm",
     disabled: ess < x.p,
-    onClick: () => onBuy(x.make(), x.p)
-  }, `Buy · ✦${x.p}`))))));
+    onClick: () => onBuy(x.make(), x.p),
+    "aria-label": `Buy · ✦${x.p}`
+  }, React.createElement("span", {
+    className: "ph-x"
+  }, `Buy · ✦${x.p}`), React.createElement("span", {
+    className: "ph-o",
+    "aria-hidden": "true",
+    "data-notr": true
+  }, `✦${x.p}`)))))));
 }
 class Still extends React.Component {
   shouldComponentUpdate(n) {
@@ -37594,7 +38071,8 @@ function App() {
   }, [run?.autoMode, run?.autoSpeed, !!run?.farm]);
   useEffect(() => {
     if (run?.martial) SFX.prepare(run.martial);
-  }, [run?.martial?.id]);
+    if (run?.ghost?.martial) SFX.prepare(run.ghost.martial);
+  }, [run?.martial?.id, run?.ghost?.martial?.id]);
   useEffect(() => {
     SFX.duck(run && run.phase === "dead" ? 0.35 : 1);
   }, [run?.phase]);
@@ -37623,7 +38101,8 @@ function App() {
     const o = sndRef.current;
     const loud = !run.farm;
     if (loud && o.wave != null && run.stage === o.stage && run.wave !== o.wave && run.wave === run.tw) SFX.boss();
-    if (loud && o.hp != null && run.hp < o.hp && run.stage === o.stage && run.wave === o.wave) SFX.hurt();
+    const foe = loud && o.sk && run.ghost?.martial && skillPic(skillUsed(run.ghost.martial.moves, o.sk, run._fx?.sk?.e));
+    if (foe) SFX.rival(foe);else if (loud && o.hp != null && run.hp < o.hp && run.stage === o.stage && run.wave === o.wave) SFX.hurt();
     const dead = (run.enemies || []).filter(e => e.hp <= 0).length;
     if (loud && o.dead != null && dead > o.dead && run.wave === o.wave) SFX.kill();
     if (o.phase !== run.phase) {
@@ -37746,7 +38225,9 @@ function App() {
         cl: run.cl || 1
       });
     }
+    SFX.see(run);
     sndRef.current = {
+      sk: run._fx?.sk?.e,
       stage: run.stage,
       wave: run.wave,
       hp: run.hp,
@@ -38127,13 +38608,12 @@ function App() {
   }), toast && React.createElement("div", {
     className: "toast"
   }, toast));
-  const dock = farmOn && React.createElement(SeriesDock, {
+  const fresh = kind => farmOn ? React.createElement(SeriesNew, {
     run: run,
     seen: seenRun,
-    kind: tab === "hero" ? "equip" : tab === "arts" ? "martial" : null,
-    onNew: newLook,
-    onOpen: () => goTab("battle")
-  });
+    kind: kind,
+    onNew: newLook
+  }) : null;
   const heroView = run && React.createElement("div", {
     className: `grid-hero gh2${heroPane === "stat" ? " pane-stat" : ""}`
   }, React.createElement("div", {
@@ -38218,7 +38698,7 @@ function App() {
     className: "gh-sm"
   }, "Advisor"))), React.createElement(EquipPanel, {
     run: seenRun,
-    dock: tab === "hero" && dock,
+    series: farmOn,
     onUneq: doUneqEquip,
     onEquip: doEquip,
     onUpgrade: doUpgradeEquip,
@@ -38268,6 +38748,7 @@ function App() {
     className: "panel-t"
   }, "Inventory"), React.createElement(InvPanel, {
     run: seenRun,
+    fresh: fresh("equip"),
     onEquip: doEquip,
     onUnequipSlot: doUneqEquip,
     onPickMerge: pickMerge,
@@ -38294,6 +38775,7 @@ function App() {
   })));
   const artsView = run && React.createElement(ArtsView, {
     run: seenRun,
+    fresh: fresh("martial"),
     locked: inCombat,
     tip: tip,
     onEquip: doEquip,
@@ -38668,20 +39150,22 @@ function App() {
     }, NAV_TABS.filter(tb => tb.k !== "book" && tabIn(run, tb.k)).map(tb => React.createElement("button", {
       key: tb.k,
       onClick: () => goTab(tb.k),
-      className: `btn hub-tab t-${tb.k}${tab === tb.k ? " on" : ""}`,
-      "aria-label": tb.l,
-      title: `${tb.l} (${tb.key})`,
+      className: `btn hub-tab t-${tb.k}${tab === tb.k ? " on" : ""}${farmOn && tb.k === "battle" ? " sv-tab" : ""}`,
+      "aria-label": farmOn && tb.k === "battle" ? "Back to the series" : tb.l,
+      title: farmOn && tb.k === "battle" ? "Back to the series" : `${tb.l} (${tb.key})`,
       "aria-keyshortcuts": tb.key,
       "aria-current": tab === tb.k ? "page" : undefined
     }, React.createElement("span", {
       className: "ht-i"
-    }, tb.k === "battle" ? NAV_ICON.battle : HUB_TABS.find(h => h.k === tb.k)?.i), React.createElement("span", {
+    }, tb.k === "battle" ? NAV_ICON.battle : HUB_TABS.find(h => h.k === tb.k)?.i), farmOn && tb.k === "battle" ? React.createElement(SeriesTab, {
+      run: run
+    }) : React.createElement(React.Fragment, null, React.createElement("span", {
       className: "ht-l"
     }, tb.l), React.createElement("span", {
       className: "ht-s",
       "aria-hidden": "true",
       "data-notr": true
-    }, tb.k === "battle" ? "Battle" : HUB_TABS.find(h => h.k === tb.k)?.s), React.createElement("kbd", {
+    }, tb.k === "battle" ? "Battle" : HUB_TABS.find(h => h.k === tb.k)?.s)), React.createElement("kbd", {
       className: "nav-k",
       "data-notr": true
     }, tb.key), React.createElement(TabMark, {
@@ -38735,7 +39219,7 @@ function App() {
       essence: run._lootEssence || 0,
       onCollect: collectLoot,
       report: (run.reports || []).slice(-1)[0]
-    }), farmOn && tab !== "battle" && tab !== "hero" && dock, run.phase === "farm_done" && !stagePick && React.createElement(FarmDoneModal, {
+    }), run.phase === "farm_done" && !stagePick && React.createElement(FarmDoneModal, {
       run: run,
       onMenu: onReturnMenu,
       onPick: farmOther,

@@ -18,7 +18,7 @@ function DeathModal({elem,stage,farm,mode,onMenu,onRetry,onRetryStage,onPick,rep
       {farm?<button onClick={onPick} className="btn">{mode==="endless"?"Another stage":"Change the Hunt"}</button>:<button onClick={onRetry} className="btn">Start from Stage 1</button>}
       <button onClick={onRetryStage} className="btn btn--primary">{`Retry Stage ${stage}`}</button></React.Fragment>;
   return(<Win title={farm?`Fallen after ${farm.done} of ${farm.n} wins`:"Fallen"} label="Fallen" cls="death-m" role="alertdialog" foot={foot}>
-    <p>Your level, gear and items are kept.</p>{farm&&<FarmHaul got={farm.got} ess={farm.ess}/>}
+    <p><Ph l="Your level, gear and items are kept." s="Gear and level are kept."/></p>{farm&&<FarmHaul got={farm.got} ess={farm.ess}/>}
     {report&&<div className="inset death-rep"><div className="panel-t">{`Report · Wave ${report.wave}/${report.tw}`}</div><WaveReport r={report} elem={elem}/></div>}</Win>)}
 
 function VictoryModal({onMenu,onEndless}){

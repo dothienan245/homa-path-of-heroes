@@ -1,6 +1,8 @@
 // v1.1.6b: every window is made here, so all of them share one frame: title on the left, help beside it, ✕ in the same corner, the content scrolling
 // in the middle and the actions at the foot on the right, the main one last. Four widths: s 440 (a question, a short note), m 600 (forms, results),
 // l 840 (two columns, long lists), xl 1080 (a whole system). Phones use the same steps and the full height.
+// v1.1.7f: the long text on computers and tablets, the short one on phones. What a phone leaves out can be held, or read behind the ? and in the Encyclopedia
+function Ph({l,s}){return <React.Fragment><span className="ph-x">{l}</span><span className="ph-o">{s}</span></React.Fragment>}
 function Win({title,size="m",cls="",help,head,onClose,foot,note,children,role="dialog",label,over}){
   // v1.1.7c: the keyboard goes with the window: into it when it opens, round inside it with Tab, and back to the button that opened it. Enter used to press that button again behind the window
   const box=useRef(null);

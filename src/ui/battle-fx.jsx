@@ -27,7 +27,9 @@ function battleMarks(a,b){
   // enemies strike with claws; a rival is a person and strikes with its own art, the picture turned towards you
   if(b.enemies.some(isRival)){const g=b.enemies.find(isRival).id,k=skillPic(skillUsed(b.ghost?.martial?.moves,a._fx?.sk?.e,b._fx?.sk?.e)),hit=[...((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield")?["p"]:[]),...(up("clone")?["clone"]:[])];
     if(k)o.push(...skillMarks(k,hit,"p",g,null).map(m=>({...m,turn:1,late})))}
-  else{if((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield"))o.push({u:"p",k:"foe",l:"hit",late});if(up("clone"))o.push({u:"clone",k:"foe",l:"hit",late})}
+  else{const by=strikers(a,b),go=new Set(),blow=(u,ids)=>{const E=ids.map(id=>b.enemies.find(e=>e.id===id)).filter(Boolean),ks=[...new Set(E.map(e=>blowPic(e.defId)))].slice(0,2);E.forEach(e=>go.add(e.id));(ks.length?ks:["foe"]).forEach((k,i)=>{const F=E.filter(e=>blowPic(e.defId)===k).map(e=>bodyOf(e.defId)[0]).sort((a,b)=>FRAMES[b].hit-FRAMES[a].hit);o.push({u,k,l:"hit",late,go:E.length>0,nth:i,by:F[0]})})};
+    if((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield"))blow("p",by.p);if(up("clone"))blow("clone",by.clone);
+    [...go].forEach((u,i)=>o.push({u,l:"go",late,at:i,art:b.enemies.find(e=>e.id===u).defId}))}
   const x=markIds(playerEffects(a)),y=markIds(playerEffects(b)),healed=(b._statHealed||0)-(a._statHealed||0),guard=(b.shield||0)-(a.shield||0)+(q.shield||0)-(p.shield||0);   // what enemies have already taken from a new shield counts too
   const me=up("skip")?"stun":markNew(MARK_DOWN,x,y)?"down":guard>=b.maxHp*.01?"shield":healed>=b.maxHp*.04?"heal":markMore(MARK_UP,x,y)?"up":null;   // a trickle of regeneration is no event
   if(me&&!(o.some(m=>m.u==="p"&&m.l==="self")&&["up","shield"].includes(me)))o.push({u:"p",k:me,l:"state"});   // a skill that raises a wall already shows the shield
@@ -45,27 +47,29 @@ function battleMarks(a,b){
 const FX_BITS={shield:[[148,0,156,255],[0,0,144,260],[85,264,72,112],[161,264,50,93]],up:[[308,0,113,218],[425,0,118,214],[547,0,50,200],[886,0,39,173],[0,264,42,130],[46,264,35,116],[302,264,30,63],[336,264,29,50]],down:[[601,0,113,187],[718,0,93,178],[815,0,67,175],[929,0,88,156],[215,264,35,88],[254,264,44,80]],heal:[[369,264,27,39],[424,264,30,35],[485,264,29,34],[400,264,20,39],[518,264,32,32],[554,264,32,32],[624,264,31,27],[590,264,30,29],[458,264,23,35],[659,264,31,23]]},FX_SHEET=[1024,394];
 const FX_WASH={up:"#e8ac2c",heal:"#7fbf6a",down:"#6f5f92",shield:"#8fbbe0",stun:"#8b8f99",foe:"#7a2418"};
 const FX_TINT={t:"#a9d2f7",f:"#f3933f",v:"#9a86d6",i:"#a3bdd2",h:"#e07fa2",p:"#a9c25a",m:"#cfa468",s:"#f6d778",b:"#c4453f",c:"#a184ca",dr:"#e3aecb",ps:"#d3cbe2"},fxTint=k=>FX_WASH[k]||FX_TINT[k.replace(/\d/,"")];
-const FX_PIC={stun:{x:[.1,.9],y:[.3,.71],cut:.505},foe:{x:[.12,.88],y:[.13,.89],cut:0,w:1.35,b:.8},
-  t1:{x:[.02,.97],y:[.04,.98],cut:0,w:2.1,b:1.25},f1:{x:[.11,.87],y:[.15,.86],cut:0,w:1.5,b:.9},
-  v1:{x:[.03,.97],y:[.15,.87],cut:0,w:2.1,b:1.25},i1:{x:[.13,.87],y:[.13,.87],cut:0,w:1.25,b:.8},h1:{x:[.32,.92],y:[.12,.88],cut:0,w:1.2,b:.75},p1:{x:[.08,.92],y:[.2,.86],cut:0,w:1.6,b:1,at:.36},
-  m1:{x:[.1,.9],y:[.12,.88],cut:0,w:1.6,b:.95},s1:{x:[.07,.93],y:[.1,.9],cut:0,w:2,b:1.2},b1:{x:[.1,.9],y:[.08,.92],cut:0,w:1.6,b:1},c1:{x:[.1,.9],y:[.1,.9],cut:0,w:1.65,b:1},
-  dr1:{x:[.08,.92],y:[.16,.86],cut:0,w:1.7,b:1.05},ps1:{x:[.14,.84],y:[.14,.89],cut:0,w:1.6,b:1},
+const FX_PIC={stun:{x:[.1,.9],y:[.3,.71],cut:.505},foe:{x:[.12,.88],y:[.13,.89],cut:0,c:[.5,.5]},
+  t1:{x:[.02,.97],y:[.04,.98],cut:0,c:[.45,.56],n:1.14},f1:{x:[.11,.87],y:[.15,.86],cut:0,c:[.45,.55],n:.93},
+  v1:{x:[.03,.97],y:[.15,.87],cut:0,c:[.5,.5],n:1.14},i1:{x:[.13,.87],y:[.13,.87],cut:0,c:[.5,.5],n:.91},h1:{x:[.32,.92],y:[.12,.88],cut:0,n:1.02},p1:{x:[.08,.92],y:[.2,.86],cut:0,at:.36,c:[.49,.54],n:1.04},
+  m1:{x:[.1,.9],y:[.12,.88],cut:0,c:[.48,.51],n:1.02},s1:{x:[.07,.93],y:[.1,.9],cut:0,c:[.5,.5],n:1.14},b1:{x:[.1,.9],y:[.08,.92],cut:0,c:[.48,.5],n:.95},c1:{x:[.1,.9],y:[.1,.9],cut:0,c:[.48,.5]},
+  dr1:{x:[.08,.92],y:[.16,.86],cut:0,c:[.5,.5],n:.94},ps1:{x:[.14,.84],y:[.14,.89],cut:0,c:[.52,.51],n:1.05},
   // rising from the ground under one body: foot = the height in the frame that stands on the ground between its feet
-  f2:{x:[.06,.94],y:[.1,.93],cut:0,w:2.2,b:1.15,foot:.86},t3:{x:[.07,.93],y:[.13,.95],cut:.42,w:2.9,b:1.75,foot:.9,sky:1},f3:{x:[.03,.97],y:[.04,.98],cut:.74,w:2.9,b:1.6,foot:.9,sky:1},p3:{x:[.05,.95],y:[.28,.82],cut:.64,w:3,b:1.7,foot:.68},m3:{x:[.04,.95],y:[.25,.87],cut:.56,w:3,b:1.7,foot:.79},
+  f2:{x:[.06,.94],y:[.1,.93],cut:0,foot:.86},t3:{x:[.07,.93],y:[.13,.95],cut:.42,foot:.9,sky:1,n:1.14},f3:{x:[.03,.97],y:[.04,.98],cut:.74,foot:.9,sky:1,n:.99},p3:{x:[.05,.95],y:[.28,.82],cut:.64,foot:.68,n:.96},m3:{x:[.04,.95],y:[.25,.87],cut:.56,foot:.79,n:.93},
   // on one body
-  p2:{x:[.06,.94],y:[.08,.92],cut:0,w:2,b:1.15},h2:{x:[.05,.95],y:[.27,.8],cut:.52,w:2.3,b:1.35,at:.48},b3:{x:[.08,.92],y:[.05,.95],cut:0,w:3.3,b:1.9},
+  p2:{x:[.06,.94],y:[.08,.92],cut:0,c:[.5,.51],n:1.14},h2:{x:[.05,.95],y:[.27,.8],cut:.52,at:.48,c:[.51,.55]},b3:{x:[.08,.92],y:[.05,.95],cut:0,c:[.5,.5],n:1.08},
   // around the one who uses it
-  v2:{on:"self",x:[.1,.92],y:[.11,.92],cut:1,w:1.95,b:1.25,foot:.9},i2:{on:"self",x:[.1,.9],y:[.1,.92],cut:0,w:1.9,b:1.15,foot:.88},m2:{on:"self",x:[.03,.97],y:[.16,.9],cut:.68,w:2.5,b:1.5,foot:.72},ps2:{on:"self",x:[.06,.94],y:[.06,.95],cut:0,w:1.8,b:1.1,foot:.9},
+  v2:{on:"self",x:[.1,.92],y:[.11,.92],cut:1,foot:.9,n:.97},i2:{on:"self",x:[.1,.9],y:[.1,.92],cut:0,foot:.88,n:.9},m2:{on:"self",x:[.03,.97],y:[.16,.9],cut:.68,foot:.72,n:.9},ps2:{on:"self",x:[.06,.94],y:[.06,.95],cut:0,foot:.9,n:.96},
   // one picture over all who are hit. foot: on the ground in their middle; without it: in the middle of their bodies. g = its width against the width of the group
-  t2:{on:"field",x:[.05,.95],y:[.28,.8],cut:0,g:1.1},s2:{on:"field",x:[.05,.95],y:[.08,.95],cut:1,g:1.05,one:1},b2:{on:"field",x:[.04,.96],y:[.18,.85],cut:.6,g:1,foot:.72},c2:{x:[.05,.95],y:[.1,.9],cut:0,w:2.2,b:1.25},dr2:{on:"field",x:[.03,.97],y:[.27,.82],cut:0,g:1.1},
-  v3:{on:"field",x:[.04,.94],y:[.12,.9],cut:.56,in:[.5,.55,.27,.13],g:1.25,foot:.58},i3:{on:"field",x:[.02,.98],y:[.12,.95],cut:.6,in:[.5,.62,.24,.1],g:1.3,foot:.63},h3:{on:"field",x:[.05,.95],y:[.14,.94],cut:.55,in:[.5,.5,.35,.17],g:1.1,foot:.84},s3:{on:"field",x:[.04,.96],y:[.04,.96],cut:0,g:1.6},c3:{on:"field",x:[.03,.97],y:[.06,.98],cut:1,g:1.35,foot:.53},dr3:{x:[.06,.94],y:[.07,.95],cut:0,w:2.9,b:1.6},ps3:{on:"field",x:[.04,.96],y:[.12,.88],cut:0,g:1.1,foot:.82}};   // where the paint lies in a frame (shares), cut = above it behind the figure, below it in front, w = width of the paint in metres on a person, b = at most this share of the height of the body, in = the opening the bodies stand in (middle and radii in the frame): it never comes before them, one = behind a group, but before a single body, at = how high on the body its middle lies (.54 if not given)
+  t2:{on:"field",x:[.05,.95],y:[.28,.8],cut:0,g:1.1,n:1.14},s2:{on:"field",x:[.05,.95],y:[.08,.95],cut:1,g:1.05,one:1,n:1.12},b2:{on:"field",x:[.04,.96],y:[.18,.85],cut:.6,g:1,foot:.72,n:.99},c2:{x:[.05,.95],y:[.1,.9],cut:0,c:[.5,.53],n:.96},dr2:{on:"field",x:[.03,.97],y:[.27,.82],cut:0,g:1.1,n:1.14},
+  v3:{on:"field",x:[.04,.94],y:[.12,.9],cut:.56,in:[.5,.55,.27,.13],g:1.25,foot:.58},i3:{on:"field",x:[.02,.98],y:[.12,.95],cut:.6,in:[.5,.62,.24,.1],g:1.3,foot:.63,n:.96},h3:{on:"field",x:[.05,.95],y:[.14,.94],cut:.55,in:[.5,.5,.35,.17],g:1.1,foot:.84,n:.86},s3:{on:"field",x:[.04,.96],y:[.04,.96],cut:0,g:1.6,n:1.14},c3:{on:"field",x:[.03,.97],y:[.06,.98],cut:1,g:1.35,foot:.53,n:.9},dr3:{x:[.06,.94],y:[.07,.95],cut:0,c:[.47,.52],n:1.05},ps3:{on:"field",x:[.04,.96],y:[.12,.88],cut:0,g:1.1,foot:.82}};   // where the paint lies in a frame (shares), cut = above it behind the figure, below it in front, in = the opening the bodies stand in (middle and radii in the frame): it never comes before them, one = behind a group, but before a single body, at = how high on the body its middle lies (.54 = the middle of the trunk, less = lower), n = a dense painting is drawn a little smaller and a thin one a little larger than its standard size, so that all weigh the same, c = the middle of its ink at the strongest moment: that is the point that lands on the trunk
 const FX_GAP=3;
 // the figure in pixels of the field, from its picture and its measures in field.jsx. Offsets, not screen rectangles: they do not move with its breathing
 function fxBody(u){const num=(n,d)=>{const x=parseFloat(getComputedStyle(u).getPropertyValue(n));return isNaN(x)?d:x},foe=FOE_ART[u.dataset.art],lf=num("--lf",0),W0=u.offsetWidth,X=u.offsetLeft-W0*num("--fx",.5),Y=u.offsetTop,floor=Y+u.offsetHeight,h=u.offsetHeight/(1+lf);
   const img=u.querySelector(".foe-pic,.hero-pic"),W=img&&img.offsetWidth||W0,metre=h/num("--m",1.7),low=floor-h*lf,crown=low-h*(foe?.b||1),left=X+(W0-W)/2,o=foe?.o||HERO_HEAD,own=u.querySelector(".u-head");
-  const roof=Math.max(FX_GAP,own?Math.max(Y+own.offsetTop+own.offsetHeight+FX_GAP,crown-h*.12):crown-metre*.35);   // nothing rises into the tag over the head
+  const T=bodyOf(foe?u.dataset.art:"hero"),cx=img?.classList.contains("flip")?1-T[1]:T[1],tw=W*T[3]*2,th=h*T[4]*2,fr=FRAMES[T[0]];
+  const roof=Math.max(FX_GAP,own?Math.max(Y+own.offsetTop+own.offsetHeight+FX_GAP,crown-h*.12):Math.min(crown-metre*.35,low-h));   // nothing rises into the tag over the head
   return{X,Y,W,h,metre,low,floor,crown,left,roof,img,mid:left+W/2,feet:X+W0*num("--fx",.5),wide:W*(foe?1:.52),skull:W*o[2],head:left+W*o[0],top:low-h+h*o[1],
-    size:Math.max(.52,Math.min(1.5,Math.sqrt((low-crown)/metre/1.7)))}}   // how large a stroke is on this body: 1 on a person, half as much again on the largest boss
+    cx:left+W*cx,cy:low-h+h*T[2],tw,th,   // the trunk (frames.jsx): its middle, its width and height
+    size:fr.z,fr}}   // one size of stroke and of skill for a whole frame
 // → strokes: {b: which, x, y: middle of the lower edge, h: height, d: depth from -1 far to 1 near, m: its movement, r: degrees, at: when it starts (share of the time)}
 function fxStrokes(k,B){const o=[],M=B.metre*B.size,rx=B.wide/2+M*.12,ry=Math.min(rx*.2,M*.3),c=(B.mid+B.feet)/2,room=B.floor-B.roof,gold=i=>(i*.618034+.21)%1;
   const add=(b,x,y,h,d,m,r,at)=>o.push({b,x,y,h:Math.min(h,Math.max(12,y-B.roof)),d,m,r,at});
@@ -81,6 +85,8 @@ function fxStrokes(k,B){const o=[],M=B.metre*B.size,rx=B.wide/2+M*.12,ry=Math.mi
   return o}
 const skillClass=k=>isSkillPic(k)?` is-skill${isThird(k)?" is-3rd":""}`:"";
 // (two bodies stand too far apart for one picture to hold them: with a third skill each gets its own, see playMark; it may run off the field a little rather than leave the body)
+// the width of the paint for a standard size (metres → pixels are the caller's): its area is size², and its longer side keeps the limit
+const fxWide=(P,size)=>{const q=(P.x[1]-P.x[0])/(P.y[1]-P.y[0]);return Math.min(size*Math.sqrt(q)*(P.n||1),size*FX_LONG*Math.min(1,q))};
 // a whole picture: w = width of the paint, t = its upper edge, c = its middle. Above the cut it lies behind the figures, below it in front of them
 function putPic(k,P,w,t,c,turn,at,host,put,own){const s=w/(P.x[1]-P.x[0]),x=c-w/2-s*(turn?1-P.x[1]:P.x[0]),y=t-s*P.y[0];
   // the whole picture lies behind; the piece in front is the part below the cut, without the opening, and its edge is soft: no straight line ever runs across a body
@@ -92,9 +98,9 @@ function putPic(k,P,w,t,c,turn,at,host,put,own){const s=w/(P.x[1]-P.x[0]),x=c-w/
 // The tags stay readable: the layer in front has windows where they are
 function fieldParts(root,back,front,us,k,ms,still,turn,room){const L=us.map(id=>[...root.querySelectorAll("[data-u]")].find(x=>x.dataset.u===String(id))).filter(Boolean).map(fxBody);if(!L.length)return[];
   const P=FX_PIC[k],W=back.clientWidth,H=back.clientHeight,l=[],put=(host,cls,css)=>{const s=document.createElement("span");s.className=`${cls}${still?" still":""}`;s.style.cssText=`--ms:${ms}ms;${css}`;host.appendChild(s);l.push(s);return s};
-  const x0=Math.min(...L.map(B=>B.mid-B.wide/2)),x1=Math.max(...L.map(B=>B.mid+B.wide/2)),f0=Math.min(...L.map(B=>B.floor)),f1=Math.max(...L.map(B=>B.floor)),mid=L.reduce((s,B)=>s+(B.low+B.crown)/2,0)/L.length;
+  const x0=Math.min(...L.map(B=>B.mid-B.wide/2)),x1=Math.max(...L.map(B=>B.mid+B.wide/2)),f0=Math.min(...L.map(B=>B.floor)),f1=Math.max(...L.map(B=>B.floor)),mid=L.reduce((s,B)=>s+B.cy,0)/L.length;
   const up=P.foot?(P.foot-P.y[0])/(P.x[1]-P.x[0]):0,high=(P.y[1]-P.y[0])/(P.x[1]-P.x[0]);
-  const w=Math.min(Math.max((x1-x0)*P.g,L[0].metre*3.4),W*.66,(H-12)/high,room?room*1.5:W),edge=w*(isThird(k)?.28:.5)+4,c=Math.max(edge,Math.min(W-edge,(x0+x1)/2)),t=Math.max(6,Math.min(H-6-w*high,P.foot?(f0+f1*1.6)/2.6-up*w:mid-w*high/2));
+  const w=Math.min(Math.max(L.length>1?(x1-x0)*P.g:0,Math.max(...L.map(B=>B.metre*fxWide(P,B.fr.s[skillRank(k)])))),W*.66,(H-12)/high,room?room*1.5:W),edge=w*(isThird(k)?.28:.5)+4,c=Math.max(edge,Math.min(W-edge,(x0+x1)/2)),t=Math.max(6,Math.min(H-6-w*high,P.foot?(f0+f1*1.6)/2.6-up*w:mid-w*high/2));
   putPic(k,P.one&&L.length===1?{...P,cut:0}:P,w,t,c,turn,(near,x,y)=>`left:${x}px;top:${y}px;`,near=>near?front:back,put,skillClass(k)+" fx-field");return l}
 function tagWindows(root,layers){const F=layers[0].getBoundingClientRect(),z=F.width/(layers[0].clientWidth||1)||1,w=layers[0].clientWidth,h=layers[0].clientHeight;
   const o=[...root.querySelectorAll(".unit:not(.dead)>.u-head,.boss-bar,.flash:not(.small)")].map(e=>{const q=e.getBoundingClientRect();return[(q.left-F.left)/z-3,(q.top-F.top)/z-2,q.width/z+6,q.height/z+4]}).map(([x,y,a,b])=>`M${x} ${y}h${a}v${b}h${-a}z`).join("");
@@ -105,28 +111,35 @@ function thirdStage(root,back,us,k,ms,turn){const d=document.createElement("span
     s.animate([{translate:"0 0"},{translate:"0 0",offset:.2},{translate:`${n}px 0`,offset:.27},{translate:`${-n*.35}px 0`,offset:.42},{translate:"0 0",offset:.6},{translate:"0 0"}],{duration:ms})})}
 // Drawn past React: a mark lives for a fraction of a second, and nothing else on the page has to be drawn again for it. A new one takes the place of the last one of its kind.
 // What is far goes into the layer behind all figures (.fx-back), what is near into the figure itself, over its picture and under its tag
-function markParts(back,u,k,ms,still,turn,wash,room){const own=skillClass(k),B=fxBody(u),l=[],put=(host,cls,css)=>{const s=document.createElement("span");s.className=`${cls}${still?" still":""}`;s.setAttribute("aria-hidden","true");s.style.cssText=`--ms:${ms}ms;${css}`;host.appendChild(s);l.push(s);return s};
+function markParts(back,u,k,ms,still,turn,wash,room,by){const own=skillClass(k),B=fxBody(u),l=[],put=(host,cls,css)=>{const s=document.createElement("span");s.className=`${cls}${still?" still":""}`;s.setAttribute("aria-hidden","true");s.style.cssText=`--ms:${ms}ms;${css}`;host.appendChild(s);l.push(s);return s};
   const at=(near,x,y)=>near?`left:${x-B.X}px;top:${y-B.Y}px;`:`left:${x}px;top:${y}px;`;
-  if(B.img){const m=`url("${B.img.currentSrc||B.img.src}") 50% 100%/contain no-repeat`;   // the wash lies in the same box as the picture and breathes with it
+  if(B.img){const m=`url("${B.img.currentSrc||B.img.src}") 50% 100%/${B.img.classList.contains("foe-pic")?"100% 100%":"contain"} no-repeat`;   // the wash lies in the same box as the picture and breathes with it
     put(B.img.parentElement,`fx-wash fx-${k}${own}`,`--c:${fxTint(k)};left:${B.img.offsetLeft}px;top:${B.img.offsetTop}px;width:${B.img.offsetWidth}px;height:${B.img.offsetHeight}px;-webkit-mask:${m};mask:${m};${B.img.classList.contains("flip")?"transform:scaleX(-1);":""}`)}
   const P=wash?null:FX_PIC[k];if(P){let w,t,c;const share=(P.x[1]-P.x[0])/(P.y[1]-P.y[0]);
-    if(k==="stun"){w=Math.max(42,B.skull*1.5+B.h*.17);const r=w/share;c=B.head;t=Math.max(B.roof,B.top+B.skull*.03-r/2)}   // it lies on the skull; where the tag leaves no room, a little lower
-    else{const up=P.foot?(P.foot-P.y[0])/(P.x[1]-P.x[0]):0;w=Math.max(isSkillPic(k)?(P.x[1]-P.x[0])*60:0,Math.min(B.metre*B.size*(P.w||2),(B.low-B.crown)*(P.b||1.2)));
+    if(k==="stun"){w=Math.max(42,B.metre*B.fr.ring);const r=w/share;c=B.head;t=Math.max(B.roof,B.top+B.skull*.03-r/2)}   // it lies on the skull; where the tag leaves no room, a little lower
+    else{const up=P.foot?(P.foot-P.y[0])/(P.x[1]-P.x[0]):0;w=Math.max(isSkillPic(k)?(P.x[1]-P.x[0])*60:0,B.metre*fxWide(P,isSkillPic(k)?B.fr.s[skillRank(k)]:FRAMES[by||"large"].hit));
       if(room)w=Math.min(w,Math.max(room*(isThird(k)?1.75:1.3),(P.x[1]-P.x[0])*60));   // several bodies side by side: the pictures may touch, they do not pile up
       if(P.foot&&!P.sky)w=Math.min(w,(B.floor-B.roof)/up);   // it grows from the ground and stops under the tag; what falls from the sky passes behind it
-      {const e=w*(isThird(k)?.28:.5)+2;c=Math.max(e,Math.min(back.clientWidth-e,(B.mid+B.feet)/2))}t=P.foot?B.floor-up*w:Math.max(B.roof,B.low-(B.low-B.crown)*(P.at||.54)-w/share/2)}
+      {const z=w/(P.x[1]-P.x[0]),ink=P.c||[(P.x[0]+P.x[1])/2,(P.y[0]+P.y[1])/2],dx=((P.x[0]+P.x[1])/2-ink[0])*z*(turn?-1:1),e=w*(isThird(k)?.28:.5)+2;c=Math.max(e,Math.min(back.clientWidth-e,B.cx+dx));
+        t=P.foot?B.floor-up*w:Math.max(B.roof,B.cy+(B.low-B.crown)*(.54-(P.at||.54))-(ink[1]-P.y[0])*z)}}
     const over=isThird(k)&&back.nextElementSibling;   // a third skill is large enough to reach the tag of a neighbour: its near half goes to the layer with the windows
     putPic(k,P,w,t,c,turn,(near,x,y)=>at(near&&!over,x,y),near=>near?over||u:back,put,own)}
   else if(!wash)fxStrokes(k,B).forEach(q=>{const b=FX_BITS[k][q.b],z=q.h/b[3],w=b[2]*z,near=q.d>0,x=Math.max(2,Math.min(back.clientWidth-w-2,q.x-w/2));   // inside the field
     put(near?u:back,`fx-bit fx-${q.m}`,`${at(near,x,q.y-q.h)}width:${w}px;height:${q.h}px;--r:${q.r}deg;--at:${q.at};background-size:${FX_SHEET[0]*z}px ${FX_SHEET[1]*z}px;background-position:${-b[0]*z}px ${-b[1]*z}px`)});
   return l}
+// how long the answer of an enemy waits for the skill before it: n = 0 no skill, 1 a first or second, 2 a third. The sounds keep to the same times (audio.js)
+const fxLate=(n,fast,slow)=>n===2?fast?120:slow?500:320:n?fast?80:slow?350:210:0;
 const fxTime=(m,fast)=>isThird(m.k)?fast?360:700:isSkillPic(m.k)?fast?270:480:m.l==="hit"?fast?210:340:fast?380:720;
+// The one who strikes moves the way its frame does (FRAME_MOVE), and is furthest forward when the blow lands
+function strikeMove(root,m,fast,wait){const u=[...root.querySelectorAll("[data-u]")].find(x=>x.dataset.u===String(m.u)),s=u?.querySelector(".u-sprite");if(!s?.animate||fxStill())return;
+  setTimeout(()=>{if(!u.isConnected)return;const B=fxBody(u),z=B.metre*B.size,K=FRAME_MOVE[bodyOf(m.art)[8]];
+    s.animate([{translate:"0 0",rotate:"0deg",easing:"ease-out"},...K.map(([x,y,r,t],i)=>({translate:`${-x*z}px ${-y*z}px`,rotate:`${r}deg`,offset:t,easing:i?"ease-in-out":"cubic-bezier(.5,0,.9,.5)"})),{translate:"0 0",rotate:"0deg"}],{duration:fast?300:520})},wait)}
 const roomFor=(root,u,ids)=>{const X=id=>{const e=[...root.querySelectorAll("[data-u]")].find(x=>x.dataset.u===String(id));return e?[e.offsetLeft,e.offsetTop+e.offsetHeight,e.offsetHeight]:null},me=X(u);if(!me)return 0;
   const d=ids.filter(i=>i!==u).map(X).filter(o=>o&&Math.abs(o[1]-me[1])<Math.max(o[2],me[2])*.7).map(o=>Math.abs(o[0]-me[0]));return d.length?Math.min(...d):0};
 function playMark(root,layers,live,m,fast,wait){const[back,front]=layers,u=[...root.querySelectorAll("[data-u]")].find(x=>x.dataset.u===String(m.u));if(!u)return;
-  const still=fxStill(),ms=fxTime(m,fast),key=`${m.l==="field"?"":m.u} ${m.l}`,drop=l=>l?.forEach(x=>x.remove());
+  const still=fxStill(),ms=fxTime(m,fast),key=`${m.l==="field"?"":m.u} ${m.l}${m.nth||""}`,drop=l=>l?.forEach(x=>x.remove());
   setTimeout(()=>{if(!u.isConnected||!back.isConnected)return;drop(live.get(key));if(isSkillPic(m.k))tagWindows(root,layers);
-    const l=m.l==="field"?(isThird(m.k)&&m.us.length===2?m.us.map(x=>[x]):[m.us]).flatMap(us=>fieldParts(root,back,front,us,m.k,ms,still,m.turn,m.us.length===2?roomFor(root,us[0],m.us):0)):markParts(back,u,m.k,ms,still,m.turn,m.wash,m.many&&roomFor(root,m.u,m.many));if(isThird(m.k)&&m.first&&!still)thirdStage(root,back,m.first,m.k,ms,m.turn);
+    const l=m.l==="field"?(isThird(m.k)&&m.us.length===2?m.us.map(x=>[x]):[m.us]).flatMap(us=>fieldParts(root,back,front,us,m.k,ms,still,m.turn,m.us.length===2?roomFor(root,us[0],m.us):0)):markParts(back,u,m.k,ms,still,m.turn,m.wash,m.many&&roomFor(root,m.u,m.many),m.by);if(isThird(m.k)&&m.first&&!still)thirdStage(root,back,m.first,m.k,ms,m.turn);
     live.set(key,l);setTimeout(()=>{drop(l);if(live.get(key)===l)live.delete(key)},ms+30)},wait)}
 // What lasts. One place on the body, one state: the head for a stun, the ground for a shield; everything else that lasts is told by the small icons alone.
 // It is paler and slower than the moment it began, and it is there exactly as long as the state is
@@ -152,9 +165,11 @@ function BattleFx({run,field}){const held=useRef(new Map()),[,again]=useState(0)
   useLayoutEffect(()=>{const a=last.current;last.current=run;const root=field.current;if(a&&(a.wave!==run.wave||a.stage!==run.stage)){live.current.forEach(l=>l.forEach(x=>x.remove()));live.current.clear()}
     if(!a||!root||document.hidden||document.documentElement.dataset.motion==="off")return;
     let L=[];try{L=battleMarks(a,run)}catch(e){console.warn("battle fx",e)}   // a picture that fails must never take the battle with it
-    // cause before effect: the skill, then the answer of the enemy, then what has changed on each body
-    const fast=run.autoSpeed===2,after=k=>isThird(k)?fast?170:380:isSkillPic(k)?fast?130:270:fast?70:160,lateBy=n=>n===2?fast?120:320:n?fast?80:210:0,seen=new Set();
-    L.forEach(m=>{const on=L.filter(x=>x!==m&&x.u===m.u&&x.l!=="state"),own=m.turn?"e":"p";
+    // cause before effect: the skill, then the answer of the enemy, then what has changed on each body. By hand there is time to let the skill burn out first; Auto acts every 400 ms
+    const fast=run.autoSpeed===2,after=k=>isThird(k)?fast?170:380:isSkillPic(k)?fast?130:270:fast?70:160,slow=!fast&&!run.autoMode,lateBy=n=>fxLate(n,fast,slow),seen=new Set();
+    const lead=fast?55:120;   // the step of the one who strikes comes before the blow
+    L.forEach(m=>{if(m.l==="go"){strikeMove(root,m,fast,Math.max(0,lateBy(m.late)-(m.late?lead:0))+m.at*(fast?20:45));return}
+      const on=L.filter(x=>x!==m&&x.u===m.u&&x.l!=="state"&&x.l!=="go"),own=m.turn?"e":"p";
       if(isThird(m.k)&&!seen.has(own)){seen.add(own);m.first=[...new Set(L.filter(x=>x.k===m.k&&!!x.turn===!!m.turn&&x.l==="hit").map(x=>x.u))]}
-      playMark(root,[back.current,front.current],live.current,m,fast,m.l==="state"?Math.max(0,...on.map(x=>lateBy(x.late)+after(x.k))):lateBy(m.late)+(m.at||0)*(fast?25:45))})},[run]);
+      playMark(root,[back.current,front.current],live.current,m,fast,m.l==="state"?Math.max(0,...on.map(x=>lateBy(x.late)+after(x.k))):lateBy(m.late)+(m.go&&!m.late?lead:0)+(m.nth||0)*(fast?50:110)+(m.at||0)*(fast?25:45))})},[run]);
   return <><div ref={back} className="fx-back" aria-hidden="true"/><div ref={front} className="fx-back fx-front" aria-hidden="true"/></>}

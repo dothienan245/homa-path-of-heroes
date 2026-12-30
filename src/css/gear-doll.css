@@ -44,16 +44,16 @@
   .gh2>.hero-left{display:none}.gh2.pane-stat>.hero-left{display:block;grid-column:1;grid-row:1;z-index:2;padding-top:50px}.gh2.pane-stat .gear-doll{visibility:hidden}.gh2>.hero-mid{grid-column:1;grid-row:1}.gh2.pane-stat>.hero-mid{z-index:3;pointer-events:none}.gh2.pane-stat .gh-seg{pointer-events:auto}
   .gh2.pane-stat>.hero-mid>.panel{background:none;border-color:transparent;box-shadow:none}
   .gh-seg{display:inline-flex}.gh-tt{display:none}}
-@media (max-width:1100px) and (min-height:501px){.gd-main{--gc:78px;flex:0 0 clamp(300px,calc(100dvh - 443px),420px);padding:0 4px}.gd-low{flex-basis:232px}}
+@media (max-width:1100px) and (min-height:501px){.gd-main{--gc:78px;flex:0 0 clamp(300px,calc(var(--dvh) - 443px),420px);padding:0 4px}.gd-low{flex-basis:232px}}
 @media (max-width:720px) and (min-height:501px){.gh2{grid-template-columns:minmax(0,1fr)!important}.gh2>.hero-right{grid-row:2}}
 @media (max-height:500px) and (orientation:landscape){
-  .gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(100dvh - 14px)}
+  .gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(var(--dvh) - 14px)}
   .gh2>.hero-mid{overflow:hidden!important;display:flex}.gh2>.hero-mid>.panel{padding:4px 6px;flex:1;min-height:0}.gh-t{margin:0 0 3px}.gh-seg .btn{padding:0 12px}
-  .gd-main{--gc:clamp(50px,min(calc((100dvh - 100px)/3),8.1vw),84px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gslot .icell{border-width:2px!important}
+  .gd-main{--gc:clamp(50px,min(calc((var(--dvh) - 100px)/3),calc(var(--dvw)*.081)),84px);gap:6px;padding:0 4px}.gear-doll{gap:4px}.gs-l{display:none}.gslot .icell{border-width:2px!important}
   .gslot .ic-lv{font-size:var(--fs-xs);padding:2px 5px}.gslot .ic-set{font-size:1.125rem;padding:3px 5px}
   .gd-low{gap:4px}.set-list{flex-direction:row;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.set-list>.wb-t,.sl-d{display:none}.sl{display:flex;gap:5px;padding:1px 8px;white-space:nowrap;border-radius:12px;align-items:center}.sl .ico{font-size:.875rem}
   /* a chosen piece opens between the two columns, where the figure stands: no slot is covered and none moves (a double-click must hit the same slot twice) */
-  .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((100dvh - 100px)/3),8.1vw),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
+  .gd-low{flex:0 0 26px}.has-sel .gd-main{margin-bottom:30px}.has-sel .gd-fig{visibility:hidden}.has-sel .gd-low{--gcp:clamp(50px,min(calc((var(--dvh) - 100px)/3),calc(var(--dvw)*.081)),84px);position:absolute;top:0;bottom:0;left:calc(var(--gcp) + 14px);right:calc(var(--gcp) + 14px)}
   .worn-box{padding:5px 8px;gap:3px;overflow:auto}.worn-box .up-pic,.gh2 .bag-det .fs-xl{display:none}.wb-h{padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}.wb-h .row{row-gap:0}.wb-m{padding-bottom:2px}.worn-box .wb-s{grid-template-columns:1fr;gap:1px}.wb-a{gap:4px}.wb-a .btn{padding:0 4px}
   .gh2 .bag-det{gap:3px;max-height:68dvh;padding:5px 8px}.gh2 .bag-det>.row:last-child .btn{padding:0 4px;white-space:nowrap}.gh2 .bag-det .wb-s{gap:0 16px}.gh2 .bag-det>.row:nth-child(2){padding-right:44px;line-height:1.25;min-height:42px;align-items:flex-start}
   .swap-d{padding:3px 8px}.sw-p{padding-bottom:2px;margin-bottom:2px}.sw-g{gap:0 8px;grid-template-columns:repeat(4,minmax(max-content,1fr))}}
@@ -83,9 +83,7 @@
 .sl:not(.on) .sl-d{opacity:.86}.sl-w{color:var(--gold-text,var(--text-2));font-weight:700}.sl.on .sl-d{font-weight:700}
 .gd-wait{padding:4px 10px;border:1px solid var(--line);border-radius:var(--rad-s);text-align:center}
 @media (max-width:1100px) and (min-width:721px) and (min-height:501px){.gh2{align-items:stretch}}
-/* the hero tab holds the line of a running series itself: at the edge of the screen it lay on the buttons of the chosen piece */
-.gd-ser{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.gd-ser .sv-dk{position:static}.gd-ser .btn{box-shadow:none}
-@media (max-height:500px){.view>.sv-dk .hp-r,.run-screen>.sv-dk .hp-r{display:none}.gd-wait{padding:1px 8px;line-height:1.25}.gd-ser{gap:4px}.gd-ser>span{display:none}.gd-ser .btn{min-height:40px}}
+@media (max-height:500px){.gd-wait{padding:1px 8px;line-height:1.25}}
 .wb-n .wb-w,.icell .ic-lv{font-size:max(12px,var(--fs-2xs))}.bag-f>.plist{flex:1 1 30%}
 @media (pointer:coarse){.gh2 .bag-det .det-bk{min-width:40px}.ff-c .btn,.ff-clean .btn,.clean-bar .btn{min-height:40px}}
 @media (max-width:1100px) and (min-height:501px){.gh2 .bag .bag-det{height:auto;min-height:var(--det-h);bottom:6px}}

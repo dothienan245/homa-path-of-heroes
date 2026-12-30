@@ -47,7 +47,7 @@
   /* Character and Martial Arts: three columns that each scroll on their own, instead of one long page */
   .grid-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.15fr)!important;gap:6px;padding:4px 0}
   .grid-hero>.hero-right{grid-column:auto!important}
-  .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(100dvh - 10px)!important;overflow:auto;min-height:0}
+  .grid-hero>.hero-left,.grid-hero>.hero-mid,.grid-hero>.hero-right{max-height:calc(var(--dvh) - 10px)!important;overflow:auto;min-height:0}
   .menu-body{padding:4px 6px;gap:6px}.sect-h{min-height:26px;font-size:var(--fs-xs)}.sect{padding:2px 0}
 }
 

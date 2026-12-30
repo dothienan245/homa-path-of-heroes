@@ -1,0 +1,54 @@
+/* v1.1.7f — phones: every tab is packed like the gear screen (buttons: phone-buttons.css); 6 px between panels, 5 inside them; a title that the tab already says is gone.
+   The battlefield keeps its own sizes (.rv-battle) */
+@media (max-height:500px) and (orientation:landscape){
+  :root{--fs-2xs:.6875rem;--fs-xs:.6875rem;--fs-sm:.6875rem;--fs-md:.78125rem;--fs-lg:.8125rem;--fs-xl:.9375rem;--fs-2xl:1.0625rem}   /* 11 px is the floor, 12.5 for names and main numbers, 15 and 17 for titles (asked for by the owner, 30/12) */
+  .ph-o{display:inline}.hub-view,.win,.sheet{font-size:var(--fs-sm);line-height:1.35}.btn{letter-spacing:0;line-height:1.15}
+  .hub-view:not(.rv-battle){--h-ctl:26px;--h-ctl-s:26px}
+  .hub-view:not(.rv-battle)>*{margin:0!important;padding:4px 5px!important}.hub-view:not(.rv-battle)>.view>*{margin:0!important}.hub-view:not(.rv-battle)>.hub-note,.hub-view:not(.rv-battle)>.view>.hub-note{margin:14px auto!important;padding:10px 16px!important}
+  .hub-view:not(.rv-battle) .panel{border-radius:6px}.hub-view:not(.rv-battle) .btn.hq{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}
+  /* a tab opened in a battle fills the screen as it does from the main menu */
+  .hub-view:not(.rv-battle)>.view{flex:1 0 auto;display:flex;flex-direction:column;box-sizing:border-box;min-height:var(--dvh)}.hub-view:not(.rv-battle)>.view>*{flex:1 0 auto;width:100%;max-width:none}
+  .sv-tab .ht-i{display:none}.sv-tl{font-size:var(--fs-xs);line-height:1.25}
+  /* fewer words: a set that is not reached shows its sign and count, a thing you do not own its name alone, the card in battle the name and the health */
+  .set-list .sl:not(.on) b:not(.sl-n){display:none}.item-row.none .item-n>span{display:none}.actor-card .ac-sub{display:none}.actor-card .ac-head{min-height:24px!important}
+  .cx-hi{width:30px;height:30px;font-size:1.05rem}.cx-h{gap:8px;padding-bottom:4px;margin-bottom:6px;border-bottom-width:1px}
+  /* gear */
+  .grid-hero.gh2{gap:6px;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)!important}.gh2>.hero-mid,.gh2>.hero-right,.gh2.pane-stat>.hero-left{height:calc(var(--dvh) - 8px);max-height:none!important}
+  .gh2>.hero-mid>.panel,.gh2>.panel.hero-right{padding:5px 6px}.gh2>.hero-right>.panel-t{display:none}
+  .gh2 .gh-t{gap:3px;margin:0 0 4px}.gh2 .gh-t .kit{gap:2px}.gh2 .gh-t .seg{gap:3px}:root[data-notch] .gh2 .kit-i{display:none}.gh2 .gh-t>.gh-off{min-width:5.3em}:lang(en) .gh2 .gh-t>.gh-off{min-width:6.7em}
+  .gh2{--gc0:clamp(46px,min(calc((var(--dvh) - 92px)/3.5),calc(var(--dvw)*.075)),64px)}.gh2 .gd-main{--gc:var(--gc0)}.gh2 .has-sel .gd-low{--gcp:var(--gc0)}
+  .gh2 .bag{--cell:46px}.gh2 .bag-head{margin-bottom:4px;gap:4px}.gh2 .bag-head .btn{padding:0 5px;white-space:nowrap;font-variant-numeric:tabular-nums}.gh2 .bag-views.with-f .btn{flex:1 1 auto}.gh2 .bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 4px)}.gh2 .dust-line{margin-bottom:4px;min-height:20px}
+  .gh2 .dust-row{display:flex;justify-content:space-between;gap:4px}.gh2 .dust-row>span{border:0;background:none;padding:0;min-height:0}
+  .gh2 .bag-grid{gap:4px;justify-content:space-between}.gh2 .bag-grid .icell{border-width:1.5px!important}
+  .gh2.pane-stat>.hero-left{padding:38px 8px 5px!important}.gh2 .sect-h{min-height:28px!important}.gh2 .hero-left .bar-in{padding:4px 8px;line-height:1.3}
+  .gh2 .has-sel .gd-low{left:calc(var(--gcp) + 9px);right:calc(var(--gcp) + 9px)}.gh2 .worn-box .wb-w{display:none}.gh2 .worn-box .wb-h,.gh2 .bag-det .wb-h{min-height:34px;padding-right:32px}.gh2 .worn-box .wb-a{gap:3px;display:flex}.gh2 .worn-box .wb-a .btn{flex:1 1 auto;padding:0 1px;gap:2px;letter-spacing:-.015em}
+  .gh2{--det-h:206px}.gh2 .bag .item-row{grid-template-columns:auto minmax(0,1fr) auto auto;padding:3px 8px;line-height:1.2}.gh2 .bag .item-row>.btn{grid-column:auto;justify-self:end}
+  /* adventure */
+  .hub-home{gap:6px!important;grid-template-columns:minmax(0,31fr) minmax(0,69fr)}.hub-char{padding:6px 7px!important;gap:5px}.hub-char .hc-top{grid-template-columns:86px minmax(0,1fr);gap:8px}.hub-char .hc-info{line-height:1.25}.hub-char .hc-av.btn{width:30px;height:30px;right:3px;bottom:3px}
+  .hc-code{display:none}.hub-adv{gap:5px}.hub-modes{gap:4px}.mc-p{min-height:34px}.mc-b{padding:2px 6px 5px}
+  /* martial arts */
+  .hub-view .ma{height:var(--dvh);box-sizing:border-box}.hub-view>.view>.ma{height:calc(var(--dvh) - 8px)}.ma>.panel{padding:5px 8px}
+  /* factions */
+  .hub-view>.fac-screen{height:var(--dvh);box-sizing:border-box}.fac-screen{gap:6px}.fac-detail.panel{padding:5px 9px;gap:3px}.fac-detail .fd-lv{line-height:1.2;flex:none}.fac-detail .fd-lv span{display:block}.fac-card .fc-v{font-size:var(--fs-xs)}.fac-news{left:5px;top:5px;padding:0 8px}
+  /* shop: the piece and its price take the whole height, the materials stand under the sets, nothing has to be scrolled */
+  .hub-view .shop{gap:6px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.hub-view>.shop{min-height:var(--dvh);box-sizing:border-box}
+  .shop-gear.panel,.shop-sum.panel,.shop-m.panel{padding:5px 7px}.shop .shop-sum{grid-column:2;grid-row:1/3}.shop .shop-m{grid-column:1}.shop-m>.panel-t,.shop-t>.panel-t{display:none}.shop-t{margin-bottom:3px;min-height:24px}
+  .shop-sets{gap:4px}.shop-set.btn{flex-direction:row;padding:1px 3px;gap:2px}.shop-set .gear-pic,.shop-set img{width:min(38px,68%)}.shop-si{font-size:.9rem}.shop-ch{margin-top:5px;gap:4px;flex-wrap:wrap}.shop-ch .seg{flex:1 1 100%;gap:4px}.shop-ch .seg .btn{flex:1 1 0;font-size:var(--fs-xs)}
+  .shop-mats{gap:4px}.shop-mat{padding:2px 5px;gap:5px;line-height:1.15}.shop-mat>.f1{display:block}.shop-mat>.f1>:first-child{margin-right:5px}.shop .ph-o{display:inline}
+  .shop-sum{gap:3px}.shop-big{flex:0 0 auto;min-height:0}.shop-big .icell{--cell:64px;width:64px;height:64px}.shop-sum .shop-st{line-height:1.25}
+  /* hero board */
+  .fac-detail .fd-join{flex-wrap:nowrap;gap:8px}.fac-detail .fd-join>.btn{flex:none;padding:0 10px}.fac-detail .fd-join .fd-get{display:inline;line-height:1.1;font-size:var(--fs-xs)}.fac-card:not(.top) .fc-n{flex-direction:column;align-items:center;gap:0;line-height:1.05}.hub-view .hb-tab{gap:5px}.view>.hb-tab{padding:0}
+  /* encyclopedia */
+  .hub-view .enc--inline{height:var(--dvh);box-sizing:border-box}.hub-view>.view>.enc--inline{height:calc(var(--dvh) - 8px)}.hub-view .cx-gs .cx-card{min-height:32px!important;padding:2px 8px}
+}
+@media (max-height:500px) and (max-width:880px) and (orientation:landscape){.shop-mat>.fs-lg{display:none}}
+@media (max-height:500px) and (max-width:720px) and (orientation:landscape){.gh2 .bag-head{--fb:52px;gap:3px}.gh2 .bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 3px)}.gh2 .bag-head .btn{padding:0 3px;letter-spacing:-.02em}}
+/* Safari with its bars open leaves 320 to 345 px: the tag over the hero of the road lay on the recommended Power (the button names the stage anyway), and a skill's cooldown stands behind its name */
+@media (max-height:360px) and (orientation:landscape){.road .rd-h .rd-f{display:none}.ma .ma-fl{grid-template-columns:minmax(0,170px) minmax(0,1fr) auto}.ma-sn>b{white-space:nowrap}}
+/* v1.1.7f: Settings whole on Safari with its bars, and the two paths of a skill start at the same height */
+@media (max-height:360px) and (orientation:landscape){.set-modal .set-row{padding:0;min-height:34px}.set-modal .day-sw{min-height:32px}.set-modal .set-snd .set-vol{min-height:32px}.set-modal .set-snd .set-vols{gap:0}.set-modal .set-snd .set-vol input[type=range]{min-height:34px!important;height:34px}.set-modal .song-disc{width:92px;height:92px}.set-modal .set-links{margin-top:4px;gap:5px}}
+@media (max-height:500px) and (orientation:landscape){.icell .ic-lv,.wb-n .wb-w{font-size:var(--fs-2xs)}}
+/* the blessing tree and its three cards together, without scrolling */
+@media (max-height:345px) and (orientation:landscape){.bl-modal .bt{height:128px;--nz:40px}.bl-modal .bt-n.peak{--nz:44px}}
+/* the wider name of the target only where there is room: at 740 px it lay on the next enemy's bar */
+@media (max-height:500px) and (min-width:800px) and (orientation:landscape){.unit.enemy.pic .u-head.is-t{width:150px}.unit.enemy.pic.elite .u-head.is-t{width:158px}}

@@ -7,22 +7,26 @@ const facStanding=(p,id)=>id===p.elemId?p.masteryLv||0:Math.max(0,(p.factionLeve
 // how your hits land on the other element, once you are of this one
 function ElemHits({elem}){const me=ELEM_MAP[elem];
   return <div className="fd-rel" aria-label="Element"><span className="rv-up"><span>{`Counters ${ELEM_MAP[me.counters].name}`}</span><b data-notr>{elemPct(ELEM_UP)}</b></span><span className="rv-dn"><span>{`Weak to ${ELEM_MAP[me.weakTo].name}`}</span><b data-notr>{elemPct(ELEM_DOWN)}</b></span></div>}
+const facName=id=>FACTION_INFO[id]?.name||`${ELEM_MAP[id].name} Faction`;
 function FactionView({player,onChangeFaction,onNews}){
   const own=player.elemId;
-  const[sel,setSel]=useState(own);useEffect(()=>setSel(own),[own]);
-  const e=ELEM_MAP[sel],isOwn=sel===own,lv=facStanding(player,sel),exp=player.masteryExp||0,need=lv<MAX_MASTERY?MASTERY_EXP_FOR(lv):0;
+  const[sel,setSel]=useState(own);useEffect(()=>{setSel(own);setAsk(false)},[own]);const[ask,setAsk]=useState(false);
+  const e=ELEM_MAP[sel],isOwn=sel===own,lv=facStanding(player,sel),exp=player.masteryExp||0,need=lv<MAX_MASTERY?MASTERY_EXP_FOR(lv):0,need0=(player.masteryLv||0)<MAX_MASTERY?1:0;
   const next=(e.masteryBonus||[]).find(m=>m.lv>lv)?.lv,stones=player.resetPills||0;
   return <div className="fac-screen">
     <div className="fac-l"><FacRing own={own} sel={sel} onSel={setSel} player={player}/>{onNews&&<button className="btn btn--sm fac-news" onClick={onNews} aria-label="Five new factions in season 2"><span className="ph-x">Five new factions in season 2</span><span className="ph-o" aria-hidden="true">Season 2</span></button>}</div>
     <div className={`panel fac-detail el--${sel}`}>
-      <div className="fd-id"><div className="fd-t"><div className="fd-name">{FACTION_INFO[sel]?.name||`${e.name} Faction`}</div><div className="fs-sm c-2">{FACTION_INFO[sel]?.role}</div></div>
-        <div className="fd-lv">{(isOwn||lv>0)&&<React.Fragment><b>{`Proficiency Lv.${lv}`}</b><span>{getElemTitle(sel,lv)}</span></React.Fragment>}</div><HelpBtn k="b:prof"/></div>
+      <div className="fd-id"><div className="fd-t"><div className="fd-name">{facName(sel)}</div><div className="fs-sm c-2">{FACTION_INFO[sel]?.role}</div></div>
+        <div className="fd-lv">{(isOwn||lv>0)&&<React.Fragment><b><Ph l={`Proficiency Lv.${lv}`} s={`Lv.${lv}`}/></b><span>{getElemTitle(sel,lv)}</span></React.Fragment>}</div><HelpBtn k="b:prof"/></div>
       {isOwn?<div className="fd-xp"><div className="fd-bar" role="progressbar" aria-valuenow={exp} aria-valuemax={need||1}><div style={{width:`${need?Math.min(100,exp/need*100):100}%`}}/></div><span className="fs-xs c-2" data-notr>{need?`${exp} / ${need}`:"MAX"}</span></div>
-        :<div className="fd-join">{onChangeFaction?<button className="btn btn--primary" disabled={!stones} onClick={()=>onChangeFaction(sel)}>{`Join · 1 Attunement Stone (have ${stones})`}</button>
+        :<div className="fd-join">{onChangeFaction?<button className="btn btn--primary" disabled={!stones} onClick={()=>setAsk(true)}><Ph l={`Join · 1 Attunement Stone (have ${stones})`} s={`Join · 1 stone (have ${stones})`}/></button>
             :<span className="fs-sm c-2">Change faction from the main menu.</span>}
-          <span className="fs-xs c-2">Each faction keeps the level you reached in it.</span></div>}
+          {onChangeFaction&&!stones?<span className="fs-sm c-2 fd-get"><Ph l="The Shop sells the stone, and bosses drop it." s="Sold in the Shop"/></span>:<span className="fs-xs c-2">Each faction keeps the level you reached in it.</span>}</div>}
       <FacSpine sel={sel} lv={lv} next={isOwn?next:null}/>
     </div>
+    {/* v1.1.7f: the stone is dear and the points toward the next level do not come back, so it asks first */}
+    {ask&&!isOwn&&<ConfirmModal title="Change faction?" danger={false} confirmLabel="Change" onCancel={()=>setAsk(false)} onConfirm={()=>onChangeFaction(sel)}>
+      <p className="mb-2"><span>{facName(own)}</span> <span data-notr>→</span> <b>{facName(sel)}</b></p><p>{`Takes 1 Attunement Stone. You keep level ${player.masteryLv||0} in your old faction.`}{" "}{exp>0&&need0>0?<b>{`The ${exp} points toward the next level are lost.`}</b>:null}</p></ConfirmModal>}
   </div>;
 }
 // v1.1.5: the five factions stand in the ring of the elements; an arrow points at the one it counters. The two arrows of the chosen faction carry the numbers.

@@ -63,7 +63,7 @@ function CrBar({run}){
   const W=typeof window!=="undefined"?Math.max(300,window.innerWidth-260):1000;const over=Math.max(0,...sorted.map(u=>-(shift[u.key]+Math.max(0,Math.min(100,u.cr))/100*W)));if(over>0)sorted.forEach(u=>{if(Math.max(0,u.cr)/100*W<over+30)shift[u.key]+=over});
   return <div className="panel crbar">
     <div className="cr-info">
-      <span className="cr-round">Round {Math.max(1,run._roundNum||1)}</span>
+      <span className="cr-round ph-x">Round {Math.max(1,run._roundNum||1)}</span>
       <span className="cr-stage">{run.mode==="pvp"?`Duel · turn ${(run._playerTurns||0)+1}`:run.mode==="season"?`Season boss · turn ${Math.min(run.sea?.max||SEASON.maxActs,(run._playerTurns||0)+1)}/${run.sea?.max||SEASON.maxActs}`:run.mode.startsWith("hunt_")?`${MODES[run.mode].name} · Wave ${run.wave}/${run.tw}`:`Stage ${run.stage} · Wave ${run.wave}/${run.tw}`}</span>
       {run.replay&&<span className="cr-rp"><b className="rp-t">Replay</b> <span data-notr>{run.replay.name}</span></span>}
       {isMilestoneStage(run.mode,run.stage)&&<span className="ms-tag">Milestone</span>}

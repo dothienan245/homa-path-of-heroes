@@ -24,7 +24,7 @@
 .cs-ai{font-size:1.75rem;line-height:1}.btn.cs-art.on{background:var(--gold-wash);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .cs-sk{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm);line-height:1.4;padding-top:10px;border-top:1px solid var(--line)}.cs-sk>div{display:flex;justify-content:space-between;gap:8px}
 @media (max-height:500px) and (orientation:landscape){
-  .cs-open{--ring:min(100dvh - 162px,38vw);gap:6px 12px;grid-template-columns:auto minmax(0,1fr)}.cs-win .win-b{padding-bottom:8px}
+  .cs-open{--ring:min(var(--dvh) - 162px,38vw);gap:6px 12px;grid-template-columns:auto minmax(0,1fr)}.cs-win .win-b{padding-bottom:8px}
   .cs-rb{gap:4px}.penta-legend{font-size:var(--fs-2xs);gap:10px}
   .cs-side{gap:6px}.cs-fac{gap:5px;padding:7px 10px;border-top-width:3px}.cs-fac-h{gap:8px}.cs-fac-h b{font-size:var(--fs-md)}.cs-fac p{font-size:var(--fs-xs);line-height:1.35}
   .fac-bars{gap:1px}.fb-pips i{height:5px;width:18px}

@@ -29,50 +29,48 @@ const MUS=(()=>{
     stop(){if(!running)return;running=false;turn++;clearTimeout(timer);end()},
     // the piece of the chosen song; the same one again changes nothing
     set(piece){const k=SECS[piece]?piece:"menu";if(k===want)return;want=k;fails=0;if(running){end();later(REST)}},
-    cue(){},   // v1.1.1: kept so older calls stay harmless; the music does not answer fight events
     state:()=>({piece:want,playing:cur?cur.piece:null,running,at:cur?(cur.from+Math.max(0,ctx.currentTime-cur.t0))%SECS[cur.piece]:pos[want]||0})};
 })();
-const SFX_FILES={hit:4,skill:3,crit:4,hurt:4,shield:1,kill:1,death:1,boss:1,enrage:1,wave:1,stage:1,loot:1,rare:1,level:1,equip:1,fuse:1,book:1,save:1,
+const SFX_FILES={hit:4,kill:1,death:1,boss:1,wave:1,stage:1,loot:1,rare:1,level:1,equip:1,fuse:1,book:1,save:1,shield:1,"art/hurt":3,"art/crit":1,"art/rage":1,
   ui_click:1,ui_open:1,ui_close:1,ui_tab:1,ui_toggle:1,ui_error:1,ui_confirm:1};
-// v1.1.0c: every T1 school has its own blow ("body", from Kenney impacts) and its own element ("accent", synthesised).
-// A T2 skill plays the body of its first parent school and the accent of the second.
-const SCHOOL_SFX=["thunder","flame","void","iron","heaven","poison","mountain","star"];
-const SFX_KIT_PARTS=["b0","b1","ba","x","xa","c"];
+// v1.1.7f: every one of the 36 skills has a sound of its own (assets/audio/sfx/art/<id>.mp3, tools/sfx_skills.py), named like its painting. A fused skill sounds like the skill it is
+// built on, just as it looks. The blow falls SFX_BLOW seconds into the file; the painting is at its strongest at that same moment, so the file starts a little further in when the pace is 2×.
+const SFX_BLOW=k=>k.endsWith("3")?.15:.1;
 const SFX=(()=>{
   let prefs=getAudioPrefs(),ctx=null,master,gMusic,gSfx,gUi,unlocked=false;
-  const bufs={},loading={};let duck=1,kit=null,lastUi=0;const kitCache={};
+  const bufs={},loading={};let duck=1,lastUi=0,cur=null,voice=null,seen={fast:false,slow:true,clone:false};
   const base=()=>{try{return new URL("assets/audio/",document.baseURI).href}catch(e){return"assets/audio/"}};
   const setG=(g,v)=>{if(g&&ctx)g.gain.setTargetAtTime(v,ctx.currentTime,0.05)};
   const apply=()=>{if(!ctx)return;setG(master,prefs.on?1:0);setG(gMusic,prefs.music*duck*0.45);setG(gSfx,prefs.sfx);setG(gUi,prefs.ui)};
   const init=()=>{if(ctx||!prefs.on)return!!ctx;try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);
-    gMusic=ctx.createGain();gSfx=ctx.createGain();gUi=ctx.createGain();[gMusic,gSfx].forEach(g=>g.connect(master));
+    gMusic=ctx.createGain();gSfx=ctx.createGain();gUi=ctx.createGain();gMusic.connect(master);
+    const soft=ctx.createDynamicsCompressor();soft.threshold.value=-15;soft.ratio.value=5;soft.attack.value=.004;soft.release.value=.14;gSfx.connect(soft);soft.connect(master);   // several blows at once never add up to a bang
     const uiTone=ctx.createBiquadFilter();uiTone.type="lowpass";uiTone.frequency.value=3200;gUi.connect(uiTone);uiTone.connect(master);apply()}catch(e){ctx=null}return!!ctx};   // v1.1.0d: interface sounds pass a 3.2 kHz low-pass, so they never glare in headphones
   const load=name=>{if(bufs[name]||loading[name]||!ctx)return;loading[name]=1;
-    fetch(base()+"sfx/"+name+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(d=>{bufs[name]=d}).catch(()=>{}).finally(()=>{loading[name]=0})};
+    fetch(base()+"sfx/"+name+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(d=>{const x=d.getChannelData(0);let i=0;while(i<x.length&&Math.abs(x[i])<2e-4)i++;d.t0=i<x.length?i/d.sampleRate:0;bufs[name]=d}).catch(()=>{}).finally(()=>{loading[name]=0})};
   const preload=()=>Object.entries(SFX_FILES).forEach(([k,n])=>{for(let i=0;i<n;i++)load(n>1?k+i:k)});
-  const play=(name,gain,bus,rate)=>{const b=bufs[name];if(!b){load(name);return false}
-    try{const src=ctx.createBufferSource();src.buffer=b;src.playbackRate.value=rate||1;let n=src;
-      if(gain!=null&&gain!==1){const g=ctx.createGain();g.gain.value=gain;src.connect(g);n=g}n.connect(bus);src.start();return true}catch(e){return false}};
+  // wait: seconds until it starts · from: seconds into the file · len: seconds after which it fades. Some browsers leave the silence an MP3 begins with in place: t0 skips it
+  const play=(name,gain,bus,rate,{wait=0,from=0,len=0}={})=>{const b=bufs[name];if(!b){load(name);return null}
+    try{const src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+wait;src.buffer=b;src.playbackRate.value=rate||1;g.gain.setValueAtTime(gain==null?1:gain,t);src.connect(g);g.connect(bus);
+      if(from>.01){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain==null?1:gain,t+.006)}if(len)g.gain.setTargetAtTime(0,t+len,.05);
+      src.onended=()=>{src.disconnect();g.disconnect()};src.start(t,(b.t0||0)+from);return{g,src}}catch(e){return null}};
   const ready=()=>prefs.on&&unlocked&&init();
-  const fire=(k,ui)=>{if(!ready())return;const n=SFX_FILES[k];if(!n)return;const name=n>1?k+Math.floor(Math.random()*n):k;
-    play(name,1,ui?gUi:gSfx,ui?1:0.96+Math.random()*0.08)};
-  // skill sounds by school
-  const kitOf=move=>{if(!move||!move.id)return null;if(kitCache[move.id]!==undefined)return kitCache[move.id];let k=null;
-    const S=typeof MARTIAL_SCHOOLS!=="undefined"?MARTIAL_SCHOOLS:[];
-    if(move.parentA&&move.parentB){const a=S[move.parentA.school]?.id,b=S[move.parentB.school]?.id;if(SCHOOL_SFX.includes(a))k={a,b:SCHOOL_SFX.includes(b)?b:a}}
-    else{const sc=S.find(x=>(x.moves||[]).some(m=>m.id===move.id));if(sc&&SCHOOL_SFX.includes(sc.id))k={a:sc.id,b:sc.id}}
-    return kitCache[move.id]=k};
-  const prepKit=k=>{if(!k||!ctx)return;[k.a,k.b].forEach(s=>SFX_KIT_PARTS.forEach(p=>load("school/"+s+"_"+p)))};
-  const use=move=>{const k=kitOf(move);if(!k){kit=null;return}const t=move.type||"";
-    kit={...k,aoe:!!move.aoe||/aoe/.test(t),dmg:(move.power||0)>0&&!/^buff|^def_shield|^heal|summon/.test(t),hit:false};if(ready())prepKit(kit)};
-  const strike=crit=>{const k=kit;if(!k)return false;k.hit=true;const r=0.97+Math.random()*0.06;
-    const ok=play("school/"+k.a+"_b"+(Math.random()<0.5?0:1),0.9,gSfx,r);play("school/"+k.b+"_x",0.62,gSfx,crit?1.08:1);
-    if(crit&&ok)fire("crit");MUS.cue(crit?"crit":"act");return ok};
-  const skill=()=>{if(!ready())return;const k=kit;if(!k){fire("skill");return}
-    if(k.aoe&&k.dmg){play("school/"+k.a+"_ba",0.95,gSfx,1);play("school/"+k.b+"_xa",0.7,gSfx,1);k.hit=true;MUS.cue("act");return}
-    if(!k.dmg){play("school/"+k.b+"_c",0.75,gSfx,1);MUS.cue("act");return}
-    // single-target hit: the hit itself plays the sound; if no hit follows (dodged, special path) play it here
-    k.hit=false;setTimeout(()=>{if(kit===k&&!k.hit&&ready())strike(false)},0)};
+  const fire=(k,ui,wait)=>{if(!ready())return;const n=SFX_FILES[k];if(!n)return;const name=n>1?k+Math.floor(Math.random()*n):k;
+    play(name,1,ui?gUi:gSfx,ui?1:0.96+Math.random()*0.08,{wait:wait||0})};
+  // skills. use() comes first and names the skill; skill(), hit() and crit() follow in the same breath and say how it went
+  const picOf=k=>k==="ps3"&&!seen.clone?"ps0":k,file=k=>"art/"+k;                                       // without a shadow the third skill of the Phantom calls one
+  const now=()=>performance.now(),fresh=()=>cur&&now()-cur.t<250?cur:null;                               // the skill this moment belongs to
+  const blowIn=k=>{const ms=k.endsWith("3")?seen.fast?360:700:seen.fast?270:480;return ms*.21/1000};       // when its painting is at its strongest (fxFramesSkill)
+  const cast=(k,gain,wait)=>{const from=Math.max(0,SFX_BLOW(k)-blowIn(k)),v=play(file(k),gain,gSfx,.985+Math.random()*.03,{wait:Math.max(0,blowIn(k)-SFX_BLOW(k))+(wait||0),from,len:seen.fast?k.endsWith("3")?.5:.34:0});return v};
+  const speak=crit=>{const c=cur;if(!c||!c.k)return false;if(c.said){if(crit)play("art/crit",.8,gSfx,1,{wait:blowIn(c.k)});return true}c.said=true;
+    if(voice)try{voice.g.gain.cancelScheduledValues(ctx.currentTime);voice.g.gain.setTargetAtTime(0,ctx.currentTime,.045)}catch(e){}   // the skill before this one makes room
+    voice=cast(c.k,1);if(crit)play("art/crit",.8,gSfx,1,{wait:blowIn(c.k)});return true};
+  // in a duel the engine plays the turn of the other hero in the same step and names its skills too; those are heard through rival(), when its picture comes
+  let step=false,other=false;const has=(l,m)=>!!l?.some(x=>x?.id===m?.id);
+  const use=move=>{other=step||has(seen.foe,move)&&(!has(seen.mine,move)||seen.foe.includes(move));if(!step){step=true;Promise.resolve().then(()=>{step=false;other=false})}if(other)return;
+    const k=typeof skillPic!=="undefined"?skillPic(move):null;cur={k:k&&picOf(k),t:now(),said:false}};
+  const skill=()=>{if(!other&&ready()&&!speak(false))fire("hit")};
+  const answer=()=>{const c=fresh();return c&&c.k?fxLate(/3$|^ps0/.test(c.k)?2:1,seen.fast,seen.slow)/1000:0};   // an enemy strikes back when the skill has burned out, as on the field
   // music: one theme played live (see MUS); it only runs while sound and music are on
   // what plays is the song the player chose, whatever is on the screen
   const sync=()=>{if(!ctx)return;MUS.set(songPiece(prefs.song));if(prefs.on&&prefs.music>0&&unlocked)MUS.start(ctx,gMusic,base());else MUS.stop()};
@@ -84,11 +82,15 @@ const SFX=(()=>{
     if(prefs.on&&!wasOn&&unlocked){init();try{ctx.resume()}catch(e){}preload()}
     apply();sync()};
   return{
-    hit:()=>{if(ready()&&!strike(false)){fire("hit");MUS.cue("act")}},crit:()=>{if(ready()&&!strike(true)){fire("crit");MUS.cue("crit")}},skill,use,
-    prepare:martial=>{if(!ready()||!martial)return;(martial.moves||[]).forEach(m=>prepKit(kitOf(m)))},
-    hurt:()=>fire("hurt"),shield:()=>fire("shield"),kill:()=>{fire("kill");if(ready())MUS.cue("kill")},
-    die:()=>{fire("death");if(ready())MUS.cue("dead")},levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>{fire("boss");if(ready())MUS.cue("boss")},wave:()=>{fire("wave");if(ready())MUS.cue("wave")},stage:()=>{fire("stage");if(ready())MUS.cue("stage")},
-    equip:()=>fire("equip"),fuse:()=>fire("fuse"),save:()=>fire("save"),enrage:()=>fire("enrage"),book:()=>fire("book"),
+    use,skill,hit:skill,crit:()=>{if(!other&&ready()&&!speak(true)){fire("hit");fire("art/crit")}},
+    prepare:martial=>{if(!ready()||!martial)return;(martial.moves||[]).forEach(m=>{const k=skillPic(m);if(k){load(file(k));if(k==="ps3")load(file("ps0"))}})},
+    see:run=>{seen={fast:run?.autoSpeed===2,slow:run?.autoSpeed!==2&&!run?.autoMode,clone:(run?.clone?.hp||0)>0,mine:run?.martial?.moves,foe:run?.ghost?.martial?.moves}},                 // the pace and the shadow, as they were before the next skill
+    rival:k=>{if(ready()&&k)cast(k,.8,answer())},                                                                                // the other hero in a duel strikes with its own art
+    hurt:()=>{const a=answer();fire("art/hurt",false,a?a+(seen.fast?.04:.07):seen.fast?.095:.19)},shield:()=>fire("shield"),
+    kill:()=>{const c=fresh();fire("kill",false,c&&c.k?blowIn(c.k)+.06:0)},
+    die:()=>fire("death"),levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>fire("boss"),
+    wave:()=>{const c=fresh();fire("wave",false,c&&c.k?seen.fast?.25:.5:0)},stage:()=>{const c=fresh();fire("stage",false,c&&c.k?seen.fast?.25:.5:0)},
+    equip:()=>fire("equip"),fuse:()=>fire("fuse"),save:()=>fire("save"),enrage:()=>fire("art/rage",false,answer()),book:()=>fire("book"),
     ui:k=>{const n=performance.now();if(n-lastUi<70)return;lastUi=n;fire("ui_"+k,true)},   // v1.1.0d: one sound per click, no stacking
     duck:v=>{duck=v;apply()},
     prefs:()=>({...prefs}),setPrefs,

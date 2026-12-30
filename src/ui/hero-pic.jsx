@@ -8,7 +8,7 @@ function HeroFace({elem,flip}){return HERO_ART.has(elem)?<img className={`hero-f
 function HeroPortrait({elem}){return HERO_ART.has(elem)?<img className="hero-por" src={`assets/hero/${elem}_portrait.webp`} alt="" draggable={false}/>:<span data-notr>{HERO_GLYPH}</span>}
 // the round picture of anyone on the other side: a rival hero has a face, the rest their glyph
 const isRival=e=>!!(e&&(e.hero||e.defId==="hero"));
-const foeSrc=(id,elem)=>{const a=FOE_ART[id];return a?`assets/foe/${id}_${a.e.includes(elem)?elem:a.e[0]}`:null};
+const foeSrc=(id,elem)=>{const a=FOE_ART[id];return a?`assets/foe/${id}${a.v||""}_${a.e.includes(elem)?elem:a.e[0]}`:null};
 // a picture that is still on its way fades in instead of popping up
 function FoePic({e}){const[ok,setOk]=useState(false);const ref=useRef(null);const src=`${foeSrc(e.defId,e.elemId)}.webp`;
   useLayoutEffect(()=>{setOk(!!(ref.current&&ref.current.complete&&ref.current.naturalWidth))},[src]);

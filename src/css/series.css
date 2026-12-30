@@ -2,11 +2,13 @@
 .sv-w{flex:1;min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:12px;background:var(--night) 50% 34%/cover no-repeat}[data-theme="giay-do"] .sv-w{background-image:var(--day)}
 .sv{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;padding:16px 18px;overflow:auto}
 .sv-h{display:flex;align-items:baseline;gap:10px;font-size:1.1rem}.sv-c{margin-left:auto;font-weight:700;white-space:nowrap}
-.sv-bar{height:8px;border-radius:4px;background:var(--line,rgba(0,0,0,.15));overflow:hidden}.sv-bar i,.sv-dock>i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.sv-bar{height:8px;border-radius:4px;background:var(--line,rgba(0,0,0,.15));overflow:hidden}.sv-bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
 .sv-got{min-height:104px;display:flex;flex-direction:column;gap:8px}.sv-best{display:flex;flex-wrap:wrap;gap:6px}
 .sv-f{display:flex;align-items:center;justify-content:space-between}
-.sv-dk{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:8px}.sv-new{box-shadow:0 4px 14px rgba(0,0,0,.28);font-weight:700}
-.sv-dock{position:relative;display:flex;align-items:center;gap:8px;padding:8px 14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
-.sv-dock>i{position:absolute;left:0;bottom:0;height:3px}.sv-dl{font-weight:700}
+/* the small window: the Battle tab of the bar while a series runs. Digits of one width, so nothing beside it moves when the count goes on */
+.hub-nav .sv-tab{position:relative;overflow:hidden;border-color:var(--gold);background:var(--gold-wash)}.sv-tl{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.05;text-align:center}
+.sv-tb{position:absolute;left:0;bottom:0;height:4px;background:var(--gold);transition:width .3s}.sv-tab .hp-r{display:none}
+@media (min-width:1291px) and (min-height:501px){.sv-tab .hp-r{display:inline-flex;gap:4px;padding:0 5px}.sv-tab .hp-r>span{display:none}}
+.dust-line{display:flex;align-items:center;gap:6px}.dust-line>.dust-row{flex:1}.sv-new{font-weight:700;white-space:nowrap;border-color:var(--gold)}
 .hp-lap{margin-right:auto}
-@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}.sv-dk{bottom:8px;right:8px}.sv-dock{padding:5px 10px}}
+@media (max-height:500px){.sv{padding:10px 14px;gap:8px}.sv-got{min-height:72px}.sv-w{padding:6px}}

@@ -1,16 +1,20 @@
 // v1.1.6d — a series of repeats fights in the background. Instead of the battlefield there is this small window: how far it is and what it brought.
-// On every other tab the same news stand in one line at the edge of the screen; it leads back here
+// On every other tab the same news stand in the bar (SeriesTab); it leads back here
 const seriesNow=f=>Math.min(f.n,f.done+1);
 function SeriesView({run,onStop}){const f=run.farm,over=["farm_done","dead"].includes(run.phase);
   return <div className="sv-w" style={placeBg(FIELD_BG[run.mode]||"endless")}><section className="panel sv" aria-label="Series">
     <div className="sv-h"><b>{farmPlace(run,0)}</b>{run.mode.startsWith("hunt_")&&<span className="c-2">{HUNT_DIFF[run.huntDiff||0].name}</span>}<span className="sv-c" aria-live="polite">{`Repeat ${seriesNow(f)}/${f.n}`}</span></div>
     <div className="sv-bar" role="progressbar" aria-valuemin="0" aria-valuemax={f.n} aria-valuenow={f.done}><i style={{width:`${f.done/f.n*100}%`}}/></div>
-    <div className="sv-got"><FarmHaul got={f.got} ess={f.ess}/>{!f.done&&<div className="fs-sm c-2">The first battle is under way</div>}
+    <div className="sv-got"><FarmHaul got={f.got} ess={f.ess}/>{!f.done&&<div className="fs-sm c-2 ph-x">The first battle is under way</div>}
       {(f.best||[]).length>0&&<div className="sv-best">{[...f.best].reverse().slice(0,4).map((x,i)=><span key={f.best.length-i} className={`hp-r r--${x.r}`}><span>{x.n}</span></span>)}</div>}</div>
     <div className="sv-f"><span className="fs-sm c-2">{`Lv.${run.cl||1}`}</span><button className="btn" disabled={over} onClick={onStop}>Stop here</button></div></section></div>}
-// v1.1.7d: the tabs stand still while a series runs (seen); the button beside the line says how many pieces came in since and shows them
-function SeriesDock({run,seen,kind,onNew,onOpen}){const f=run.farm,fresh=useMemo(()=>{if(!kind||!seen||seen===run)return 0;const had=new Set((seen.inventory||[]).map(x=>x.id));return(run.inventory||[]).filter(x=>x.type===kind&&!had.has(x.id)).length},[run.inventory,seen,kind]),c=r=>["equip","martial"].reduce((a,k)=>a+((f.got?.[k]||{})[r]||0),0);
-  return <div className="sv-dk">{fresh>0&&<button className="btn sv-new" onClick={onNew}>{`Show ${fresh} new`}</button>}<button className="btn sv-dock" onClick={onOpen} title="Back to the series"><span className="sv-dl">{`Repeat ${seriesNow(f)}/${f.n}`}</span>{["mythic","legend"].filter(r=>c(r)).map(r=><span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b data-notr>{c(r)}</b></span>)}<i style={{width:`${f.done/f.n*100}%`}} aria-hidden="true"/></button></div>}
+// v1.1.7f: the small window of a series has one place on every screen and every device: it stands in the bar in place of the Battle tab, which leads to the same screen. It covers nothing.
+// Its gold line is how far the series is; on wide screens it also counts the Mythic and Legendary pieces
+function SeriesTab({run}){const f=run.farm,c=r=>["equip","martial"].reduce((a,k)=>a+((f.got?.[k]||{})[r]||0),0);
+  return <React.Fragment><span className="sv-tl">{`Repeat ${seriesNow(f)}/${f.n}`}</span>{["mythic","legend"].filter(r=>c(r)).map(r=><span key={r} className={`hp-r r--${r}`}><span>{R_NAME[r]}</span><b data-notr>{c(r)}</b></span>)}<i className="sv-tb" style={{width:`${f.done/f.n*100}%`}} aria-hidden="true"/></React.Fragment>}
+// v1.1.7d: the tabs stand still while a series runs (seen); this button of the bag and of the art store says how many pieces came in since and shows them
+function SeriesNew({run,seen,kind,onNew}){const n=useMemo(()=>{if(!seen||seen===run)return 0;const had=new Set((seen.inventory||[]).map(x=>x.id));return(run.inventory||[]).filter(x=>x.type===kind&&!had.has(x.id)).length},[run.inventory,seen,kind]);
+  return n>0?<button className="btn btn--sm sv-new" onClick={onNew}>{`Show ${n} new`}</button>:null}
 // v1.1.6d: a hero taken off the board for good. It says why, what still works and what to do
 // v1.1.6j: one of three degrees (see punish in worker.src.js). Until when it lasts is said as a date; the season ends with the season boss
 const dayOf=t=>new Date(t).toLocaleDateString("en-GB");

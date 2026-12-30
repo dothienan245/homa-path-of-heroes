@@ -35,7 +35,7 @@ try:
         a.evaluate("()=>localStorage.setItem('homa_lootpop','never')"); a.locator(".hub-home button", has_text=re.compile("Chọn ải|Choose a stage")).first.click(); a.wait_for_timeout(500)
         a.locator(".stp .stp-n input, .stp input[type=range]").first.fill("6"); a.locator(".stp-x .btn", has_text="5").first.click(); a.locator(".stp .btn--primary").click(); a.wait_for_timeout(2500)
         check("no battlefield, one small window", a.locator(".sv").count() == 1 and a.locator(".arena, .ar-bg").count() == 0); pic(a, "series")
-        a.keyboard.press("t"); a.wait_for_timeout(700); check("on another tab it stands in one line", a.locator(".sv-dock").count() == 1); pic(a, "dock"); a.locator(".sv-dock").click()
+        a.keyboard.press("t"); a.wait_for_timeout(700); check("on another tab it stands in the bar", a.locator(".sv-tab").count() == 1); pic(a, "dock"); a.locator(".sv-tab").click()
         a.wait_for_selector(".fd", timeout=90000); a.wait_for_timeout(500); p = sv(a); pic(a, "done")
         check("five battles were won", p["tk"]["log"] == ["endless|6:1-5*5"] and p["tk"]["n"] == 25, p["tk"]["log"]); new = [x for x in p["inventory"] if x.get("o")]; check("every new piece knows its place", len(new) > 8, len(new))
         r = sync(a); a.wait_for_function("()=>true"); a.wait_for_timeout(300); a.wait_for_function("()=>!BOARD.owes(loadFromLS().charId)", timeout=20000); a.wait_for_timeout(400); q = tks(A); check("the ticket is told in one parcel", r["ok"] == 1 and len(q) == 1 and q[0]["st"] is None and q[0]["n"] == 25 and src_of(A)["bad"] == 0, (r, q, src_of(A)))
