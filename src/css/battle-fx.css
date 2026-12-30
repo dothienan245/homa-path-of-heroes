@@ -1,0 +1,41 @@
+/* v1.1.7e: painted effects (ui/battle-fx.jsx). What is far lies in .fx-back, behind all figures (they stand at 10 to 24); what is near lies inside the figure, over its
+   picture and under its tag (3). Only transform and opacity move, but for the wash. --fade: how solid it is painted.
+   Two ranks, one way of drawing: states and enemy blows are background (paler, z 1, the wash is a passing band), a skill is the event (nearly solid, z 2, over every state, its strongest moment held longer) */
+.fx-back{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}.fx-front{z-index:24}
+/* the third skill: full colour, longer, and a scene that steps back into the dark */
+.fx-dim{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;background:color-mix(in srgb,var(--c) 16%,#120d18);animation:fxDim var(--ms) ease-out both}[data-theme="kim-da"] .fx-dim{--dim:.5}@keyframes fxDim{0%{opacity:0}16%,60%{opacity:var(--dim,.32)}100%{opacity:0}}
+.fx-m,.fx-bit{position:absolute;z-index:1;pointer-events:none}
+.fx-m{--fade:.8;opacity:var(--fade);overflow:hidden}.fx-m.fx-foe{--fade:.75}.fx-m.is-skill{--fade:.96;z-index:2}.fx-m.is-skill i{animation-name:fxFramesSkill}.fx-m.fx-b2,.fx-m.fx-s2{--fade:.86}[data-theme="kim-da"] .fx-m.fx-b2,[data-theme="kim-da"] .fx-m.fx-s2{--fade:.74}.fx-m.is-3rd{--fade:1}.fx-wash.is-3rd{--top:.55!important}[data-theme="kim-da"] .fx-m.fx-stun{--fade:.92}
+.fx-m i{position:absolute;left:0;top:0;width:600%;height:100%;background:0 0/100% 100% no-repeat;animation:fxFrames var(--ms,400ms) step-end both}
+@keyframes fxFrames{0%{transform:none}12%{transform:translateX(-16.6667%)}26%{transform:translateX(-33.3333%)}52%{transform:translateX(-50%)}70%{transform:translateX(-66.6667%)}86%,100%{transform:translateX(-83.3333%)}}
+@keyframes fxFramesSkill{0%{transform:none}10%{transform:translateX(-16.6667%)}21%{transform:translateX(-33.3333%)}56%{transform:translateX(-50%)}74%{transform:translateX(-66.6667%)}88%,100%{transform:translateX(-83.3333%)}}
+/* the wash: a band of colour runs over the figure, from the feet up for what helps, from the head down for what harms */
+.fx-wash{position:absolute;pointer-events:none;opacity:0;background:linear-gradient(transparent,var(--c) 42%,var(--c) 56%,transparent) 0 0/100% 230% no-repeat;animation:fxUp var(--ms) ease-out both}
+.fx-wash.fx-down,.fx-wash.fx-stun{animation-name:fxDown}.fx-wash.fx-foe,.fx-wash.is-skill{background:var(--c);animation-name:fxBlink}.fx-wash.is-skill{--top:.44}
+@keyframes fxUp{0%{opacity:0;background-position:0 -10%}25%{opacity:.4}65%{opacity:.3}100%{opacity:0;background-position:0 100%}}
+@keyframes fxDown{0%{opacity:0;background-position:0 100%}25%{opacity:.4}65%{opacity:.3}100%{opacity:0;background-position:0 -10%}}
+@keyframes fxBlink{0%{opacity:0}20%{opacity:var(--top,.3)}100%{opacity:0}}
+/* the strokes */
+.fx-bit{--fade:.74;--run:calc(var(--ms)*(1 - var(--at,0)));opacity:0;background-image:url(assets/fx/bits.webp);background-repeat:no-repeat;transform-origin:50% 100%;animation:fxGrow var(--run) calc(var(--ms)*var(--at,0)) ease-out both}
+[data-theme="kim-da"] .fx-bit{--fade:.8}[data-theme="kim-da"] .fx-bit.fx-grow{--fade:.54}[data-theme="kim-da"] .fx-wash.fx-up{--c:#c9922a!important}
+@keyframes fxGrow{0%{opacity:0;transform:scale(.7,.2)}30%{opacity:var(--fade);transform:none}62%{opacity:var(--fade);transform:translateY(-6%)}100%{opacity:0;transform:translateY(-26%) scale(.9,1.04)}}
+.fx-float{animation-name:fxFloat}.fx-sway{animation-name:fxSway}
+@keyframes fxFloat{0%{opacity:0;transform:translate(-40%,120%) rotate(calc(var(--r) - 40deg)) scale(.6)}30%{opacity:var(--fade)}70%{opacity:var(--fade)}100%{opacity:0;transform:translate(50%,-130%) rotate(calc(var(--r) + 35deg))}}
+@keyframes fxSway{0%{opacity:0;transform:translate(50%,120%) rotate(calc(var(--r) + 45deg)) scale(.6)}30%{opacity:var(--fade)}70%{opacity:var(--fade)}100%{opacity:0;transform:translate(-60%,-130%) rotate(calc(var(--r) - 30deg))}}
+.fx-fall{animation-name:fxFall;animation-timing-function:ease-in}@keyframes fxFall{0%{opacity:0;transform:translate(16%,-55%) scaleY(.8)}35%{opacity:var(--fade)}72%{opacity:var(--fade);transform:none}100%{opacity:0;transform:translate(-3%,10%) scaleY(.92)}}
+.fx-left{animation-name:fxLeft}.fx-right{animation-name:fxRight}
+@keyframes fxLeft{0%{opacity:0;transform:translateX(-45%) rotate(-14deg)}28%{opacity:var(--fade);transform:translateX(4%)}40%,70%{opacity:var(--fade);transform:none}100%{opacity:0;transform:translateX(-8%)}}
+@keyframes fxRight{0%{opacity:0;transform:translateX(45%) rotate(14deg)}28%{opacity:var(--fade);transform:translateX(-4%)}40%,70%{opacity:var(--fade);transform:none}100%{opacity:0;transform:translateX(8%)}}
+/* less motion: the strongest moment alone, standing still */
+.fx-m.still i{animation:none!important;transform:translateX(-33.3333%)}.fx-bit.still{animation:none!important;opacity:var(--fade);transform:rotate(var(--r,0deg))}.fx-wash.still{animation:none!important;opacity:.28;background:var(--c)}
+/* what lasts, paler and slower than the moment it began: three stars around a stunned head, two low arcs beside a shielded body. --w: wait until that moment is over */
+.fx-orb,.fx-keep{position:absolute;pointer-events:none;z-index:1;transition:opacity .24s}.fx-orb.end,.fx-keep.end{opacity:0!important}
+.fx-orb{--t:2.6s;--d:calc(var(--t)/-3*var(--i));width:0;height:0;animation:orbNear var(--t) var(--d) step-end infinite}.fx-orb.far{animation-name:orbFar}
+.fx-orb b{position:absolute;animation:orbX calc(var(--t)/2) var(--d) ease-in-out infinite alternate,fxHold .25s var(--w,0ms) both}
+.fx-orb i{position:absolute;left:calc(var(--z)/-2);top:calc(var(--z)/-2);width:var(--z);height:var(--z);background:url(assets/fx/star.webp) 50%/contain no-repeat;animation:orbY calc(var(--t)/2) calc(var(--d) - var(--t)/4) ease-in-out infinite alternate}
+@keyframes orbX{from{transform:translateX(calc(var(--rx)*-1))}to{transform:translateX(var(--rx))}}
+@keyframes orbY{from{transform:translateY(calc(var(--ry)*-1)) scale(.78)}to{transform:translateY(var(--ry)) scale(1.05)}}
+@keyframes orbNear{0%{opacity:.92}50%{opacity:0}}@keyframes orbFar{0%{opacity:0}50%{opacity:.7}}@keyframes fxHold{from{opacity:0}}
+.fx-keep{opacity:.5;background-image:url(assets/fx/bits.webp);background-repeat:no-repeat;animation:fxHold .25s var(--w,0ms) both}
+.unit .u-sprite img{transition:filter .2s}.unit.is-stun .u-sprite{animation-play-state:paused!important}.unit.is-stun .u-sprite img{filter:grayscale(.5) brightness(.94)}
+.fx-orb.still,.fx-orb.still b,.fx-orb.still i{animation:none!important}.fx-orb.still{opacity:.9}
