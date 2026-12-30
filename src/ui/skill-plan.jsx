@@ -29,13 +29,13 @@ function SkillPlan({art,onChange,run}){
       const to=Math.max(0,Math.min(rules.length-1,rank+Math.round((ev.clientY-y0)/h)));setDrag(null);move(rank,to)};
     window.addEventListener("pointermove",mvH);window.addEventListener("pointerup",up)};
   return <div className="sp-body">
-    <div ref={listRef} className="sp-list">
+    <div ref={listRef} className={`sp-list${rules.length>1?"":" sp-plain"}`}>
       {plan.order.map((i,rank)=>{const m=mv[i];if(!m)return null;const dragging=drag&&drag.rank===rank,ruled=rank<rules.length;
         return <div key={i} className={`sp-row inset${dragging?" dragging":""}`} style={dragging?{transform:`translateY(${drag.dy}px)`}:null}>
           {ruled&&rules.length>1?<span className="sp-grip" onPointerDown={e=>onDown(e,rank)} title="Drag">☰</span>:null}
           <span className="sp-n">{ruled?rank+1:""}</span>
           <span className="medal medal--32">{m.icon}</span>
-          <div className="sp-name"><b>{m.name}</b>{m.cd>0&&<span>{`CD ${m.cd}`}</span>}</div>
+          <div className="sp-name"><b>{m.name}</b>{m.cd>0&&<span>{`cooldown ${m.cd}`}</span>}</div>
           <select className="sel" value={plan.freq[i]} onChange={e=>setF(i,e.target.value)} aria-label="Frequency">
             {SKILL_FREQ.filter(f=>!(i===0&&f.k==="never")).map(f=><option key={f.k} value={f.k}>{f.l}</option>)}</select>
           <span className={`sp-arrows${ruled&&rules.length>1?"":" off"}`}><button className="btn btn--icon btn--sm" disabled={!ruled||rank===0} onClick={()=>move(rank,rank-1)} aria-label="Up">▲</button>

@@ -20,7 +20,7 @@
 .btn.is-sel,.btn.on,.seg .btn.is-sel{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn--primary{background:var(--gold)!important;color:var(--on-gold)!important;border-color:var(--gold-hi)!important}
-.btn--danger{border-color:color-mix(in srgb,var(--danger) 70%,transparent);color:#f08a78}
+.btn--danger{border-color:color-mix(in srgb,var(--danger) 70%,transparent);color:#f49a8a}
 .sel{background:var(--btn-bg);border:1px solid var(--btn-line);color:var(--text);border-radius:var(--rad-s)}
 .nav-btn{border-color:transparent;background:transparent}.nav-btn:hover:not(:disabled){background:var(--btn-bg)}
 .nav-btn.on{background:var(--gold-wash);border-color:var(--gold)}

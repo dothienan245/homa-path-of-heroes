@@ -192,7 +192,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
   const[tipFoe,setTipFoe]=useState(null);const tf=tipFoe&&run.enemies.find(e=>e.id===tipFoe.id&&e.hp>0);const tipT=useRef(null);
   const foeIn=(e,el)=>{if(byTouch())return;clearTimeout(tipT.current);tipT.current=setTimeout(()=>setTipFoe({id:e.id,el}),180)},foeOut=()=>{clearTimeout(tipT.current);setTipFoe(null)};useEffect(()=>()=>clearTimeout(tipT.current),[]);
   useEffect(()=>warmFoes(run),[run.mode,run.stage]);
-  useEffect(()=>{const b=FIELD_BG[run.mode]||"story",t=getTheme()==="kim-da"?"night":"day";keepBattlePics([`assets/bg/${b}_${t}.webp`,...run.enemies.filter(e=>FOE_ART[e.defId]).flatMap(e=>[".webp","_face.webp"].map(x=>foeSrc(e.defId,e.elemId)+x))])},[run.mode,run.stage,run.wave]);
+  useEffect(()=>{const b=FIELD_BG[run.mode]||"story",t=getTheme()==="kim-da"?"night":"day";keepBattlePics([`assets/bg/${b}_${t}.webp`,...battleFxFiles(run).map(x=>`assets/fx/${x}.webp`),...run.enemies.filter(e=>FOE_ART[e.defId]).flatMap(e=>[".webp","_face.webp"].map(x=>foeSrc(e.defId,e.elemId)+x))])},[run.mode,run.stage,run.wave]);
   const pw=useMemo(()=>powerOf(run),[run.equips,run.cl,run.buffs,run.martial,run.masteryLv,run.elemId]);
   return(<div className={`battle${watch?" is-watch":""}`} data-speed={autoSpeed===2?2:1}>
     <CrBar run={run}/>
@@ -201,20 +201,21 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
         {/* v1.1.3c: the field has depth — everyone stands on the same ground, staggered from front to back (positions: foeSpot) */}
         <div ref={fieldRef} className={`arena2${run.enemies.some(e=>e.isBoss&&!isRival(e))?" giant":""}`}>
           <ArenaGround mode={run.mode}/>
-          <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle(FIELD.hero)}}>
+          <div ref={holdRef(()=>unitSheet({name:run.heroName||"Player",icon:heroIc,hp,maxHp,shield:run.shield,info:pInfo,fx:playerEffects(run)}))} data-u="p" className={`unit left player${pReady&&phase==="combat"?" ready":""}`} title={run.heroName||"Player"} style={{"--ucol":elem?.color,...spotStyle(FIELD.hero)}}>
             <div className={`u-sprite an-${anim==="attacking"?"atk":anim==="casting"?"cast":"idle"}`}><HeroPic elem={elem?.id}/></div>
           </div>
-          {hasClone&&<div className="unit left clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color,...spotStyle(FIELD.clone)}}>
+          {hasClone&&<div data-u="clone" className="unit left clone" title={`Shadow · ${run.clone.hp}/${run.clone.maxHp}`} style={{"--ucol":elem?.color,...spotStyle(FIELD.clone)}}>
             <div className="u-head clone-h"><div className="uh-n"><b data-notr>{`${run.clone.hp}${(run.clone.shield||0)>0?` +${run.clone.shield}`:""}/${run.clone.maxHp}`}</b>{run.clone.turnsLeft?<span>{`${run.clone.turnsLeft} turns`}</span>:null}</div><HpBar hp={run.clone.hp} max={run.clone.maxHp} shield={run.clone.shield} h={7}/></div>
             <div className="u-sprite"><HeroPic elem={elem?.id}/></div>
           </div>}
           {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
-            return <div key={e.id} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?` pic${FOE_ART[e.defId].l?" fly":""}`:""}${isRival(e)?" rival":""}${foeSpot(i,run)[0]>=77?" at-r":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive&&!watch?"can":""}`} {...keyPick(alive&&!watch&&run.phase==="combat",e.name)} aria-pressed={alive&&!watch?isT:undefined} onClick={()=>alive&&!watch&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
+            return <div key={e.id} data-u={e.id} data-art={e.defId} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?` pic${FOE_ART[e.defId].l?" fly":""}`:""}${isRival(e)?" rival":""}${foeSpot(i,run)[0]>=77?" at-r":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive&&!watch?"can":""}`} {...keyPick(alive&&!watch&&run.phase==="combat",e.name)} aria-pressed={alive&&!watch?isT:undefined} onClick={()=>alive&&!watch&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
               aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...foeVars(e),...spotStyle(foeSpot(i,run))}}>
               {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
               <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)?<HeroPic elem={e.elemId} flip/>:FOE_ART[e.defId]?<FoePic e={e}/>:ENEMY_ICON_UNKNOWN}</div>
               {isT&&alive&&inFight&&<span className="tgt-m" aria-hidden="true"/>}
             </div>})}
+          <BattleFx run={run} field={fieldRef}/>
           {/* v1.1.3c: Auto (a turning ring) and the speed sit in the top right corner of the field; Next and the like in the bottom right */}
           <div className="controls" role="group" aria-label="Battle controls">
             {canBreak&&<button onClick={onBreakthrough} className="btn ctl hot" aria-label="Rank-up" title="Rank-up">{pillForRank.icon}</button>}

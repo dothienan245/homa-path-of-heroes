@@ -32,7 +32,7 @@
 /* a tag hangs over the head, but never above the field, and on the right side never on the buttons: there it slides down over the head instead.
    --th = its height, --cap = how far below the top edge it must stay */
 .uh-n{text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 6px var(--panel)}
-.unit .u-head{--th:16px;bottom:min(100% + 4px,100*var(--ch) - var(--base,60px) - var(--lift) - var(--d,0)*var(--rz) - var(--th) - var(--cap,3px))}
+.unit .u-head{--th:16px;bottom:min(100% + 4px + var(--u)*.035,100*var(--ch) - var(--base,60px) - var(--lift) - var(--d,0)*var(--rz) - var(--th) - var(--cap,3px))}
 .unit .u-head:has(.fxc){--th:44px}.unit .u-head.is-t{--th:26px}.unit .u-head.is-t:has(.fxc){--th:56px}.unit.at-r{--cap:50px}
 /* the arrow of the chosen target: at its feet, pointing up at it */
 .unit.boss.pic .tgt-m{bottom:-17px}

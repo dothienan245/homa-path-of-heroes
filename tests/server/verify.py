@@ -39,8 +39,8 @@ try:
         a.evaluate("h=>{const s=JSON.parse(localStorage.homa_board);s.pub[h].why='imported save';localStorage.homa_board=JSON.stringify(s)}", A); fresh(a); a.keyboard.press("u"); a.wait_for_timeout(2500)
         check("the own entry loses the mark when the board is opened", a.locator(".hb-tab").count() == 1 and a.evaluate("h=>JSON.parse(localStorage.homa_board).pub[h].why", A) is None and a.locator(".hb-mine .c-w").count() == 0)
         # what a visitor reads
-        put(f"UPDATE heroes SET sea = 9000, seat = 1 WHERE hid = '{C}'"); put(f"UPDATE heroes SET pub = 0 WHERE hid = '{B}'"); b.evaluate("()=>BOARD.publish(loadFromLS())"); fresh(b); b.keyboard.press("u"); b.wait_for_timeout(2000)
-        pic(b, "list"); b.locator(".hb-row:has(.hb-unv),.pod-c:has(.pod-w)").first.click(); b.wait_for_timeout(600); t = b.locator(".hb-unvb").inner_text(); check("the board says why a mark stays", "cannot exist in the game" in t and "replaced" in t, t); pic(b, "failed")
+        put(f"UPDATE heroes SET sea = 9000, seat = 1 WHERE hid = '{C}'"); put(f"UPDATE heroes SET pub = 0 WHERE hid = '{B}'"); b.evaluate("()=>BOARD.publish(loadFromLS())"); call("/__tick", "300000", "POST"); fresh(b); b.keyboard.press("u"); b.wait_for_timeout(2000)   # a new list: the one before still has the first marks
+        pic(b, "list"); b.locator(".hb-row:has(.hb-unv),.pod-c:has(.pod-w)").first.click(); b.wait_for_timeout(600); t = b.locator(".hb-unvb").inner_text(); check("the board says why a mark stays, and what to do only to its owner", "cannot exist in the game" in t and "replaced" not in t, t); pic(b, "failed")
         errs = [e for x in g for e in x.errors if not any(k in e for k in ("400", "403", "404", "429", "ERR_FAILED"))]; check("no page errors", not errs, errs[:3])
 finally: srv.kill()
 print("ALL PASS" if ok else "SOME FAILED"); sys.exit(0 if ok else 1)

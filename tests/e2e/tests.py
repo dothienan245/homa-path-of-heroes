@@ -1839,7 +1839,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7d"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7e"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -1947,7 +1947,7 @@ def t_v114_arts(g):
     P.locator(".ma-s").nth(1).click(); P.wait_for_timeout(150); r["next"] = P.evaluate(G) == "got,next,far" and "+9 → +10" in P.locator(".mv-book").inner_text() and P.locator(".up", has_text="→").count() == 1
     P.locator(".mv-book").click(); P.wait_for_timeout(300); P.locator(".br-opt").nth(1).click(); P.wait_for_timeout(250); r["read"] = P.locator(".ma-fl.is-sel .ma-lv").inner_text() == "+10" and P.locator(".ma-fl.is-sel .ma-gate").nth(1).locator(".ma-nd.on").count() == 1 and "2 manuals" in P.locator(".ma-rd").inner_text()
     P.locator('.plist[aria-label="Filter by rarity"]').click(); r["count"] = "Mythic (5)" in P.locator(".pl-pop").inner_text(); P.locator('.pl-o[data-v="mythic"]').click(); P.wait_for_timeout(120); r["filter"] = P.locator(".ma-grid .icell").count() == 5
-    P.locator(".ma-grid .icell").first.click(); P.wait_for_timeout(200); n = P.locator(".ma-n b").first.inner_text(); r["look"] = P.locator(".ma-tabs [role=tab]").count() == 1 and "If worn" in P.locator(".ma-rd").inner_text() and P.locator(".ma-o").count() == 2
+    P.locator(".ma-grid .icell").first.click(); P.wait_for_timeout(200); n = P.locator(".ma-n b").first.inner_text(); r["look"] = P.locator(".ma-tabs [role=tab]").count() == 1 and "If you use it" in P.locator(".ma-rd").inner_text() and P.locator(".ma-o").count() == 2
     P.locator(".ma-rd .btn--primary").click(); P.wait_for_timeout(300); r["wear"] = g.state()["run"]["martial"]["name"] == n and P.locator(".ma-tabs [role=tab]").count() == 3; P.get_by_role("button", name="↺ Reset").click()
     P.locator(".ma-tabs [role=tab]", has_text="Fusion").click(); P.wait_for_timeout(150)
     for i in (0, 1): P.locator(".fu-s").nth(i).click(); P.wait_for_timeout(120); P.locator(".ma-grid .icell").nth(2).click(); P.wait_for_timeout(120)
@@ -2864,6 +2864,38 @@ def t_v116i(g):
     return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}
 
 
+def t_v117e(g):
+    """v1.1.7e: every skill has a painting and shows it in battle; a fusion says what came of it, a locked art is warned about first"""
+    P = g.page; r = {}; g.create_char()
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "fx")
+    ids = P.evaluate("()=>MARTIAL_SCHOOLS.flatMap(s=>s.moves.map(m=>[m.name,skillPic({name:m.name,id:'x'})]))"); r["36 paintings"] = len(ids) == 36 and len({x[1] for x in ids}) == 36 and all(x[1] and os.path.exists(os.path.join(here, x[1] + ".webp")) for x in ids) or str(ids)
+    r["others"] = all(os.path.exists(os.path.join(here, n + ".webp")) for n in ("bits", "foe", "star", "stun"))
+    P.evaluate("""()=>{const p=loadFromLS();p.storyCleared=true;p.cl=60;p.achievements.endlessBest=30;p.inventory=['thunder','flame','iron','poison','star','blood'].map((s,i)=>({...plainArt(s,{rarity:'epic'}),type:'martial',id:'a'+i,locked:s==='iron'}));saveToLS(p)}""")
+    P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(1200); P.keyboard.press("e"); P.wait_for_timeout(500); P.locator(".ma-tabs [role=tab]", has_text="Fusion").click(); P.wait_for_timeout(200)
+    names = lambda: P.evaluate("()=>loadFromLS().inventory.filter(x=>x.type==='martial').map(x=>x.id)")
+    def fuse(a, b, how):
+        P.evaluate("h=>{window.__f=window.__f||window.fuseArts;window.fuseArts=(a,b)=>{if(h==='lost')return{success:false,failed:true,log:'x'};let z;for(let i=0;i<60;i++){z=fuseSchools(a,b);if(z.success)return z}return z}}", how)
+        for k, n in enumerate((a, b)):
+            P.locator(".fu-s").nth(k).click(); P.wait_for_timeout(200); at = P.evaluate("n=>[...document.querySelectorAll('.ma-grid .icell')].findIndex(e=>(e.getAttribute('aria-label')||e.title||'').includes(n))", n); P.locator(".ma-grid .icell").nth(max(at, 0)).click(); P.wait_for_timeout(200)
+        warn = "is locked" in P.locator(".fu-r").inner_text(); P.locator(".fu .btn--primary").click(); P.locator(".fu .btn--danger").click(); P.wait_for_timeout(400); return warn
+    n = len(names()); lock = lambda: P.evaluate("()=>[...document.querySelectorAll('.fu-s b')].map(e=>e.innerText)")
+    fuse("", "", "lost"); r["a loss is told"] = "The fusion failed" in P.locator(".fu-out").inner_text() and len(names()) == n - 2
+    fuse("", "", "ok"); r["a new art is told"] = "The fusion worked" in P.locator(".fu-out").inner_text() and len(names()) == n - 3
+    P.locator(".fu-out .btn").click(); P.wait_for_timeout(300); r["and opened"] = "Fused" in P.locator(".ma-h").inner_text() and P.locator(".ma-h .wb-w").count() == 1
+    # a locked art: a warning, no refusal
+    P.evaluate("()=>{const p=loadFromLS();p.inventory=['thunder','flame'].map((s,i)=>({...plainArt(s,{rarity:'epic'}),type:'martial',id:'b'+i,locked:true}));saveToLS(p)}"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(1200); P.keyboard.press("e"); P.wait_for_timeout(500); P.locator(".ma-tabs [role=tab]", has_text="Fusion").click(); P.wait_for_timeout(200)
+    r["locked arts"] = fuse("", "", "ok") is True
+    # a battle: the painting of the skill that is used is on the field
+    P.keyboard.press("q"); P.wait_for_timeout(400); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(2300)
+    P.evaluate("()=>{window.__fx=[];new MutationObserver(l=>l.forEach(x=>x.addedNodes.forEach(n=>n.classList?.contains('is-skill')&&__fx.push(n.className)))).observe(document.body,{childList:true,subtree:true})}"); set_run(g, "r.autoMode=true;return r")
+    try: P.wait_for_function("()=>__fx.length", timeout=20000)
+    except Exception: pass
+    r["layers"] = P.locator(".fx-back").count() == 2 and P.locator(".fx-front").count() == 1; r["painted"] = P.evaluate("()=>__fx.length") > 0 or str(P.evaluate("()=>[document.querySelectorAll('.unit').length,matchMedia('(prefers-reduced-motion:reduce)').matches]")) + str(g.state()["run"]["phase"])
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'If you use it','In use','← Art in use','The fusion failed','A fused skill hits harder and takes one effect from the second art.'].filter(x=>!I18N_VI[x])") == []
+    r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
+    return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}
+
+
 TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
@@ -2873,7 +2905,7 @@ TESTS = [("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_
          ("1.0.7 shop", t_shop), ("1.0.7 hub", t_hub), ("1.0.7 theme + motion", t_theme_motion), ("1.0.7 battle UI", t_battle_ui),
          ("1.1.6i settings and bar", t_v116i_bar), ("1.1.6j buttons stay put", t_v116j_still), ("1.1.7 sheets on a phone", t_v117_sheets), ("1.1.7 turn limit, Encyclopedia sign", t_v117_limit), ("1.1.6i encyclopedia", t_v116i_codex), ("1.1.6b windows", t_v116b_windows), ("1.0.7 effect tags", t_effect_tags), ("1.0.7 starter frames", t_starter_frames), ("1.0.7 full audit", t_full_audit), ("1.0.7c hub layout", t_hub_layout), ("1.0.8 fixes + frame", t_v108), ("1.0.9 save, loot, items, advisor", t_v109), ("1.0.9b settings, layout, restart", t_v109b), ("1.1.0 one character, sound, play data", t_v110), ("1.1.0 phone tabs and log", t_v110_phone), ("1.1.0c/d school sounds and live music", t_v110c), ("1.1.1 names, Power, world", t_v111), ("1.1.1 hero card and duel", t_v111_card_duel), ("1.1.2 board tab, texts, layout", t_v112), ("1.1.2b branch window, filters, tabs", t_v112b), ("1.1.2c ids, board, play data", t_v112c), ("1.1.2d painted gear", t_v112e), ("1.1.2e auto entry at Endless 20", t_v112d_enroll), ("1.1.2e tooltips and board list", t_v112e_ui), ("1.1.3 one engine", t_v113_engine), ("1.1.3 reports", t_v113_reports), ("1.1.3 touch, selection, pictures", t_v113_touch), ("1.1.3b one form, board, 2x, filter sheet", t_v113b), ("1.1.3c pictures, depth, recovery", t_v113c), ("1.1.3d gear page, battle, type scale", t_v113d), ("1.1.3e hunts, tips, board, log", t_v113e), ("1.1.3f keys, double-click, set icons", t_v113f), ("1.1.3g bosses, titles, locks", t_v113g), ("1.1.3h monsters, portraits, rivals, filters", t_v113h), ("1.1.4 blessing tree", t_v114_blessings), ("1.1.4 battle field", t_v114_field), ("1.1.4 opening, basics, factions", t_v114_intro), ("1.1.4 new start", t_v114_era), ("1.1.4 combat rules", t_v114_rules), ("1.1.4 bag and gear", t_v114_bag), ("1.1.4 martial arts screen", t_v114_arts), ("1.1.4b sizes, board, preview", t_v114b), ("1.1.4c tabs, boss, hunt, gear, blessings", t_v114c), ("v1.1.4d saving, last wave, keys, sets", t_v114d), ("v1.1.4e Endless goes on from the last run", t_v114e), ("v1.1.4e Story goes on where it was left", t_v114e_story),
          ("1.1.5b fused skills", t_v115b), ("1.1.5d newer version, own libraries", t_v115d), ("1.1.6 stages, drops, one AI", t_v116),
-         ("v1.1.6c A whole save is checked", t_v116c_files), ("v1.1.6c An open tab updates itself", t_v116c_update), ("1.1.6g season 2 news, end of the season", t_v116g), ("1.1.6g agreement", t_v116g_agree), ("1.1.6i loadouts", t_v116i), ("1.1.7d series, stages, falls, sets", t_v117d), ("1.1.7c record, brightness, numbers, Adventure", t_v117c)]
+         ("v1.1.6c A whole save is checked", t_v116c_files), ("v1.1.6c An open tab updates itself", t_v116c_update), ("1.1.6g season 2 news, end of the season", t_v116g), ("1.1.6g agreement", t_v116g_agree), ("1.1.6i loadouts", t_v116i), ("1.1.7e paintings, fusion", t_v117e), ("1.1.7d series, stages, falls, sets", t_v117d), ("1.1.7c record, brightness, numbers, Adventure", t_v117c)]
 
 if __name__ == "__main__":
     only = sys.argv[1:] or None
