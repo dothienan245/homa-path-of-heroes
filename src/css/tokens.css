@@ -12,7 +12,7 @@
   --rad-s:4px;--rad-m:8px;
   --h-ctl:36px;--h-ctl-s:28px;--h-ctl-l:44px;
   --t-fast:.15s;--t-base:.25s;
-  --font:'HoMaIcons','Noto Serif','Times New Roman',serif;
+  --font:"HoMaPixel","HoMaIcons","HoMa Chu",sans-serif;
   --corners:linear-gradient(var(--gold),var(--gold)) top left/12px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) top left/1px 12px no-repeat,
     linear-gradient(var(--gold),var(--gold)) top right/12px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) top right/1px 12px no-repeat,
     linear-gradient(var(--gold),var(--gold)) bottom left/12px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom left/1px 12px no-repeat,

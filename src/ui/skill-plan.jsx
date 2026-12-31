@@ -34,7 +34,7 @@ function SkillPlan({art,onChange,run}){
         return <div key={i} className={`sp-row inset${dragging?" dragging":""}`} style={dragging?{transform:`translateY(${drag.dy}px)`}:null}>
           {ruled&&rules.length>1?<span className="sp-grip" onPointerDown={e=>onDown(e,rank)} title="Drag">☰</span>:null}
           <span className="sp-n">{ruled?rank+1:""}</span>
-          <span className="medal medal--32">{m.icon}</span>
+          <span className="medal medal--32"><SkIc m={m}/></span>
           <div className="sp-name"><b>{m.name}</b>{m.cd>0&&<span>{`cooldown ${m.cd}`}</span>}</div>
           <select className="sel" value={plan.freq[i]} onChange={e=>setF(i,e.target.value)} aria-label="Frequency">
             {SKILL_FREQ.filter(f=>!(i===0&&f.k==="never")).map(f=><option key={f.k} value={f.k}>{f.l}</option>)}</select>
@@ -45,7 +45,7 @@ function SkillPlan({art,onChange,run}){
     <div className="sp-prev inset">
       <span className="fs-xs c-2">Next 5 turns</span>
       {prev.map((x,k)=><span key={k} className="sp-prev-i" title={x.how==="ai"?"AI decides":""}>
-        <span className="medal medal--28">{mv[x.i]?.icon}</span><span className="fs-xs c-1">{`S${x.i+1}`}</span></span>)}
+        <span className="medal medal--28"><SkIc m={mv[x.i]}/></span><span className="fs-xs c-1">{`S${x.i+1}`}</span></span>)}
     </div>
     <div className="row gap-2 mt-4">
       <button className="btn btn--primary f1" disabled={plan.freq.every(f=>f==="ai")} onClick={()=>onChange(null)} title="Every skill back to AI decides"><Ph l="Let the AI decide everything" s="All to the AI"/></button>

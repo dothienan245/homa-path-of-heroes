@@ -40,7 +40,7 @@ function SheetHost(){const[c,setC]=useState(null);const[out,setOut]=useState(fal
     </aside></div>}
 // one effect, one skill, one unit as sheet content
 function FxRow({fx}){const ef=EFFECTS[fx.id];if(!ef)return null;const bad=ef.kind==="debuff";
-  return <div className="sheet-fx"><span className={`fxc sm ${bad?"bad":"good"}`} data-notr><span className="fxc-i">{ef.icon}</span></span>
+  return <div className="sheet-fx"><span className={`fxc sm ${bad?"bad":"good"}`} data-notr><span className="fxc-i"><EffIcon id={fx.id}/></span></span>
     <div className="f1 mw0"><div><b>{ef.name}</b>{fx.turns>0&&<span className="c-2">{` · ${fx.turns} turns`}</span>}{fx.stacks>1&&<span className="c-2">{` · ×${fx.stacks}`}</span>}{fx.chance>0&&<span className="c-2">{` · ${fx.chance}%`}</span>}</div>
       <div className="c-1">{fx.desc||ef.desc}</div></div></div>}
 function StatList({rows}){return <div className="stl">{rows.filter(Boolean).map(([k,v])=><div className="stl-r" key={k}><span className="stl-k">{k}</span><b className="stl-v">{v}</b></div>)}</div>}

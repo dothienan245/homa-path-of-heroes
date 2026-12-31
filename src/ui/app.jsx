@@ -221,7 +221,7 @@ function App(){
       setHubTab(k)})},[hubTab,run,player,pausedRun]);
   const goHubRef=useRef(goHub);goHubRef.current=goHub;
   // v1.1.4c: the pictures of this hero, fetched while the game is idle
-  const own=run||hubPlayer||player;useEffect(()=>{if(!own)return;const t=setTimeout(()=>keepPics([...["idle","face","portrait"].map(x=>`assets/hero/${own.elemId}_${x}.webp`),`${foeSrc(SEASON.boss,"void")}_face.webp`,`${foeSrc(SEASON.boss,"void")}.webp`,...[...(own.equips||[]),...(own.inventory||[])].filter(x=>x&&x.type==="equip").map(gearArt)]),700);return()=>clearTimeout(t)},[own?.elemId,own?.equips,own?.inventory]);
+  const own=run||hubPlayer||player;
   // after an update: the same tab again, and one line that says so as soon as somebody looks
   useEffect(()=>{const u=UPDATE.done();if(!u)return;if(u.tab&&u.tab!=="home"&&player&&HUB_TABS.some(t=>t.k===u.tab))setTimeout(()=>goHubRef.current(u.tab),0);
     const say=()=>{if(document.hidden)return;document.removeEventListener("visibilitychange",say);flash(`Updated to ${u.v}`,3600)};document.addEventListener("visibilitychange",say);say()},[]);
@@ -604,12 +604,12 @@ function App(){
     else if(ev.code==="KeyA"&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!document.querySelector("[data-close]")){ev.preventDefault();k.doAutoToggle()}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);
 
-  if(!agreed)return<><TelGate back={!!(hubPlayer||player||saveIssue)} onYes={agree}/>{toast&&<div className="toast">{toast}</div>}</>;
+  if(!agreed)return<><PxOpen/><TelGate back={!!(hubPlayer||player||saveIssue)} onYes={agree}/>{toast&&<div className="toast">{toast}</div>}</>;
   const rcvModal=showRcv&&<RecoverModal player={screen==="menu"?hubPlayer:null} replaces={savedPlayer} flash={flash} onClose={()=>setShowRcv(false)} onRestored={applyRestored} onMoved={()=>{setShowRcv(false);setMoved(true)}}/>;
   if(screen==="save_error"&&saveIssue){const keep=()=>{try{localStorage.setItem(brokenKey(),saveIssue.broken)}catch(e){}};
     return<><SaveErrorScreen backup={saveIssue.backup} onRestore={()=>{const p=saveIssue.backup;keep();saveToLS(p);setSaveIssue(null);setPlayer(p);setSavedPlayer(p);setBalNote(takeBalNote());setScreen("menu")}}
       onCode={()=>{keep();setShowRcv(true)}} onNew={()=>{keep();try{localStorage.removeItem(SAVE_KEY)}catch(e){}setSaveIssue(null);setSavedPlayer(null);setScreen("char_select")}}/>{rcvModal}{toast&&<div className="toast">{toast}</div>}</>}
-  if(screen==="char_select")return<><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&<EraModal onClose={()=>{eraNoteDone();setEraNote(false)}}/>}{toast&&<div className="toast">{toast}</div>}</>;
+  if(screen==="char_select")return<><PxOpen/><CharSelectModal onStart={onCreateChar} savedPlayer={savedPlayer} onLoadSave={onLoadSave} onRecover={()=>setShowRcv(true)}/>{rcvModal}{eraNote&&<EraModal onClose={()=>{eraNoteDone();setEraNote(false)}}/>}{toast&&<div className="toast">{toast}</div>}</>;
   // v1.0.5 + v1.0.7: the Character and Martial Arts views — shown in a run (tabs W/E) and in the hub (camp run)
   const fresh=kind=>farmOn?<SeriesNew run={run} seen={seenRun} kind={kind} onNew={newLook}/>:null;
   const heroView=run&&(<div className={`grid-hero gh2${heroPane==="stat"?" pane-stat":""}`}>
@@ -646,7 +646,7 @@ function App(){
     onBulkSell={doBulkSell} onAutoDis={onLive(setAutoDis)} onDismantle={idx=>{const item=seenRun.inventory[idx];if(item&&!inCombat&&!item.locked&&!inKit(item))setDismTarget({item,idx})}}/>;
   // dialogs both the run screen and the hub can open
   const sharedModals=<React.Fragment>
-    {stagePick&&(run||hubPlayer)&&<StagePick at={run?.farm?{st:run.stage,laps:run.farm.n}:null} player={run&&ownRun(run)?runToPlayer(run):hubPlayer} onRepeat={startStageAt} onClimb={(st,ev)=>startStageAt(st,0,ev)} onClose={()=>setStagePick(false)}/>}
+    {stagePick&&(run||hubPlayer)&&<StagePick at={typeof stagePick==="number"?{st:stagePick}:run?.farm?{st:run.stage,laps:run.farm.n}:null} player={run&&ownRun(run)?runToPlayer(run):hubPlayer} onRepeat={startStageAt} onClimb={(st,ev)=>startStageAt(st,0,ev)} onClose={()=>setStagePick(false)}/>}
     {balNote&&screen==="menu"&&<BalModal note={balNote} onClose={()=>{balNoteDone();setBalNote(null)}}/>}
     {findQ.length>0&&(!run||run.phase!=="combat"&&!run.farm||!run.autoMode||run.phase==="farm_done")&&<FirstFindModal k={findQ[0]} onClose={()=>setFindQ(q=>q.slice(1))}/>}
       {run&&dismTarget&&<DismantleModal item={dismTarget.item} onConfirm={()=>{doDismantle(dismTarget.idx);setDismTarget(null)}} onCancel={()=>setDismTarget(null)}/>}
@@ -694,7 +694,7 @@ function App(){
     return(<div className="menu-screen hub">
       <div className={`hub-view hv-${hubTab}`} key={hubTab}>
         {hubTab==="home"&&<HubHome rail={rail} player={hp} hasPausedRun={!!pausedRun} at={pausedRun} onResume={onResumeGame} onAbandon={()=>setAskDrop({f:()=>setPausedRun(null)})}
-          onMode={onSelectMode} onPick={()=>setStagePick(true)} onHunt={id=>setHuntPrep(id)}
+          onMode={onSelectMode} onPick={n=>setStagePick(n||true)} onHunt={id=>setHuntPrep(id)}
 
           onSave={doSave} onChangelog={()=>setShowChangelog(true)} onBoard={()=>goHub("board")} onRecover={()=>setShowRcv(true)} onBless={()=>{goHub("hero");setBless({})}} onAvatar={()=>setShowAv(true)} flash={flash}/>}
         {campTab&&pausedRun&&<div className="panel hub-note"><div className="fs-md b mb-2">An unfinished battle is waiting.</div>

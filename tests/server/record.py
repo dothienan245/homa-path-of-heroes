@@ -41,7 +41,8 @@ def edit(P,chain=False):   # another value on a piece: gear no clear has shown
     P.goto("http://homa.test/index.html"); ready(P)
 def farm(P,stage,ix=0):
     P.locator(".hub-tab").first.click(); P.wait_for_timeout(400); P.locator(".mc-best").click(); P.wait_for_timeout(300)
-    P.evaluate("s=>{const r=document.querySelector('.stp input[type=range]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(r,s);r.dispatchEvent(new Event('input',{bubbles:true}))}",str(stage))
+    while P.locator(".stp-c").first.inner_text().split()[-1]!=str((stage-1)//10*10+1): P.locator(".stp-p>.btn").first.click(); P.wait_for_timeout(60)
+    P.locator(".stp-c").nth((stage-1)%10).click()
     P.locator(".stp-x .btn").nth(ix).click(); P.get_by_role("button",name="Repeat this stage").click(); P.wait_for_selector(".fd",timeout=120000); P.wait_for_timeout(600); P.locator(".fd .btn",has_text="Main menu").click(); P.wait_for_timeout(1000)
 try:
     with sync_playwright() as pw:

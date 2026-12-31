@@ -1,5 +1,9 @@
 // v1.0.6: effect chips — every lasting buff/debuff is one square with its icon and the turns left,
 // drawn inside the unit's HP card. Gold frame = buff, red frame = debuff. Data comes from EFFECTS.
+// biểu tượng của một hiệu ứng: hình pixel khi bật phong cách pixel, chữ của phông biểu tượng khi tắt
+const EffIcon=({id})=>{const u=PXN.url(id);return u?<img className="px-ic" src={u} alt="" draggable={false}/>:EFFECTS[id]?.icon||"?"};
+// dấu của một hiệu ứng, chỉ để nhìn: không trỏ, không chạm, không có cửa sổ riêng. Dùng trên ô chiêu và trong bảng mô tả
+const FxMark=({id})=><span className={`fxc sm mk ${EFFECTS[id]?.kind==="debuff"?"bad":"good"}`} aria-hidden="true"><span className="fxc-i"><EffIcon id={id}/></span></span>;
 function EffectChip({fx,size}){
   const ef=EFFECTS[fx.id]||{name:fx.id,icon:"?",kind:"buff"};
   const[open,setOpen]=useState(false);const t=useRef(null);const tipRef=useRef(null);const chipRef=useRef(null);
@@ -13,13 +17,15 @@ function EffectChip({fx,size}){
   useLayoutEffect(()=>{if(!open)return;place();const f=()=>place();window.addEventListener("resize",f);window.addEventListener("scroll",f,true);
     const ro=typeof ResizeObserver!=="undefined"&&tipRef.current?new ResizeObserver(f):null;if(ro)ro.observe(tipRef.current);   // the text can change size once translated
     return()=>{window.removeEventListener("resize",f);window.removeEventListener("scroll",f,true);if(ro)ro.disconnect()}},[open,place]);
-  const enter=()=>{clearTimeout(t.current);setOpen(true)};const leave=()=>{clearTimeout(t.current);t.current=setTimeout(()=>setOpen(false),220)};
+  const enter=()=>{clearTimeout(t.current);window.dispatchEvent(new CustomEvent("homa:onetip",{detail:chipRef.current}));setOpen(true)};
+  // mỗi lúc chỉ một bảng mô tả: mở bảng này thì bảng khác tự đóng
+  useEffect(()=>{if(!open)return;const f=e=>{if(e.detail!==chipRef.current)setOpen(false)};window.addEventListener("homa:onetip",f);return()=>window.removeEventListener("homa:onetip",f)},[open]);const leave=()=>{clearTimeout(t.current);t.current=setTimeout(()=>setOpen(false),220)};
   useEffect(()=>()=>clearTimeout(t.current),[]);
   return <span ref={el=>{chipRef.current=el;if(el)el.__hold=()=>effectSheet(fx)}} className={`fxc ${ef.kind==="debuff"?"bad":"good"}${size==="sm"?" sm":""}`} tabIndex={0} data-codex={EFFECTS[fx.id]?"fx:"+fx.id:undefined}
-    onMouseEnter={()=>{if(!byTouch())enter()}} onMouseLeave={leave} onClick={e=>{e.stopPropagation();if(byTouch())openSheet(effectSheet(fx));else setOpen(o=>!o)}}
+    onMouseEnter={()=>{if(!byTouch())enter()}} onMouseLeave={leave} onClick={e=>{e.stopPropagation();if(byTouch())openSheet(effectSheet(fx));else if(open)setOpen(false);else enter()}}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}
     aria-label={ef.name}>
-    <span className="fxc-i">{ef.icon}</span>
+    <span className="fxc-i"><EffIcon id={fx.id}/></span>
     {fx.turns>0&&<span className="fxc-t">{fx.turns}</span>}
     {fx.stacks>1&&<span className="fxc-s">{`×${fx.stacks}`}</span>}
     {open&&ReactDOM.createPortal(<span className="fxc-tip" role="tooltip" ref={tipRef} onMouseEnter={enter} onMouseLeave={leave}

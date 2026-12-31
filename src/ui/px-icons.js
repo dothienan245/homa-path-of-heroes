@@ -1,0 +1,396 @@
+// Biểu tượng hiệu ứng, 11 × 11. Mỗi cái là một hình khối đọc được khi chỉ cao 15 px: vật chính ở giữa, mũi tên góc dưới phải nói tăng hay giảm.
+// Vàng lên là lợi, đỏ xuống là hại; tím là lượt đánh và phân thân, xanh lá là HP
+const PXN=(()=>{
+  const C={k:"#120e22",w:"#f4ecd8",g:"#b4bfcc",s:"#76869a",d:"#46536a",r:"#e2604a",R:"#8f2f2c",o:"#f09a48",y:"#ffd267",Y:"#b5822f",n:"#7cc466",N:"#3f7a46",b:"#74aee6",B:"#3c68a6",p:"#b195ea",P:"#65509e",m:"#e58ab8"};
+  const G=t=>t.trim().split("\n").map(r=>r.trim());
+  const SWORD=G(`
+.........ww
+........wgw
+.......wgw.
+......wgw..
+.Y...wgw...
+.YY.wgw....
+..YYgw.....
+...YY......
+..oYYY.....
+.o...Y.....
+o..........`),SHIELD=G(`
+...........
+.wwwwwwwww.
+.wggggsssd.
+.wggggsssd.
+.wggggsssd.
+.wggggsssd.
+.wggggsssd.
+..wgggssd..
+...wggsd...
+....wgd....
+.....d.....`),BOOT=G(`
+...........
+..YYYYY....
+..oYYYR....
+..oYYYR....
+..oYYYR....
+..oYYYRR...
+..oYYYYYRR.
+..oYYYYYYYR
+..kkkkkkkkk
+...........
+...........`),HEART=c=>G(`
+...........
+..aa...aa..
+.awaa.aaaa.
+.waaaaaaaa.
+.aaaaaaaab.
+.aaaaaaaab.
+..aaaaaab..
+...aaaab...
+....aab....
+.....b.....
+...........`).map(r=>r.replace(/a/g,c[0]).replace(/b/g,c[1])),GHOST=G(`
+...ppppp...
+..pppppppp.
+.ppkppkppP.
+.ppkppkppP.
+.ppppppppP.
+.ppppppppP.
+.ppppppppP.
+.ppppppppP.
+.pppppppPP.
+.pp.ppp.PP.
+.p...p...P.`);
+  const UP=G(`
+..y..
+.yyy.
+yyyyy
+..y..
+..y..`),DN=G(`
+..r..
+..r..
+rrrrr
+.rrr.
+..r..`),X=G(`
+r...r
+rr.rr
+.rrr.
+rr.rr
+r...r`),PLUS=G(`
+.nn.
+nnnn
+nnnn
+.nn.`);
+  // đặt hình nhỏ lên hình lớn, có viền tối để tách
+  const put=(a,b,x,y)=>{const o=a.map(r=>[...r]),W=b[0].length,H=b.length,on=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&b[j][i]!==".";for(let j=-1;j<=H;j++)for(let i=-1;i<=W;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>10||Y>10)continue;if(on(i,j))o[Y][X]=b[j][i];else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1))o[Y][X]="k"}return o.map(r=>r.join(""))};
+  const dye=(a,m)=>a.map(r=>[...r].map(c=>m[c]||c).join(""));
+  const GOLD={w:"w",g:"y",s:"Y",d:"R"},BLUE={g:"b",s:"b",d:"B"};
+  const I={
+    burn:G(`
+.....r.....
+....rr.....
+....rrr..r.
+..r.rrrr.r.
+..rrroorrr.
+.rrrooorrr.
+.rroooyorr.
+.rooyyyyor.
+.rooywwyor.
+..rooyyor..
+...rrrrr...`),
+    enraged:G(`
+r.........r
+rr.......rr
+rrrr...rrrr
+.rrrrrrrrr.
+.rkkrrrkkr.
+.rrykrkyrr.
+.rrrrrrrrr.
+..rkwkwkr..
+..rkkkkkr..
+..Rwkwkwr..
+...RRRRR...`),
+    poison:G(`
+.....n.....
+....nnn....
+....nnn....
+...nnnnn...
+..nnnnnnn..
+.nwnnnnnNn.
+.nwnnkknNn.
+.nnnkkkkNn.
+.nnnnnnNNn.
+..nnnnNNn..
+...NNNNN...`),
+    stun:G(`
+.....y.....
+.....y.....
+....yyy....
+yyyyywyyyyy
+.yyywwwyyY.
+..yywwwyY..
+..yyywyyY..
+.yyyyyyyyY.
+.yyyY.YyyY.
+.yyY...YyY.
+.Y.......Y.`),
+    shield:dye(SHIELD,BLUE),def_up:put(SHIELD,UP,6,6),def_down:put(SHIELD,DN,6,6),def_shield:put(dye(SHIELD,BLUE),PLUS,7,7),eff_resist:put(dye(SHIELD,GOLD),G(`
+..w..
+.www.
+wwwww
+.www.
+.w.w.`),3,2),
+    def_break:G(`
+...........
+.wwwk.wwww.
+.wggk.ssss.
+.wgggk.sss.
+.wggk..sss.
+.wgk..ssss.
+.wggk..sss.
+..wgk.sss..
+...wk.ss...
+....k.s....
+...........`),
+    shred:G(`
+...........
+.wwwwwwwww.
+.wggkgsksd.
+.wgkggkssk.
+.wkggkssk..
+.kggkssk...
+.wgkssksd..
+..kssksd...
+...kksd....
+....gd.....
+...........`),
+    aoe_resist:G(`
+r....r....r
+.r.......r.
+...wwwww...
+..wggssd...
+..wggssd...
+r.wggssd..r
+..wggssd...
+...wgsd....
+....gd.....
+.r.......r.
+r....r....r`),
+    dmg_reduce:G(`
+...........
+.wwwwwwwww.
+.w.......d.
+.w.......d.
+.w.......d.
+.wggggsssd.
+.wggggsssd.
+..wgggssd..
+...wggsd...
+....wgd....
+.....d.....`),
+    reflect:G(`
+r......wwww
+.r.....wgsd
+..r.r..wgsd
+...rr..wgsd
+..rrr..wgsd
+.......wgsd
+..yyy..wgsd
+..yy...wgsd
+..y.y..wgsd
+.....y.wgsd
+......ywwww`),
+    counter_atk:G(`
+.........ww
+........wgw
+.......wgw.
+..yy..wgw..
+.yy..wgw...
+yyyyygw....
+.yy..YY....
+..yyyYYY...
+.....y.....
+....yy.....
+..yyy......`),
+    atk_up:put(SWORD,UP,6,6),atk_down:put(SWORD,DN,6,6),
+    dual_atk:G(`
+ww.......ww
+wgw.....wgw
+.wgw...wgw.
+..wgw.wgw..
+...wgwgw...
+....wgw....
+...wgwgw...
+.YwgY.YgwY.
+..YY...YY..
+.oYY...YYo.
+o.........o`),
+    pierce:G(`
+.........ww
+........www
+.dddd..wgw.
+.dsss.wgw..
+.dssswgwss.
+.dsswgwkss.
+.dswgw.kss.
+..wgw.kss..
+.Ygw..ks...
+YYk........
+oY.........`),
+    execute:G(`
+..wwwwwww..
+.wwwwwwwgg.
+.wwwwwwwgg.
+.wkkwwkkgg.
+.wkrwwkrgg.
+.wwwwwwggg.
+..wwkkwgg..
+...wwwgg...
+...wkwkg...
+...wkwkg...
+...........`),
+    provoke:G(`
+...rrrr....
+...rrrr....
+...rrrr....
+...rrrR....
+....rr.....
+....rr.....
+....rR.....
+...........
+....rr.....
+...rrrR....
+....RR.....`),
+    spd_down:put(BOOT,DN,6,5),
+    cr_push:G(`
+...........
+yy...yy....
+yyy..yyy...
+.yyy..yyy..
+..yyy..yyy.
+...yyy..yyy
+..yyY..yyY.
+.yyY..yyY..
+yyY..yyY...
+YY...YY....
+...........`),
+    cr_delay:G(`
+...........
+....pp...pp
+...ppp..ppp
+..ppp..ppp.
+.ppp..ppp..
+ppp..ppp...
+.Ppp..Ppp..
+..Ppp..Ppp.
+...Ppp..Ppp
+....PP...PP
+...........`),
+    heal:G(`
+...........
+....nnn....
+....nnn....
+....nnN....
+.nnnnnnnnn.
+.nnnwwnnnN.
+.nnnnnnnNN.
+....nnN....
+....nnN....
+....NNN....
+...........`),
+    regen:put(HEART("nN"),PLUS,7,7),immortality:put(HEART("yY"),G(`
+.w.
+www
+.w.`),4,3),heal_block:put(HEART("nN"),X,6,6),hp_cost:put(HEART("rR"),DN.map(r=>r.replace(/r/g,"w")),6,6),
+    lifesteal:G(`
+.....r.....
+....rrr....
+....rrr....
+...rrrrr...
+..rrrrrrr..
+.rwrrrrrRr.
+.rwrrrrrRr.
+.rrrrrrrRr.
+.rrrrrrRRr.
+..rrrRRRr..
+...RRRRR...`),
+    afterimage:G(`
+...ppppp...
+..p.....p..
+.p..mmm..p.
+p..mmmmm..p
+p.mmkkkmm.p
+p.mmkwkmm.p
+p.mmkkkmm.p
+p..mmmmm..p
+.p..mmm..p.
+..p.....p..
+...ppppp...`),
+    clone:GHOST,clone_bomb:put(GHOST,G(`
+y.y.y
+.yoy.
+yowoy
+.yoy.
+y.y.y`),6,6),
+    dodge_eff:G(`
+.....www...
+....w...w..
+........w..
+wwwwwwww...
+...........
+gggggggggg.
+..........g
+sssss...gg.
+.....s.....
+.....s.....
+...ss......`),
+    nullify:G(`
+...bbbbb...
+..b.....b..
+.b.....bbb.
+b.....bb..b
+b....bb...b
+b...bb....b
+b..bb.....b
+b.bb......b
+.bbb.....b.
+..b.....b..
+...bbbbb...`),
+    detonate:G(`
+........y..
+.......y.o.
+......s..y.
+...kkssk...
+..ksddddk..
+.ksdddddkk.
+.kwsddddkk.
+.kssddddkk.
+.kkddddkkk.
+..kkkkkkk..
+...kkkkk...`).map(r=>r.replace(/k/g,"d")),
+    cleanse:G(`
+.....w.....
+.....w..y..
+....www.yyy
+....www..y.
+.wwwwwwwww.
+....www....
+.y..www....
+yyy..w.....
+.y...w...y.
+........yyy
+.........y.`),
+    revive:G(`
+...nnnnn...
+..nnnnnnn..
+.nn.....nn.
+.nn......n.
+nnnnn......
+.nnn...NNN.
+..n...NNNNN
+.n......NN.
+.NN.....NN.
+..NNNNNNN..
+...NNNNN...`)};
+  for(const k in I)if(I[k].length!==11||I[k].some(r=>r.length!==11))throw Error("px icon "+k+" "+I[k].map(r=>r.length));
+  const U={};
+  const url=id=>{const g=I[id];if(!g)return null;if(U[id])return U[id];const c=document.createElement("canvas");c.width=c.height=11;const x=c.getContext("2d");g.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!=="."){x.fillStyle=C[q];x.fillRect(i,j,1,1)}}));return U[id]=c.toDataURL()};
+  return{url,ids:Object.keys(I)}})();

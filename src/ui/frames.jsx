@@ -9,8 +9,6 @@ const FRAMES={
   elite:{w:1.47,h:2,s:[1.85,2.2,2.85],hit:1.55,ring:.75,z:1.1},      // elite
   tall:{w:3.15,h:4.2,s:[2.9,3.4,4.2],hit:2,ring:1.6,z:1.5},          // boss, narrow
   wide:{w:4.03,h:4.2,s:[2.9,3.4,4.2],hit:2,ring:1.8,z:1.5}};         // boss, broad
-const FX_LONG=1.4;   // no painting is longer than this many times its size
-const skillRank=k=>+k.slice(-1)-1;   // t1 → 0, t2 → 1, t3 → 2
 // A picture that misses the shape of its box by a little is drawn to it, by at most 6% (nobody sees that). One that misses it by more is only made as large as the box allows: it waits for a new painting (frameMiss tells which)
 const FRAME_BEND=.06,FRAME_MISS=.11;
 const frameMiss=(id,r)=>{const f=FRAMES[bodyOf(id)[0]];return Math.log(f.w/f.h/r)};
@@ -31,19 +29,10 @@ const BODY={
   // wide
   wolf:["wide",.48,.48,.3,.17,.06,.2,"foe","leap"],tiger:["wide",.47,.39,.38,.26,.08,.35,"foe","leap"],dragon:["wide",.42,.62,.3,.16,.05,.27,"foe","leap"],hb_drake:["wide",.42,.42,.25,.24,.06,.2,"foe","leap"],hb_wyvern:["wide",.45,.63,.25,.15,.05,.72,"foe","leap"],hb_tortoise:["wide",.56,.55,.38,.25,.04,.42,"slam","slam"],boss_season:["wide",.53,.5,.3,.19,.1,.4,"foe","leap"],phoenix:["wide",.4,.48,.14,.2,.11,.13,"foe","bite"],hb_phoenix:["wide",.43,.57,.17,.2,.2,.84,"foe","dive"],hb_wraith:["wide",.52,.4,.3,.34,.08,.73,"chill","drift"],wraith:["wide",.5,.42,.24,.36,.05,.46,"chill","drift"],wind:["wide",.46,.42,.17,.27,.12,.45,"shot","cast"],void_g:["wide",.43,.36,.25,.34,.07,.42,"cut","step"],ancient:["wide",.5,.42,.33,.36,.12,.82,"slam","slam"]};
 // a picture that is not in the table: a person
-const bodyOf=art=>BODY[art]||BODY.hero,frameOf=art=>FRAMES[bodyOf(art)[0]];
+const bodyOf=art=>BODY[art]||BODY.hero;
 const FX_BLOWS=["foe"];   // the blows that are painted; the others strike with the claws until their picture is there
 const blowPic=art=>{const k=bodyOf(art)[7];return FX_BLOWS.includes(k)?k:"foe"};
 // How a body strikes. Metres towards the other side, metres up, degrees (minus = leans forward for one who looks to the left), share of the time; a body that is 4 m tall takes the longer steps of its size
-const FRAME_MOVE={
-  cast:[[-.06,0,2.5,.28],[.12,0,-2.5,.44],[.08,0,-1.5,.62]],   // strikes from afar: stays where it stands
-  step:[[-.07,0,1,.22],[.34,0,-3,.45],[.28,0,-2,.6]],
-  slam:[[-.1,.06,3.5,.32],[.26,0,-5,.46],[.24,-.02,-4.5,.66]],
-  dash:[[-.12,-.03,2,.2],[.85,.02,-5,.42],[.7,0,-3,.55]],
-  leap:[[-.16,-.03,2.5,.25],[.6,.17,-4,.4],[.72,0,-2,.5]],
-  dive:[[-.14,.3,5,.28],[.8,-.12,-11,.46],[.6,.05,-4,.62]],
-  bite:[[-.06,.03,5,.3],[.2,-.02,-13,.42],[.16,0,-10,.55]],
-  drift:[[-.1,.08,1.5,.3],[.42,.05,-3,.5],[.36,.02,-2,.68]]};
 // who struck, from the lines a step has written into the log: "Name [skill]: 12", "Name → 🔷 Shield: -12", "Name [skill] → 👻 Clone: 12 absorbed" → {p: ids that hit the hero, clone: ids that hit the shadow}
 function strikers(a,b){const old=new Set((a.log||[]).map(l=>l.id)),o={p:[],clone:[]},turns=e=>(b._enemyTurns?.[e.id]||0)-(a._enemyTurns?.[e.id]||0);
   const free=b.enemies.filter(e=>turns(e)>0),take=(n,side)=>{const same=free.filter(e=>e.name===n),e=same.find(e=>!o.p.includes(e.id)&&!o.clone.includes(e.id))||same[0];if(e&&!o[side].includes(e.id))o[side].push(e.id)};

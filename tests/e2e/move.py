@@ -31,7 +31,8 @@ LS = "()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.ge
 MAKE = "best=>{const p=newPlayer('wood');p.cl=33;p.storyCleared=true;p.achievements={...p.achievements,endlessBest:best};saveToLS(p);localStorage.setItem('homa_theme','kim-da');localStorage.setItem('homa_lang','vi');const t=JSON.parse(localStorage.getItem('homa_tel'));localStorage.setItem('homa_tel',JSON.stringify({...t,l1:'yes',l2:'yes',v1:'9',v2:'9'}));Storage.prototype.setItem=()=>{};return p.heroName}"   # v1.1.6h: the player has agreed; without that the game shows the form alone
 with sync_playwright() as pw:
     for kind in ("chromium", "firefox", "webkit"):
-        try: b = getattr(pw, kind).launch()
+        try: b = getattr(pw, kind).launch(headless=not (kind == "webkit" and os.environ.get("WEBKIT_WINDOW")))   # WEBKIT_WINDOW=1 with xvfb-run where the headless engine will not start
+       
         except Exception: print("----", kind, "is not installed here"); continue
         print("====", kind)
         # the new address does not exist yet: the old page goes on by itself

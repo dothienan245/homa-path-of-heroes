@@ -61,25 +61,30 @@ function trText(str){
 }
 const _origText=new WeakMap();const _origAttr=new WeakMap();
 const _TR_ATTRS=["title","placeholder","aria-label"];
-function _skipNode(n){const p=n.parentElement;return!p||p.closest("script,style,textarea,input,[data-notr]")}
+// số từ bốn chữ số trở lên được ngăn hàng nghìn bằng dấu phẩy ở mọi ngôn ngữ (Ân yêu cầu 31/12), nên dấu thập phân ở mọi ngôn ngữ là dấu chấm.
+// Làm ở lớp chữ trên màn hình, không ở từng chỗ viết số. Không đụng tới ngày tháng, năm, mã nhân vật (#), số phiên bản và phân số có gạch chéo của ngày
+const _GRP=/(?<![\w.,#/:\-]|© |năm |tháng \d{1,2} )(\d{4,})(?!\d|[:\w]|\/\d{1,2}\b|-\d)|(?<=~|[−-])(?<![\d]-)(\d{4,})(?!\d|[:\w]|-\d)/g;
+const _comma=n=>n.replace(/\B(?=(\d{3})+(?!\d))/g,",");
+function grp(v){if(_lang==="vi"&&v.includes(","))v=v.replace(/(\d),(\d{1,2})(?!\d)/g,"$1.$2");return/\d{4}/.test(v)?v.replace(_GRP,m=>_comma(m)):v}
+const _raw=n=>{const p=n.parentElement;return!p||p.closest("script,style,textarea,input,[data-digits]")},_noTr=n=>n.parentElement.closest("[data-notr]");
 function _trTextNode(n){
-  if(_skipNode(n))return;
+  if(_raw(n))return;
   const v=n.nodeValue;const rec=_origText.get(n);
   if(rec&&rec.vi===v)return;                     // already translated by us
-  const vi=trText(v);
+  const vi=grp(_noTr(n)?v:trText(v));
   if(vi!==v){_origText.set(n,{en:v,vi});n.nodeValue=vi}
 }
 function _trAttrs(el){
   for(const a of _TR_ATTRS){if(!el.hasAttribute||!el.hasAttribute(a))continue;
     const v=el.getAttribute(a);let rec=_origAttr.get(el);if(!rec){rec={};_origAttr.set(el,rec)}
     if(rec[a]&&rec[a].vi===v)continue;
-    const vi=trText(v);if(vi!==v){rec[a]={en:v,vi};el.setAttribute(a,vi)}}
+    const vi=grp(trText(v));if(vi!==v){rec[a]={en:v,vi};el.setAttribute(a,vi)}}
 }
 function _trTree(root){
   if(root.nodeType===3){_trTextNode(root);return}
   if(root.nodeType!==1)return;
-  if(root.closest&&root.closest("script,style,[data-notr]"))return;
-  _trAttrs(root);
+  if(root.closest&&root.closest("script,style"))return;
+  if(!root.closest("[data-notr]"))_trAttrs(root);
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
   let n;while((n=w.nextNode())){if(n.nodeType===3)_trTextNode(n);else _trAttrs(n)}
 }
@@ -87,7 +92,7 @@ let _trObs=null;
 function startTranslator(){
   if(_trObs)return;
   _trTree(document.body);
-  _trObs=new MutationObserver(muts=>{if(_lang!=="vi")return;
+  _trObs=new MutationObserver(muts=>{
     for(const m of muts){
       if(m.type==="characterData")_trTextNode(m.target);
       else if(m.type==="attributes")_trAttrs(m.target);
@@ -105,5 +110,5 @@ function applyLang(l){
   _lang=l;try{localStorage.setItem("homa_lang",l)}catch(e){}
   document.documentElement.lang=l==="vi"?"vi":"en";
   document.title=l==="vi"?"Con đường Anh Hùng":"Path of Heroes";
-  if(l==="vi")startTranslator();else stopTranslator();
+  stopTranslator();startTranslator();   // tiếng Anh cũng cần lớp này để ngăn hàng nghìn
 }

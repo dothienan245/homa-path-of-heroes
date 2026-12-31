@@ -24,7 +24,11 @@
   .gh2 .has-sel .gd-low{left:calc(var(--gcp) + 9px);right:calc(var(--gcp) + 9px)}.gh2 .worn-box .wb-w{display:none}.gh2 .worn-box .wb-h,.gh2 .bag-det .wb-h{min-height:34px;padding-right:32px}.gh2 .worn-box .wb-a{gap:3px;display:flex}.gh2 .worn-box .wb-a .btn{flex:1 1 auto;padding:0 1px;gap:2px;letter-spacing:-.015em}
   .gh2{--det-h:206px}.gh2 .bag .item-row{grid-template-columns:auto minmax(0,1fr) auto auto;padding:3px 8px;line-height:1.2}.gh2 .bag .item-row>.btn{grid-column:auto;justify-self:end}
   /* adventure */
-  .hub-home{gap:6px!important;grid-template-columns:minmax(0,31fr) minmax(0,69fr)}.hub-char{padding:6px 7px!important;gap:5px}.hub-char .hc-top{grid-template-columns:86px minmax(0,1fr);gap:8px}.hub-char .hc-info{line-height:1.25}.hub-char .hc-av.btn{width:30px;height:30px;right:3px;bottom:3px}
+  .hub-home{gap:6px!important;grid-template-columns:minmax(0,31fr) minmax(0,69fr)}.hub-char{padding:6px 7px!important;gap:5px}
+  /* khung nhân vật: tranh lấp hết chiều cao còn lại, chữ gom thành ba hàng ngay dưới tranh */
+  .hub-char .hc-top{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px;align-items:stretch}.hub-char .hc-fig{height:100%;width:auto;max-width:100%;aspect-ratio:3/4;justify-self:center}
+  .hub-char .hc-info{line-height:1.25;min-width:0;display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-start;gap:3px 8px}.hub-char .hc-info>*{margin:0;order:1}.hub-char .hc-info>.mt-1:not(.hc-artl){order:0}.hub-char .hc-name{order:0!important;flex:1 1 calc(100% - 76px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hub-char .hc-av.btn{width:30px;height:30px;right:3px;bottom:3px}
   .hc-code{display:none}.hub-adv{gap:5px}.hub-modes{gap:4px}.mc-p{min-height:34px}.mc-b{padding:2px 6px 5px}
   /* martial arts */
   .hub-view .ma{height:var(--dvh);box-sizing:border-box}.hub-view>.view>.ma{height:calc(var(--dvh) - 8px)}.ma>.panel{padding:5px 8px}

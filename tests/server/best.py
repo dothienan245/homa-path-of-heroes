@@ -15,7 +15,7 @@ try:
         put("DELETE FROM heads"); a.evaluate("()=>{const s=JSON.parse(localStorage.homa_board);s.hi={};s.best={};s.out=[];localStorage.homa_board=JSON.stringify(s)}"); edit(a, STRONG); sync(a); a.wait_for_timeout(500)
         # Endless as a player climbs it: Auto at double speed
         a.evaluate("()=>localStorage.setItem('homa_lootpop','never')"); a.locator('.mode-card[data-mode="endless"] button, .hub-home button').filter(has_text=re.compile("Endless|Vô tận|Fight|Chiến")).first.click(); a.wait_for_timeout(1500)
-        if a.locator(".arena, .ar-bg").count(): a.locator("button", has_text="2×").first.click(); a.keyboard.press("a")
+        if a.locator(".arena2").count(): a.locator("button", has_text="2×").first.click(); a.keyboard.press("a")
         for _ in range(260):   # every wave ends with a button
             if a.evaluate("()=>(loadFromLS()?.achievements?.endlessBest||0)>=21 && JSON.parse(localStorage.homa_board).out.length>0"): break
             a.keyboard.press("Space")
