@@ -16,7 +16,7 @@ const ICON_CREDITS=[{"a": "Lorc", "n": 77, "icons": ["angel-wings", "ankh", "aur
 const THEMES=[{k:"giay-do",l:"Giấy Dó"},{k:"kim-da",l:"Kim Dạ"}];
 function getTheme(){try{const t=localStorage.getItem("homa_theme");return THEMES.some(x=>x.k===t)?t:"giay-do"}catch(e){return"giay-do"}}
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("homa_theme",t)}catch(e){}
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="kim-da"?"#16182a":"#f3ecdd"}
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="kim-da"?"#1a1530":"#cdb688"}
 const MOTIONS=[{k:"full",l:"Full"},{k:"reduced",l:"Reduced"},{k:"off",l:"Off"}];
 // v1.0.9: loot is collected automatically; the window only opens for rare finds (Legendary or better) unless the player asks otherwise
 const LOOT_POPS=[{k:"rare",l:"Rare finds"},{k:"always",l:"Every wave"},{k:"never",l:"Never show"}];
@@ -61,15 +61,15 @@ function VolNum({v,label,onSet}){const[d,setD]=useState(String(v));const focused
 // v1.1.7c: light and dark, one switch
 function DaySwitch({theme,setTheme}){const dark=theme==="kim-da";
   return <button type="button" className={`day-sw${dark?" on":""}`} role="switch" aria-checked={dark} aria-label="Dark" onClick={()=>setTheme(dark?"giay-do":"kim-da")}>
-    <span className="ds-l">Light</span><span className="ds-t" aria-hidden="true"><i><svg viewBox="0 0 24 24">{dark?<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>:<g><circle cx="12" cy="12" r="4.600"/><path className="ray" d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></g>}</svg></i></span><span className="ds-r">Dark</span></button>}
+    <span className="ds-l">Light</span><span className="ds-t" aria-hidden="true"><i><PxBits rows={dark?PX_MOON:PX_SUN}/></i></span><span className="ds-r">Dark</span></button>}
 // v1.1.7c: the songs lie on a record. Turned past SD_TURN degrees, either way, it plays the next one; a tap, Enter and the arrow keys do the same.
 // The rim fills while it is being turned. It goes round slowly by itself, unless animations are reduced.
 const SD_TURN=75,SD_HOLES=[[55.5,[0,14,40,62,75,118,150,171,205,232,260,300,331]],[45.5,[8,50,88,109,160,190,221,246,284,322]],[35.5,[30,95,140,215,275,345]]];
-function SongDisc({song,onSong}){const el=useRef(),face=useRef(),rim=useRef(),st=useRef({a:0,d:0,k:0,h:null}).current,now=useRef();
-  const at=Math.max(0,SONGS.findIndex(x=>x.k===song));now.current=by=>{SFX.ui("toggle");onSong(SONGS[(at+by+SONGS.length)%SONGS.length].k)};
+function SongDisc({song,onSong}){const el=useRef(),face=useRef(),rim=useRef(),pxc=useRef(),st=useRef({a:0,d:0,k:0,h:null}).current,now=useRef();
+  const at=Math.max(0,SONGS.findIndex(x=>x.k===song));now.at=at;now.current=by=>{SFX.ui("toggle");onSong(SONGS[(at+by+SONGS.length)%SONGS.length].k)};
   const next=by=>now.current(by),tap=by=>{st.k+=140*by;next(by)};
   useEffect(()=>{let id=0,t0=0;const draw=t=>{const s=Math.min(.05,(t-t0)/1000);t0=t;const full=(document.documentElement.dataset.motion||"full")==="full";
-      if(!st.h){if(full)st.a+=30*s;st.d*=Math.exp(-s*9);const q=full?st.k*(1-Math.exp(-s*7)):st.k;st.a+=q;st.k-=q}
+      if(!st.h){if(full)st.a+=30*s;st.d*=Math.exp(-s*9);const q=full?st.k*(1-Math.exp(-s*7)):st.k;st.a+=q;st.k-=q}if(pxc.current){pxDisc(pxc.current.getContext("2d"),st.a,st.d,now.at);id=requestAnimationFrame(draw);return}
       face.current.setAttribute("transform",`rotate(${(st.a%360).toFixed(2)} 70 70)`);const l=Math.min(360,Math.abs(st.d)/SD_TURN*360),r=rim.current;
       r.style.opacity=l<2?0:1;r.setAttribute("stroke-dasharray",`${l.toFixed(1)} 360`);r.setAttribute("transform",st.d<0?"rotate(-90 70 70) translate(0 140) scale(1 -1)":"rotate(-90 70 70)");id=requestAnimationFrame(draw)};
     id=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(id)}},[]);
@@ -79,15 +79,11 @@ function SongDisc({song,onSong}){const el=useRef(),face=useRef(),rim=useRef(),st
   const up=e=>{const h=st.h;if(!h||h.id!==e.pointerId)return;st.h=null;if(!h.on&&e.type==="pointerup")tap(1)};
   const key=e=>{const by={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1,Enter:1," ":1}[e.key];if(!by)return;e.preventDefault();e.stopPropagation();tap(by)};
   return <button type="button" ref={el} className="song-disc" aria-label="Turn the record to change the song" title="Turn the record to change the song" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
-    <svg viewBox="0 0 140 140" aria-hidden="true"><circle className="sd-e" cx="70" cy="70" r="67"/><circle className="sd-r" ref={rim} cx="70" cy="70" r="67" pathLength="360"/><circle className="sd-b" cx="70" cy="70" r="62"/>
-      <g ref={face}>{[58,53,48,43,38,33].map(r=><circle key={r} className="sd-g" cx="70" cy="70" r={r}/>)}{SD_HOLES.map(([r,l])=>l.map(a=><rect key={r+"_"+a} className="sd-h" x="68.400" y={70-r-2.6} width="3.200" height="5.200" rx="1.500" transform={`rotate(${a} 70 70)`}/>))}</g>
-      <path className="sd-s" d="M70 70L42 14.500A62 62 0 0 1 98 14.500ZM70 70L98 125.500A62 62 0 0 1 42 125.500Z"/><circle className="sd-m" cx="70" cy="70" r="27"/>
-      <g className={`sd-i${at===0?" on":""}`}><path d="M52 66l9-13 6 8 8-12 13 17" strokeWidth="2.600"/><path d="M60 90c2-6 17-5 16-10s-12-3-10-9" strokeWidth="4"/></g>
-      <g className={`sd-i${at===1?" on":""}`}><path d="M63.500 53.500a18 18 0 0 0-8 29.500M76.500 53.500a18 18 0 0 1 8 29.500M62 87a18 18 0 0 0 16 0" strokeWidth="5"/><path className="sd-c" d="M70 59c4 6 4 16 0 23-4-7-4-17 0-23z"/></g></svg></button>}
+    <canvas ref={pxc} width="47" height="47" className="px-disc" aria-hidden="true"/></button>}
 function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onReturnMenu,onChangelog,onCredits,onClose,logNew,onNewChar,onDelChar,onCode}){
   // v1.1.6b: two columns, so that nothing scrolls on a phone; version and copyright stand at the foot
   const seg=(L,v,set,raw)=><div className="seg" {...(raw?{"data-notr":true}:{})}>{L.map(x=><button key={x.k} className={`btn${v===x.k?" is-sel":""}`} onClick={()=>set(x.k)}>{x.l}</button>)}</div>;
-  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7f · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
+  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7g · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
     <div className="set-2"><div>
     <div className="set-row"><span>Language</span>
       {/* v1.0.6: each language is named in itself and never translated */}
@@ -131,7 +127,7 @@ function CreditsModal({onClose}){
     :x.k==="music"?<div className="mt-2 fs-sm"><div className="mb-1">The theme “Đường Anh Hùng” was written for Path of Heroes and is played live by the game. Đàn tranh, đàn bầu and the cồng are synthesised.</div>
         <div><span>Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ:</span> <span data-notr>FluidR3_GM by Frank Wen, via</span> <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">midi-js-soundfonts</a> — <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. <span>Trimmed, softened and converted to MP3.</span></div><div className="mt-1"><span>“Before the Shackle Closes” was written for Path of Heroes. Its hammer, steam, đàn tranh and đàn bầu are synthesised; the orchestra is</span> <span data-notr>FluidR3_GM by Frank Wen — MIT.</span></div></div>
     :x.k==="sfx"?<div className="mt-2 fs-sm"><span>Interface Sounds, UI Audio, RPG Audio and Impact Sounds by</span> <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> — CC0. <span>The element layer of each martial school's skill sounds was made for Path of Heroes.</span></div>
-    :x.k==="fonts"?<div className="mt-2 fs-sm">Noto Serif, Noto Sans — SIL Open Font License 1.1.</div>
+    :x.k==="fonts"?<div className="mt-2 fs-sm">Be Vietnam Pro, Handjet, Noto Sans — SIL Open Font License 1.1.</div>
     :<div className="mt-2 fs-sm"><a href="https://react.dev" target="_blank" rel="noopener">React</a> 18 — MIT, © Meta Platforms, Inc.</div>;
   return(<Win title="Credits" size="l" cls="log-m" onClose={onClose}>
     {secs.map(x=><div className="inset cl-ver" key={x.k}>

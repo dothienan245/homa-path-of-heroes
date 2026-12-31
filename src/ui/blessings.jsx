@@ -10,9 +10,7 @@ function btStroke([x0,y0],[x1,y1],w0,w1,seed){const N=28,dx=x1-x0,bow=(btNoise(s
     const j=k=>{const q=i/3,f=Math.floor(q),z=q-f,e=z*z*(3-2*z),A=btNoise(seed*3+f*2.7+k),B=btNoise(seed*3+(f+1)*2.7+k);return w*(.84+(A+(B-A)*e)*.34)};L.push([x+nx*j(1),y+ny*j(1)]);R.unshift([x-nx*j(2),y-ny*j(2)])});
   return"M"+[...L,...R].map(p=>p.map(v=>v.toFixed(1)).join(" ")).join("L")+"Z"}
 const BT_PETAL="M0 -7C-17 -14 -20 -37 -9 -45C-5 -48 -2 -46 0 -42C2 -46 5 -48 9 -45C20 -37 17 -14 0 -7Z";
-function BtFlower({peak}){return <svg className="bt-fl" viewBox="-50 -50 100 100" aria-hidden="true">
-  {peak&&<g className="bt-pt2" transform="rotate(36) scale(1.04)">{[0,1,2,3,4].map(i=><path key={i} d={BT_PETAL} transform={`rotate(${i*72})`}/>)}</g>}
-  <g className="bt-pt" transform={peak?"scale(.92)":undefined}>{[0,1,2,3,4].map(i=><path key={i} d={BT_PETAL} transform={`rotate(${i*72})`}/>)}</g><circle className="bt-ct" r="28"/></svg>}
+function BtFlower({peak}){return <PxFlower peak={peak}/>}
 // the outline as a CSS property, so the browser can bend one stroke into the next (every stroke has the same number of points); the attribute stays for browsers without it
 const btD=d=>({d,style:{d:`path("${d}")`}});
 // sel: rank whose choices are shown; look: the path whose own branches are drawn (Lv.20 and Lv.90)
@@ -30,7 +28,8 @@ function BlessTree({picks,open,look,sel,focus,onNode,mini}){
       else from=btPos(t,2,w,h)}}
   return <div className={`bt${mini?" mini":""}`} ref={box}>
     {w>0&&!mini&&<i className="bt-band" style={{left:btPos(sel,2,w,h)[0],width:w/9.4}} aria-hidden="true"/>}
-    {w>0&&<svg className="bt-ink" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><g className="bt-twig">{twigs}</g><g className="bt-main">{main.map(([k,d])=><path key={k} {...btD(d)}/>)}</g><g className="bt-buds">{buds}</g></svg>}
+    {w>0&&<PxDraw cell={mini?1.5:h>250?3:2} dep={[open,look,w,h,picks.map(p=>p?`${p.path||0}.${p.n}`:"").join()].join("|")} draw={pxTree({twigs,main,buds,mini})}/>}
+    
     {w>0&&BLESS_TIERS.map((x,i)=>{const t=i+1,p=picks[i],ch=shown(t);return(ch.length?ch:[1,2,3].map(n=>({n}))).map(n=>{const[x0,y0]=btPos(t,n.n,w,h);const on=!!n.id&&p?.id===n.id,ok=t<=open;
       const cls=`bt-n${on?" on":ok?" bud":" shut"}${t===9?" peak":""}${focus&&focus===n.id?" is-f":""}`;const st={left:x0,top:y0};
       if(mini)return <span key={t+"."+n.n} className={cls} style={st}>{on&&<BtFlower/>}</span>;

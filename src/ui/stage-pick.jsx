@@ -9,14 +9,14 @@ function StagePick({player,at,onRepeat,onClimb,onClose}){
   const go=n=>setSt(clamp(n|0,1,top)),main=lootMain("endless",st);
   const nearest=k=>{for(let s=top;s>=LOOT_MAIN_FROM;s--)if(lootMain("endless",s)===k)return s;return 0};
   const keep=()=>{_farmLast={cid:player.charId,st,laps}};const row=art=>rarityRow(st,"endless",art);
-  const step=(d,l)=><button className="btn sp-st" disabled={d<0?st<=1:st>=top} onClick={()=>go(st+d)} aria-label={l} data-notr>{d>0?`+${d}`:`−${-d}`}</button>;
   const note=<div className="stp-x"><span className="fs-sm c-2">Repeats</span><div className="seg" role="group" aria-label="Repeats">{FARM_LAPS.map(n=><button key={n} className={`btn${laps===n?" is-sel":""}`} aria-pressed={laps===n} onClick={()=>setLaps(n)} data-notr>{n}</button>)}</div></div>;
   const foot=<React.Fragment><button className="btn" onClick={e=>{keep();onClimb(st,e)}}>Climb from here</button><button className="btn btn--primary" onClick={e=>{keep();onRepeat(st,laps,e)}}>Repeat this stage</button></React.Fragment>;
-  return <Win title="Choose a stage" size="l" cls="stp" help="b:loot" onClose={onClose} note={note} foot={foot}>
+  const bossOf=BOSS_DEFS[(st-1)%10];
+  return <Win title="Choose a stage" size="l" cls="stp px-stp" help="b:loot" onClose={onClose} note={note} foot={foot}>
+    <PxStages st={st} top={top} best={player.achievements?.endlessBest||0} go={go}/>
     <div className="stp-b">
       <div className="stp-l">
-        <div className="stp-n">{step(-10,"10 stages down")}{step(-1,"1 stage down")}<b aria-live="polite">{`Stage ${st}`}</b>{step(1,"1 stage up")}{step(10,"10 stages up")}</div>
-        <input type="range" min="1" max={top} value={st} disabled={top<2} onChange={e=>go(+e.target.value)} aria-label="Stage"/>
+        <div className="stp-w"><PxFace art={bossOf.id} elem={FOE_ART[bossOf.id].e[0]}/><div><b className="stp-wt">{`Stage ${st}`}</b><span>{bossOf.name}</span></div></div>
         <RecPw pw={powerOf(player)} rec={recPower("endless",st)}/>
         <table className="stp-r"><thead><tr><th></th>{["epic","legend","mythic"].map(r=><th key={r}><span className={`hp-r r--${r}`}>{R_NAME[r]}</span></th>)}</tr></thead>
           <tbody>{[["Gear",false],["Martial arts",true]].map(([l,a])=><tr key={l}><th>{l}</th>{row(a).slice(3).map((v,i)=><td key={i} data-notr>{bsPct(v,100)}</td>)}</tr>)}</tbody></table>

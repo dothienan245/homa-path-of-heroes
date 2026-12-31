@@ -14,7 +14,7 @@ function FactionView({player,onChangeFaction,onNews}){
   const e=ELEM_MAP[sel],isOwn=sel===own,lv=facStanding(player,sel),exp=player.masteryExp||0,need=lv<MAX_MASTERY?MASTERY_EXP_FOR(lv):0,need0=(player.masteryLv||0)<MAX_MASTERY?1:0;
   const next=(e.masteryBonus||[]).find(m=>m.lv>lv)?.lv,stones=player.resetPills||0;
   return <div className="fac-screen">
-    <div className="fac-l"><FacRing own={own} sel={sel} onSel={setSel} player={player}/>{onNews&&<button className="btn btn--sm fac-news" onClick={onNews} aria-label="Five new factions in season 2"><span className="ph-x">Five new factions in season 2</span><span className="ph-o" aria-hidden="true">Season 2</span></button>}</div>
+    <div className="fac-l"><div className="fac-bar"><b>Factions</b></div><FacRing own={own} sel={sel} onSel={setSel} player={player}/>{onNews&&<button className="btn btn--sm fac-news" onClick={onNews} aria-label="Five new factions in season 2"><span className="ph-x">Five new factions in season 2</span><span className="ph-o" aria-hidden="true">Season 2</span></button>}</div>
     <div className={`panel fac-detail el--${sel}`}>
       <div className="fd-id"><div className="fd-t"><div className="fd-name">{facName(sel)}</div><div className="fs-sm c-2">{FACTION_INFO[sel]?.role}</div></div>
         <div className="fd-lv">{(isOwn||lv>0)&&<React.Fragment><b><Ph l={`Proficiency Lv.${lv}`} s={`Lv.${lv}`}/></b><span>{getElemTitle(sel,lv)}</span></React.Fragment>}</div><HelpBtn k="b:prof"/></div>
@@ -35,15 +35,14 @@ function FacRing({own,sel,onSel,player}){const[ref,b]=useBox();
   const P=useMemo(()=>{if(!b)return null;const cx=b.w/2,cy=b.h*.545,r=Math.min(b.w*.36,b.h*.39),z=Math.max(46,Math.min(104,b.h*.155,b.w*.19)),at={};FR_ORDER.forEach((e,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;at[e]=[cx+r*1.08*Math.cos(a),cy+r*Math.sin(a)]});return{at,z,f:z/104}},[b&&b.w,b&&b.h]);
   const lines=useMemo(()=>P&&ELEMENTS.map((e,i)=>{const a=P.at[e.id],c=P.at[e.counters],l=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/l,uy=(c[1]-a[1])/l,c1=P.z/2+10*P.f,c2=P.z/2+22*P.f,up=e.id===sel,dn=e.counters===sel,k=up||dn,Q=[];
     for(let t=0;t<=52;t++){const u=c1+(l-c1-c2)*t/52,q=Math.sin(Math.PI*t/52)*11*P.f;Q.push([a[0]+ux*u-uy*q,a[1]+uy*u+ux*q])}
-    const T=Q[52],s=(k?17:11)*P.f,M=Q[up?20:26];return{id:e.id,cls:up?"up":dn?"dn":"",m:k?M:null,t:up?`Counters ${ELEM_MAP[e.counters].name}`:`Weak to ${e.name}`,d:inkBrush(Q,(k?13:6)*P.f,(k?6:3)*P.f,i+2,.4,9),h:`M${T[0]+ux*s*1.1} ${T[1]+uy*s*1.1}L${T[0]-uy*s*.72} ${T[1]+ux*s*.72}L${T[0]+uy*s*.72} ${T[1]-ux*s*.72}Z`}}),[P,sel]);
+    const M=Q[up?20:26];return{id:e.id,cls:up?"up":dn?"dn":"",m:k?M:null,t:up?`Counters ${ELEM_MAP[e.counters].name}`:`Weak to ${e.name}`}}),[P,sel]);
   return <div className="panel fac-ring" ref={ref} style={P?{"--z":`${P.z}px`}:undefined}>
-    {lines&&<Ink>{lines.map(x=><g key={x.id} className={`fr-l ${x.cls}`}><path d={x.d}/><path d={x.h}/></g>)}</Ink>}
+    {P&&<PxDraw cell={P.f<.6?2:3} dep={sel} draw={pxRing(P,sel)}/>}
     {lines&&lines.map(x=>x.m&&<span key={x.id} className={`fr-n ${x.cls}`} title={trText(x.t)} style={{left:x.m[0],top:x.m[1]}}>{elemPct(x.cls==="up"?ELEM_UP:ELEM_DOWN)}</span>)}
     {P&&ELEMENTS.map(x=>{const l=facStanding(player,x.id),[left,top]=P.at[x.id];return <button key={x.id} className={`fac-card el--${x.id}${x.id===sel?" is-sel":""}${x.id===own?" own":""}${x.id===FR_ORDER[0]?" top":""}`} style={{left,top}} onClick={()=>onSel(x.id)} aria-pressed={x.id===sel}>
       <span className="fc-emb">{x.icon}{x.id===own&&<span className="fc-own" title="Your faction" aria-label="Your faction">✓</span>}</span><span className="fc-n"><b>{x.name}</b>{l>0&&<span className="fc-v">{`Lv.${l}`}</span>}</span></button>})}</div>}
-// the ten steps of a faction on one inked stem, coloured as far as the proficiency goes
+// the ten steps of a faction on one stem, coloured as far as the proficiency goes
 function FacSpine({sel,lv,next}){const e=ELEM_MAP[sel],[ref,b]=useBox();
-  const d=useMemo(()=>{if(!b)return null;const X=b.h>380?26:15,f=b.h>380?1:.5,y=l=>b.h*(l/10-.5)/10,pt=(p,q)=>{const P=[];for(let k=0;k<=60;k++){const v=p+(q-p)*k/60;P.push([X+Math.sin(v/9)*2*f,v])}return P},at=Math.min(100,lv);
-    return{rest:inkBrush(pt(y(Math.max(6,at)),y(100)),4*f,3*f,7,.4,8),done:at>=6?inkBrush(pt(y(6),y(at)),13*f,8*f,5,.4,8):null}},[b&&b.w,b&&b.h,lv]);
-  return <div className="fd-ms" ref={ref}>{d&&<Ink><path className="ink-1" d={d.rest}/>{d.done&&<path className="ink-c" d={d.done}/>}</Ink>}
+
+  return <div className="fd-ms" ref={ref}>{b&&<PxDraw cell={b.h>380?3:2} dep={sel+lv} draw={pxSpine(lv,b)}/>}
     {(e.masteryBonus||[]).map(mb=>{const got=lv>=mb.lv,ri=FAC_RANK_LV.indexOf(mb.lv);return <div key={mb.lv} className={`fd-m${got?" got":""}${mb.lv===next?" next":""}${ri<0?" sm":""}`}><span className="fd-ml">{mb.lv}</span><span className="fd-mt">{mb.desc}</span>{ri>=0&&mb.lv===(next||0)&&<b>{ELEM_TITLES[sel][ri]}</b>}</div>})}</div>}

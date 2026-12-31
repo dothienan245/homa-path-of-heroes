@@ -6,9 +6,9 @@ const AVATAR_MAP=Object.fromEntries(AVATARS.map(a=>[a.id,a]));
 const avatarOf=(id,elem)=>AVATAR_MAP[id]||AVATAR_MAP["f:"+elem]||null;
 // what the player really wears: the season picture stays shut until the season is over (23:59:59 on its last day in Vietnam) and only its winner has it
 const myAvatar=p=>p.av&&AVATAR_MAP[p.av]&&/^s:/.test(p.av)&&!AVATAR_MAP[p.av].ok(p)?null:p.av;
-function Avatar({av,elem}){const a=avatarOf(av,elem);return a&&a.art?<img className="hero-por" src={`assets/avatar/${a.art}.webp`} alt="" draggable={false}/>:<HeroPortrait elem={a?a.elem:elem}/>}
+function Avatar({av,elem}){const a=avatarOf(av,elem);return a&&a.art?<PxPortrait k="season"/>:<HeroPortrait elem={a?a.elem:elem}/>}
 // the same picture in a round frame
-function AvatarFace({av,elem}){const a=avatarOf(av,elem);return a&&a.art?<img className="hero-face" src={`assets/avatar/${a.art}_face.webp`} alt="" draggable={false}/>:<HeroFace elem={a?a.elem:elem}/>}
+function AvatarFace({av,elem}){const a=avatarOf(av,elem);return a&&a.art?<PxPorFace k="season"/>:<HeroFace elem={a?a.elem:elem}/>}
 function AvatarModal({player,onPick,onClose,flash}){const cur=avatarOf(myAvatar(player),player.elemId)?.id;
   return <Win title="Profile picture" size="l" cls="av-m" onClose={onClose}>
     <div className="av-g">{AVATARS.map(a=>{const ok=a.ok(player);

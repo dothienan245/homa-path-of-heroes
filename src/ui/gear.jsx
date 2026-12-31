@@ -3,7 +3,7 @@
 // Gear with art shows the picture on a rarity-coloured fill (the small set badge stays); the rest keeps the glyph.
 // v1.1.2d: the first five sets are painted (one picture per piece, tools/gear_import.py)
 const GEAR_ART=new Set(["aegis","berserker","dragon","gambler","guardian","immortal","jade","mirage","phantom","phoenix","plain","sage","shadow","warlord"]);
-function gearArtOf(set,slot){const k=set||"plain";return GEAR_ART.has(k)&&slot?`assets/gear/${k}_${slot}.webp`:null}
+function gearArtOf(set,slot){const k=set||"plain";return slot&&GEAR_ART.has(k)?PXG.url(k,slot):null}
 function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.setId,it.slot)}
 // a small painted icon where a glyph used to stand (tooltips, loot, the upgrade window, the Hero Board)
 function GearPic({it,set,slot,size,glyph}){const src=it?gearArt(it):gearArtOf(set,slot);
@@ -33,7 +33,7 @@ function ItemCell({item,placeholder,sel,pick,dim,onClick,onEnter,onLeave,onConte
     onDragLeave={onDrop?()=>setOver(false):undefined}
     onDrop={onDrop?ev=>{ev.preventDefault();setOver(false);let d=null;try{d=JSON.parse(ev.dataTransfer.getData("text/plain"))}catch(e){d=window.__homaDrag}if(d)onDrop(d)}:undefined}>
     {item?<React.Fragment>
-      {art?<img className="ic-art" src={art} alt="" draggable={false} decoding="sync"/>:<span className="ic-icon">{itemIcon(item)}</span>}
+      {art?<img className="ic-art" src={art} alt="" draggable={false} decoding="sync"/>:<span className="ic-icon">{item.type==="martial"?<SkIc m={item.moves?.[0]||{icon:"📜"}}/>:itemIcon(item)}</span>}
       {(item.level||0)>0&&<span className="ic-lv">+{item.level}</span>}
       {(item.count||0)>1&&<span className="ic-n">×{item.count}</span>}
       {(item.tier||1)>=2&&item.type==="martial"&&<span className="ic-t2" data-notr>T2</span>}

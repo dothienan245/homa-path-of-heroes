@@ -11,6 +11,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
   const[step,setStep]=useState(1);const[elem,setElem]=useState(null);const[pickedArt,setPickedArt]=useState(null);
   const[hero]=useState(()=>heroNameFrom(newCharId()));
   if(step===3&&elem&&pickedArt){const fi=FACTION_INFO[elem];const e=ELEM_MAP[elem];return(<Win title="Set out" cls={`cs-end el--${elem}`} head={<CsSteps step={3}/>} foot={<React.Fragment><button onClick={()=>setStep(2)} className="btn">← Back</button><button onClick={()=>onStart(elem,pickedArt,hero)} className="btn btn--primary">Set out →</button></React.Fragment>}>
+    <div className="cs-por"><PxPortrait elem={elem}/></div>
     <div className="fs-sm c-2 mt-2">Your hero</div>
     <div className="cs-hero-name" data-notr>{hero.name} <span className="c-2">{`#${hero.code}`}</span></div>
     <div className="fs-sm c-1 mb-3"><HeroTitle cl={1} elem={elem}/></div>
@@ -23,7 +24,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
   if(step===2&&elem){const a=pickedArt;return(<Win title="Choose Martial Art" size="xl" cls="cs-win" head={<CsSteps step={2}/>} foot={<React.Fragment><button onClick={()=>setStep(1)} className="btn">← Back</button>
         <button onClick={()=>a&&setStep(3)} disabled={!a} className="btn btn--primary">Next →</button></React.Fragment>}><div className="cs-open">
     <div className="cs-l g-art">{MARTIAL_SCHOOLS.map(sc=><button type="button" className={`btn cs-art${a?.schoolId===sc.id?" on":""}`} key={sc.id} aria-pressed={a?.schoolId===sc.id} onClick={()=>setPickedArt(firstArt(sc))}>
-        {sc.id===START_ART&&<span className="cs-tip">First pick</span>}<span className="cs-ai">{sc.moves[0]?.icon||"📜"}</span><span>{sc.name}</span></button>)}</div>
+        {sc.id===START_ART&&<span className="cs-tip">First pick</span>}<span className="cs-ai"><SkIc m={sc.moves[0]||{icon:"📜"}}/></span><span>{sc.name}</span></button>)}</div>
     <div className="cs-side">
       {a?<div className="cs-fac cs-artd">
         <div className="cs-fac-h"><span className="fs-lg">{a.moves[0]?.icon}</span><b className="f1">{a.name}</b><span className="fs-xs c-2">{(a.tags||[]).map(t=>t.replace("tag-","").toUpperCase()).join(" · ")}</span></div>
@@ -60,20 +61,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
       const selElem=selIdx>=0?nodes[selIdx].e:null;
       return(<div className="cs-l cs-rb"><div className="cs-ring">
         {/* the dashed star = who beats whom (counts in battle). v1.1.6e: the generating ring is gone, it changed nothing in a battle */}
-        <svg className="fill-svg" viewBox={`0 0 ${S} ${S}`}>
-          <defs>{["on","bad","off"].map(k=><marker key={k} id={`pa-${k}`} markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill={k==="on"?"var(--gold)":k==="bad"?"var(--danger)":"var(--line)"}/></marker>)}</defs>
-          {counterEdges.map((edge,i)=>{const f=nodes[edge.from];const t=nodes[edge.to];
-            const dx=t.x-f.x,dy=t.y-f.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
-            const x1=f.x+ux*36,y1=f.y+uy*36,x2=t.x-ux*38,y2=t.y-uy*38;
-            const on=selElem&&selElem.id===f.e.id,bad=selElem&&selElem.id===t.e.id;const k=on?"on":bad?"bad":"off";
-            const mx=(x1+x2)/2,my=(y1+y2)/2;
-            return <g className="tr-3" key={`c${i}`}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={on?"var(--gold)":bad?"var(--danger)":"var(--line-strong)"} strokeWidth={on||bad?3:1.2}
-                strokeDasharray="7,5" opacity={selElem&&!on&&!bad?.25:.8} markerEnd={`url(#pa-${k})`}/>
-              {(on||bad)&&<text x={mx} y={my-6} textAnchor="middle" fontSize="11" fontWeight="700" fill={on?"var(--text)":"var(--danger)"}
-                stroke="var(--panel)" strokeWidth="3" paintOrder="stroke">{elemPct(on?ELEM_UP:ELEM_DOWN)}</text>}</g>})}
-        </svg>
+        <PxStar elem={elem} nodes={nodes} S={S}/>
         {/* Element nodes */}
         {nodes.map(({e,x,y})=>{
           const sel=elem===e.id;const isCountered=selElem?.counters===e.id;const isCounter=selElem?.weakTo===e.id;
@@ -86,7 +74,7 @@ function CharSelectModal({onStart,savedPlayer,onLoadSave,onRecover}){
         <div className="penta-legend"><span><i className="pl-dash"/>Beats (in battle)</span></div>
       </div>)})()}
     <div className="cs-side">
-    {elem?<div className={`cs-fac el--${elem}`}>
+    {elem?<div className={`cs-fac el--${elem}`}><div className="cs-por"><PxPortrait elem={elem}/></div>
       <div className="cs-fac-h"><span className="fs-lg">{ELEM_MAP[elem]?.icon}</span><div className="f1"><b>{FACTION_INFO[elem]?.name}</b><div className="fs-xs c-2">{FACTION_INFO[elem]?.role}</div></div></div>
       <FacBars bars={FACTION_INFO[elem]?.bars||[3,3,3]}/>
       <ElemHits elem={elem}/>

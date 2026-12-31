@@ -59,7 +59,7 @@ function HeroDetail({x,mine,me,canFight,locked,onChallenge,onWatch,onReport,onCl
     {x.why==="file"&&<div className="fs-xs c-2">Part of this gear came with a save file, before files were taken out of the game. It is lawful.</div>}
     {x.why&&x.why!=="file"&&<div className="fs-xs c-w hb-unvb"><span>⚠ </span><b>Unverified</b>{" · "}<span>{BOARD_WHY[x.why]||x.why}</span>{mine&&<React.Fragment>{" · "}<span>{BOARD_NEXT[x.why]||"It stays on the board until it is checked."}</span></React.Fragment>}</div>}
     {m&&<div className="fs-sm hb-dart"><div className="row gap-1 ai-c wrap"><b>{m.name}</b><RarTag r={m.rarity}/><span className="chip">{(m.tier||1)===2?"T2":"T1"}</span></div>
-      <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk">{mv.icon}</span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
+      <div className="hb-dsk">{(m.moves||[]).map((mv,i)=>mv&&<span key={i} className="hb-sk2"><span className="hb-sk"><SkIc m={mv}/></span><span className="fs-xs">{`${mv.name} +${mv.skillLv||0}`}</span></span>)}</div></div>}
     <CardGearDetail eq={x.card?.eq}/>
     {!win&&<div className="row gap-2 ai-c hb-dact">{acts}</div>}
   </div>;
@@ -123,7 +123,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
       :<span>Your new gear shows on the board after it has cleared an Endless stage.</span>}</div>}
     {paused&&<div className="inset hb-me" role="status"><span className="fs-sm f1"><b>An unfinished battle is waiting.</b> <span>The season boss and duels open again once it is finished or abandoned.</span></span>
       <button className="btn btn--sm btn--primary" onClick={paused.resume}>⚔ Resume Battle</button><button className="btn btn--sm" onClick={paused.abandon}>Abandon it</button></div>}
-    {narrow&&<div className="sea-b"><span className="sea-f"><img src={`${foeSrc(SEASON.boss,"void")}_face.webp`} alt="" draggable={false}/></span>
+    {narrow&&<div className="sea-b"><span className="sea-f"><PxFace art={SEASON.boss} elem="void"/></span>
       <p><b>{SEASON.name}</b> <span className="c-2 fs-sm"><span>Season boss</span> · <SeasonLeft/></span></p>
       <span className="fs-sm sea-me">{seaMe?<React.Fragment><span>Your best:</span> <b data-notr>{fmtDmg(seaMe.best)}</b></React.Fragment>:why&&!paused&&!locked?<span className="c-2">{why}</span>:null}</span>
       <span className="row gap-2"><button className={`btn sea-tg${showBoss?" is-sel":""}`} aria-expanded={showBoss} onClick={()=>toggle("boss")}><span>Details</span><span className="chev" aria-hidden="true"/></button>

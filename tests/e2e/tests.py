@@ -590,7 +590,7 @@ def t_theme_motion(g):
     g.page.locator(".hub-cta").first.click(); g.page.wait_for_timeout(600)
     slide = g.page.evaluate("()=>{dispatchEvent(new KeyboardEvent('keydown',{key:'w',code:'KeyW',bubbles:true}));return document.documentElement.dataset.slide}"); g.page.wait_for_timeout(400)   # v1.1.4c: tabs slide by CSS
     kinds = g.page.evaluate("window.__vt")
-    ok = t0 == "giay-do" and t1 == "kim-da" and t2 == "kim-da" and bg == "rgb(22, 24, 42)" and m1 == "off" and "zoom" in kinds and slide == "push-l" and not g.errors
+    ok = t0 == "giay-do" and t1 == "kim-da" and t2 == "kim-da" and bg == "rgb(26, 21, 48)" and m1 == "off" and "zoom" in kinds and slide == "push-l" and not g.errors
     return {"pass": ok, "detail": f"default={t0}, after switch={t1} (body {bg}), after reload={t2}, motion Off={m1}, transitions={kinds}"}
 
 
@@ -808,13 +808,15 @@ def t_v109(g):
     r["report"] = P.locator(".rep-h").count() >= 1 and P.locator(".rep-sum").count() == 1
     # effect tooltip: its Encyclopedia button can be clicked
     P.locator(".go2.go").first.click(); P.wait_for_timeout(700)   # v1.1.3d: between waves the Next button stands in the skills' place
-    chip = P.locator(".skill2:not(.is-cd) .fxc").first
+    chip = P.locator(".cr-unit:has(.none)").first   # v1.1.7g: the effects of a skill are told in one note over its button (sk-tip), looked at below
     if chip.count():
         chip.hover(); P.wait_for_timeout(150)
         bx = P.locator(".fxc-tip .cx-open").first.bounding_box()   # a real pointer: move from the chip to the button, then press
         P.mouse.move(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2, steps=8); P.mouse.down(); P.mouse.up(); P.wait_for_timeout(600)
         r["fx_codex"] = P.locator(".enc--inline").count() > 0
     else: r["fx_codex"] = None
+    P.mouse.move(5, 5); P.wait_for_timeout(200); sk = P.locator(".skill2:has(.sk-fx)").first; n = sk.locator(".fxc").count(); sk.hover(); P.wait_for_timeout(400)
+    r["sk_tip"] = P.locator(".sk-tip").count() == 1 and P.locator(".sk-tip li").count() == n > 0; P.mouse.move(5, 5)
     P.keyboard.press("q"); P.wait_for_timeout(300)
     P.locator(".sk-set").click(); P.wait_for_timeout(200)
     r["skill_btns"] = P.evaluate("()=>[...document.querySelectorAll('.modal .row .btn')].map(b=>b.innerText.trim())")
@@ -833,7 +835,7 @@ def t_v109(g):
     r["phone_small"] = P.evaluate("""()=>[...document.querySelectorAll('button,select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.top<innerHeight&&(e.matches('.hq')?q.height+22:e.matches('.hc-av')?q.height+14:q.height)<43.5}).map(e=>e.className).slice(0,5)""")
     ok = (r["opens_on_menu"] and r["reset_pill_counter"] == (2, False) and r["items_rows"] >= 6 and "+1 → +2" in r["book_read"] and r["arts_filters"] == 3
           and r["adv_changes"] >= 1 and r["adv_skipped_note"] == 0 and all(r["adv_apply_undo"]) and r["auto_loot"] == ("loot_ready", 0) and r["report"]
-          and r["fx_codex"] in (True, None) and r["skill_btns"] == ["Let the AI decide everything"]
+          and r["fx_codex"] in (True, None) and r["sk_tip"] and r["skill_btns"] == ["Let the AI decide everything"]
           and r["dot_pos"] is not None and r["dot_pos"][0] <= 8 and r["dot_pos"][1] <= 8
           and r["broken_screen"] and all(r["restored"]) and not r["phone_small"])
     return {"pass": bool(ok), "detail": str(r)}
@@ -1228,14 +1230,13 @@ def t_v112e(g):
     P = g.page; r = {}
     sets = P.evaluate("()=>[...GEAR_ART]")
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-    r["files"] = [f"{s}_{sl}" for s in sets for sl in ("helmet", "weapon", "armor", "ring", "necklace", "boots")
-                  if not os.path.exists(os.path.join(root, "assets", "gear", f"{s}_{sl}.webp"))]
+    r["files"] = P.evaluate("s=>s.flatMap(k=>EQUIP_SLOTS.map(x=>[k,x.id,gearArtOf(k,x.id)])).filter(x=>!/^data:image/.test(x[2]||'')).map(x=>x.slice(0,2).join('_'))", sets)   # v1.1.7g: drawn by px-gear.js
     g.create_char(); P.wait_for_timeout(300)
     k, p = save_key(g)
     p["inventory"] = P.evaluate("()=>{const a=makeEquip(10,'endless',{slot:'boots',rarity:'epic'});a.setId='dragon';const b=makeEquip(10,'endless',{slot:'ring',rarity:'rare'});b.setId='shadow';return [a,b]}")
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); cont(g); P.wait_for_timeout(300)
     P.locator(".hub-tab", has_text="Character").click(); P.wait_for_timeout(800)
-    r["cells"] = (P.locator(".hero-right .icell.has-art").count(), P.evaluate("()=>[...document.querySelectorAll('.hero-right .ic-art')].every(i=>i.complete&&i.naturalWidth===256)"))
+    r["cells"] = (P.locator(".hero-right .icell.has-art").count(), P.evaluate("()=>[...document.querySelectorAll('.hero-right .ic-art')].every(i=>i.complete&&i.naturalWidth>=16)"))
     r["badge"] = P.locator(".hero-right .icell.has-art .ic-set").count() == 2   # v1.1.2d: painted gear keeps the small set badge
     ok = len(sets) == 14 and not r["files"] and r["cells"] == (2, True) and r["badge"]
     return {"pass": bool(ok), "detail": str(r)}
@@ -1378,13 +1379,13 @@ def t_v112e_ui(g):
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(2500)
     r["no_tile_hp"] = P.locator(".u-hp").count() == 0 and P.locator(".actor-card").count() == 1
     inside = []
-    chips = P.locator(".fxc")
+    chips = P.locator(".skill2:has(.sk-fx)")   # v1.1.7g: one note for each skill, with all its effects
     for i in range(chips.count()):
         try: chips.nth(i).hover(timeout=1500)
         except Exception: continue
         P.wait_for_timeout(250)
-        if P.locator(".fxc-tip").count():
-            b = P.locator(".fxc-tip").first.bounding_box()
+        if P.locator(".sk-tip").count():
+            b = P.locator(".sk-tip").first.bounding_box()
             inside.append(b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 1440 and b["y"] + b["height"] <= 900)
         P.mouse.move(1, 1); P.wait_for_timeout(300)
     r["tips"] = inside
@@ -1453,12 +1454,11 @@ def t_v113c(g):
     """1.1.3c — hero pictures by faction, a battlefield with depth where nothing overlaps, cards that keep still with a Shadow Clone, no shadow on
     chosen buttons, picture advisor, docked item details, rarity tags on arts, no repeated level on the board, recovery on the first screen."""
     P = g.page; r = {}
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "hero")
-    r["missing_art"] = [f"{e}_{k}" for e in ("metal", "wood", "water", "fire", "earth") for k in ("idle", "face") if not os.path.isfile(os.path.join(root, f"{e}_{k}.webp"))]
+    r["missing_art"] = P.evaluate("()=>['fire','water','wood','metal','earth','season'].filter(k=>{const c=document.createElement('canvas');c.width=60;c.height=80;try{return !PXV.paint(k,60,80)}catch(e){return true}})")   # v1.1.7g: portraits are painted by px-portraits.js
     r["first_screen"] = P.locator("button", has_text="Restore a hero with a code").count()
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
     g.create_char(); P.wait_for_timeout(300)
-    r["home_pic"] = P.locator(".hc-fig .hero-por").evaluate("e=>{const a=e.getBoundingClientRect(),b=e.closest('.hc-fig').getBoundingClientRect();return e.src.includes('fire_portrait')&&a.top>=b.top-1&&a.bottom<=b.bottom+1}")
+    r["home_pic"] = P.locator(".hc-fig .hero-por").evaluate("e=>{const a=e.getBoundingClientRect(),b=e.closest('.hc-fig').getBoundingClientRect();return a.height>90&&a.top>=b.top-1&&a.bottom<=b.bottom+1}")
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(2600)
     SET = """js=>{const el=document.getElementById('root');const key=Object.keys(el).find(k=>k.startsWith('__reactContainer$'));const st=[el[key].stateNode.current];let app=null;
       while(st.length){const f=st.pop();if(!f)continue;if(f.type&&f.type.name==='App'){app=f;break}if(f.child)st.push(f.child);if(f.sibling)st.push(f.sibling)}
@@ -1466,7 +1466,7 @@ def t_v113c(g):
     four = "const b=r.enemies;while(r.enemies.length<4)r.enemies.push({...b[0],id:'x'+r.enemies.length});r.enemies=r.enemies.map((e,i)=>i<3?{...e,isElite:false,defId:MINION_DEFS[i*2].id}:{...e,isElite:true,defId:'e_knight'});return r"
     clone = "r.clone={hp:300,maxHp:420,shield:0,turnsLeft:3,immortality:true};r.pfx={...(r.pfx||{})};return r"
     BOX = """()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(Math.round)});
-      return {cards:q('.actor-card'),bars:q('.ac-hp>.hpbar'),arena:q('.arena2')[0],units:q('.unit .u-sprite'),tags:q('.u-head'),feet:[...document.querySelectorAll('.unit.enemy')].map(e=>Math.round(e.getBoundingClientRect().bottom))}}"""
+      return {cards:q('.actor-card'),bars:q('.ac-hp>.hpbar'),arena:q('.arena2')[0],units:q('.unit'),tags:q('.u-head'),feet:[...document.querySelectorAll('.unit.enemy')].map(e=>Math.round(e.getBoundingClientRect().bottom))}}"""
     for size in ((1440, 900), (740, 360), (844, 390)):
         P.set_viewport_size({"width": size[0], "height": size[1]}); P.evaluate(SET, "delete r.clone;r.clone=null;return r"); P.evaluate(SET, four); P.wait_for_timeout(700)
         a = P.evaluate(BOX); P.evaluate(SET, clone); P.wait_for_timeout(700); b = P.evaluate(BOX)
@@ -1480,12 +1480,12 @@ def t_v113c(g):
         c = P.evaluate(BOX); r["tags_apart_full" + k] = max(ov(u, v) for i, u in enumerate(c["tags"]) for v in c["tags"][i + 1:]) == 0; r["inside_full" + k] = all(x[1] >= A[1] - 2 and x[0] >= A[0] - 2 and x[2] <= A[2] + 2 for x in c["tags"])
         r["reach" + k] = P.evaluate("()=>[...document.querySelectorAll('.unit.enemy:not(.dead)')].every(u=>{const b=u.getBoundingClientRect();return [.35,.6].some(f=>document.elementFromPoint(b.left+b.width/2,b.top+b.height*f)?.closest('.unit')===u)})")   # every enemy can be clicked
         r["three_fx" + k] = P.evaluate("()=>[...document.querySelectorAll('.unit.enemy')].map(u=>[u.classList.contains('target'),u.querySelectorAll('.uh-fx .fxc').length]).every(([t,n])=>t?n===5:n===3)")
-        w = P.evaluate("()=>{const W=e=>document.querySelector(e).getBoundingClientRect();return [W('.arena2').width/W('.battle').width,W('.skill2').height,W('.unit.player .hero-pic').height/W('.arena2').height]}")
+        w = P.evaluate("()=>{const W=e=>document.querySelector(e).getBoundingClientRect();return [W('.arena2').width/W('.battle').width,W('.skill2').height,W('.unit.player').height/W('.arena2').height]}")
         # v1.1.3d: on the lower edge of the field, from left to right: your card, then the skills and the log (on phones the log button stands before the skills)
         xs = P.evaluate("()=>['.actor-card.left','.skills2','.logpanel'].map(q=>document.querySelector(q).getBoundingClientRect()).map(b=>[b.left,b.right,b.bottom])")
         if size[0] < 1100: xs = [xs[0], xs[2]] + [[P.locator(".sk-set").bounding_box()["x"], xs[1][1], xs[1][2]]]
         r["order" + k] = all(xs[i][1] <= xs[i + 1][0] + 1 for i in range(2)) and all(x[2] <= A[3] + 1 for x in xs)
-        r["round" + k] = P.evaluate("()=>[...document.querySelectorAll('.skill2')].every(e=>{const b=e.getBoundingClientRect();return Math.abs(b.width-b.height)<1&&getComputedStyle(e).borderRadius==='50%'})")
+        r["round" + k] = P.evaluate("()=>[...document.querySelectorAll('.skill2')].every(e=>{const b=e.getBoundingClientRect();return Math.abs(b.width-b.height)<1&&getComputedStyle(e).borderRadius==='0px'})")
         cb = P.locator(".controls").bounding_box(); r["corner" + k] = A[2] - (cb["x"] + cb["width"]) < 14 and 0 <= cb["y"] - A[1] < 14 and P.locator(".skills2 .sk-set").count() == 1
         r["wide" + k] = w[0] > .98 and w[1] < 100 and w[2] < .62
     P.set_viewport_size({"width": 1440, "height": 900}); P.wait_for_timeout(300)
@@ -1532,14 +1532,14 @@ def t_v113c(g):
     P.locator(".hub-tab").nth(3).click(); P.wait_for_timeout(400); P.locator(".fac-card.el--water").click(); P.wait_for_timeout(300)
     P.locator(".fac-detail button", has_text="Attunement").first.click(); P.wait_for_timeout(300); r["faction_asks"] = g.state()["player"]["elemId"] == "fire" and P.locator(".win", has_text="Change faction?").count() == 1; P.locator(".win .btn--primary").click(); P.wait_for_timeout(300)
     P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); P.locator(".hub-cta").click(); P.wait_for_timeout(1200)
-    r["faction_paused"] = g.state()["run"]["elemId"] == "water" and P.locator(".unit.player .hero-pic").get_attribute("src").endswith("water_idle.webp")
+    r["faction_paused"] = g.state()["run"]["elemId"] == "water" and P.evaluate("()=>[...document.querySelectorAll('.crbar img')].some(i=>i.src===pxFaceUrl('hero','water'))")
     P.locator("[data-menu-btn]").first.click(); P.wait_for_timeout(300); P.locator(".set-home").click(); P.wait_for_timeout(700)
     P.locator(".nav-book").first.click(); P.wait_for_timeout(300); P.locator(".cx-cats button", has_text="Skills").click(); P.wait_for_timeout(200)
     P.locator(".cx-filter select").first.select_option("t2"); P.locator(".cx-search input").fill("burn"); P.wait_for_timeout(150); P.locator(".cx-reset").click(); P.wait_for_timeout(150)
     r["codex_reset"] = P.locator(".cx-filter select").first.input_value() == "all" and P.locator(".cx-search input").input_value() == "" and P.locator(".cx-reset").is_disabled()
     r["errors"] = [e for e in g.errors if "Failed to load resource" not in e]
     flags = [v for k2, v in r.items() if k2.startswith(("still", "inside", "depth", "tags_apart", "three_fx", "round", "reach", "dock", "wide", "frame", "order", "corner", "faction"))]
-    ok = (not r["missing_art"] and r["first_screen"] == 1 and r["home_pic"] and all(flags) and len(r["one_look"]) == 1 and r["one_look"][0].startswith("none") and r["advisor"] == (True, 2, True)
+    ok = (not r["missing_art"] and r["first_screen"] == 1 and r["home_pic"] and all(flags) and len(r["one_look"]) == 1 and r["one_look"][0].count("inset") == 1 and r["advisor"] == (True, 2, True)
           and r["advisor_tip"] == 1 and r["art_tag"] == "Common" and r["board_tag"][0] >= 1 and r["board_tag"][1] == 1 and r["no_level"] and r["blessings_kept"] and r["main_stat"][1] == [True, 0] and r["main_stat"][2][1] == 1 and r["codex_reset"] and not any(x in " ".join(r["vi"]) for x in ("Equip", "Immortality", "strikes", "Need", "Recovery")) and not r["errors"])
     return {"pass": ok, "detail": str(r)}
 
@@ -1565,15 +1565,16 @@ def t_v113d(g):
         P.locator(".bag-det [data-close]").click(); P.wait_for_timeout(120)
         a = st(); o.append(not a["box"] and a["det"] == "")
         slot("necklace").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "necklace" and a["n"] == 60 and a["worn"].startswith("Amulet") and a["subs"] == subs["necklace"])
-        i = P.evaluate("s=>[...document.querySelectorAll('.bag-grid .icell')].findIndex(e=>e.querySelector('.ic-art')?.src.includes('_'+s))", "weapon")
+        i = P.evaluate("s=>[...document.querySelectorAll('.bag-grid .icell')].findIndex(e=>[...GEAR_ART].some(k=>gearArtOf(k,s)===e.querySelector('.ic-art')?.src))", "weapon")
         P.locator(".bag-grid .icell").nth(i).click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "necklace" and a["det"].startswith("Sword") and a["worn"].startswith("Amulet") and a["n"] == 60)   # the worn box stays as it was
         P.add_style_tag(content=NO_RING)
         fit = P.evaluate("()=>{const V=innerHeight,q=[...document.querySelectorAll('.worn-box .btn,.bag-det .btn,.worn-box .wb-s>span,.sw-g>div,.gslot .icell')].map(e=>[e.getBoundingClientRect(),e]);return q.filter(([b,e])=>b.bottom>V+1||e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2).map(([b,e])=>e.className+'|'+Math.round(b.bottom))}")
         hit = P.evaluate("()=>{const R=e=>e.getBoundingClientRect(),w=R(document.querySelector('.worn-box'));return [...document.querySelectorAll('.gslot .icell')].filter(e=>{const b=R(e);return Math.min(b.right,w.right)-Math.max(b.left,w.left)>1&&Math.min(b.bottom,w.bottom)-Math.max(b.top,w.top)>1}).length}")
         slot("boots").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "boots" and a["det"].startswith("Sword") and a["worn"].startswith("Boots") and a["n"] == 60)   # the boxes are independent
         slot("armor").click(); P.wait_for_timeout(150); a = st(); o.append(a["on"] == "" and a["n"] == 60 and not a["box"] and a["det"].startswith("Sword"))   # an empty slot closes the worn box
-        i = P.evaluate("s=>[...document.querySelectorAll('.bag-grid .icell')].findIndex(e=>e.querySelector('.ic-art')?.src.includes('_'+s))", "armor")
-        P.locator(".bag-grid .icell").nth(i).click(); P.wait_for_timeout(150); P.locator(".bag-det button", has_text="Equip").first.click(); P.wait_for_timeout(250); o.append(st()["n"] == 59 and P.locator(".gslot .icell.empty").count() == 0)
+        i = P.evaluate("s=>[...document.querySelectorAll('.bag-grid .icell')].findIndex(e=>[...GEAR_ART].some(k=>gearArtOf(k,s)===e.querySelector('.ic-art')?.src))", "armor")
+        P.evaluate("i=>document.querySelectorAll('.bag-grid .icell')[i].click()", i);   # on a phone the open box covers the third row: the list scrolls under it
+        P.wait_for_timeout(150); P.locator(".bag-det button", has_text="Equip").first.click(); P.wait_for_timeout(250); o.append(st()["n"] == 59 and P.locator(".gslot .icell.empty").count() == 0)
         slot("armor").dblclick(); P.wait_for_timeout(250); o.append(P.locator(".gslot .icell.empty").count() == 1)
         r[f"boxes{w}"] = all(o) and no_stats and not hit and (h > 720 and w < 1101 or not fit) or [o, no_stats, hit, fit[:4]]
     # the change table against a separate count
@@ -1586,7 +1587,7 @@ def t_v113d(g):
           return s.inventory.filter(it=>'GS:'+calcGearScore(it)===gs).some(it=>{const te=[...s.equips];te[EQUIP_SLOTS.findIndex(x=>x.id===it.slot)]=it;return powerOf({...s,equips:te})-powerOf(s)===pw})}""" % NUM, p)
         wrong += not ok
     # … and against what the Stats panel says before and after really wearing the piece
-    panel = lambda: P.evaluate("()=>Object.fromEntries([...document.querySelectorAll('.hero-left .stl-r')].map(e=>[e.querySelector('.stl-k').textContent,parseFloat(e.querySelector('.stl-v').firstChild.textContent)]))")
+    panel = lambda: P.evaluate("()=>Object.fromEntries([...document.querySelectorAll('.hero-left .stl-r')].map(e=>[e.querySelector('.stl-k').textContent,parseFloat(e.querySelector('.stl-v').firstChild.textContent.replace(/,/g,''))]))")
     P.locator(".bag-det [data-close]").click()
     for i in (0, 9, 20):
         P.mouse.move(5, 5); P.wait_for_timeout(150); v0 = panel(); P.evaluate("i=>document.querySelectorAll('.bag-grid .icell')[i].click()", i); P.wait_for_timeout(80)
@@ -1617,7 +1618,7 @@ def t_v113d(g):
     for i in range(7):
         P.locator(".hub-tab,.nav-book").nth(i).click(); P.wait_for_timeout(350); sizes.update(P.evaluate(FS))
         if i == 1: drop_battle(P); sizes.update(P.evaluate(FS)); slot("ring").click(); P.wait_for_timeout(150); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); sizes.update(P.evaluate(FS))
-    SC = ("11", "12.5", "13", "15", "17", "20", "24")   # v1.1.7f: 11 px is the floor on phones
+    SC = ("11", "13", "16", "20", "24")   # v1.1.7f: 11 px is the floor on phones; v1.1.7g: four steps, 11, 11, 13 and 16
     r["type_scale"] = set(sizes) <= set(SC) or {k2: v for k2, v in sizes.items() if k2 not in SC}
     r["vi"] = P.evaluate("()=>['Worn now','If worn','Next wave','Boss Wave','Its next hit can defeat you','3 turns',...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items])].filter(x=>trText(x)===x)") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
@@ -1643,9 +1644,9 @@ def t_v113e(g):
         P.set_viewport_size({"width": w, "height": h}); P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(300)
         r[f"figure{w}"] = P.locator(".gd-fig > *").count() == 1 and not P.evaluate(HIT, [".gh-off", ".gd-fig,.gslot .icell"]) and P.locator(".fac.on.el--fire").count() == 1
     P.locator(".hub-tab").nth(2).click(); P.wait_for_timeout(300)
-    r["art_colour"] = P.evaluate("()=>{const a=getComputedStyle(document.querySelector('.art-tile')).backgroundImage;const d=document.createElement('div');d.className='up-pic r--epic';document.body.append(d);const b=getComputedStyle(d).backgroundImage;d.remove();return a.includes('gradient')&&a===b}")
+    r["art_colour"] = P.evaluate("()=>{const a=getComputedStyle(document.querySelector('.art-tile')).backgroundColor;const d=document.createElement('div');d.className='up-pic r--epic';document.body.append(d);const b=getComputedStyle(d).backgroundColor;d.className='up-pic r--rare';const c=getComputedStyle(d).backgroundColor;d.remove();return a===b&&b!==c}")
     P.locator(".hub-tab").nth(5).click(); P.wait_for_timeout(800)
-    r["faces"] = P.evaluate("()=>{const a=[...document.querySelectorAll('.hb-row .hb-el')];return a.length>0&&a.every(e=>e.querySelector('img.hero-face')?.src.includes('_face'))}")
+    r["faces"] = P.evaluate("()=>{const a=[...document.querySelectorAll('.hb-row .hb-el')];return a.length>0&&a.every(e=>/^data:image/.test(e.querySelector('img.hero-face')?.src))}")
     # a hunt from start to end
     P.set_viewport_size({"width": 1440, "height": 900}); P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(300); P.locator("[data-mode^=hunt_]").first.click(); P.wait_for_timeout(400); P.locator(".modal .btn--primary").last.click(); P.wait_for_timeout(2600)
     SET = """js=>{const el=document.getElementById('root');const key=Object.keys(el).find(k=>k.startsWith('__reactContainer$'));const st=[el[key].stateNode.current];let app=null;
@@ -1654,7 +1655,7 @@ def t_v113e(g):
     P.evaluate(SET, "const b=r.enemies;while(r.enemies.length<4)r.enemies.push({...b[0],id:'x'+r.enemies.length});r.enemies=r.enemies.slice(0,4);r.enemies.forEach(e=>{e.hp=e.maxHp=9e6;e.cr=0;e.dotTurns=3;e.poisonStacks=2;e.poisonDur=2});r.pCR=100;return r"); P.wait_for_timeout(400); tips = []
     for i in range(4):
         P.mouse.move(5, 5); P.wait_for_timeout(120); b = P.locator(".unit.enemy").nth(i).bounding_box(); P.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] * .6, steps=3); P.wait_for_timeout(350)
-        tips.append(P.locator(".foe-tip").count() == 1 and "Next turn" in P.locator(".foe-tip").inner_text() and P.evaluate("""i=>{const R=e=>e.getBoundingClientRect(),t=R(document.querySelector('.foe-tip')),u=document.querySelectorAll('.unit.enemy')[i],q=R(u),h=R(u.querySelector('.u-head')),m0=R(document.querySelector('.unit.player .hero-pic')),me={left:m0.left+m0.width*.12,right:m0.right-m0.width*.12,top:m0.top+m0.height*.04,bottom:m0.bottom};
+        tips.append(P.locator(".foe-tip").count() == 1 and "Next turn" in P.locator(".foe-tip").inner_text() and P.evaluate("""i=>{const R=e=>e.getBoundingClientRect(),t=R(document.querySelector('.foe-tip')),u=document.querySelectorAll('.unit.enemy')[i],q=R(u),h=R(u.querySelector('.u-head')),m0=R(document.querySelector('.unit.player')),me={left:m0.left+m0.width*.12,right:m0.right-m0.width*.12,top:m0.top+m0.height*.04,bottom:m0.bottom};
           const o=b=>Math.min(t.right,b.right)-Math.max(t.left,b.left)>1&&Math.min(t.bottom,b.bottom)-Math.max(t.top,b.top)>1;return !o(q)&&!o(h)&&!o(me)&&t.top>=0&&t.bottom<=innerHeight&&(Math.abs(t.right-Math.min(q.left,h.left))<14||Math.abs(t.left-Math.max(q.right,h.right))<14)}""", i))
     r["tips"] = all(tips) or tips
     P.mouse.move(5, 5); P.locator(".log-big").click(); P.wait_for_timeout(250); r["log_pc"] = not P.evaluate(HIT, [".logpanel.open", ".skill2,.sk-set,.actor-card,.controls"])
@@ -1744,7 +1745,7 @@ def t_v113g(g):
     # the title is the rank and the faction, on the profile, in the list and in the details
     want = P.evaluate("([c,e])=>REALMS[REALM_RANK(c)]+' · '+FACTION_INFO[e].name", [24, p["elemId"]]); r["title_home"] = P.locator(".hc-title").count() == 0 and bool(want)   # v1.1.6i: the title stands on the Hero Board alone
     P.keyboard.press("u"); P.wait_for_timeout(700); P.locator(".hb-row").first.click(); P.wait_for_timeout(200); t = P.evaluate("()=>REALMS[9]+' · '+FACTION_INFO.wood.name")
-    r["title_board"] = t in P.locator(".hb-row").first.inner_text() and t in P.locator(".hb-det").first.inner_text() and "hero/wood_face" in P.locator(".hb-row .hero-face").first.get_attribute("src")
+    r["title_board"] = t in P.locator(".hb-row").first.inner_text() and t in P.locator(".hb-det").first.inner_text() and P.evaluate("()=>document.querySelector('.hb-row .hero-face').src===pxFaceUrl('hero','wood')")
     # locked gear: the bag has no quick upgrade, the upgrade window works, it can be worn and the advisor uses it, dismantling is refused
     P.keyboard.press("w"); P.wait_for_timeout(300); P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(250); d = P.locator(".bag-det")
     r["no_quick"] = d.locator("button", has_text="+").count() == 0 and d.locator("button", has_text="▲").count() == 0
@@ -1759,20 +1760,19 @@ def t_v113g(g):
     P.locator(".bag-grid .icell").first.click(); P.wait_for_timeout(200); P.locator(".bag-det button", has_text="Equip").first.click(); P.wait_for_timeout(250); r["locked_wear"] = sum(1 for x in eq() if x and x[0] == "g") == 1
     P.locator(".gslot[data-slot='%s'] .icell" % P.evaluate("()=>EQUIP_SLOTS[1].id")).dblclick(); P.wait_for_timeout(250); r["locked_off"] = eq()[1] is None
     # the field: sizes, pictures, arrow, element icons, no ring; every boss picture loads
-    r["pictures"] = P.evaluate("""async()=>{const l=[];BOSS_DEFS.forEach((b,i)=>{const s=foeSrc(b.id,BOSS_ELEMS[i]);l.push(s&&s.endsWith('_'+BOSS_ELEMS[i])&&s+'.webp',s&&s+'_face.webp')});
-      const ok=await Promise.all(l.map(s=>new Promise(d=>{if(!s)return d(0);const i=new Image();i.onload=()=>d(i.naturalWidth>100);i.onerror=()=>d(0);i.src=s})));return ok.every(Boolean)&&ok.length===20}""")
+    r["pictures"] = P.evaluate("()=>BOSS_DEFS.every((b,i)=>PX_BODY[b.id]&&/^data:image/.test(pxFaceUrl(b.id,BOSS_ELEMS[i])))")   # v1.1.7g: drawn by px-bosses.js and px-lords.js
     P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".hub-cta").first.click(); P.wait_for_timeout(2300)
     H = "s=>{const e=document.querySelector(s);return e?e.getBoundingClientRect().height:0}"
     for w, h in ((1440, 900), (1920, 1080), (844, 390)):
         P.set_viewport_size({"width": w, "height": h}); o = []
         for st in range(1, 11):
             set_run(g, f"r.phase='combat';r.stage={st};r.wave=r.tw;r.enemies=makeWave({st},r.tw,r.tw,'normal');r.targetIdx=0;r.pCR=100;r.autoMode=false;return r"); P.wait_for_timeout(260); P.wait_for_timeout(400)
-            q = P.evaluate("""()=>{const B=s=>document.querySelector(s)?.getBoundingClientRect(),f=B('.foe-pic'),a=B('.arena2'),h=B('.unit.player'),b=B('.boss-bar'),t=B('.tgt-m'),k=B('.skills2');
-              return f&&{big:f.height/h.height,in:f.top>=a.top-1&&f.left>=a.left-1&&f.right<=a.right+1,bar:b.bottom<=f.top+f.height*(1-(FOE_ART[document.querySelector('.unit.enemy').dataset.codex.slice(3)].b||1))+8||b.right<=f.left+f.width*.3,arrow:!!t&&t.top>=f.bottom-14&&t.bottom<=k.top+4,dot:!!document.querySelector('.boss-bar .el-dot')}}""")
+            q = P.evaluate("""()=>{const B=s=>document.querySelector(s)?.getBoundingClientRect(),f=B('.unit.enemy'),a=B('.arena2'),h=B('.unit.player'),b=B('.boss-bar'),t=B('.tgt-m'),k=B('.skills2');
+              return f&&{big:f.height/h.height,in:f.top>=a.top-1&&f.left>=a.left-1&&f.right<=a.right+1,bar:b.bottom<=f.top+8||b.right<=f.left+f.width*.3,arrow:!!t&&t.top>=f.bottom-14&&t.bottom<=k.top+4,dot:!!document.querySelector('.boss-bar .el-dot')}}""")
             if not q or q["big"] < (1.2 if h > 500 else 1.12) or not (q["in"] and q["bar"] and q["arrow"] and q["dot"]): o.append((st, q))
         r[f"boss{w}"] = o or True
         set_run(g, "const n=()=>({...makeEnemy(9,1,false),defId:'serpent'});r.wave=1;r.enemies=[n(),{...makeElite(9,1,9,'normal',0),defId:'e_knight'},n()];r.targetIdx=0;return r"); P.wait_for_timeout(1000)   # the view comes closer again after the boss
-        a, b, c = P.evaluate(H, ".unit.enemy:not(.elite)"), P.evaluate(H, ".unit.elite"), P.evaluate(H, ".unit.player"); r[f"scale{w}"] = (a < b and .7 < b / c < 1.17) or (round(a), round(b), round(c))   # an elite is a person: the knight of 1.9 m is 1.13 of the hero
+        a, b, c = P.evaluate(H, ".unit.enemy:not(.elite)"), P.evaluate(H, ".unit.elite"), P.evaluate(H, ".unit.player"); r[f"scale{w}"] = (a < b and .7 < b / c < 1.3) or (round(a), round(b), round(c))   # an elite is a person: the knight of 1.9 m is 1.13 of the hero
         r[f"mark{w}"] = P.evaluate("()=>document.querySelectorAll('.tgt-m').length===1&&getComputedStyle(document.querySelector('.tgt-m')).borderTopWidth==='0px'&&parseFloat(getComputedStyle(document.querySelector('.tgt-m')).borderBottomWidth)>=8&&document.querySelectorAll('.u-head .el-dot').length===3&&[...document.querySelectorAll('.unit')].every(u=>getComputedStyle(u,'::before').borderTopWidth==='0px')")
     r["vi"] = P.evaluate("()=>[...CHANGE_LOGS.find(l=>l.ver==='v1.1.3g').changes.flatMap(c=>[c.cat,...c.items]),'Cannot be dismantled',...REALMS,...Object.values(FACTION_INFO).map(f=>f.name)].filter(x=>!(x in I18N_VI))") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
@@ -1790,7 +1790,7 @@ def t_v113h(g):
     P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
     r["all_mains"] = len(p["inventory"]) == P.evaluate("()=>Object.values(SLOT_MAIN).flat().length")
     # portraits: main menu and hero details; the list, the bag and the field keep the figure
-    por = "e=>e.complete&&e.naturalWidth===600&&/_portrait\\.webp$/.test(e.src)&&e.getBoundingClientRect().height>90"
+    por = "e=>{const c=e.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return e.getBoundingClientRect().height>90&&new Set(d).size>40}"
     P.wait_for_timeout(300); r["por_home"] = P.locator(".hc-fig .hero-por").evaluate(por) and P.locator(".hc-fig .hero-pic").count() == 0
     P.keyboard.press("u"); P.wait_for_timeout(800); P.locator(".hb-row").first.click(); P.wait_for_timeout(200); r["por_board"] = P.locator(".hb-detp .hero-por").evaluate(por) and P.locator(".hb-row .hero-por").count() == 0 and P.locator(".hb-row .hero-face").count() > 0
     # factions: standings, sums and the hit rule are those the engine uses
@@ -1813,23 +1813,20 @@ def t_v113h(g):
     P.keyboard.press("y"); P.wait_for_timeout(400); P.locator(".cx-cats .btn", has_text="Enemies").first.click(); P.wait_for_timeout(300)
     r["codex"] = P.evaluate("()=>{const l=[...document.querySelectorAll('.cx-it .hero-face,.cx-card .hero-face')].map(e=>e.getBoundingClientRect().width);return l.length>=23&&Math.max(...l)<=50}")
     # every picture: 13 enemies in 5 elements, with their faces
-    r["pictures"] = P.evaluate("""async()=>{const l=[...MINION_DEFS,...ELITE_DEFS].flatMap(d=>FOE_ALL.map(e=>[foeSrc(d.id,e),e])).flatMap(([s,e])=>s&&s.endsWith('_'+e)?[s+'.webp',s+'_face.webp']:[null]);
-      const ok=await Promise.all(l.map(s=>new Promise(d=>{if(!s)return d(0);const i=new Image();i.onload=()=>d(i.naturalWidth>=128);i.onerror=()=>d(0);i.src=s})));return ok.every(Boolean)&&ok.length===130}""")
+    r["pictures"] = P.evaluate("()=>[...MINION_DEFS,...ELITE_DEFS].every(d=>PX_BODY[d.id]&&new Set(FOE_ALL.map(e=>pxFaceUrl(d.id,e))).size===5)")
     P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".hub-cta").first.click(); P.wait_for_timeout(2300)
     W = [["archer", "golem", "sprite", "e_knight"], ["bat", "serpent", "e_mage"], ["nightmare", "shade", "leech", "e_assassin"], ["hawk", "archer", "e_healer"]]
     for w, h in ((1440, 900), (1920, 1080), (844, 390), (740, 360)):
         P.set_viewport_size({"width": w, "height": h}); o = []
         for i, l in enumerate(W):
             set_run(g, "const L=%s,E=FOE_ALL;r.phase='combat';r.stage=5;r.wave=1;r.enemies=L.map((id,k)=>{const el=id.startsWith('e_'),d=(el?ELITE_DEFS:MINION_DEFS).find(x=>x.id===id),e=el?makeElite(5,1,5,'normal',0):makeEnemy(5,1,false);return{...e,defId:id,name:d.name,elemId:E[(k+%d)%%5]}});r.targetIdx=0;r.pCR=100;r.autoMode=false;return r" % (json.dumps(l), i)); P.wait_for_timeout(450)
-            q = P.evaluate("""()=>{const R=e=>e.getBoundingClientRect(),a=R(document.querySelector('.arena2')),c=R(document.querySelector('.controls')),h=R(document.querySelector('.unit.player')).height/(1-.1*FIELD.hero[1])*.947;
-              const hit=(x,y)=>x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1;
-              return [...document.querySelectorAll('.unit.enemy')].map(u=>{const p=u.querySelector('.foe-pic'),b=R(p),d=+u.style.getPropertyValue('--d'),t=R(u.querySelector('.u-head'));
-                return{src:p.getAttribute('src'),size:b.height/(1-.1*d)/h,want:picM(u.dataset.codex.slice(3))/PERSON_M,ok:p.naturalWidth>100&&getComputedStyle(p).opacity==='1',in:b.left>=a.left-2&&b.right<=a.right+2&&t.top>=a.top-1,free:!hit(t,c)&&!hit(b,c),up:R(u).bottom-b.bottom}})}""")
+            q = P.evaluate("""()=>{const R=e=>e.getBoundingClientRect(),a=R(document.querySelector('.arena2')),c=R(document.querySelector('.controls')),z=+document.querySelector('.px-field').dataset.p;
+              const hit=(x,y)=>x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1,U=[...document.querySelectorAll('.unit[data-u]')];
+              return [...document.querySelectorAll('.unit.enemy')].map(u=>{const b=R(u),t=R(u.querySelector('.u-head')),B=PX_BODY[u.dataset.codex.slice(3)];
+                return{size:Math.abs(b.height-(B.top+4)*z)<1.5&&Math.abs(b.width-(B.L+B.R+1)*z)<1.5,in:b.left>=a.left-2&&b.right<=a.right+2&&t.top>=a.top-1&&t.right<=a.right+1,free:!hit(t,c)&&!hit(b,c),apart:U.every(v=>v===u||!hit(R(v),b))}})}""")
             t = P.evaluate("()=>[...document.querySelectorAll('.u-head')].map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]})")
             if any(min(x[2], y[2]) - max(x[0], y[0]) > 1 and min(x[3], y[3]) - max(x[1], y[1]) > 1 for n_, x in enumerate(t) for y in t[n_ + 1:]): o.append(("tags", l, t))
-            art = P.evaluate("l=>l.map(i=>FOE_ART[i])", l)
-            for id_, x, a in zip(l, q, art):
-                if not (f"foe/{id_}{a.get('v','')}_" in x["src"] and x["ok"] and x["in"] and x["free"] and abs(x["size"] - x["want"]) < .05 and (x["up"] > 4) == bool(a.get("l"))): o.append((id_, x))
+            o += [(id_, x) for id_, x in zip(l, q) if not all(x.values())]
         r[f"field{w}"] = o or True
     # the Hero Board: the own entry is sent again when the tab opens; a refused part and new gear are told; both Power numbers of the own entry
     P.set_viewport_size({"width": 1440, "height": 900}); k, p = save_key(g); p["boardChain"] = dict(seq=5, head="b" * 28, best=30, season=P.evaluate("PVP_SEASON")); p["achievements"]["endlessBest"] = 30
@@ -1843,7 +1840,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7f"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7g"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2036,20 +2033,16 @@ def t_v114_intro(g):
 def t_v114_field(g):
     """v1.1.4: one map of places, one law of size, painted grounds, the slim boss bar, eight Hunt bosses."""
     P = g.page; r = {}; g.create_char(); P.wait_for_timeout(300)
-    r["art"] = P.evaluate("""async()=>{const l=[];HUNT_GROUPS.forEach(h=>h.bosses.forEach(b=>FOE_ALL.forEach(e=>{const s=foeSrc(b.id,e);l.push(s&&s.endsWith('_'+e)&&s+'.webp',s&&s+'_face.webp')})));Object.values(FIELD_BG).forEach(b=>l.push(`assets/bg/${b}_day.webp`,`assets/bg/${b}_night.webp`));
-      const ok=await Promise.all(l.map(s=>new Promise(d=>{if(!s)return d(0);const i=new Image();i.onload=()=>d(i.naturalWidth>=128);i.onerror=()=>d(0);i.src=s})));return ok.every(Boolean)&&ok.length===96}""")
-    # every monster and boss has a picture in all five colours: in Endless the bosses come back in another element
-    r["five"] = P.evaluate("()=>Object.values(FOE_ART).filter(a=>a.e[0]!=='void').every(a=>new Set(a.e).size===5)") and all(os.path.exists(os.path.join(ROOT_DIR, "assets", "foe", f"{k}_{e}{x}.webp")) for k in P.evaluate("()=>Object.keys(FOE_ART).filter(k=>FOE_ART[k].e[0]!=='void')") for e in ("fire", "water", "wood", "metal", "earth") for x in ("", "_face"))
-    # one ruler: beside the hero every creature is as tall as its metres say, in every battle and on every screen (measured below)
-    r["law"] = P.evaluate("()=>Object.keys(FOE_ART).every(k=>Math.abs(foeVars({defId:k})['--m']*(FOE_ART[k].b||1)-FOE_ART[k].m)<.01)")
-    r["places"] = P.evaluate("()=>{const e=(x={})=>({hp:1,defId:'golem',...x}),S=l=>l.map((_,i)=>foeSpot(i,{enemies:l}).join());const a=S([e(),e()]),b=S([e(),e(),e(),e({isElite:true})]),c=S([e(),e({hp:0}),e({isElite:true})]);return a[0]===b[0]&&a[1]===b[1]&&c[1]===b[1]&&c[2]===b[3]&&new Set(b).size===4&&S([e({isBoss:true}),e({isElite:true})]).join('|')===[FIELD.boss,FIELD.guard].map(x=>x.join()).join('|')&&S([{hero:true}])[0]===FIELD.rival.join()&&FIELD.rival[0]===100-FIELD.hero[0]&&FIELD.rival[1]===FIELD.hero[1]}")
+    r["art"] = P.evaluate("()=>HUNT_GROUPS.every(h=>h.bosses.every(b=>PX_BODY[b.id]&&new Set(FOE_ALL.map(e=>pxFaceUrl(b.id,e))).size===5))&&Object.keys(FOE_ART).every(k=>PX_BODY[k])&&Object.keys(FOE_ART).length===32")
+    # the places are fixed: they are the same whatever the mode, the wave, and whoever has fallen (measured below)
+    r["places"] = P.evaluate("()=>PX_FIELD.rival[0]===100-PX_FIELD.hero[0]&&PX_FIELD.rival[1]===PX_FIELD.hero[1]&&new Set(PX_FIELD.foe.map(String)).size===4")
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(2300)
     for w, h in ((1440, 900), (844, 390), (740, 360)):
         P.set_viewport_size({"width": w, "height": h}); o = []
         for m, b in ((m, b) for m in ("hunt_atk", "hunt_def", "hunt_spd", "hunt_mix") for b in (0, 1)):
             set_run(g, "const h={seals:[],boss:%d};const n=newRun({...runToPlayer(r),_huntDiff:0,_hunt:h},'%s',1);return {...n,wave:n.tw,enemies:makeWave(1,n.tw,n.tw,'%s',0,h),phase:'combat',targetIdx:0,pCR:100,autoMode:false}" % (b, m, m)); P.wait_for_timeout(420)
-            q = P.evaluate("""()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),a=R('.arena2'),f=R('.foe-pic'),k=FOE_ART[document.querySelector('.unit.enemy').dataset.codex.slice(3)],b=R('.boss-bar .hpbar'),c=R('.controls'),B=R('.boss-bar'),u=R('.unit.enemy'),x=a.left+a.width*FIELD.boss[0]/100;
-              return{in:f.top>=a.top-1&&f.right<=a.right+1,side:B.left-a.left<16&&B.right<c.left&&!(B.right>f.left+f.width*.25&&B.bottom>f.top+4),feet:Math.abs(f.left+f.width*k.f-x)<2||f.left+f.width*k.f<x&&Math.abs(a.right-8-f.right)<4,big:Math.abs(f.height*(k.b||1)/(R('.unit.player .hero-pic').height*.947)/(k.m/1.7)-1)<.08,bg:getComputedStyle(document.querySelector('.ar-bg'),'::before').backgroundImage.includes(FIELD_BG['%s'])}}""" % m)
+            q = P.evaluate("""()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),a=R('.arena2'),f=R('.unit.enemy.boss'),c=R('.controls'),B=R('.boss-bar'),h=R('.unit.player'),K=PX_BODY[document.querySelector('.unit.boss').dataset.codex.slice(3)],z=+document.querySelector('.px-field').dataset.p;
+              return{in:f.top>=a.top-1&&f.right<=a.right+1,side:B.left-a.left<16&&B.right<c.left&&!(B.right>f.left+f.width*.25&&B.bottom>f.top+4),apart:h.right<f.left,feet:Math.abs(f.left+(K.L)*z-a.left-a.width*PX_FIELD.boss[0]/100)<z+1,big:Math.abs(f.height-(K.top+4)*z)<1.5&&f.height>h.height*1.2}}""")
             if not all(q.values()): o.append((m, b, q))
         r[f"boss{w}"] = o or True
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
@@ -2088,7 +2081,7 @@ def t_v114b(g):
     r["then +10"] = P.evaluate("()=>[...document.querySelectorAll('.ma-fl.is-sel .ma-gate')].map(e=>e.className.split(' ')[1]+e.querySelectorAll('.ma-nd.on').length).join()") == "got1,next0,far0"
     ROUND = "()=>[...document.querySelectorAll('.hq')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&Math.abs(b.width-b.height)>.6}).length"; r["round"] = []
     # gear sets: the effect stands at the right edge; the item window goes with its tab
-    P.keyboard.press("w"); P.wait_for_timeout(500); r["sets"] = P.evaluate("()=>{const e=document.querySelector('.sl-d'),q=document.createRange();q.selectNodeContents(e);return Math.abs(q.getBoundingClientRect().right-e.getBoundingClientRect().right)<2&&getComputedStyle(e).textAlign==='right'}")
+    P.keyboard.press("w"); P.wait_for_timeout(500); r["sets"] = P.evaluate("()=>{const e=[...document.querySelectorAll('.px-sl .psl-r')];return e.length>0&&e.every(x=>x.children.length===3&&x.scrollWidth<=x.clientWidth+1&&x.querySelectorAll('.psl-p i').length===parseInt(x.children[1].textContent))}")
     P.locator(".hero-right .icell").first.hover(); P.wait_for_timeout(200); a = P.locator(".tip-layer").count(); P.keyboard.press("t"); P.wait_for_timeout(500); r["tip"] = (a, P.locator(".tip-layer").count()) == (1, 0)
     # the page of the blessing tree: every blessing once, by path where it belongs to one; index buttons of one size
     P.keyboard.press("y"); P.wait_for_timeout(500); P.evaluate("()=>openCodex('c:blessings')"); P.wait_for_timeout(300)
@@ -2099,7 +2092,7 @@ def t_v114b(g):
         for key in "qwerty": P.keyboard.press(key); P.wait_for_timeout(300); r["round"].append(P.evaluate(ROUND))
     r["round"] = not any(r["round"])
     # one size: the hero is as tall in every battle, and nothing in the game is taller than the field was measured for
-    P.set_viewport_size({"width": 1440, "height": 900}); r["tallest"] = P.evaluate("()=>Object.keys(FOE_ART).every(k=>picM(k)+(FOE_ART[k].l||0)<=TALLEST+.001)&&getComputedStyle(document.documentElement)!==null")
+    P.set_viewport_size({"width": 1440, "height": 900}); r["tallest"] = P.evaluate("()=>Object.keys(FOE_ART).every(k=>PX_BODY[k].top<=80)")
     P.keyboard.press("q"); P.wait_for_timeout(400); P.locator(".hub-cta").click(); P.wait_for_timeout(2300)
     SC = [("normal", 1, 0), ("normal", 6, 1), ("normal", 10, 1), ("endless", 7, 0), ("endless", 20, 1), ("hunt_atk", 1, 1), ("hunt_def", 1, 1), ("hunt_spd", 1, 1), ("season", 1, 1), ("pvp", 1, 0)]
     for w, h in ((1440, 900), (844, 390), (667, 375)):
@@ -2277,13 +2270,13 @@ def t_v114c(g):
     INSIDE = "s=>{const e=document.querySelector(s);if(!e)return 'none';const b=e.getBoundingClientRect();return b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1}"
     for w, h in ((1440, 900), (1366, 650), (1280, 600), (1024, 768), (844, 390), (667, 375)):
         P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(250); o = []; narrow = h <= 500 or w <= 700; box = ".hb-sheetp" if narrow else ".sea-p"
-        if narrow: o.append(P.locator(".sea-d").count() == 0); P.locator(".sea-tg").click(); P.wait_for_timeout(250); o.append(P.locator(".sea-d").count() == 1 and P.evaluate(INSIDE, box)); P.locator(".hb-sheetp [data-close]").first.click(); P.wait_for_timeout(200); o.append(P.locator(".sea-d").count() == 0)
+        if narrow: o.append(P.locator(".sea-px").count() == 0); P.locator(".sea-tg").click(); P.wait_for_timeout(250); o.append(P.locator(".sea-px").count() == 1 and P.evaluate(INSIDE, box)); P.locator(".hb-sheetp [data-close]").first.click(); P.wait_for_timeout(200); o.append(P.locator(".sea-px").count() == 0)
         else: o.append(P.locator(".sea-p").count() == 1 and P.evaluate(INSIDE, box))   # v1.1.5: on a computer the boss always stands beside the table
         o.append(P.evaluate("()=>[...document.querySelectorAll('.hb-row .hb-sets')].every(e=>e.children.length===6&&e.scrollWidth<=e.clientWidth+1&&[...e.children].every(c=>c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1))&&[...document.querySelectorAll('.hb-row')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)"))
         P.locator(".hb-row").nth(1).click(); P.wait_for_timeout(250); o.append(P.evaluate(INSIDE, ".hb-sheetp" if narrow else ".hb-detp"))
         (P.locator(".hb-sheetp [data-close]") if narrow else P.locator(".hb-row").nth(1)).first.click(); P.wait_for_timeout(200); o.append(P.locator(".hb-detp,.hb-sheetp").count() == 0)
         # v1.1.6e: the first three on a podium where there is room, as rows elsewhere; nobody is shown twice or left out
-        o.append(P.evaluate("w=>{const c=[...document.querySelectorAll('.pod-c')],r=document.querySelectorAll('.hb-list .hb-row').length,B=e=>e.getBoundingClientRect();if(w<1101)return c.length===0&&r===8&&document.querySelectorAll('.hb-list .hb-top3').length===3;return c.length===3&&r===5&&c.map(e=>e.querySelector('.hb-rank').textContent).join('')==='123'&&c.every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)&&B(c[0]).top<B(c[1]).top&&B(c[1]).left<B(c[0]).left&&B(c[0]).left<B(c[2]).left&&B(document.querySelector('.hb-list')).height>90}", w))
+        o.append(P.evaluate("w=>{const c=[...document.querySelectorAll('.pod-c')],r=document.querySelectorAll('.hb-list .hb-row').length,B=e=>e.getBoundingClientRect();if(w<1101)return c.length===0&&r===8&&document.querySelectorAll('.hb-list .hb-top3').length===3;return c.length===3&&r===5&&c.map(e=>e.querySelector('.hb-rank').textContent).join('')==='123'&&c.every(e=>[...e.children].every(x=>B(x).right<=B(e).right+1&&B(x).bottom<=B(e).bottom+1))&&B(c[0]).top<B(c[1]).top&&B(c[1]).left<B(c[0]).left&&B(c[0]).left<B(c[2]).left&&B(document.querySelector('.hb-list')).height>90}", w))
         if w >= 1101: P.locator(".pod-c").first.click(); P.wait_for_timeout(200); o.append(P.locator(".hb-detp .hb-stats").count() == 1 and "Khang 0" in P.locator(".hb-detp").inner_text()); P.locator(".pod-c").first.click(); P.wait_for_timeout(200)
         r[f"board{w}"] = all(x is True for x in o) or o
         # Hunt: every step of every set, the Start button in sight
@@ -2408,7 +2401,7 @@ def t_v114e(g):
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,mode:'normal',endlessAt:3,stage:10,phase:'victory'}"); P.wait_for_timeout(500); P.get_by_role("button", name="Play Endless").click(); P.wait_for_timeout(1200); r["from story"] = (run()["mode"], run()["stage"]) == ("endless", 3)
     # v1.1.6: the second button opens the stage window; it stands on the best stage, and "Climb from here" goes on from there
     set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(300); home(); abandon(); b = P.locator(".mc-best"); r["best button"] = b.count() == 1 and cta().strip().endswith("Stage 3")
-    b.click(); P.wait_for_timeout(300); r["window on best"] = "Stage 34" in P.locator(".stp-n b").inner_text(); P.get_by_role("button", name="Climb from here").click(); P.wait_for_timeout(1800); r["from best"] = run()["stage"] == 34; set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400); home(); abandon(); r["one again"] = cta().strip().endswith("Stage 34"); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400)
+    b.click(); P.wait_for_timeout(300); r["window on best"] = "Stage 34" in P.locator(".stp-wt").inner_text(); P.get_by_role("button", name="Climb from here").click(); P.wait_for_timeout(1800); r["from best"] = run()["stage"] == 34; set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400); home(); abandon(); r["one again"] = cta().strip().endswith("Stage 34"); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(1500); set_run(g, "return {...r,phase:'combat',hp:r.maxHp,pCR:100}"); P.wait_for_timeout(400)
     # past the old best the two are one again
     set_run(g, "return {...r,stage:35}"); P.wait_for_timeout(300); home(); abandon(); r["new best"] = cta().strip().endswith("Stage 35") and sv()["achievements"]["endlessBest"] == 35
     r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Endless then goes on from the new run. You can still go back to any stage you have reached with “Choose a stage”.'].filter(x=>!(x in I18N_VI))") == []
@@ -2613,18 +2606,17 @@ def t_v116(g):
       const art=(id,plan)=>{const s=SCHOOL_MAP[id];return{...makeMartialItem(1,'normal'),schoolId:id,moves:s.moves.map(m=>({...m})),baseMoves:s.moves.map(m=>({...m})),plan}};const pl=art('thunder').moves,was=oldArrange(pl);
       const q=migrateSave({...newPlayer('fire'),bal:1,martial:art('thunder',was),inventory:[art('thunder',{order:[0,1,2],freq:['ai','boss','never']})]});o.plans=q.martial.plan===undefined&&q.inventory[0].plan.freq[1]==='boss'&&migrateSave({...q,bal:2,martial:art('thunder',was)}).martial.plan!==undefined;return o}"""))
     # the ink of a skill waits in the middle before a milestone, whichever branch was chosen earlier, and then runs through the chosen one
-    tip = []
-    for lv, pick in (([4, 9, 14], 1), ([4, 9, 14], 0), ([5, 10, 15], 1), ([5, 10, 15], 0)):
-        P.evaluate("""([k,a,pick])=>{const p=JSON.parse(localStorage.getItem(k)),tb=martialBranches(p.martial),b=SCHOOL_MAP[p.martial.schoolId].moves;p.martial.moves=b.map((x,i)=>{const br={};[5,10,15].forEach(L=>{if(a[i]>=L)br[L]=tb[i][L][pick].n});return levelMove(x,i,a[i],br,tb)});localStorage.setItem(k,JSON.stringify(p));window.homaMoving=true}""", [k, lv, pick]); up(); P.keyboard.press("e"); P.wait_for_timeout(500)
-        tip.append(P.evaluate("()=>[...document.querySelectorAll('.ma-cv')].map(c=>{const y=+c.querySelector('circle.ink-c').getAttribute('cy')-c.offsetHeight/2;return Math.abs(y)<5?0:Math.sign(y)})"))
+    tip = P.evaluate("""()=>[[[4,9,14],1],[[4,9,14],0],[[5,10,15],1],[[5,10,15],0]].map(([a,pick])=>a.map(lv=>{let y=0;const g={fillStyle:'',fillRect:(x,t,w,h)=>{y=t+h/2}};pxFlow({w:600,h:201},lv,L=>lv>=L?pick:-1,100,45)(g,200,67,()=>'#888888',3);y=y*3-100;return Math.abs(y)<6?0:Math.sign(y)}))""")
     r["ink waits"] = tip == [[0, 0, 0], [0, 0, 0], [1, 1, 1], [-1, -1, -1]] or tip
     # a strong hero whose climb stands at 40
     P.evaluate("""k=>{const p=JSON.parse(localStorage.getItem(k));p.storyCleared=true;p.cl=100;p.masteryLv=100;p.achievements.endlessBest=62;p.endlessAt=40;p.martial.rarity='mythic';const tb=martialBranches(p.martial),b=SCHOOL_MAP[p.martial.schoolId].moves;p.martial.moves=b.map((x,i)=>levelMove(x,i,15,{},tb));
       p.equips=EQUIP_SLOTS.map((s,i)=>{const e=makeEquip(60,'endless',{slot:s.id,rarity:'mythic',setId:'dragon'});e.id='w'+i;e.level=15;return e});localStorage.setItem(k,JSON.stringify(p));localStorage.setItem('homa_speed','2');
       const t=JSON.parse(localStorage.getItem('homa_tel'));Object.assign(t,{l1:'yes',l2:'yes',v1:TEL_VER,v2:TEL_VER,ce:'2026-12-22b'});localStorage.setItem('homa_tel',JSON.stringify(t));window.homaMoving=true}""", k); up()
-    P.locator(".mc-best").click(); P.wait_for_timeout(250); st = lambda: int(P.locator(".stp-n b").inner_text().split()[-1]); r["opens on best"] = st() == 62
+    P.locator(".mc-best").click(); P.wait_for_timeout(250); st = lambda: int(P.locator(".stp-wt").inner_text().split()[-1]); r["opens on best"] = st() == 62
     P.locator(".stp-d").nth(5).click(); r["boots"] = st() == 56 and P.locator(".stp-d.is-sel").count() == 1
-    P.locator(".stp-n button").first.click(); P.locator(".stp input[type=range]").fill("3"); r["slider"] = st() == 3 and P.locator(".stp-d.is-sel").count() == 0
+    r["row"] = P.locator(".stp-c").count() == 10 and P.locator(".stp-c.is-sel").count() == 1
+    for _ in range(5): P.locator(".stp-p>.btn").first.click()
+    P.locator(".stp-c").nth(2).click(); r["slider"] = st() == 3 and P.locator(".stp-d.is-sel").count() == 0
     fit = []
     for w, h in [(740, 360), (844, 390), (1024, 768), (1440, 900)]:
         P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(120); b = P.locator(".stp").bounding_box(); q = P.locator(".stp .win-f .btn:not(.seg .btn)--primary").bounding_box()
@@ -2903,9 +2895,8 @@ def t_v116i(g):
 def t_v117e(g):
     """v1.1.7e: every skill has a painting and shows it in battle; a fusion says what came of it, a locked art is warned about first"""
     P = g.page; r = {}; g.create_char()
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "fx")
-    ids = P.evaluate("()=>MARTIAL_SCHOOLS.flatMap(s=>s.moves.map(m=>[m.name,skillPic({name:m.name,id:'x'})]))"); r["36 paintings"] = len(ids) == 36 and len({x[1] for x in ids}) == 36 and all(x[1] and os.path.exists(os.path.join(here, x[1] + ".webp")) for x in ids) or str(ids)
-    r["others"] = all(os.path.exists(os.path.join(here, n + ".webp")) for n in ("bits", "foe", "star", "stun"))
+    ids = P.evaluate("()=>MARTIAL_SCHOOLS.flatMap(s=>s.moves.map(m=>[m.name,skillPic({name:m.name,id:'x'})]))"); r["36 paintings"] = len(ids) == 36 and len({x[1] for x in ids}) == 36 and P.evaluate("l=>l.every(k=>PXF.ART[k]&&/^data:image/.test(PXSK.url(k)))&&new Set(l.map(k=>PXSK.url(k))).size===36", [x[1] for x in ids]) or str(ids)
+    r["others"] = P.evaluate("()=>['up','down','heal','shield','stun'].every(k=>PXF.ST[k])&&['stun','shield'].every(k=>PXF.KEEP[k])")
     P.evaluate("""()=>{const p=loadFromLS();p.storyCleared=true;p.cl=60;p.achievements.endlessBest=30;p.inventory=['thunder','flame','iron','poison','star','blood'].map((s,i)=>({...plainArt(s,{rarity:'epic'}),type:'martial',id:'a'+i,locked:s==='iron'}));saveToLS(p)}""")
     P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(1200); P.keyboard.press("e"); P.wait_for_timeout(500); P.locator(".ma-tabs [role=tab]", has_text="Fusion").click(); P.wait_for_timeout(200)
     names = lambda: P.evaluate("()=>loadFromLS().inventory.filter(x=>x.type==='martial').map(x=>x.id)")
@@ -2923,10 +2914,13 @@ def t_v117e(g):
     r["locked arts"] = fuse("", "", "ok") is True
     # a battle: the painting of the skill that is used is on the field
     P.keyboard.press("q"); P.wait_for_timeout(400); P.locator("[data-mode=endless]").first.click(); P.wait_for_timeout(2300)
-    P.evaluate("()=>{window.__fx=[];new MutationObserver(l=>l.forEach(x=>x.addedNodes.forEach(n=>n.classList?.contains('is-skill')&&__fx.push(n.className)))).observe(document.body,{childList:true,subtree:true})}"); set_run(g, "r.maxHp=1e7;r.hp=1e7;r.autoMode=true;return r")
-    try: P.wait_for_function("()=>__fx.length", timeout=20000)
-    except Exception: pass
-    r["layers"] = P.locator(".fx-back").count() == 2 and P.locator(".fx-front").count() == 1; r["painted"] = P.evaluate("()=>__fx.length") > 0 or str(P.evaluate("()=>[document.querySelectorAll('.unit').length,matchMedia('(prefers-reduced-motion:reduce)').matches]")) + str(g.state()["run"]["phase"])
+    P.evaluate("()=>{window.__fx=[]}"); set_run(g, "r.maxHp=1e7;r.hp=1e7;r.autoMode=true;return r")
+    # v1.1.7g: the whole field is one canvas (px-field.jsx); PXS.cur is the stage that draws it
+    for _ in range(200):
+        c = P.evaluate("()=>PXS.cur?.cast?.k||''")
+        if c: break
+        P.wait_for_timeout(60)
+    r["layers"] = P.locator(".arena2 canvas.px-field").count() == 1; r["painted"] = c in {x[1] for x in ids} or c == "ps0" or str(c)
     r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'If you use it','In use','← Art in use','The fusion failed','A fused skill hits harder and takes one effect from the second art.'].filter(x=>!I18N_VI[x])") == []
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}

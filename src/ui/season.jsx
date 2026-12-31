@@ -25,12 +25,11 @@ function SeasonDetail({player,onFight,canFight,locked,why,me,over,firstName,onCl
   const reward=<div className="sea-w"><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><div><b>Reward for first place</b>
       <div className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture of its own"}</div></div></div>;
   // v1.1.5: beside the table the boss stands in its own place; onClose = the window of a phone
-  if(!onClose)return <div className="panel sea-p"><div className="sea-sc" style={placeBg("abyss")}><div className="sea-t"><div className="row ai-c gap-2"><b>{SEASON.name}</b><HelpBtn k="b:season"/></div><span className="fs-sm"><span>Season boss</span> · <SeasonLeft/></span></div><img src={`${foeSrc(SEASON.boss,"void")}.webp`} alt="" draggable={false}/></div>
+  if(!onClose)return <div className="panel sea-p"><div className="sea-sc"><PxCover/><div className="sea-t"><div className="row ai-c gap-2"><b>{SEASON.name}</b><HelpBtn k="b:season"/></div><span className="fs-sm"><span>Season boss</span> · <SeasonLeft/></span></div></div>
     <div className="sea-bd"><SeasonOrder/>{reward}</div><SeasonFight {...{onFight,canFight,locked,me,why:paused?null:why}}/></div>;
   const act=<button className="btn btn--primary hb-fight" disabled={!canFight||locked} onClick={onFight}>{locked||!canFight?"🔒 Fight":seaVerb()}</button>;
   return <Win title={SEASON.name} size="xl" cls="hb-sheetp" help="b:season" head={<span className="fs-sm c-2"><SeasonLeft/></span>} onClose={onClose} foot={act} note={<SeasonBest me={me} why={why}/>}>
-    <div className="sea-d"><div className="sea-1"><span className="sea-pic"><img src={`${foeSrc(SEASON.boss,"void")}.webp`} alt="" draggable={false}/></span>{reward}</div>
-    <div className="sea-2"><SeasonOrder/></div></div></Win>}
+    <div className="sea-px"><span className="sea-cv"><PxCover/></span><div className="sea-2"><SeasonOrder/>{reward}</div></div></Win>}
 // v1.1.6g: the winner hears of it on the main menu. The picture used to wait until the Hero Board tab was opened
 function WonModal({player,onClose,onPicture}){return <Win title="First place of the season" size="s" role="alertdialog" onClose={onClose} foot={<React.Fragment><button className="btn" onClick={onClose}>Close</button><button className="btn btn--primary" onClick={onPicture}>Choose a picture</button></React.Fragment>}>
   <div className="row gap-3 ai-c"><span className="sea-wp won-pic"><Avatar av="s:s1" elem={player.elemId}/></span><p className="f1"><b data-notr className="mb-1">{`${player.heroName} #${player.heroCode}`}</b><br/><span>Nobody dealt more damage to the season boss. The picture for first place is yours.</span></p></div></Win>}

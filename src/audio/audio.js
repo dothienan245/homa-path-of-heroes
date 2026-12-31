@@ -60,7 +60,7 @@ const SFX=(()=>{
   // skills. use() comes first and names the skill; skill(), hit() and crit() follow in the same breath and say how it went
   const picOf=k=>k==="ps3"&&!seen.clone?"ps0":k,file=k=>"art/"+k;                                       // without a shadow the third skill of the Phantom calls one
   const now=()=>performance.now(),fresh=()=>cur&&now()-cur.t<250?cur:null;                               // the skill this moment belongs to
-  const blowIn=k=>{const ms=k.endsWith("3")?seen.fast?360:700:seen.fast?270:480;return ms*.21/1000};       // when its painting is at its strongest (fxFramesSkill)
+  const blowIn=k=>PX_PACE[seen.fast?"fast":seen.slow?"hand":"auto"][/3$|^ps0/.test(k)?3:1][0]/1000;       // when its picture lands (px-field.jsx)
   const cast=(k,gain,wait)=>{const from=Math.max(0,SFX_BLOW(k)-blowIn(k)),v=play(file(k),gain,gSfx,.985+Math.random()*.03,{wait:Math.max(0,blowIn(k)-SFX_BLOW(k))+(wait||0),from,len:seen.fast?k.endsWith("3")?.5:.34:0});return v};
   const speak=crit=>{const c=cur;if(!c||!c.k)return false;if(c.said){if(crit)play("art/crit",.8,gSfx,1,{wait:blowIn(c.k)});return true}c.said=true;
     if(voice)try{voice.g.gain.cancelScheduledValues(ctx.currentTime);voice.g.gain.setTargetAtTime(0,ctx.currentTime,.045)}catch(e){}   // the skill before this one makes room
@@ -86,7 +86,7 @@ const SFX=(()=>{
     prepare:martial=>{if(!ready()||!martial)return;(martial.moves||[]).forEach(m=>{const k=skillPic(m);if(k){load(file(k));if(k==="ps3")load(file("ps0"))}})},
     see:run=>{seen={fast:run?.autoSpeed===2,slow:run?.autoSpeed!==2&&!run?.autoMode,clone:(run?.clone?.hp||0)>0,mine:run?.martial?.moves,foe:run?.ghost?.martial?.moves}},                 // the pace and the shadow, as they were before the next skill
     rival:k=>{if(ready()&&k)cast(k,.8,answer())},                                                                                // the other hero in a duel strikes with its own art
-    hurt:()=>{const a=answer();fire("art/hurt",false,a?a+(seen.fast?.04:.07):seen.fast?.095:.19)},shield:()=>fire("shield"),
+    hurt:()=>fire("art/hurt",false,(PXS.hurtIn||120)/1000),shield:()=>fire("shield"),
     kill:()=>{const c=fresh();fire("kill",false,c&&c.k?blowIn(c.k)+.06:0)},
     die:()=>fire("death"),levelUp:()=>fire("level"),loot:()=>fire("loot"),rare:()=>fire("rare"),boss:()=>fire("boss"),
     wave:()=>{const c=fresh();fire("wave",false,c&&c.k?seen.fast?.25:.5:0)},stage:()=>{const c=fresh();fire("stage",false,c&&c.k?seen.fast?.25:.5:0)},

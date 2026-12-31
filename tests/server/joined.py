@@ -42,7 +42,7 @@ try:
     s, b, h = call("/"); check("the game's page", s == 200 and b == open(os.path.join(ROOT, "index.html"), "rb").read() and h.get("x-content-type-options") == "nosniff", (s, len(b), h))
     s, b, h = call("/assets/lib/react-18.3.1.min.js"); check("libraries are kept for a year", s == 200 and h["cache-control"] == "public, max-age=31536000, immutable" and "javascript" in h["content-type"], h)
     s, b, h = call("/version.json"); check("the version file, never kept", s == 200 and json.loads(b)["v"] == ver and h.get("cache-control") == "no-store", (s, b, h))
-    s, b, h = call("/assets/lib/noto-serif-vietnamese-400-normal.woff2"); check("the font", s == 200 and b[:4] == b"wOF2", (s, h))
+    s, b, h = call("/assets/lib/be-vietnam-pro-vietnamese-500-normal.woff2"); check("the font", s == 200 and b[:4] == b"wOF2", (s, h))
     s, b, h = call("/here.json"); check("the old page still finds the new one", s == 200 and json.loads(b)["game"] == "path-of-heroes" and h.get("access-control-allow-origin") == "https://dothienan245.github.io", (s, h))
     for x in ["/server/worker.js", "/server/worker.src.js", "/src/files.json", "/CLAUDE.md", "/wrangler.jsonc", "/tests/server/joined.py", "/nothing", "/.git/config", "/package.json"]:
         s, b, h = call(x); check("not published: " + x, s == 404, (s, b[:80]))
@@ -71,7 +71,7 @@ try:
             return g, r, bad
         g, r, bad = play(os.path.join(ROOT, "index.html"), "new", 8765, TEL)
         check("a hero enters the board, its copy is kept and found again", r["j"].get("ok") == 1 and r["j"]["status"] == "ok" and r["s"] == 1 and r["f"] and not bad, (r, bad))
-        f = g.page.evaluate("""async tel=>{const L=t=>document.fonts.load('16px "Noto Serif"',t),a=await L('Đường'),b=await L('abc');
+        f = g.page.evaluate("""async tel=>{const L=t=>document.fonts.load('16px "HoMa Chu"',t),a=await L('Đường'),b=await L('abc');
           return[a.length,b.length,[...a,...b].every(x=>x.status==='loaded'),performance.getEntriesByType('resource').map(x=>x.name).filter(x=>!x.startsWith('http://homa.test/')&&!x.startsWith(tel))]}""", TEL)
         check("the font is the game's own, nothing comes from another site", f[0] >= 2 and f[1] == 1 and f[2] and not f[3], f)
         check("no newer version, no notice", g.page.locator(".new-ver").count() == 0); check("no errors", not [e for e in g.errors if "Failed to load" not in e], g.errors[:3]); g.close()

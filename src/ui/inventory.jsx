@@ -30,9 +30,13 @@ function WornBox({run,fi,locked,onUneq,onToggleLock,onSelectForUpgrade,onClose})
       <button className={`btn btn--s ${it.locked?"c-hp":""}`} disabled={locked} onClick={()=>onToggleLock(fi)}>{it.locked?"🔓 Unlock":"🔒 Lock"}</button>
       <button className="btn btn--s btn--danger" disabled={locked} onClick={()=>onUneq(fi)}><span className="ph-x">✕ </span><span>Unequip</span></button></div>
   </div>}
+// kiểu pixel, từ máy tính bảng trở lên: mỗi bộ là một bảng nhỏ ghi đủ các mốc, mốc đã đạt thì sáng. Chỗ này luôn được giữ sẵn cho ô chi tiết nên không để trống
+function PxSetList({L}){return <div className="set-list px-sl">{L.length?L.map(x=><div key={x.id} className={`psl${x.got?" on":""}`}><div className="psl-h"><span className="ico">{x.st.icon}</span><b>{x.st.name}</b><span className="psl-n" data-notr>{`${x.c}/${Math.max(...x.steps)}`}</span></div>
+  {x.steps.map(k=><div key={k} className={`psl-r${k<=x.c?" on":""}`}><span className="psl-p" aria-hidden="true">{Array.from({length:k},(_,i)=><i key={i} className={i<x.c?"on":""}/>)}</span><b>{`${k} pieces`}</b><span>{x.st["b"+k].desc}</span></div>)}</div>):<div className="c-2">No set pieces worn</div>}</div>}
 function SetList({run}){
   const n={};run.equips.forEach(e=>{if(e&&e.setId)n[e.setId]=(n[e.setId]||0)+1});
-  const L=Object.entries(n).map(([id,c])=>{const st=SET_MAP[id];const steps=[2,3,4,6].filter(k=>st&&st["b"+k]);return{id,st,c,got:steps.filter(k=>k<=c).pop(),nx:steps.find(k=>k>c)}}).filter(x=>x.st).sort((a,b)=>(b.got||0)-(a.got||0)||b.c-a.c);
+  const L=Object.entries(n).map(([id,c])=>{const st=SET_MAP[id];const steps=[2,3,4,6].filter(k=>st&&st["b"+k]);return{id,st,c,steps,got:steps.filter(k=>k<=c).pop(),nx:steps.find(k=>k>c)}}).filter(x=>x.st).sort((a,b)=>(b.got||0)-(a.got||0)||b.c-a.c);
+  if(window.innerHeight>500)return <PxSetList L={L}/>;
   return <div className="set-list"><div className="wb-t">Gear sets</div>{L.length?L.map(x=>{const b=x.st["b"+(x.got||x.nx)];return <div key={x.id} className={`sl${x.got?" on":""}`}><span className="ico">{x.st.icon}</span><b>{x.st.name}</b><span className="sl-n" data-notr>{`${x.c}/${x.got&&!x.nx?x.got:x.nx}`}</span><span className="sl-d">{!x.got&&<span className="sl-w">{`From ${x.nx} pieces:`}</span>} <span>{b?.desc||""}</span></span></div>}):<div className="c-2">No set pieces worn</div>}</div>}
 function EquipPanel({run,series,onUneq,onEquip,tip,locked,onToggleLock,onSelectForUpgrade,onSelChange}){
   const[shown,setShown]=useState(null);const first=useRef(true);useEffect(()=>{if(first.current){first.current=false;return}onSelChange&&onSelChange()},[shown]);
@@ -46,7 +50,7 @@ function EquipPanel({run,series,onUneq,onEquip,tip,locked,onToggleLock,onSelectF
     {locked&&<div className={`fs-sm c-2 gd-wait${series?" ph-x":""}`}>{series?"Look and compare; gear changes wait until the series ends":"In combat: gear changes wait until the wave ends"}</div>}
     <div className="gd-main">
       <div className="gd-col">{PD_L.map(cell)}</div>
-      <div className="gd-fig"><HeroPic elem={run.elemId}/></div>
+      <div className="gd-fig"><PxHero elem={run.elemId} pad={.9}/></div>
       <div className="gd-col">{PD_R.map(cell)}</div>
     </div>
     <div className="gd-low">{fi>=0?<WornBox run={run} fi={fi} locked={locked} onUneq={onUneq} onToggleLock={onToggleLock} onSelectForUpgrade={onSelectForUpgrade} onClose={()=>setShown(null)}/>
@@ -77,7 +81,7 @@ function ItemsList({run,onUse,locked}){
   rows.push({k:"reset",icon:"🔮",name:"Attunement Stone",n:run.resetPills||0,where:"Joins another faction"});
   return <div className="items-list">
     {rows.map(r=><div key={r.k} className={`inset item-row${r.n?"":" none"}`}>
-      <span className="item-ic big">{r.icon}</span><span className="item-n"><b>{r.name}</b><span className="fs-xs c-2">{r.where}</span></span>
+      <span className="item-ic big"><ItIc k={r.k} icon={r.icon}/></span><span className="item-n"><b>{r.name}</b><span className="fs-xs c-2">{r.where}</span></span>
       <span className="item-c">{`×${r.n}`}</span>{r.act?<button className="btn btn--sm" onClick={r.act.f}>{r.act.l}</button>:<span className="item-pad"/>}
     </div>)}
     <div className="inset item-row"><span className="item-ic big">⚒</span><span className="item-n"><b>Upgrade dust</b><span className="fs-xs c-2">Raises gear</span></span>
