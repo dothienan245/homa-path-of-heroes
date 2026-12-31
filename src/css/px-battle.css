@@ -10,7 +10,7 @@
 [data-style="pixel"] .btn:active{box-shadow:inset 2px 2px 0 rgba(0,0,0,.45)!important}
 [data-style="pixel"] .btn--primary{background:#ffcf5c!important;color:#241503!important;border-color:#7a4c0c!important;box-shadow:inset 2px 2px 0 #fff0b8,inset -2px -2px 0 #c98a24!important}
 [data-style="pixel"] .panel{border:2px solid var(--line-strong)!important;box-shadow:inset 0 0 0 2px #120e22!important;background-image:none!important}
-[data-style="pixel"] .world::before,[data-style="pixel"] .world::after,[data-style="pixel"] .ar-bg{display:none!important}
+[data-style="pixel"] .world::before,[data-style="pixel"] .world::after{display:none!important}
 .px-field{display:none}[data-style="pixel"] .px-field{display:block;position:absolute;left:0;top:0;z-index:1;image-rendering:pixelated;pointer-events:none}
 [data-style="pixel"] .arena2{border:2px solid var(--line-strong);background:#2f2c48}
 [data-style="pixel"] .unit .u-sprite{visibility:hidden}[data-style="pixel"] .unit::before{display:none!important}[data-style="pixel"] .unit.clone{opacity:1}
@@ -25,14 +25,14 @@
 [data-style="pixel"] :is(.uh-n,.bb-h,.bb-f,.flash,.wave-banner,.clone-h){text-shadow:1px 1px 0 #0c0818,-1px 1px 0 #0c0818,1px -1px 0 #0c0818,-1px -1px 0 #0c0818!important}
 [data-style="pixel"] .tgt-m{filter:drop-shadow(1px 1px 0 #0c0818)}
 /* trang chơi thử */
-.dm-start,.dm-over{position:fixed;inset:0;display:grid;place-items:center;padding:14px;overflow:auto;z-index:60}.dm-over{background:rgba(12,8,24,.6)}
-.dm-box{width:min(760px,100%);background:var(--panel);border:2px solid var(--line-strong);box-shadow:inset 0 0 0 2px #120e22;padding:18px 20px;display:grid;gap:10px;font-size:19px}.dm-over .dm-box{width:auto;justify-items:center}
-.dm-box h1{font-size:34px;margin:0;line-height:1.05}.dm-box h2{font-size:21px;margin:4px 0 0;color:var(--gold)}.dm-box p{margin:0;color:var(--text-2)}
-.dm-arts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dm-arts .btn,.dm-go .btn{min-height:42px;font-size:19px;padding:2px 10px;line-height:1.05}.dm-arts .btn[aria-pressed=true]{border-color:var(--gold)!important;color:var(--gold)}.dm-go{display:flex;flex-wrap:wrap;gap:8px}
-.dm-nav{display:flex!important;gap:6px;flex-wrap:nowrap}.dm-nav .btn{font-size:18px;padding:2px 12px;min-height:38px;line-height:1.05}
-.dm-note{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;display:flex;gap:10px;align-items:baseline;background:var(--panel);border:2px solid var(--line-strong);padding:5px 14px;font-size:20px;white-space:nowrap}.dm-note i{font-style:normal;color:var(--text-3)}.dm-note b{color:var(--gold)}
-@media(max-height:500px){.dm-box{padding:10px 14px;gap:6px;font-size:16px}.dm-box h1{font-size:25px}.dm-box h2{font-size:17px;margin:0}.dm-arts{grid-template-columns:repeat(6,minmax(0,1fr))}.dm-arts .btn,.dm-go .btn{font-size:15px;min-height:36px;padding:2px 6px}.dm-nav{flex-direction:column}.dm-nav .btn{font-size:14px;padding:2px 4px;min-height:34px;white-space:normal}.dm-note{font-size:16px;bottom:6px;padding:3px 10px}}
-@media(max-width:600px){.dm-arts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+
+
+
+
+
+
 
 /* tên chiêu nằm trên đầu nhân vật, dưới thanh boss, không đè lên chỗ trúng đòn */
 [data-style="pixel"] .arena2 .flash:not(.small){top:var(--cy,31%)!important;left:max(var(--cx,21%),84px)!important;transform:translate(-50%,-100%)!important;animation:none!important;background:none!important;padding:0!important;font-size:24px!important;opacity:1!important}

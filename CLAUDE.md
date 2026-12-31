@@ -33,6 +33,7 @@ cd tests/e2e && npm install && pip install playwright && python3 -m playwright i
 python3 tests/e2e/tests.py              # toàn bộ, khoảng 15 phút: chạy nền, ghi ra file
 python3 tests/e2e/tests.py "1.1.5b"     # chỉ các mục có tên chứa chuỗi này
 python3 tests/e2e/press.py              # bấm và nhấn giữ mọi thứ ở mọi màn hình, khoảng 12 phút: chạy trước mỗi lần phát hành
+python3 tests/e2e/fit.py                # đo xem có gì rời khung, bị cắt, bị che: 19 cỡ màn hình, mọi tab, cửa sổ, sân đấu; chọn bớt bằng: fit.py tabs 1366x625 vi full
 python3 tests/e2e/move.py               # chuyển từ trang cũ sang trang mới
 npm run test:engine                     # trận mẫu, trận hai người, đánh lại từng phần: khoảng 1 phút, chạy sau mọi lần sửa src/engine hay src/data
 node tools/art_table.js 24              # bảng thắng thua giữa các công pháp (thêm --fused --foes=8 cho công pháp dung hợp)
@@ -66,7 +67,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 | `src/state/` | Bản lưu, túi đồ, chuyển đổi save cũ |
 | `src/engine/source.js` | Vé: máy chủ cấp hạt giống, mọi trận và món rơi suy ra từ đó; máy chủ rút lại món đồ và đánh lại trận |
 | `src/ui/series.jsx` | Chuỗi đánh lại chạy ngầm: cửa sổ nhỏ, dòng thu gọn, thông báo bị gỡ khỏi bảng |
-| `src/ui/px-*.js(x)`, `src/css/px-*.css` | **Toàn bộ hình pixel, vẽ bằng mã, không có tệp ảnh** (từ v1.1.7g). `px-kit` bộ vẽ và bảng màu; `px-foes`, `px-bosses`, `px-hollow`, `px-lords`, `px-bodies` thân quái, boss, nhân vật; `px-portraits` sáu ảnh hồ sơ; `px-gear` trang bị; `px-fx` 36 chiêu và hiệu ứng; `px-skills`, `px-icons` biểu tượng; `px-field` sân đấu; `px-ui` khung, đường ải, nơi chốn. CSS: `px-battle`, `px-ui`, `px-layout` (bố cục, nạp sau cùng) |
+| `src/ui/px-*.js(x)`, `src/css/px-*.css` | **Toàn bộ hình pixel, vẽ bằng mã, không có tệp ảnh** (từ v1.1.7g). `px-kit` bộ vẽ và bảng màu; `px-foes`, `px-bosses`, `px-hollow`, `px-lords`, `px-bodies` thân quái, boss, nhân vật; `px-portraits` sáu ảnh hồ sơ; `px-gear` trang bị; `px-fx` 36 chiêu và hiệu ứng; `px-skills`, `px-icons` biểu tượng; `px-field` sân đấu; `px-ui` khung, đường ải, nơi chốn. CSS: `px-battle`, `px-ui`, `px-layout` (bố cục), `px-low` (màn thấp, nạp sau cùng) |
 | `src/ui/battle-fx.jsx` | So hai trạng thái của trận để biết ai vừa làm gì (`battleMarks`), dùng cho cả hình lẫn tiếng |
 | `tools/pixel/` | Phông biểu tượng: vẽ trong `marks.txt`, dựng bằng `python3 tools/pixel/font.py` ra `assets/lib/homa-pixel*.woff2` và `px-font.css` |
 | `tools/music/` | Bản phối nhạc (`player.js`) và tiếng nhạc cụ. `python3 tools/music_render.py` dựng ra `assets/audio/music/*.mp3`; game chỉ phát tệp đã dựng |
@@ -76,7 +77,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 | `server/worker.src.js` | Mã máy chủ. `server/schema.sql` là lược đồ, `queries.sql` là các câu hỏi hay dùng |
 | `index.html`, `server/worker.js` | **File sinh ra, không sửa tay**, nhưng có commit |
 | `assets/lib/` | React 18.3.1, phông Be Vietnam Pro và phông biểu tượng pixel (Handjet cho tiêu đề nằm sẵn trong `px-battle.css`). Noto Serif chỉ còn cho tab v1.1.7f. Trình duyệt giữ một năm: đổi nội dung thì **đổi tên tệp** |
-| `assets/` | Ảnh, âm thanh, phông biểu tượng (`tools/icon_marks.py` dựng từ `tools/marks/`) |
+| `assets/` | Âm thanh, phông chữ và phông biểu tượng, biểu tượng ứng dụng. Không còn ảnh nào của game |
 | `docs/GAME_DEV_NOTES.md` | Sổ tay lịch sử. Mục 11 tả hiện trạng tại v1.1.4b; phần mới hơn xem nhật ký trong game và file này |
 
 ## Quy tắc kỹ thuật dễ vấp
@@ -112,7 +113,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 ## Quy tắc thiết kế
 
 - Đây là game chữ: **chỉ hiện thông tin thật sự quan trọng**, không thêm dòng giải thích điều người chơi tự hiểu.
-- Bố cục phải dùng được trên máy tính và điện thoại; điện thoại **chỉ chơi ngang**. Kiểm tra bằng ảnh chụp cả hai, tối thiểu 1440×900 và 844×390, thêm 1024×768 cho máy tính bảng.
+- Bố cục phải dùng được trên máy tính và điện thoại; điện thoại **chỉ chơi ngang**. Kiểm tra bằng ảnh chụp cả hai, tối thiểu 1440×900, **1366×625** và 844×390, thêm 1024×768 cho máy tính bảng. Laptop 1366×768 chỉ còn cao khoảng 625 khi trừ thanh trình duyệt; v1.1.7g từng để nút Cửa hàng và nút Mặc rơi khỏi khung vì chỉ thử 1440×900. Đo bằng `tests/e2e/fit.py`.
 - **Không đổi tên công pháp và chiêu thức.** Hỏi trước khi tạo hiệu ứng mới.
 - Game khác (Vạn Kiếp Tu Tiên, Epic Seven, Civilization VI…) chỉ để học nguyên tắc, không chép chữ, hình hay số.
 - Hai giao diện màu: Giấy Dó (mặc định, sáng) và Kim Dạ (tối). Màu lấy từ biến trong `src/css/tokens.css` và `theme.css`.
@@ -151,9 +152,15 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (31/12/2026, v1.1.7g)
+## Hiện trạng (31/12/2026, v1.1.7h)
 
-- v1.1.7g: **cả game chuyển sang pixel, bỏ thuỷ mặc** (Ân quyết 31/12). `data-style="pixel"` nằm sẵn trong `page.html` và chỉ là tiền tố của các luật CSS, không còn công tắc. Ảnh thuỷ mặc (`assets/hero`, `foe`, `fx`, `bg`, `gear`, `avatar`), phông Noto Serif và các công cụ nhập ảnh (`tools/*_import.py`, `gear_slice.py`) còn giữ cho tab v1.1.7f đang mở, **xoá ở bản sau**.
+- v1.1.7h: **tab mở giữa trận dùng chung đúng một cấu trúc với màn chính** (`.hub-view.hv-<tab>`, không bọc thêm `.view`; chỉ sân đấu có `.view`). Ở v1.1.7g lớp bọc thừa làm tab Nhân vật dài quá màn điện thoại. Mục test "1.1.7h mid battle" canh việc này.
+- v1.1.7h: chuỗi lặp ải đã xong thì mọi tab đều mở được, kết quả chờ ở tab Phiêu lưu (`lastRun`, `leaveOver` trong `app.jsx`). `.px-draw` nằm tuyệt đối, nên **khung chứa nó phải có `position:relative`**: thiếu nó, nền của cửa sổ lặp ải từng phủ kín thanh tab.
+- v1.1.7h: góp ý của người chơi mang đúng phiên bản game; các góp ý cũ hơn đều ghi `1.1.6h` (số của chữ đồng ý), đừng dựa vào đó.
+- v1.1.7h: **khung luôn ôm trọn nội dung** (`src/css/px-low.css`). Màn thấp (501 tới 800 px) thì hình nhỏ lại trước, rồi tới khoảng cách, vẫn thiếu thì cả tab cuộn; không dùng `minmax(0,1fr)` cho hàng chứa nút mà khung không cuộn được.
+- v1.1.7h: sân đấu đo mặt đất theo nút chiêu và thẻ nhân vật. Nút chiêu ẩn khi hết đợt nên đo ra 0: `topOf` trong `px-field.jsx` lấy chỗ nó sẽ đứng. Thêm bảng nào ẩn hiện trên sân thì đi qua hàm đó.
+- v1.1.7h: đã xoá ảnh thuỷ mặc, Noto Serif, phông biểu tượng cũ (`font.css`), nhạc `story`, `endless`, `hunt`, `pvp`, các công cụ nhập ảnh, ba tệp `migrate_1.1.2*`, cùng hàm, lớp CSS và bản dịch không còn ai gọi.
+- v1.1.7g: **cả game chuyển sang pixel, bỏ thuỷ mặc** (Ân quyết 31/12). `data-style="pixel"` nằm sẵn trong `page.html` và chỉ là tiền tố của các luật CSS, không còn công tắc.
 - v1.1.7g: sân đấu là một khung vẽ (`canvas.px-field`), `place()` trong `px-field.jsx` ghi chỗ đứng ra `.unit[data-u]`, nên ô bấm và thẻ tên luôn khớp với hình. `FIELD`, `foeSpot` trong `field.jsx` chỉ còn cho thứ tự lớp. Nhịp hình ở `PX_PACE`; tiếng lấy cùng bảng đó (`blowIn`, `fxLate`).
 - v1.1.7g: thêm quái, chiêu hay bộ trang bị mới thì phải có hình ở `PX_BODY`, `PXF.ART` cùng `PXSK`, hoặc `PXG`; các mục test 1.1.3g, 1.1.3h, 1.1.4, 1.1.7e và 1.1.2d báo khi thiếu.
 - v1.1.7g: đã soát cả sáu tab, gồm Cửa hàng, ở máy tính, máy tính bảng cả hai chiều và điện thoại.
@@ -165,7 +172,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - v1.1.7f: **sáu khung hình** (`src/ui/frames.jsx`, Ân duyệt 30/12). Mỗi hình trên sân thuộc đúng một khung theo cấp bậc rồi theo cỡ: thường nhỏ 1,26×1,2 m, thường lớn 1,83×1,7, nhân vật 1,35×1,8, tinh anh 1,47×2, boss hẹp 3,15×4,2, boss rộng 4,03×4,2. Boss cốt truyện, boss săn và boss mùa là một bậc. Không thêm khung thứ bảy, không đặt cỡ riêng cho từng hình.
 - v1.1.7f: **cửa sổ nhỏ khi lặp ải nằm trên thanh tab**, thay chỗ tab Chiến đấu (`SeriesTab` trong `series.jsx`, Ân yêu cầu 30/12: một chỗ cố định ở mọi tab). Không đặt lại thành ô nổi: nó từng che nút ở bốn tab. Nút “Xem … món mới” (`SeriesNew`) ở hàng bụi của Túi đồ và đầu Kho công pháp.
 - v1.1.7f: **tai thỏ** (`safe.css`, `viewport-fit=cover`). Trang vẽ tới mép; lề lấy từ `--sl`, `--sr`, `--st`, `--sb`, chiều cao dùng `--dvh`, bề ngang dùng `--dvw`: **không viết `100dvh` hay `vw` trong mã mới**. iOS báo lề bằng nhau ở cả hai bên, `data-notch` (`page.html`) cho biết tai thỏ ở bên nào, bên kia chỉ chừa 20 px. Thử bằng CDP `Emulation.setSafeAreaInsetsOverride`; Safari còn thanh địa chỉ thì chỉ cao 320 tới 345 px, phải thử cả cỡ đó.
-- v1.1.7f: **mật độ điện thoại** ở `phone-tight.css`, nạp sau cùng: tab Trang bị là chuẩn, các tab khác theo cùng khoảng cách. Sân đấu (`.rv-battle`) giữ cỡ riêng. Chỉ Túi đồ, Bách khoa và danh sách dài được cuộn. Tab mở giữa trận nằm trong `.view`: tab mới phải tự cao đủ màn (lỗi cũ của Phe phái). Mục test “1.1.7f places” canh các việc này.
+- v1.1.7f: **mật độ điện thoại** ở `phone-tight.css`, nạp sau cùng: tab Trang bị là chuẩn, các tab khác theo cùng khoảng cách. Sân đấu (`.rv-battle`) giữ cỡ riêng. Chỉ Túi đồ, Bách khoa và danh sách dài được cuộn. Mục test “1.1.7f places” canh các việc này.
 - v1.1.7f: đã soát tab Phe phái. Đổi phe thì hỏi trước, vì tốn đá và mất điểm đang dồn.
 - v1.1.7f: **mỗi chiêu một tiếng riêng** (`assets/audio/sfx/art/`, Ân yêu cầu 30/12), dựng bằng `tools/sfx_skills.py`. Mỗi công pháp một chất liệu âm thanh, không dùng chung giữa hai công pháp. Giới hạn đo được: dải 2 tới 5 kHz dưới 15% năng lượng, trên 5 kHz gần như không có, độ to chênh nhau khoảng 4,5 dB. Tiếng nhận chiêu bằng `skillPic` như hình vẽ, và chờ đúng lúc hình mạnh nhất (`SFX_BLOW`, `PX_PACE`): **đổi nhịp hình thì tiếng đi theo, đừng đặt giờ riêng**. Trong song đấu, tiếng của đối thủ chỉ đi qua `SFX.rival`, vì engine đánh cả lượt đối thủ trong cùng một bước.
 - v1.1.7e: tab Công pháp: kết quả dung hợp hiện ngay trong khung bên phải (`FusionPage`, `fu-out`); công pháp đang khoá vẫn dung hợp được nhưng có lời nhắc trước. Trong tab này công pháp thì “dùng”, không “mặc”; chênh lệch khi đổi công pháp là “Lực chiến”, còn “Sức mạnh” chỉ dành cho chiêu. Máy tính bảng từ 961 px có hai cột.
@@ -176,7 +183,7 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - v1.1.7d: **boss mùa không còn dừng ở 80 lượt của boss** (Ân quyết 29/12), chỉ còn 400 lượt của nhân vật. `SEASON.pastTurns` chỉ để đánh lại trận cũ từng dừng ở đó (`seasonPart`): không xoá trước hết mùa. Không tăng `ENGINE_VER` vì mọi trận khác ra kết quả như cũ.
 - v1.1.7d: mọi bộ đều rơi ở Cốt truyện và Vô tận (trước đó Chiến Vương bị bỏ sót), nên `SRC_VER` là 2 và `OLD_RULES` có `1.1.5b/1`.
 - v1.1.7d: hạn mùa tính theo giờ máy chủ (`BOARD.now()`), không dùng `Date.now()`. Mốc mùa cạnh tiêu đề Bảng Anh Hùng là `SeasonDates` (`board.jsx`), lấy từ `SEASON.start` và `SEASON.end`: “Mùa 1” và hai ngày cùng phông cùng màu, thanh mảnh ở giữa; điện thoại chỉ có hai ngày; không ghi ngày trao thưởng (Ân yêu cầu 29/12).
-- v1.1.7c: hai bài nhạc (`SONGS` trong `src/audio/audio.js`): “Đường Anh Hùng” và “Trước Giờ Khép Gông” (`gong.mp3`, soạn bằng `tools/music_gong.py`). **Bài đã chọn phát xuyên suốt mọi màn chơi** (Ân yêu cầu 28/12), không còn bài riêng cho từng chế độ. Không bao giờ có hai bài cùng kêu: bài cũ tắt ngay lúc đổi, bài mới chờ đĩa đứng yên 0,26 giây. `story`, `endless`, `hunt`, `pvp.mp3` chỉ còn cho tab cũ chưa tải lại. Đổi bài bằng đĩa nhạc trong Cài đặt (`SongDisc`): xoay quá 75°, chạm, hoặc phím mũi tên. Thêm bài mới thì thêm vào `SONGS`, `MUS.SECS` và `CREDITS.txt`.
+- v1.1.7c: hai bài nhạc (`SONGS` trong `src/audio/audio.js`): “Đường Anh Hùng” và “Trước Giờ Khép Gông” (`gong.mp3`, soạn bằng `tools/music_gong.py`). **Bài đã chọn phát xuyên suốt mọi màn chơi** (Ân yêu cầu 28/12), không còn bài riêng cho từng chế độ. Không bao giờ có hai bài cùng kêu: bài cũ tắt ngay lúc đổi, bài mới chờ đĩa đứng yên 0,26 giây. Đổi bài bằng đĩa nhạc trong Cài đặt (`SongDisc`): xoay quá 75°, chạm, hoặc phím mũi tên. Thêm bài mới thì thêm vào `SONGS`, `MUS.SECS` và `CREDITS.txt`.
 - v1.1.7c: Cài đặt chỉ có **một cỡ chữ** (trừ tiêu đề); “Độ sáng” là công tắc (`DaySwitch`). Không dùng `btn--sm` trong cửa sổ này.
 - v1.1.7c: số lớn đi qua `tellNum` (đủ số tới dưới 10 triệu, sau đó M, B, T) hoặc `fmtDmg` trong `src/ui/season.jsx`. Điểm trận boss mùa vẫn ghi đủ từng số.
 - v1.1.7c: bỏ trận đang đánh dở phải hỏi trước (`askDrop` trong `app.jsx`; test dùng `drop_battle`). `Win` tự nhận tiêu điểm bàn phím, giữ phím Tab bên trong và trả về nút đã mở nó. Kiểu của tab Phiêu lưu nằm ở `src/css/adventure.css`.

@@ -17,9 +17,6 @@ function heroNameFrom(seedStr){let h=2166136261;const st=String(seedStr||"");for
   const dem=VN_DEM[Math.floor(r()*VN_DEM.length)];let ten=VN_TEN[Math.floor(r()*VN_TEN.length)];if(ten===dem)ten=VN_TEN[(VN_TEN.indexOf(ten)+1)%VN_TEN.length];
   return{name:`${ho} ${dem} ${ten}`,code:String(Math.floor(r()*10000)).padStart(4,"0")}}
 // the epithet under the name follows the fighting style (a fused T2 style takes its first parent's)
-const STYLE_EPITHET={thunder:"Thunder Swordsman",flame:"Flame Palm Fighter",void:"Void Walker",iron:"Iron Guardian",heaven:"Canon Chanter",poison:"Venom Master",mountain:"Mountain Warden",star:"Star Seer"};
-function heroEpithet(p){const m=p?.martial;if(!m)return"Wanderer";if(STYLE_EPITHET[m.schoolId])return STYLE_EPITHET[m.schoolId];
-  const pa=m.moves?.find(x=>x.parentA);const id=pa?MARTIAL_SCHOOLS[pa.parentA.school]?.id:null;return STYLE_EPITHET[id]||"Wanderer"}
 // v1.1.1 — Power (Lực chiến): one number from the stats a fight really uses. Same formula for PvE, the Hero Board and the server check.
 function powerOf(p){if(!p)return 0;const m=getMasteryBonuses(p.elemId,p.masteryLv||0);const cl=p.cl||1;const eq=p.equips||[];
   const hp=calcMaxHp(eq,1,cl,p.buffs,m),atk=calcAtk(eq,1,cl,p.buffs,m),def=calcDef(eq,cl,p.buffs,m),spd=playerSpdOf(eq,p.buffs,m,p.martial);

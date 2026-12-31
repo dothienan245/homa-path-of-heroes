@@ -9,15 +9,3 @@ const MODES={
   hunt_spd:{id:"hunt_spd",name:"Phoenix Spire",icon:"\uE055",color:"#ffaa33",desc:"Hunt one SPD/Hybrid set of your choice",goldMult:1.4,expMult:1.0,isHunt:true,huntIdx:2},
 };
 // v6.6.5: Enhanced stage backgrounds with layered effects
-const STAGE_BG=[
-  "radial-gradient(ellipse at 30% 70%,rgba(60,120,50,.12),transparent 50%)",
-  "radial-gradient(ellipse at 20% 80%,rgba(50,90,160,.12),transparent 50%)",
-  "radial-gradient(ellipse at 50% 50%,rgba(160,90,40,.1),transparent 55%)",
-  "radial-gradient(ellipse at 35% 45%,rgba(90,50,140,.12),transparent 50%)",
-  "radial-gradient(ellipse at 40% 60%,rgba(140,45,45,.1),transparent 50%)",
-  "radial-gradient(ellipse at 25% 75%,rgba(35,110,150,.12),transparent 50%)",
-  "radial-gradient(ellipse at 50% 30%,rgba(180,160,55,.08),transparent 50%)",
-  "radial-gradient(ellipse at 70% 40%,rgba(110,35,110,.1),transparent 50%)",
-  "radial-gradient(ellipse at 30% 50%,rgba(55,55,110,.12),transparent 50%)",
-  "radial-gradient(ellipse at 50% 50%,rgba(200,165,55,.08),transparent 40%)",
-];

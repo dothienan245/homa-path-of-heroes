@@ -1,6 +1,5 @@
 {
  "css": [
-  "css/font.css",
   "css/tokens.css",
   "css/base.css",
   "css/battle.css",
@@ -44,7 +43,8 @@
   "css/px-font.css",
   "css/px-battle.css",
   "css/px-ui.css",
-  "css/px-layout.css"
+  "css/px-layout.css",
+  "css/px-low.css"
  ],
  "js": [
   "state/boot.js",
@@ -83,6 +83,7 @@
   "i18n/vi-1.1.7e.js",
   "i18n/vi-1.1.7f.js",
   "i18n/vi-1.1.7g.js",
+  "i18n/vi-1.1.7h.js",
   "ui/settings.jsx",
   "audio/audio.js",
   "net/telemetry.js",

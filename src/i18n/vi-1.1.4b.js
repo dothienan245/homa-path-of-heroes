@@ -1,14 +1,9 @@
 // v1.1.4b
 Object.assign(I18N_VI,{
-  "🔒 Finish or abandon the unfinished battle first":"🔒 Hãy đánh xong hoặc bỏ trận đang dở trước",
   "The season boss and duels open again once it is finished or abandoned.":"Boss mùa và song đấu mở lại khi bạn đánh xong hoặc bỏ trận đó.",
   "Locked during another battle.":"Đang khóa vì bạn còn một trận khác.","Wear a martial art first.":"Hãy mặc một công pháp trước.",
-  "🔒 A battle is in progress: you can look, but duels and the season boss are locked.":"🔒 Đang trong trận: bạn xem được, nhưng song đấu và boss mùa tạm khóa.",
-  "Everyone can look. The Hero Board, duels and the season boss open when you clear Endless stage 20. The board and duels also need shared play data; without it, battles with the season boss are only practice.":"Ai cũng xem được. Bảng Anh Hùng, song đấu và boss mùa mở khi bạn vượt ải Vô tận 20. Riêng ghi danh và song đấu cần chia sẻ dữ liệu chơi; nếu không, trận boss mùa chỉ là đánh tập.",
-  "The Hero Board, duels and the season boss open at Endless stage 20.":"Bảng Anh Hùng, song đấu và boss mùa mở ở ải Vô tận 20."
 });
 Object.assign(I18N_VI_NUM,{
-  "The Hero Board, duels and the season boss open when you clear Endless stage # (your best: #).":"Bảng Anh Hùng, song đấu và boss mùa mở khi bạn vượt ải Vô tận # (cao nhất của bạn: #).",
   "Opens when you clear Endless stage #.":"Mở khi bạn vượt ải Vô tận #.","Endless #":"Vô tận #",
   "The skill at #":"Chiêu ở mốc #","Shown once the skill reaches #":"Hiện ra khi chiêu đạt #","# pieces":"# món"
 });

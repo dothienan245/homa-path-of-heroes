@@ -40,5 +40,4 @@ Object.assign(I18N_VI_NUM,{
  "Buff: returns #% of the DMG of the next hit to the attacker, then ends.":"Có lợi: trả lại #% sát thương của đòn kế tiếp cho kẻ tấn công, rồi hết tác dụng.",
  "Barrier: absorbs incoming DMG before HP. Shown in blue on the HP bar. Stays until it is used up or the wave ends.":"Khiên: hấp thụ sát thương trước khi trừ HP. Hiện bằng lớp xanh trên thanh máu. Còn cho tới khi bị phá hết hoặc hết đợt.",
  "Instant: deals TRUE DMG (ignores DEF), #% for each turn of Burn, each stack of Poison, and for SPD Down, Stun and DEF Break. Burn and Poison are used up, the others stay.":"Tức thì: gây SÁT THƯƠNG CHUẨN (bỏ qua DEF), #% cho mỗi lượt Thiêu đốt, mỗi tầng Trúng độc, và cho Giảm SPD, Choáng, Phá DEF. Thiêu đốt và Trúng độc bị tiêu hao, các hiệu ứng khác vẫn còn.",
- "Strong vs element: +#% damage · Weak vs element: −#% crit rate, −#% damage":"Khắc hệ: +#% sát thương · Bị khắc: −#% tỉ lệ bạo kích, −#% sát thương",
 });

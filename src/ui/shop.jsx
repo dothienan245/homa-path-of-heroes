@@ -19,7 +19,7 @@ function ShopView({player,onBuy}){
       <div className="shop-sets" role="radiogroup" aria-label="Set">{shopSetGroups().flatMap(x=>x.sets).map(sid=>{const st=SET_MAP[sid];return <button key={sid} role="radio" aria-checked={set===sid} className={`btn shop-set${set===sid?" is-sel":""}`} onClick={()=>setSet(sid)} title={setSteps(st).map(([n,b])=>`${n}: ${b.desc}`).join(" · ")}>
         <GearPic set={sid} slot={slot} glyph={st.icon}/><span className="shop-sn">{st.name}</span><span className="shop-si" data-notr aria-hidden="true">{st.icon}</span></button>})}</div>
       <div className="shop-ch"><div className="seg" aria-label="Slot">{EQUIP_SLOTS.map(sl=><button key={sl.id} className={`btn${slot===sl.id?" is-sel":""}`} onClick={()=>setSlot(sl.id)}><span>{sl.icon}</span><span className="shop-sl">{sl.name}</span></button>)}</div>
-        <div className="seg" aria-label="Rarity">{["epic","legend","mythic"].map(r=>{const lk=shopLock(player,set,r);return <button key={r} className={`btn r--${r} shop-rar${rar===r?" is-sel":""}`} onClick={()=>setRar(r)}>
+        <div className="seg" aria-label="Rarity">{["epic","legend","mythic"].map(r=>{const lk=shopLock(player,set,r);return <button key={r} aria-pressed={rar===r} className={`btn r--${r} shop-rar${rar===r?" is-sel":""}`} onClick={()=>setRar(r)}>
           <span>{R_NAME[r]}</span>{lk&&<span aria-label="Locked">🔒</span>}</button>})}</div></div></div>
     <div className="panel shop-sum"><div className="shop-big"><ItemCell item={pic} hold={()=>null}/></div>
       <div className="shop-n"><b>{`${R_NAME[rar]} ${EQUIP_SLOTS.find(x=>x.id===slot).name}`}</b><span className="c-2">{`${SET_MAP[set].name} set`}</span></div>

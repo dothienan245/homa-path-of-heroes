@@ -3,7 +3,6 @@
 // THE DICE ARE HIDDEN. A duel has one seed, so a browser can work out the whole battle beforehand. In a match every order comes with dice of its own, drawn by the
 // server after the order was given: nobody knows the outcome before choosing. The same heroes, orders and dice always give the same match (replayMatch).
 // Nothing in the game uses this yet: it is the ground for PvP.
-const MATCH_VER=1;
 const matchTurn=s=>s&&s.phase==="combat"?s.pvp.turn||"a":null;            // "a", "b" or null (over)
 const openMatch=(a,b,dice)=>{const s=newDuel({},b,{atk:a,seed:dice,two:1});return s&&{...s,pvp:{...s.pvp,orders:[]}}};
 // what the second hero sees when it is his turn: itself as the hero, the other one as the enemy. The effects at the start of the turn have already run down

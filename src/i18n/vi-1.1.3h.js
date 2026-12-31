@@ -12,8 +12,6 @@ Object.assign(I18N_VI,{
   "Opposing":"Đối lập",
   "Your opposing faction":"Phe đối lập của bạn",
   "Opposing faction":"Phe đối lập",
-  "Opposing faction if you join":"Phe đối lập nếu bạn gia nhập",
-  "Opposing faction — no losses yet":"Phe đối lập — chưa bị trừ gì",
   "Most · Lv.50":"Tối đa · Cấp 50",
   "Damage reduction":"Giảm sát thương nhận",
   "Damage over time":"Sát thương theo lượt",
@@ -21,11 +19,8 @@ Object.assign(I18N_VI,{
   "Burn damage taken":"Sát thương thiêu đốt phải nhận",
   "Debuff duration":"Thời gian hiệu ứng xấu",
   "HP Regen":"Hồi HP mỗi lượt",
-  "All five steps are reached; it will not get worse.":"Đã tới đủ năm mốc, không bị trừ thêm nữa.",
-  "The losses count in every battle, not only against that faction. A stat that is already 0 cannot go lower.":"Phần bị trừ có hiệu lực trong mọi trận, không chỉ khi gặp phe đó. Chỉ số đang là 0 thì không giảm thêm.",
   "Your hits":"Đòn của bạn",
   ", CRT −20%":", CRT −20%",
-  "Monsters hit you equally hard, whatever their faction.":"Quái đánh bạn mạnh như nhau, bất kể hệ nào.",
   "Substat":"Chỉ số phụ",
   "Any main stat":"Mọi chỉ số chính",
   "Any substat":"Mọi chỉ số phụ",
@@ -37,8 +32,6 @@ Object.assign(I18N_VI,{
   "A note says that Power on the board leaves out rank blessings; your own entry shows both numbers":"Có ghi chú rằng lực chiến trên bảng không tính phúc lành; mục của chính bạn hiện cả hai con số",
   "Your entry still shows an older build: the server did not accept a part of the new one.":"Mục của bạn vẫn là bản cũ: máy chủ không chấp nhận một phần của bản mới.",
   "Your new gear shows on the board after it has cleared an Endless stage.":"Đồ mới sẽ hiện trên bảng sau khi vượt một ải Vô tận.",
-  "Power here leaves out rank blessings, so it is lower than on the main menu.":"Lực chiến ở đây không tính phúc tinh thăng bậc nên thấp hơn ở màn chính.",
-  "This is your hero as it was at the last logged clear. It follows when you open this tab or set a new Endless best.":"Đây là nhân vật của bạn ở lần vượt ải được ghi nhận gần nhất. Mục này cập nhật khi bạn mở tab này hoặc lập kỷ lục Vô tận mới.",
 });
 _R(/^Now · Lv\.(\d+)$/,m=>`Hiện tại · Cấp ${m[1]}`);
 _R(/^Next step at Lv\.(\d+):$/,m=>`Mốc kế tiếp ở Cấp ${m[1]}:`);

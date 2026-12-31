@@ -26,9 +26,6 @@ function useMedia(q){const[n,setN]=useState(()=>typeof matchMedia!=="undefined"&
   useEffect(()=>{if(typeof matchMedia==="undefined")return;const m=matchMedia(q);const f=()=>setN(m.matches);f();m.addEventListener?m.addEventListener("change",f):m.addListener(f);
     return()=>{m.removeEventListener?m.removeEventListener("change",f):m.removeListener(f)}},[q]);return n}
 const PHONE_Q="(max-height:500px) and (orientation:landscape),(max-width:720px)";
-function useNarrow(px=720){const q=`(max-width:${px}px)`;const[n,setN]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia(q).matches);
-  useEffect(()=>{if(typeof matchMedia==="undefined")return;const m=matchMedia(q);const f=()=>setN(m.matches);m.addEventListener?m.addEventListener("change",f):m.addListener(f);f();
-    return()=>{m.removeEventListener?m.removeEventListener("change",f):m.removeListener(f)}},[q]);return n}
 // v1.1.3c: one change = the picture you wear → the picture suggested, with the two biggest gains beside it. The names moved into the tip (hover, tap or hold).
 function AdvSwap({ch,tip}){const f=ch.from,t=ch.to;const cell=(it,other)=><ItemCell item={it} placeholder={ch.slot.icon} hold={()=>itemSheet(it,other)} onClick={()=>it&&openSheet(itemSheet(it,other))}
     onEnter={e=>it&&tip&&tip.show(e,it,other)} onLeave={()=>tip&&tip.hide()}/>;

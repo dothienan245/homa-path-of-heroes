@@ -3,7 +3,6 @@ Object.assign(I18N_VI,{
  "The server checks every midnight. Play on: when a whole day is in order, the mark goes.": "Máy chủ tự kiểm tra lúc 0 giờ mỗi ngày. Bạn cứ chơi tiếp, sau một ngày mọi thứ đều hợp lệ thì nhãn này mất.",
  "The mark goes with the next logged clear of Endless stage 20 or higher, or after a day in order.": "Nhãn này mất khi bạn vượt ải Vô tận từ 20 trở lên, hoặc sau một ngày chơi hợp lệ.",
  "Every midnight the server looks at the heroes on the board by itself. After a day of lawful play the Unverified mark goes away": "Đúng 0 giờ mỗi ngày, máy chủ tự kiểm tra các nhân vật trên bảng. Ai chơi hợp lệ trọn một ngày thì mất nhãn Chưa xác minh",
- "Fewer words on phones: hold a boss mark or a trial seal to read what it does": "Màn hình điện thoại bớt chữ: nhấn giữ biểu tượng của boss hoặc ấn thử thách để đọc công dụng",
  "Advisor": "Cố vấn",
  "Loadout": "Phối đồ",
  "Loadouts": "Phối đồ",
@@ -47,9 +46,8 @@ Object.assign(I18N_VI,{
  "Skill level":"Cấp chiêu","Power at +0":"Sức mạnh ở +0","for every level":"cho mỗi cấp","An enhanced line":"Dòng đã cường hóa","Line":"Dòng","Line at +15":"Dòng ở +15",
  "Landing effects":"Tỉ lệ trúng hiệu ứng","Who is next":"Ai đi tiếp","The bar at the top of the battle shows who acts next.":"Thanh ở đầu trận cho biết ai hành động tiếp theo.",
  "Bosses with it take 50% from AoE and semi-AoE skills.":"Boss có hiệu ứng này chỉ nhận 50% từ chiêu diện rộng và bán diện rộng.","Absorbs hits before the boss loses HP.":"Hấp thụ đòn trước khi boss mất HP.",
- "Sends 28% of the hit back.":"Trả lại 28% sát thương của đòn.","May strike back with S1 after the hit.":"Có thể đánh trả bằng S1 sau khi nhận đòn.",
+ "Sends 28% of the hit back.":"Trả lại 28% sát thương của đòn.","May strike back after the hit with the damage of S1: at the attacker alone, without the effects of S1.":"Có thể đánh trả sau khi nhận đòn, bằng sát thương của S1: chỉ trúng kẻ vừa đánh, không kèm hiệu ứng của S1.",
  "Each kind of control takes hold of it once per round of its five skills.":"Mỗi loại khống chế chỉ trúng nó một lần trong một vòng năm chiêu.",
- "Your choice. Each one gives +1 Trophy and +4% for every drop to be one rarity higher.":"Bật hay không là tùy bạn. Mỗi ấn cho +1 Chiến tích và +4% để mỗi món rơi lên một bậc hiếm.",
  "Trophies buy gear there. Legendary needs a Hard clear of a Hunt holding that set; Mythic needs Insane.":"Dùng Chiến tích để mua trang bị. Món Huyền thoại cần vượt mức Khó ở hang có bộ đó, món Thần thoại cần vượt Địa ngục.",
  "As hard as Endless":"Ngang ải Vô tận","Seal":"Ấn","Special":"Đặc biệt","Specials of the milestone bosses":"Kỹ năng đặc biệt của boss mốc","Waves":"Số đợt",
  "Every 10th stage ends with a milestone boss: +30% HP and one special, in turn.":"Cứ 10 ải có một boss mốc: HP +30% và một kỹ năng đặc biệt, luân phiên theo bảng dưới.",
@@ -58,7 +56,7 @@ Object.assign(I18N_VI,{
  "Fills your CR gauge: twice the SPD means twice the turns.":"Làm đầy thanh CR: SPD gấp đôi thì được đi gấp đôi số lượt.",
  "How often a hit is critical. A hero starts with 5%.":"Cho biết đòn đánh dễ bạo kích đến đâu. Nhân vật có sẵn 5%.","How hard a critical hit lands. A hero starts with 150%.":"Cho biết đòn bạo kích mạnh đến đâu. Nhân vật có sẵn 150%.",
  "Helps your debuffs take hold.":"Giúp hiệu ứng bất lợi của bạn dễ trúng hơn.","Helps you shake off the debuffs of enemies.":"Giúp bạn dễ tránh hiệu ứng bất lợi của kẻ địch hơn.",
- "Heals you for a share of the damage you deal.":"Hồi máu theo một phần sát thương bạn gây ra.","Chance to strike back with S1 when hit.":"Tỉ lệ đánh trả bằng S1 khi bị đánh.","Heals you at the start of each of your turns.":"Hồi máu đầu mỗi lượt của bạn.","You start a battle with a shield.":"Vào trận với một lớp khiên.",
+ "Heals you for a share of the damage you deal.":"Hồi máu theo một phần sát thương bạn gây ra.","Chance to strike back at the attacker when hit, with the damage of S1. The effects of S1 and its area do not come with it.":"Tỉ lệ đánh trả kẻ vừa đánh bạn, bằng sát thương của S1. Không kèm hiệu ứng của S1 và không đánh lan.","Heals you at the start of each of your turns.":"Hồi máu đầu mỗi lượt của bạn.","You start a battle with a shield.":"Vào trận với một lớp khiên.",
  "Base stats by level":"Chỉ số gốc theo cấp","Who drops the crest":"Boss rơi huy hiệu","By rarity":"Theo độ hiếm","What it costs":"Chi phí","Stones for one piece":"Số đá cho một món","Skill power by rarity":"Sức mạnh chiêu theo độ hiếm","Its turns":"Vòng chiêu của boss","Chances by rarity":"Tỉ lệ theo độ hiếm","What the boss always drops, from Endless 50 on":"Món boss luôn rơi, từ Vô tận 50",
  "One manual raises one skill by 1 level, up to +15. Manual 1 is for S1, 2 for S2, 3 for S3. Taking an art apart gives two manuals.":"Mỗi cuốn sách nâng một chiêu lên 1 cấp, tối đa +15. Sách 1 dùng cho S1, sách 2 cho S2, sách 3 cho S3. Phân rã một công pháp được hai cuốn.",
  "Also a rank crest, and an Attunement Stone 8% of the time. From Endless 50 on, the last digit of the stage also says what the boss always drops.":"Rơi thêm một huy hiệu thăng bậc, và 8% rơi Đá hoán hệ. Từ Vô tận 50, số cuối của ải còn cho biết món boss luôn rơi.",
@@ -68,7 +66,7 @@ Object.assign(I18N_VI,{
 Object.assign(I18N_VI_NUM,{
  "×# for Common, up to ×# for Mythic":"×# với Phổ thông, đến ×# với Thần thoại","×# against the one you counter, ×# against the one that counters you":"×# khi đánh phe bạn khắc, ×# khi đánh phe khắc bạn","The target takes ×#":"Mục tiêu nhận ×#",
  "From your turn # in a wave, enemy ATK #% every turn":"Từ lượt thứ # của bạn trong một đợt, ATK kẻ địch #% mỗi lượt","The part above # counts #%":"Phần trên # chỉ tính #%","CR −#, down to −#":"CR −#, thấp nhất −#",
- "HP × (# + DEF ÷ #) ÷ (# − DMG Red%)":"HP × (# + DEF ÷ #) ÷ (# − Giảm ST%)","Counts up to #% of your max HP per action":"Mỗi hành động chỉ tính tối đa #% HP tối đa của bạn",
+ "HP × (# + DEF ÷ #) ÷ (# − DMG Red%)":"HP × (# + DEF ÷ #) ÷ (# − Giảm ST%)",
 });
 Object.assign(I18N_VI,{"Eight chapters in the order a hero needs them. Every formula stands in a frame of its own, with its variables below":"Bách khoa chia lại thành tám chương theo thứ tự người chơi cần đến. Mỗi công thức nằm trong một khung riêng, các biến giải thích ngay bên dưới",
 "Four texts now say what the battle really does: DEF Break, Burn, the order in which a hit is stopped, and what ATK + faction arts scale from":"Sửa bốn chỗ ghi chưa đúng với trận đấu: Phá DEF, Thiêu đốt, thứ tự chặn đòn, và chỉ số gốc của công pháp ATK + nguyên tố"});

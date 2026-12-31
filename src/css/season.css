@@ -3,8 +3,8 @@
 .sea-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:8px 12px;border:1px solid var(--el-void);border-left-width:5px;border-radius:var(--rad-m);background:color-mix(in srgb,var(--el-void) 12%,var(--panel));text-align:left}
 .sea-b .sea-f{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid var(--el-void);background:var(--panel)}.sea-f img{width:100%;height:100%;object-fit:cover;display:block}
 .sea-b p{margin:0}.sea-b .sea-me{text-align:right}
-.sea-pic{flex:none;width:min(150px,34%);aspect-ratio:1;border-radius:8px;border:2px solid var(--el-void);background:color-mix(in srgb,var(--el-void) 14%,var(--inset));display:grid;place-items:end center;overflow:hidden}.sea-pic img{width:94%;height:94%;object-fit:contain;object-position:50% 100%}
-.sea-hw{margin:0;font-size:var(--fs-sm);line-height:1.4}
+
+
 .so-l{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:3px;font-size:var(--fs-sm)}.so-l li{counter-increment:s;display:grid;grid-template-columns:1.6rem minmax(0,.8fr) minmax(0,1.3fr);gap:8px;padding:4px 8px;border-radius:6px;background:var(--inset);line-height:1.35}
 .so-l li>span{text-align:right}.so-l li::before{content:counter(s);font-weight:700;color:var(--el-void)}.so-l li.open{background:var(--gold-wash)}
 .sea-w{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--inset)}.sea-wp{flex:none;width:54px;aspect-ratio:3/4;border-radius:6px;overflow:hidden;border:2px solid var(--gold)}.sea-wp .hero-por{width:100%;height:100%}
@@ -18,11 +18,11 @@
 @media(max-width:700px){.sea-b{grid-template-columns:auto minmax(0,1fr) auto;padding:6px 10px}.sea-b .sea-me{grid-column:2/-1;text-align:left}}
 @media(max-height:500px) and (orientation:landscape){.sea-b{padding:4px 10px;grid-template-columns:auto minmax(0,1fr) auto auto}.sea-b .sea-me{grid-column:auto;text-align:right}.sea-b .sea-f{width:38px;height:38px}}
 /* v1.1.4c: the boss in two columns under its bar: who it is, then what it does. It takes the place of the list where the window is low, and scrolls inside itself at worst */
-.sea-dock{padding:12px 14px;flex:0 1 auto;min-height:0;overflow:auto}.sea-1,.sea-2{display:flex;flex-direction:column;gap:.5rem;min-width:0}
-.sea-d{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px 26px;align-items:start}
-.sea-dock .sea-pic{width:128px}
-@media(max-width:700px) and (orientation:portrait){.sea-d{grid-template-columns:minmax(0,1fr)}}
-@media(max-height:500px) and (orientation:landscape){.sea-d{gap:8px 18px}.sea-d .sea-pic{width:84px}.sea-hw,.so-l,.sea-w{font-size:var(--fs-xs);line-height:1.3}.so-l li{padding:3px 8px}.sea-w{padding:4px 8px}.sea-w .fs-sm{font-size:var(--fs-xs)}.sea-wp{width:36px}}
+.sea-2{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+
+
+
+@media(max-height:500px) and (orientation:landscape){.so-l,.sea-w{font-size:var(--fs-xs);line-height:1.3}.so-l li{padding:3px 8px}.sea-w{padding:4px 8px}.sea-w .fs-sm{font-size:var(--fs-xs)}.sea-wp{width:36px}}
 /* profile pictures */
 .hub-char .hc-fig .hc-av.btn{position:absolute;right:8px;bottom:8px;z-index:2;width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--text);background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .hc-av::after{content:"";position:absolute;inset:-7px}
@@ -32,7 +32,7 @@
 .av-c.off .hero-por{opacity:.5}.av-k{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;color:var(--text)}
 .av-k i{flex:1;display:grid;place-items:center;font-style:normal;font-size:1.7rem}.av-k>span{padding:5px 4px;background:var(--panel);border-top:1px solid var(--line-strong);font-size:var(--fs-xs);font-weight:600;line-height:1.25;text-align:center;white-space:normal;text-wrap:balance;min-height:calc(2.5em + 10px);display:grid;place-items:center}
 /* watching a battle again */
-.sea-pub{display:block}.run-where .rp-t{color:var(--c-gold,var(--gold));font-weight:700}
+.sea-pub{display:block}
 @media(max-width:600px){.av-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* the ring of antler stands at the right under the bar: the next move is written at the left there */
 .bb-m:has(>.bb-round) .bb-f{flex-direction:row-reverse}.bb-m:has(>.bb-round) .bb-f .uh-fx{justify-content:flex-end}

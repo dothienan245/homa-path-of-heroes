@@ -1397,9 +1397,7 @@ def t_v113b(g):
     """1.1.3b — every set has six pictures, the Hero Board is a fixed tab that is view-only in a run, 2x stays lit and works in manual play
     and is kept for the next run, and phones fold the bag filters into one button with a sheet."""
     P = g.page; r = {}
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "gear")
-    sets = P.evaluate("()=>[...EQUIP_SETS.map(s=>s.id),'plain']"); slots = P.evaluate("()=>GEAR_SLOTS.map(s=>s.k||s.id||s)") if P.evaluate("()=>typeof GEAR_SLOTS!=='undefined'") else ["helmet", "weapon", "armor", "ring", "necklace", "boots"]
-    r["missing_art"] = [f"{a}_{b}" for a in sets for b in slots if not os.path.isfile(os.path.join(root, f"{a}_{b}.webp"))]
+    r["missing_art"] = P.evaluate("()=>EQUIP_SETS.map(s=>s.id).flatMap(k=>EQUIP_SLOTS.map(x=>[k+'_'+x.id,gearArtOf(k,x.id)])).filter(x=>!/^data:image/.test(x[1]||'')).map(x=>x[0])")   # v1.1.7h: drawn by px-gear.js, no picture files
     P.route("**/b/board*", lambda rt: rt.fulfill(status=200, content_type="application/json", body=json.dumps(BOARD_MOCK)))
     g.create_char(); P.wait_for_timeout(300)
     P.locator(".hub-cta").first.click(); P.wait_for_timeout(2300)
@@ -1512,7 +1510,7 @@ def t_v113c(g):
     P.locator(".hub-tab").nth(5).click(); P.wait_for_timeout(900)
     P.locator(".hb-row").first.click(); P.wait_for_timeout(200); r["board_tag"] = (P.locator(".hb-row .rar-tag").count(), P.locator(".hb-detp .hb-dart .rar-tag").count()); r["no_level"] = "Lv." not in P.locator(".hb-detp .hb-dh").inner_text()
     P.evaluate("()=>localStorage.setItem('homa_lang','vi')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(400)
-    r["vi"] = P.evaluate("()=>['Equip','Immortality Achieved','⚔ Spirit strikes again!','Need 2+ martial arts to fuse','Recovery code'].map(trText)")
+    r["vi"] = P.evaluate("()=>['Equip','Immortality Achieved','⚔ Spirit strikes again!','Recovery code'].map(trText)")
     # rank-up put off keeps the blessings; a fixed main stat is respected; Encyclopedia reset; upright frame on the main menu
     P.evaluate("()=>localStorage.setItem('homa_lang','en')")
     k, p = save_key(g); p["cl"] = 10; p["pills"] = [{"rank": 0, "id": "p1", "icon": "x", "name": "x"}]
@@ -1729,6 +1727,72 @@ def begun(g):
     set_run(g, "return {...r,_playerTurns:r._playerTurns||1}"); g.page.wait_for_timeout(500)
 
 
+def t_v117h(g):
+    """1.1.7h — back on the battle after another tab, between two waves: the field keeps its size and everyone stands on the screen; tiers of the Shop in their colours; the picture for first place can be seen large."""
+    P = g.page; r = {}; seen = "()=>{const s=PXS.cur,i=s.info();return[i.P,[...s.units.values()].every(u=>u.y>20&&u.y<i.H&&u.x>0&&u.x<i.W)]}"
+    g.create_char(); P.wait_for_timeout(700); P.locator(".hub-cta").first.click(); P.wait_for_timeout(1200); begun(g); was = P.evaluate(seen)
+    set_run(g, "r.enemies.forEach(e=>e.hp=0);r.phase='loot_ready';return r"); P.wait_for_timeout(500)
+    for q in "wqeqtq": P.keyboard.press(q); P.wait_for_timeout(120)
+    P.wait_for_timeout(700); now = P.evaluate(seen); r["field"] = was == now and now[1]
+    P.keyboard.press("t"); P.wait_for_timeout(400)
+    c = P.evaluate("()=>[...document.querySelectorAll('.shop-rar')].map(b=>getComputedStyle(b).borderTopColor)"); r["tiers"] = len(set(c)) == 3
+    P.keyboard.press("u"); P.wait_for_timeout(700); P.locator(".sea-w,.sea-mini").first.click(); P.wait_for_timeout(300)
+    r["picture"] = P.locator(".sea-see .px-por").bounding_box()["width"] > 180; P.keyboard.press("Escape"); P.wait_for_timeout(250); r["closed"] = P.locator(".sea-see").count() == 0
+    return {"pass": all(v is True for v in r.values()), "detail": str(r) + str(was) + str(now)}
+
+
+def t_v117h_series(g):
+    """1.1.7h — a series that is over leaves every tab free: it ends quietly while another tab is open and its result waits on the Adventure tab; ended in front of you, its window leaves the bar free."""
+    P = g.page; r = {}; tabs = ("hero", "arts", "faction", "shop", "board"); g.create_char(); P.wait_for_timeout(700)
+    k, p = save_key(g); p["cl"] = 100; p["storyCleared"] = True; p["achievements"]["endlessBest"] = 2; p["endlessAt"] = 2; P.evaluate("([k,v]) => localStorage.setItem(k, v)", [k, json.dumps(p)])
+    on = lambda: P.evaluate("()=>[...document.querySelectorAll('.hub-tab')].findIndex(b=>b.classList.contains('on'))"); wins = lambda: P.locator(".ovl .win").count()
+    def go():
+        P.evaluate("()=>localStorage.removeItem('homa_run')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
+        P.locator("button", has_text="Choose a stage").first.click(); P.wait_for_timeout(300)
+        P.locator(".win .btn", has_text=re.compile("^Repeat")).last.click(); P.wait_for_timeout(900); return P.locator(".sv").count() == 1
+    END = {"done": "r.farm.done=r.farm.n;r.phase='farm_done';return r", "dead": "r.hp=0;r.phase='dead';return r"}
+    for size in ({"width": 1366, "height": 625}, {"width": 667, "height": 375}):
+        P.set_viewport_size(size)
+        for how, js in END.items():
+            w = f"{how}{size['width']}"; ok = [go()]
+            P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(300); n = len(g.state()["run"]["inventory"]); set_run(g, js); P.wait_for_timeout(700)   # it ends while the Character tab is open
+            ok += [wins() == 0, on() == 1, g.state()["screen"] == "menu", len(g.state()["run"]["inventory"]) >= n, P.locator(".hub-tab").nth(0).locator(".dot-n").count() == 1]
+            ok += [P.evaluate("()=>[...document.querySelectorAll('.hub-tab')].every(b=>{const q=b.getBoundingClientRect();return[.1,.5,.9].every(f=>b.contains(document.elementFromPoint(q.left+q.width*f,q.top+q.height/2)))})")]   # the notice lies over the bar for a while and must let every press through
+            for i in range(2, 6): P.locator(".hub-tab").nth(i).click(timeout=3000); P.wait_for_timeout(120); ok.append(on() == i)
+            P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(400); ok += [wins() == 1, P.locator(".fd,.death-m").count() == 1]
+            if not P.locator(".win [data-close]").count(): P.screenshot(path="/tmp/s/w.png"); print(P.locator("body").inner_text()[-500:], ok)
+            P.locator(".win [data-close]").click(timeout=3000); P.wait_for_timeout(250); ok += [wins() == 0, P.locator(".hub-home").count() == 1, P.locator(".hub-tab").nth(0).locator(".dot-n").count() == 0]
+            r[w + " away"] = all(ok) or ok
+            ok = [go()]; set_run(g, js); P.wait_for_timeout(600); ok += [wins() == 1]   # and in front of the player: by hand and by key
+            hit = P.evaluate("()=>{const w=document.querySelector('.win').getBoundingClientRect(),n=document.querySelector('.hub-nav').getBoundingClientRect();return w.left<n.right-1&&w.right>n.left+1&&w.top<n.bottom-1&&w.bottom>n.top+1}")
+            P.locator(".hub-tab").nth(4).click(timeout=3000); P.wait_for_timeout(300); ok += [not hit, wins() == 0, on() == 4, P.locator(".shop").count() == 1]
+            go(); set_run(g, js); P.wait_for_timeout(500); P.keyboard.press("w"); P.wait_for_timeout(300); ok += [on() == 1, wins() == 0]
+            P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(300); ok += [wins() == 0]
+            r[w + " here"] = all(ok) or ok
+    go(); P.locator(".hub-tab").nth(1).click(); P.wait_for_timeout(200); set_run(g, END["done"]); P.wait_for_timeout(500); P.locator(".hub-tab").nth(0).click(); P.wait_for_timeout(300)
+    P.locator(".win .btn--primary").click(); P.wait_for_timeout(900); r["again"] = P.locator(".sv").count() == 1 and g.state()["run"]["farm"]["done"] == 0
+    r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v117h_midbattle(g):
+    """1.1.7h — a tab opened during a battle is laid out exactly as it is from the main menu; in v1.1.7g the Character tab ran far off a phone. Also: a comment carries the version of the game."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(500); k, p = save_key(g); p["cl"] = 60; p["storyCleared"] = True
+    P.evaluate("([k,p])=>{const mk=(i,on)=>({...makeEquip(30,'endless',{slot:EQUIP_SLOTS[i%6].id,rarity:'mythic',setId:'dragon'}),id:(on?'w':'b')+i});p.inventory=Array.from({length:60},(_,i)=>mk(i));p.equips=EQUIP_SLOTS.map((x,i)=>mk(i,1));localStorage.setItem(k,JSON.stringify(p))}", [k, p])   # a full bag is what made the page long
+    LOOK = "()=>{const v=document.querySelector('.hub-view'),b=[...v.querySelectorAll('.panel')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());return[(v.className.match(/[hr]v-(\\w+)/)||[])[1],v.scrollHeight-v.clientHeight,Math.round(Math.max(0,...b.map(x=>x.bottom)))]}"
+    def tour():
+        o = {}
+        for key in "wertyu": P.keyboard.press(key); P.wait_for_timeout(260); n, a, b = P.evaluate(LOOK); o[n] = (a, b)
+        return o
+    for size in ({"width": 1366, "height": 625}, {"width": 844, "height": 390}, {"width": 667, "height": 331}):
+        P.set_viewport_size(size); P.evaluate("()=>localStorage.removeItem('homa_run')"); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
+        menu = tour(); P.keyboard.press("Escape"); P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".hub-cta").first.click(); P.wait_for_timeout(1200); begun(g); mid = tour()
+        off = {n: (menu[n], mid[n]) for n in ("hero", "arts", "faction", "shop") if abs(menu[n][0] - mid[n][0]) > 40 or abs(menu[n][1] - mid[n][1]) > 40}   # 40: the line that says gear is locked
+        r[size["width"]] = not off or off
+    r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
 def set_run(g, js):
     g.page.evaluate(_SET_JS, js)
 
@@ -1840,7 +1904,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Opposing faction if you join','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7g"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7h"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2926,7 +2990,7 @@ def t_v117e(g):
     return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}
 
 
-TESTS = [("1.1.7f places", t_v117f_places), ("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
+TESTS = [("1.1.7h back to battle", t_v117h), ("1.1.7h series over", t_v117h_series), ("1.1.7h mid battle", t_v117h_midbattle), ("1.1.7f places", t_v117f_places), ("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
          ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),

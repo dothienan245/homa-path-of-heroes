@@ -12,7 +12,7 @@
   .hub>.hub-nav{grid-template-columns:repeat(var(--n,6),minmax(max-content,1fr));padding:5px max(var(--sp-3),calc((100% - 1230px) / 2));gap:6px}
   .hub-nav .hub-tab{flex-direction:row;justify-content:center;gap:8px;min-height:38px;padding:0 8px;white-space:nowrap}
   .hub-nav .ht-i{font-size:1.15rem}.hub-nav .hub-tab .nav-k{position:static;margin-left:4px}.hub-nav .btn .dot-new{top:4px;left:4px;right:auto}
-  .hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-2) var(--sp-3)}
+  .hub-view>.grid-hero,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-2) var(--sp-3)}
   .enc--inline{height:calc(var(--dvh) - 66px)}
 }
 @media (max-width:1290px) and (min-height:501px){.hub-nav .hub-tab .nav-k{display:none}}
