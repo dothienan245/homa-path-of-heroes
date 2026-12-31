@@ -122,6 +122,7 @@ function App(){
     withTransition("zoom",()=>{setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},ev?.currentTarget);SFX.boss()},[hubPlayer]);
   // v1.1.6: an Endless stage chosen in the stage window, from the main menu or after a series: laps = how many wins to repeat it for, 0 = climb on from it
   const[stagePick,setStagePick]=useState(false);
+  const[lastRun,setLastRun]=useState(null);
   const startStageAt=useCallback((stage,laps,ev)=>{const own=run&&ownRun(run),cur=own?heroOfRun(run).hero:hubPlayer;if(!cur)return;
     const r=laps?farmRun(cur,stage,laps):startRun(cur,"endless",stage);if(laps)r.autoMode=true
     withTransition(own?"fade":"zoom",()=>{setStagePick(false);setPlayer(cur);setPausedRun(null);setRun(r);setScreen("run");setTab("battle");setHubTab("home");setShowMenu(false)},own?null:ev?.currentTarget);SFX.boss()},[hubPlayer,run]);
@@ -208,7 +209,7 @@ function App(){
   const doSave=useCallback(()=>{if(player){saveGame(player,pausedRun);flash("Saved!");SFX.save()}},[player,pausedRun,flash]);
   // v1.1.3c: a hero brought back with its recovery code (not an imported file: it is the server's own copy)
   const[showRcv,setShowRcv]=useState(false);
-  const applyRestored=useCallback(p=>{setShowRcv(false);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setBalNote(takeBalNote());setHubTab("home");setScreen("menu");setMoved(false);setSaveIssue(null);flash("Your hero is back")},[flash]);
+  const applyRestored=useCallback(p=>{setShowRcv(false);setLastRun(null);setPausedRun(null);setRun(null);setPlayer(p);setSavedPlayer(p);saveToLS(p);setBalNote(takeBalNote());setHubTab("home");setScreen("menu");setMoved(false);setSaveIssue(null);flash("Your hero is back")},[flash]);
   // v1.1.6c: the hero was taken to another device
   const[moved,setMoved]=useState(false),movedNo=useRef(false);
   const keepHere=useCallback(chain=>{const put=p=>p?{...p,...(chain?{boardChain:chain}:{})}:p;setPlayer(put);setPausedRun(put);setRun(put);setMoved(false);flash("You go on with this device")},[flash]);
@@ -225,8 +226,13 @@ function App(){
   // after an update: the same tab again, and one line that says so as soon as somebody looks
   useEffect(()=>{const u=UPDATE.done();if(!u)return;if(u.tab&&u.tab!=="home"&&player&&HUB_TABS.some(t=>t.k===u.tab))setTimeout(()=>goHubRef.current(u.tab),0);
     const say=()=>{if(document.hidden)return;document.removeEventListener("visibilitychange",say);flash(`Updated to ${u.v}`,3600)};document.addEventListener("visibilitychange",say);say()},[]);
-  const goTab=useCallback(k=>{if(k===tab)return;if(run?.replay){if(k==="board")leaveDuel(true);return}tip.hide();const order=NAV_TABS.map(t=>t.k);
-    withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab,run,leaveDuel]);
+  // v1.1.7h: a series that is over, or a hero that fell, is no battle any more: a press on a tab ends it and opens that tab of the main menu. The window with the result used to lie over the bar on every tab.
+  // A series that ends while you look at another tab leaves you there; its result waits on the Adventure tab (lastRun)
+  const leaveOver=(k,keep)=>{const p=settleRun(run).hero,to=k==="battle"?"home":k;if(run.phase==="dead"&&!keep)TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});
+    setLastRun(keep?{...run,reports:keepLog(run)}:null);setPausedRun(null);setPlayer(p);setRun(to==="hero"||to==="arts"?campRun(p):null);setScreen("menu");setHubTab(to);setShowMenu(false)};
+  const runOver=!!run&&screen==="run"&&ownRun(run)&&["dead","farm_done"].includes(run.phase),leaveRef=useRef(leaveOver);leaveRef.current=leaveOver;
+  const goTab=useCallback(k=>{if(k===tab)return;if(runOver){tip.hide();leaveRef.current(k);return}if(run?.replay){if(k==="board")leaveDuel(true);return}tip.hide();const order=NAV_TABS.map(t=>t.k);
+    withTransition(order.indexOf(k)>order.indexOf(tab)?"push-l":"push-r",()=>{setTab(k);setShowMenu(false)})},[tab,run,leaveDuel,runOver]);
   // v1.1.3c: a paused battle changes faction too; it used to bring the old one back when it was resumed
   const changeFactionHub=useCallback(newElemId=>{const turn=p=>{if(!p||(p.resetPills||0)<=0||newElemId===p.elemId)return p;
     const fl={...(p.factionLevels||{fire:0,water:0,wood:0,earth:0,metal:0})};const lv=Math.max(0,fl[newElemId]||0);
@@ -545,6 +551,7 @@ function App(){
       TEL.again("death",run.charId,{mode:run.mode,stage:run.stage,wave:run.wave,boss:run.wave===run.tw,auto:!!run.autoMode,cl:run.cl||1})}
     SFX.see(run);sndRef.current={sk:run._fx?.sk?.e,stage:run.stage,wave:run.wave,hp:run.hp,dead,phase:run.phase,cl:run.cl,tel,stc,farm:fm}},[run]);
   // v1.1.0 play data (level 1): play time while the game is in view, and a short summary every 10 minutes and when the tab is left
+  useEffect(()=>{if(!runOver||!run.farm||tab==="battle")return;const f=run.farm;flash(run.phase==="dead"?`Fallen after ${f.done} of ${f.n} wins`:f.done?farmPlace(run,f.done):"Series stopped",3200);leaveRef.current(tab,true)},[runOver,tab]);   // after the effect above has written the last battle down
   const telP=useRef(null);telP.current=run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player);
   useEffect(()=>{let n=0;const id=setInterval(()=>{const p=telP.current;if(!p||document.hidden)return;TEL.tick(p.charId,30);if(++n%20===0)TEL.l1(p)},30000);
     const vis=()=>{if(document.hidden&&telP.current){TEL.l1(telP.current);if(TEL.dueEv())TEL.flush()}};document.addEventListener("visibilitychange",vis);
@@ -563,7 +570,7 @@ function App(){
   const agree=()=>{const p=hubPlayer||player;TEL.consentAll(true,{best:p?.achievements?.endlessBest||0,story:!!p?.storyCleared});TEL.l1(p);setAgreed(true);if(p)BOARD.sync(p,{now:1})};
   // the hero stays in the browser; everything on the server goes. The game closes to its first question
   const stopAll=()=>{const p=hubPlayer||player,bar=!!p&&BOARD.shutNow(p.charId);BOARD.forgetLocal();setPlayer(q=>q&&{...q,tk:null});setPausedRun(null);TEL.forget(bar).then(ok=>{setShowData(false);setAgreed(false);flash(ok?"Your data was deleted from the server":"The server cannot be reached. Your data is deleted as soon as you open the game again",5000)})};
-  const fbCtx={info:{v:TEL_VER,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
+  const fbCtx={info:{v:CHANGE_LOGS[0].ver,w:window.innerWidth,h:window.innerHeight,lang,screen,mode:run?.mode||"",stage:run?.stage||0,wave:run?.wave||0,cl:(hubPlayer||player)?.cl||0},
     save:()=>{try{return JSON.stringify({...(run&&run.mode!=="camp"?runToPlayer(run):(hubPlayer||player)),saveVersion:SAVE_VERSION})}catch(e){return null}}};
   useEffect(()=>{if(screen==="menu"&&player){clearTimeout(snap.current.t);snap.current.t=0;snap.current.run=null;saveGame(run?.mode==="camp"?runToPlayer(run):player,pausedRun);if(savedPlayer!==player)setSavedPlayer(player)}},[screen,player,pausedRun]);
   useEffect(()=>{if(screen==="menu"&&hubPlayer)BOARD.cloud(hubPlayer)},[screen,hubPlayer]);   // v1.1.6c: what is done on the Character and Martial Arts tabs counts too
@@ -578,7 +585,7 @@ function App(){
   // v1.1.4e: the hero goes from this browser with its copy, its battle and its achievements, and leaves the Hero Board. Whoever shares play data leaves one nameless copy for the balance
   const doDeleteChar=()=>{const p=hubPlayer||player;if(!p)return;setAskDel(false);clearTimeout(snap.current.t);snap.current={t:0,run:null};
     TEL.l2("choice",p.charId,{c:"delete",stage:p.achievements?.endlessBest||0,cl:p.cl||1});TEL.l1(p);const sent=BOARD.retire(p);wipeHero(p.charId);
-    pvpHome.current=null;setPausedRun(null);setRun(null);setPlayer(null);setSavedPlayer(null);setSeen(loadSeen());setBless(null);setUpgradeTarget(null);setHubTab("home");setShowMenu(false);setScreen("char_select");
+    pvpHome.current=null;setPausedRun(null);setRun(null);setPlayer(null);setLastRun(null);setSavedPlayer(null);setSeen(loadSeen());setBless(null);setUpgradeTarget(null);setHubTab("home");setShowMenu(false);setScreen("char_select");
     flash("The character was deleted",2600);sent.then(j=>{if(j&&!j.ok)flash("The character was deleted here. It leaves the Hero Board as soon as the server can be reached",5000)})};
   const inCombat=run?.phase==="combat"||farmLook;
   // v1.0.3: keyboard — 1/2/3 cast skills, Space goes to the next wave (Battle view only)
@@ -709,9 +716,12 @@ function App(){
       <nav className="hub-nav" aria-label="Main menu" style={{"--n":HUB_TABS.filter(t=>!t.sign).length}}>
         {HUB_TABS.map((t,i)=>t.sign?null:<button key={t.k} className={`btn hub-tab t-${t.k}${hubTab===t.k?" on":""}`} onClick={()=>goHub(t.k)} aria-label={t.l} title={t.l} aria-keyshortcuts={TAB_ROW[i].toUpperCase()} aria-current={hubTab===t.k?"page":undefined}>
           <span className="ht-i">{t.i}</span><span className="ht-l">{t.l}</span><span className="ht-s" aria-hidden="true" data-notr>{t.s}</span><kbd className="nav-k" data-notr>{TAB_ROW[i].toUpperCase()}</kbd>
-          <TabMark n={news[t.k]}/></button>)}
+          <TabMark n={(news[t.k]||0)+(lastRun&&t.k==="home"&&hubTab!=="home"?1:0)}/></button>)}
         {navEnd}
       </nav>
+      {lastRun&&hubTab==="home"&&!stagePick&&(()=>{const r=lastRun,f=r.farm,shut=()=>setLastRun(null),opt={diff:r.huntDiff||0,set:r.hunt?.set,boss:r.hunt?.boss||0,seals:r.hunt?.seals||[]},pick=()=>{shut();r.mode==="endless"?setStagePick(r.stage):setHuntPrep(r.mode)};
+        return r.phase==="dead"?<DeathModal elem={r.elem?.id} stage={r.stage} farm={f} mode={r.mode} onPick={pick} onMenu={shut} onClose={shut} onRetryStage={ev=>{shut();r.mode==="endless"?startStageAt(r.stage,0,ev):onSelectMode(r.mode,ev,opt)}} report={(r.reports||[]).filter(x=>x.lost).slice(-1)[0]}/>
+          :<FarmDoneModal run={r} onMenu={shut} onClose={shut} onPick={pick} onAgain={ev=>{shut();r.mode==="endless"?startStageAt(r.stage,f.n,ev):startHunts(r.mode,opt,f.n,ev)}}/>})()}
       {huntPrep&&<HuntPrepModal groupId={huntPrep} player={hp} onClose={()=>setHuntPrep(null)} onGear={()=>{setHuntPrep(null);goHub("hero")}}
         onStart={(opt,e)=>{setHuntPrep(null);onSelectMode(huntPrep,e,opt)}} onRepeat={(opt,n,e)=>startHunts(huntPrep,opt,n,e)}/>}
       {sharedModals}
@@ -730,25 +740,26 @@ function App(){
           <TabMark n={news[tb.k]}/></button>)}
         {navEnd}
       </nav>
-      <div className={`hub-view rv-${tab}`} key={tab}>
-        <div className="view">
-          {tab==="battle"&&run.farm&&<SeriesView run={run} onStop={stopFarm}/>}
-          {tab==="battle"&&!run.farm&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget} onMenu={onReturnMenu}
+      {/* v1.1.7h: a tab opened during a battle stands in the hub view just as it does in the menu. It used to have one more box around it, which the rules of the pixel layout did not know: the Character tab ran off a phone */}
+      <div className={`hub-view ${tab==="battle"?"rv-battle":"hv-"+tab}`} key={tab}>
+        {tab==="battle"&&<div className="view">
+          {run.farm&&<SeriesView run={run} onStop={stopFarm}/>}
+          {!run.farm&&<BattleView run={run} anim={anim} castFx={castFx} onSkill={doSkill} onNext={doNext} onTarget={doTarget} onMenu={onReturnMenu}
             onBreakthrough={doBreakthrough} onGiveUp={askGiveUp} onAutoToggle={doAutoToggle} onAutoSpeed={doAutoSpeed}
             onHuntReplay={doHuntReplay} onPreviewSkill={setPreviewMove} previewMove={previewMove}
             onShowSkillPlan={()=>setShowSkillPlan(v=>!v)} stageBanner={showTransition}/>}
-          {/* v1.0.5: Character and Gear are one screen — stats once (left), equipped (middle), bag (right) */}
-          {tab==="hero"&&<Still on={!!bless}>{heroView}</Still>}
-          {tab==="arts"&&artsView}
-          {tab==="faction"&&<FactionView player={seenRun}/>}
-          {tab==="shop"&&<ShopView player={seenRun} onBuy={onLive(buyRun)}/>}
-          {tab==="board"&&boardHero&&<HeroBoardInRun player={boardHero} flash={flash} locked/>}
-          {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={seenRun} openKey={codexReq}/>}
-        </div>
+        </div>}
+        {/* v1.0.5: Character and Gear are one screen — stats once (left), equipped (middle), bag (right) */}
+        {tab==="hero"&&<Still on={!!bless}>{heroView}</Still>}
+        {tab==="arts"&&artsView}
+        {tab==="faction"&&<FactionView player={seenRun}/>}
+        {tab==="shop"&&<ShopView player={seenRun} onBuy={onLive(buyRun)}/>}
+        {tab==="board"&&boardHero&&<HeroBoardInRun player={boardHero} flash={flash} locked/>}
+        {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={seenRun} openKey={codexReq}/>}
       </div>
       {run.phase==="loot"&&lootWin&&<LootModal elem={run.elem?.id} loots={run.pendingLoot} expGain={run._lootExp||0} masteryGain={run._lootMastery||0} essence={run._lootEssence||0} onCollect={collectLoot} report={(run.reports||[]).slice(-1)[0]}/>}
-      {run.phase==="farm_done"&&!stagePick&&<FarmDoneModal run={run} onMenu={onReturnMenu} onPick={farmOther} onAgain={farmAgain}/>}
-      {run.phase==="dead"&&!askRestart&&!stagePick&&<DeathModal elem={run.elem?.id} stage={run.stage} farm={run.farm} mode={run.mode} onPick={farmOther} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={keepLog(run).filter(r=>r.lost).slice(-1)[0]}/>}
+      {run.phase==="farm_done"&&!stagePick&&<FarmDoneModal over="ovl-run" run={run} onMenu={onReturnMenu} onPick={farmOther} onAgain={farmAgain}/>}
+      {run.phase==="dead"&&!askRestart&&!stagePick&&<DeathModal over="ovl-run" elem={run.elem?.id} stage={run.stage} farm={run.farm} mode={run.mode} onPick={farmOther} onMenu={()=>{TEL.l2("choice",run.charId,{c:"menu",mode:run.mode,stage:run.stage});onReturnMenu()}} onRetry={()=>setAskRestart(true)} onRetryStage={onRetryStage} report={keepLog(run).filter(r=>r.lost).slice(-1)[0]}/>}
       {run.phase==="victory"&&<VictoryModal onMenu={onReturnMenu} onEndless={onVictoryEndless}/>}
       {run.phase==="season_end"&&<SeasonResultModal run={run} check={sea?.check} why={sea?.why} saved={sea?.saved} onAgain={run.replay?ev=>watchSeason(run.replay.x,ev):startSeason} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)}/>}
       {run.phase==="pvp_end"&&<PvpResultModal run={run} onBoard={()=>leaveDuel(true)} onMenu={()=>leaveDuel(false)} onAgain={()=>startDuel({hid:run.pvp.defHash})} check={duelCheck}/>}

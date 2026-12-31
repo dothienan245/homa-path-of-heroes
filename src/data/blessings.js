@@ -7,7 +7,6 @@ const BLESS_KEYS=["atkPct","hpPct","spd","defFlat","defPct","critR","critD","eff
 const BLESS_TIERS=[
   {lv:10,q:"Path"},{lv:20,q:"School"},{lv:30,q:"When a battle starts"},{lv:40,q:"Foundation"},{lv:50,q:"When you are below half HP"},
   {lv:60,q:"Effects"},{lv:70,q:"Against which enemy"},{lv:80,q:"Tempo"},{lv:90,q:"Peak"}];
-const BLESS_PATHS=["Offense","Defense","Speed"];
 const _b=(id,name,icon,s,t,mech)=>({id,name,icon,tier:+id[1],path:id.length===5?+id[3]:0,n:+id[id.length-1],s,t,mech:!!mech});
 const BLESS_NODES=[
   _b("b1.1","Assault","\uE027",{dmgPct:16},v=>`+${v.dmgPct}% DMG`),

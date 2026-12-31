@@ -2,7 +2,6 @@
 // v6.6.5: hpRegen removed from equipment stats (only from sets/arts/mastery)
 const ALL_STATS=["hpFlat","hpPct","atkFlat","atkPct","defFlat","defPct","critR","critD","spd","eff","effRes"];
 const STAT_LABEL={hpFlat:"HP+",hpPct:"HP%",atkFlat:"ATK+",atkPct:"ATK%",defFlat:"DEF+",defPct:"DEF%",critR:"CRT%",critD:"CDM%",spd:"SPD+",eff:"EFF%",effRes:"RES%",cp:"CP"};
-const STAT_TAG={hpFlat:"tag-hp",hpPct:"tag-hp",atkFlat:"tag-atk",atkPct:"tag-atk",defFlat:"tag-def",defPct:"tag-def",critR:"tag-crt",critD:"tag-crt",spd:"tag-spd",eff:"tag-eff",effRes:"tag-eff"};
 // v6.6.5: Updated rarity config per design doc
 const RARITY_CONFIG={
   common:{maxLv:3,subCount:1,milestones:[3]},
@@ -76,4 +75,3 @@ const BASE_SUB={
   legend:{hpFlat:[144,207],hpPct:[5,9],atkFlat:[30,47],atkPct:[5,9],defFlat:[25,36],defPct:[5,9],critR:[3,6],critD:[4,8],spd:[1,5],eff:[5,9],effRes:[5,9]},
   mythic:{hpFlat:[160,229],hpPct:[5,9],atkFlat:[34,53],atkPct:[5,9],defFlat:[28,40],defPct:[5,9],critR:[3,6],critD:[4,8],spd:[1,5],eff:[5,9],effRes:[5,9]},
 };
-const DUST_COLOR={helmet:"#44cc88",weapon:"#ff8844",armor:"#55aaff",ring:"#cc66ff",necklace:"#ffcc33",boots:"#ffaa44"};

@@ -1,5 +1,9 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.7h",date:"31/12/2026",changes:[
+    {cat:"Series",items:["Every tab opens while a series runs. The backdrop of its small window used to cover the whole bar","When a series ends while you are on another tab, its result waits on the Adventure tab"]},
+    {cat:"Interface",items:["On laptops with low screens, buttons and text stay inside their frames on every tab, the Shop included","A tab opened during a battle looks just as it does from the main menu. On phones the Character tab used to run far off the screen","The rarity buttons in the Shop have the colors of their rarity","The Hero Board shows the profile picture that goes to first place against the season boss"]},
+    {cat:"Fixes",items:["The scene and everyone on it no longer disappear when you go to and from the Adventure tab quickly","The Encyclopedia now says how a counter works: it carries the damage of S1, without its effects, and hits only the enemy that struck you","When Safari refuses to start the sound, the next tap tries again","Old pictures and code are gone, so the game loads faster"]}]},
   {ver:"v1.1.7g",date:"31/12/2026",changes:[
     {cat:"Graphics",items:["The whole game is drawn in pixels now, in the day and the night theme. The ink wash style is gone","Every hero and enemy has been drawn anew, and moves when it waits, strikes and is hit. The weapon in the hero's hands follows the martial art in use","All 36 skills have new pictures, icons included. The third skill of an art is the strongest to look at","New profile pictures for the five factions, and one more for whoever takes first place in season 1"]},
     {cat:"Battle",items:["Everyone stands on a fixed place, so no two figures cover each other and no skill lies over a name, a health bar or a status","A skill button shows what the skill can do right now, and one short note explains it"]},

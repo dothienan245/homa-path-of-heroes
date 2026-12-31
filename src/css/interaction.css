@@ -46,7 +46,7 @@ html[data-motion="off"] .sheet,html[data-motion="off"] .sheet-bg{animation:none}
 .fsheet-f{display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .ff-clean{border-top:1px solid var(--line);padding-top:10px;align-items:stretch}.ff-clean>.btn{align-self:flex-start}
 /* v1.1.3b: 2x speeds the pictures up too, with Auto or by hand */
-.battle[data-speed="2"] .flash{animation-duration:.45s}.battle[data-speed="2"] .fly-dmg{animation-duration:.5s}.battle[data-speed="2"] .wave-banner>span{animation-duration:.6s}
+.battle[data-speed="2"] .flash{animation-duration:.45s}.battle[data-speed="2"] .wave-banner>span{animation-duration:.6s}
 .battle[data-speed="2"] .an-atk,.battle[data-speed="2"] .an-cast{animation-duration:.2s}.battle[data-speed="2"] .an-dead{animation-duration:.25s}
 /* v1.1.3b: a chosen button keeps its chosen look under the pointer (a tapped button stays "hovered" on touch screens). v1.1.3c: one chosen look for every button — gold wash and a gold frame, no shadow line */
 .btn.on:hover:not(:disabled),.btn.is-sel:hover:not(:disabled){background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}

@@ -9,12 +9,12 @@
   :where(.hub-view:not(.rv-battle),.win,.fsheet) :where(.btn){position:relative}
   :where(.hub-view:not(.rv-battle),.win,.fsheet) :where(.btn:not(.hb-row,.mode-card,.shop-set,.fu-s,.fu-c,.ma-s,.ma-gate,.cs-art,.bl-opt,.cx-it,.cx-card,.hq))::after{content:"";position:absolute;inset:-7px -2px}
   /* the one that decides */
-  .modal.win>.win-f .btn,.fsheet-f .btn,.hub-view .hub-cta,.hub-view .shop-sum>.btn,.hub-view .ma .ma-in>.ma-rd .btn,.hub-view .fd-join>.btn,.hub-view .sea-go,.sv .btn{min-height:var(--bl)!important}
+  .modal.win>.win-f .btn,.fsheet-f .btn,.hub-view .hub-cta,.hub-view .shop-sum>.btn,.hub-view .ma .ma-in>.ma-rd .btn,.hub-view .fd-join>.btn,.sv .btn{min-height:var(--bl)!important}
   .modal.win>.win-f .btn{padding:0 14px}.modal.win>.win-f{padding-top:5px;padding-bottom:5px}.hub-view .hub-cta{padding:0 14px}
   /* windows */
   .modal.win>.modal-h{padding-top:4px;padding-bottom:3px;min-height:0}.modal.win>.modal-h .win-x,.fsheet .btn--icon{min-height:28px!important;width:28px;min-width:28px!important;padding:0}
   .win .win-b .btn.hq,.modal.win>.modal-h .hq{width:24px;height:24px;min-width:24px;min-height:24px!important}
-  .win .stp-n .sp-st{min-width:36px;min-height:var(--bl)!important;padding:0 6px}.hp-sets,.hp-seals{gap:8px 5px}.hunt-prep .hp-set.btn,.hunt-prep .hp-seal.btn{min-height:var(--bh)!important;padding:0 7px}
+  .hp-sets,.hp-seals{gap:8px 5px}.hunt-prep .hp-set.btn,.hunt-prep .hp-seal.btn{min-height:var(--bh)!important;padding:0 7px}
   .win .advp .adv-ch{gap:8px 6px}.win .advp-b{gap:8px 6px}.advp-g{padding:3px 0 4px}.ff-c{gap:8px 5px}.fsheet .ff-c .btn{padding:0 8px}.fsheet-f{padding-top:6px;padding-bottom:calc(6px + var(--sb))}.fsheet-f .btn.f1{flex:none;margin-left:auto;padding:0 18px}
   .set-modal .set-2 .btn,.set-modal .vol-num input{min-height:var(--bh)!important}.set-modal .set-2 .btn{padding:0 9px}.set-modal .set-links{gap:8px 6px}
   :where(.hunt-prep,.advp) :where(.btn)::after{inset:-4px -2px}   /* a longer ring of the last row would make the window scroll */

@@ -6,15 +6,15 @@
 /* v1.1.5d: a tab that is older than the game */
 .new-ver{white-space:nowrap;color:var(--on-gold-fill);background:var(--gold-fill);border-color:var(--gold-lo)}
 /* v1.0.8: one hover motion for every button-like control */
-.btn,.hub-tab,.nav-btn,.fac-card,.icell,.hub-cta{transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),filter var(--t-fast),box-shadow var(--t-fast)}
+.btn,.hub-tab,.fac-card,.icell,.hub-cta{transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),filter var(--t-fast),box-shadow var(--t-fast)}
 .ctl.go{background:var(--gold-fill);color:var(--on-gold-fill);border-color:var(--gold-lo)}
-.fly-dmg,.flash{text-shadow:var(--txt-shadow)}
-.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:8px;padding:5px 16px;font-size:var(--fs-md);color:var(--gold);box-shadow:var(--shadow-lg);animation:toastIn .25s ease-out}
+.flash{text-shadow:var(--txt-shadow)}
+.toast{pointer-events:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;background:var(--panel-raised);border:1px solid var(--line-strong);border-radius:8px;padding:5px 16px;font-size:var(--fs-md);color:var(--gold);box-shadow:var(--shadow-lg);animation:toastIn .25s ease-out}
 /* ---- hub (main menu) */
 .hub-view{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
-.hub-view>.menu-body{flex:1}
-.hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-3) var(--sp-4)}
-@media(min-width:1101px){.hub-view>.grid-hero,.hub-view>.grid-2,.hub-view>.enc{flex:1;min-height:0}.hv-hero,.hv-arts,.hv-book{overflow:hidden}}
+
+.hub-view>.grid-hero,.hub-view>.enc,.hub-view>.fac-screen,.hub-view>.shop{margin:var(--sp-3) var(--sp-4)}
+@media(min-width:1101px){.hub-view>.grid-hero,.hub-view>.enc{flex:1;min-height:0}.hv-hero,.hv-arts,.hv-book{overflow:hidden}}
 .hub-note{max-width:520px;margin:10vh auto;text-align:center;padding:var(--sp-5)}
 .hub-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--sp-1);padding:var(--sp-2) var(--sp-4);border-top:1px solid var(--line);background:var(--panel)}
 .hub-tab{position:relative;flex-direction:column;gap:2px;min-height:54px;background:transparent;border-color:transparent;color:var(--text-2)}
@@ -25,7 +25,7 @@
 .dot-new{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--panel)}
 .dot-new.dot-n{width:auto;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;color:var(--panel);font-size:var(--fs-2xs);font-weight:700;line-height:17px;text-align:center;letter-spacing:0}
 .hub-cta:hover:not(:disabled){background:var(--gold-fill);filter:brightness(1.06);border-color:var(--gold)}
-@media(max-width:720px){.hub-view>.menu-body{flex:none;overflow:visible}.hub .menu-modes{order:-1}}
+
 @media(max-width:720px){.hub-nav{padding:var(--sp-1)}.ht-l{font-size:var(--fs-2xs)}.hub-tab{min-height:48px;padding:0 2px}.hub-tab .nav-k{display:none}
   .hub-view>*{margin:var(--sp-2)!important}}
 /* ---- hunt preparation */

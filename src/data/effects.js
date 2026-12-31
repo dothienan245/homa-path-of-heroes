@@ -16,7 +16,7 @@ const EFFECTS={
   def_break:{id:"def_break",kind:"debuff",name:"DEF Break",icon:"💔",tag:"tag-eff",desc:"The target takes 50% more damage for 2 turns.",dur:2},
   eff_resist:{id:"eff_resist",kind:"buff",name:"Fortify",icon:"🏛",tag:"tag-def",desc:"Buff: immunity to enemy debuffs while active (Sage 6pc: your first turn of each wave).",dur:2},
   dual_atk:{id:"dual_atk",kind:"passive",name:"Dual Attack",icon:"\uE05C",tag:"tag-atk",desc:"Passive: 30% chance to attack again after basic attack (S1) at 70% DMG.",dur:0},
-  counter_atk:{id:"counter_atk",kind:"passive",name:"Counter",icon:"↩",tag:"tag-def",desc:"Passive: counter-attacks when hit. DMG scales inversely with counter rate.",dur:3},
+  counter_atk:{id:"counter_atk",kind:"passive",name:"Counter",icon:"↩",tag:"tag-def",desc:"Passive: when hit, may strike back at the attacker with the damage of S1, without its effects. The higher the chance, the lighter each blow.",dur:3},
   afterimage:{id:"afterimage",kind:"debuff",name:"Afterimage",icon:"🔮",tag:"tag-cc",desc:"Mark (max 3 stacks, 3t): does not deal DMG directly. Each stack increases Clone Bomb damage by +8%. Refreshes duration on new stack.",dur:3,maxStacks:3,hasSvgIcon:true},
   clone:{id:"clone",kind:"buff",name:"Shadow Clone",icon:"👻",tag:"tag-def",desc:"Buff: a shadow with its own HP takes the enemy hits meant for you until it is destroyed. Phantom Severance arts use it for extra strikes.",dur:0},
   dodge_eff:{id:"dodge_eff",kind:"buff",name:"Dodge",icon:"💨",tag:"tag-spd",desc:"Buff: chance to completely evade an incoming attack, taking 0 DMG.",dur:3},

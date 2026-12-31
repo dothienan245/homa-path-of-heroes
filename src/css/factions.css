@@ -3,11 +3,11 @@
 .fd-name{font-size:var(--fs-xl);font-weight:700;color:var(--text);line-height:1.15}
 .fd-lv{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.fd-lv b{font-size:var(--fs-md);color:var(--text)}.fd-lv span{font-size:var(--fs-sm);color:var(--gold);font-weight:600;text-align:right}
 .fd-bar{height:10px;margin-top:-6px;border-radius:5px;background:var(--inset);border:1px solid var(--line);overflow:hidden}
-.fd-bar>div{height:100%;background:var(--cat);transition:width var(--t-base)}.fd-x{margin-top:-8px;text-align:right}
+.fd-bar>div{height:100%;background:var(--cat);transition:width var(--t-base)}
 .fd-rel{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
 .fd-rel>span{display:flex;justify-content:space-between;gap:10px;color:var(--text)}.rv-up b{color:var(--hp)}.rv-dn b{color:var(--danger)}
-.fd-line{margin:0;line-height:1.5}
+
 .fd-join{display:flex;flex-direction:column;gap:6px;margin-top:auto}
 .fd-t{min-width:0}
 /* v1.1.7f: opened during a battle or a series, the screen had no height of its own on phones and tablets and fell in: the ten steps lay on one another */
-@media (max-width:1100px),(max-height:500px){.rv-faction{display:flex;flex-direction:column}.rv-faction>.view{flex:1 0 auto;display:flex;flex-direction:column;box-sizing:border-box}.rv-faction .fac-screen{flex:1 0 auto;width:100%}}
+

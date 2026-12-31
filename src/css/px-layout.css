@@ -11,7 +11,7 @@
 /* ---- thanh tiêu đề */
 [data-style="pixel"] :is(.gh-t,.hero-right>.panel-t,.hero-left .sect-h,.ma-lh,.ma-top,.shop-t,.shop-m>.panel-t,.fd-id,.fac-bar,.hb-cap,.hb-top,.shop-n,.hub-char .hc-name){background:var(--bar-bg);border:0 solid var(--line-strong);border-bottom-width:2px;box-sizing:border-box}
 [data-theme="giay-do"][data-style="pixel"] :is(.gh-t,.hero-right>.panel-t,.hero-left .sect-h,.ma-lh,.ma-top,.shop-t,.shop-m>.panel-t,.fd-id,.fac-bar,.hb-cap,.hb-top,.shop-n,.hub-char .hc-name){--text:#fff6de;--text-2:#fbe8c0;--text-3:#fbe8c0;--gold:#ffe29a;color:#fff6de}
-[data-theme="giay-do"][data-style="pixel"] :is(.gh-t,.ma-top,.shop-t,.fd-id,.fac-bar,.hb-cap,.hb-top) :is(.btn,.rar-tag,.r-tag,.tag,.art-tile){--text:#2a1b0e;--text-2:#4a3520;--text-3:#5a432a;--gold:#6d4300;color:#2a1b0e}
+[data-theme="giay-do"][data-style="pixel"] :is(.gh-t,.ma-top,.shop-t,.fd-id,.fac-bar,.hb-cap,.hb-top) :is(.btn,.rar-tag,.tag,.art-tile){--text:#2a1b0e;--text-2:#4a3520;--text-3:#5a432a;--gold:#6d4300;color:#2a1b0e}
 [data-style="pixel"] :is(.gh-tt,.hero-right>.panel-t,.ma-lh>.panel-t,.shop-t>.panel-t,.shop-m>.panel-t,.fac-bar>b,.hub-char .hc-name){font-family:var(--font-big)!important;font-weight:600!important;font-size:var(--ft)!important;line-height:1.25;color:var(--text)}
 @media(min-height:501px){
  [data-style="pixel"] .hub-view .panel:is(.hero-left,.hero-right,.ma-left,.ma-main,.shop-gear,.shop-m,.fac-detail),[data-style="pixel"] .hero-mid>.panel{padding:12px}

@@ -83,7 +83,7 @@ function SongDisc({song,onSong}){const el=useRef(),face=useRef(),rim=useRef(),px
 function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onReturnMenu,onChangelog,onCredits,onClose,logNew,onNewChar,onDelChar,onCode}){
   // v1.1.6b: two columns, so that nothing scrolls on a phone; version and copyright stand at the foot
   const seg=(L,v,set,raw)=><div className="seg" {...(raw?{"data-notr":true}:{})}>{L.map(x=><button key={x.k} className={`btn${v===x.k?" is-sel":""}`} onClick={()=>set(x.k)}>{x.l}</button>)}</div>;
-  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7g · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
+  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7h · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
     <div className="set-2"><div>
     <div className="set-row"><span>Language</span>
       {/* v1.0.6: each language is named in itself and never translated */}
@@ -127,7 +127,7 @@ function CreditsModal({onClose}){
     :x.k==="music"?<div className="mt-2 fs-sm"><div className="mb-1">The theme “Đường Anh Hùng” was written for Path of Heroes and is played live by the game. Đàn tranh, đàn bầu and the cồng are synthesised.</div>
         <div><span>Single notes for sáo trúc, t'rưng, trống cơm, trống đại and mõ:</span> <span data-notr>FluidR3_GM by Frank Wen, via</span> <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">midi-js-soundfonts</a> — <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. <span>Trimmed, softened and converted to MP3.</span></div><div className="mt-1"><span>“Before the Shackle Closes” was written for Path of Heroes. Its hammer, steam, đàn tranh and đàn bầu are synthesised; the orchestra is</span> <span data-notr>FluidR3_GM by Frank Wen — MIT.</span></div></div>
     :x.k==="sfx"?<div className="mt-2 fs-sm"><span>Interface Sounds, UI Audio, RPG Audio and Impact Sounds by</span> <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> — CC0. <span>The element layer of each martial school's skill sounds was made for Path of Heroes.</span></div>
-    :x.k==="fonts"?<div className="mt-2 fs-sm">Be Vietnam Pro, Handjet, Noto Sans — SIL Open Font License 1.1.</div>
+    :x.k==="fonts"?<div className="mt-2 fs-sm">Be Vietnam Pro, Handjet — SIL Open Font License 1.1.</div>
     :<div className="mt-2 fs-sm"><a href="https://react.dev" target="_blank" rel="noopener">React</a> 18 — MIT, © Meta Platforms, Inc.</div>;
   return(<Win title="Credits" size="l" cls="log-m" onClose={onClose}>
     {secs.map(x=><div className="inset cl-ver" key={x.k}>

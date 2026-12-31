@@ -46,8 +46,10 @@ function pxStage(cv,root){
  // Cỡ và chỗ đứng. Chỗ đứng là bảng cố định PX_FIELD, như FIELD của arena: không đổi theo chế độ, theo đợt hay khi có người ngã. Chỉ có cỡ điểm ảnh nhường màn hình:
   // nó nhỏ lại tới khi hàng xa đứng trọn phía trên thẻ tên của hàng gần, và các cột cách nhau đủ bề ngang của thân rộng nhất
   let floorY=0,deep=40,cap="";
+  // mép trên của một bảng. Hết đợt thì nút chiêu ẩn đi và đo ra 0: lấy chỗ nó sẽ đứng, giữa hàng của nó, để sân không đổi cỡ và không ai bị đẩy khỏi màn hình
+  const topOf=e=>{const b=e.getBoundingClientRect();if(b.height)return b.top;const r=e.parentElement.getBoundingClientRect(),q=parseFloat(getComputedStyle(e).height);return r.height&&q?r.top+(r.height-q)/2:null};
   const measure=()=>{const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return false;
-    const dpr=window.devicePixelRatio||1,A=root.getBoundingClientRect(),zoom=A.width/root.offsetWidth||1,low=min(h,...[...root.parentElement.querySelectorAll(".cards>*,.skills2 .skill2")].map(e=>(e.getBoundingClientRect().top-A.top)/zoom));   // mặt đất nằm trên các bảng bên dưới
+    const dpr=window.devicePixelRatio||1,A=root.getBoundingClientRect(),zoom=A.width/root.offsetWidth||1,low=min(h,...[...root.parentElement.querySelectorAll(".cards>*,.skills2 .skill2")].map(topOf).filter(y=>y!=null).map(y=>(y-A.top)/zoom));   // mặt đất nằm trên các bảng bên dưới
     const short=innerHeight<=345,[t1,t2]=innerHeight>500?[72,52]:short?[36,25]:[42,40];   // chiều cao thẻ tên: của mục tiêu, của quái thường (px)
     const k=max(1,min(floor(w*dpr/PX_NEED),floor((low-t1-t2)*dpr/(PX_TALL*2+7)),floor((low-6)*dpr/78)));P=k/dpr;const nw=Math.ceil(w/P),nh=Math.ceil(h/P);
     if(nw!==W||nh!==H){W=cv.width=nw;H=cv.height=nh;X.imageSmoothingEnabled=false}cv.style.width=`${nw*P}px`;cv.style.height=`${nh*P}px`;

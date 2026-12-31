@@ -1,7 +1,4 @@
 // ---- v1.1.1 Hero Board (Bảng Anh Hùng): top 10 of the season, Power recomputed here from each card, a duel against any entry
-function CardGear({eq,open}){return <span className="hb-gear">{EQUIP_SLOTS.map((sd,i)=>{const e=(eq||[]).find(x=>x&&x.sl===sd.id);
-  return <span key={sd.id} className={`hb-gi${e?"":" empty"} ${e?` cat-b r--${e.r}`:""}`} title={e?`${R_LONG[e.r]} ${sd.name} +${e.lv}`:sd.name}>
-    <span className="hb-gic" data-notr>{sd.icon}</span>{e?.set&&<span className="hb-gset" data-notr>{SET_MAP[e.set]?.icon}</span>}{e&&<span className="hb-glv">{`+${e.lv}`}</span>}</span>})}</span>}
 // v1.1.2c: the board shows what a hero has earned — slot, rarity, enhancement and set — never the numbers a duel is decided by
 function CardGearDetail({eq}){return <div className="hb-gd">{EQUIP_SLOTS.map(sd=>{const e=(eq||[]).find(x=>x&&x.sl===sd.id);
   if(!e)return <div key={sd.id} className="hb-gdi hb-gdx"><span data-notr className="hb-gdic">{sd.icon}</span><span className="fs-xs c-2">Empty</span></div>;
@@ -15,9 +12,6 @@ function SetChips({eq,limit}){const sets=cardSets(eq);if(!sets.length)return <sp
   const shown=limit&&sets.length>limit?sets.slice(0,limit-1):sets,more=sets.length-shown.length;
   return <span className="hb-sets">{shown.map(([k,n])=><span key={k} className="hb-setc" title={SET_MAP[k]?.name}><span data-notr>{SET_MAP[k]?.icon||""}</span><span>{`×${n}`}</span></span>)}
     {more>0&&<span className="hb-setc c-2" title={sets.slice(shown.length).map(([k,n])=>`${SET_MAP[k]?.name} ×${n}`).join(", ")}>{`+${more}`}</span>}</span>}
-function SkillOrder({art}){const m=artFromCard(art);if(!m)return null;const plan=skillPlanOf(m,m.moves.length);
-  return <span className="hb-skills" aria-label="Skill order">{plan.order.map((i,n)=><React.Fragment key={i}>{n>0&&<span className="hb-arr" aria-hidden="true">›</span>}
-    <span className={`hb-sk${plan.freq[i]==="never"?" off":""}`} title={`S${i+1} ${m.moves[i]?.name||""}${m.moves[i]?.skillLv?` +${m.moves[i].skillLv}`:""}`}>{m.moves[i]?.icon}</span></React.Fragment>)}</span>}
 // v1.1.2: the Hero Board is the 7th tab of the main menu — a list on the left, the chosen hero on the right (a sheet on narrow screens)
 function BoardRow({x,rank,sel,onOpen,mine}){
   const m=useMemo(()=>artFromCard(x.card?.art),[x.card]);const pw=x.pw;const el=ELEM_MAP[x.elem];
@@ -126,7 +120,7 @@ function HeroBoardView({player,onChallenge,onSeason,onWatch,flash,locked,paused,
     {narrow&&<div className="sea-b"><span className="sea-f"><PxFace art={SEASON.boss} elem="void"/></span>
       <p><b>{SEASON.name}</b> <span className="c-2 fs-sm"><span>Season boss</span> · <SeasonLeft/></span></p>
       <span className="fs-sm sea-me">{seaMe?<React.Fragment><span>Your best:</span> <b data-notr>{fmtDmg(seaMe.best)}</b></React.Fragment>:why&&!paused&&!locked?<span className="c-2">{why}</span>:null}</span>
-      <span className="row gap-2"><button className={`btn sea-tg${showBoss?" is-sel":""}`} aria-expanded={showBoss} onClick={()=>toggle("boss")}><span>Details</span><span className="chev" aria-hidden="true"/></button>
+      <span className="row gap-2"><SeasonPrize player={player} mini/><button className={`btn sea-tg${showBoss?" is-sel":""}`} aria-expanded={showBoss} onClick={()=>toggle("boss")}><span>Details</span><span className="chev" aria-hidden="true"/></button>
         <button className="btn btn--primary" disabled={!seaOpen||shut} onClick={onSeason}>{!seaOpen||shut?"🔒 Fight":seaVerb()}</button></span></div>}
     {/* v1.1.5: the boss stands beside the table; a hero that is opened takes its place until it is closed */}
     <div className={`hb-grid${narrow?"":" two"}`}>

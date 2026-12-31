@@ -21,9 +21,15 @@ const SEASON_TEXT={
     ["Growing","Its damage rises 12% with every turn it takes: ×10 after 20 turns, ×164 after 45."]]};
 const SEASON_WHAT=["Attack ×1","Attack ×0.8, 60% chance of SPD Down","Attack ×1","Does not attack. Takes 50% more damage until its next turn","Attack ×1.5, ignores DEF"];
 function SeasonOrder({at}){return <ol className="so-l">{SEASON_ORDER.map((s,i)=><li key={i} className={at===i?"on":s===2?"open":""}><b>{SEASON_SKILLS[s].name}</b><span>{SEASON_WHAT[i]}</span></li>)}</ol>}
+// v1.1.7h: the picture for first place, seen large and as the table shows it, before anybody has won it
+function SeasonPrize({player,mini,children}){const[open,set]=useState(false);
+  return <React.Fragment><button className={`btn ${mini?"sea-mini":"sea-w"}`} aria-haspopup="dialog" aria-label={mini?"Reward for first place":undefined} title="View the picture" onClick={()=>set(true)}>{children||<AvatarFace av="s:s1" elem={player.elemId}/>}</button>
+    {open&&<Win title="Picture for first place" size="s" cls="sea-see" onClose={()=>set(false)}><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span>
+      <div className="see-t"><p>Goes to whoever is first against the season boss when the season ends.</p>
+        <div><div className="fs-sm c-2">On the Hero Board</div><div className="see-r hb-top3 hb-r1"><span className="hb-rank"><i>1</i></span><span className="see-f"><AvatarFace av="s:s1" elem={player.elemId}/></span><b data-notr>{player.heroName}</b></div></div></div></Win>}</React.Fragment>}
 function SeasonDetail({player,onFight,canFight,locked,why,me,over,firstName,onClose,paused}){
-  const reward=<div className="sea-w"><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><div><b>Reward for first place</b>
-      <div className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture of its own"}</div></div></div>;
+  const reward=<SeasonPrize player={player}><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><span className="f1"><b>Reward for first place</b>
+      <span className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture of its own"}</span></span><span className="chev" aria-hidden="true"/></SeasonPrize>;
   // v1.1.5: beside the table the boss stands in its own place; onClose = the window of a phone
   if(!onClose)return <div className="panel sea-p"><div className="sea-sc"><PxCover/><div className="sea-t"><div className="row ai-c gap-2"><b>{SEASON.name}</b><HelpBtn k="b:season"/></div><span className="fs-sm"><span>Season boss</span> · <SeasonLeft/></span></div></div>
     <div className="sea-bd"><SeasonOrder/>{reward}</div><SeasonFight {...{onFight,canFight,locked,me,why:paused?null:why}}/></div>;

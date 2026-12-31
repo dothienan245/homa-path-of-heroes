@@ -5,7 +5,6 @@ Object.assign(I18N_VI,{
   "Fused skills and upgrade branches follow new rules, so fused arts from before no longer exist.":"Chiêu dung hợp và nhánh nâng cấp theo luật mới, nên công pháp dung hợp cũ không còn nữa.",
   "Every manual read on them is back in your bag:":"Mọi sách võ đã đọc cho chúng đã trở lại túi đồ:",
   "The Hero Board and the season boss ranking begin again. The season still ends on 15 January 2027.":"Bảng Anh Hùng và bảng xếp hạng boss mùa bắt đầu lại từ đầu. Mùa vẫn kết thúc ngày 15/01/2027.",
-  "A fused skill hits harder and takes one effect from the second art. Its branches stay those of the main art.":"Chiêu dung hợp đánh mạnh hơn và nhận một hiệu ứng của công pháp phụ. Nhánh nâng cấp vẫn theo công pháp chính.",
   "More power, no added effect":"Mạnh hơn, không thêm hiệu ứng",
   "Fuse two martial arts to make a T2 art. It keeps the main art's skills; one to three of them become fused skills.":"Dung hợp hai công pháp để tạo công pháp T2. Kết quả giữ chiêu của công pháp chính; một đến ba chiêu trở thành chiêu dung hợp.",
   "Fused skill":"Chiêu dung hợp",

@@ -11,11 +11,11 @@
    2. Mỗi vai là một họ phông duy nhất với mọi ngôn ngữ; trình duyệt tự lấy đúng tệp theo ký tự. Thêm tiếng Trung chỉ là thêm @font-face cho hai họ này, không sửa luật nào khác.
    3. Hai độ đậm: 500 và 700. Không chữ nghiêng, không viết hoa cả cụm, không giãn chữ: tiếng Trung không có ba thứ đó nên không ngôn ngữ nào dùng.
    4. Cỡ chữ, chiều cao dòng và chữ số giống nhau ở mọi ngôn ngữ. Dòng cao ít nhất 1,25 để dấu tiếng Việt hai tầng và ô chữ Hán không chạm nhau. */
-[data-style="pixel"]{--font:"HoMaPixel","HoMaIcons","HoMa Chu",sans-serif;--font-big:"HoMaPixel","HoMaIcons","HoMa Tieu De","HoMa Chu",sans-serif;--ft:24px}
+[data-style="pixel"]{--font:"HoMaPixel","HoMa Chu",sans-serif;--font-big:"HoMaPixel","HoMa Tieu De","HoMa Chu",sans-serif;--ft:24px}
 [data-style="pixel"] :is(body,button,input,select,textarea){font-family:var(--font)!important;font-weight:500;letter-spacing:0}
 [data-style="pixel"] *{letter-spacing:0!important;text-transform:none!important;font-style:normal!important}
-[data-style="pixel"] :is(b,strong,h1,h2,h3,h4,.b,.modal-t,.panel-t,.sec-t){font-weight:700}
-[data-style="pixel"] :is(.modal-t,.hub-cta,.arena2 .flash:not(.small),.wave-banner,.rd-m>span,.fly-dmg,.hb-top>.fs-xl,.sea-t>div>b,.nf-flag b,.cs-hero-name,.fac-detail .fd-name,.hb-h1,.ma .ma-n .cut){font-family:var(--font-big)!important;font-weight:600!important;font-size:var(--ft)!important;line-height:1.25}
+[data-style="pixel"] :is(b,strong,h1,h2,h3,h4,.b,.modal-t,.panel-t){font-weight:700}
+[data-style="pixel"] :is(.modal-t,.hub-cta,.arena2 .flash:not(.small),.wave-banner,.rd-m>span,.hb-top>.fs-xl,.sea-t>div>b,.nf-flag b,.cs-hero-name,.fac-detail .fd-name,.ma .ma-n .cut){font-family:var(--font-big)!important;font-weight:600!important;font-size:var(--ft)!important;line-height:1.25}
 /* 5. Bốn bậc cỡ chữ, mỗi chữ thuộc đúng một bậc: Tiêu đề 24/16, Nổi bật 20/13, Thường 14/11, Phụ 12/11 (máy tính/điện thoại). Không viết cỡ nào khác */
 :root[data-style="pixel"]{--fs-2xs:12px;--fs-xs:12px;--fs-sm:14px;--fs-md:14px;--fs-lg:20px;--fs-xl:20px;--fs-2xl:24px}
 @media(max-height:500px) and (orientation:landscape){:root[data-style="pixel"]{--fs-2xs:11px;--fs-xs:11px;--fs-sm:11px;--fs-md:11px;--fs-lg:13px;--fs-xl:13px;--fs-2xl:16px}[data-style="pixel"]{--ft:16px}}
@@ -48,7 +48,7 @@
 [data-theme="giay-do"][data-style="pixel"] .win>.modal-h{--px-bar:#8a5c2c;--text:#fff6de;--text-2:#fbe8c0;--gold:#ffe29a;color:#fff6de}
 [data-theme="giay-do"][data-style="pixel"] .win>.modal-h .btn{--text:#2a1b0e;color:#2a1b0e}
 [data-style="pixel"] .win>.win-f{border-top:2px solid var(--line)}
-[data-style="pixel"] :is(.toast,.menu-pop,.ac-pop,.cx-sugg,.tip){border:2px solid var(--line-strong)!important;box-shadow:4px 4px 0 rgba(0,0,0,.4)!important}
+[data-style="pixel"] :is(.toast,.ac-pop,.cx-sugg,.tip){border:2px solid var(--line-strong)!important;box-shadow:4px 4px 0 rgba(0,0,0,.4)!important}
 
 /* ---- hình vẽ */
 .px-draw{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}.px-hero{display:block;flex:none;image-rendering:pixelated;pointer-events:none}.px-hero.flip{transform:scaleX(-1)}.px-bits{display:block;fill:currentColor}
@@ -106,7 +106,7 @@
 [data-style="pixel"] .cr-unit .cr-pct::before{content:"CR";font-weight:500;font-size:12px;color:#d8c9a0;margin-right:5px}
 /* hiệu ứng trên điện thoại: ô cao đúng một dòng chữ 11 px (hình 11, viền 1), số lượt đứng cạnh hình cùng cỡ chữ 11 chứ không đè lên hình */
 @media(max-height:500px){[data-style="pixel"] .skill2 .sk-fx{gap:2px;top:-3px;right:-6px}
- [data-style="pixel"] .uh-fx,[data-style="pixel"] .ac-fx,[data-style="pixel"] .fx-row{gap:3px!important}
+ [data-style="pixel"] .uh-fx{gap:3px!important}
  [data-style="pixel"] .fxc:has(.fxc-t){width:auto!important;min-width:0;display:inline-flex!important;align-items:center;padding-right:2px;gap:2px}
  [data-style="pixel"] .fxc .fxc-t{position:static!important;background:none!important;color:#f4ecd8!important;min-width:0!important;height:11px!important;line-height:11px!important;font-size:11px!important;padding:0!important}}
 /* viền nút dày thêm 1 px nên vòng chạm nới thêm 1 px */
@@ -199,3 +199,15 @@
 [data-style="pixel"]:lang(en) .gh-t>.btn.gh-off{min-width:90px}
 @media(min-width:1101px) and (max-width:1340px) and (min-height:501px){[data-style="pixel"]:lang(en) .gh-t>.btn.gh-off{min-width:84px}}
 @media(max-height:500px) and (orientation:landscape){[data-style="pixel"]:lang(en) .gh-t>.btn.gh-off{min-width:82px}}
+
+/* v1.1.7h: độ hiếm trong Cửa hàng mang màu của nó. Chưa chọn: nền nhạt, viền màu; đang chọn: nền đặc */
+[data-style="pixel"] .btn.shop-rar.shop-rar.shop-rar.shop-rar{border-color:var(--cat)!important;background:color-mix(in srgb,var(--cat) 16%,var(--btn-bg));color:var(--cat)!important;font-weight:700}
+[data-style="pixel"] .btn.shop-rar.shop-rar.shop-rar.shop-rar:hover:not(.is-sel){background:color-mix(in srgb,var(--cat) 28%,var(--btn-bg));border-color:var(--cat)!important}
+[data-style="pixel"] .btn.shop-rar.shop-rar.shop-rar.shop-rar.is-sel{background:var(--cat)!important;border-color:var(--cat)!important;color:#fff!important;box-shadow:inset 2px 2px 0 rgba(0,0,0,.28)!important}[data-theme="kim-da"][data-style="pixel"] .btn.shop-rar.shop-rar.shop-rar.shop-rar.is-sel{color:#16121f!important}
+[data-theme="kim-da"][data-style="pixel"] .btn.shop-rar.shop-rar.shop-rar.shop-rar:not(.is-sel){color:color-mix(in srgb,var(--cat) 52%,#fff)!important}
+/* v1.1.7h: xem trước ảnh dành cho hạng nhất */
+[data-style="pixel"] .btn.sea-w{width:100%;height:auto;min-height:0;white-space:normal;text-align:left;justify-content:flex-start;font-weight:400}.sea-w .f1>*{display:block}
+[data-style="pixel"] .btn.sea-mini{width:34px;height:34px;min-height:0;padding:0;overflow:hidden;border-color:var(--gold)!important;flex:none}.sea-mini canvas,.see-f canvas{width:100%;height:100%;display:block}
+.sea-see .win-b{display:flex;gap:16px;align-items:stretch}.sea-see .sea-wp.sea-wp{width:min(216px,calc((var(--dvh) - 78px)*.75));flex:none;align-self:flex-start}.see-t{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.see-t p{margin:0}
+.see-r{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border:2px solid var(--m,var(--gold));background:var(--inset)}.see-r b{min-width:0;overflow-wrap:anywhere}.see-f{width:44px;height:44px;flex:none;border:2px solid var(--line-strong);overflow:hidden}
+@media(max-width:480px){.sea-see .win-b{flex-direction:column;align-items:center}.see-t{align-self:stretch}}

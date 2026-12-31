@@ -17,7 +17,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 200, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.7g";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.7h";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 const ERA = 2;                          // saves of an earlier era are refused
 // v1.1.6d — one question when a copy of this Worker starts instead of a dozen "create if missing": row 4 of the table eras says that the tables of v1.1.6d are there
@@ -98,43 +98,6 @@ const C = {
   ink: "#16182a",
   muted: "#a3a1b8",
   bg: "#16182a"
-};
-const ELEM_PALETTE = {
-  fire: {
-    pri: "#e0674a",
-    sec: "#e0674a",
-    bg: "#e0674a14",
-    border: "#e0674a55",
-    hpBar: "#e0674a"
-  },
-  water: {
-    pri: "#4f8fe0",
-    sec: "#4f8fe0",
-    bg: "#4f8fe014",
-    border: "#4f8fe055",
-    hpBar: "#4f8fe0"
-  },
-  wood: {
-    pri: "#5fb35a",
-    sec: "#5fb35a",
-    bg: "#5fb35a14",
-    border: "#5fb35a55",
-    hpBar: "#5fb35a"
-  },
-  earth: {
-    pri: "#c99a4e",
-    sec: "#c99a4e",
-    bg: "#c99a4e14",
-    border: "#c99a4e55",
-    hpBar: "#c99a4e"
-  },
-  metal: {
-    pri: "#c9cdd3",
-    sec: "#c9cdd3",
-    bg: "#c9cdd314",
-    border: "#c9cdd355",
-    hpBar: "#c9cdd3"
-  }
 };
 let _uid = 0,
   _uidP = "e";
@@ -218,14 +181,6 @@ const R_NAME = {
   epic: "Epic",
   legend: "Legendary",
   mythic: "Mythic"
-};
-const R_COLOR = {
-  common: "var(--r-common)",
-  uncommon: "var(--r-uncommon)",
-  rare: "var(--r-rare)",
-  epic: "var(--r-epic)",
-  legend: "var(--r-legend)",
-  mythic: "var(--r-mythic)"
 };
 const R_CP = {
   common: 1,
@@ -385,7 +340,7 @@ const EFFECTS = {
     name: "Counter",
     icon: "↩",
     tag: "tag-def",
-    desc: "Passive: counter-attacks when hit. DMG scales inversely with counter rate.",
+    desc: "Passive: when hit, may strike back at the attacker with the damage of S1, without its effects. The higher the chance, the lighter each blow.",
     dur: 3
   },
   afterimage: {
@@ -603,19 +558,6 @@ const STAT_LABEL = {
   eff: "EFF%",
   effRes: "RES%",
   cp: "CP"
-};
-const STAT_TAG = {
-  hpFlat: "tag-hp",
-  hpPct: "tag-hp",
-  atkFlat: "tag-atk",
-  atkPct: "tag-atk",
-  defFlat: "tag-def",
-  defPct: "tag-def",
-  critR: "tag-crt",
-  critD: "tag-crt",
-  spd: "tag-spd",
-  eff: "tag-eff",
-  effRes: "tag-eff"
 };
 const RARITY_CONFIG = {
   common: {
@@ -890,14 +832,6 @@ const BASE_SUB = {
     eff: [5, 9],
     effRes: [5, 9]
   }
-};
-const DUST_COLOR = {
-  helmet: "#44cc88",
-  weapon: "#ff8844",
-  armor: "#55aaff",
-  ring: "#cc66ff",
-  necklace: "#ffcc33",
-  boots: "#ffaa44"
 };
 const EQUIP_SETS = [{
   id: "dragon",
@@ -2470,7 +2404,6 @@ const BLESS_TIERS = [{
   lv: 90,
   q: "Peak"
 }];
-const BLESS_PATHS = ["Offense", "Defense", "Speed"];
 const _b = (id, name, icon, s, t, mech) => ({
   id,
   name,
@@ -3583,7 +3516,6 @@ const MODES = {
     huntIdx: 2
   }
 };
-const STAGE_BG = ["radial-gradient(ellipse at 30% 70%,rgba(60,120,50,.12),transparent 50%)", "radial-gradient(ellipse at 20% 80%,rgba(50,90,160,.12),transparent 50%)", "radial-gradient(ellipse at 50% 50%,rgba(160,90,40,.1),transparent 55%)", "radial-gradient(ellipse at 35% 45%,rgba(90,50,140,.12),transparent 50%)", "radial-gradient(ellipse at 40% 60%,rgba(140,45,45,.1),transparent 50%)", "radial-gradient(ellipse at 25% 75%,rgba(35,110,150,.12),transparent 50%)", "radial-gradient(ellipse at 50% 30%,rgba(180,160,55,.08),transparent 50%)", "radial-gradient(ellipse at 70% 40%,rgba(110,35,110,.1),transparent 50%)", "radial-gradient(ellipse at 30% 50%,rgba(55,55,110,.12),transparent 50%)", "radial-gradient(ellipse at 50% 50%,rgba(200,165,55,.08),transparent 40%)"];
 const DEEP_GEAR = [[50, 4.5, 32, 27.5, 22.3, 10.8, 2.9], [75, 2, 23, 28, 28, 15, 4], [100, 0, 13, 28, 35, 19, 5], [150, 0, 0, 22, 44, 27, 7]];
 const LOOT_MAIN_FROM = 50;
 const LOOT_ONE = 65,
@@ -3691,8 +3623,6 @@ function mainStatValue(e) {
   return e.enhanced ? v * ENHANCE_K : v;
 }
 const subStatValue = (e, sub) => e && e.enhanced ? sub.val * ENHANCE_K : sub.val;
-const MAIN_RANGE = BASE_MAIN;
-const SUB_RANGE = BASE_SUB;
 const BONUS_L = [["atkPct", "% ATK"], ["hpPct", "% HP"], ["defPct", "% DEF"], ["spd", " SPD"], ["critR", "% CRT"], ["critD", "% CDM"], ["eff", "% EFF"], ["effRes", "% RES"], ["pierce", "% Pierce"], ["lifesteal", "% Lifesteal"], ["dmgReduce", "% Damage Reduction"], ["hpRegen", "% Regen"], ["shieldPct", "% Shield"], ["hpShield", "% Shield"], ["counterChance", "% Counter"], ["dodgeChance", "% Dodge"], ["dualAtk", "% Dual Attack"], ["extraTurn", "% Extra Turn"], ["burnDmg", "% Burn damage"], ["dotDmg", "% damage over time"], ["elemDot", "% damage over time"], ["healPow", "% healing"], ["elemHeal", "% healing"], ["elemDmg", "% damage"], ["dmgPct", "% damage"], ["elemCrit", "% CRT against the faction you counter"], ["highHpAtk", "% ATK above 80% HP"], ["defAtk", "% of DEF added to ATK"]];
 const BONUS_T = {
   reflect: v => `+${v}% Reflect (plus ${r1(REFLECT_DEF * v / 100)} × your DEF)`,
@@ -3745,7 +3675,6 @@ function getElemTitle(elemId, mlv) {
   if (mlv >= 10) return titles[0];
   return "";
 }
-const CE = {};
 function elemMult(p, b) {
   if (!p || !b || p === b) return 1;
   const pe = ELEM_MAP[p];
@@ -4483,12 +4412,6 @@ function calcDef(equips, cl = 1, buffs, mastery) {
   const bb = getBuffBonuses(buffs);
   const mb = mastery || {};
   return Math.floor((b + es.defFlat + bb.defFlat) * (1 + (es.defPct + (mb.defPct || 0)) / 100) * (1 + (bb.defPct || 0) / 200));
-}
-function spdTier(spd) {
-  if (spd >= 160) return 4;
-  if (spd >= 130) return 3;
-  if (spd >= 100) return 2;
-  return 1;
 }
 function crFillRate(spd) {
   return spd / SPD_BASE;
@@ -6161,24 +6084,6 @@ function heroNameFrom(seedStr) {
     name: `${ho} ${dem} ${ten}`,
     code: String(Math.floor(r() * 10000)).padStart(4, "0")
   };
-}
-const STYLE_EPITHET = {
-  thunder: "Thunder Swordsman",
-  flame: "Flame Palm Fighter",
-  void: "Void Walker",
-  iron: "Iron Guardian",
-  heaven: "Canon Chanter",
-  poison: "Venom Master",
-  mountain: "Mountain Warden",
-  star: "Star Seer"
-};
-function heroEpithet(p) {
-  const m = p?.martial;
-  if (!m) return "Wanderer";
-  if (STYLE_EPITHET[m.schoolId]) return STYLE_EPITHET[m.schoolId];
-  const pa = m.moves?.find(x => x.parentA);
-  const id = pa ? MARTIAL_SCHOOLS[pa.parentA.school]?.id : null;
-  return STYLE_EPITHET[id] || "Wanderer";
 }
 function powerOf(p) {
   if (!p) return 0;
@@ -8989,7 +8894,6 @@ function replayDuel({
     error: "unfinished"
   };
 }
-const MATCH_VER = 1;
 const matchTurn = s => s && s.phase === "combat" ? s.pvp.turn || "a" : null;
 const openMatch = (a, b, dice) => {
   const s = newDuel({}, b, {

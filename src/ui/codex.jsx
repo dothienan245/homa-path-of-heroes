@@ -11,7 +11,6 @@ const CODEX_CATS=[
   {k:"modes",l:"Game modes",i:"\uE053",p:["c:endless","c:hunt","b:season"]},
   {k:"effects",l:"Effects",i:"✦"},{k:"enemies",l:"Enemies",i:"\uE064"}];
 const CX_OLD={"cat:basics":"cat:start","cat:concepts":"cat:battle","cat:skills":"cat:arts","cat:sets":"cat:gear","cat:achieve":"page:achieve"};
-const cxCatOf=k=>CODEX_CATS.find(c=>(c.p||[]).includes(k))?.k;
 // Stats & Caps (v1.0.8: checked against combatStats / calcCritD / enemy turn code of this version)
 const CODEX_STATS=[
   {k:"atk",f:"Attack",fx:["stat"],n:"ATK",tag:"tag-atk",d:"Attack power. Most martial arts scale their skills from it.",soft:"",hard:"",src:"Gear (ATK+, ATK%), sets, blessings, faction milestones"},
@@ -26,7 +25,7 @@ const CODEX_STATS=[
   {k:"lifesteal",fx:["leech","cap"],n:"Lifesteal%",tag:"tag-hp",d:"Heals you for a share of the damage you deal.",soft:"20%",hard:"25%",src:"Sets, blessings"},
   {k:"dmgred",fx:["taken","cap"],n:"DMG Red%",tag:"tag-def",d:"Lowers every hit you take.",soft:"40%",hard:"50%",src:"Sets, Earth milestones, martial passives"},
   {k:"dodge",fx:["cap"],n:"Dodge%",tag:"tag-spd",d:"Chance to evade an attack completely.",soft:"30%",hard:"40%",src:"Sets, faction milestones"},
-  {k:"counter",fx:["counter"],n:"Counter%",tag:"tag-atk",d:"Chance to strike back with S1 when hit.",soft:"",hard:"100%",src:"Sets, martial passives, Fire milestones"},
+  {k:"counter",fx:["counter"],n:"Counter%",tag:"tag-atk",d:"Chance to strike back at the attacker when hit, with the damage of S1. The effects of S1 and its area do not come with it.",soft:"",hard:"100%",src:"Sets, martial passives, Fire milestones"},
   {k:"regen",fx:["regen"],n:"Regen%",tag:"tag-hp",d:"Heals you at the start of each of your turns.",soft:"",hard:"",src:"Sets, faction milestones"},
   {k:"dmgpct",fx:["dealt"],n:"DMG%",tag:"tag-atk",d:"Raises all damage you deal.",soft:"",hard:"",src:"Sets, faction milestones"},
   {k:"healpow",fx:[],n:"Heal power%",tag:"tag-hp",d:"Raises every heal you receive. Heal Block stops all of it.",soft:"",hard:"",src:"Sets, Water milestones"},
@@ -37,7 +36,7 @@ const CODEX_CONCEPTS=[
   {k:"damage",n:"Damage you deal",i:"⚔",fx:["dealt","scale","cut"],body:[
     ["AoE Resist","Bosses with it take 50% from AoE and semi-AoE skills."],["Shield","Absorbs hits before the boss loses HP."]],links:["c:received","c:effects","st:crt","st:pierce","fx:def_break"]},
   {k:"received",n:"Damage you take",i:"\uE058",fx:["taken","order"],body:[
-    ["Reflect","Sends 28% of the hit back."],["Counter","May strike back with S1 after the hit."],
+    ["Reflect","Sends 28% of the hit back."],["Counter","May strike back after the hit with the damage of S1: at the attacker alone, without the effects of S1."],
     ["Intent","The tag above each enemy shows its next action, the damage it will roughly deal to you and the chance of its effect. A red tag means that hit could knock you out."]],links:["st:def","st:dmgred","st:dodge","c:effects"]},
   {k:"effects",n:"Landing effects",i:"✦",fx:["land","resist","dot"],body:[["Season boss","Each kind of control takes hold of it once per round of its five skills."]],links:["st:eff","st:res","fx:burn","fx:poison","fx:eff_resist","cat:effects"]},
   {k:"turns",n:"Turn order (CR gauge)",i:"⏩",fx:["turn"],body:[

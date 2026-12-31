@@ -74,12 +74,13 @@ const SFX=(()=>{
   // music: one theme played live (see MUS); it only runs while sound and music are on
   // what plays is the song the player chose, whatever is on the screen
   const sync=()=>{if(!ctx)return;MUS.set(songPiece(prefs.song));if(prefs.on&&prefs.music>0&&unlocked)MUS.start(ctx,gMusic,base());else MUS.stop()};
-  // browsers allow sound only after a tap or key press
-  const unlock=()=>{if(unlocked)return;unlocked=true;if(!prefs.on)return;init();try{ctx.resume()}catch(e){}preload();sync()};
+  // browsers allow sound only after a tap or key press. Safari may refuse ("Failed to start the audio device"): the next tap asks again
+  const wake=()=>{try{const p=ctx&&ctx.resume&&ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+  const unlock=()=>{if(unlocked){if(prefs.on&&ctx&&ctx.state!=="running"&&!document.hidden)wake();return}unlocked=true;if(!prefs.on)return;init();wake();preload();sync()};
   if(typeof window!=="undefined"){["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,unlock,{once:false,passive:true,capture:true}));
-    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend&&ctx.suspend();else if(prefs.on)ctx.resume&&ctx.resume()})}
+    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend&&ctx.suspend();else if(prefs.on)wake()})}
   const setPrefs=p=>{const wasOn=prefs.on;prefs={...prefs,...p};try{localStorage.setItem("homa_audio",JSON.stringify(prefs))}catch(e){}
-    if(prefs.on&&!wasOn&&unlocked){init();try{ctx.resume()}catch(e){}preload()}
+    if(prefs.on&&!wasOn&&unlocked){init();wake();preload()}
     apply();sync()};
   return{
     use,skill,hit:skill,crit:()=>{if(!other&&ready()&&!speak(true)){fire("hit");fire("art/crit")}},

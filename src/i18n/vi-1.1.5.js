@@ -1,6 +1,6 @@
 // v1.1.5
 Object.assign(I18N_VI,{
-  "The 20 heroes with the most damage to the season boss":"20 anh hùng gây sát thương cao nhất lên boss mùa","Nobody has fought the season boss yet.":"Chưa ai giao đấu boss mùa.",
+  "Nobody has fought the season boss yet.":"Chưa ai giao đấu boss mùa.",
   "not yet in the ranking: fight the season boss":"chưa có hạng: hãy giao đấu boss mùa",
   "Kept on this device: the server cannot be reached now, it is sent again on its own":"Đã lưu trên máy này: chưa kết nối được máy chủ, game sẽ tự gửi lại",
   "How much":"Mức chỉ số","Each stat shows the range it can land in. The new line is never worth more than the line was at first.":"Mỗi chỉ số hiện khoảng giá trị có thể nhận. Dòng mới không bao giờ đáng giá hơn dòng ban đầu.",

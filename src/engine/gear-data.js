@@ -9,8 +9,6 @@ function mainStatValue(e){
 }
 const subStatValue=(e,sub)=>e&&e.enhanced?sub.val*ENHANCE_K:sub.val;
 // Legacy compat aliases
-const MAIN_RANGE=BASE_MAIN;
-const SUB_RANGE=BASE_SUB;
 const BONUS_L=[["atkPct","% ATK"],["hpPct","% HP"],["defPct","% DEF"],["spd"," SPD"],["critR","% CRT"],["critD","% CDM"],["eff","% EFF"],["effRes","% RES"],["pierce","% Pierce"],["lifesteal","% Lifesteal"],["dmgReduce","% Damage Reduction"],
   ["hpRegen","% Regen"],["shieldPct","% Shield"],["hpShield","% Shield"],["counterChance","% Counter"],["dodgeChance","% Dodge"],["dualAtk","% Dual Attack"],["extraTurn","% Extra Turn"],
   ["burnDmg","% Burn damage"],["dotDmg","% damage over time"],["elemDot","% damage over time"],["healPow","% healing"],["elemHeal","% healing"],["elemDmg","% damage"],["dmgPct","% damage"],["elemCrit","% CRT against the faction you counter"],["highHpAtk","% ATK above 80% HP"],["defAtk","% of DEF added to ATK"]];

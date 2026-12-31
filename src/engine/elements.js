@@ -2,7 +2,6 @@
 // ═══════════════════════════════════════════
 // COMBAT ENGINE — Pure functions, no UI deps
 // ═══════════════════════════════════════════
-const CE={}; // CombatEngine namespace
 function elemMult(p,b){
   if(!p||!b||p===b)return 1;
   const pe=ELEM_MAP[p];if(!pe)return 1;

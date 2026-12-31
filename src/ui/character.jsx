@@ -57,7 +57,6 @@ function PathPanel({run,onChangeElem,onBreakthrough}){
   return(<div className="fs-sm">
     {/* Realm & Breakthrough */}
     <div className="bar-in mb-2">
-      <div className="dot-g"/>
       <div className="f1">
         <div className="fs-sm c-g b">{REALMS[rr]}<span> · </span>{`Lv.${cl||1}`}</div>
         <div className="fs-xs c-1 mt-1">EXP {(cl||1)<MAX_CHAR_LV?`${exp||0} / ${expNeed}`:"MAX"}</div>
