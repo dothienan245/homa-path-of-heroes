@@ -23,7 +23,7 @@ function App(){
   const[anim,setAnim]=useState(null);const[castFx,setCastFx]=useState(null);
   const[tab,setTab]=useState("battle");   // v1.0.3: which view the top icon bar shows
   const[showMenu,setShowMenu]=useState(false);   // v1.0.4: settings + menu popover
-  const[dismTarget,setDismTarget]=useState(null);const[hoverEquip,setHoverEquip]=useState(null);
+  const[dismTarget,setDismTarget]=useState(null);const[askOff,setAskOff]=useState(false),[bulkUp,setBulkUp]=useState(false);const[hoverEquip,setHoverEquip]=useState(null);
   const[heroPane,setHeroPane]=useState("gear");
   // v6.6.5: Universal Upgrade Dropbox state
   const[upgradeTarget,setUpgradeTarget]=useState(null); // {item, source:'equip'|'inv', idx}
@@ -239,16 +239,17 @@ function App(){
     return{...p,elemId:newElemId,elem:ELEM_MAP[newElemId],masteryLv:lv,masteryExp:0,factionLevels:fl,resetPills:(p.resetPills||0)-1}};
     setPlayer(turn);setPausedRun(pr=>{if(!pr)return pr;const n=turn(pr);return n===pr?pr:{...n,mastery:getMasteryBonuses(n.elemId,n.masteryLv)}});
     flash("Faction changed")},[flash]);
-  const shopGive=(p,what,price)=>{if(!p||(p.essence||0)<price)return p;const b=what.buy?buyGear(p,what.buy):null,item=b?b.item:what,e={...p,...(b?{tk:b.tk}:{}),essence:(p.essence||0)-price};
-      if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
-      return item.stackable?{...e,inventory:addToInv(p.inventory||[],item)}:capBag({...e,_apart:0,inventory:[...(p.inventory||[]),item]},[item.id])};
+  // v1.1.7k: n of the same at once. Each piece of gear is drawn from the ticket as if it had been bought alone; the bag is put in order once, at the end, and never gives up what has just been bought
+  const shopGive=(p,what,price,n=1)=>{const cost=price*n;if(!p||(p.essence||0)<cost)return p;const e={...p,essence:(p.essence||0)-cost};
+      if(what.buy){let tk=p.tk;const got=[];for(let i=0;i<n;i++){const b=buyGear({...p,tk},what.buy);tk=b.tk;got.push(b.item)}return capBag({...e,tk,_apart:0,inventory:[...(p.inventory||[]),...got]},got.map(x=>x.id))}
+      return what.subtype==="reset_pill"?{...e,resetPills:(p.resetPills||0)+n}:{...e,inventory:addToInv(p.inventory||[],{...what,count:n})}};
   // v1.1.7j: a full bag gives up its weakest piece for the new one, and the notice says so
-  const shopSay=(p,item)=>{const n=!item.stackable&&item.subtype!=="reset_pill"&&p&&shopGive(p,item,0)._apart||0;flash(`${item.buy?gearLabel({type:"equip",slot:item.buy.slot,setId:item.buy.setId}):gearLabel(item)}${n?` · The bag was full · ${n} taken apart`:""}`,n?3600:undefined)};
+  const shopSay=(p,item,n)=>{const k=item.buy&&p?bagPlan(p,"equip",n).out.length:0;flash(`${item.buy?gearLabel({type:"equip",slot:item.buy.slot,setId:item.buy.setId}):gearLabel(item)}${n>1?` · ×${n}`:""}${k?` · The bag was full · ${k} taken apart`:""}`,k?3600:undefined)};
   const setAutoDis=useCallback((type,v)=>setRun(s=>s&&({...s,autoDis:{...(s.autoDis||{}),[type]:v}})),[]);
-  const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
-    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();shopSay(player,item)},[flash,player]);
+  const buyHub=useCallback((item,price,n=1)=>{const give=p=>shopGive(p,item,price,n);
+    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();shopSay(player,item,n)},[flash,player]);
   // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
-  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();shopSay(run,item)},[flash,run]);
+  const buyRun=useCallback((item,price,n=1)=>{setRun(r=>shopGive(r,item,price,n));SFX.equip();shopSay(run,item,n)},[flash,run]);
   // the camp run is saved like the character
   // v1.1.4d: and so is every battle, all the time: at most 0.4 s after a change, and at once when the page is hidden or closed
   const snap=useRef({t:0,run:null});
@@ -363,6 +364,7 @@ function App(){
     const dustStore={...s.dustStore,[item.slot]:(s.dustStore[item.slot]||0)-cost};
     return{...s,inventory:inv,dustStore,log:[...s.log.slice(-60),{id:uid(),msg:`⬆ ${gearLabel(upd)} +${nLv}`,cls:"sys"}]};
   }),[]);
+  const doBulkUp=useCallback((ids,to,n)=>{setRun(s=>s.phase==="combat"?s:bulkUpgrade(s,ids,to));SFX.fuse();flash(`${n} pieces upgraded`)},[flash]);
   const doToggleLock=useCallback(si=>setRun(s=>{
     const e=s.equips[si];if(!e)return s;const equips=[...s.equips];equips[si]={...e,locked:!e.locked};return{...s,equips}}),[]);
   // v6.4.4.2: Toggle lock for inventory items
@@ -631,7 +633,7 @@ function App(){
               <div className="panel"><div className="panel-t gh-t"><span className="gh-tt">Equipment</span><HelpBtn k="b:gear"/><span className="seg gh-seg">{[["gear","Gear"],["stat","Stats"]].map(([k,l])=><button key={k} className={`btn btn--sm${heroPane===k?" is-sel":""}`} aria-pressed={heroPane===k} onClick={()=>setHeroPane(k)}>{l}</button>)}</span>
                 <span className="kit" role="group" aria-label="Loadout"><span className="kit-l">Loadout</span><span className="kit-i" data-notr aria-hidden="true">{SLOT_ICON.armor}</span><span className="seg">{[1,2].map(n=>{const on=kitNo(seenRun)===n;return <button key={n} className={`btn btn--sm${on?" is-sel":""}`} disabled={inCombat} aria-pressed={on} aria-label={`Loadout ${n}`} title={`Loadout ${n}: six pieces of gear and a martial art`} onClick={()=>doKit(n)} data-notr>{n}</button>})}</span></span>
                 {(()=>{const any=seenRun.equips.some(Boolean),ids=(offRef.current||[]).filter(Boolean),back=!any&&ids.length>0&&ids.every(id=>seenRun.inventory.some(x=>x.id===id));
-                  return <button className="btn btn--sm gh-off" disabled={inCombat||!any&&!back} onClick={any?doUneqAll:doWearBack} title={back?"Wear the same pieces again":"Take off all six pieces"}>{back?"Wear again":"Take all off"}</button>})()}
+                  return <button className="btn btn--sm gh-off" disabled={inCombat||!any&&!back} onClick={any?()=>setAskOff(true):doWearBack} title={back?"Wear the same pieces again":"Take off all six pieces"}>{back?"Wear again":"Take all off"}</button>})()}
                 <button className="btn btn--sm gh-adv" aria-label="Gear Advisor" onClick={()=>setShowEquipRec(true)}><span className="gh-lg">Gear Advisor</span><span className="gh-sm">Advisor</span></button></div>
                 <EquipPanel run={seenRun} series={farmOn} onUneq={doUneqEquip} onEquip={doEquip} onUpgrade={doUpgradeEquip} onEnhance={doEnhance} onReforge={doReforge} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip} onToggleLock={doToggleLock}
                 onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"equip",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
@@ -643,12 +645,14 @@ function App(){
                 onEnhance={(eqIdx,invIdx)=>{if(eqIdx!==null)doEnhanceAt({source:"equip",idx:eqIdx});else if(invIdx!==null&&invIdx!==undefined)doEnhanceAt({source:"inv",idx:invIdx})}}
                 onReforge={(eqIdx,subIdx,newKey,invIdx)=>{if(eqIdx!==null)doReforgeAt({source:"equip",idx:eqIdx},subIdx,newKey);else if(invIdx!==null&&invIdx!==undefined)doReforgeAt({source:"inv",idx:invIdx},subIdx,newKey)}}/>}
             </div>
-            <div className="panel hero-right"><div className="panel-t">Inventory</div>
+            <div className="panel hero-right" role="region" aria-label="Inventory">
               <InvPanel run={seenRun} fresh={fresh("equip")} onEquip={doEquip} onUnequipSlot={doUneqEquip} onPickMerge={pickMerge} onUpgradeInv={doUpgradeInv}
                 onDismantle={idx=>{const item=seenRun.inventory[idx];if(item&&!inCombat&&!item.locked&&item.subtype!=="enhance_stone"&&item.subtype!=="reforge_stone"&&item.subtype!=="skillbook"&&!inKit(item))setDismTarget({item,idx})}}
                 onBulkSell={doBulkSell} onAutoDis={onLive(setAutoDis)} onToggleLockInv={doToggleLockInv} tip={tip} locked={inCombat} setHoverEquip={setHoverEquip}
-                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)}/>
+                onSelectForUpgrade={(item,idx)=>setUpgradeTarget({item,source:"inv",idx})} onSelChange={()=>setUpgradeTarget(null)} onBulkUp={()=>setBulkUp(true)}/>
             </div>
+            {askOff&&<ConfirmModal title="Take off all gear?" confirmLabel="Take all off" danger={false} onCancel={()=>setAskOff(false)} onConfirm={()=>{setAskOff(false);doUneqAll()}}><p>{`${seenRun.equips.filter(Boolean).length} pieces go back to the bag. “Wear again” puts the same pieces on.`}</p></ConfirmModal>}
+            {bulkUp&&<BulkUpModal run={seenRun} locked={inCombat} onRun={doBulkUp} onClose={()=>setBulkUp(false)}/>}
           </div>);
   const artsView=run&&<ArtsView run={seenRun} fresh={fresh("martial")} locked={inCombat} tip={tip} onEquip={doEquip} onUneq={doUneqMartial} onLock={onLive(doToggleLockMartial)} onLockInv={doToggleLockInv}
     onRead={t=>{const i=(seenRun.inventory||[]).findIndex(x=>x.subtype==="skillbook"&&x.tier===t);if(i>=0)doEquip(i)}} onPickMerge={pickMerge} onSelMerge={selMerge} onMerge={doFuse} onCancelMerge={cancMerge} onPlan={onLive(setSkillPlan)}
@@ -755,7 +759,7 @@ function App(){
         {tab==="hero"&&<Still on={!!bless}>{heroView}</Still>}
         {tab==="arts"&&artsView}
         {tab==="faction"&&<FactionView player={seenRun}/>}
-        {tab==="shop"&&<ShopView player={seenRun} onBuy={onLive(buyRun)}/>}
+        {tab==="shop"&&<ShopView player={seenRun} now={run} onBuy={onLive(buyRun)}/>}
         {tab==="board"&&boardHero&&<HeroBoardInRun player={boardHero} flash={flash} locked/>}
         {tab==="book"&&<EncyclopediaModal inline onClose={()=>goTab("battle")} run={seenRun} openKey={codexReq}/>}
       </div>

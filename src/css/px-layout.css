@@ -92,7 +92,7 @@
 /* máy hẹp hơn 780: tên chế độ đổi sang chữ đọc cỡ 11 cho cả năm thẻ, để tên dài nhất của cả hai ngôn ngữ vẫn vừa một dòng */
 @media(max-height:500px) and (max-width:780px) and (orientation:landscape){[data-style="pixel"] .mode-card .mc-n{font-family:var(--font)!important;font-weight:500!important;font-size:var(--fs-xs)!important}[data-style="pixel"] .mode-card .mc-b{padding:2px 0 5px 1px}[data-style="pixel"] .mode-card .mc-pp{padding:0 3px 0 2px}}
 /* nút đang chọn nằm trên thanh tiêu đề: nền vàng đặc, không pha với màu của thanh */
-[data-style="pixel"] :is(.gh-t,.bag-head,.ma-top) .btn:is(.is-sel,[aria-pressed="true"],[aria-selected="true"]){background:#f3cf74!important;color:#3a2200!important;border-color:#a06a08!important}
+[data-style="pixel"] :is(.gh-t,.bag-head,.ma-top,.ma-lh) .btn:is(.is-sel,[aria-pressed="true"],[aria-selected="true"]){background:#f3cf74!important;color:#3a2200!important;border-color:#a06a08!important}
 /* thứ tự Auto: hàng chiêu rộng hết khung, hình chiêu bằng bội số của lưới */
 [data-style="pixel"] .ma .sp-body{max-width:none}[data-style="pixel"] .sp-row>.medal .px-sk,[data-style="pixel"] .sp-prev .px-sk{width:32px;height:32px}
 @media(min-height:501px){[data-style="pixel"] .ma .sp-plain .sp-row{grid-template-columns:18px 56px minmax(0,1fr) minmax(130px,240px)!important;padding:12px 16px;gap:12px}[data-style="pixel"] .sp-row>.medal{width:52px;height:52px}[data-style="pixel"] .sp-row>.medal .px-sk{width:48px;height:48px}[data-style="pixel"] .sp-name b{font-size:var(--fs-lg)}[data-style="pixel"] .sp-prev{padding:12px 16px;gap:12px}[data-style="pixel"] .sp-prev .medal{width:36px;height:36px}}

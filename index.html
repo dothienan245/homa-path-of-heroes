@@ -12,7 +12,7 @@
 (function(){var f=function(){var a=window.orientation;if(a===undefined)a=screen.orientation?screen.orientation.angle:0;a=(a+360)%360;var d=document.documentElement;
   if(a===90)d.dataset.notch="left";else if(a===270)d.dataset.notch="right";else delete d.dataset.notch};f();addEventListener("orientationchange",f);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",f)})();
 </script>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.7j</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7k</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#cdb688"/>
@@ -1962,7 +1962,8 @@ html[data-motion="off"] .auto-i{animation:none!important}@media(prefers-reduced-
    iOS reports the same width on both sides, though only one side has the notch: data-notch (page.html) says which, and the other side gives most of its share back */
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:max(0px,env(safe-area-inset-bottom,0px) - 8px);
   --dvh:calc(100dvh - var(--st) - var(--sb));--dvw:calc(100vw - var(--sl) - var(--sr))}
-:root[data-notch="left"]{--sr:min(env(safe-area-inset-right,0px),20px)}:root[data-notch="right"]{--sl:min(env(safe-area-inset-left,0px),20px)}
+/* v1.1.7k: 20px was not enough: the screen itself has round corners (53px on an iPhone 13 Pro Max, 62px on a 16 Pro), and they cut the square corner of the frame that stands there */
+:root[data-notch="left"]{--sr:min(env(safe-area-inset-right,0px),max(32px,env(safe-area-inset-right,0px)*.62))}:root[data-notch="right"]{--sl:min(env(safe-area-inset-left,0px),max(32px,env(safe-area-inset-left,0px)*.62))}
 .menu-screen:not(.hub),.hub{padding-top:var(--st)}
 .ovl{padding:var(--st) var(--sr) var(--sb) var(--sl)}.sheet{padding-right:var(--sr)!important}
 .hub>.hub-view{padding-right:var(--sr);padding-bottom:var(--sb)}
@@ -2448,7 +2449,7 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 /* máy hẹp hơn 780: tên chế độ đổi sang chữ đọc cỡ 11 cho cả năm thẻ, để tên dài nhất của cả hai ngôn ngữ vẫn vừa một dòng */
 @media(max-height:500px) and (max-width:780px) and (orientation:landscape){[data-style="pixel"] .mode-card .mc-n{font-family:var(--font)!important;font-weight:500!important;font-size:var(--fs-xs)!important}[data-style="pixel"] .mode-card .mc-b{padding:2px 0 5px 1px}[data-style="pixel"] .mode-card .mc-pp{padding:0 3px 0 2px}}
 /* nút đang chọn nằm trên thanh tiêu đề: nền vàng đặc, không pha với màu của thanh */
-[data-style="pixel"] :is(.gh-t,.bag-head,.ma-top) .btn:is(.is-sel,[aria-pressed="true"],[aria-selected="true"]){background:#f3cf74!important;color:#3a2200!important;border-color:#a06a08!important}
+[data-style="pixel"] :is(.gh-t,.bag-head,.ma-top,.ma-lh) .btn:is(.is-sel,[aria-pressed="true"],[aria-selected="true"]){background:#f3cf74!important;color:#3a2200!important;border-color:#a06a08!important}
 /* thứ tự Auto: hàng chiêu rộng hết khung, hình chiêu bằng bội số của lưới */
 [data-style="pixel"] .ma .sp-body{max-width:none}[data-style="pixel"] .sp-row>.medal .px-sk,[data-style="pixel"] .sp-prev .px-sk{width:32px;height:32px}
 @media(min-height:501px){[data-style="pixel"] .ma .sp-plain .sp-row{grid-template-columns:18px 56px minmax(0,1fr) minmax(130px,240px)!important;padding:12px 16px;gap:12px}[data-style="pixel"] .sp-row>.medal{width:52px;height:52px}[data-style="pixel"] .sp-row>.medal .px-sk{width:48px;height:48px}[data-style="pixel"] .sp-name b{font-size:var(--fs-lg)}[data-style="pixel"] .sp-prev{padding:12px 16px;gap:12px}[data-style="pixel"] .sp-prev .medal{width:36px;height:36px}}
@@ -2592,6 +2593,51 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 @media(max-height:500px){[data-style="pixel"] .icell .ic-lock{font-size:10px;padding:1px}}
 /* điện thoại: cửa sổ món đang mặc nằm giữa hai cột ô, nên lề của nó đo theo cỡ ô thật, không theo cỡ dự tính (740 px: ô 68, dự tính 56, cửa sổ từng đè lên cả sáu ô) */
 @media(max-height:500px){[data-style="pixel"] .gh2 .has-sel .gd-low{--gcp:calc(round(nearest,calc(var(--gc0) + 2px),var(--g32)) + 4px);left:calc(var(--gcp) + 5px);right:calc(var(--gcp) + 5px)}}
+
+/* v1.1.7k: độ hiếm ở giao diện sáng. Màu khung cũ (vàng, xám, lục) gần bằng màu giấy, nền ô quá nhạt và nấc dưới đáy cũng nhạt, nên sáu bậc trông như nhau.
+   Nay khung có ba lớp: viền đen ngoài cùng, dải màu đậm, nền ô ngả màu rõ; nấc nằm trên một thanh tối */
+[data-theme="giay-do"] .r--common{--rf:#6f675c}[data-theme="giay-do"] .r--uncommon{--rf:#2c7d33}[data-theme="giay-do"] .r--rare{--rf:#1a61bb}[data-theme="giay-do"] .r--epic{--rf:#7c2fc4}[data-theme="giay-do"] .r--legend{--rf:#c46a00}[data-theme="giay-do"] .r--mythic{--rf:#c9142f}
+[data-theme="giay-do"][data-style="pixel"] :is(.icell[class*="r--"]:not(.empty),.icell.has-art,.up-pic[class*="r--"],.art-tile[class*="r--"]){background-color:color-mix(in srgb,var(--rf) 36%,#fff6e0)!important;border-color:var(--rf)!important;box-shadow:0 0 0 1px #24160a,inset 0 0 0 1px var(--rf)}
+[data-theme="giay-do"][data-style="pixel"] .icell.is-sel[class*="r--"]{border-color:var(--rf)!important;box-shadow:0 0 0 1px #24160a,0 0 0 4px var(--gold-fill),0 0 0 5px #24160a!important}
+[data-theme="giay-do"][data-style="pixel"] .icell[class*="r--"]:not(.empty)::after{bottom:-2px;height:7px;width:calc(var(--np,1)*6px + 1px);border:solid #24160a;border-width:1px 0;box-sizing:border-box;background:repeating-linear-gradient(90deg,#24160a 0 1px,color-mix(in srgb,var(--rf) 30%,#fff) 1px 6px)}
+
+/* v1.1.7k: túi đồ và kho công pháp ở máy tính và máy tính bảng, sắp theo cách của điện thoại.
+   Từ trên xuống: thanh đầu (hai trang, nút Lọc), hàng loại trang bị, lưới, chân. Chỉ lưới cuộn; thanh đầu, ô chi tiết và chân đứng yên */
+@media(min-height:501px){
+ [data-style="pixel"] .gh2>.hero-right.panel{overflow:hidden!important;display:flex;flex-direction:column}
+ .hero-right>.bag{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+ [data-style="pixel"] .hero-right .bag-head{background:var(--bar-bg);border:0 solid var(--line-strong);border-bottom-width:2px;box-sizing:border-box;min-height:46px;margin:-10px -10px 4px;padding:6px 10px;align-items:center;gap:8px;position:static;flex:none}
+ .hero-right .bag-head{--fb:88px}.hero-right .bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 8px)}.hero-right .bag-head>.bag-views .btn{flex:1 1 0}
+ .bag-q{display:flex;gap:6px;align-items:center;flex:none}.bag-qs{flex:1;display:flex;gap:4px;min-width:0}.bag-qs .btn{flex:1 1 0;min-width:0;padding:0 4px;gap:5px;white-space:nowrap}.bag-qs .ico{font-size:1.05rem}.bag-qn{font-variant-numeric:tabular-nums}
+ .item-dust{display:none}.bag-f.bag-fx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none;padding:8px;background:var(--inset);border:1px solid var(--line)}.bag-fx>.plist{grid-column:span 2;min-width:0}.bag-fx>.btn{grid-column:span 1;min-width:0;padding:0 4px;white-space:nowrap}.bag-fx>.btn:last-child{grid-column:span 1}.hero-right .clean-bar{flex:none;margin:0}
+ .hero-right .bag-grid{flex:1;min-height:0;overflow:auto;align-content:start;justify-content:space-between;padding:6px;margin:0 -6px;gap:6px 4px}.hero-right .items-list{flex:1;min-height:0;overflow:auto}
+ .gh2 .hero-right .bag-det.bag-det{position:relative;bottom:auto;flex:none;margin-top:0;box-shadow:none}
+ .bag-ft{flex:none;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}.bag-ft .dust-row{flex:1;display:flex;justify-content:space-between;gap:4px}.bag-ft .dust-row>span{border:0;background:none;padding:0;white-space:nowrap}
+ [data-style="pixel"] .ma-lh{gap:10px}.ma-lh .bag-fb{flex:none}
+}
+@media(min-height:501px) and (max-width:1240px){.bag-ft>.c-2{display:none}}
+@media(min-height:501px) and (max-width:1439px){.bag-f.bag-fx{grid-template-columns:repeat(8,minmax(0,1fr))}.bag-fx>.plist{grid-column:span 4}.bag-fx>.btn{grid-column:span 1}.bag-fx>.btn:last-child{grid-column:span 3}}
+.bag-fb.is-on{border-color:var(--gold-fill)}
+[data-theme="giay-do"][data-style="pixel"] .ma-lh .btn{--text:#2a1b0e;--text-2:#4a3520;color:#2a1b0e}
+@media(max-height:500px){[data-style="pixel"] .gh2 .bag-grid{gap:4px 3px}}
+/* hình chiêu 48 điểm nằm trong ô 42 tới 44 điểm ở máy xách tay và máy tính bảng, nên tràn ra ngoài khung */
+@media(min-height:501px){[data-style="pixel"] .ma-fl .ma-si{width:52px;height:52px}}
+.bag-qs .btn[data-none]:not(.is-sel)>.ico{opacity:.5}
+
+/* v1.1.7k: cửa sổ mua nhiều và nâng nhiều */
+.bag-bulk{gap:5px;white-space:nowrap;flex:none}
+.bw-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}.bw-h>div>b{display:block;font-size:var(--fs-md)}.bw-h .icell{--cell:calc(round(nearest,58px,var(--g32)) + 4px);width:var(--cell);height:var(--cell);cursor:default}
+.bw-q{display:flex;align-items:center;gap:6px;margin-bottom:12px}.bw-q .btn{min-width:42px}.bw-s{font-size:var(--fs-lg);font-weight:700;touch-action:manipulation;user-select:none;-webkit-user-select:none}.bw-n{min-width:2.4em;text-align:center;font-size:var(--fs-lg);font-variant-numeric:tabular-nums}.bw-q .seg{display:flex;gap:4px;margin-left:auto}
+.bw-r{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+.bw-w{margin-top:8px;padding:8px 10px;border:2px solid var(--danger);display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);line-height:1.45}.bw-w>b{color:var(--danger)}.bw-w .chip{white-space:nowrap}
+.bu{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:14px;height:100%;min-height:0}.bu-l,.bu-r{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}.bu-l .bag-qs{display:flex;gap:4px;flex:none}.bu-l .bag-qs .btn{flex:1 1 0;min-width:0;padding:0 4px;gap:4px}
+[data-style="pixel"] .bu-g{--ip:round(nearest,54px,var(--g32));--cell:calc(var(--ip) + 4px);flex:1;min-height:0;overflow:auto;align-content:start;justify-content:space-between;gap:7px 4px;padding:6px}
+.bu-c{position:relative;width:var(--cell);height:var(--cell)}.bu-t,.bu-w{position:absolute;left:0;right:0;bottom:0;z-index:3;text-align:center;font-size:var(--fs-xs);line-height:1.35;color:#fff;background:#24160a;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.bu-t{font-weight:700;color:#ffe08a}.bu-c.short .bu-t{color:#ffb3a3}.bu-c.on .ic-lv,.bu-c:has(.bu-t,.bu-w) :is(.ic-set,.ic-lock){display:none}
+.bu-to{display:flex;gap:4px}.bu-to .btn{flex:1 1 0;min-width:0;padding:0}.bu-d{display:flex;flex-direction:column}.bu-d>div{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;padding:5px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}.bu-d>div>:nth-child(n+2){text-align:right}.bu-d>.bu-dh{font-size:var(--fs-xs)}.bu-d .lack b{color:var(--danger)}.bu-n b{font-variant-numeric:tabular-nums}
+@media(min-height:501px){.bu-modal .win-b{height:min(560px,calc(var(--dvh) - 190px))}}
+@media(min-height:501px) and (max-width:1599px){.bag-ft>.c-2{display:none}}
+@media(max-height:500px){.bu{grid-template-columns:minmax(0,1fr) 196px;gap:8px}.bu-l,.bu-r{gap:5px}[data-style="pixel"] .bu-g{--ip:round(nearest,43px,var(--g32));gap:5px 3px;padding:5px}.bu-d>div{padding:1px 2px;line-height:1.35}.bw-h{margin-bottom:6px}.bw-q{margin-bottom:6px}.bw-r{padding:2px 0}.bw-w{padding:4px 8px;gap:1px;margin-top:4px;line-height:1.35}
+ .bag-bulk.btn{min-width:30px;padding:0 6px!important}.gh2 .dust-line .dust-row{flex:1;min-width:0}}
 </style>
 </head>
 <body>
@@ -17361,6 +17407,58 @@ Object.assign(I18N_VI, {
   "When the bag is full, the Shop says that your weakest piece was taken apart to make room": "Khi túi đã đầy, Cửa hàng báo cho bạn biết món yếu nhất bị phân rã để lấy chỗ",
   "Long names of fused skills stay inside their buttons, and the mark at +15 no longer covers the name of its branch": "Tên dài của chiêu dung hợp nằm gọn trong nút, và ô mốc +15 không còn che tên nhánh"
 });
+Object.assign(I18N_VI, {
+  "All 88 attacks of enemies, elites and bosses are drawn anew by the rules of your own skills: force instead of teeth, claws, arrows and stone spikes, always in the color of the enemy's element": "Cả 88 đòn của quái, tinh anh và boss được vẽ lại theo đúng quy tắc của chiêu thức: vẽ lực thay cho răng, vuốt, mũi tên và gai đá, và luôn mang màu hệ của con quái",
+  "An enemy's stronger skills look stronger. The biggest skill of a boss dims the scene a little and shakes the field, yet less than your own third skill": "Chiêu mạnh hơn của quái nhìn cũng mạnh hơn. Chiêu lớn nhất của boss làm cảnh tối đi một chút và rung sân, nhưng vẫn nhẹ hơn chiêu thứ ba của bạn",
+  "The season boss shows each of its four skills. Every turn used to look like the first one": "Boss mùa có hình riêng cho cả bốn chiêu. Trước đây lượt nào cũng hiện hình của chiêu đầu",
+  "An enemy that strikes both you and your Clone is seen striking both, and one that strengthens itself is seen gathering force": "Quái đánh trúng cả bạn lẫn phân thân thì hình hiện trên cả hai, và quái tự tăng sức thì thấy nó tụ khí",
+  "On computers and tablets the bag and the art store are arranged as on phones: two pages and one Filter button on top, so more of your gear is in view": "Trên máy tính và máy tính bảng, túi đồ và kho công pháp được sắp như trên điện thoại: hai trang và một nút Lọc ở trên cùng, nên bạn thấy được nhiều món hơn",
+  "The six kinds of gear are one press away above the bag, each with its number of pieces": "Sáu loại trang bị nằm ngay trên lưới, bấm một lần là lọc, kèm số món của từng loại",
+  "Only the pieces scroll. The head, the details of a piece and your upgrade dust stay in place": "Chỉ lưới món đồ cuộn. Thanh đầu, ô chi tiết và số bụi nâng cấp đứng yên",
+  "In the light theme the six rarities are easy to tell apart: darker frames, fuller colors and clear marks at the bottom": "Ở giao diện sáng, sáu bậc độ hiếm nay phân biệt được ngay: khung đậm hơn, màu nền rõ hơn và nấc ở đáy ô dễ đếm",
+  "On iPhones without a Home button the square corners of the frames are no longer cut by the round corners of the screen": "Trên iPhone không có nút Home, góc vuông của các khung không còn bị góc bo của màn hình cắt mất",
+  "Skill icons on laptops and tablets stay inside their frames": "Biểu tượng chiêu trên máy tính xách tay và máy tính bảng nằm gọn trong khung",
+  "Character and Martial Arts": "Nhân vật và Công pháp"
+});
+Object.assign(I18N_VI, {
+  "Upgrade many": "Nâng nhiều",
+  "Upgrade many pieces": "Nâng nhiều món",
+  "chosen": "đã chọn",
+  "Clear choice": "Bỏ chọn",
+  "Add worn pieces": "Thêm đồ đang mặc",
+  "Nothing here can be upgraded further.": "Ở đây không còn món nào nâng được nữa.",
+  "No dust left for another piece here.": "Không còn bụi để nâng thêm món nào ở đây.",
+  "Upgrade to": "Nâng tới",
+  "Used": "Dùng",
+  "Left": "Còn",
+  "Not enough dust for some pieces. Those chosen first go first, and each rises as far as the dust lasts.": "Có món không đủ bụi. Món chọn trước được nâng trước, mỗi món lên tới khi hết bụi.",
+  "Each piece rises to the chosen level, or to the highest its rarity allows.": "Mỗi món lên tới mức đã chọn, hoặc tới mức cao nhất mà độ hiếm của nó cho phép.",
+  "Buy": "Mua",
+  "Quantity": "Số lượng",
+  "One less": "Bớt một",
+  "One more": "Thêm một",
+  "Max": "Tối đa",
+  "Trophies left": "Chiến tích còn lại",
+  "Gear in the bag": "Trang bị trong túi",
+  "The bag is full": "Túi đồ đã đầy",
+  "Every piece in it is locked or belongs to a loadout. Make room first.": "Mọi món trong túi đều đang khoá hoặc thuộc một phối đồ. Hãy dọn bớt trước.",
+  "Take off all gear?": "Tháo hết trang bị?",
+  "In the Shop, Buy opens a small window where you choose how many: up to 99 at once, with the price and what is left. Hold + to count up fast": "Trong Cửa hàng, nút Mua mở một cửa sổ nhỏ để chọn số lượng: tối đa 99 mỗi lần, kèm giá và số Chiến tích còn lại. Giữ nút + để tăng nhanh",
+  "If the bag has no room, the Shop says so before you pay: how many pieces would be taken apart, and of which rarity. You can buy only as many as fit": "Nếu túi không đủ chỗ, Cửa hàng báo trước khi bạn trả: bao nhiêu món sẽ bị phân rã và thuộc độ hiếm nào. Bạn có thể chỉ mua vừa số chỗ còn lại",
+  "Upgrade up to 20 pieces of gear in one go. Choose the pieces and a level, and each shows how far your dust takes it before you press the button": "Nâng cấp tối đa 20 món trang bị một lượt. Chọn món và mức cần tới, mỗi món cho thấy số bụi đang có nâng được nó tới đâu trước khi bạn bấm",
+  "“Take all off” asks first": "Nút “Tháo hết” nay hỏi lại trước khi tháo"
+});
+Object.assign(I18N_VI_NUM, {
+  "Fill up to #": "Chọn đủ # món",
+  "Upgrade # pieces": "Nâng # món",
+  "# pieces upgraded": "Đã nâng # món",
+  "Only #": "Chỉ mua #",
+  "Buy # · ✦#": "Mua # · ✦#",
+  "The bag has room for # more": "Túi chỉ còn chỗ cho # món",
+  "# of your weakest unlocked pieces will be taken apart for dust:": "# món yếu nhất chưa khoá sẽ bị phân rã thành bụi:",
+  "# pieces go back to the bag. “Wear again” puts the same pieces on.": "# món trở về túi đồ. Bấm “Mặc lại” để mặc lại đúng những món đó.",
+  "· ×#": "· ×#"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -17834,7 +17932,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.7j \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.7k \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -23414,7 +23512,7 @@ function ItemsList({
   }, r.act.l) : React.createElement("span", {
     className: "item-pad"
   }))), React.createElement("div", {
-    className: "inset item-row"
+    className: "inset item-row item-dust"
   }, React.createElement("span", {
     className: "item-ic big"
   }, "\u2692"), React.createElement("span", {
@@ -23672,6 +23770,49 @@ function FilterSheet({
     onClick: onClose
   }, `Show ${shown} of ${total}`)))), document.body);
 }
+function SlotSeg({
+  value,
+  count,
+  onPick
+}) {
+  return React.createElement("div", {
+    className: "seg bag-qs",
+    role: "group",
+    "aria-label": "Filter by type"
+  }, OPT.slot(count).map(o => React.createElement("button", {
+    key: o.v,
+    className: `btn btn--sm${value === o.v ? " is-sel" : ""}`,
+    "aria-pressed": value === o.v,
+    "aria-label": o.l,
+    title: o.l,
+    "data-none": o.v !== "all" && !count[o.v] ? 1 : undefined,
+    onClick: () => onPick(value === o.v ? "all" : o.v)
+  }, o.v === "all" ? React.createElement("span", null, "All") : React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "ico",
+    "data-notr": true,
+    "aria-hidden": "true"
+  }, SLOT_ICON[o.v]), React.createElement("span", {
+    className: "bag-qn",
+    "data-notr": true
+  }, count[o.v] || 0)))));
+}
+function FilterBtn({
+  phone,
+  open,
+  dirty,
+  n,
+  onClick
+}) {
+  return React.createElement("button", {
+    className: `btn btn--sm bag-fb${phone ? dirty ? " is-sel" : "" : open ? " is-sel" : dirty ? " is-on" : ""}`,
+    "aria-haspopup": phone ? "dialog" : undefined,
+    "aria-expanded": open,
+    "aria-label": "Filter and sort",
+    onClick: onClick
+  }, React.createElement("span", null, "\u2630"), React.createElement("span", null, "Filter"), n > 0 && React.createElement("b", {
+    className: "bag-fn"
+  }, n));
+}
 function usePortions(n, first = 42, step = 36) {
   const [k, setK] = useState(first);
   useEffect(() => {
@@ -23694,7 +23835,8 @@ function InvPanel({
   onSelectForUpgrade,
   onUnequipSlot,
   onSelChange,
-  onAutoDis
+  onAutoDis,
+  onBulkUp
 }) {
   const [tab, setTab] = useState("all");
   const [sellR] = useState("uncommon");
@@ -23755,10 +23897,12 @@ function InvPanel({
     className: "btn btn--sm",
     disabled: !filtered0,
     onClick: resetF,
+    "aria-label": "\u21BA Reset filters",
     title: "Show everything again, sorted by rarity"
-  }, "\u21BA Reset filters");
+  }, "\u21BA");
   const phone = useMedia(PHONE_Q);
   const [fOpen, setFOpen] = useState(false);
+  useEffect(() => setFOpen(false), [phone]);
   const nFilt = [tab !== "all", mainF, ...subF, rarF, setF].filter(Boolean).length;
   const mainsOf = t => t === "all" ? null : SLOT_MAIN[t] || [];
   const pickType = v => {
@@ -23823,15 +23967,35 @@ function InvPanel({
   });
   const nItems = inventory.filter(it => it.type === "special").reduce((a, x) => a + (x.count || 1), 0) + (run.pills || []).length + (run.resetPills || 0);
   const nGear = inventory.filter(it => it.type === "equip").length;
-  const filterBtn = phone && React.createElement("button", {
-    className: `btn btn--sm bag-fb${filtered0 ? " is-sel" : ""}`,
-    "aria-haspopup": "dialog",
-    "aria-expanded": fOpen,
-    "aria-label": "Filter and sort",
-    onClick: () => setFOpen(true)
-  }, React.createElement("span", null, "\u2630"), React.createElement("span", null, "Filter"), nFilt > 0 && React.createElement("b", {
-    className: "bag-fn"
-  }, nFilt));
+  const filterBtn = React.createElement(FilterBtn, {
+    phone: phone,
+    open: fOpen,
+    dirty: filtered0,
+    n: nFilt - (!phone && tab !== "all" ? 1 : 0),
+    onClick: () => setFOpen(phone || !fOpen)
+  });
+  const bulk = onBulkUp && React.createElement("button", {
+    className: "btn btn--sm bag-bulk",
+    disabled: locked,
+    "aria-label": "Upgrade many pieces",
+    title: "Upgrade many pieces",
+    onClick: () => {
+      setSelInvIdx(-1);
+      onBulkUp();
+    }
+  }, React.createElement("span", {
+    "data-notr": true
+  }, "\u2692"), React.createElement("span", {
+    className: "ph-x"
+  }, "Upgrade many"));
+  const dust = React.createElement("div", {
+    className: "dust-row"
+  }, EQUIP_SLOTS.map(sl => React.createElement("span", {
+    key: sl.id,
+    title: sl.name
+  }, React.createElement("span", {
+    className: "ico"
+  }, sl.icon), " ", run.dustStore[sl.id] || 0)));
   return React.createElement("div", {
     className: "bag",
     ref: bagRef,
@@ -23848,7 +24012,7 @@ function InvPanel({
   }, React.createElement("div", {
     className: "bag-head"
   }, React.createElement("div", {
-    className: `seg bag-views${phone ? " with-f" : ""}`,
+    className: "seg bag-views with-f",
     role: "tablist"
   }, React.createElement("button", {
     role: "tab",
@@ -23927,23 +24091,17 @@ function InvPanel({
   }) : React.createElement("button", {
     className: "btn btn--sm",
     onClick: () => setShowSell(true)
-  }, "\uD83D\uDDD1 Clear bag"))), view === "gear" && React.createElement(React.Fragment, null, React.createElement("div", {
+  }, "\uD83D\uDDD1 Clear bag"))), view === "gear" && React.createElement(React.Fragment, null, phone ? React.createElement("div", {
     className: "dust-line"
-  }, React.createElement("div", {
-    className: "dust-row"
-  }, EQUIP_SLOTS.map(sl => React.createElement("span", {
-    key: sl.id,
-    title: sl.name
-  }, React.createElement("span", {
-    className: "ico"
-  }, sl.icon), " ", run.dustStore[sl.id] || 0))), fresh), !phone && React.createElement("div", {
-    className: "bag-f"
-  }, React.createElement(PickList, {
+  }, dust, fresh || bulk) : React.createElement("div", {
+    className: "bag-q"
+  }, React.createElement(SlotSeg, {
     value: tab,
-    onPick: pickType,
-    label: "Filter by type",
-    options: OPT.slot(typeCount)
-  }), React.createElement(PickList, {
+    count: typeCount,
+    onPick: pickType
+  }), fresh), !phone && fOpen && React.createElement("div", {
+    className: "bag-f bag-fx"
+  }, React.createElement(PickList, {
     value: mainF,
     onPick: setMainF,
     label: "Filter by main stat",
@@ -23975,7 +24133,7 @@ function InvPanel({
   }), resetBtn, React.createElement("button", {
     className: `btn btn--sm${showSell ? " is-sel" : ""}`,
     onClick: () => setShowSell(!showSell)
-  }, "\uD83D\uDDD1 Clear bag")), !phone && showSell && React.createElement(CleanBar, {
+  }, "\uD83D\uDDD1 Clear bag")), !phone && fOpen && showSell && React.createElement(CleanBar, {
     run: run,
     locked: locked,
     init: {
@@ -24101,7 +24259,11 @@ function InvPanel({
         "aria-label": "Encyclopedia"
       }, "\uD83D\uDCD6") : null;
     })()));
-  })());
+  })(), !phone && selInvIdx < 0 && React.createElement("div", {
+    className: "bag-ft"
+  }, React.createElement("span", {
+    className: "fs-sm c-2"
+  }, "Upgrade dust"), dust, bulk));
 }
 const BR_LV = [5, 10, 15];
 const artMeta = (a, power) => [SCALE_DESC[a.scaleStat], (a.tier || 1) >= 2 ? "Fused" : null].filter(Boolean);
@@ -24560,7 +24722,8 @@ function ArtsView({
   const [selId, setSelId] = useState(null);
   const [sk, setSk] = useState(0),
     [look, setLook] = useState(null);
-  const [clean, setClean] = useState(false);
+  const [clean, setClean] = useState(false),
+    [fOpen, setFOpen] = useState(false);
   const [school, setSchool] = useState(""),
     [tier, setTier] = useState(""),
     [rar, setRar] = useState("");
@@ -24868,13 +25031,12 @@ function ArtsView({
   }, "Art store"), fresh, React.createElement("span", {
     className: "fs-sm",
     "data-notr": true
-  }, React.createElement("b", null, all.length), ` / ${BAG_CAP.martial}`)), React.createElement("span", {
-    className: "bar"
-  }, React.createElement("i", {
-    style: {
-      width: `${Math.min(100, all.length / BAG_CAP.martial * 100)}%`
-    }
-  })), filters, pick != null && React.createElement("div", {
+  }, React.createElement("b", null, all.length), ` / ${BAG_CAP.martial}`), React.createElement(FilterBtn, {
+    open: fOpen,
+    dirty: !!dirty,
+    n: [school, tier, rar].filter(Boolean).length,
+    onClick: () => setFOpen(!fOpen)
+  })), fOpen && filters, pick != null && React.createElement("div", {
     className: "ma-pk fs-sm",
     role: "status"
   }, "Choose the art to fuse."), cleaner, React.createElement("div", {
@@ -26149,6 +26311,7 @@ const blowPic = art => {
   const k = bodyOf(art)[7];
   return FX_BLOWS.includes(k) ? k : "foe";
 };
+const foeSkillOf = (a, b) => b.season ? b.turnN ? SEASON_ORDER[(b.turnN - 1) % SEASON_ORDER.length] : 0 : Math.max(0, (b.skillCds || []).findIndex((c, i) => i > 0 && c > ((a?.skillCds || [])[i] || 0)));
 function strikers(a, b) {
   const old = new Set((a.log || []).map(l => l.id)),
     o = {
@@ -31784,7 +31947,7 @@ const PX_BODY2 = {
     "cy": 20,
     "face": [21, 21, 16, 16],
     "move": "rush",
-    "skills": [[3, "bolt"], [4, "bolt"]],
+    "skills": [[3, "bolt", 0], [4, "flare", 1]],
     "from": [-9, -18],
     "melee": 1
   },
@@ -31802,7 +31965,7 @@ const PX_BODY2 = {
     "cy": 18,
     "face": [25, 19, 14, 14],
     "move": "rush",
-    "skills": [[3, "bite"], [4, "wail"]],
+    "skills": [[3, "clash", 0], [4, "wail", 1]],
     "from": [-7, -19],
     "melee": 1
   },
@@ -31820,7 +31983,7 @@ const PX_BODY2 = {
     "cy": 17,
     "face": [21, 20, 14, 14],
     "move": "rush",
-    "skills": [[3, "claw"], [4, "gust"]],
+    "skills": [[3, "rend", 0], [4, "gust", 1]],
     "from": [-9, -15],
     "melee": 1
   },
@@ -31838,7 +32001,7 @@ const PX_BODY2 = {
     "cy": 9,
     "face": [16, 18, 14, 14],
     "move": "rush",
-    "skills": [[3, "drain"], [4, "wail"]],
+    "skills": [[3, "drain", 0], [4, "mist", 1]],
     "from": [-14, -11],
     "melee": 1
   },
@@ -31856,7 +32019,7 @@ const PX_BODY2 = {
     "cy": 8,
     "face": [16, 17, 14, 14],
     "move": "rush",
-    "skills": [[3, "bite"], [4, "bite"]],
+    "skills": [[3, "twin", 0], [4, "coil", 1]],
     "from": [-16, -10],
     "melee": 1
   },
@@ -31874,7 +32037,7 @@ const PX_BODY2 = {
     "cy": 18,
     "face": [28, 16, 19, 19],
     "move": "rush",
-    "skills": [[3, "claw"], [4, "wail"]],
+    "skills": [[3, "haunt", 0], [4, "pulse", 1]],
     "from": [-20, -18],
     "melee": 1
   },
@@ -31892,7 +32055,7 @@ const PX_BODY2 = {
     "cy": 24,
     "face": [21, 15, 28, 28],
     "move": "cast",
-    "skills": [[3, "bolt"], [4, "wail"]],
+    "skills": [[3, "haunt", 0], [4, "wail", 1]],
     "from": [-9, -26]
   },
   golem: {
@@ -31909,7 +32072,7 @@ const PX_BODY2 = {
     "cy": 16,
     "face": [30, 15, 16, 16],
     "move": "rush",
-    "skills": [[3, "quake"], [4, "bolt"]],
+    "skills": [[3, "quake", 0], [4, "bolt", 1]],
     "from": [-15, -5],
     "melee": 1
   },
@@ -31927,7 +32090,7 @@ const PX_BODY2 = {
     "cy": 17,
     "face": [34, 18, 17, 17],
     "move": "cast",
-    "skills": [[3, "bolt"], [4, "breath"], [2, "pose"]],
+    "skills": [[3, "bolt", 0], [4, "blaze", 1], [2, "gather", 0]],
     "from": [-19, -26]
   },
   e_healer: {
@@ -31944,7 +32107,7 @@ const PX_BODY2 = {
     "cy": 16,
     "face": [33, 20, 16, 16],
     "move": "cast",
-    "skills": [[3, "bolt"], [2, "pose"], [4, "wail"]],
+    "skills": [[3, "bolt", 0], [2, "gather", 0], [4, "pulse", 1]],
     "from": [-21, -26]
   },
   e_assassin: {
@@ -31961,7 +32124,7 @@ const PX_BODY2 = {
     "cy": 15,
     "face": [31, 18, 14, 14],
     "move": "rush",
-    "skills": [[3, "claw"], [3, "slash"], [4, "pose"]],
+    "skills": [[3, "slash", 0], [3, "cross", 1], [4, "mist", 1]],
     "from": [-14, -17],
     "melee": 1
   },
@@ -31979,7 +32142,7 @@ const PX_BODY2 = {
     "cy": 34,
     "face": [36, 34, 23, 23],
     "move": "lean",
-    "skills": [[3, "bite"], [4, "pose"], [3, "claw"]],
+    "skills": [[3, "clash", 0], [4, "gather", 0], [3, "rend", 1]],
     "from": [-36, -30]
   },
   tiger: {
@@ -31996,7 +32159,7 @@ const PX_BODY2 = {
     "cy": 33,
     "face": [35, 36, 26, 26],
     "move": "lean",
-    "skills": [[3, "claw"], [3, "bite"], [4, "wail"]],
+    "skills": [[3, "rend", 0], [3, "press", 1], [4, "wail", 2]],
     "from": [-34, -30]
   },
   hb_drake: {
@@ -32013,7 +32176,7 @@ const PX_BODY2 = {
     "cy": 32,
     "face": [36, 28, 23, 23],
     "move": "lean",
-    "skills": [[3, "claw"], [4, "breath"], [2, "pose"]],
+    "skills": [[3, "rend", 0], [4, "breath", 2], [2, "gather", 0]],
     "from": [-41, -36]
   },
   hb_wyvern: {
@@ -32030,7 +32193,7 @@ const PX_BODY2 = {
     "cy": 28,
     "face": [44, 33, 22, 22],
     "move": "lean",
-    "skills": [[3, "claw"], [4, "thunder"], [2, "thunder"]],
+    "skills": [[3, "thunder", 0], [4, "whirl", 1], [2, "thunder", 2]],
     "from": [-36, -32]
   },
   hb_tortoise: {
@@ -32047,7 +32210,7 @@ const PX_BODY2 = {
     "cy": 26,
     "face": [32, 60, 20, 20],
     "move": "lean",
-    "skills": [[3, "claw"], [2, "pose"], [4, "quake"]],
+    "skills": [[3, "push", 0], [2, "gather", 0], [4, "quake", 2]],
     "from": [-38, -14]
   },
   phoenix: {
@@ -32064,7 +32227,7 @@ const PX_BODY2 = {
     "cy": 34,
     "face": [47, 35, 16, 16],
     "move": "lean",
-    "skills": [[3, "claw"], [4, "gust"], [2, "pose"]],
+    "skills": [[3, "pierce", 0], [4, "whirl", 1], [2, "gather", 0]],
     "from": [-28, -42]
   },
   hb_phoenix: {
@@ -32081,7 +32244,7 @@ const PX_BODY2 = {
     "cy": 34,
     "face": [47, 35, 16, 16],
     "move": "lean",
-    "skills": [[3, "claw"], [2, "pose"], [4, "breath"]],
+    "skills": [[3, "pierce", 0], [2, "gather", 0], [4, "blaze", 2]],
     "from": [-28, -42]
   },
   boss_season: {
@@ -32098,7 +32261,7 @@ const PX_BODY2 = {
     "cy": 36,
     "face": [19, 27, 22, 22],
     "move": "lean",
-    "skills": [[3, "quake"], [4, "wail"], [4, "pose"], [4, "thunder"]],
+    "skills": [[3, "quake", 1], [4, "strand", 1], [4, "gather", 0], [4, "void", 2]],
     "from": [-34, -30]
   },
   thunder_g: {
@@ -32115,7 +32278,7 @@ const PX_BODY2 = {
     "cy": 40,
     "face": [51, 30, 22, 22],
     "move": "lean",
-    "skills": [[3, "slash"], [4, "thunder"], [2, "thunder"]],
+    "skills": [[3, "thunder", 0], [4, "thunder", 1], [2, "thunder", 2]],
     "from": [-27, -30]
   },
   celestial: {
@@ -32132,7 +32295,7 @@ const PX_BODY2 = {
     "cy": 40,
     "face": [53, 30, 17, 17],
     "move": "cast",
-    "skills": [[3, "bolt"], [3, "bolt"], [4, "thunder"]],
+    "skills": [[3, "bolt", 0], [3, "beam", 1], [4, "flare", 2]],
     "from": [-24, -52]
   },
   hb_guardian: {
@@ -32149,7 +32312,7 @@ const PX_BODY2 = {
     "cy": 36,
     "face": [54, 29, 22, 22],
     "move": "lean",
-    "skills": [[3, "quake"], [4, "pose"], [4, "wail"]],
+    "skills": [[3, "press", 0], [4, "gather", 0], [4, "pulse", 2]],
     "from": [-14, -26]
   },
   hb_wind: {
@@ -32166,7 +32329,7 @@ const PX_BODY2 = {
     "cy": 40,
     "face": [50, 32, 17, 17],
     "move": "cast",
-    "skills": [[3, "gust"], [2, "pose"], [4, "gust"]],
+    "skills": [[3, "gust", 0], [2, "gather", 0], [4, "whirl", 2]],
     "from": [-26, -43]
   },
   hb_shadow: {
@@ -32183,7 +32346,7 @@ const PX_BODY2 = {
     "cy": 38,
     "face": [53, 32, 20, 20],
     "move": "lean",
-    "skills": [[3, "slash"], [2, "pose"], [4, "quake"]],
+    "skills": [[3, "slash", 0], [2, "gather", 0], [4, "void", 2]],
     "from": [-24, -34]
   },
   wraith: {
@@ -32200,7 +32363,7 @@ const PX_BODY2 = {
     "cy": 40,
     "face": [45, 30, 25, 25],
     "move": "cast",
-    "skills": [[3, "claw"], [3, "drain"], [4, "wail"]],
+    "skills": [[3, "haunt", 0], [3, "drain", 1], [4, "haunt", 2]],
     "from": [-32, -44]
   },
   wind: {
@@ -32217,7 +32380,7 @@ const PX_BODY2 = {
     "cy": 40,
     "face": [52, 32, 19, 19],
     "move": "cast",
-    "skills": [[3, "gust"], [2, "pose"], [4, "gust"]],
+    "skills": [[3, "gust", 0], [2, "gather", 0], [4, "whirl", 2]],
     "from": [-36, -52]
   },
   void_g: {
@@ -32234,7 +32397,7 @@ const PX_BODY2 = {
     "cy": 40,
     "face": [49, 27, 22, 22],
     "move": "cast",
-    "skills": [[3, "bolt"], [4, "wail"], [3, "thunder"]],
+    "skills": [[3, "void", 0], [4, "pulse", 1], [3, "void", 2]],
     "from": [-36, -42]
   },
   ancient: {
@@ -32251,7 +32414,7 @@ const PX_BODY2 = {
     "cy": 36,
     "face": [43, 36, 26, 26],
     "move": "lean",
-    "skills": [[3, "quake"], [2, "pose"], [4, "quake"]],
+    "skills": [[3, "quake", 0], [2, "gather", 0], [4, "quake", 2]],
     "from": [-30, -10]
   },
   hb_wraith: {
@@ -32268,7 +32431,7 @@ const PX_BODY2 = {
     "cy": 38,
     "face": [44, 40, 29, 29],
     "move": "cast",
-    "skills": [[3, "drain"], [4, "wail"], [3, "claw"]],
+    "skills": [[3, "drain", 0], [4, "wail", 1], [3, "coil", 2]],
     "from": [-36, -44]
   }
 };
@@ -35427,77 +35590,295 @@ const PXF = (() => {
       }
     }
   };
-  const claws = (T, v, p) => {
-    if (v <= 0 || v >= 1) return;
-    const e = E(q(v, 0, .35));
-    for (let i = 0; i < 3; i++) {
-      const x = T.x + 7 - i * 6,
-        y = T.y - 9 + i;
-      L(x, y, x - 8 * e, y + 18 * e, p[0], 3);
-      L(x, y, x - 8 * e, y + 18 * e, i === 1 ? p[4] : p[3], v < .5 ? 2 : 1);
+  const hitB = (T, v, p, r, o = {}) => {
+    burst(T.x, T.y, v, [8, 12, 17][r], [18, 23, 31][r], p, {
+      z: 3 + r * .5,
+      ...o
+    });
+    if (r > 1) wave(T.x, T.g, v, 64, p, 3);
+  };
+  const loop = (x, y, rx, ry, a, p, k = 1, near = 1) => {
+    const n = round(rx * 2.6);
+    for (let i = 0; i < n; i++) {
+      const b = i / n * TAU + a;
+      if (i % 9 > 6 || k < 1 && BA[i & 15] >= k * 16) continue;
+      const s = sin(b) > 0 === !!near;
+      R(x + cos(b) * rx - 1, y + sin(b) * ry - 1, 2, 2, p[s ? i % 9 < 2 ? 4 : 3 : 1]);
     }
-    burst(T.x, T.y, v, 8, 18, p);
+  };
+  const streak = (x0, y0, x1, y1, k, l, p, w = 2) => {
+    const a = max(0, k - l),
+      P = z => [mix(x0, x1, z), mix(y0, y1, z)];
+    if (k <= 0) return;
+    L(...P(a), ...P(k), p[1], w + 1);
+    L(...P(mix(a, k, .3)), ...P(k), p[2], w);
+    L(...P(mix(a, k, .65)), ...P(k), p[4], max(1, w - 1));
   };
   const FOE = {
-    arrow: (A, T, u, v, p) => {
-      if (u > 0 && u < 1) {
-        const x = mix(A.x, T.x + 3, u),
-          y = mix(A.y, T.y, u) - sin(PI * u) * 5;
-        L(x + 9, y - (1 - u) * 1.5 + .5, x, y, '#9a6a40');
-        R(x - 2, y - 1, 3, 2, '#dcecf4');
-        R(x + 8, y - 1, 3, 1, p[3]);
-        R(x + 8, y + 1, 3, 1, p[2]);
-        for (let i = 0; i < 4; i++) R(x + 13 + i * 5, y, 3, 1, p[1]);
-      }
-      if (v > 0 && v < 1) {
-        burst(T.x, T.y, v, 9, 20, p);
-        if (v < .7) L(T.x + 7, T.y - 2, T.x, T.y, '#9a6a40');
-      }
-    },
-    rain: (A, T, u, v, p) => {
-      const s = u * .6 + v * .7;
-      for (let i = 0; i < 11; i++) {
-        const k = q(s, .12 + i * .045, .42 + i * .045),
-          gx = T.x - 15 + rnd(i, 3) * 30,
-          gy = T.g - 2 + rnd(i, 4) * 4;
-        if (k > 0 && k < 1) {
-          const x = gx + 26 * (1 - k),
-            y = gy - 92 * (1 - k);
-          L(x + 3, y - 8, x, y, '#9a6a40');
-          R(x - 1, y, 2, 2, '#dcecf4');
-          R(x + 3, y - 10, 2, 2, p[3]);
-        } else if (k >= 1 && s < 1.25) {
-          L(gx + 2, gy - 6, gx, gy, '#6d442a');
-          R(gx + 2, gy - 7, 2, 2, p[3]);
+    pierce: (A, T, u, v, p, r) => {
+      if (u > 0 && v <= 0) {
+        streak(A.x, A.y, T.x, T.y, u, .42, p, 2 + r);
+        for (const d of [.1, .22]) {
+          const k = u - d;
+          if (k > .05) ring(mix(A.x, T.x, k), mix(A.y, T.y, k), 1.6, p[3], 1, 1 - d * 3, 5 - d * 9);
         }
       }
-      burst(T.x, T.y, v, 8, 20, p);
-    },
-    bash: (A, T, u, v) => {
-      const p = ['#24323e', '#46606f', '#7793a3', '#a9c0c9', '#cbd9dd'];
-      if (u > 0 && u < 1) for (let j = 0; j < 3; j++) {
-        const x = mix(A.x - 6, T.x + 10, u) + j * 6;
-        for (let i = -6 + j; i <= 6 - j; i++) R(x + abs(i) * .7, mix(A.y, T.y, u) + i * 1.7, 2, 2, p[3 - j]);
-      }
       if (v > 0 && v < 1) {
-        ring(T.x + 4, T.y, E(v) * 17, p[4], 2, 1 - v);
-        rays(T.x + 4, T.y, 7, 5 + v * 8, 9 + E(v) * 13, p, .3, 1);
-        burst(T.x + 4, T.y, v, 8, 20, p);
+        if (v < .55) streak(T.x + 8, T.y, T.x - 34, T.y + (T.y - A.y) * .3, E(q(v, 0, .3)), .8, p, 2);
+        ring(T.x, T.y, 2 + E(v) * 5, p[3], 2, 1 - v, 4 + E(v) * 15);
+        hitB(T, v, p, r);
       }
     },
-    cleave: (A, T, u, v) => {
-      const p = ['#24323e', '#46606f', '#7793a3', '#a9c0c9', '#cbd9dd'];
-      if (u > 0 && u < 1) cres(mix(A.x + 4, T.x + 22, u), mix(A.y, T.y, u), 17, PI * .62, PI * 1.38, 6, p);
+    rain: (A, T, u, v, p, r) => {
+      const s = u * .55 + v * .75,
+        n = 11 + r * 4;
+      for (let i = 0; i < n; i++) {
+        const t0 = .08 + i * .5 / n,
+          k = q(s, t0, t0 + .3),
+          gx = T.x - 19 + rnd(i, 3) * 38,
+          gy = T.g - 2 + rnd(i, 4) * 4,
+          h = q(s, t0 + .28, t0 + .6);
+        if (k > 0 && k < 1) streak(gx + 30, gy - 96, gx, gy, k, .28, p, 2);
+        if (h > 0 && h < 1) ring(gx, gy, 2 + E(h) * 8, p[3], 1, 1 - h, .6 + E(h) * 2);
+      }
+      if (v > 0) hitB(T, v, p, r);
+    },
+    push: (A, T, u, v, p, r) => {
+      if (u > 0 && v <= 0) {
+        const x = mix(A.x - 4, T.x + 15, u * u),
+          y = mix(A.y, T.y, u);
+        for (let j = 2; j >= 0; j--) cres(x + 13 + j * 7, y, 15 - j * 2 + r * 2, PI - .95, PI + .95, (6 - j * 1.6) * min(1, u * 3), p);
+      }
       if (v > 0 && v < 1) {
-        cres(T.x + 9, T.y + 2, 24, -1.7, -1.7 - 2.9 * E(q(v, 0, .4)), 9 * (1 - v), p);
-        burst(T.x, T.g - 2, v, 10, 22, p, {
+        const e = E(v);
+        ring(T.x, T.y, 4 + e * (13 + r * 4), p[4], 2, 1 - v, 7 + e * (18 + r * 4));
+        for (let i = 0; i < 5; i++) L(T.x - 6 - e * 10, T.y - 12 + i * 6, T.x - 10 - e * 26, T.y - 12 + i * 6, p[2 + i % 2], v < .4 ? 2 : 1);
+        hitB(T, v, p, r, {
+          a: PI,
+          w: 2.6
+        });
+      }
+    },
+    press: (A, T, u, v, p, r) => {
+      const w = 9 + r * 3;
+      if (u > 0 && v <= 0) for (let i = 0; i < 7; i++) {
+        const x = T.x - w + i * w / 3,
+          k = q(u, rnd(i) * .4, 1);
+        if (k > 0) L(x, T.g - 92 + k * 26, x, T.g - 84 + k * 40, p[1 + i % 3], 2);
+      }
+      if (v > 0 && v < 1) {
+        if (v < .6) {
+          const z = 1 - v / .6;
+          pillar(T.x, T.g - 96, w * 1.3 * z, T.g, w * z, p[1], .8 * z);
+          pillar(T.x, T.g - 96, w * .7 * z, T.g, w * .7 * z, p[3], z);
+          pillar(T.x, T.g - 96, 2 * z, T.g, 3 * z, p[4], z);
+        }
+        for (let i = 0; i < 6; i++) if (v < .8) crack(T.x, T.g, (i < 3 ? 0 : PI) + (i % 3 - 1) * .3, 20 + r * 8, min(1, v * 4), p[i % 2 ? 3 : 2], v < .4 ? 2 : 1, i + 2);
+        ring(T.x, T.g, E(v) * (22 + r * 10), p[3], 2, 1 - v, E(v) * (6 + r * 2));
+        hitB(T, v, p, r, {
+          a: -PI / 2,
+          w: 2.6,
+          g: 20
+        });
+      }
+    },
+    sweep: (A, T, u, v, p, r) => {
+      if (u > 0 && v <= 0) cres(mix(A.x + 4, T.x + 24, u), T.g - 9, 19, PI * .66, PI * 1.34, 6, p);
+      if (v > 0 && v < 1) {
+        const e = E(q(v, 0, .45));
+        cres(T.x + 6, T.g - 11, 31 + r * 3, -.5, -.5 - 3.1 * e, 9 * (1 - v), p, .52);
+        ring(T.x, T.g, 8 + e * 24, p[2], 1, 1 - v, 2 + e * 6);
+        hitB(T, v, p, r, {
           a: -PI / 2,
           w: 2.4,
           g: 22
         });
       }
     },
-    breath: (A, T, u, v, p) => {
+    slash: (A, T, u, v, p, r) => {
+      if (v <= 0 || v >= 1) return;
+      cres(T.x + 10, T.y, 23 + r * 3, -1.9, -1.9 - 2.8 * E(q(v, 0, .38)), (8 + r * 2) * (1 - v), p);
+      hitB(T, v, p, r);
+    },
+    cross: (A, T, u, v, p, r) => {
+      if (v <= 0 || v >= 1) return;
+      [[0, -1], [.16, 1]].forEach(([a, s]) => {
+        const k = q(v, a, a + .5);
+        if (k <= 0 || k >= 1) return;
+        const e = E(q(k, 0, .4)),
+          w = 4 * (1 - k),
+          x = T.x - 23 * s,
+          y = T.y - 19;
+        poly([[x, y], [x + 46 * s * e + w, y + 38 * e], [x + 46 * s * e - w, y + 38 * e]], p[2]);
+        L(x, y, x + 46 * s * e, y + 38 * e, p[4], k < .5 ? 2 : 1);
+      });
+      hitB(T, q(v, .1, 1), p, r);
+    },
+    rend: (A, T, u, v, p, r) => {
+      if (v <= 0 || v >= 1) return;
+      const x = T.x + 21,
+        y = T.y + 3;
+      cres(x, y, 24 + r * 3, -1.5, -1.5 - 2.9 * E(q(v, 0, .34)), (7 + r * 2) * (1 - v), p);
+      const k = q(v, .06, .5),
+        z = q(v, .14, .62);
+      if (k > 0 && k < 1) cres(x, y, 15, -1.8, -1.8 - 2.1 * E(k), 3 * (1 - k), p);
+      if (z > 0 && z < 1) cres(x, y, 32 + r * 3, -2.1, -2.1 - 1.7 * E(z), 2.6 * (1 - z), p);
+      hitB(T, v, p, r);
+    },
+    clash: (A, T, u, v, p, r) => {
+      const k = v > 0 ? 1 : q(u, .35, 1),
+        d = 27 * (1 - k * k);
+      if (k > 0 && v < .16) for (const s of [1, -1]) {
+        const a = s > 0 ? PI * .78 : -PI * .22;
+        dart(T.x - cos(a) * (d + 1), T.y - sin(a) * (d + 1), a, 19 + r * 3, 5 + r, p, 3);
+      }
+      if (v > 0 && v < 1) {
+        if (v < .45) star(T.x, T.y, (10 + r * 4) * (1 - v * 2), p);
+        if (v < .7) for (const s of [1, -1]) {
+          const e = E(v) * 17;
+          L(T.x + s * (3 + e * .7), T.y + s * (2 + e * .5), T.x + s * (7 + e), T.y + s * (5 + e * .72), p[3], v < .4 ? 2 : 1);
+        }
+        hitB(T, v, p, r);
+      }
+    },
+    twin: (A, T, u, v, p, r) => {
+      for (const s of [-4, 4]) {
+        if (u > 0 && v <= 0) streak(A.x, A.y + s, T.x + s * .4, T.y + s, u, .36, p, 2);
+        if (v > 0 && v < .5) streak(T.x + 12, T.y + s - 5, T.x - 13, T.y + s + 5, E(q(v, 0, .28)), .9, p, 2);
+      }
+      if (v > 0 && v < 1) {
+        for (let i = 0; i < 7; i++) {
+          const k = q(v, .12 + i * .05, .7 + i * .04);
+          if (k > 0 && k < 1) R(T.x - 9 + rnd(i, 3) * 18, T.y + 4 + k * k * (T.g - T.y - 4), 2, 3, p[2 + i % 2]);
+        }
+        hitB(T, v, p, r);
+      }
+    },
+    coil: (A, T, u, v, p, r) => {
+      const k = min(1, u * .55 + q(v, 0, .35) * .45);
+      if (u <= 0 || v >= 1) return;
+      const f = 1 - q(v, .6, 1),
+        H = T.h || 32;
+      for (let j = 0; j < 4; j++) {
+        const g = E(q(k, j * .08, .76 + j * .08)),
+          rx = mix(36, T.hw + 3, g);
+        loop(T.x, T.g - 4 - j * H * .25, rx, rx * .3, k * 5 + j, p, f * min(1, k * 3));
+      }
+      if (v > .3) ring(T.x, T.y, T.hw + E(q(v, .3, 1)) * (13 + r * 5), p[4], 2, 1 - q(v, .3, 1));
+      if (v > .25) hitB(T, q(v, .25, 1), p, r);
+    },
+    haunt: (A, T, u, v, p, r) => {
+      const s = u * .6 + v * .55,
+        n = 13 + r * 5;
+      disc(T.x, T.g, 20 + r * 5, p[0], .55 * min(1, u * 3) * (1 - q(v, .6, 1)), 5 + r);
+      for (let i = 0; i < n; i++) {
+        const k = q(s, i * .5 / n, i * .5 / n + .5);
+        if (k <= 0 || k >= 1) continue;
+        const a = rnd(i, 2) * TAU,
+          d = (25 + r * 6) * (1 - k * k),
+          y = T.g - k * (T.h || 32) * (.35 + .5 * rnd(i, 5)),
+          x = T.x + cos(a + k * 2.4) * d;
+        for (let j = 0; j < 5; j++) R(x + sin(j * .9 + k * 9 + i) * 1.4, y + j * 3 * (1 - k * .4) + sin(a) * 3 * (1 - k), j < 2 ? 2 : 1, 3, p[max(1, 3 - (j >> 1))]);
+      }
+      if (v > 0) hitB(T, v, p, r);
+    },
+    pulse: (A, T, u, v, p, r) => {
+      const s = u * .72 + v * .5,
+        D = abs(A.x - T.x) + 12;
+      for (let j = 0; j < 2 + (r > 1); j++) {
+        const k = q(s, j * .14, .72 + j * .14);
+        if (k > 0 && k < 1) {
+          ring(A.x, T.g - 2, 6 + k * D, p[3 - j % 2], 3 - j % 2, (1 - k * .55) * .9, 3 + k * D * .13);
+          ring(A.x, T.g - 2, 3 + k * D * .94, p[1], 2, .5 * (1 - k), 2 + k * D * .12);
+        }
+      }
+      if (v > 0 && v < 1) {
+        for (let i = 0; i < 5 + r * 2; i++) {
+          const k = q(v, i * .04, .55 + i * .04);
+          if (k > 0 && k < 1) R(T.x - 14 + rnd(i, 2) * 28, T.g - k * 26, 2, 6 * (1 - k) + 1, p[2 + i % 3]);
+        }
+        hitB(T, v, p, r);
+      }
+    },
+    wail: (A, T, u, v, p, r) => {
+      const s = u * .6 + v * .5,
+        z = 1 + r * .3;
+      for (let j = 0; j < 4 + r; j++) {
+        const k = q(s, j * .11, j * .11 + .6);
+        if (k <= 0 || k >= 1) continue;
+        const x = mix(A.x, T.x - 4, k),
+          c = (5 + k * 15) * z;
+        for (let a = -.95; a <= .95; a += .1 / z) R(x - cos(a) * c * .36, mix(A.y, T.y, k) + sin(a) * c, r > 1 ? 2 : 1, 2, p[j % 2 ? 3 : 4]);
+      }
+      if (v > 0) hitB(T, v, p, r);
+    },
+    mist: (A, T, u, v, p, r) => {
+      const n = 20 + r * 6;
+      for (let i = 0; i < n; i++) {
+        const k = q(u, i * .02, .55 + i * .02),
+          f = 1 - q(v, .25 + rnd(i, 8) * .35, .75 + rnd(i, 8) * .25);
+        if (k <= 0 || f <= 0) continue;
+        const a = rnd(i, 2) * TAU,
+          d = 8 + rnd(i, 3) * 17,
+          x = mix(A.x, T.x + cos(a) * d, E(k)),
+          y = mix(A.y, T.y + 5 + sin(a) * d * .75 - v * 9, E(k));
+        disc(x, y, (2.5 + rnd(i, 4) * 3.5) * (.5 + .5 * k) * f, p[1 + i % 3], .42 + .2 * (i % 2));
+      }
+      if (v > 0) hitB(T, v, p, r);
+    },
+    bolt: (A, T, u, v, p, r) => {
+      const z = 1 + r * .45;
+      if (u > 0 && v <= 0) {
+        const x = mix(A.x, T.x + 4, u),
+          y = mix(A.y, T.y, u) - sin(PI * u) * (6 + r * 7);
+        for (let i = 1; i < 8; i++) R(x + i * 3 * z + rnd(i, 1) * 2, y - 2 + rnd(i, 2) * 4 * z - i * .2 * (1 + r), 2 * z, 2 * z, p[max(1, 3 - (i >> 1))]);
+        disc(x, y, 4 * z, p[2]);
+        disc(x, y, 2.7 * z, p[3]);
+        disc(x - .5, y - .5, 1.4 * z, p[4]);
+      }
+      if (v > 0 && v < 1) {
+        ring(T.x, T.y, E(v) * 13 * z, p[3], 2, 1 - v);
+        hitB(T, v, p, r);
+      }
+    },
+    flare: (A, T, u, v, p, r) => {
+      const D = hypot(T.x - A.x, T.y - A.y),
+        f = 1 - q(v, 0, .5);
+      if (u > 0 && f > 0) {
+        disc(A.x, A.y, (5 + r * 7) * E(u) * f, p[2], .7);
+        disc(A.x, A.y, (3 + r * 4.5) * E(u) * f, p[4]);
+        rays(A.x, A.y, 8 + r * 4, (8 + r * 8) * E(u), (12 + r * 14) * E(u) * f, p, .2 + u * .5, 1 + (r > 1));
+      }
+      const k = u * .75 + v * .35;
+      if (k > .1 && k < .93) {
+        const c = D * k / .75,
+          a0 = Math.atan2(T.y - A.y, T.x - A.x);
+        for (let a = -.55; a <= .55; a += 1.3 / max(8, c)) R(A.x + cos(a0 + a) * c, A.y + sin(a0 + a) * c, 2, 2, p[abs(a) < .3 ? 4 : 3]);
+      }
+      if (v > 0 && v < 1) {
+        rays(T.x, T.y, 7 + r * 2, 4 + v * 9, 9 + E(v) * (13 + r * 5), p, .3, 1);
+        hitB(T, v, p, r);
+      }
+    },
+    blaze: (A, T, u, v, p, r) => {
+      const s = u * .55 + v * .6,
+        n = 7;
+      for (let i = 0; i < n; i++) {
+        const z = i / (n - 1),
+          k = q(s, z * .5, z * .5 + .5);
+        if (k <= 0 || k >= 1) continue;
+        fire(mix(A.x - 6, T.x, z), T.g + i % 2 * 2, (9 + z * (15 + r * 5)) * sin(PI * k), s, p, 3 + z * (2 + r), i * 1.7);
+      }
+      if (v > 0) {
+        ring(T.x, T.g, E(v) * (20 + r * 8), p[3], 2, 1 - v, E(v) * (5 + r * 2));
+        hitB(T, v, p, r, {
+          a: -PI / 2,
+          w: 2.4,
+          g: 10
+        });
+      }
+    },
+    breath: (A, T, u, v, p, r) => {
       const k = E(q(u, .35, 1)),
         f = 1 - q(v, .55, 1);
       if (k <= 0 || f <= 0) return;
@@ -35506,171 +35887,210 @@ const PXF = (() => {
         const z = i / n,
           x = mix(A.x, T.x - 6, z),
           y = mix(A.y, T.y + 3, z),
-          w = (2 + z * 11 + sin(i * .8 - v * 40 - u * 30) * 1.4) * f;
+          w = (2 + z * (8 + r * 2) + sin(i * .8 - v * 40 - u * 30) * 1.4) * f;
         for (let j = -w; j <= w; j += 1) {
           const d = abs(j) / w;
           R(x, y + j, 2, 1, p[d < .34 ? 4 : d < .64 ? 3 : d < .86 ? 2 : 1]);
         }
       }
-      if (v > 0) burst(T.x, T.y, v, 16, 28, p, {
+      if (v > 0) hitB(T, v, p, r, {
         z: 4
       });
     },
-    wave: (A, T, u, v, p) => {
-      const k = u * .62 + v * .38,
-        x = mix(A.x + 16, T.x - 34, k),
-        y = T.g + 4,
-        f = min(1, k * 5) * (1 - q(v, .75, 1));
-      if (k <= 0 || f <= 0) return;
-      const p1 = ['#14486e', '#2a7aa6', '#54b0d0', '#a4e2ea', '#fff'];
-      for (let i = 0; i < 58; i++) {
-        const H = (i < 8 ? 34 * (.4 + .6 * (i / 8) ** .5) : 34 * (1 - (i - 8) / 50) ** 1.4 + 3) * f + sin(i * .4 + k * 40) * 1.4,
-          xx = x + i;
-        R(xx, y - H, 1, H, p1[1]);
-        R(xx, y - H, 1, H * .42, p1[2]);
-        R(xx, y - H, 1, 2, p1[i < 24 ? 4 : 3]);
-        if ((i + floor(k * 70)) % 9 < 2) R(xx, y - H * .6, 1, H * .3, p1[3]);
+    beam: (A, T, u, v, p, r) => {
+      const k = q(u, .55, 1),
+        f = 1 - q(v, .45, .85);
+      if (u > 0 && u < .7) for (let i = 0; i < 9; i++) {
+        const a = i / 9 * TAU,
+          d = 15 * (1 - u / .7);
+        R(A.x + cos(a) * d, A.y + sin(a) * d, 2, 2, p[3]);
       }
-      for (let i = 0; i <= 16; i++) {
-        const a = PI - (-1.9 + i / 16 * 3.4);
-        disc(x + 4 + cos(a) * 12 * f, y - 34 * f + 10 + sin(a) * 10 * f, 2.2, p1[i % 3 ? 4 : 3]);
-      }
-      for (let i = 0; i < 14; i++) {
-        const z = (k * 5 + rnd(i)) % 1;
-        R(x - 3 - z * 12 * rnd(i, 2), y - 30 + z * 28 - 9 * sin(PI * z), 2, 2, p1[3 + i % 2]);
-      }
-    },
-    slam: (A, T, u, v, p) => {
-      const p1 = ['#14486e', '#2a7aa6', '#54b0d0', '#a4e2ea', '#fff'];
-      const n = 9;
-      for (let i = 0; i < n; i++) {
-        const z = i / (n - 1),
-          k = q(u * .7 + v * .5, .25 + z * .42, .6 + z * .42);
-        if (k > 0 && k < 1) {
-          const x = mix(A.x, T.x, z);
-          burst(x, T.g, k, 7, 17, p1, {
-            a: -PI / 2,
-            w: 1.6,
-            g: 20,
-            s: i + 1
-          });
-          const H = 13 * sin(PI * k),
-            w = 4;
-          poly([[x - w, T.g], [x + w, T.g], [x - 1, T.g - H]], p1[1]);
-          poly([[x - w + 2, T.g], [x + w - 1, T.g], [x - 1, T.g - H * .8]], p1[2]);
-          R(x - 1, T.g - H, 1, H * .5, p1[4]);
+      if (k > 0 && f > 0) {
+        const x = mix(A.x, T.x, k),
+          y = mix(A.y, T.y, k);
+        L(A.x, A.y, x, y, p[1], (5 + r) * f);
+        L(A.x, A.y, x, y, p[3], (3 + r) * f);
+        L(A.x, A.y, x, y, p[4], 1);
+        for (let i = 1; i < 4; i++) {
+          const z = (i / 4 + v * .6) % 1;
+          if (z < k) ring(mix(A.x, T.x, z), mix(A.y, T.y, z), 2, p[3], 1, f, 6);
         }
       }
-      claws(T, v, p1);
-    },
-    claw: (A, T, u, v, p) => claws(T, v, p),
-    bite: (A, T, u, v, p) => {
-      if (v <= 0 || v >= 1) return;
-      const k = E(q(v, 0, .3)),
-        g = 9 * (1 - k),
-        f = v < .6;
-      if (f) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
-        const x = T.x - 10 + i * 5,
-          y = T.y + s * (g + 1);
-        poly([[x - 2.4, y + s * 7], [x + 2.4, y + s * 7], [x, y]], p[4]);
-        L(x - 2.4, y + s * 7, x + 2.4, y + s * 7, p[1], 1);
-      }
-      burst(T.x, T.y, q(v, .2, 1), 9, 18, p);
-    },
-    bolt: (A, T, u, v, p) => {
-      if (u > 0 && u < 1) {
-        const x = mix(A.x, T.x + 4, u),
-          y = mix(A.y, T.y, u) - sin(PI * u) * 6;
-        for (let i = 1; i < 7; i++) R(x + i * 3 + rnd(i, 1) * 2, y - 2 + rnd(i, 2) * 4 - i * .2, 2, 2, p[max(1, 3 - (i >> 1))]);
-        R(x - 3, y - 2, 7, 5, p[2]);
-        R(x - 2, y - 3, 5, 7, p[2]);
-        R(x - 2, y - 2, 5, 5, p[3]);
-        R(x - 1, y - 1, 3, 3, p[4]);
-      }
       if (v > 0) {
-        burst(T.x, T.y, v, 12, 22, p);
-        ring(T.x, T.y, E(v) * 13, p[3], 2, 1 - v);
+        ring(T.x, T.y, E(v) * 17, p[4], 2, 1 - v);
+        hitB(T, v, p, r);
       }
     },
-    gust: (A, T, u, v, p) => {
-      if (u > 0 && u < 1) for (let j = 0; j < 2; j++) cres(mix(A.x, T.x + 16, u) + j * 9, mix(A.y, T.y, u), 13 - j * 3, PI * .68, PI * 1.32, 4, p);
+    gust: (A, T, u, v, p, r) => {
+      if (u > 0 && v <= 0) for (let j = 0; j < 2 + r; j++) cres(mix(A.x, T.x + 16, u) + j * 9, mix(A.y, T.y, u), 13 + r * 3 - j * 3, PI * .68, PI * 1.32, 4 + r, p);
       if (v > 0 && v < 1) {
         const e = E(q(v, 0, .4));
-        for (let i = 0; i < 3; i++) L(T.x + 13, T.y - 8 + i * 8, T.x + 13 - 28 * e, T.y - 10 + i * 8, p[i === 1 ? 4 : 3], v < .5 ? 2 : 1);
-        burst(T.x, T.y, v, 8, 20, p);
+        for (let i = 0; i < 3 + r; i++) L(T.x + 13, T.y - 8 + i * 7, T.x + 13 - 28 * e, T.y - 10 + i * 7, p[i % 3 === 1 ? 4 : 3], v < .5 ? 2 : 1);
+        hitB(T, v, p, r);
       }
     },
-    wail: (A, T, u, v, p) => {
-      const s = u * .6 + v * .5;
-      for (let j = 0; j < 4; j++) {
-        const k = q(s, j * .12, j * .12 + .62);
-        if (k <= 0 || k >= 1) continue;
-        const x = mix(A.x, T.x - 4, k),
-          r = 5 + k * 15;
-        for (let a = -.95; a <= .95; a += .1) R(x - cos(a) * r * .36, mix(A.y, T.y, k) + sin(a) * r, 1, 2, p[j % 2 ? 3 : 4]);
+    whirl: (A, T, u, v, p, r) => {
+      const f = 1 - q(v, .55, 1);
+      if (u <= .05 || f <= 0) return;
+      const x = mix(A.x - 8, T.x, E(u)),
+        n = 8 + r,
+        H = (T.h || 32) * (1.15 + r * .12);
+      for (let j = 0; j < n; j++) {
+        const z = j / (n - 1),
+          rx = (5 + z * (13 + r * 4)) * min(1, u * 2),
+          y = T.g - 2 - z * H;
+        loop(x + sin(u * 9 + v * 14 + j * .7) * 2, y, rx, rx * .28, u * 9 + v * 15 + j * .8, p, f);
       }
-      if (v > 0) burst(T.x, T.y, v, 8, 16, p);
+      for (let i = 0; i < 9 + r * 3; i++) {
+        const a = (u + v) * 11 + i * 2.1,
+          z = (v * 1.6 + u + rnd(i)) % 1;
+        R(x + cos(a) * (10 + z * 16), T.g - z * H + sin(a) * 3, 2, 1, p[2 + i % 3]);
+      }
+      if (v > 0) hitB(T, v, p, r, {
+        g: -12
+      });
     },
-    drain: (A, T, u, v, p) => {
-      if (v <= 0) {
-        return;
-      }
-      for (let i = 0; i < 16; i++) {
-        const k = q(v, i * .03, .5 + i * .03);
+    drain: (A, T, u, v, p, r) => {
+      if (u > 0 && v <= 0) ring(T.x, T.y, 20 * (1 - u) + 6, p[2], 1, u * .8);
+      if (v <= 0) return;
+      const n = 17 + r * 6;
+      for (let i = 0; i < n; i++) {
+        const k = q(v, i * .45 / n, .5 + i * .45 / n);
         if (k <= 0 || k >= 1) continue;
         const x = mix(T.x + (rnd(i, 1) - .5) * 12, A.x, k),
           y = mix(T.y + (rnd(i, 2) - .5) * 16, A.y, k) - sin(PI * k) * (5 + rnd(i, 3) * 9);
         R(x, y, 2, 2, p[i % 3 ? 3 : 4]);
+        R(x - 2, y + 1, 2, 1, p[2]);
       }
-      burst(T.x, T.y, v, 7, 12, p);
+      hitB(T, v, p, r, {
+        z: 2
+      });
     },
-    quake: (A, T, u, v, p) => {
-      const p1 = ['#1a1a1c', '#3c3c40', '#66656a', '#97959a', '#cfcbc8'],
-        n = 8;
+    quake: (A, T, u, v, p, r) => {
+      const s = u * .6 + v * .55,
+        n = 9,
+        k0 = q(s, .05, .62),
+        f = 1 - q(v, .55, 1);
+      let P = [A.x, T.g];
+      for (let i = 1; i <= 16 * k0; i++) {
+        const N = [mix(A.x, T.x, i / 16), T.g + (rnd(i, 6) - .5) * 5];
+        if (f > 0) {
+          L(...P, ...N, p[0], 4);
+          L(...P, ...N, p[3], f > .5 ? 2 : 1);
+        }
+        P = N;
+      }
       for (let i = 0; i < n; i++) {
         const z = i / (n - 1),
-          k = q(u * .6 + v * .55, .2 + z * .42, .62 + z * .42);
+          k = q(s, .12 + z * .44, .5 + z * .44);
         if (k <= 0 || k >= 1) continue;
         const x = mix(A.x, T.x, z),
-          H = (6 + z * 8) * sin(PI * k),
-          w = 4 + z * 2;
-        poly([[x - w, T.g + 1], [x + w, T.g + 1], [x + 1, T.g - H]], p1[1]);
-        poly([[x - w + 2, T.g + 1], [x + 1, T.g + 1], [x + 1, T.g - H]], p1[3]);
-        burst(x, T.g, k, 5, 13, p1, {
+          h = (7 + z * (9 + r * 6)) * sin(PI * k);
+        pillar(x, T.g - h, .4, T.g, 2.2 + z + r * .5, p[2], .9);
+        pillar(x, T.g - h * .7, .4, T.g, 1.2, p[4], 1);
+        burst(x, T.g, k, 4, 13 + r * 3, p, {
           a: -PI / 2,
-          w: 1.8,
-          g: 18,
-          s: i + 2
+          w: 1.7,
+          g: 16,
+          s: i + 2,
+          z: 2.4
         });
       }
-      if (v > 0) burst(T.x, T.y, v, 8, 18, p);
-    },
-    thunder: (A, T, u, v, p) => {
-      if (u > .5 && v <= 0) ring(T.x, T.g - 1, 14 * (1 - q(u, .5, 1)) + 3, p[3], 1, .6, 4);
-      if (v <= 0 || v >= 1) return;
-      if (v < .5) for (let j = 0; j < 2; j++) {
-        let x = T.x + (j ? 9 : -3),
-          y = T.g - 96;
-        for (let i = 0; i < 10; i++) {
-          const nx = mix(x, T.x + (j ? 3 : 0), .22) + (rnd(i, j + floor(v * 8)) - .5) * 11,
-            ny = y + 9.4;
-          L(x, y, nx, ny, p[j ? 3 : 2], j ? 1 : 3);
-          if (!j) L(x, y, nx, ny, p[4], 1);
-          x = nx;
-          y = ny;
-        }
+      if (v > 0 && v < 1) {
+        for (let i = 0; i < 5 + r * 2; i++) if (v < .8) crack(T.x, T.g, (i < 3 ? 0 : PI) + (i % 3 - 1) * .34, 17 + r * 8, min(1, v * 4), p[3], v < .4 ? 2 : 1, i + 3);
+        ring(T.x, T.g, E(v) * (19 + r * 8), p[3], 2, 1 - v, E(v) * (5 + r * 2));
+        hitB(T, v, p, r, {
+          a: -PI / 2,
+          w: 2.6,
+          g: 18
+        });
       }
-      ring(T.x, T.g - 1, 4 + E(v) * 17, p[3], 2, 1 - v, 3 + E(v) * 5);
-      burst(T.x, T.g - 5, v, 12, 24, p, {
+    },
+    surge: (A, T, u, v, p, r) => {
+      const k = u * .9 + v * .3,
+        f = min(1, k * 5) * (1 - q(v, .5, 1));
+      if (k > 0 && f > 0) {
+        const X0 = mix(A.x + 6, T.x - 16, k);
+        for (let j = 2; j >= 0; j--) {
+          const x = X0 + j * 13,
+            h = (30 + r * 4 - j * 5) * f;
+          cres(x + h * .62, T.g - h * .48, h * .66, PI * .62, PI * 1.5, (8 - j * 1.5) * f, p);
+          for (let i = 0; i < 5; i++) R(x + h * .3 + i * 5, T.g - 3 - rnd(i + floor(k * 20), j) * h * .35, 4, 2, p[1 + i % 2]);
+        }
+        ring(X0 + 12, T.g + 1, 24 * f, p[2], 1, .8 * f, 3);
+      }
+      if (v > 0) hitB(T, v, p, r, {
+        a: -2.4,
+        w: 2
+      });
+    },
+    thunder: (A, T, u, v, p, r) => {
+      if (u > .5 && v <= 0) ring(T.x, T.g - 1, (14 + r * 6) * (1 - q(u, .5, 1)) + 3, p[3], 1, .6, 4);
+      if (v <= 0 || v >= 1) return;
+      if (v < .5) for (let j = 0; j < 1 + (r > 0) + (r > 1); j++) if (!j || rnd(floor(v * 14), j) > .25) bolt(T.x + (j ? j * 16 - 20 : -3), T.g - 100, T.x + (j ? (j - 1.5) * 5 : 0), T.g, floor(v * 16) + j * 5, p, 8 - j * 2, (j ? 2 : 3) + r);
+      ring(T.x, T.g - 1, 4 + E(v) * (17 + r * 7), p[3], 2, 1 - v, 3 + E(v) * (5 + r * 2));
+      burst(T.x, T.g - 5, v, 10 + r * 4, 22 + r * 5, p, {
         a: -PI / 2,
         w: 2.6,
         g: 16
       });
+      if (r > 1) wave(T.x, T.g, v, 64, p, 3);
     },
-    slash: (A, T, u, v, p) => {
-      if (v <= 0 || v >= 1) return;
-      cres(T.x + 10, T.y, 23, -1.9, -1.9 - 2.8 * E(q(v, 0, .38)), 8 * (1 - v), p);
-      burst(T.x, T.y, v, 10, 22, p);
+    void: (A, T, u, v, p, r) => {
+      const z = 1 + r * .45,
+        n = 16 + r * 8;
+      if (u > 0 && v <= 0) {
+        for (let i = 0; i < n; i++) {
+          const a = rnd(i, 2) * TAU + u * 2,
+            k = (u * 1.5 + rnd(i, 5) * .5) % 1,
+            d = (1 - k) * 33 * z;
+          R(T.x + cos(a) * d, T.y + sin(a) * d * .75, 2, 2, p[1 + i % 4]);
+        }
+        ring(T.x, T.y, 30 * z * (1 - u) + 4, p[3], 2, .9);
+        disc(T.x, T.y, 6 * z * u, '#07040f');
+        ring(T.x, T.y, 6 * z * u + 1, p[2], 1);
+      }
+      if (v > 0 && v < 1) {
+        if (v < .42) {
+          const d = 7 * z * (1 - v / .42);
+          disc(T.x, T.y, d + 2, p[3]);
+          disc(T.x, T.y, d, '#07040f');
+        }
+        ring(T.x, T.y, E(v) * 19 * z, p[4], 2, 1 - v);
+        rays(T.x, T.y, 6 + r * 3, 5 + v * 12 * z, 8 + E(v) * 17 * z, p, .5, 1);
+        hitB(T, v, p, r);
+      }
+    },
+    strand: (A, T, u, v, p, r) => {
+      const k = E(u),
+        f = 1 - q(v, .4, 1);
+      if (k <= 0 || f <= 0) return;
+      const n = 54;
+      for (let j = 0; j < 5 + r; j++) {
+        const o = (j - 2 - r * .5) * 5;
+        for (let i = floor(n * k * q(v, .2, 1)); i < n * k; i++) {
+          const z = i / n,
+            w = sin(PI * min(1, z * 1.15));
+          R(mix(A.x, T.x, z), mix(A.y, T.y, z) + o * (.35 + w) + sin(z * 9 + j * 1.3 - u * 7 - v * 9) * 4 * w, 2, z > .7 ? 2 : 1, p[1 + (i + j) % 4]);
+        }
+      }
+      if (v > 0) {
+        loop(T.x, T.y + 3, T.hw + 5, 5, v * 7, p, f);
+        hitB(T, v, p, r);
+      }
+    },
+    gather: (A, T, u, v, p, r, B) => {
+      const w = u * .5 + v * .5;
+      if (w <= 0 || w >= 1) return;
+      const f = 1 - q(w, .75, 1);
+      ring(B.x, B.g, B.hw * (1.9 - E(w) * .7), p[3], 1, .8 * f, B.hw * .42);
+      for (let i = 0; i < 14; i++) {
+        const k = (w * 1.7 + rnd(i, 3)) % 1,
+          x = B.x + (rnd(i, 4) * 2 - 1) * B.hw * 1.35 * (1 - k * .45);
+        R(x, B.g - k * B.h * .95, 2, 5 * (1 - k) + 1, p[2 + i % 3]);
+      }
+      const e = q(w, .55, 1);
+      if (e > 0) ring(B.x, B.g - B.h * .5, B.hw * (.5 + E(e)), p[4], 1, 1 - e, B.h * .5 * (.5 + E(e) * .6));
     }
   };
   const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)),
@@ -36028,10 +36448,15 @@ const PXF = (() => {
       FL = 0;
     }
   };
+  const FOEP = [p => RANK[0](p), p => {
+    const a = RANK[0](p),
+      b = RANK[1](p);
+    return a.map((c, i) => mixc(c, b[i], .5));
+  }, p => RANK[1](p)];
   return {
     calm,
     mixc,
-    low: p => RANK[0](p),
+    foe: (p, r) => FOEP[r](p),
     ART: BYID,
     wide,
     JUMP,
@@ -36658,7 +37083,7 @@ const PX_BODY = {
     k: "large",
     from: [-14, -19],
     move: "cast",
-    skills: [[3, "arrow"], [4, "rain"]],
+    skills: [[3, "pierce", 0], [4, "rain", 1]],
     face: [12, 6, 18, 18]
   },
   e_knight: {
@@ -36675,7 +37100,7 @@ const PX_BODY = {
     k: "elite",
     from: [-14, -16],
     move: "rush",
-    skills: [[3, "bash"], [1, ""], [4, "cleave"]],
+    skills: [[3, "push", 0], [1, "gather", 0], [4, "sweep", 1]],
     face: [27, 8, 18, 18]
   },
   dragon: {
@@ -36693,7 +37118,7 @@ const PX_BODY = {
     cx: -4,
     from: [-38, -45],
     move: "lean",
-    skills: [[4, "slam"], [2, "wave"], [3, "breath"]],
+    skills: [[4, "press", 0], [2, "surge", 1], [3, "breath", 2]],
     face: [36, 8, 36, 36]
   }
 };
@@ -37200,28 +37625,30 @@ function pxStage(cv, root) {
         a = prev?.enemies.find(e => e.id === m.u),
         b = r.enemies.find(e => e.id === m.u);
       if (!u || !b) return;
-      const j = max(0, (b.skillCds || []).findIndex((c, q) => q > 0 && c > ((a?.skillCds || [])[q] || 0))),
-        [cell, kind] = u.B.skills?.[j] || [3, "claw"];
-      if (!kind) return;
-      const lead = pace.foe,
+      const j = foeSkillOf(a, b),
+        [cell, kind, rk = 0] = u.B.skills?.[j] || [3, "rend", 0],
+        lead = pace.foe,
         t = T0 + pace.late[late] + i * (pxPaceNow === "hand" ? 110 : 40);
-      const on = marks.filter(x => x.k === "foe" && x.l === "hit").map(x => String(x.u)),
-        id = on.includes("clone") && !on.includes("p") ? "clone" : "p",
-        v = units.get(id);
-      if (!v) return;
+      const on = m.on.map(String),
+        to = on.length || kind === "gather" ? on : ["p"];
+      if (to.some(x => !units.has(x))) return;
       const big = u.B.k === "wide" ? 1.7 : 1;
       foes.push({
         u: u.id,
         cell,
         kind,
+        rk,
         t0: t,
         lead: lead * big,
-        end: t + lead * big + (pxPaceNow === "fast" ? 170 : pxPaceNow === "auto" ? 230 : 360) * (big > 1 ? 1.35 : 1),
-        to: id
+        end: t + lead * big + (pxPaceNow === "fast" ? 170 : pxPaceNow === "auto" ? 230 : 360) * (big > 1 ? 1.35 : 1) * (rk > 1 ? 1.25 : 1),
+        to,
+        hit: on.length > 0
       });
-      if (on.length) {
-        hurtAt(id, t + lead * big);
-        v.flashAt = t + lead * big;
+      if (on.length && to.length) {
+        to.forEach(id => {
+          hurtAt(id, t + lead * big);
+          units.get(id).flashAt = t + lead * big;
+        });
         if (!i) PXS.hurtIn = (t + lead * big - T0) / PXS.rate;
       }
     });
@@ -37327,9 +37754,8 @@ function pxStage(cv, root) {
       const v = (t - f.t0) / f.lead,
         out = (t - f.t0 - f.lead) / (f.end - f.t0 - f.lead);
       cell = v < .62 ? 2 : out < .62 ? f.cell : u.B.k === "wide" && out < .8 ? f.cell : 0;
-      if (!still()) {
-        const T = units.get(f.to),
-          reach = 20;
+      if (!still() && f.kind !== "gather") {
+        const reach = 20;
         if (B.move === "rush" && reach > 0) dx -= round(reach * (v < .35 ? 0 : v < 1 ? ((v - .35) / .65) ** 2 : out < .45 ? 1 : 1 - E(Q(out, .45, 1))));else if (B.move === "lean") dx -= round(5 * (v < .5 ? -v : v < 1 ? mixN(-.5, 1, (v - .5) * 2) : 1 - Q(out, .5, 1)));
       }
     }
@@ -37386,10 +37812,30 @@ function pxStage(cv, root) {
         y += A * .6 * [1, -1, -1, 1][n & 3];
       }
     }
+    if (!still()) for (const f of foes) {
+      const a = t - f.t0 - f.lead,
+        len = f.rk > 1 ? 200 : 120;
+      if (!f.hit || a < 0 || a >= len) continue;
+      const n = floor((t - f.t0) / 34),
+        A = PUSH2[f.rk] * SOFT[pxPaceNow] * (innerHeight > 500 ? 1 : .8) * (1 - a / len);
+      x += A * (n & 1 ? 1 : -1);
+      y += A * .6 * [1, -1, -1, 1][n & 3];
+    }
     const d = window.devicePixelRatio || 1,
       w = x || y ? `${round(x * d) / d}px ${round(y * d) / d}px` : "";
     if (w !== moved) root.style.translate = moved = w;
   };
+  const fpal = {},
+    foePal = (el, r) => fpal[el + r + pxDay()] ??= (p => pxDay() ? p.map((c, i) => i > 2 ? PXF.mixc(c, p[i - 1], .42) : c) : p)(PXF.foe(PXK.pal(el).E, r));
+  const PUSH2 = [.8, 1.2, 2],
+    foeDim = t => {
+      let d = 0;
+      for (const f of foes) if (f.rk > 1 && t >= f.t0 && t < f.end) {
+        const w = (t - f.t0) / (f.end - f.t0);
+        d = max(d, min(Q(w, 0, .2), 1 - Q(w, .75, 1)) * .26);
+      }
+      return d;
+    };
   const draw = t => {
     if (!bg) return;
     let c = cast,
@@ -37443,10 +37889,11 @@ function pxStage(cv, root) {
     X.drawImage(bg, 0, 0);
     const dimOf = (c, u) => c?.S.dim ? min(Q(u, 0, .16), 1 - Q(u, .84, 1)) * c.S.dim : 0,
       d1 = dimOf(c, u),
-      d2 = dimOf(e, v);
-    if (d1 || d2) {
-      X.globalAlpha = round(max(d1, d2) * 8) / 8;
-      X.fillStyle = (d1 >= d2 ? c : e).S.tone || "#08061a";
+      d2 = dimOf(e, v),
+      d3 = foeDim(t);
+    if (d1 || d2 || d3) {
+      X.globalAlpha = round(max(d1, d2, d3) * 16) / 16;
+      X.fillStyle = (d3 > max(d1, d2) ? null : d1 >= d2 ? c : e)?.S.tone || "#08061a";
       X.fillRect(-20, -20, W + 40, H + 40);
       X.globalAlpha = 1;
     }
@@ -37515,18 +37962,20 @@ function pxStage(cv, root) {
     foes = foes.filter(f => t < f.end + 60);
     foes.forEach(f => {
       const A = units.get(f.u),
-        V = units.get(f.to);
-      if (!A || !V || t < f.t0 || !PXF.FOE[f.kind]) return;
+        V = f.to.map(x => units.get(x)).filter(Boolean);
+      if (!A || t < f.t0 || !PXF.FOE[f.kind]) return;
       const u1 = min(1, Q((t - f.t0) / f.lead, .45, 1)),
         v1 = t < f.t0 + f.lead ? 0 : (t - f.t0 - f.lead) / (f.end - f.t0 - f.lead);
-      const z = 1,
-        G = V.y,
-        T = toFx(spot(V), z, G),
-        a = {
-          x: A.x + (A.B.from?.[0] || 0),
-          y: 148 + (A.y + (A.B.from?.[1] || -15) - G)
-        };
-      inFx(z, G, 0, () => PXF.FOE[f.kind](a, T, still() ? 1 : u1, still() ? .25 : v1, PXF.low(PXK.pal(A.el).E)));
+      (V.length ? V : [A]).forEach(q => {
+        const G = q.y,
+          T = toFx(spot(q), 1, G),
+          B = toFx(spot(A), 1, G),
+          a = {
+            x: A.x + (A.B.from?.[0] || 0),
+            y: 148 + (A.y + (A.B.from?.[1] || -15) - G)
+          };
+        inFx(1, G, 0, () => PXF.FOE[f.kind](a, T, still() ? 1 : u1, still() ? .25 : v1, foePal(A.el, f.rk), f.rk, B));
+      });
     });
     if (foe) his(() => {
       e.S.v(v, e.o);
@@ -39386,11 +39835,11 @@ function battleMarks(a, b) {
     })));
   } else {
     const by = strikers(a, b),
-      go = new Set(),
+      go = new Map(),
       blow = (u, ids) => {
         const E = ids.map(id => b.enemies.find(e => e.id === id)).filter(Boolean),
           ks = [...new Set(E.map(e => blowPic(e.defId)))].slice(0, 2);
-        E.forEach(e => go.add(e.id));
+        E.forEach(e => go.set(e.id, [...(go.get(e.id) || []), u]));
         (ks.length ? ks : ["foe"]).forEach((k, i) => {
           const F = E.filter(e => blowPic(e.defId) === k).map(e => bodyOf(e.defId)[0]).sort((a, b) => FRAMES[b].hit - FRAMES[a].hit);
           o.push({
@@ -39406,11 +39855,17 @@ function battleMarks(a, b) {
       };
     if ((b._statDmgReceived || 0) > (a._statDmgReceived || 0) || up("shield")) blow("p", by.p);
     if (up("clone")) blow("clone", by.clone);
-    [...go].forEach((u, i) => o.push({
+    b.enemies.forEach(e => {
+      const w = a.enemies.find(x => x.id === e.id),
+        sk = e.hp > 0 && w && !go.has(e.id) && (b._enemyTurns?.[e.id] || 0) > (a._enemyTurns?.[e.id] || 0) && e.skills?.[foeSkillOf(w, e)];
+      if (sk && !sk.mult) go.set(e.id, []);
+    });
+    [...go].forEach(([u, on], i) => o.push({
       u,
       l: "go",
       late,
       at: i,
+      on,
       art: b.enemies.find(e => e.id === u).defId
     }));
   }
@@ -41687,6 +42142,22 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.7k",
+  date: "01/01/2027",
+  changes: [{
+    cat: "Battle",
+    items: ["All 88 attacks of enemies, elites and bosses are drawn anew by the rules of your own skills: force instead of teeth, claws, arrows and stone spikes, always in the color of the enemy's element", "An enemy's stronger skills look stronger. The biggest skill of a boss dims the scene a little and shakes the field, yet less than your own third skill", "The season boss shows each of its four skills. Every turn used to look like the first one", "An enemy that strikes both you and your Clone is seen striking both, and one that strengthens itself is seen gathering force"]
+  }, {
+    cat: "Character and Martial Arts",
+    items: ["On computers and tablets the bag and the art store are arranged as on phones: two pages and one Filter button on top, so more of your gear is in view", "The six kinds of gear are one press away above the bag, each with its number of pieces", "Only the pieces scroll. The head, the details of a piece and your upgrade dust stay in place", "Upgrade up to 20 pieces of gear in one go. Choose the pieces and a level, and each shows how far your dust takes it before you press the button", "“Take all off” asks first"]
+  }, {
+    cat: "Shop",
+    items: ["In the Shop, Buy opens a small window where you choose how many: up to 99 at once, with the price and what is left. Hold + to count up fast", "If the bag has no room, the Shop says so before you pay: how many pieces would be taken apart, and of which rarity. You can buy only as many as fit"]
+  }, {
+    cat: "Fixes",
+    items: ["In the light theme the six rarities are easy to tell apart: darker frames, fuller colors and clear marks at the bottom", "On iPhones without a Home button the square corners of the frames are no longer cut by the round corners of the screen", "Skill icons on laptops and tablets stay inside their frames"]
+  }]
+}, {
   ver: "v1.1.7j",
   date: "01/01/2027",
   changes: [{
@@ -45494,6 +45965,158 @@ function UniversalUpgradeBox({
     })));
   })())));
 }
+function BulkUpModal({
+  run,
+  locked,
+  onRun,
+  onClose
+}) {
+  const [pick, setPick] = useState([]),
+    [to, setTo] = useState(15),
+    [kind, setKind] = useState("all"),
+    [dry, setDry] = useState(false);
+  useEffect(() => setDry(false), [pick, to, kind]);
+  const all = useMemo(() => {
+    const can = e => e && e.type === "equip" && (e.level || 0) < (RARITY_CONFIG[e.rarity]?.maxLv || 15),
+      r = e => RARITIES.indexOf(e.rarity);
+    return [...run.equips.filter(can).map(e => ({
+      e,
+      worn: 1
+    })), ...run.inventory.filter(can).sort((a, b) => !a.locked !== !b.locked ? a.locked ? -1 : 1 : r(b) - r(a) || (b.level || 0) - (a.level || 0) || calcGearScore(b) - calcGearScore(a)).map(e => ({
+      e
+    }))];
+  }, [run.equips, run.inventory]);
+  const ids = new Set(all.map(x => x.e.id)),
+    on = pick.filter(id => ids.has(id)),
+    list = all.filter(x => kind === "all" || x.e.slot === kind),
+    seen = usePortions(list.length),
+    plan = bulkPlan(run, on, to),
+    at = new Map(plan.list.map(x => [x.id, x]));
+  const count = {};
+  all.forEach(x => {
+    count[x.e.slot] = (count[x.e.slot] || 0) + 1;
+  });
+  const full = on.length >= BULK_MAX;
+  const grow = L => {
+    const o = [...on];
+    let n = plan.n;
+    for (const x of L) {
+      if (o.length >= BULK_MAX) break;
+      if (o.includes(x.e.id)) continue;
+      const k = bulkPlan(run, [...o, x.e.id], to).n;
+      if (k > n) {
+        o.push(x.e.id);
+        n = k;
+      }
+    }
+    return o;
+  };
+  const more = L => {
+      const o = grow(L);
+      if (o.length > on.length) setPick(o);else setDry(true);
+    },
+    short = EQUIP_SLOTS.filter(s => (plan.need[s.id] || 0) > (plan.use[s.id] || 0));
+  return React.createElement(Win, {
+    title: "Upgrade many",
+    label: "Upgrade many pieces",
+    size: "l",
+    cls: "bu-modal",
+    help: "b:upgrade",
+    onClose: onClose,
+    note: React.createElement("span", {
+      className: "bu-n"
+    }, React.createElement("b", {
+      "data-notr": true
+    }, `${on.length} / ${BULK_MAX}`), " ", React.createElement("span", null, "chosen")),
+    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      disabled: !on.length,
+      onClick: () => setPick([])
+    }, "Clear choice"), React.createElement("button", {
+      className: "btn btn--primary",
+      disabled: locked || !plan.n,
+      onClick: () => onRun(on, to, plan.n)
+    }, plan.n ? `Upgrade ${plan.n} pieces` : "Upgrade"))
+  }, React.createElement("div", {
+    className: "bu"
+  }, React.createElement("div", {
+    className: "bu-l"
+  }, React.createElement(SlotSeg, {
+    value: kind,
+    count: count,
+    onPick: setKind
+  }), React.createElement("div", {
+    className: "row gap-1"
+  }, React.createElement("button", {
+    className: "btn btn--sm f1",
+    disabled: full || !all.some(x => x.worn && !on.includes(x.e.id)),
+    onClick: () => more(all.filter(x => x.worn))
+  }, "Add worn pieces"), React.createElement("button", {
+    className: "btn btn--sm f1",
+    disabled: full || !list.some(x => !on.includes(x.e.id)),
+    onClick: () => more(list)
+  }, `Fill up to ${BULK_MAX}`)), list.length ? React.createElement("div", {
+    className: "bag-grid bu-g"
+  }, list.slice(0, seen).map(({
+    e,
+    worn
+  }) => {
+    const p = at.get(e.id);
+    return React.createElement("div", {
+      key: e.id,
+      className: `bu-c${p ? " on" : ""}${p && p.to < p.want ? " short" : ""}`
+    }, React.createElement(ItemCell, {
+      item: e,
+      sel: !!p,
+      dim: full && !p,
+      hold: () => itemSheet(e),
+      onClick: () => setPick(p ? on.filter(x => x !== e.id) : full ? on : [...on, e.id])
+    }), worn && !p && React.createElement("span", {
+      className: "bu-w"
+    }, "Worn"), p && React.createElement("span", {
+      className: "bu-t",
+      "data-notr": true
+    }, p.to > p.from ? `+${p.from}→${p.to}` : `+${p.from}`));
+  })) : React.createElement("div", {
+    className: "bag-empty"
+  }, "Nothing here can be upgraded further.")), React.createElement("div", {
+    className: "bu-r"
+  }, React.createElement("div", {
+    className: "fs-sm b"
+  }, "Upgrade to"), React.createElement("div", {
+    className: "seg bu-to",
+    role: "group",
+    "aria-label": "Upgrade to"
+  }, [3, 6, 9, 12, 15].map(l => React.createElement("button", {
+    key: l,
+    className: `btn btn--sm${to === l ? " is-sel" : ""}`,
+    "aria-pressed": to === l,
+    onClick: () => setTo(l),
+    "data-notr": true
+  }, `+${l}`))), React.createElement("div", {
+    className: "bu-d"
+  }, React.createElement("div", {
+    className: "bu-dh fs-xs c-2"
+  }, React.createElement("span", null, "Dust"), React.createElement("span", null, "Used"), React.createElement("span", null, "Left")), EQUIP_SLOTS.map(s => {
+    const u = plan.use[s.id] || 0,
+      lack = short.includes(s);
+    return React.createElement("div", {
+      key: s.id,
+      className: lack ? "lack" : "",
+      title: s.name
+    }, React.createElement("span", {
+      className: "ico",
+      "data-notr": true
+    }, s.icon), React.createElement("b", {
+      "data-notr": true
+    }, u || "–"), React.createElement("span", {
+      "data-notr": true
+    }, (run.dustStore[s.id] || 0) - u));
+  })), React.createElement("div", {
+    className: "fs-xs c-2 bu-s",
+    role: "status"
+  }, dry ? "No dust left for another piece here." : short.length ? "Not enough dust for some pieces. Those chosen first go first, and each rises as far as the dust lasts." : "Each piece rises to the chosen level, or to the highest its rarity allows."))));
+}
 const MAIN_DROPS = [...EQUIP_SLOTS.map(s => ({
   k: s.id,
   n: s.name,
@@ -45933,6 +46556,83 @@ function capBag(s, keep = []) {
     ...r,
     _apart: (r._apart || 0) + n
   } : r;
+}
+function bagPlan(s, type, n) {
+  const own = kitIds(s),
+    have = bagCount(s, type),
+    out = (s.inventory || []).filter(it => it.type === type && !it.locked && !own.has(it.id)).sort((a, b) => keepRank(a) - keepRank(b)),
+    room = Math.max(0, BAG_CAP[type] - have);
+  return {
+    have,
+    room,
+    out: out.slice(0, Math.max(0, have + n - BAG_CAP[type])),
+    most: room + out.length
+  };
+}
+const BULK_MAX = 20;
+function bulkPlan(s, ids, to) {
+  const by = new Map([...s.equips, ...s.inventory].filter(x => x && x.type === "equip").map(x => [x.id, x])),
+    left = {
+      ...s.dustStore
+    },
+    use = {},
+    need = {};
+  const list = ids.slice(0, BULK_MAX).map(id => by.get(id)).filter(Boolean).map(e => {
+    const from = e.level || 0,
+      want = Math.max(from, Math.min(to, RARITY_CONFIG[e.rarity]?.maxLv || 15));
+    let lv = from;
+    for (let l = from + 1; l <= want; l++) {
+      const c = DUST_COST[l];
+      need[e.slot] = (need[e.slot] || 0) + c;
+      if (lv === l - 1 && (left[e.slot] || 0) >= c) {
+        left[e.slot] -= c;
+        use[e.slot] = (use[e.slot] || 0) + c;
+        lv = l;
+      }
+    }
+    return {
+      id: e.id,
+      slot: e.slot,
+      from,
+      to: lv,
+      want
+    };
+  });
+  return {
+    list,
+    use,
+    need,
+    n: list.filter(x => x.to > x.from).length
+  };
+}
+function bulkUpgrade(s, ids, to) {
+  const p = bulkPlan(s, ids, to),
+    go = new Map(p.list.filter(x => x.to > x.from).map(x => [x.id, x]));
+  if (!go.size) return s;
+  const up = e => {
+    const x = e && go.get(e.id);
+    if (!x) return e;
+    let u = e;
+    for (let l = x.from; l < x.to; l++) u = upGear(u) || u;
+    return u;
+  };
+  const equips = s.equips.map(up),
+    inventory = s.inventory.map(up),
+    dustStore = {
+      ...s.dustStore
+    };
+  Object.entries(p.use).forEach(([k, v]) => {
+    dustStore[k] = (dustStore[k] || 0) - v;
+  });
+  const maxHp = calcMaxHp(equips, s.stage, s.cl || 1, s.buffs, s.mastery);
+  return {
+    ...s,
+    equips,
+    inventory,
+    dustStore,
+    maxHp,
+    hp: Math.max(1, Math.min(s.hp + (maxHp - s.maxHp), maxHp))
+  };
 }
 const kitIds = s => new Set(s.kit ? [...(s.kit.eq || []), s.kit.art].filter(Boolean) : []);
 const kitNo = s => s.kit && s.kit.on === 1 ? 2 : 1;
@@ -48837,10 +49537,126 @@ function shopLock(p, setId, rar) {
   const gs = HUNT_GROUPS.filter(g => g.sets.includes(setId)).map(g => g.name).join(" / ");
   return `${rar === "legend" ? "Clear Hard" : "Clear Insane"} in ${gs}`;
 }
+const BUY_MAX = 99;
+function BuyWin({
+  w,
+  player,
+  bag,
+  onBuy,
+  onClose
+}) {
+  const gear = !!w.buy,
+    ess = player.essence || 0,
+    plan0 = gear ? bagPlan(bag, "equip", 0) : null,
+    can = Math.min(BUY_MAX, Math.floor(ess / w.p), gear ? plan0.most : BUY_MAX),
+    [n0, setN] = useState(1),
+    n = Math.max(1, Math.min(n0, Math.max(1, can)));
+  const top = gear && plan0.room > 0 ? Math.min(can, plan0.room) : can,
+    plan = gear ? bagPlan(bag, "equip", n) : null,
+    cut = plan ? plan.out.length : 0,
+    hold = useRef(0),
+    stop = () => clearTimeout(hold.current);
+  useEffect(() => stop, []);
+  const step = d => {
+    let k = 0;
+    const go = () => {
+      setN(x => Math.max(1, Math.min(Math.max(1, can), x + d)));
+      k++;
+      hold.current = setTimeout(go, k === 1 ? 380 : k < 12 ? 90 : 35);
+    };
+    stop();
+    go();
+  };
+  const bt = (d, l, t) => React.createElement("button", {
+    className: "btn bw-s",
+    "aria-label": l,
+    disabled: d < 0 ? n <= 1 : n >= can,
+    onPointerDown: e => {
+      if (e.button === 0) step(d);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onClick: e => {
+      if (e.detail === 0) setN(Math.max(1, Math.min(can, n + d)));
+    },
+    "data-notr": true
+  }, t);
+  const rows = cut ? RARITIES.map(r => [r, plan.out.filter(x => x.rarity === r).length]).filter(x => x[1]) : [];
+  return React.createElement(Win, {
+    title: "Buy",
+    size: "s",
+    cls: "bw",
+    onClose: onClose,
+    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+      className: "btn",
+      onClick: onClose
+    }, "Cancel"), cut > 0 && plan.room > 0 && React.createElement("button", {
+      className: "btn",
+      onClick: () => setN(plan.room)
+    }, `Only ${plan.room}`), React.createElement("button", {
+      className: `btn ${cut ? "btn--danger" : "btn--primary"}`,
+      disabled: can < 1,
+      onClick: () => {
+        onBuy(gear ? {
+          buy: w.buy
+        } : w.make(), w.p, n);
+        onClose();
+      }
+    }, `Buy ${n} · ✦${n * w.p}`))
+  }, React.createElement("div", {
+    className: "bw-h"
+  }, w.pic, React.createElement("div", {
+    className: "mw0 f1"
+  }, React.createElement("b", null, w.name), React.createElement("span", {
+    className: "fs-sm c-2"
+  }, w.sub))), React.createElement("div", {
+    className: "bw-q",
+    role: "group",
+    "aria-label": "Quantity"
+  }, bt(-1, "One less", "−"), React.createElement("b", {
+    className: "bw-n",
+    role: "status",
+    "data-notr": true
+  }, n), bt(1, "One more", "+"), React.createElement("span", {
+    className: "seg"
+  }, [5, 10].map(k => React.createElement("button", {
+    key: k,
+    className: `btn${n === k ? " is-sel" : ""}`,
+    disabled: can < k,
+    onClick: () => setN(k),
+    "data-notr": true
+  }, k)), React.createElement("button", {
+    className: `btn${n === top && n > 1 ? " is-sel" : ""}`,
+    disabled: can < 2,
+    onClick: () => setN(top)
+  }, "Max"))), React.createElement("div", {
+    className: "bw-r"
+  }, React.createElement("span", null, "Trophies left"), React.createElement("b", {
+    "data-notr": true
+  }, `✦ ${ess - n * w.p}`)), gear && React.createElement("div", {
+    className: "bw-r"
+  }, React.createElement("span", null, "Gear in the bag"), React.createElement("b", {
+    "data-notr": true
+  }, `${plan0.have} / ${BAG_CAP.equip}`)), gear && cut > 0 && React.createElement("div", {
+    className: "bw-w",
+    role: "alert"
+  }, React.createElement("b", null, plan0.room ? `The bag has room for ${plan0.room} more` : "The bag is full"), React.createElement("span", null, `${cut} of your weakest unlocked pieces will be taken apart for dust:`, " ", rows.map(([r, c]) => React.createElement("span", {
+    key: r,
+    className: `chip cat-b r--${r}`
+  }, React.createElement("span", null, R_NAME[r]), " ", React.createElement("span", {
+    "data-notr": true
+  }, `×${c}`))))), gear && plan0.most < 1 && React.createElement("div", {
+    className: "bw-w",
+    role: "alert"
+  }, React.createElement("b", null, "The bag is full"), React.createElement("span", null, "Every piece in it is locked or belongs to a loadout. Make room first.")));
+}
 function ShopView({
   player,
+  now,
   onBuy
 }) {
+  const [win, setWin] = useState(null);
   const [set, setSet] = useState("dragon");
   const [slot, setSlot] = useState("weapon");
   const [rar, setRar] = useState("epic");
@@ -48938,13 +49754,20 @@ function ShopView({
   }, `Locked: ${lock}`), React.createElement("button", {
     className: "btn btn--primary",
     disabled: !!lock || ess < price,
-    onClick: () => onBuy({
+    onClick: () => setWin({
       buy: {
         rarity: rar,
         slot,
         setId: set
-      }
-    }, price)
+      },
+      p: price,
+      name: `${R_NAME[rar]} ${EQUIP_SLOTS.find(x => x.id === slot).name}`,
+      sub: `${SET_MAP[set].name} set`,
+      pic: React.createElement(ItemCell, {
+        item: pic,
+        hold: () => null
+      })
+    })
   }, `Buy · ✦${price}`)), React.createElement("div", {
     className: "panel shop-m"
   }, React.createElement("div", {
@@ -48966,7 +49789,18 @@ function ShopView({
   }, `×${ownedMat(player, x.k)}`)), React.createElement("button", {
     className: "btn btn--sm",
     disabled: ess < x.p,
-    onClick: () => onBuy(x.make(), x.p),
+    onClick: () => setWin({
+      make: () => x.make(),
+      p: x.p,
+      name: x.n,
+      sub: `×${ownedMat(player, x.k)}`,
+      pic: React.createElement("span", {
+        className: "item-ic big"
+      }, React.createElement(ItIc, {
+        k: x.k,
+        icon: x.i
+      }))
+    }),
     "aria-label": `Buy · ✦${x.p}`
   }, React.createElement("span", {
     className: "ph-x"
@@ -48974,7 +49808,13 @@ function ShopView({
     className: "ph-o",
     "aria-hidden": "true",
     "data-notr": true
-  }, `✦${x.p}`)))))));
+  }, `✦${x.p}`)))))), win && React.createElement(BuyWin, {
+    w: win,
+    player: player,
+    bag: now || player,
+    onBuy: onBuy,
+    onClose: () => setWin(null)
+  }));
 }
 class Still extends React.Component {
   shouldComponentUpdate(n) {
@@ -49036,6 +49876,8 @@ function App() {
   const [tab, setTab] = useState("battle");
   const [showMenu, setShowMenu] = useState(false);
   const [dismTarget, setDismTarget] = useState(null);
+  const [askOff, setAskOff] = useState(false),
+    [bulkUp, setBulkUp] = useState(false);
   const [hoverEquip, setHoverEquip] = useState(null);
   const [heroPane, setHeroPane] = useState("gear");
   const [upgradeTarget, setUpgradeTarget] = useState(null);
@@ -49835,37 +50677,49 @@ function App() {
     });
     flash("Faction changed");
   }, [flash]);
-  const shopGive = (p, what, price) => {
-    if (!p || (p.essence || 0) < price) return p;
-    const b = what.buy ? buyGear(p, what.buy) : null,
-      item = b ? b.item : what,
-      e = {
-        ...p,
-        ...(b ? {
-          tk: b.tk
-        } : {}),
-        essence: (p.essence || 0) - price
-      };
-    if (item.subtype === "reset_pill") return {
-      ...e,
-      resetPills: (p.resetPills || 0) + 1
+  const shopGive = (p, what, price, n = 1) => {
+    const cost = price * n;
+    if (!p || (p.essence || 0) < cost) return p;
+    const e = {
+      ...p,
+      essence: (p.essence || 0) - cost
     };
-    return item.stackable ? {
+    if (what.buy) {
+      let tk = p.tk;
+      const got = [];
+      for (let i = 0; i < n; i++) {
+        const b = buyGear({
+          ...p,
+          tk
+        }, what.buy);
+        tk = b.tk;
+        got.push(b.item);
+      }
+      return capBag({
+        ...e,
+        tk,
+        _apart: 0,
+        inventory: [...(p.inventory || []), ...got]
+      }, got.map(x => x.id));
+    }
+    return what.subtype === "reset_pill" ? {
       ...e,
-      inventory: addToInv(p.inventory || [], item)
-    } : capBag({
+      resetPills: (p.resetPills || 0) + n
+    } : {
       ...e,
-      _apart: 0,
-      inventory: [...(p.inventory || []), item]
-    }, [item.id]);
+      inventory: addToInv(p.inventory || [], {
+        ...what,
+        count: n
+      })
+    };
   };
-  const shopSay = (p, item) => {
-    const n = !item.stackable && item.subtype !== "reset_pill" && p && shopGive(p, item, 0)._apart || 0;
+  const shopSay = (p, item, n) => {
+    const k = item.buy && p ? bagPlan(p, "equip", n).out.length : 0;
     flash(`${item.buy ? gearLabel({
       type: "equip",
       slot: item.buy.slot,
       setId: item.buy.setId
-    }) : gearLabel(item)}${n ? ` · The bag was full · ${n} taken apart` : ""}`, n ? 3600 : undefined);
+    }) : gearLabel(item)}${n > 1 ? ` · ×${n}` : ""}${k ? ` · The bag was full · ${k} taken apart` : ""}`, k ? 3600 : undefined);
   };
   const setAutoDis = useCallback((type, v) => setRun(s => s && {
     ...s,
@@ -49874,17 +50728,17 @@ function App() {
       [type]: v
     }
   }), []);
-  const buyHub = useCallback((item, price) => {
-    const give = p => shopGive(p, item, price);
+  const buyHub = useCallback((item, price, n = 1) => {
+    const give = p => shopGive(p, item, price, n);
     setPlayer(give);
     setPausedRun(pr => pr ? give(pr) : pr);
     SFX.equip();
-    shopSay(player, item);
+    shopSay(player, item, n);
   }, [flash, player]);
-  const buyRun = useCallback((item, price) => {
-    setRun(r => shopGive(r, item, price));
+  const buyRun = useCallback((item, price, n = 1) => {
+    setRun(r => shopGive(r, item, price, n));
     SFX.equip();
-    shopSay(run, item);
+    shopSay(run, item, n);
   }, [flash, run]);
   const snap = useRef({
     t: 0,
@@ -50273,6 +51127,11 @@ function App() {
       }]
     };
   }), []);
+  const doBulkUp = useCallback((ids, to, n) => {
+    setRun(s => s.phase === "combat" ? s : bulkUpgrade(s, ids, to));
+    SFX.fuse();
+    flash(`${n} pieces upgraded`);
+  }, [flash]);
   const doToggleLock = useCallback(si => setRun(s => {
     const e = s.equips[si];
     if (!e) return s;
@@ -51374,7 +52233,7 @@ function App() {
     return React.createElement("button", {
       className: "btn btn--sm gh-off",
       disabled: inCombat || !any && !back,
-      onClick: any ? doUneqAll : doWearBack,
+      onClick: any ? () => setAskOff(true) : doWearBack,
       title: back ? "Wear the same pieces again" : "Take off all six pieces"
     }, back ? "Wear again" : "Take all off");
   })(), React.createElement("button", {
@@ -51432,10 +52291,10 @@ function App() {
       }, subIdx, newKey);
     }
   })), React.createElement("div", {
-    className: "panel hero-right"
-  }, React.createElement("div", {
-    className: "panel-t"
-  }, "Inventory"), React.createElement(InvPanel, {
+    className: "panel hero-right",
+    role: "region",
+    "aria-label": "Inventory"
+  }, React.createElement(InvPanel, {
     run: seenRun,
     fresh: fresh("equip"),
     onEquip: doEquip,
@@ -51460,8 +52319,23 @@ function App() {
       source: "inv",
       idx
     }),
-    onSelChange: () => setUpgradeTarget(null)
-  })));
+    onSelChange: () => setUpgradeTarget(null),
+    onBulkUp: () => setBulkUp(true)
+  })), askOff && React.createElement(ConfirmModal, {
+    title: "Take off all gear?",
+    confirmLabel: "Take all off",
+    danger: false,
+    onCancel: () => setAskOff(false),
+    onConfirm: () => {
+      setAskOff(false);
+      doUneqAll();
+    }
+  }, React.createElement("p", null, `${seenRun.equips.filter(Boolean).length} pieces go back to the bag. “Wear again” puts the same pieces on.`)), bulkUp && React.createElement(BulkUpModal, {
+    run: seenRun,
+    locked: inCombat,
+    onRun: doBulkUp,
+    onClose: () => setBulkUp(false)
+  }));
   const artsView = run && React.createElement(ArtsView, {
     run: seenRun,
     fresh: fresh("martial"),
@@ -51929,6 +52803,7 @@ function App() {
       player: seenRun
     }), tab === "shop" && React.createElement(ShopView, {
       player: seenRun,
+      now: run,
       onBuy: onLive(buyRun)
     }), tab === "board" && boardHero && React.createElement(HeroBoardInRun, {
       player: boardHero,

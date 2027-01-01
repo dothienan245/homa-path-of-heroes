@@ -3,9 +3,9 @@
 // hình: a = điểm đặt chân trong ô vẽ, h = chiều cao thân, w = nửa bề ngang thân, hx/top/hd = đầu (so với chân), k = khung (frames.jsx), L, R = bề ngang thật hai bên điểm đặt chân, melee = đánh gần nên đứng trước, from = chỗ đòn đi ra, cells = tư thế và đòn của từng chiêu
 const PX_BODY={...PX_BODY2,
   hero:{f:"hero",a:[18,36],L:16,R:11,h:29,w:8,hx:2,top:27,hd:10,k:"hero",face:[12,6,16,16]},
-  archer:{f:"archer",a:[22,36],L:20,R:18,h:28,w:9,hx:0,top:27,hd:10,k:"large",from:[-14,-19],move:"cast",skills:[[3,"arrow"],[4,"rain"]],face:[12,6,18,18]},
-  e_knight:{f:"knight",a:[36,40],L:17,R:23,melee:1,h:33,w:12,hx:-1,top:31,hd:11,k:"elite",from:[-14,-16],move:"rush",skills:[[3,"bash"],[1,""],[4,"cleave"]],face:[27,8,18,18]},
-  dragon:{f:"dragon",a:[74,82],L:42,R:41,h:58,w:22,hx:-17,top:66,hd:15,k:"wide",cy:34,cx:-4,from:[-38,-45],move:"lean",skills:[[4,"slam"],[2,"wave"],[3,"breath"]],face:[36,8,36,36]}};
+  archer:{f:"archer",a:[22,36],L:20,R:18,h:28,w:9,hx:0,top:27,hd:10,k:"large",from:[-14,-19],move:"cast",skills:[[3,"pierce",0],[4,"rain",1]],face:[12,6,18,18]},
+  e_knight:{f:"knight",a:[36,40],L:17,R:23,melee:1,h:33,w:12,hx:-1,top:31,hd:11,k:"elite",from:[-14,-16],move:"rush",skills:[[3,"push",0],[1,"gather",0],[4,"sweep",1]],face:[27,8,18,18]},
+  dragon:{f:"dragon",a:[74,82],L:42,R:41,h:58,w:22,hx:-17,top:66,hd:15,k:"wide",cy:34,cx:-4,from:[-38,-45],move:"lean",skills:[[4,"press",0],[2,"surge",1],[3,"breath",2]],face:[36,8,36,36]}};
 // Chỗ đứng cố định trên mặt sân 2.5D: [phần trăm bề ngang, độ sâu: 0 = hàng gần, 1 = hàng xa]. Quái đứng 1 – 2 – 1: trước, xa, gần, sau; tinh anh luôn ở chỗ sau.
 // PX_NEED = bề ngang tối thiểu của sân (điểm ảnh) để mọi cột cách nhau đủ thân rộng nhất, PX_TALL = thân cao nhất đứng ở hàng xa hay hàng gần
 const PX_FIELD={hero:[15,.42],clone:[28.5,0],rival:[85,.42],foe:[[44,.5],[63.5,1],[62,0],[83,.24]],boss:[75.5,.06],guard:[45,0]},PX_NEED=230,PX_TALL=30;
@@ -93,9 +93,9 @@ function pxStage(cv,root){
       if(!m0.miss){const L=(self?[.6]:S.hit.length?S.hit.slice(0,3):[.4]).map(x=>t0+lead+(x-h0)/(1-h0)*(dur-lead));ids.forEach(id=>{units.get(id).flashAt=L[0];L.forEach(t=>hurtAt(id,t))});PXS.hurtIn=(L[0]-T0)/PXS.rate}}
     // quái ra đòn: chiêu nào có hồi chiêu vừa tăng là chiêu vừa dùng
     marks.filter(m=>m.l==="go").forEach((m,i)=>{const u=units.get(String(m.u)),a=prev?.enemies.find(e=>e.id===m.u),b=r.enemies.find(e=>e.id===m.u);if(!u||!b)return;
-      const j=max(0,(b.skillCds||[]).findIndex((c,q)=>q>0&&c>((a?.skillCds||[])[q]||0))),[cell,kind]=u.B.skills?.[j]||[3,"claw"];if(!kind)return;const lead=pace.foe,t=T0+pace.late[late]+i*(pxPaceNow==="hand"?110:40);
-      const on=marks.filter(x=>x.k==="foe"&&x.l==="hit").map(x=>String(x.u)),id=on.includes("clone")&&!on.includes("p")?"clone":"p",v=units.get(id);if(!v)return;
-      const big=u.B.k==="wide"?1.7:1;foes.push({u:u.id,cell,kind,t0:t,lead:lead*big,end:t+lead*big+(pxPaceNow==="fast"?170:pxPaceNow==="auto"?230:360)*(big>1?1.35:1),to:id});if(on.length){hurtAt(id,t+lead*big);v.flashAt=t+lead*big;if(!i)PXS.hurtIn=(t+lead*big-T0)/PXS.rate}});
+      const j=foeSkillOf(a,b),[cell,kind,rk=0]=u.B.skills?.[j]||[3,"rend",0],lead=pace.foe,t=T0+pace.late[late]+i*(pxPaceNow==="hand"?110:40);
+      const on=m.on.map(String),to=on.length||kind==="gather"?on:["p"];if(to.some(x=>!units.has(x)))return;
+      const big=u.B.k==="wide"?1.7:1;foes.push({u:u.id,cell,kind,rk,t0:t,lead:lead*big,end:t+lead*big+(pxPaceNow==="fast"?170:pxPaceNow==="auto"?230:360)*(big>1?1.35:1)*(rk>1?1.25:1),to,hit:on.length>0});if(on.length&&to.length){to.forEach(id=>{hurtAt(id,t+lead*big);units.get(id).flashAt=t+lead*big});if(!i)PXS.hurtIn=(t+lead*big-T0)/PXS.rate}});
     marks.filter(m=>m.l==="state"&&PXF.ST[m.k]).forEach(m=>{const u=units.get(String(m.u));if(!u)return;const hit=(u.hits||[]).filter(t=>t>T0),t=hit.length?max(...hit)+70:T0+(after?after*.6:30);states=states.filter(s=>s.u!==u.id||s.k!==m.k);states.push({u:u.id,k:m.k,t0:t,dur:pxPaceNow==="fast"?380:760})});
     r.enemies.forEach(e=>{const u=units.get(String(e.id));if(!u)return;if(e.hp<=0&&!u.dead){const hit=(u.hits||[]).filter(t=>t>T0);u.dead=(hit.length?max(...hit):T0)+60}if(e.hp>0)u.dead=0});wake()};
   // con người trong lưới: ô nào, lệch bao nhiêu
@@ -108,7 +108,7 @@ function pxStage(cv,root){
     const hits=u.hits;if(hits?.length){const h=hits.filter(q=>q<=t);u.hits=hits.filter(q=>t-q<240);const l=h.length?h[h.length-1]:0;if(l&&t-l<190){cell=5;const v=(t-l)/190;if(!still()){dx=round((u.side?1:-1)*3*(1-v)**2);flash=t-u.flashAt<70&&t>=u.flashAt}}}
     if(H0&&(u.id==="p"||man)){cell=5===cell?5:H0.ps==="idle"||!H0.ps?cell:POSE[H0.ps];dx+=(man?-1:1)*(H0.dx||0);dy+=H0.dy||0;if(H0.k!=null)k=min(k,H0.k);flip=man!==!!H0.flip;if(H0.red&&floor(t/60)%2)flash="#dc2828"}
     const f=foes.find(f=>f.u===u.id&&t>=f.t0&&t<f.end);if(f&&!(u.dead&&t>u.dead)){const v=(t-f.t0)/f.lead,out=(t-f.t0-f.lead)/(f.end-f.t0-f.lead);cell=v<.62?2:out<.62?f.cell:u.B.k==="wide"&&out<.8?f.cell:0;
-      if(!still()){const T=units.get(f.to),reach=20;if(B.move==="rush"&&reach>0)dx-=round(reach*(v<.35?0:v<1?((v-.35)/.65)**2:out<.45?1:1-E(Q(out,.45,1))));else if(B.move==="lean")dx-=round(5*(v<.5?-v:v<1?mixN(-.5,1,(v-.5)*2):1-Q(out,.5,1)))}}
+      if(!still()&&f.kind!=="gather"){const reach=20;if(B.move==="rush"&&reach>0)dx-=round(reach*(v<.35?0:v<1?((v-.35)/.65)**2:out<.45?1:1-E(Q(out,.45,1))));else if(B.move==="lean")dx-=round(5*(v<.5?-v:v<1?mixN(-.5,1,(v-.5)*2):1-Q(out,.5,1)))}}
     const x=u.x+dx,y=u.y+dy,im=u.id==="clone"?PXI.shade("hero",cell,["#17142c","#322a55","#453a70","#5f5391","#8478b4"],units.get("p")?.el):PXI.get(B.f,cell,u.el,glow,typeof flash==="string"?flash:""),key=[u.id==="clone"?"c":"u",B.f,cell,u.el,glow?.[2],flash].join();
     const q=PXI.thin(im,key,k);if(!q)return;
     if(u.dead&&t>u.dead){const n=(1-k);X.fillStyle=PXK.pal(u.el).C[3];for(let i=0;i<18;i++)X.fillRect(round(u.x-B.w+PXF.rnd(i)*B.w*2),round(u.y-PXF.rnd(i,2)*B.h-n*16),1,1)}
@@ -122,14 +122,19 @@ function pxStage(cv,root){
   const jolt=(t,...list)=>{let x=0,y=0;if(!still())for(const c of list){if(!c)continue;const h0=c.S.hit[0]??.6,S=c.S,rank=/3$/.test(c.k)?2:/2$|0$/.test(c.k)?1:0,main=S.fl?.[0]??h0,L=S.hit.length?S.hit:[.6];let v=0;
       for(const h of new Set([...L,main])){const a=t-c.t0-c.lead-(h-h0)/(1-h0)*(c.dur-c.lead),len=rank>1&&h===main?240:130;if(a>=0&&a<len)v=max(v,(1-a/len)*(rank<2||h===main?1:.55))}
       if(v>0){const n=floor((t-c.t0)/34),A=PUSH[rank]*SOFT[pxPaceNow]*(innerHeight>500?1:.8)*v;x+=A*(n&1?1:-1);y+=A*.6*([1,-1,-1,1][n&3])}}
+    if(!still())for(const f of foes){const a=t-f.t0-f.lead,len=f.rk>1?200:120;if(!f.hit||a<0||a>=len)continue;const n=floor((t-f.t0)/34),A=PUSH2[f.rk]*SOFT[pxPaceNow]*(innerHeight>500?1:.8)*(1-a/len);x+=A*(n&1?1:-1);y+=A*.6*([1,-1,-1,1][n&3])}
     const d=window.devicePixelRatio||1,w=x||y?`${round(x*d)/d}px ${round(y*d)/d}px`:"";if(w!==moved)root.style.translate=moved=w};
+  // đòn lớn nhất của boss làm tối nền một chút; rung nhẹ hơn chiêu cùng bậc của người chơi
+  // giao diện sáng: hai màu sáng nhất của đòn quái sẫm xuống một bậc, nếu không hệ Kim và hệ Thuỷ chìm vào nền
+  const fpal={},foePal=(el,r)=>fpal[el+r+pxDay()]??=(p=>pxDay()?p.map((c,i)=>i>2?PXF.mixc(c,p[i-1],.42):c):p)(PXF.foe(PXK.pal(el).E,r));
+  const PUSH2=[.8,1.2,2],foeDim=t=>{let d=0;for(const f of foes)if(f.rk>1&&t>=f.t0&&t<f.end){const w=(t-f.t0)/(f.end-f.t0);d=max(d,min(Q(w,0,.2),1-Q(w,.75,1))*.26)}return d};
   const draw=t=>{if(!bg)return;let c=cast,u=0,H0=null;if(c&&t>=c.t0+c.dur){cast=c=null}
     if(c){u=still()?min(.96,(c.S.hit[0]??.4)+.1):fxTimeOf(c,t);H0=c.S.h?c.S.h(u,c.o):null;if(H0){H0={...H0};if(H0.dx){const me=units.get("p"),lim=max(0,wall()-2-(me?me.x+19:0));H0.dx=round(H0.dx*c.z);if(H0.dx>lim){H0.dx=lim;H0.flip=false}}if(H0.dy)H0.dy=round(H0.dy*c.z)}}
     if(riv&&t>=riv.t0+riv.dur)riv=null;const e=riv&&t>=riv.t0?riv:null,foe=e&&units.get(e.g);let v=0,H2=null;
     if(e&&foe){v=still()?min(.96,(e.S.hit[0]??.4)+.1):fxTimeOf(e,t);H2=e.S.h?{...e.S.h(v,e.o)}:null;if(H2?.dx){const lim=max(0,foe.x-19-front()-2);H2.dx=round(H2.dx*e.z);if(H2.dx>lim){H2.dx=lim;H2.flip=false}}if(H2?.dy)H2.dy=round(H2.dy*e.z);}
     jolt(t,c,e);X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.drawImage(bg,0,0);
-    const dimOf=(c,u)=>c?.S.dim?min(Q(u,0,.16),1-Q(u,.84,1))*c.S.dim:0,d1=dimOf(c,u),d2=dimOf(e,v);
-    if(d1||d2){X.globalAlpha=round(max(d1,d2)*8)/8;X.fillStyle=(d1>=d2?c:e).S.tone||"#08061a";X.fillRect(-20,-20,W+40,H+40);X.globalAlpha=1}
+    const dimOf=(c,u)=>c?.S.dim?min(Q(u,0,.16),1-Q(u,.84,1))*c.S.dim:0,d1=dimOf(c,u),d2=dimOf(e,v),d3=foeDim(t);
+    if(d1||d2||d3){X.globalAlpha=round(max(d1,d2,d3)*16)/16;X.fillStyle=(d3>max(d1,d2)?null:d1>=d2?c:e)?.S.tone||"#08061a";X.fillRect(-20,-20,W+40,H+40);X.globalAlpha=1}
     const L=[...units.values()].sort((a,b)=>a.y-b.y);
     X.fillStyle=pxDay()?"rgba(70,66,50,.34)":"rgba(14,13,28,.5)";for(const q of L){if(q.dead&&t>q.dead||q.B.k==="wide")continue;const w=round(q.B.w*1.15),ox=q.id==="p"&&H0?.dx||q===foe&&-(H2?.dx||0)||0;X.fillRect(q.x-w+ox,q.y-1,w*2,2);X.fillRect(q.x-w+2+ox,q.y-2,w*2-4,4)}
     const aim=run?.enemies[run.targetIdx];
@@ -142,8 +147,8 @@ function pxStage(cv,root){
     const his=f=>{act={c:e,el:foe.el};try{inFx(e.z,e.G,1,f)}finally{act=null}},own2=e?.S.on==="Bản thân",second2=()=>e.sub&&PXF.fused(v,e.S,e.k,e.o,e.sub);
     if(foe){if(own2)his(second2);if(e.sub&&e.k.endsWith("3")&&!still()&&e.lead>=140){const w=(t-e.t0)/e.lead;if(w>0&&w<1)inFx(1,foe.y,1,()=>PXF.CHARGE(w,toFx(flipX(spot(foe)),1,foe.y),e.S.p,e.sub.p,e.sub.self))}}
     L.forEach(q=>drawUnit(q,t,q===foe?H2:q.id==="p"?H0:null));
-    foes=foes.filter(f=>t<f.end+60);foes.forEach(f=>{const A=units.get(f.u),V=units.get(f.to);if(!A||!V||t<f.t0||!PXF.FOE[f.kind])return;const u1=min(1,Q((t-f.t0)/f.lead,.45,1)),v1=t<f.t0+f.lead?0:(t-f.t0-f.lead)/(f.end-f.t0-f.lead);
-      const z=1,G=V.y,T=toFx(spot(V),z,G),a={x:A.x+(A.B.from?.[0]||0),y:148+(A.y+(A.B.from?.[1]||-15)-G)};inFx(z,G,0,()=>PXF.FOE[f.kind](a,T,still()?1:u1,still()?.25:v1,PXF.low(PXK.pal(A.el).E)))});
+    foes=foes.filter(f=>t<f.end+60);foes.forEach(f=>{const A=units.get(f.u),V=f.to.map(x=>units.get(x)).filter(Boolean);if(!A||t<f.t0||!PXF.FOE[f.kind])return;const u1=min(1,Q((t-f.t0)/f.lead,.45,1)),v1=t<f.t0+f.lead?0:(t-f.t0-f.lead)/(f.end-f.t0-f.lead);
+      (V.length?V:[A]).forEach(q=>{const G=q.y,T=toFx(spot(q),1,G),B=toFx(spot(A),1,G),a={x:A.x+(A.B.from?.[0]||0),y:148+(A.y+(A.B.from?.[1]||-15)-G)};inFx(1,G,0,()=>PXF.FOE[f.kind](a,T,still()?1:u1,still()?.25:v1,foePal(A.el,f.rk),f.rk,B))})});
     if(foe)his(()=>{e.S.v(v,e.o);if(!own2)second2();if(e.K)PXF.knock(v,e.o,e.K)});
     if(c){inFx(c.z,c.G,0,()=>{c.S.v(u,c.o);if(!own)second();if(c.J)PXF.JUMP[c.k](u,c.o,c.J);if(c.K)PXF.knock(u,c.o,c.K);if(c.S.cut&&!still())c.S.cut(u,c.o)});
       if(c.S.on==="Mục tiêu và lân cận"&&c.F?.length)L.forEach(q=>{if(q.side&&!q.dead&&!c.F.some(f=>f.id===q.id))drawUnit(q,t,null)});   // v1.1.7j: kẻ không bị trúng đứng trước hình, để không ai tưởng chiêu cũng trúng nó

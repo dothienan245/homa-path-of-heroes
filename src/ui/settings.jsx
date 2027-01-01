@@ -83,7 +83,7 @@ function SongDisc({song,onSong}){const el=useRef(),face=useRef(),rim=useRef(),px
 function SettingsMenu({onData,onFeedback,lang,setLang,aud,setAud,theme,setTheme,motion,setMotion,lootPop,setLootPop,onReturnMenu,onChangelog,onCredits,onClose,logNew,onNewChar,onDelChar,onCode}){
   // v1.1.6b: two columns, so that nothing scrolls on a phone; version and copyright stand at the foot
   const seg=(L,v,set,raw)=><div className="seg" {...(raw?{"data-notr":true}:{})}>{L.map(x=><button key={x.k} className={`btn${v===x.k?" is-sel":""}`} onClick={()=>set(x.k)}>{x.l}</button>)}</div>;
-  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7j · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
+  return <Win title="Settings" size="l" cls="set-modal" onClose={onClose} note={<span className="c-2" data-notr>v1.1.7k · © 2026 Đỗ Thiên Ân</span>} foot={onReturnMenu?<button className="btn set-home" onClick={()=>{onClose();onReturnMenu()}}>Main menu</button>:null}>
     <div className="set-2"><div>
     <div className="set-row"><span>Language</span>
       {/* v1.0.6: each language is named in itself and never translated */}

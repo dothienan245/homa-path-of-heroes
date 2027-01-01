@@ -9,7 +9,26 @@ function shopLock(p,setId,rar){
   if(ok)return null;const gs=HUNT_GROUPS.filter(g=>g.sets.includes(setId)).map(g=>g.name).join(" / ");
   return `${rar==="legend"?"Clear Hard":"Clear Insane"} in ${gs}`;
 }
-function ShopView({player,onBuy}){
+// v1.1.7k: everything in the Shop is bought through one window: how many, what it costs, and for gear what it does to the bag, all of it before the Trophies are spent
+const BUY_MAX=99;
+function BuyWin({w,player,bag,onBuy,onClose}){
+  const gear=!!w.buy,ess=player.essence||0,plan0=gear?bagPlan(bag,"equip",0):null,can=Math.min(BUY_MAX,Math.floor(ess/w.p),gear?plan0.most:BUY_MAX),[n0,setN]=useState(1),n=Math.max(1,Math.min(n0,Math.max(1,can)));
+  const top=gear&&plan0.room>0?Math.min(can,plan0.room):can,plan=gear?bagPlan(bag,"equip",n):null,cut=plan?plan.out.length:0,hold=useRef(0),stop=()=>clearTimeout(hold.current);useEffect(()=>stop,[]);
+  // held down, a button goes on counting, faster after a moment
+  const step=d=>{let k=0;const go=()=>{setN(x=>Math.max(1,Math.min(Math.max(1,can),x+d)));k++;hold.current=setTimeout(go,k===1?380:k<12?90:35)};stop();go()};
+  const bt=(d,l,t)=><button className="btn bw-s" aria-label={l} disabled={d<0?n<=1:n>=can} onPointerDown={e=>{if(e.button===0)step(d)}} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onClick={e=>{if(e.detail===0)setN(Math.max(1,Math.min(can,n+d)))}} data-notr>{t}</button>;
+  const rows=cut?RARITIES.map(r=>[r,plan.out.filter(x=>x.rarity===r).length]).filter(x=>x[1]):[];
+  return <Win title="Buy" size="s" cls="bw" onClose={onClose} foot={<React.Fragment><button className="btn" onClick={onClose}>Cancel</button>
+      {cut>0&&plan.room>0&&<button className="btn" onClick={()=>setN(plan.room)}>{`Only ${plan.room}`}</button>}
+      <button className={`btn ${cut?"btn--danger":"btn--primary"}`} disabled={can<1} onClick={()=>{onBuy(gear?{buy:w.buy}:w.make(),w.p,n);onClose()}}>{`Buy ${n} · ✦${n*w.p}`}</button></React.Fragment>}>
+    <div className="bw-h">{w.pic}<div className="mw0 f1"><b>{w.name}</b><span className="fs-sm c-2">{w.sub}</span></div></div>
+    <div className="bw-q" role="group" aria-label="Quantity">{bt(-1,"One less","−")}<b className="bw-n" role="status" data-notr>{n}</b>{bt(1,"One more","+")}<span className="seg">{[5,10].map(k=><button key={k} className={`btn${n===k?" is-sel":""}`} disabled={can<k} onClick={()=>setN(k)} data-notr>{k}</button>)}<button className={`btn${n===top&&n>1?" is-sel":""}`} disabled={can<2} onClick={()=>setN(top)}>Max</button></span></div>
+    <div className="bw-r"><span>Trophies left</span><b data-notr>{`✦ ${ess-n*w.p}`}</b></div>
+    {gear&&<div className="bw-r"><span>Gear in the bag</span><b data-notr>{`${plan0.have} / ${BAG_CAP.equip}`}</b></div>}
+    {gear&&cut>0&&<div className="bw-w" role="alert"><b>{plan0.room?`The bag has room for ${plan0.room} more`:"The bag is full"}</b><span>{`${cut} of your weakest unlocked pieces will be taken apart for dust:`} {rows.map(([r,c])=><span key={r} className={`chip cat-b r--${r}`}><span>{R_NAME[r]}</span> <span data-notr>{`×${c}`}</span></span>)}</span></div>}
+    {gear&&plan0.most<1&&<div className="bw-w" role="alert"><b>The bag is full</b><span>Every piece in it is locked or belongs to a loadout. Make room first.</span></div>}
+  </Win>}
+function ShopView({player,now,onBuy}){const[win,setWin]=useState(null);
   const[set,setSet]=useState("dragon");const[slot,setSlot]=useState("weapon");const[rar,setRar]=useState("epic");
   const ess=player.essence||0;const lock=shopLock(player,set,rar);const price=SHOP_PRICE[rar];
   // v1.1.5: sets are chosen by their pictures, in the slot that is being bought; the piece itself stands beside its price
@@ -25,10 +44,11 @@ function ShopView({player,onBuy}){
       <div className="shop-n"><b>{`${R_NAME[rar]} ${EQUIP_SLOTS.find(x=>x.id===slot).name}`}</b><span className="c-2">{`${SET_MAP[set].name} set`}</span></div>
       <div className="fs-sm shop-st"><SetSteps st={SET_MAP[set]}/></div>
       {lock&&<div className="fs-sm c-d">{`Locked: ${lock}`}</div>}
-      <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>onBuy({buy:{rarity:rar,slot,setId:set}},price)}>{`Buy · ✦${price}`}</button></div>
+      <button className="btn btn--primary" disabled={!!lock||ess<price} onClick={()=>setWin({buy:{rarity:rar,slot,setId:set},p:price,name:`${R_NAME[rar]} ${EQUIP_SLOTS.find(x=>x.id===slot).name}`,sub:`${SET_MAP[set].name} set`,pic:<ItemCell item={pic} hold={()=>null}/>})}>{`Buy · ✦${price}`}</button></div>
     <div className="panel shop-m"><div className="panel-t">Materials</div>
       <div className="shop-mats">{SHOP_MATS.map(x=><div key={x.k} className="inset shop-mat"><span className="fs-lg"><ItIc k={x.k} icon={x.i}/></span><span className="f1"><span>{x.n}</span><span className="fs-xs c-2">{`×${ownedMat(player,x.k)}`}</span></span>
-          <button className="btn btn--sm" disabled={ess<x.p} onClick={()=>onBuy(x.make(),x.p)} aria-label={`Buy · ✦${x.p}`}><span className="ph-x">{`Buy · ✦${x.p}`}</span><span className="ph-o" aria-hidden="true" data-notr>{`✦${x.p}`}</span></button></div>)}</div>
+          <button className="btn btn--sm" disabled={ess<x.p} onClick={()=>setWin({make:()=>x.make(),p:x.p,name:x.n,sub:`×${ownedMat(player,x.k)}`,pic:<span className="item-ic big"><ItIc k={x.k} icon={x.i}/></span>})} aria-label={`Buy · ✦${x.p}`}><span className="ph-x">{`Buy · ✦${x.p}`}</span><span className="ph-o" aria-hidden="true" data-notr>{`✦${x.p}`}</span></button></div>)}</div>
     </div>
+    {win&&<BuyWin w={win} player={player} bag={now||player} onBuy={onBuy} onClose={()=>setWin(null)}/>}
   </div>;
 }
