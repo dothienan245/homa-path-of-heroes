@@ -128,7 +128,7 @@ function FoeHead({e,target,ghost,lethal}){
 // Read from the top: who it is, what it does next, its numbers, what lies on it.
 function FoeTip({e,at,info,intent}){
   const ref=useRef(null);
-  useLayoutEffect(()=>{const el=ref.current;if(!el||!at)return;const u=at.getBoundingClientRect(),h=at.querySelector(".u-head")?.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,w=el.offsetWidth,t=el.offsetHeight;
+  useLayoutEffect(()=>{const el=ref.current;if(!el||!at)return;const u=anchorBox(at);if(!u){el.style.visibility="hidden";return}const h=at.querySelector(".u-head")?.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,w=el.offsetWidth,t=el.offsetHeight;
     const L=Math.min(u.left,h?h.left:u.left),R=Math.max(u.right,h?h.right:u.right),top=h?h.top:u.top,mid=(top+u.bottom)/2;
     // of the places that touch this enemy without covering it, take the one that hides least of the others
     const rest=[...document.querySelectorAll(".arena2 .unit:not(.dead),.arena2 .u-head,.boss-bar,.skills2,.controls")].filter(x=>x!==at&&!at.contains(x)).map(x=>{const me=x.matches(".unit.left"),pic=me&&x.querySelector(".hero-pic"),b=(pic||x).getBoundingClientRect(),k=pic?b.width*.1:0;return{left:b.left+k,right:b.right-k,top:b.top,bottom:b.bottom,w:me?4:1}});   // a drawn hero fills only the middle of its square
@@ -160,13 +160,15 @@ const ORDER_ICON=<svg viewBox="0 0 24 24" width="22" height="22" fill="none" str
 const FLAG_ICON=<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5c4-2.4 7 2.4 12 0v8c-5 2.4-8-2.4-12 0"/></svg>;
 // một cửa sổ mô tả duy nhất cho một chiêu: lời tả, hồi chiêu và mọi hiệu ứng nằm chung ở đây. Không nhận chuột, nên không bao giờ chắn nút
 function SkillTip({m,art,at}){const ref=useRef(null);
-  useLayoutEffect(()=>{const el=ref.current,r=at.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,W=innerWidth;el.style.left=`${Math.round(Math.max(8,Math.min(r.left+r.width/2-w/2,W-w-8)))}px`;el.style.top=`${Math.round(Math.max(8,r.top-h-12))}px`;el.style.visibility="visible"});
+  useLayoutEffect(()=>{const el=ref.current,r=anchorBox(at);if(!r){el.style.visibility="hidden";return}const w=el.offsetWidth,h=el.offsetHeight,W=innerWidth;el.style.left=`${Math.round(Math.max(8,Math.min(r.left+r.width/2-w/2,W-w-8)))}px`;el.style.top=`${Math.round(Math.max(8,r.top-h-12))}px`;el.style.visibility="visible"});
   const L=moveEffects(m);
   return ReactDOM.createPortal(<div className="sk-tip" role="tooltip" ref={ref}><div className="st-h"><b>{m.name}</b>{m.cd>0&&<span className="c-2">{`Cooldown ${m.cd}`}</span>}</div><p>{skillText(m,art)}</p>
     {L.length>0&&<ul>{L.map(f=><li key={f.id}><FxMark id={f.id}/><b>{EFFECTS[f.id].name}</b><span>{f.desc||EFFECTS[f.id].desc}</span></li>)}</ul>}</div>,document.body)}
 function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthrough,onAutoToggle,onAutoSpeed,onHuntReplay,onShowSkillPlan,onPreviewSkill,previewMove,stageBanner,onMenu}){const[skTip,setSkTip]=useState(null);
   const{stage,hp,maxHp,equips,martial,phase,pCR,elem,cl,pills,autoMode,autoSpeed,targetIdx,buffs,mastery,wave,tw}=run;
   const fieldRef=useFieldSize();
+  // v1.1.7i: the skills step aside when the wave is over; what was open over them closes with them and does not come back with the next wave
+  useEffect(()=>{if(phase!=="combat"){setSkTip(null);onPreviewSkill&&onPreviewSkill(null)}},[phase]);
   const watch=!!run.replay;   // v1.1.4e: a battle being watched can only be watched: no skills, no targets, no Auto; the speed is all there is to choose
   const pReady=pCR>=100;const hasClone=!!(run.clone&&run.clone.hp>0);const heroIc=<HeroFace elem={elem?.id}/>;
   const rr=REALM_RANK(cl);
@@ -191,8 +193,10 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
   const nextKey=phase==="combat"?predictTurns(run,1)[0]:null;
   // v1.0.7 (A2): HP the skill under the pointer would remove from the target (after its shield)
   const pm=previewMove!=null&&phase==="combat"&&pReady?moves[previewMove]:null;
-  let ghost=0;if(pm&&pm.power>0&&tgt){let d=previewDmg(equips,stage,pm,martial,tgt.elemId,elem?.id,maxHp/hpK(run),cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
-    if(tgt.hasAoeResist&&(pm.aoe||pm.semiAoe))d=Math.floor(d*0.5);if((tgt.defBreakTurns||0)>0)d=Math.floor(d*1.5);ghost=Math.min(tgt.hp,Math.max(0,d-(tgt.shield||0)))}
+  // v1.1.7i: on every enemy the skill reaches, each with the share it will really take (a skill on all enemies deals 70% to each)
+  const foresee=(m,e)=>{let d=previewDmg(equips,stage,m,martial,e.elemId,elem?.id,maxHp/hpK(run),cl,buffs,mastery,{tgt:e,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
+    if(m.aoe&&m.type!=="detonate")d=Math.floor(d*.7);if(e.hasAoeResist&&(m.aoe||m.semiAoe))d=Math.floor(d*.5);if((e.defBreakTurns||0)>0)d=Math.floor(d*1.5);return d};
+  const reach=pm&&pm.power>0&&tgt?reachOf(pm,run.enemies,run.enemies.indexOf(tgt)):[],ghostOf=e=>reach.includes(e)?Math.min(e.hp,Math.max(0,foresee(pm,e)-(e.shield||0))):0;
   const ms=isMilestoneStage(run.mode,stage);
   const bossU=run.enemies.find(e=>e.hp>0&&(e.isBoss||isRival(e)));const inFight=phase==="combat";
   const[tipFoe,setTipFoe]=useState(null);const tf=tipFoe&&run.enemies.find(e=>e.id===tipFoe.id&&e.hp>0);const tipT=useRef(null);
@@ -214,7 +218,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
           {run.enemies.map((e,i)=>{const alive=e.hp>0;const isT=tgt&&e.id===tgt.id;const acted=eFlash&&eFlash.id===e.id;
             return <div key={e.id} data-u={e.id} data-art={e.defId} className={`unit right enemy${e.isBoss?" boss":e.isElite?" elite":""}${FOE_ART[e.defId]&&!isRival(e)?` pic${FOE_ART[e.defId].l?" fly":""}`:""}${isRival(e)?" rival":""}${foeSpot(i,run)[0]>=77?" at-r":""}${isT?" target":""}${acted?" acted":""}${alive?"":" dead"} ${alive&&!watch?"can":""}`} {...keyPick(alive&&!watch&&run.phase==="combat",e.name)} aria-pressed={alive&&!watch?isT:undefined} onClick={()=>alive&&!watch&&onTarget(i)} onMouseEnter={ev=>alive&&foeIn(e,ev.currentTarget)} onMouseLeave={foeOut} data-codex={"en:"+e.defId} ref={holdRef(()=>unitSheet({name:e.name,icon:foeIcon(e),hp:e.hp,maxHp:e.maxHp,shield:e.shield,info:eInfo(e),intent:run.phase==="combat"?enemyIntent(e,run):null,fx:enemyEffects(e),skills:e.skills,codex:codexIndex().map["en:"+e.defId]?"en:"+e.defId:null}))}
               aria-label={e.name} style={{"--ucol":ELEM_MAP[e.elemId]?.color,...foeVars(e),...spotStyle(foeSpot(i,run))}}>
-              {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={isT?ghost:0} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
+              {alive&&bossU!==e&&<FoeHead e={e} target={isT} ghost={ghostOf(e)} lethal={inFight&&!!enemyIntent(e,run)?.lethal}/>}
               <div className={`u-sprite an-${alive?"idle":"dead"}`}>{isRival(e)||PX_BODY[e.defId]?null:ENEMY_ICON_UNKNOWN}</div>
               {isT&&alive&&inFight&&<span className="tgt-m" aria-hidden="true"/>}
             </div>})}
@@ -226,7 +230,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
             {!watch&&onGiveUp&&["combat","loot_ready"].includes(phase)&&<button onClick={onGiveUp} className="btn ctl quit" aria-label="Give up" title="Give up">{FLAG_ICON}</button>}
             {[1,2].map(sp=><button key={sp} onClick={()=>onAutoSpeed(sp)} className={`btn ctl spd${autoSpeed===sp?" on":""}`} aria-pressed={autoSpeed===sp} title="Battle speed, with Auto or by hand">{sp}×</button>)}
           </div>
-          {bossU&&<BossBar e={bossU} run={run} target={tgt===bossU} ghost={tgt===bossU?ghost:0} lethal={inFight&&!!enemyIntent(bossU,run)?.lethal} onPick={()=>watch||onTarget(run.enemies.indexOf(bossU))}/>}
+          {bossU&&<BossBar e={bossU} run={run} target={tgt===bossU} ghost={ghostOf(bossU)} lethal={inFight&&!!enemyIntent(bossU,run)?.lethal} onPick={()=>watch||onTarget(run.enemies.indexOf(bossU))}/>}
           {tf&&<FoeTip e={tf} at={tipFoe.el} info={eInfo(tf)} intent={inFight?enemyIntent(tf,run):null}/>}
           {stageBanner&&<StageTransition key={`sb${stageBanner.stage}`} stage={stageBanner.stage} mode={stageBanner.mode}/>}
           {phase==="combat"&&wave>0&&run.mode!=="pvp"&&run.mode!=="season"&&<div key={`wb${stage}-${wave}`} className={`wave-banner${wave===tw?" boss":""}`} aria-hidden="true"><span>{wave===tw?(ms?`Wave ${wave}/${tw} · Milestone Boss`:`Wave ${wave}/${tw} · Boss`):`Wave ${wave}/${tw}`}</span></div>}
@@ -241,8 +245,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
           {moves.filter(Boolean).map((m,mi)=>{const onCd=(m.currentCd||0)>0;
             const cloneLock=m.type==="phantom_s2"&&(!run.clone||run.clone.hp<=0);
             const dis=watch||phase!=="combat"||!pReady||onCd||cloneLock;
-            let est="";if(!dis&&m.power>0&&tgt){const d=previewDmg(equips,stage,m,martial,tgt.elemId,elem?.id,maxHp/hpK(run),cl,buffs,mastery,{tgt,hpPct:hp/maxHp,atkDown:(run.pfx?.atkDown||0)>0,atkUp:(run.pfx?.atkUp||0)>0});
-              est=`~${tellNum(d)}`}
+            let est="";if(!dis&&m.power>0&&tgt)est=`~${tellNum(foresee(m,tgt))}`
             /* v1.0.9: aria-disabled instead of disabled, so the effect chips inside (and their Encyclopedia button) still answer the pointer */
             return <button key={m.id||mi} onClick={()=>{onPreviewSkill&&onPreviewSkill(null);setSkTip(null);!dis&&onSkill(mi)}} ref={holdRef(()=>skillSheet(m,martial,est))} aria-disabled={dis} tabIndex={watch?-1:undefined} className={`btn skill2${watch?"":dis?" is-dis":" is-rdy"}${onCd?" is-cd":""}`} style={{"--cdp":onCd?Math.round(100*(1-m.currentCd/Math.max(m.cd||1,m.currentCd))):100}} aria-label={m.name}
               onMouseEnter={e=>{onPreviewSkill&&onPreviewSkill(mi);if(!byTouch())setSkTip({mi,el:e.currentTarget})}} onMouseLeave={()=>{onPreviewSkill&&onPreviewSkill(null);setSkTip(null)}} onFocus={e=>{onPreviewSkill&&onPreviewSkill(mi);if(!byTouch()&&e.currentTarget.matches(":focus-visible"))setSkTip({mi,el:e.currentTarget})}} onBlur={()=>{onPreviewSkill&&onPreviewSkill(null);setSkTip(null)}}>
@@ -252,7 +255,7 @@ function BattleView({onGiveUp,run,anim,castFx,onSkill,onNext,onTarget,onBreakthr
               {onCd&&<b className="sk-cdn" data-notr>{m.currentCd}</b>}
               {est&&<span className="sk-dmg" data-notr>{est}</span>}
             </button>})}
-          {skTip&&!watch&&moves.filter(Boolean)[skTip.mi]&&<SkillTip m={moves.filter(Boolean)[skTip.mi]} art={martial} at={skTip.el}/>}
+          {skTip&&!watch&&phase==="combat"&&moves.filter(Boolean)[skTip.mi]&&<SkillTip m={moves.filter(Boolean)[skTip.mi]} art={martial} at={skTip.el}/>}
           {!watch&&<button onClick={onShowSkillPlan} className={`btn sk-set${skillPlanOf(run.martial,moves.length).freq.some(f=>f!=="ai")?" on":""}`} title="Skill Settings" aria-label="Skill Settings">{ORDER_ICON}</button>}
           {/* v1.1.3d: when the wave is over the way on takes the place of the skills, in the same round shape */}
           {onMenu&&(phase==="hunt_complete"||phase==="loot_ready"&&wave>=tw)&&<button onClick={onMenu} className="btn go2 go2--s" title={hunt?"Go back to the main menu":"Save this run and go back to the main menu"}><span className="sk-icon">☰</span><span className="sk-dmg">Main menu</span></button>}

@@ -171,6 +171,7 @@ function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,
   const better=gearUps(run).gear;   // v1.1.6e: ▲ = more Power when worn, as the box of the piece says
   const mainOpts=OPT.stat("Any main stat",{keep:k=>tab==="all"?mainCount[k]||k===mainF:mainsOf(tab).includes(k),count:mainCount}),subOpts=OPT.stat("Any substat",{count:subCount}).slice(1);
   filtered=[...filtered].sort((a,b)=>{
+    if(!a.locked!==!b.locked)return a.locked?-1:1;   // v1.1.7i: what you locked stands first, in every order and under every filter
     if(sortMode==="set"){const sa=a.setId||"zzz",sb=b.setId||"zzz";if(sa!==sb)return sa<sb?-1:1}
     if(sortMode==="level")return(b.level||0)-(a.level||0);
     if(sortMode==="gs")return calcGearScore(b)-calcGearScore(a);

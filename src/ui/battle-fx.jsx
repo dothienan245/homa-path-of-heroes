@@ -11,6 +11,9 @@ const markNew=(ids,before,now)=>ids.some(k=>now.has(k)&&!before.has(k));        
 const markMore=(ids,before,now)=>ids.some(k=>now.has(k)&&(!before.has(k)||now.get(k)>before.get(k)));   // a boost is cast on purpose, so casting it again shows again
 // where a skill is shown when it is not on the one who is hit: around the one who uses it (self), or once over all who are hit (field)
 const FX_ON={v2:"self",i2:"self",m2:"self",ps2:"self",t2:"field",s2:"field",b2:"field",dr2:"field",v3:"field",i3:"field",h3:"field",s3:"field",c3:"field",ps3:"field"};
+// whom a skill will reach, as the engine chooses them: all, the target and the first ones alive beside it, or the target alone
+const reachOf=(m,E,at)=>{const up=E.filter(e=>e.hp>0),t=E[at];return m.aoe||m.type==="phantom_s3"?up:t?.hp>0?[t,...up.filter(e=>e!==t)].slice(0,m.semiAoe||1):[]};
+const reachText=m=>m.aoe||m.type==="phantom_s3"?"All enemies":m.semiAoe?`Up to ${m.semiAoe} enemies`:m.power>0?"One enemy":"Yourself";
 // → [{u: whose unit, k: picture, l: "hit" or "state"}]: at most one blow and one change of state for each figure
 function skillMarks(k,hurt,aim,self,clone){const on=FX_ON[k];
   if(on==="self")return[{u:k==="ps2"&&clone||self,k,l:"self"},...hurt.map(u=>({u,k,l:"hit",wash:1}))];
@@ -22,8 +25,11 @@ function battleMarks(a,b){
   const o=[],p=a._fx?.p||{},q=b._fx?.p||{},up=k=>(q[k]||0)>(p[k]||0);
   // a skill of the hero or of a rival: on everyone it has hurt, the one it kills too; over the whole group at once; or around the one who uses it (skillMarks)
   const ra=a._enemyDmgRecv||{},rb=b._enemyDmgRecv||{},hurt=b.enemies.filter(e=>(rb[e.id]||0)>(ra[e.id]||0)).map(e=>e.id),aim=a.enemies[a.targetIdx];
-  const mine=skillPic(skillUsed(b.martial?.moves,a._fx?.sk?.p,b._fx?.sk?.p)),late=mine?isThird(mine)?2:1:0;
-  if(mine)o.push(...skillMarks(mine,hurt,aim?.id,"p",up("clone")||b.clone?.hp>0?"clone":null));
+  const used=skillUsed(b.martial?.moves,a._fx?.sk?.p,b._fx?.sk?.p),mine=skillPic(used),late=mine?isThird(mine)?2:1:0;
+  if(mine)o.push(...skillMarks(mine,used.power>0||used.type==="phantom_s3"?hurt:[],aim?.id,"p",up("clone")||b.clone?.hp>0?"clone":null));
+  // v1.1.7i: a branch that passes the poison or the shadow mark on to one more enemy. The engine takes the first one alive beside the target and says so in the log
+  if(mine&&(used.spreadPoison||used.echoSpreadChance)){const at=hurt[0]??aim?.id,to=a.enemies.find(e=>e.hp>0&&e.id!==at),was=new Set((a.log||[]).map(l=>l.id));
+    if(to&&(b.log||[]).some(l=>!was.has(l.id)&&/^(☠ Pandemic →|👻 Echo spreads to) /u.test(l.msg)))o.push({u:to.id,k:mine,l:"jump"})}
   // enemies strike with claws; a rival is a person and strikes with its own art, the picture turned towards you
   if(b.enemies.some(isRival)){const g=b.enemies.find(isRival).id,k=skillPic(skillUsed(b.ghost?.martial?.moves,a._fx?.sk?.e,b._fx?.sk?.e)),hit=[...((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield")?["p"]:[]),...(up("clone")?["clone"]:[])];
     if(k)o.push(...skillMarks(k,hit,"p",g,null).map(m=>({...m,turn:1,late})))}

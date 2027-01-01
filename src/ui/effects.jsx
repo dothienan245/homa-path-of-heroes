@@ -1,5 +1,7 @@
 // v1.0.6: effect chips — every lasting buff/debuff is one square with its icon and the turns left,
 // drawn inside the unit's HP card. Gold frame = buff, red frame = debuff. Data comes from EFFECTS.
+// v1.1.7i: where a floating note may hold on to: the box of its button, or null once that button is hidden or gone. A hidden button measures 0, and the note used to jump to the top left corner
+const anchorBox=el=>{const r=el&&el.isConnected?el.getBoundingClientRect():null;return r&&r.width>0&&r.height>0?r:null};
 // biểu tượng của một hiệu ứng: hình pixel khi bật phong cách pixel, chữ của phông biểu tượng khi tắt
 const EffIcon=({id})=>{const u=PXN.url(id);return u?<img className="px-ic" src={u} alt="" draggable={false}/>:EFFECTS[id]?.icon||"?"};
 // dấu của một hiệu ứng, chỉ để nhìn: không trỏ, không chạm, không có cửa sổ riêng. Dùng trên ô chiêu và trong bảng mô tả
@@ -10,7 +12,7 @@ function EffectChip({fx,size}){
   // v1.1.2e: the description is drawn on top of the page (a portal with fixed position), so no frame can cut it,
   // and it is placed above the chip, or below when there is no room, always inside the browser window
   const place=useCallback(()=>{const el=tipRef.current,c=chipRef.current;if(!el||!c)return;
-    const r=c.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,w=el.offsetWidth,h=el.offsetHeight;
+    const r=anchorBox(c),W=window.innerWidth,H=window.innerHeight,w=el.offsetWidth,h=el.offsetHeight;if(!r){setOpen(false);return}
     let x=r.left+r.width/2-w/2;x=Math.max(6,Math.min(x,W-w-6));
     let y=r.top-h-6;if(y<6)y=r.bottom+6;if(y+h>H-6)y=Math.max(6,H-h-6);
     el.style.left=`${Math.round(x)}px`;el.style.top=`${Math.round(y)}px`;el.style.visibility="visible"},[]);

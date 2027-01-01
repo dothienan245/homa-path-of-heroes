@@ -1,5 +1,11 @@
 // v6.6.5: Changelog Modal
 const CHANGE_LOGS=[
+  {ver:"v1.1.7i",date:"01/01/2027",changes:[
+    {cat:"Auto",items:["Auto chooses better with every martial art in Endless and on Hunts. The closer a battle is to being lost, the more it cares about staying alive","Auto now counts eleven effects of skills and branches it used to overlook, such as a shield from a stun, healing on a kill, or poison that spreads","With Void Step, Auto dodges the season boss at the right hits. It used to leave S2 unused while one dodge was left","With Phantom Severance, Auto charges the Clone with S2 before it goes off","Your own presses, duels and the scores on record are not affected"]},
+    {cat:"Battle",items:["The picture of a skill covers everyone it hits. A branch that turns one target into all enemies is now drawn on all of them, and poison or a shadow mark that spreads is seen passing over","Point at a skill and every enemy it will hit shows the health it is about to lose","The boss's next move is easy to read in the light theme"]},
+    {cat:"Character",items:["All 84 pieces of gear have new pictures that fill their cells and stand in the middle of them, so the six kinds within a set are easy to tell apart","Locked gear always stands first in the bag"]},
+    {cat:"Hero Board",items:["The picture for first place is shown large. Drag it to tilt it like a card"]},
+    {cat:"Fixes",items:["The note about a skill no longer opens in the top left corner when a wave ends","The target of a skill is named correctly for skills on yourself and for Phantom Rupture"]}]},
   {ver:"v1.1.7h",date:"31/12/2026",changes:[
     {cat:"Series",items:["Every tab opens while a series runs. The backdrop of its small window used to cover the whole bar","When a series ends while you are on another tab, its result waits on the Adventure tab"]},
     {cat:"Interface",items:["On laptops with low screens, buttons and text stay inside their frames on every tab, the Shop included","A tab opened during a battle looks just as it does from the main menu. On phones the Character tab used to run far off the screen","The rarity buttons in the Shop have the colors of their rarity","The Hero Board shows the profile picture that goes to first place against the season boss"]},

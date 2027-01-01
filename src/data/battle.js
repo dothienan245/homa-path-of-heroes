@@ -18,7 +18,8 @@ const WAVE_REST=0.5;
 // (heals, shields, the Clone) grows with it; damage does not. Fury works as in every battle, for both sides, and a duel that still goes on ends at maxTurns.
 // How much larger follows the average level of the two (×16 at Lv.100, ×5–6 at Lv.50): damage grows faster than HP, so a duel takes about as many turns at every level.
 const PVP_RULES={hpMul:16,maxTurns:100,boardFrom:20};
-const AUTO_U=[.6,.85,.2];   // HP lost before the last wave half comes back; against the season boss damage counts more than time
+const AUTO_U=[.6,.85,.2];   // duels: how much a turn of staying alive is worth against a turn of damage, before the last wave and in it; the third is for the dodges against the season boss
+const AUTO={u:.7,sea:.1,top:5,infuse:1.5};   // v1.1.7i, everywhere else: the same weight, the weight against the season boss, how far it grows in a losing battle, and how much Auto prefers to charge the Clone before it goes off
 // Main art + second art. A fused skill is the main art's skill of that slot, whole: its type, its effect, its shields. It hits harder and comes back sooner,
 // and it carries one mechanic of the second art — the rider. Which of the three riders it is depends on the second art's skill that went into it.
 // An art fused with itself has no rider and gets more power instead. The order of the two arts counts: A + B is not B + A.

@@ -1349,9 +1349,9 @@ def t_v113_touch(g):
     n0 = T.evaluate(seq); hold(T.locator(".skill2").first); r["hold_skill"] = T.locator(".sheet").count() == 1 and "Cooldown" in T.locator(".sheet").inner_text() and T.evaluate(seq) == n0
     if os.environ.get("SHOT"): T.screenshot(path=os.environ["SHOT"] + "_skill.png")
     T.touchscreen.tap(60, 200); T.wait_for_timeout(300); hold(T.locator(".unit.enemy").first); r["hold_enemy"] = T.locator(".sheet").count() == 1 and "ATK" in T.locator(".sheet").inner_text(); T.touchscreen.tap(60, 200); T.wait_for_timeout(300)
+    r["small"] = T.evaluate("()=>[...document.querySelectorAll('button:not(.ac-i),select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();const m=e.matches('.ctl')?6:0;return q.width&&q.height&&(q.height+m<39.5||q.width+m<39.5)}).map(e=>e.className)")   # before the skill is cast: a blow that ends the wave opens another window
     b = T.locator(".skill2").first.bounding_box(); fx = T.locator(".skill2 .fxc").first
     if fx.count(): b2 = fx.bounding_box(); T.touchscreen.tap(b2["x"] + b2["width"] / 2, b2["y"] + b2["height"] / 2); T.wait_for_timeout(500); r["tap_fx_casts"] = T.locator(".sheet").count() == 0
-    r["small"] = T.evaluate("()=>[...document.querySelectorAll('button:not(.ac-i),select,[role=tab]')].filter(e=>{const q=e.getBoundingClientRect();const m=e.matches('.ctl')?6:0;return q.width&&q.height&&(q.height+m<39.5||q.width+m<39.5)}).map(e=>e.className)")
     r["copyright"] = "All rights reserved" in T.evaluate("()=>document.querySelector('meta[name=copyright]').content")
     ctx.close(); small = r.pop("small")
     return {"pass": all(r.values()) and not small, "detail": str(r) + f" small={small[:5]}"}
@@ -1737,7 +1737,7 @@ def t_v117h(g):
     P.keyboard.press("t"); P.wait_for_timeout(400)
     c = P.evaluate("()=>[...document.querySelectorAll('.shop-rar')].map(b=>getComputedStyle(b).borderTopColor)"); r["tiers"] = len(set(c)) == 3
     P.keyboard.press("u"); P.wait_for_timeout(700); P.locator(".sea-w,.sea-mini").first.click(); P.wait_for_timeout(300)
-    r["picture"] = P.locator(".sea-see .px-por").bounding_box()["width"] > 180; P.keyboard.press("Escape"); P.wait_for_timeout(250); r["closed"] = P.locator(".sea-see").count() == 0
+    r["picture"] = P.locator(".sea-see .tc-h").bounding_box()["width"] > 300; P.keyboard.press("Escape"); P.wait_for_timeout(250); r["closed"] = P.locator(".sea-see").count() == 0
     return {"pass": all(v is True for v in r.values()), "detail": str(r) + str(was) + str(now)}
 
 
@@ -1789,6 +1789,101 @@ def t_v117h_midbattle(g):
         menu = tour(); P.keyboard.press("Escape"); P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".hub-cta").first.click(); P.wait_for_timeout(1200); begun(g); mid = tour()
         off = {n: (menu[n], mid[n]) for n in ("hero", "arts", "faction", "shop") if abs(menu[n][0] - mid[n][0]) > 40 or abs(menu[n][1] - mid[n][1]) > 40}   # 40: the line that says gear is locked
         r[size["width"]] = not off or off
+    r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v117i(g):
+    """1.1.7i — six silhouettes in every set, pictures that fill their cells at any zoom of the screen, the boss's next move readable in both themes, and the picture for first place that tilts."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(500); k, p = save_key(g); p["cl"] = 60; p["storyCleared"] = True
+    P.evaluate("([k,p])=>{p.inventory=EQUIP_SETS.flatMap((s,j)=>EQUIP_SLOTS.map((x,i)=>({...makeEquip(30,'endless',{slot:x.id,rarity:'mythic',setId:s.id}),id:'b'+j+'_'+i})));localStorage.setItem(k,JSON.stringify(p))}", [k, p]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
+    # how much of two pieces of one set looks the same (same dot, nearly the same colour). Before v1.1.7i the worst pair had .59 and boots were hard to tell from armour
+    r["shapes"] = P.evaluate("""()=>{const bad=[],m=(s,x)=>PXG.get(s,x).getContext('2d').getImageData(0,0,32,32).data;
+      for(const s of PXG.sets){const M=EQUIP_SLOTS.map(x=>m(s,x.id));for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const a=M[i],b=M[j];let u=0,e=0;for(let k=0;k<4096;k+=4){const A=a[k+3]>0,B=b[k+3]>0;if(!A&&!B)continue;u++;
+        if(A&&B&&Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2])<110)e++}if(e/u>.45)bad.push([s,EQUIP_SLOTS[i].id,EQUIP_SLOTS[j].id,+(e/u).toFixed(2)])}}return bad}""") or True
+    # every piece stands in the middle of its picture, and the picture in the middle of its cell
+    # a boot is about as tall and as full as the five other kinds
+    sz = P.evaluate("""()=>EQUIP_SLOTS.map(x=>{let n=0,h=0;for(const s of PXG.sets){const d=PXG.get(s,x.id).getContext('2d').getImageData(0,0,32,32).data;let a=32,b=-1;for(let i=0;i<1024;i++)if(d[i*4+3]>0){n++;a=Math.min(a,i>>5);b=Math.max(b,i>>5)}h+=b-a+1}return[x.id,n/PXG.sets.length,h/PXG.sets.length]})"""); o = [x for x in sz if x[0] != "boots"]; bo = next(x for x in sz if x[0] == "boots")
+    r["boots"] = all(abs(bo[i] / (sum(x[i] for x in o) / 5) - 1) < .15 for i in (1, 2)) or sz
+    r["middle"] = P.evaluate("""()=>PXG.sets.flatMap(s=>EQUIP_SLOTS.map(x=>{const d=PXG.get(s,x.id).getContext('2d').getImageData(0,0,32,32).data;let a=32,b=32,c=-1,e=-1;for(let i=0;i<1024;i++)if(d[i*4+3]>0){const X=i%32,Y=i>>5;a=Math.min(a,X);b=Math.min(b,Y);c=Math.max(c,X);e=Math.max(e,Y)}return Math.abs(a-31+c)>1||Math.abs(b-31+e)>1?s+' '+x.id:''})).filter(Boolean)""") or True
+    P.keyboard.press("w"); P.wait_for_timeout(500)
+    FILL = "()=>['.hero-right .icell.has-art','.gslot .icell.has-art'].map(q=>{const e=document.querySelector(q);if(!e)return 1;const a=e.getBoundingClientRect(),b=e.querySelector('.ic-art').getBoundingClientRect();return b.width/a.width}).every(x=>x>.85&&x<=1)"
+    r["fill"] = P.evaluate(FILL)
+    for d in (1.25, 1.5, 2, 3): P.evaluate("d=>document.documentElement.style.setProperty('--dpr',d)", d); P.wait_for_timeout(120); r[f"fill{d}"] = P.evaluate(FILL)
+    P.evaluate("()=>document.documentElement.style.setProperty('--dpr',devicePixelRatio)")
+    P.keyboard.press("u"); P.wait_for_timeout(500); P.evaluate("()=>[...document.querySelectorAll('.sea-w,.sea-mini')].find(x=>x.offsetWidth).click()"); P.wait_for_timeout(1900)
+    ANG = "()=>+document.querySelector('.tc').style.getPropertyValue('--ry')"; b = P.locator(".tc-h").bounding_box(); x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+    r["large"] = b["height"] > P.viewport_size["height"] * .7; r["layers"] = P.locator(".tc canvas").count() == 4
+    P.mouse.move(x, y); P.mouse.down(); P.mouse.move(x + 120, y, steps=5); P.wait_for_timeout(500); a1 = P.evaluate(ANG); P.mouse.move(x - 120, y, steps=5); P.wait_for_timeout(500); a2 = P.evaluate(ANG); P.mouse.up(); P.mouse.move(2, 2); P.wait_for_timeout(1500)
+    r["tilts"] = a1 > 15 and a2 < -15 and P.evaluate(ANG) == 0 or [a1, a2, P.evaluate(ANG)]
+    P.locator(".tc-h").focus(); P.keyboard.down("ArrowRight"); P.wait_for_timeout(500); a3 = P.evaluate(ANG); P.keyboard.up("ArrowRight"); r["keys"] = a3 > 15 or a3; P.keyboard.press("Escape"); P.wait_for_timeout(200); r["closed"] = P.locator(".tc").count() == 0
+    P.keyboard.press("q"); P.wait_for_timeout(300); P.locator(".hub-cta").first.click(); P.wait_for_timeout(1200)
+    set_run(g, "const e=r.enemies[0];r.enemies=[{...e,isBoss:true,hp:9e6,maxHp:1e7}];r.hp=r.maxHp;r.autoMode=false;return r"); P.wait_for_timeout(500)
+    CON = "()=>{const L=c=>{const f=c.match(/[\\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]},t=document.querySelector('.boss-bar .intent'),b=L(getComputedStyle(t).backgroundColor);return Math.min(...[t,...t.querySelectorAll('span,b')].map(x=>{const a=L(getComputedStyle(x).color);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}))}"
+    for th in ("giay-do", "kim-da"): P.evaluate("t=>{document.documentElement.dataset.theme=t}", th); P.wait_for_timeout(150); c = P.evaluate(CON); r["intent " + th] = c >= 4.5 or c
+    P.keyboard.press("t"); P.wait_for_timeout(500); r["shop"] = P.evaluate("()=>document.querySelector('.shop-big .ic-art').getBoundingClientRect().width>=48")
+    r["vi"] = P.evaluate("()=>{const w=['Drag to tilt the picture','Picture for first place. The arrow keys tilt it'];return w.every(x=>I18N_VI[x])}")
+    r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+def t_v117i_notes(g):
+    """1.1.7i — the note of a skill closes with the wave and never jumps to the corner of the screen (every frame is looked at); locked gear stands first in the bag in every order."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(500)
+    REC = "()=>{window.__c=[];window.__n=0;const f=()=>{for(const q of ['.sk-tip','.foe-tip','.fxc-tip'])for(const e of document.querySelectorAll(q)){if(getComputedStyle(e).visibility==='hidden')continue;__n++;const b=e.getBoundingClientRect();if(b.left<12&&b.top<12)__c.push(q)}window.__f=requestAnimationFrame(f)};f()}"
+    P.locator(".hub-cta").first.click(); P.wait_for_timeout(1300)
+    for size in ({"width": 1366, "height": 625}, {"width": 844, "height": 390}):
+        P.set_viewport_size(size)
+        for auto in ("false", "true"):
+            set_run(g, "r.autoMode=" + auto + ";r.phase='combat';r.hp=r.maxHp;r.enemies=r.enemies.map(e=>({...e,hp:3,maxHp:900,atk:1,shield:0}));return r"); b = P.locator(".skill2").first.bounding_box(); P.evaluate(REC)
+            P.mouse.move(3, 3); P.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, steps=2)
+            for _ in range(20):
+                if auto == "false": P.keyboard.press("1")
+                P.wait_for_timeout(250)
+                if g.state()["run"]["phase"] != "combat": break
+            P.wait_for_timeout(700); c, n = P.evaluate("()=>{cancelAnimationFrame(__f);return[__c,__n]}"); r[f"{size['width']} auto {auto}"] = c == [] and n > 0 and P.locator(".sk-tip").count() == 0 or [c, n]
+            P.mouse.move(3, 3); P.keyboard.press("Space"); P.wait_for_timeout(1500)
+    P.set_viewport_size({"width": 1366, "height": 625}); drop_battle(P); k, p = save_key(g); p["cl"] = 60
+    P.evaluate("([k,p])=>{localStorage.removeItem('homa_run');p.inventory=Array.from({length:24},(_,i)=>({...makeEquip(30,'endless',{slot:EQUIP_SLOTS[i%6].id,rarity:['mythic','legend','epic','rare'][i%4],setId:EQUIP_SETS[i%5].id}),id:'k'+i,level:i%3*5,locked:[7,10,15].includes(i)}));localStorage.setItem(k,JSON.stringify(p))}", [k, p]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900); P.keyboard.press("w"); P.wait_for_timeout(500)
+    ORDER = "()=>[...document.querySelectorAll('.hero-right .bag-grid .icell')].map(e=>!!e.querySelector('.ic-lock'))"
+    ok = lambda: (lambda L: len(L) == 24 and L[:3] == [True] * 3 and not any(L[3:]) or L)(P.evaluate(ORDER)); r["locked"] = ok()
+    for v in ("Sort: set", "Sort: level", "Sort: gear score", "Sort: rarity"):
+        P.locator(".hero-right .pl-b,.hero-right button", has_text=re.compile("^Sort:")).last.click(); P.wait_for_timeout(200); P.locator(".pl-pop button", has_text=v).first.click(); P.wait_for_timeout(200); r[v] = ok()
+    r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
+AREA_JS = """()=>{const S=JSON.parse(JSON.stringify(window.__run)),bad=[],n={skill:0,all:0,semi:0,one:0,self:0,jump:0};
+ const foes=[0,1,2,3].map(i=>({...S.enemies[0],id:'q'+i,defId:['sprite','serpent','golem','hawk'][i],name:'Q'+i,isBoss:false,isElite:false,hp:9e8,maxHp:9e8,atk:1,def:0,spd:1,cr:0,skillCds:[0,0,0],shield:0,poisonStacks:0,poisonDur:0,dotTurns:0,afterimageStacks:0,stunned:false}));
+ const go=(sc,moves,i,label,clone)=>{const m={...moves[i],currentCd:0},r={...S,mode:'endless',phase:'combat',hp:9e6,maxHp:9e6,pCR:100,shield:0,targetIdx:1,enemies:foes.map(e=>({...e})),clone,martial:{id:'x',type:'martial',schoolId:sc.id,name:sc.name,rarity:'mythic',scaleStat:sc.scaleStat,tags:[],moves:moves.map((x,j)=>j===i?m:x),level:0},pfx:{},log:[]};
+  const x=executeSkill(r,i);if(x===r||x.combatSeq===r.combatSeq){bad.push(label+': not cast');return}
+  const hurt=x.enemies.filter(e=>(x._enemyDmgRecv?.[e.id]||0)>(r._enemyDmgRecv?.[e.id]||0)+3).map(e=>e.id).sort(),marks=battleMarks(r,x),seen=[...new Set(marks.filter(k=>k.l==='hit'&&!k.go&&isSkillPic(k.k)&&!k.turn).map(k=>k.u))].sort(),want=m.power>0||m.type==='phantom_s3'&&clone?reachOf(m,r.enemies,1).map(e=>e.id).sort():[];
+  n.skill++;n[want.length===4?'all':want.length===2?'semi':want.length?'one':'self']++;if(marks.some(k=>k.l==='jump'))n.jump++;
+  if(!want.length&&seen.length)bad.push(label+": only the hero is meant, yet "+seen);if(hurt.join()!==want.join())bad.push(`${label}: engine ${hurt} told ${want}`);if(want.length&&seen.join()!==hurt.join())bad.push(`${label}: hurt ${hurt} shown ${seen}`);
+  const t=skillText(m,null),w=reachText(m),all=/all enemies/.test(t),up=/up to 2 enemies/.test(t);if(want.length&&(want.length===4)!==(w==='All enemies')||want.length===4&&!all||want.length===2&&!up||want.length===2&&w!=='Up to 2 enemies')bad.push(`${label}: ${w} | ${t}`)};
+ for(const sc of MARTIAL_SCHOOLS){const cl=sc.id==='phantom'?{hp:1e6,maxHp:1e6,base:1e6,turnsLeft:9,dmgReduce:0}:null;
+  sc.moves.forEach((m,i)=>{for(let k=0;k<8;k++){const br={5:k&1,10:k>>1&1,15:k>>2&1},pick=Object.fromEntries(Object.entries(br).map(([L,j])=>[L,sc.branches[i][L][j].n]));go(sc,sc.moves.map((x,j)=>j===i?levelMove(x,i,15,pick,sc.branches):x),i,sc.id+(i+1)+' '+Object.values(pick).join('/'),cl)}});
+  if(sc.id!=='phantom')MARTIAL_SCHOOLS.forEach((b,bi)=>b.id==='phantom'||getT2Skills(MARTIAL_SCHOOLS.indexOf(sc),bi).forEach(x=>{const i=x.parentA.slot;go(sc,sc.moves.map((y,j)=>j===i?x:y),i,`${sc.id}+${b.id} ${i+1}`,null)}))}
+ return[bad.slice(0,6),bad.length,n]}"""
+
+
+def t_v117i_area(g):
+    """1.1.7i — every skill, with every branch and every fusion: those the engine hits, those the picture covers and those the text names are the same; a branch that reaches more enemies is drawn on all of them; the preview marks everyone the skill will hit."""
+    P = g.page; r = {}; g.create_char(); P.wait_for_timeout(500); P.locator(".hub-cta").first.click(); P.wait_for_timeout(1300)
+    P.evaluate("s=>{window.__run=s}", g.state()["run"]); bad, k, n = P.evaluate(AREA_JS); r["engine, picture, text"] = k == 0 and n["skill"] > 600 and n["semi"] > 0 and n["jump"] > 0 or [bad, k, n]
+    SET = """const s=MARTIAL_SCHOOLS.find(x=>x.id==='%s'),V=%s;const mv=s.moves.map((m,i)=>({...m,currentCd:0}));if(V)mv[V[0]]={...levelMove(mv[V[0]],V[0],15,{15:V[1]},s.branches),currentCd:0};if(V&&V[1]==='Echo Spread'){mv[0].effChance=100;mv[0].echoSpreadChance=100}
+      r.martial={id:'x',type:'martial',schoolId:s.id,name:s.name,rarity:'mythic',scaleStat:s.scaleStat,tags:s.tags,moves:mv,baseMoves:s.moves,level:0,fusionCount:0,cp:0};r.autoMode=false;r.phase='combat';r.hp=r.maxHp=9e6;r.pCR=100;r.pfx={};r.clone=s.id==='phantom'?{hp:9e6,maxHp:9e6,base:9e6,turnsLeft:9,dmgReduce:0}:null;
+      const e=r.enemies[0];r.enemies=[0,1,2,3].map(i=>({...e,id:'q'+i,defId:['sprite','serpent','golem','hawk'][i],name:'Q'+i,isBoss:false,isElite:false,hp:900,maxHp:900,def:0,atk:1,spd:1,cr:0,skillCds:[0,0,0],shield:0,poisonStacks:0,poisonDur:0,dotTurns:0,afterimageStacks:0}));r.targetIdx=1;return r"""
+    # how many points in the colours of the skill lie on each figure, at the fullest moment
+    COVER = """async i=>{document.querySelectorAll('.skill2')[i].click();for(let k=0;k<8&&!PXS.cur.cast;k++)await new Promise(r=>requestAnimationFrame(r));const c=PXS.cur.cast;if(!c)return null;const cv=document.querySelector('canvas.px-field'),X=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,o={},pal=c.S.p.slice(1).map(h=>[1,3,5].map(j=>parseInt(h.slice(j,j+2),16)));
+      for(let k=.08;k<.98;k+=.05){PXS.cur.draw(c.t0+c.dur*k);const d=X.getImageData(0,0,W,H).data;for(const u of PXS.cur.units.values()){if(!u.side)continue;let n=0;for(let y=Math.max(0,Math.round(u.y-u.B.h));y<Math.min(H,u.y+3);y++)for(let x=Math.max(0,Math.round(u.x-u.B.w));x<Math.min(W,u.x+u.B.w);x++){const q=(y*W+x)*4;if(pal.some(p=>Math.abs(p[0]-d[q])+Math.abs(p[1]-d[q+1])+Math.abs(p[2]-d[q+2])<6))n++}o[u.id]=Math.max(o[u.id]||0,n)}}o.jump=c.J?.id||'';return o}"""
+    GHOST = "()=>[...document.querySelectorAll('.unit[data-u^=q]')].map(u=>{const e=u.querySelector('.ghost');return!!e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).backgroundColor==='rgb(255, 231, 168)'})"
+    for size in ({"width": 1366, "height": 625}, {"width": 844, "height": 390}):
+        P.set_viewport_size(size); P.wait_for_timeout(500)
+        for sid, V, i, hit in (("thunder", None, 0, "q1"), ("thunder", [0, "Overload"], 0, "q0q1q2q3"), ("flame", None, 1, "q1"), ("flame", [1, "Meteor Shower"], 1, "q0q1q2q3"), ("flame", None, 2, "q0q1"), ("mountain", None, 2, "q0q1"), ("poison", [0, "Pandemic"], 0, "q0q1"), ("phantom", [0, "Echo Spread"], 0, "q0q1")):
+            set_run(g, SET % (sid, json.dumps(V))); P.wait_for_timeout(700); P.mouse.move(3, 3); name = f"{size['width']} {sid}{i + 1}{' ' + V[1] if V else ''}"
+            b = P.locator(".skill2").nth(i).bounding_box(); P.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, steps=2); P.wait_for_timeout(150); w = P.evaluate(GHOST); want = [f"q{j}" in (hit if V is None or V[1] in ("Overload", "Meteor Shower") else "q1") for j in range(4)]
+            c = P.evaluate(COVER, i); P.wait_for_timeout(900); r[name] = w == want and c is not None and all((c[f"q{j}"] >= 20) for j in range(4) if f"q{j}" in hit) and (sid == "phantom" or all(c[f"q{j}"] < 20 for j in range(4) if f"q{j}" not in hit)) and c["jump"] == ("q0" if V and V[1] in ("Pandemic", "Echo Spread") else "") or [w, c]   # the shadows of Phantom Slash pass in front of others on their way
     r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -1904,7 +1999,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7h"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7i"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -2990,7 +3085,7 @@ def t_v117e(g):
     return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}
 
 
-TESTS = [("1.1.7h back to battle", t_v117h), ("1.1.7h series over", t_v117h_series), ("1.1.7h mid battle", t_v117h_midbattle), ("1.1.7f places", t_v117f_places), ("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
+TESTS = [("1.1.7i gear, boss, card", t_v117i), ("1.1.7i notes, locked first", t_v117i_notes), ("1.1.7i whom a skill hits", t_v117i_area), ("1.1.7h back to battle", t_v117h), ("1.1.7h series over", t_v117h_series), ("1.1.7h mid battle", t_v117h_midbattle), ("1.1.7f places", t_v117f_places), ("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
          ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),

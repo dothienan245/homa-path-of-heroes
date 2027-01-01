@@ -1,0 +1,29 @@
+/* v1.1.7i: ô trang bị. Hình là 32 × 32 điểm; mỗi điểm luôn là số nguyên điểm ảnh của màn hình (--g32 là cỡ nhỏ nhất như vậy), và ô được đo theo hình, nên hình lấp đầy khung ở mọi mức phóng.
+   Trước đây ô có cỡ cố định: ở màn hình phóng 125% hình chỉ lấp được hai phần ba ô */
+:root{--g32:calc(32px/var(--dpr,1))}
+[data-style="pixel"] .hero-right .bag-grid{--ip:round(nearest,54px,var(--g32));--cell:calc(var(--ip) + 4px)}
+[data-style="pixel"] .gslot .icell{--cell:calc(round(nearest,calc(var(--gc) + 2px),var(--g32)) + 4px);border-width:2px!important}
+[data-style="pixel"] .adv-swap .icell.icell{--cell:max(42px,calc(round(nearest,44px,var(--g32)) + 4px));width:var(--cell);height:var(--cell)}
+[data-style="pixel"] .hb-gdi .icell.icell{--cell:max(46px,calc(round(nearest,46px,var(--g32)) + 4px))}
+[data-style="pixel"] .hb-gdi .ic-art.ic-art{transform:none}
+[data-style="pixel"] .up-pic{width:calc(round(nearest,58px,var(--g32)) + 4px);height:calc(round(nearest,58px,var(--g32)) + 4px);flex-basis:auto;padding:0;overflow:hidden}
+[data-style="pixel"] .cx-gear img{width:round(nearest,72px,var(--g32));max-width:none}
+[data-style="pixel"] .shop-set .gear-pic.gear-pic{width:round(nearest,var(--gset,60px),var(--g32))!important;height:auto}
+[data-style="pixel"] .shop-big .icell.icell{--cell:calc(round(nearest,var(--gbig,192px),var(--g32)) + 4px);width:var(--cell);height:var(--cell)}
+[data-style="pixel"] .shop-big .ic-art.ic-art{width:round(nearest,var(--gbig,192px),var(--g32));height:round(nearest,var(--gbig,192px),var(--g32))}
+/* nhãn cấp và nhãn bộ gọn vào góc, đúng hai góc mà hình để trống */
+[data-style="pixel"] .icell .ic-lv{padding:1px 3px 2px;border-radius:0}[data-style="pixel"] .icell .ic-set{font-size:13px;padding:1px 2px;border-radius:0}
+[data-style="pixel"] .gslot .ic-lv{font-size:var(--fs-xs);padding:2px 4px}[data-style="pixel"] .gslot .ic-set{font-size:15px;padding:2px 3px}
+@media(min-width:1101px) and (min-height:801px){.shop-set{--gset:96px}[data-style="pixel"] .gslot .ic-lv{font-size:var(--fs-sm);padding:3px 6px}[data-style="pixel"] .gslot .ic-set{font-size:20px;padding:3px 5px}}
+@media(min-width:1101px) and (min-height:501px) and (max-height:800px){.shop-set{--gset:68px}}
+@media(min-width:1101px) and (min-height:501px) and (max-height:660px){.shop-set{--gset:60px}}
+@media(max-height:500px){[data-style="pixel"] .hero-right .bag-grid{--ip:round(nearest,43px,var(--g32))}.shop-set{--gset:34px}.shop-big{--gbig:72px}
+ [data-style="pixel"] .icell .ic-lv{padding:0 2px 1px}[data-style="pixel"] .icell .ic-set{font-size:11px;padding:1px}[data-style="pixel"] .gslot .ic-set{font-size:13px;padding:2px}}
+@media(max-height:345px){.shop-big{--gbig:48px}}
+/* máy tính bảng dựng dọc: thẻ người chơi hẹp, dòng cấp và Lực chiến năm chữ số từng bị cắt 3 điểm */
+@media(max-width:800px) and (min-height:501px){[data-style="pixel"] .actor-card .ac-sub{letter-spacing:-.25px;word-spacing:-1px}}
+/* ổ khoá: cùng cỡ và cùng nền với nhãn bộ, nằm ở góc dưới phải */
+[data-style="pixel"] .icell .ic-lock{right:0;bottom:0;left:auto;top:auto;font-size:12px;line-height:1;padding:2px;border:0;border-radius:0;color:#fff;background:rgba(24,18,8,.82)}
+@media(max-height:500px){[data-style="pixel"] .icell .ic-lock{font-size:10px;padding:1px}}
+/* điện thoại: cửa sổ món đang mặc nằm giữa hai cột ô, nên lề của nó đo theo cỡ ô thật, không theo cỡ dự tính (740 px: ô 68, dự tính 56, cửa sổ từng đè lên cả sáu ô) */
+@media(max-height:500px){[data-style="pixel"] .gh2 .has-sel .gd-low{--gcp:calc(round(nearest,calc(var(--gc0) + 2px),var(--g32)) + 4px);left:calc(var(--gcp) + 5px);right:calc(var(--gcp) + 5px)}}

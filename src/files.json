@@ -44,7 +44,8 @@
   "css/px-battle.css",
   "css/px-ui.css",
   "css/px-layout.css",
-  "css/px-low.css"
+  "css/px-low.css",
+  "css/px-cell.css"
  ],
  "js": [
   "state/boot.js",
@@ -84,6 +85,7 @@
   "i18n/vi-1.1.7f.js",
   "i18n/vi-1.1.7g.js",
   "i18n/vi-1.1.7h.js",
+  "i18n/vi-1.1.7i.js",
   "ui/settings.jsx",
   "audio/audio.js",
   "net/telemetry.js",
