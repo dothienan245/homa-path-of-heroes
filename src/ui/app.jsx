@@ -241,12 +241,14 @@ function App(){
     flash("Faction changed")},[flash]);
   const shopGive=(p,what,price)=>{if(!p||(p.essence||0)<price)return p;const b=what.buy?buyGear(p,what.buy):null,item=b?b.item:what,e={...p,...(b?{tk:b.tk}:{}),essence:(p.essence||0)-price};
       if(item.subtype==="reset_pill")return{...e,resetPills:(p.resetPills||0)+1};
-      return item.stackable?{...e,inventory:addToInv(p.inventory||[],item)}:capBag({...e,inventory:[...(p.inventory||[]),item]},[item.id])};
+      return item.stackable?{...e,inventory:addToInv(p.inventory||[],item)}:capBag({...e,_apart:0,inventory:[...(p.inventory||[]),item]},[item.id])};
+  // v1.1.7j: a full bag gives up its weakest piece for the new one, and the notice says so
+  const shopSay=(p,item)=>{const n=!item.stackable&&item.subtype!=="reset_pill"&&p&&shopGive(p,item,0)._apart||0;flash(`${item.buy?gearLabel({type:"equip",slot:item.buy.slot,setId:item.buy.setId}):gearLabel(item)}${n?` · The bag was full · ${n} taken apart`:""}`,n?3600:undefined)};
   const setAutoDis=useCallback((type,v)=>setRun(s=>s&&({...s,autoDis:{...(s.autoDis||{}),[type]:v}})),[]);
   const buyHub=useCallback((item,price)=>{const give=p=>shopGive(p,item,price);
-    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();flash(`${item.buy?gearLabel({type:"equip",slot:item.buy.slot,setId:item.buy.setId}):gearLabel(item)}`)},[flash]);
+    setPlayer(give);setPausedRun(pr=>pr?give(pr):pr);SFX.equip();shopSay(player,item)},[flash,player]);
   // v1.0.8: buying during a run puts the item in this run's bag (it goes home with the run)
-  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();flash(`${item.buy?gearLabel({type:"equip",slot:item.buy.slot,setId:item.buy.setId}):gearLabel(item)}`)},[flash]);
+  const buyRun=useCallback((item,price)=>{setRun(r=>shopGive(r,item,price));SFX.equip();shopSay(run,item)},[flash,run]);
   // the camp run is saved like the character
   // v1.1.4d: and so is every battle, all the time: at most 0.4 s after a change, and at once when the page is hidden or closed
   const snap=useRef({t:0,run:null});
@@ -510,7 +512,7 @@ function App(){
   const farmTold=f=>{if(!f.n)return;TEL.l2("stage",f.cid,{mode:f.mode||"endless",stage:f.stage,sec:Math.max(1,Math.round(f.sec/f.n)),hpLost:Math.round(100*(1-f.low)),tries:0,...f.info,farm:f.n});f.n=0;f.sec=0;f.low=1};
   useEffect(()=>{if(!run||run.mode==="camp"){if(sndRef.current.farm)farmTold(sndRef.current.farm);sndRef.current={};return}const o=sndRef.current;
     const loud=!run.farm;if(loud&&o.wave!=null&&run.stage===o.stage&&run.wave!==o.wave&&run.wave===run.tw)SFX.boss();
-    const foe=loud&&o.sk&&run.ghost?.martial&&skillPic(skillUsed(run.ghost.martial.moves,o.sk,run._fx?.sk?.e));if(foe)SFX.rival(foe);
+    const his=loud&&o.sk&&run.ghost?.martial&&skillUsed(run.ghost.martial.moves,o.sk,run._fx?.sk?.e),foe=his&&skillPic(his);if(foe)SFX.rival(foe,skillSub(his));
     else if(loud&&o.hp!=null&&run.hp<o.hp&&run.stage===o.stage&&run.wave===o.wave)SFX.hurt();
     const dead=(run.enemies||[]).filter(e=>e.hp<=0).length;if(loud&&o.dead!=null&&dead>o.dead&&run.wave===o.wave)SFX.kill();
     if(o.phase!==run.phase){if(run.phase==="dead")SFX.die();else if(run.phase==="farm_done")SFX.wave();else if(!loud);else if(run.phase==="loot"||(run.phase==="loot_ready"&&o.phase==="combat"))SFX.wave();

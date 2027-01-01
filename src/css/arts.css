@@ -65,3 +65,6 @@
   .ma .sp-row{grid-template-columns:20px 16px 32px minmax(0,1fr) minmax(120px,190px) auto;gap:8px;padding:4px 8px}
   .ma-f{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.8fr) 40px;gap:4px}.ma-f .plist{padding:0 6px;gap:3px}.ma-f>.btn{padding:0;min-width:0}
   .fu-out>div{gap:4px}.fu-out .art-tile{width:44px;height:44px;font-size:1.5rem}}
+/* v1.1.7j: the small field on the Fusion page that shows the fused skills. On phones its three buttons stand beside it */
+.fu{grid-template-rows:minmax(0,1fr)}.fu-t{min-height:0}.fu-v{display:flex;flex-direction:column;gap:8px;flex:0 1 264px;min-height:120px}.fu-vs{position:relative;overflow:hidden;flex:1 1 auto;min-height:0;min-width:0;border:2px solid var(--line-strong);background:var(--inset)}.fu-vs .unit{position:absolute;visibility:hidden}.fu-vb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+@media (max-height:500px) and (orientation:landscape){.fu-v{flex-direction:row;flex:1 1 94px;min-height:94px}.fu-vb{grid-template-columns:auto;align-content:center;padding-right:4px}}

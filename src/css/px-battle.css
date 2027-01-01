@@ -39,8 +39,10 @@
 /* tên chiêu nằm trên đầu nhân vật, dưới thanh boss, không đè lên chỗ trúng đòn */
 [data-style="pixel"] .arena2 .flash:not(.small){top:var(--cy,31%)!important;left:max(var(--cx,21%),84px)!important;transform:translate(-50%,-100%)!important;animation:none!important;background:none!important;padding:0!important;font-size:24px!important;opacity:1!important}
 [data-style="pixel"] .arena2 .flash.small{background:none!important}
+/* v1.1.7j: dòng báo chiêu của địch nằm sát mép trên sân, không đè tên và máu của chúng. Trận có thanh boss thì giữ chỗ cũ, dưới thanh */
+[data-style="pixel"] .arena2:not(:has(.boss-bar)) .flash.small{top:18px}
 [data-style="pixel"] .skill2.is-cd{background:#1c1532!important;opacity:1!important}
-@media(max-height:500px){[data-style="pixel"] .arena2 .flash:not(.small){font-size:17px!important}}
+@media(max-height:500px){[data-style="pixel"] .arena2 .flash:not(.small){font-size:17px!important}[data-style="pixel"] .arena2:not(:has(.boss-bar)) .flash.small{left:30%}}
 /* chỗ đứng do px-field.jsx xếp: hộp của mỗi thân đúng bằng bề ngang của nó, thẻ tên không rộng hơn hộp */
 [data-style="pixel"] .arena2 .unit[data-u]{left:var(--ul,0)!important;bottom:var(--ub,0)!important;width:var(--uw,40px)!important;height:var(--uh,40px)!important;transform:none!important;transition:opacity .6s .3s!important}
 [data-style="pixel"] .arena2 .unit[data-u]::after{content:none!important}

@@ -97,8 +97,8 @@ def heaven(k):                                         # a breath that sings: si
     if k == 2:   # a coil that rolls: the voices turn round each other
         w = lambda s, r, p: .5 + .5 * np.sin(2 * np.pi * np.cumsum(glide(s, r, r * 1.9, r * .8)) / SR + p)
         return room(mix(.95, *[(A(.7, f) * hump(.7, .25, 1.2) * w(.7, 6., p), g, 0) for f, p, g in ((147, 0, 1), (156, 2.1, .8), (220, 4.2, .6))], *[(thread(f, .3), .3, .04 + .07 * i) for i, f in enumerate((294, 311, 370, 415, 440))], (lp(noise(.7), 300) * hump(.7, .25), .35, 0)), .22)
-    jaw = lambda: mix(.2, (smp("impact_wood_heavy_001", .7, 1500), 1, 0), (smp("impact_soft_heavy_001", .7, 1200), .8, 0))
-    return room(mix(1.4, (bp(noise(.2), 200, 700) * hump(.2, .9), .4, 0), *[(A(1.05, glide(1.05, f, f * .94, f * .7), .85) * hump(1.05, .2, 1.1), g, P3 - .1) for f, g in ((110, 1), (116.5, .75), (165, .5), (233, .3))], (sweep_noise(.36, [300, 700, 1100], None, .7) * hump(.36, .8), .4, P3), (thump(55, .5, .16), .8, P3), (jaw(), 1, P3 + .3), (thump(62, .3, .08), .7, P3 + .3)), .25, 1.)
+    # the sky opens (v1.1.7j, a gate and no mouth): voices climb in fifths, light comes down with the blow, and a second, wider breath draws everything up
+    return room(mix(1.4, (bp(noise(.3), 300, 1000) * hump(.3, .5), .45, 0), *[(A(1.1, glide(1.1, f * .84, f, f * 1.06, f * 1.19)) * hump(1.1, .3, 1.1), g, P3 - .12) for f, g in ((110, 1), (165, .8), (220, .55), (330, .3))], (thump(55, .6, .2), 1.1, P3), (modal(196, [1, 1.5, 2, 3.01], [1, .6, .4, .15], [.5, .4, .3, .15], 1.), .55, P3), (sweep_noise(.5, [300, 600, 1300], None, .7) * hump(.5, .7), .55, P3 + .12), (thump(66, .4, .12), .7, P3 + .3), *[(thread(f, .45), .28, P3 + .3 + .05 * n) for n, f in enumerate((330, 440, 494, 660))]), .28, 1.1)
 def poison(k):                                         # wet: drops, bubbles, something thick that spreads
     wet = lambda s=.2: bp(noise(s), 260, 1200) * dec(s, .006, s / 4) * (.7 + .3 * np.sin(2 * np.pi * 38 * T(s)))
     bub = lambda n, s, lo=190, hi=620, a=0.: [(drop(R.uniform(lo, hi), R.uniform(.05, .11), R.uniform(1.4, 2.1)), R.uniform(.3, .6), a + s * (i + R.random()) / n) for i in range(n)]
@@ -123,7 +123,7 @@ def blood(k):                                          # the heart, a horn of bu
     heart = lambda: mix(.32, (thump(58, .2, .055), 1, 0), (thump(50, .2, .055), .7, .13))
     def horn(s, *f): fr = glide(s, *f) * (1 + .01 * np.sin(2 * np.pi * 5.5 * T(s))); return lp(np.tanh(1.6 * saw(fr, 9)), 1100) * (1 + .12 * np.sin(2 * np.pi * 31 * T(s)))      # rough, like breath in a horn
     drum = lambda f, s=.6: mix(s, (modal(f, [1, 1.59, 2.14, 2.65, 3.6], [1, .6, .42, .26, .16], [.2, .12, .09, .07, .05], s), 1, 0), (bp(noise(.05), 250, 1300) * dec(.05, .001, .01), .3, 0))
-    bite = lambda r=1.: mix(.12, (smp("chop", .8 * r, 1700), 1, 0), (smp("impact_wood_light_001", .6 * r, 1600), .6, 0))
+    bite = lambda r=1.: mix(.15, (sweep_noise(.13, [1500 * r, 520 * r], None, .8) * dec(.13, .003, .04), 1, 0), (bp(noise(.05), 300, 1400 * r) * dec(.05, .001, .012), .6, 0), (thump(130 * r, .12, .035), .6, 0))      # a cut of blood qi (v1.1.7j), not teeth
     if k == 1: return mix(.6, (horn(.14, 98, 131) * hump(.14, .85), .4, 0), (bite(), 1, P1), (bite(.85), .85, P1 + .055), (drum(104, .3), .9, P1), (horn(.32, 147, 117) * dec(.32, .02, .1), .6, P1 + .03))
     if k == 2: return room(mix(.95, (horn(.7, 87, 131, 175, 131) * hump(.7, .4, 1.2), 1, 0), (horn(.7, 131, 196, 262, 175) * hump(.7, .4, 1.5), .5, 0), (lp(noise(.5), 420) * hump(.5, .55), .35, 0), (drum(70, .5), 1, .29), (drum(88, .4), .5, P1)), .16)
     return room(mix(1.4, (heart(), .7, 0), (horn(.14, 110, 165) * hump(.14, .95), .4, .01), (drum(62, .9), 1.5, P3), (bite(.6), .9, P3), (sweep_noise(.22, [1000, 350], None, .6) * dec(.22, .004, .05), .5, P3), (horn(.7, 175, 131, 87) * dec(.7, .02, .2), .8, P3 + .02), (drum(83, .5), .4, P3 + .12), (heart(), .8, P3 + .4)), .16, .8)

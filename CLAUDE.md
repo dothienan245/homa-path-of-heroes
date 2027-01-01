@@ -8,6 +8,13 @@ Game nhập vai đánh theo lượt trên trình duyệt, thiên về chữ và 
 - Worker cũ `homa-telemetry` chỉ còn chuyển tiếp (`server/forward.js`) cho tab game cũ. **Không dán máy chủ thật vào đó nữa**: hai bản máy chủ cùng ghi một D1 có thể đặt lại bảng. Chỉ xoá khi Ân đồng ý.
 - Kho mã này **công khai**. Không ghi mật khẩu, khoá, dữ liệu hay địa chỉ IP của người chơi vào bất cứ file nào.
 
+## Bắt đầu ở cuộc trò chuyện mới
+
+1. Đọc hết file này, rồi xem `git log -5` và `git status`. Nhánh `dev` là nơi làm việc, `main` là bản đang chạy. Bản đang chạy thật: mở `/config` trên trang game, xem `gv`.
+2. Chuẩn bị máy một lần theo mục Lệnh (`npm install`, Playwright). Mọi thứ cần để làm tiếp đều nằm trong kho này; bản mô phỏng, ảnh và video thử nằm ngoài kho và có thể đã mất.
+3. Skill của Ân cho dự án này, nạp đúng cái cần trước khi làm: `homa-hinh-chieu` (hình, biểu tượng, tiếng và rung của chiêu), `homa-soat-giao-dien` (soát tab), `homa-can-bang` (cân bằng, mô phỏng), `homa-the-gioi` (thế giới, phe, truyện; có nội dung **chưa công bố**, không chép vào kho), `homa-phat-hanh` (phát hành), `van-viet-co-hon` (văn tiếng Việt). Thiếu skill nào thì các mục bên dưới vẫn đủ để làm.
+4. Xem mục "Đang chờ" ở cuối file: những việc đó không tự làm khi Ân chưa yêu cầu.
+
 ## Cách làm việc với chủ dự án
 
 - Ân chỉ đưa yêu cầu. **Claude tự gom yêu cầu và quyết định khi nào đủ cho một bản cập nhật.** Mỗi lần nhận yêu cầu, báo nó thuộc bản nào và danh sách đang chờ.
@@ -17,6 +24,9 @@ Game nhập vai đánh theo lượt trên trình duyệt, thiên về chữ và 
 - Chỉ hỏi khi thật sự cần. Còn lại chọn mặc định hợp lý rồi nói rõ đã chọn gì.
 - Hỏi trước, nêu đúng tên việc, khi: xoá hoặc đổi dữ liệu người chơi không hoàn lại được, xoá release/thẻ/bảng, đổi luật đang có người dùng.
 - Không bao giờ nhập mật khẩu thay Ân. Với D1 chỉ chạy lệnh đọc (`SELECT`), trừ khi được cho phép cụ thể.
+- **Việc nhỏ thì không chạy e2e** (Ân dặn 30/12): chỉ kiểm tra phần vừa đổi. Chạy toàn bộ trước khi phát hành, trừ khi Ân nói khác.
+- Mọi thay đổi lên hệ thống thật đều giải thích trước và chờ Ân duyệt. Khi xin duyệt thì kết thúc bằng đúng một câu hỏi, nêu rõ việc và nơi thay đổi. Ân nói "phát hành" là đã duyệt bản đang chờ.
+- Ân thích câu trọn vẹn, kết quả trước. Thay đổi về hình thì gửi ảnh trước và sau; về chuyển động hay tiếng thì gửi video ngắn.
 - Từ v1.1.5d không còn dán tay `worker.js`: đẩy `main` là trang và máy chủ cùng lên. **Vì vậy test máy chủ phải đạt hết trước khi đẩy `main`.**
 
 ## Lệnh
@@ -135,6 +145,8 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
   12. Chữ không đè lên hình; hai nhãn của hai thứ khác nhau không được dính nhau.
 - Phẩm chất chỉ thể hiện bằng màu và nhãn. Hệ số chất lượng của từng dòng trang bị là số ẩn, không hiện.
 - **Phong cách pixel** (Ân quyết 31/12, từ v1.1.7g; thuỷ mặc đã bỏ hẳn). Không vẽ nét mặt, không làm bóng bẩy hay hoạt hình. Mọi hình đứng trên lưới ô vuông và phóng theo số nguyên điểm màn hình (`pxCell`), không để nhoè. Trên sân: 16 điểm ảnh mỗi mét, chỗ đứng cố định ở `PX_FIELD`, không ai che ai; độ nổi từ thấp tới cao: nền, hiệu ứng bị động, thân, chiêu 1, chiêu 2, chiêu 3; hiệu ứng không đè tên, thanh máu, trạng thái. Không thêm chi tiết của hệ lên tay nhân vật.
+- **Hình của chiêu thể hiện lực và khí, không vẽ vật theo mặt chữ** (Ân dặn 01/01/2027, từ v1.1.7j). Tên chiêu thường là ẩn dụ: "Thiên Khẩu" là cửa trời, không phải cái miệng. Không mặt, mắt, miệng, răng, đầu lâu, bàn tay, nắm đấm, con thú, gạch, dao, ống tiêm. Áp dụng cho hình trong trận (`px-fx.js`), dấu của công pháp phụ (`SEAL`), biểu tượng (`px-skills.js`) và tiếng (`tools/sfx_skills.py`). **Chỉ áp dụng cho công pháp**: Ân đã xem trang bị vẽ theo luật này và không chọn, giữ hình trang bị của v1.1.7i. Đòn của quái (cắn, cào) là hành động thật nên được giữ.
+- **Chiêu 3 của mười hai công pháp phải ấn tượng ngang nhau** (Ân dặn 01/01/2027). Mỗi chiêu một hình riêng, nhưng cùng độ tối nền (`dark:.6`), đúng một lần chớp (`fl`, đặt ở cú chính) và một sóng đất (`wave`). Đo bằng chênh màu trên cả sân: lúc mạnh nhất, chiêu cao nhất không quá khoảng 1,7 lần chiêu thấp nhất, và S1 < S2 < S3 trong mọi công pháp.
 - **Bố cục pixel** (`px-layout.css`): khe là bội số của 4 (`--g` 12, máy tính bảng 8, điện thoại 4), mỗi khung lớn có một thanh tiêu đề đặc màu, khung cao hết màn. Chữ: Be Vietnam Pro cho chữ đọc, Handjet chỉ cho tiêu đề; bốn bậc 24, 20, 14, 12 trên máy tính và 16, 13, 11, 11 trên điện thoại. Từ một nghìn trở lên có dấu phẩy ở mọi ngôn ngữ. Nền sau chữ trong trận phải đặc, không trong suốt.
 - Phúc tinh chỉ đổi chỉ số và cơ chế riêng, không đổi chiêu. Không có yếu tố may rủi, nên dùng được trong song đấu.
 - Cân bằng dựa trên mô phỏng bằng chính engine, và so với bản đang chạy. Thử cả nhân vật thường lẫn nhân vật chuyên một hướng (ví dụ sát thương theo lượt), vì thử một kiểu dễ bỏ sót chiêu quá mạnh.
@@ -146,14 +158,23 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 3. Commit ở `dev`, gộp vào `main` bằng `git merge --no-ff dev -m "Release vX"`, đẩy cả hai, rồi quay lại `dev`.
 4. Chờ bước dựng của Cloudflare xong, so SHA-256 của `index.html` trên trang thật với bản trong repo.
 5. Mở `/config` trên trang thật: `gv` phải đúng phiên bản mới; `/b/board` phải trả lời.
-6. Chuẩn bị release đầy đủ bằng tiếng Việt để **Ân chỉ bấm Publish** (ví dụ `gh release create vX --target main --draft --notes-file …`).
+6. Chuẩn bị release đầy đủ bằng tiếng Việt để **Ân chỉ bấm Publish**. Từ phiên trên mây, GitHub không cho tạo release hay thẻ (HTTP 403), đừng tìm đường vòng: mở sẵn trang `releases/new?tag=vX&target=main&title=…&body=…` đã điền nội dung trong trình duyệt của Ân và gửi kèm đường dẫn đó.
 7. Kiểm tra lại: bảng, máy chủ, thẻ.
 
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (01/01/2027, v1.1.7i)
+## Hiện trạng (01/01/2027, v1.1.7j)
 
+- v1.1.7j: **công pháp dung hợp có hình và tiếng của cả hai công pháp** (Ân duyệt mức đầy đủ 01/01). Chiêu giữ nguyên hình của công pháp chính; công pháp phụ hiện ở hai màu sáng nhất (`two`), một dấu trên mỗi kẻ bị trúng (`SEAL`, tự dung hợp thì `MASTER`), tụ lực trước chiêu 3 (`CHARGE`) và một lớp tiếng (`touch` trong `audio.js`). `skillSub(m)` cho biết công pháp phụ. Thêm công pháp mới thì thêm một `SEAL`, mọi cặp dùng chung. Hình chính đổi thì T2 tự đổi theo, nhưng **phải xem lại `SEAL`** cho cùng một ý.
+- v1.1.7j: trang Dung hợp có ô xem thử ba chiêu (`FusionTry` trong `arts.jsx`, sân nhỏ `data-bare`).
+- v1.1.7j: **chiêu của đối thủ trong song đấu được vẽ soi gương** (`riv`, `flipX`, `PXF.with` với fl = 1), đối thủ quay mặt về phía người chơi. Từ v1.1.7g tới v1.1.7i chỉ có tiếng. Hình chiêu mới phải dùng `R`, `L`, `disc`… hoặc qua `mx`, `my`, nếu không sẽ sai bên khi soi gương.
+- v1.1.7j: **cả khung sân rung nhẹ khi chiêu trúng** (`jolt` trong `px-field.jsx`, Ân yêu cầu 01/01): S1 1 px, S2 2 px, S3 3 px ở cú chính, Auto nhẹ hơn, 2× chỉ 1 px, giảm chuyển động thì không. Rung bằng `translate` trên `.arena2`; nút chiêu và thẻ nhân vật đứng yên. Không còn trường `shake` ở từng chiêu.
+- v1.1.7j: chiêu trúng hai kẻ gần nhau thì những kẻ không bị trúng được vẽ lại phía trước hình (cuối `draw`), vì sóng đất rộng dễ làm người chơi tưởng chúng cũng bị đánh. Mục test "whom a skill hits" canh việc này.
+- v1.1.7j: **cảnh nền đi theo ải** (`ground()` gọi từ `place()`). Trước đây chỉ vẽ lại khi sân đổi cỡ, nên chơi liền nhiều ải thì cảnh của ải đầu còn nguyên. Lỗi loại này chỉ thấy khi chơi qua nhiều ải thật, không thấy khi đặt thẳng trạng thái.
+- v1.1.7j: dòng báo chiêu của địch nằm sát mép trên sân (`.flash.small` trong `px-battle.css`), trận có `.boss-bar` thì nằm dưới thanh. Mua đồ khi túi đủ 500 món thì thông báo nói rõ món bị phân rã (`shopSay` trong `app.jsx`).
+- v1.1.7j: tiếng của `h3`, `b1`, `b3` dựng lại (bỏ tiếng hàm và tiếng cắn). `heaven(3)` và `blood(1)`, `blood(3)` không cần gói âm thanh Kenney.
+- v1.1.7j: đã soát cả sáu tab, Bách khoa (256 trang) và Cài đặt bằng cách bấm mọi nút ở ba cỡ màn hình.
 - v1.1.7i: **hình trang bị 32 × 32** (`px-gear.js`), vẽ lại từ đầu. Sáu khuôn dáng riêng cho sáu loại (kiếm chéo, mũ hở cằm, giáp có tay và tà, nhẫn nghiêng, dây chuyền, **một chiếc giày**), và trong một bộ mỗi loại có chất liệu chính riêng. Hình vẽ trên nền rộng hơn rồi được cắt lại quanh món đồ, nên luôn đứng giữa ô. Ân đã xem và **không chọn hướng tối giản 16 × 16** (01/01/2027), đừng đề xuất lại. Ô được đo theo hình (`px-cell.css`, `--g32`): điểm ảnh luôn là số nguyên điểm màn hình ở mọi mức phóng.
 - v1.1.7i: **ô trang bị đo theo hình, không đặt cỡ cố định** (`src/css/px-cell.css`, `--g32`, `pxFit` trong `gear.jsx`): mỗi điểm luôn là số nguyên điểm ảnh, thử cả màn phóng 125% và 150%. `--sl`, `--sr`, `--st`, `--sb` là lề tai thỏ, đừng đặt biến khác trùng tên.
 - v1.1.7i: ảnh hạng nhất là thẻ nghiêng được (`TiltCard` trong `season.jsx`, bốn lớp từ `PXV.card`): chuột, kéo ngón tay, phím mũi tên. Ánh sáng chỉ chạy trên khung vàng. Đứng yên thì không vẽ lại.
