@@ -17,7 +17,7 @@ const KINDS = new Set(["sum", "consent", "off", "stage", "death", "choice", "adv
 const MAX_BODY = 64 * 1024, MAX_SAVE = 200 * 1024, MAX_EV = 200, MAX_CLOUD = 600 * 1024, SAVE_GAP = 15e3, SAVES_KEPT = 5, HOUR = 3600e3;
 const PAUSED = false; // set to true and redeploy to make every game stop sending
 
-const GAME_VER = "v1.1.7i";           // the version of the game this server came with; every answer carries it (gv)
+const GAME_VER = "v1.1.7j";           // the version of the game this server came with; every answer carries it (gv)
 const SEASON = "1.1.5b";                // the Hero Board resets with each balance update
 const ERA = 2;                          // saves of an earlier era are refused
 // v1.1.6d — one question when a copy of this Worker starts instead of a dozen "create if missing": row 4 of the table eras says that the tables of v1.1.6d are there

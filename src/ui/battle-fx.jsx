@@ -3,6 +3,8 @@
 const FX_SKILL=["t","f","v","i","h","p","m","s","b","c","dr","ps"].flatMap(a=>[a+1,a+2,a+3]);
 const isSkillPic=k=>FX_SKILL.includes(k),isThird=k=>isSkillPic(k)&&k.endsWith("3");   // the third skill is the loudest thing on the field
 const skillPic=m=>{const own=m&&(m.parentA?MARTIAL_SCHOOLS[m.parentA.school]?.moves[m.parentA.slot]:MARTIAL_SCHOOLS.flatMap(s=>s.moves).find(x=>x.name===m.name));return own&&FX_SKILL.includes(own.id)?own.id:null};   // by name: a skill that was fused or rebuilt from a card has an id of its own
+// v1.1.7j: the second art of a fused skill, for its colours, its mark and its sound. Fused with itself: self. A skill the fusion left alone has none
+const skillSub=m=>{const b=m?.parentA&&m.parentB&&MARTIAL_SCHOOLS[m.parentB.school];return b?{id:b.id,self:m.parentB.school===m.parentA.school,pic:b.moves.map(x=>x.id)}:null};
 // which skill a side has just used: its count has grown. Two skills of one art can share a name after a fusion; then the one on cooldown was it, or else the first
 function skillUsed(moves,x,y){const l=(moves||[]).filter(m=>m&&(y?.[m.name]?.n||0)>(x?.[m.name]?.n||0));return l.length>1?l.find(m=>m.cd>0&&m.currentCd>=m.cd-1)||l[0]:l[0]}
 const MARK_UP=["def_up","atk_up","enraged"],MARK_DOWN=["spd_down","atk_down","heal_block","def_break","def_down","shred"];
@@ -26,13 +28,13 @@ function battleMarks(a,b){
   // a skill of the hero or of a rival: on everyone it has hurt, the one it kills too; over the whole group at once; or around the one who uses it (skillMarks)
   const ra=a._enemyDmgRecv||{},rb=b._enemyDmgRecv||{},hurt=b.enemies.filter(e=>(rb[e.id]||0)>(ra[e.id]||0)).map(e=>e.id),aim=a.enemies[a.targetIdx];
   const used=skillUsed(b.martial?.moves,a._fx?.sk?.p,b._fx?.sk?.p),mine=skillPic(used),late=mine?isThird(mine)?2:1:0;
-  if(mine)o.push(...skillMarks(mine,used.power>0||used.type==="phantom_s3"?hurt:[],aim?.id,"p",up("clone")||b.clone?.hp>0?"clone":null));
+  if(mine)o.push(...skillMarks(mine,used.power>0||used.type==="phantom_s3"?hurt:[],aim?.id,"p",up("clone")||b.clone?.hp>0?"clone":null).map(m=>({...m,sub:skillSub(used)})));
   // v1.1.7i: a branch that passes the poison or the shadow mark on to one more enemy. The engine takes the first one alive beside the target and says so in the log
   if(mine&&(used.spreadPoison||used.echoSpreadChance)){const at=hurt[0]??aim?.id,to=a.enemies.find(e=>e.hp>0&&e.id!==at),was=new Set((a.log||[]).map(l=>l.id));
     if(to&&(b.log||[]).some(l=>!was.has(l.id)&&/^(☠ Pandemic →|👻 Echo spreads to) /u.test(l.msg)))o.push({u:to.id,k:mine,l:"jump"})}
   // enemies strike with claws; a rival is a person and strikes with its own art, the picture turned towards you
-  if(b.enemies.some(isRival)){const g=b.enemies.find(isRival).id,k=skillPic(skillUsed(b.ghost?.martial?.moves,a._fx?.sk?.e,b._fx?.sk?.e)),hit=[...((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield")?["p"]:[]),...(up("clone")?["clone"]:[])];
-    if(k)o.push(...skillMarks(k,hit,"p",g,null).map(m=>({...m,turn:1,late})))}
+  if(b.enemies.some(isRival)){const g=b.enemies.find(isRival).id,his=skillUsed(b.ghost?.martial?.moves,a._fx?.sk?.e,b._fx?.sk?.e),k=skillPic(his),hit=[...((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield")?["p"]:[]),...(up("clone")?["clone"]:[])];
+    if(k)o.push(...skillMarks(k,hit,"p",g,null).map(m=>({...m,turn:1,late,by:g,miss:!hit.length,sub:skillSub(his)})))}
   else{const by=strikers(a,b),go=new Set(),blow=(u,ids)=>{const E=ids.map(id=>b.enemies.find(e=>e.id===id)).filter(Boolean),ks=[...new Set(E.map(e=>blowPic(e.defId)))].slice(0,2);E.forEach(e=>go.add(e.id));(ks.length?ks:["foe"]).forEach((k,i)=>{const F=E.filter(e=>blowPic(e.defId)===k).map(e=>bodyOf(e.defId)[0]).sort((a,b)=>FRAMES[b].hit-FRAMES[a].hit);o.push({u,k,l:"hit",late,go:E.length>0,nth:i,by:F[0]})})};
     if((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield"))blow("p",by.p);if(up("clone"))blow("clone",by.clone);
     [...go].forEach((u,i)=>o.push({u,l:"go",late,at:i,art:b.enemies.find(e=>e.id===u).defId}))}

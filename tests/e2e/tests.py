@@ -1793,6 +1793,53 @@ def t_v117h_midbattle(g):
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
 
+def t_v117j(g):
+    """1.1.7j — fused skills: the second art shows in two colours, in a mark of its own and in the sound; the Fusion page shows the three skills before the arts are used up."""
+    P = g.page; r = {}; g.create_char()
+    r["a mark for every art"] = P.evaluate("MARTIAL_SCHOOLS.filter(s=>!fusionBlock({type:'martial',schoolId:s.id,schoolIdA:s.id,tier:1,moves:s.moves})&&!PXF.SEAL[s.id]).length===0")
+    r["who has a second art"] = P.evaluate("()=>{const L=getT2Skills(0,1),S=getT2Skills(0,0);return skillSub(MARTIAL_SCHOOLS[0].moves[0])===null&&skillSub(L[0]).id===MARTIAL_SCHOOLS[1].id&&!skillSub(L[0]).self&&skillSub(S[0]).self}")
+    r["two colours"] = P.evaluate("()=>PXF.two(['a','b','c','d','e'],['1','2','3','4','5']).join('')==='abc34'")
+    # every pair, every skill, at several moments: nothing fails
+    P.get_by_role("button", name=re.compile("Martial Arts")).first.click(); P.wait_for_timeout(300); P.locator(".ma-tabs button", has_text="Fusion").click(); P.wait_for_timeout(200)
+    P.evaluate(_SET_JS, """const mk=(s,i)=>{const A=MARTIAL_SCHOOLS[s],mv=A.moves.map(m=>({...m,currentCd:0}));return{id:'m'+i,type:'martial',schoolId:A.id,tier:1,name:A.name,rarity:'epic',scaleStat:A.scaleStat,tags:A.tags,moves:mv,baseMoves:mv,level:0,fusionCount:0,cp:0}};r.mergeA=mk(0,1);r.mergeB=mk(1,2);r.selMergeSlot=null;return r"""); P.wait_for_timeout(300)
+    r["the field is there"] = P.locator(".fu-vs canvas").count() == 1 and P.locator(".fu-vb button").count() == 3
+    r["every pair draws"] = P.evaluate("""()=>{const c=document.createElement('canvas');c.width=300;c.height=150;const X=c.getContext('2d'),T={x:190,y:130,g:148,hw:9,h:28,hx:190,top:120,hd:10},h={...T,x:45,hx:45},Q=MARTIAL_SCHOOLS.slice(0,11);let bad=0;
+      for(const A of Q)for(const B of Q)for(let n=0;n<3;n++)for(const t of[.1,.45,.6,.8,.95])try{const k=A.moves[n].id,S=PXF.ART[k],p=PXF.ART[B.moves[n].id].p,sub={id:B.id,self:A===B,p};PXF.with(X,1,148,0,300,150,()=>{},()=>{PXF.fused(t,S,k,{h,F:[T],T,W:300,p:S.p},sub);if(n===2)PXF.CHARGE(t,h,S.p,p,A===B)})}catch(e){bad++}return bad===0}""")
+    P.locator(".fu-vb button").nth(2).click(); P.wait_for_timeout(150); r["pressed"] = P.locator(".fu-vb button").nth(2).evaluate("e=>e.classList.contains('is-sel')")
+    for w, h in ((1440, 900), (1024, 768), (844, 390)):
+        P.set_viewport_size({"width": w, "height": h}); P.wait_for_timeout(700); r[f"fits {w}"] = P.evaluate("()=>{const t=document.querySelector('.fu-t'),b=[...document.querySelectorAll('.fu-vb button')].at(-1).getBoundingClientRect(),q=t.getBoundingClientRect();return b.bottom<=q.bottom+1&&document.querySelector('.fu-vs').clientHeight>=80}")
+    # a duel: the rival faces you and its skill is drawn, mirrored, with its second art, while the hero takes the blow
+    P.set_viewport_size({"width": 844, "height": 390}); P.keyboard.press("q"); P.wait_for_timeout(400); P.locator(".hub-cta").first.click(); P.wait_for_timeout(1300)
+    set_run(g, """const A=MARTIAL_SCHOOLS[1],mv=[0,1,2].map(i=>({...getT2Skills(1,0).find(x=>x.parentA.slot===i),currentCd:0,skillLv:0})),p=runToPlayer(r),m={id:'d',type:'martial',schoolId:A.id,schoolIdA:A.id,schoolIdB:MARTIAL_SCHOOLS[0].id,tier:2,name:'d',rarity:'rare',scaleStat:A.scaleStat,tags:A.tags,moves:mv,baseMoves:mv,level:0,fusionCount:1,cp:0};
+      const n=newDuel(p,heroCard({...p,elemId:'water',charId:'x',martial:m}),{hid:'x',did:null,seed:5,now:1});n.ghost.martial.moves=n.ghost.martial.moves.map((x,i)=>({...x,currentCd:i?9:0}));return{...n,hp:9e5,maxHp:9e5,enemies:n.enemies.map(e=>({...e,hp:9e5,maxHp:9e5,spd:300})),autoMode:false,pCR:100}"""); P.wait_for_timeout(1500)
+    q = P.evaluate("""async()=>{document.querySelectorAll('.skill2')[0].click();for(let z=0;z<12;z++){await new Promise(r=>requestAnimationFrame(r));const c=PXS.cur.riv;if(c){const at=k=>{PXS.cur.draw(c.t0+c.dur*k);return document.querySelector('canvas.px-field').toDataURL()};PXS.cur.draw(c.t0-5);return[c.k,c.sub?.id,c.o.h.x<c.o.T.x,at(.5)!==at(.3)]}}return null}""")
+    r["the rival's skill"] = q == ["f1", "thunder", True, True] or q
+    # the twelve third skills weigh about the same: one flash, one depth of dark. Every skill gives the field a light shake, the cards stand still, and reduced motion has none
+    r["third skills alike"] = P.evaluate("()=>PXF.LIST.every((A,i)=>{const S=Object.values(PXF.ART).filter(x=>x.art===i&&x.name)[2];return S.dim===.6&&S.fl.length===1})")
+    P.set_viewport_size({"width": 1440, "height": 900}); got = {}
+    for m in ("full", "reduced"):
+        for k in (0, 2):
+            set_run(g, "const n=newRun(runToPlayer(r),'endless',20);return{...n,wave:2,enemies:makeWave(20,2,n.tw,'endless',0,{seals:[],boss:0}).map(e=>({...e,hp:9e6,maxHp:9e6,spd:1})),phase:'combat',targetIdx:0,pCR:100,autoMode:false,autoSpeed:1,martial:{...n.martial,moves:n.martial.moves.map(x=>({...x,currentCd:0}))}}"); P.wait_for_timeout(450)
+            got[m + str(k)] = P.evaluate("""async([m,k])=>{document.documentElement.dataset.motion=m;const a=document.querySelector('.arena2'),c=document.querySelector('.cards'),x0=c.getBoundingClientRect().x;let v=0,w=0;document.querySelectorAll('.skill2')[k].click();const t=performance.now();while(performance.now()-t<1700){await new Promise(r=>requestAnimationFrame(r));if(a.style.translate)v=Math.max(v,Math.abs(parseFloat(a.style.translate)));w=Math.max(w,Math.abs(c.getBoundingClientRect().x-x0))}document.documentElement.dataset.motion='full';return[v,w,a.style.translate]}""", [m, k])
+    r["the field shakes"] = (0 < got["full0"][0] <= got["full2"][0] <= 3 and got["full2"][0] >= 2 and got["full2"][1:] == [0, ""] and got["reduced0"][0] == got["reduced2"][0] == 0) or got
+    # the line that tells an enemy's skill keeps clear of names and life bars, and so does the one under a boss bar
+    def cap(w, h, boss):
+        P.set_viewport_size({"width": w, "height": h}); bad = []
+        for st in range(12, 92, 16):
+            set_run(g, "const n=newRun(runToPlayer(r),'endless',%d),v=%s;return{...n,wave:v,enemies:makeWave(%d,v,n.tw,'endless',0,{seals:[],boss:0}),phase:'combat',targetIdx:0,pCR:100,autoMode:false}" % (st, "n.tw" if boss else "2", st)); P.wait_for_timeout(350)
+            bad += P.evaluate("""()=>{const a=document.querySelector('.arena2'),d=document.createElement('div');d.className='flash small';d.style.animation='none';d.textContent='Dơi Bóng Đêm: Vết Cắn Hút Máu';a.appendChild(d);const r=d.getBoundingClientRect(),q={l:r.left+14,r:r.right-14,t:r.top+3,b:r.bottom-3};d.remove();
+              return[...a.querySelectorAll('.unit.enemy :is(.uh-n,.uh-b),.bb-h,.bb-f')].filter(e=>{const b=e.getBoundingClientRect();return b.width>1&&b.left<q.r&&b.right>q.l&&b.top<q.b&&b.bottom>q.t}).map(e=>e.className)}""")
+        return bad == [] or bad[:3]
+    for w, h in ((1440, 900), (844, 390)): r[f"enemy line {w}"] = cap(w, h, False); r[f"enemy line, boss {w}"] = cap(w, h, True)
+    # a full bag gives up its weakest piece for a bought one: the notice says so, and stays quiet while there is room
+    k, p = save_key(g); p["essence"] = 9999; p["storyCleared"] = True
+    for full, n in ((True, 500), (False, 300)):
+        P.evaluate("([k,p,n])=>{p.inventory=Array.from({length:n},(_,i)=>({...makeEquip(20,'endless',{slot:EQUIP_SLOTS[i%6].id,rarity:'rare'}),id:'q'+i}));localStorage.setItem(k,JSON.stringify(p))}", [k, p, n]); P.reload(); P.wait_for_function("window.homaLoaded===true"); P.wait_for_timeout(900)
+        P.keyboard.press("t"); P.wait_for_timeout(400); P.locator(".shop-sum .btn--primary").click(); P.wait_for_timeout(200); t = P.locator(".toast").inner_text(); r[f"bought with {n}"] = ("1 taken apart" in t) == full or t
+    r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
+    return {"pass": all(v is True for v in r.values()), "detail": str(r)}
+
+
 def t_v117i(g):
     """1.1.7i — six silhouettes in every set, pictures that fill their cells at any zoom of the screen, the boss's next move readable in both themes, and the picture for first place that tilts."""
     P = g.page; r = {}; g.create_char(); P.wait_for_timeout(500); k, p = save_key(g); p["cl"] = 60; p["storyCleared"] = True
@@ -1883,7 +1930,7 @@ def t_v117i_area(g):
         for sid, V, i, hit in (("thunder", None, 0, "q1"), ("thunder", [0, "Overload"], 0, "q0q1q2q3"), ("flame", None, 1, "q1"), ("flame", [1, "Meteor Shower"], 1, "q0q1q2q3"), ("flame", None, 2, "q0q1"), ("mountain", None, 2, "q0q1"), ("poison", [0, "Pandemic"], 0, "q0q1"), ("phantom", [0, "Echo Spread"], 0, "q0q1")):
             set_run(g, SET % (sid, json.dumps(V))); P.wait_for_timeout(700); P.mouse.move(3, 3); name = f"{size['width']} {sid}{i + 1}{' ' + V[1] if V else ''}"
             b = P.locator(".skill2").nth(i).bounding_box(); P.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, steps=2); P.wait_for_timeout(150); w = P.evaluate(GHOST); want = [f"q{j}" in (hit if V is None or V[1] in ("Overload", "Meteor Shower") else "q1") for j in range(4)]
-            c = P.evaluate(COVER, i); P.wait_for_timeout(900); r[name] = w == want and c is not None and all((c[f"q{j}"] >= 20) for j in range(4) if f"q{j}" in hit) and (sid == "phantom" or all(c[f"q{j}"] < 20 for j in range(4) if f"q{j}" not in hit)) and c["jump"] == ("q0" if V and V[1] in ("Pandemic", "Echo Spread") else "") or [w, c]   # the shadows of Phantom Slash pass in front of others on their way
+            c = P.evaluate(COVER, i); P.wait_for_timeout(900); r[name] = w == want and c is not None and all((c[f"q{j}"] >= 20) for j in range(4) if f"q{j}" in hit) and (sid == "phantom" or all(c[f"q{j}"] < (40 if i == 2 else 20) for j in range(4) if f"q{j}" not in hit)) and c["jump"] == ("q0" if V and V[1] in ("Pandemic", "Echo Spread") else "") or [w, c]   # the shadows of Phantom Slash pass in front of others on their way; a third skill's wave runs behind those it does not hit, a few of its dots show beside them
     r["errors"] = [e for e in g.errors if "net::" not in e and "FAILED" not in e] == [] or g.errors[:2]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
 
@@ -1999,7 +2046,7 @@ def t_v113h(g):
     r["b_power"] = "leaves out" not in t and P.evaluate("p=>pvpPower(p)===powerOf(p)", p)   # v1.1.4: blessings count, one Power everywhere
     ans["v"] = {"ok": 1, "status": "ok", "wait": 2, "best": 30}; t = board(); r["b_waits"] = len(sent) == 2 and "after it has cleared" in t and "did not accept" not in t
     t = board(); r["b_once"] = len(sent) == 2 and "after it has cleared" not in t
-    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7i"
+    r["vi"] = P.evaluate("()=>[...CHANGE_LOGS[0].changes.flatMap(c=>[c.cat,...c.items]),'Your entry still shows an older build: the server did not accept a part of the new one.','Your new gear shows on the board after it has cleared an Endless stage.','Opposing','Your opposing faction','Opposing faction','Your hits','Main stat','Substat','Any main stat','Any substat'].filter(x=>T(x)===x)") == [] and P.evaluate("()=>CHANGE_LOGS[0].ver") == "v1.1.7j"
     r["vi_text"] = "Hệ Hỏa khắc hệ Kim" in P.evaluate("()=>T('Fire counters Metal, so the two factions stand against each other. As your proficiency with Fire grows, some of your own stats go down, until Lv.50.')")
     r["errors"] = not [e for e in g.errors if "Failed to load resource" not in e]
     return {"pass": all(v is True for v in r.values()), "detail": str(r)}
@@ -3085,7 +3132,7 @@ def t_v117e(g):
     return {"pass": all(v is True for v in r.values()), "detail": str({k: v for k, v in r.items() if v is not True} or "all") + str(g.errors[:2])}
 
 
-TESTS = [("1.1.7i gear, boss, card", t_v117i), ("1.1.7i notes, locked first", t_v117i_notes), ("1.1.7i whom a skill hits", t_v117i_area), ("1.1.7h back to battle", t_v117h), ("1.1.7h series over", t_v117h_series), ("1.1.7h mid battle", t_v117h_midbattle), ("1.1.7f places", t_v117f_places), ("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
+TESTS = [("1.1.7j fused skills", t_v117j), ("1.1.7i gear, boss, card", t_v117i), ("1.1.7i notes, locked first", t_v117i_notes), ("1.1.7i whom a skill hits", t_v117i_area), ("1.1.7h back to battle", t_v117h), ("1.1.7h series over", t_v117h_series), ("1.1.7h mid battle", t_v117h_midbattle), ("1.1.7f places", t_v117f_places), ("smoke", t_smoke), ("#1 GOAP target", t_goap_target), ("#2 Import", t_import),
          ("#3 Inventory enhance/reforge", t_upgrade_inventory), ("#6 Retry Hunt", t_retry_hunt),
          ("#7 #8 Encyclopedia", t_encyclopedia), ("#10 Save version", t_save_version),
          ("1.0.2 stat formulas", t_stat_formulas), ("1.0.3 branches", t_branches), ("1.0.4 UI + language", t_ui_language),
