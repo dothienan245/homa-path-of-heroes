@@ -164,7 +164,14 @@ python3 joined.py                       # trang + máy chủ + Worker chuyển t
 - Bản nhỏ **không commit file `.md`** trừ khi Ân yêu cầu (ngoại lệ: `CLAUDE.md` và số phiên bản trong `README.md`); nội dung cập nhật nằm trong Nhật ký cập nhật của game.
 - Commit chỉ khi phát hành hoặc khi được yêu cầu.
 
-## Hiện trạng (01/01/2027, v1.1.7j)
+## Hiện trạng (01/01/2027, v1.1.7k)
+
+- v1.1.7k: **mua nhiều, nâng nhiều, hỏi trước khi tháo hết** (Ân yêu cầu 01/01). Mọi lượt mua đi qua `BuyWin` (`shop.jsx`, tối đa `BUY_MAX` 99); trang bị mua n món phải giống hệt mua n lần một món, kể cả sổ trong vé, vì máy chủ rút lại từng món. `bagPlan` (`state/inventory.js`) cho biết món nào sẽ bị phân rã và phải khớp với `capBag`: đổi một hàm thì đổi cả hai. Nâng nhiều là `BulkUpModal` (`upgrade.jsx`) với `bulkPlan`, `bulkUpgrade`, tối đa `BULK_MAX` 20 món, mỗi bước là `upGear` như nâng từng món. Mục test “1.1.7k many at once” canh các việc này; test cần mua hay tháo hết thì gọi `buy`, `take_off`.
+- v1.1.7k: **đòn của quái theo đúng luật hình chiêu** (Ân yêu cầu 01/01/2027). `PXF.FOE` trong `px-fx.js` có 29 kiểu lực, mỗi chiêu của quái là `[ô hình, kiểu, bậc]` trong `skills` của thân (`px-bodies.js`, đầu `px-field.jsx`). Bậc 0 là đòn thường, 1 là đòn có hồi chiêu, 2 là đòn lớn nhất của boss: chỉ bậc 2 làm tối nền (0,26) và có sóng đất, rung nhẹ hơn chiêu cùng bậc của người chơi. Màu luôn lấy từ hệ của con quái. Chiêu không đánh ai (`mult` 0) dùng kiểu `gather`. Thêm quái thì điền đủ số chiêu, mục test “1.1.7k” canh.
+- v1.1.7k: quái vừa dùng chiêu nào thì hỏi `foeSkillOf` (`frames.jsx`). Boss mùa không có hồi chiêu nên trước đó lượt nào cũng vẽ thành chiêu đầu.
+- v1.1.7k: **túi đồ và kho công pháp ở máy tính, máy tính bảng sắp như điện thoại**: thanh đầu có hai trang và nút Lọc (`FilterBtn`), hàng sáu loại trang bị (`.bag-qs`), lưới, chân ghi bụi. Chỉ lưới cuộn. Bộ lọc, đặt lại và Dọn túi nằm sau nút Lọc; test phải gọi `open_filters(P)` trước. Kiểu nằm cuối `px-cell.css`.
+- v1.1.7k: màu độ hiếm ở Giấy Dó có bộ `--rf` riêng (cuối `px-cell.css`), tương phản với giấy từ 3 trở lên.
+- v1.1.7k: lề phía không có tai thỏ là 32 px trở lên (`safe.css`), vì góc bo của màn hình iPhone cắt mất góc khung khi lề 20 px.
 
 - v1.1.7j: **công pháp dung hợp có hình và tiếng của cả hai công pháp** (Ân duyệt mức đầy đủ 01/01). Chiêu giữ nguyên hình của công pháp chính; công pháp phụ hiện ở hai màu sáng nhất (`two`), một dấu trên mỗi kẻ bị trúng (`SEAL`, tự dung hợp thì `MASTER`), tụ lực trước chiêu 3 (`CHARGE`) và một lớp tiếng (`touch` trong `audio.js`). `skillSub(m)` cho biết công pháp phụ. Thêm công pháp mới thì thêm một `SEAL`, mọi cặp dùng chung. Hình chính đổi thì T2 tự đổi theo, nhưng **phải xem lại `SEAL`** cho cùng một ý.
 - v1.1.7j: trang Dung hợp có ô xem thử ba chiêu (`FusionTry` trong `arts.jsx`, sân nhỏ `data-bare`).

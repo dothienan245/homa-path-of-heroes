@@ -35,9 +35,11 @@ function battleMarks(a,b){
   // enemies strike with claws; a rival is a person and strikes with its own art, the picture turned towards you
   if(b.enemies.some(isRival)){const g=b.enemies.find(isRival).id,his=skillUsed(b.ghost?.martial?.moves,a._fx?.sk?.e,b._fx?.sk?.e),k=skillPic(his),hit=[...((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield")?["p"]:[]),...(up("clone")?["clone"]:[])];
     if(k)o.push(...skillMarks(k,hit,"p",g,null).map(m=>({...m,turn:1,late,by:g,miss:!hit.length,sub:skillSub(his)})))}
-  else{const by=strikers(a,b),go=new Set(),blow=(u,ids)=>{const E=ids.map(id=>b.enemies.find(e=>e.id===id)).filter(Boolean),ks=[...new Set(E.map(e=>blowPic(e.defId)))].slice(0,2);E.forEach(e=>go.add(e.id));(ks.length?ks:["foe"]).forEach((k,i)=>{const F=E.filter(e=>blowPic(e.defId)===k).map(e=>bodyOf(e.defId)[0]).sort((a,b)=>FRAMES[b].hit-FRAMES[a].hit);o.push({u,k,l:"hit",late,go:E.length>0,nth:i,by:F[0]})})};
+  else{const by=strikers(a,b),go=new Map(),blow=(u,ids)=>{const E=ids.map(id=>b.enemies.find(e=>e.id===id)).filter(Boolean),ks=[...new Set(E.map(e=>blowPic(e.defId)))].slice(0,2);E.forEach(e=>go.set(e.id,[...(go.get(e.id)||[]),u]));(ks.length?ks:["foe"]).forEach((k,i)=>{const F=E.filter(e=>blowPic(e.defId)===k).map(e=>bodyOf(e.defId)[0]).sort((a,b)=>FRAMES[b].hit-FRAMES[a].hit);o.push({u,k,l:"hit",late,go:E.length>0,nth:i,by:F[0]})})};
     if((b._statDmgReceived||0)>(a._statDmgReceived||0)||up("shield"))blow("p",by.p);if(up("clone"))blow("clone",by.clone);
-    [...go].forEach((u,i)=>o.push({u,l:"go",late,at:i,art:b.enemies.find(e=>e.id===u).defId}))}
+    // v1.1.7k: a turn spent on itself (a buff, healing, the open ring) is seen too: the enemy gathers its strength
+    b.enemies.forEach(e=>{const w=a.enemies.find(x=>x.id===e.id),sk=e.hp>0&&w&&!go.has(e.id)&&(b._enemyTurns?.[e.id]||0)>(a._enemyTurns?.[e.id]||0)&&e.skills?.[foeSkillOf(w,e)];if(sk&&!sk.mult)go.set(e.id,[])});
+    [...go].forEach(([u,on],i)=>o.push({u,l:"go",late,at:i,on,art:b.enemies.find(e=>e.id===u).defId}))}
   const x=markIds(playerEffects(a)),y=markIds(playerEffects(b)),healed=(b._statHealed||0)-(a._statHealed||0),guard=(b.shield||0)-(a.shield||0)+(q.shield||0)-(p.shield||0);   // what enemies have already taken from a new shield counts too
   const me=up("skip")?"stun":markNew(MARK_DOWN,x,y)?"down":guard>=b.maxHp*.01?"shield":healed>=b.maxHp*.04?"heal":markMore(MARK_UP,x,y)?"up":null;   // a trickle of regeneration is no event
   if(me&&!(o.some(m=>m.u==="p"&&m.l==="self")&&["up","shield"].includes(me)))o.push({u:"p",k:me,l:"state"});   // a skill that raises a wall already shows the shield

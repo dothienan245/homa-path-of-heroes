@@ -84,7 +84,7 @@ function ItemsList({run,onUse,locked}){
       <span className="item-ic big"><ItIc k={r.k} icon={r.icon}/></span><span className="item-n"><b>{r.name}</b><span className="fs-xs c-2">{r.where}</span></span>
       <span className="item-c">{`×${r.n}`}</span>{r.act?<button className="btn btn--sm" onClick={r.act.f}>{r.act.l}</button>:<span className="item-pad"/>}
     </div>)}
-    <div className="inset item-row"><span className="item-ic big">⚒</span><span className="item-n"><b>Upgrade dust</b><span className="fs-xs c-2">Raises gear</span></span>
+    <div className="inset item-row item-dust"><span className="item-ic big">⚒</span><span className="item-n"><b>Upgrade dust</b><span className="fs-xs c-2">Raises gear</span></span>
       <span className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore?.[sl.id]||0}</span>)}</span></div>
   </div>;
 }
@@ -133,9 +133,15 @@ function FilterSheet({title,shown,total,dirty,onReset,onClose,children}){const r
       <div className="sheet-b">{children}</div>
       <div className="fsheet-f"><button className="btn" disabled={!dirty} onClick={onReset}>↺ Reset filters</button><button className="btn btn--primary f1" onClick={onClose}>{`Show ${shown} of ${total}`}</button></div>
     </aside></div>,document.body)}
+// v1.1.7k: the six kinds of gear in one row, each with how many pieces it holds; a second press shows all kinds again
+function SlotSeg({value,count,onPick}){return <div className="seg bag-qs" role="group" aria-label="Filter by type">{OPT.slot(count).map(o=><button key={o.v} className={`btn btn--sm${value===o.v?" is-sel":""}`} aria-pressed={value===o.v} aria-label={o.l} title={o.l} data-none={o.v!=="all"&&!count[o.v]?1:undefined} onClick={()=>onPick(value===o.v?"all":o.v)}>
+    {o.v==="all"?<span>All</span>:<React.Fragment><span className="ico" data-notr aria-hidden="true">{SLOT_ICON[o.v]}</span><span className="bag-qn" data-notr>{count[o.v]||0}</span></React.Fragment>}</button>)}</div>}
+// v1.1.7k: the one button that folds the filters of a store away, for gear and for arts; the number says how many of them are at work
+function FilterBtn({phone,open,dirty,n,onClick}){return <button className={`btn btn--sm bag-fb${phone?dirty?" is-sel":"":open?" is-sel":dirty?" is-on":""}`} aria-haspopup={phone?"dialog":undefined} aria-expanded={open} aria-label="Filter and sort" onClick={onClick}>
+    <span>☰</span><span>Filter</span>{n>0&&<b className="bag-fn">{n}</b>}</button>}
 // v1.1.4c: a long bag is drawn in portions. The first one fills the view in the frame the tab opens, the rest follows in the next moments
 function usePortions(n,first=42,step=36){const[k,setK]=useState(first);useEffect(()=>{if(k>=n)return;const t=setTimeout(()=>setK(k+step),k===first?200:24);return()=>clearTimeout(t)},[k,n]);return Math.max(k,first)}
-function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,onUnequipSlot,onSelChange,onAutoDis}){
+function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,locked,setHoverEquip,onSelectForUpgrade,onUnequipSlot,onSelChange,onAutoDis,onBulkUp}){
   const[tab,setTab]=useState("all");const[sellR]=useState("uncommon");const[sortMode,setSortMode]=useState("rarity");
   const{inventory}=run;
   const[subF,setSubF]=useState([]);const[mainF,setMainF]=useState("");   // v1.1.3h: main stat and substat are two filters, both always there
@@ -155,8 +161,8 @@ function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,
   // v1.1.2b: one button puts every filter and the sort back to the start
   const filtered0=tab!=="all"||rarF||setF||mainF||subF.length||sortMode!=="rarity";
   const resetF=()=>{setTab("all");setRarF("");setSetF("");setMainF("");setSubF([]);setSortMode("rarity");setSelInvIdx(-1)};
-  const resetBtn=<button className="btn btn--sm" disabled={!filtered0} onClick={resetF} title="Show everything again, sorted by rarity">↺ Reset filters</button>;
-  const phone=useMedia(PHONE_Q);const[fOpen,setFOpen]=useState(false);
+  const resetBtn=<button className="btn btn--sm" disabled={!filtered0} onClick={resetF} aria-label="↺ Reset filters" title="Show everything again, sorted by rarity">↺</button>;
+  const phone=useMedia(PHONE_Q);const[fOpen,setFOpen]=useState(false);useEffect(()=>setFOpen(false),[phone]);   // the open panel of a large window is no open sheet on a small one
   const nFilt=[tab!=="all",mainF,...subF,rarF,setF].filter(Boolean).length;
   // a type whose pieces cannot have the chosen main stat clears that filter, so the list never goes empty by itself
   const mainsOf=t=>t==="all"?null:SLOT_MAIN[t]||[];const pickType=v=>{setTab(v);setSelInvIdx(-1);if(mainF&&v!=="all"&&!mainsOf(v).includes(mainF))setMainF("")};
@@ -180,11 +186,13 @@ function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,
   const setOpts=OPT.set("All sets",{keep:st=>setCount[st.id]||st.id===setF,count:setCount});
   const nItems=inventory.filter(it=>it.type==="special").reduce((a,x)=>a+(x.count||1),0)+(run.pills||[]).length+(run.resetPills||0);
   const nGear=inventory.filter(it=>it.type==="equip").length;
-  const filterBtn=phone&&<button className={`btn btn--sm bag-fb${filtered0?" is-sel":""}`} aria-haspopup="dialog" aria-expanded={fOpen} aria-label="Filter and sort" onClick={()=>setFOpen(true)}>
-    <span>☰</span><span>Filter</span>{nFilt>0&&<b className="bag-fn">{nFilt}</b>}</button>;
+  // v1.1.7k: computers and tablets learn from the phone: two views and one Filter button in the head, the six kinds of gear one press away, everything else folded behind the button
+  const filterBtn=<FilterBtn phone={phone} open={fOpen} dirty={filtered0} n={nFilt-(!phone&&tab!=="all"?1:0)} onClick={()=>setFOpen(phone||!fOpen)}/>;
+  const bulk=onBulkUp&&<button className="btn btn--sm bag-bulk" disabled={locked} aria-label="Upgrade many pieces" title="Upgrade many pieces" onClick={()=>{setSelInvIdx(-1);onBulkUp()}}><span data-notr>⚒</span><span className="ph-x">Upgrade many</span></button>;
+  const dust=<div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>;
   return(<div className="bag" ref={bagRef} onDragOver={ev=>{if(window.__homaDrag?.from==="equip"&&onUnequipSlot)ev.preventDefault()}}
     onDrop={ev=>{const d=window.__homaDrag;if(d?.from==="equip"&&onUnequipSlot){ev.preventDefault();onUnequipSlot(d.idx)}}}>
-    <div className="bag-head"><div className={`seg bag-views${phone?" with-f":""}`} role="tablist">
+    <div className="bag-head"><div className="seg bag-views with-f" role="tablist">
       <button role="tab" aria-selected={view==="gear"} className={`btn btn--sm${view==="gear"?" is-sel":""}`} onClick={()=>setView("gear")}>{`Gear · ${nGear}/${BAG_CAP.equip}`}</button>
       <button role="tab" aria-selected={view==="items"} className={`btn btn--sm${view==="items"?" is-sel":""}`} onClick={()=>{setView("items");setSelInvIdx(-1)}}>{`Items · ${nItems}`}</button></div>{view==="gear"&&filterBtn}</div>
     {view==="items"&&<ItemsList run={run} onUse={onEquip} locked={locked}/>}
@@ -199,9 +207,9 @@ function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,
         :<button className="btn btn--sm" onClick={()=>setShowSell(true)}>🗑 Clear bag</button>}</div>
     </FilterSheet>}
     {view==="gear"&&<React.Fragment>
-      <div className="dust-line"><div className="dust-row">{EQUIP_SLOTS.map(sl=><span key={sl.id} title={sl.name}><span className="ico">{sl.icon}</span> {run.dustStore[sl.id]||0}</span>)}</div>{fresh}</div>
-      {!phone&&<div className="bag-f">
-        <PickList value={tab} onPick={pickType} label="Filter by type" options={OPT.slot(typeCount)}/>
+      {phone?<div className="dust-line">{dust}{fresh||bulk}</div>
+      :<div className="bag-q"><SlotSeg value={tab} count={typeCount} onPick={pickType}/>{fresh}</div>}
+      {!phone&&fOpen&&<div className="bag-f bag-fx">
         <PickList value={mainF} onPick={setMainF} label="Filter by main stat" options={mainOpts}/>
         <PickMulti values={subF} onChange={setSubF} label="Filter by substat" all="Any substat" options={subOpts}/>
         <PickList value={rarF} onPick={setRarF} label="Filter by rarity" options={OPT.rarity("All rarities",rarCount)}/>
@@ -209,7 +217,7 @@ function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,
         <PickList value={sortMode} onPick={setSortMode} label="Sort by" options={[["rarity","Sort: rarity"],["set","Sort: set"],["level","Sort: level"],["gs","Sort: gear score"]].map(([v,l])=>({v,l}))}/>
         {resetBtn}<button className={`btn btn--sm${showSell?" is-sel":""}`} onClick={()=>setShowSell(!showSell)}>🗑 Clear bag</button>
       </div>}
-      {!phone&&showSell&&<CleanBar run={run} locked={locked} init={{type:tab,sets:setF?[setF]:[],max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>}
+      {!phone&&fOpen&&showSell&&<CleanBar run={run} locked={locked} init={{type:tab,sets:setF?[setF]:[],max:sellR}} onRun={onBulkSell} onAutoDis={onAutoDis} onClose={()=>setShowSell(false)}/>}
     </React.Fragment>}
     {view==="gear"&&(filtered.length===0?<div className="bag-empty">{(nGear?"No gear matches these filters.":"Your bag is empty. Clear waves in Story or Endless to find gear.")}</div>
     :<div className="bag-grid">
@@ -245,5 +253,6 @@ function InvPanel({run,fresh,onEquip,onDismantle,onBulkSell,onToggleLockInv,tip,
             return ck&&codexIndex().map[ck]?<button onClick={()=>openCodex(ck)} className="btn btn--s det-bk" title="Encyclopedia" aria-label="Encyclopedia">📖</button>:null})()}
         </div>
       </div>)})()}
+  {!phone&&selInvIdx<0&&<div className="bag-ft"><span className="fs-sm c-2">Upgrade dust</span>{dust}{bulk}</div>}
 </div>)}
 

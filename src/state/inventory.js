@@ -25,6 +25,22 @@ function capBag(s,keep=[]){const own=kitIds(s);let r=s,n=0;for(const type of["eq
     const out=r.inventory.filter(it=>it.type===type&&!it.locked&&!keep.includes(it.id)&&!own.has(it.id)).sort((a,b)=>keepRank(a)-keepRank(b)).slice(0,over);if(!out.length)continue;
     const ids=new Set(out.map(x=>x.id));n+=out.length;r=takeApart({...r,inventory:r.inventory.filter(it=>!ids.has(it.id))},out)}
   return n?{...r,_apart:(r._apart||0)+n}:r}
+// v1.1.7k: what n more pieces would do to the bag, asked before they are bought: room = free places, out = the pieces that would be taken apart, in that order, most = how many can come in at all
+// (locked pieces and both loadouts never make room)
+function bagPlan(s,type,n){const own=kitIds(s),have=bagCount(s,type),out=(s.inventory||[]).filter(it=>it.type===type&&!it.locked&&!own.has(it.id)).sort((a,b)=>keepRank(a)-keepRank(b)),room=Math.max(0,BAG_CAP[type]-have);
+  return{have,room,out:out.slice(0,Math.max(0,have+n-BAG_CAP[type])),most:room+out.length}}
+// v1.1.7k: many pieces raised at once, at most BULK_MAX. In the order they were chosen each goes as far as its dust lasts: {list: [{id, slot, from, to, want}], use, need: dust by kind}. The steps are those of a single
+// upgrade (upGear), so a piece ends up the same either way
+const BULK_MAX=20;
+function bulkPlan(s,ids,to){const by=new Map([...s.equips,...s.inventory].filter(x=>x&&x.type==="equip").map(x=>[x.id,x])),left={...s.dustStore},use={},need={};
+  const list=ids.slice(0,BULK_MAX).map(id=>by.get(id)).filter(Boolean).map(e=>{const from=e.level||0,want=Math.max(from,Math.min(to,RARITY_CONFIG[e.rarity]?.maxLv||15));let lv=from;
+    for(let l=from+1;l<=want;l++){const c=DUST_COST[l];need[e.slot]=(need[e.slot]||0)+c;if(lv===l-1&&(left[e.slot]||0)>=c){left[e.slot]-=c;use[e.slot]=(use[e.slot]||0)+c;lv=l}}
+    return{id:e.id,slot:e.slot,from,to:lv,want}});
+  return{list,use,need,n:list.filter(x=>x.to>x.from).length}}
+function bulkUpgrade(s,ids,to){const p=bulkPlan(s,ids,to),go=new Map(p.list.filter(x=>x.to>x.from).map(x=>[x.id,x]));if(!go.size)return s;
+  const up=e=>{const x=e&&go.get(e.id);if(!x)return e;let u=e;for(let l=x.from;l<x.to;l++)u=upGear(u)||u;return u};
+  const equips=s.equips.map(up),inventory=s.inventory.map(up),dustStore={...s.dustStore};Object.entries(p.use).forEach(([k,v])=>{dustStore[k]=(dustStore[k]||0)-v});
+  const maxHp=calcMaxHp(equips,s.stage,s.cl||1,s.buffs,s.mastery);return{...s,equips,inventory,dustStore,maxHp,hp:Math.max(1,Math.min(s.hp+(maxHp-s.maxHp),maxHp))}}
 // v1.1.6i — two loadouts. The one that is worn is simply what the hero wears; kit holds the other one as ids: {on: which is worn (0, 1), eq: six ids or null, art}.
 // Its pieces lie in the bag like all others, so both loadouts may share a piece, and an upgrade counts in both. They are never taken apart (kitIds)
 const kitIds=s=>new Set(s.kit?[...(s.kit.eq||[]),s.kit.art].filter(Boolean):[]);

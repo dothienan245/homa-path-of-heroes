@@ -125,33 +125,70 @@ const PXF=(()=>{
  // giữ lại lâu bằng đúng trạng thái: sao quanh đầu, khiên quanh thân
  const KEEP={stun:(T,t,near)=>{const w=max(6,T.hd*.8);for(let i=0;i<3;i++){const a=t*4.4+i/3*TAU;if(sin(a)>0!==near)continue;const x=T.hx+cos(a)*w,y=T.top+sin(a)*w*.28;R(x-1,y,3,1,'#ffd83c');R(x,y-1,1,3,'#fff3a0')}},
   shield:(T,t,near)=>{if(!near)return;const cy=T.g-T.h*.5,rx=T.hw+4,ry=T.h*.56+2;for(let i=0;i<46;i++){const a=i/46*TAU+t*.5;if((i%6)<3)R(T.x+cos(a)*rx,cy+sin(a)*ry,1,1,i%12<3?'#a9bdd2':'#7f9fc0')}}};
- // ---- đòn của quái. u: 0 → 1 là đường bay tới, v: 0 → 1 là lúc trúng
- const claws=(T,v,p)=>{if(v<=0||v>=1)return;const e=E(q(v,0,.35));for(let i=0;i<3;i++){const x=T.x+7-i*6,y=T.y-9+i;L(x,y,x-8*e,y+18*e,p[0],3);L(x,y,x-8*e,y+18*e,i===1?p[4]:p[3],v<.5?2:1)}burst(T.x,T.y,v,8,18,p)};
+ // ---- đòn của quái. u: 0 → 1 là đường bay tới, v: 0 → 1 là lúc trúng, r: bậc của đòn (0 đòn thường, 1 đòn có hồi chiêu, 2 đòn lớn nhất của boss)
+ // v1.1.7k: theo đúng luật hình chiêu ở trên. Vẽ lực, không vẽ răng, vuốt, mũi tên, gai đá hay sóng nước; màu luôn là màu hệ của con quái; đòn lớn thì to và sáng hơn, nhưng không đòn nào nổi bằng chiêu 3 của người chơi
+ const hitB=(T,v,p,r,o={})=>{burst(T.x,T.y,v,[8,12,17][r],[18,23,31][r],p,{z:3+r*.5,...o});if(r>1)wave(T.x,T.g,v,64,p,3)};
+ const loop=(x,y,rx,ry,a,p,k=1,near=1)=>{const n=round(rx*2.6);for(let i=0;i<n;i++){const b=i/n*TAU+a;if((i%9)>6||k<1&&BA[i&15]>=k*16)continue;const s=sin(b)>0===!!near;R(x+cos(b)*rx-1,y+sin(b)*ry-1,2,2,p[s?i%9<2?4:3:1])}};
+ const streak=(x0,y0,x1,y1,k,l,p,w=2)=>{const a=max(0,k-l),P=z=>[mix(x0,x1,z),mix(y0,y1,z)];if(k<=0)return;L(...P(a),...P(k),p[1],w+1);L(...P(mix(a,k,.3)),...P(k),p[2],w);L(...P(mix(a,k,.65)),...P(k),p[4],max(1,w-1))};
  const FOE={
-  arrow:(A,T,u,v,p)=>{if(u>0&&u<1){const x=mix(A.x,T.x+3,u),y=mix(A.y,T.y,u)-sin(PI*u)*5;L(x+9,y-(1-u)*1.5+.5,x,y,'#9a6a40');R(x-2,y-1,3,2,'#dcecf4');R(x+8,y-1,3,1,p[3]);R(x+8,y+1,3,1,p[2]);for(let i=0;i<4;i++)R(x+13+i*5,y,3,1,p[1])}if(v>0&&v<1){burst(T.x,T.y,v,9,20,p);if(v<.7)L(T.x+7,T.y-2,T.x,T.y,'#9a6a40')}},
-  rain:(A,T,u,v,p)=>{const s=u*.6+v*.7;for(let i=0;i<11;i++){const k=q(s,.12+i*.045,.42+i*.045),gx=T.x-15+rnd(i,3)*30,gy=T.g-2+rnd(i,4)*4;if(k>0&&k<1){const x=gx+26*(1-k),y=gy-92*(1-k);L(x+3,y-8,x,y,'#9a6a40');R(x-1,y,2,2,'#dcecf4');R(x+3,y-10,2,2,p[3])}else if(k>=1&&s<1.25){L(gx+2,gy-6,gx,gy,'#6d442a');R(gx+2,gy-7,2,2,p[3])}}burst(T.x,T.y,v,8,20,p)},
-  bash:(A,T,u,v)=>{const p=['#24323e','#46606f','#7793a3','#a9c0c9','#cbd9dd'];if(u>0&&u<1)for(let j=0;j<3;j++){const x=mix(A.x-6,T.x+10,u)+j*6;for(let i=-6+j;i<=6-j;i++)R(x+abs(i)*.7,mix(A.y,T.y,u)+i*1.7,2,2,p[3-j])}if(v>0&&v<1){ring(T.x+4,T.y,E(v)*17,p[4],2,1-v);rays(T.x+4,T.y,7,5+v*8,9+E(v)*13,p,.3,1);burst(T.x+4,T.y,v,8,20,p)}},
-  cleave:(A,T,u,v)=>{const p=['#24323e','#46606f','#7793a3','#a9c0c9','#cbd9dd'];if(u>0&&u<1)cres(mix(A.x+4,T.x+22,u),mix(A.y,T.y,u),17,PI*.62,PI*1.38,6,p);if(v>0&&v<1){cres(T.x+9,T.y+2,24,-1.7,-1.7-2.9*E(q(v,0,.4)),9*(1-v),p);burst(T.x,T.g-2,v,10,22,p,{a:-PI/2,w:2.4,g:22})}},
-  breath:(A,T,u,v,p)=>{const k=E(q(u,.35,1)),f=1-q(v,.55,1);if(k<=0||f<=0)return;const n=round(hypot(T.x-A.x,T.y-A.y)/1.5);for(let i=0;i<n*k;i++){const z=i/n,x=mix(A.x,T.x-6,z),y=mix(A.y,T.y+3,z),w=(2+z*11+sin(i*.8-v*40-u*30)*1.4)*f;for(let j=-w;j<=w;j+=1){const d=abs(j)/w;R(x,y+j,2,1,p[d<.34?4:d<.64?3:d<.86?2:1])}}if(v>0)burst(T.x,T.y,v,16,28,p,{z:4})},
-  wave:(A,T,u,v,p)=>{const k=u*.62+v*.38,x=mix(A.x+16,T.x-34,k),y=T.g+4,f=min(1,k*5)*(1-q(v,.75,1));if(k<=0||f<=0)return;const p1=['#14486e','#2a7aa6','#54b0d0','#a4e2ea','#fff'];for(let i=0;i<58;i++){const H=(i<8?34*(.4+.6*(i/8)**.5):34*(1-(i-8)/50)**1.4+3)*f+sin(i*.4+k*40)*1.4,xx=x+i;R(xx,y-H,1,H,p1[1]);R(xx,y-H,1,H*.42,p1[2]);R(xx,y-H,1,2,p1[i<24?4:3]);if((i+floor(k*70))%9<2)R(xx,y-H*.6,1,H*.3,p1[3])}for(let i=0;i<=16;i++){const a=PI-(-1.9+i/16*3.4);disc(x+4+cos(a)*12*f,y-34*f+10+sin(a)*10*f,2.2,p1[i%3?4:3])}for(let i=0;i<14;i++){const z=(k*5+rnd(i))%1;R(x-3-z*12*rnd(i,2),y-30+z*28-9*sin(PI*z),2,2,p1[3+i%2])}},
-  slam:(A,T,u,v,p)=>{const p1=['#14486e','#2a7aa6','#54b0d0','#a4e2ea','#fff'];const n=9;for(let i=0;i<n;i++){const z=i/(n-1),k=q(u*.7+v*.5,.25+z*.42,.6+z*.42);if(k>0&&k<1){const x=mix(A.x,T.x,z);burst(x,T.g,k,7,17,p1,{a:-PI/2,w:1.6,g:20,s:i+1});const H=13*sin(PI*k),w=4;poly([[x-w,T.g],[x+w,T.g],[x-1,T.g-H]],p1[1]);poly([[x-w+2,T.g],[x+w-1,T.g],[x-1,T.g-H*.8]],p1[2]);R(x-1,T.g-H,1,H*.5,p1[4])}}claws(T,v,p1)},
-  claw:(A,T,u,v,p)=>claws(T,v,p),
-  // cắn: hai hàm răng khép lại
-  bite:(A,T,u,v,p)=>{if(v<=0||v>=1)return;const k=E(q(v,0,.3)),g=9*(1-k),f=v<.6;if(f)for(const s of[-1,1])for(let i=0;i<5;i++){const x=T.x-10+i*5,y=T.y+s*(g+1);poly([[x-2.4,y+s*7],[x+2.4,y+s*7],[x,y]],p[4]);L(x-2.4,y+s*7,x+2.4,y+s*7,p[1],1)}burst(T.x,T.y,q(v,.2,1),9,18,p)},
-  // cầu khí bay tới
-  bolt:(A,T,u,v,p)=>{if(u>0&&u<1){const x=mix(A.x,T.x+4,u),y=mix(A.y,T.y,u)-sin(PI*u)*6;for(let i=1;i<7;i++)R(x+i*3+rnd(i,1)*2,y-2+rnd(i,2)*4-i*.2,2,2,p[max(1,3-(i>>1))]);R(x-3,y-2,7,5,p[2]);R(x-2,y-3,5,7,p[2]);R(x-2,y-2,5,5,p[3]);R(x-1,y-1,3,3,p[4])}if(v>0){burst(T.x,T.y,v,12,22,p);ring(T.x,T.y,E(v)*13,p[3],2,1-v)}},
-  // lưỡi gió
-  gust:(A,T,u,v,p)=>{if(u>0&&u<1)for(let j=0;j<2;j++)cres(mix(A.x,T.x+16,u)+j*9,mix(A.y,T.y,u),13-j*3,PI*.68,PI*1.32,4,p);if(v>0&&v<1){const e=E(q(v,0,.4));for(let i=0;i<3;i++)L(T.x+13,T.y-8+i*8,T.x+13-28*e,T.y-10+i*8,p[i===1?4:3],v<.5?2:1);burst(T.x,T.y,v,8,20,p)}},
+  // xuyên: một tia lực nhọn đi xuyên qua, để lại hai vòng khí bị xé
+  pierce:(A,T,u,v,p,r)=>{if(u>0&&v<=0){streak(A.x,A.y,T.x,T.y,u,.42,p,2+r);for(const d of[.1,.22]){const k=u-d;if(k>.05)ring(mix(A.x,T.x,k),mix(A.y,T.y,k),1.6,p[3],1,1-d*3,5-d*9)}}if(v>0&&v<1){if(v<.55)streak(T.x+8,T.y,T.x-34,T.y+(T.y-A.y)*.3,E(q(v,0,.3)),.8,p,2);ring(T.x,T.y,2+E(v)*5,p[3],2,1-v,4+E(v)*15);hitB(T,v,p,r)}},
+  // mưa lực: nhiều tia rơi chéo, mỗi tia nở một vòng nhỏ trên đất
+  rain:(A,T,u,v,p,r)=>{const s=u*.55+v*.75,n=11+r*4;for(let i=0;i<n;i++){const t0=.08+i*.5/n,k=q(s,t0,t0+.3),gx=T.x-19+rnd(i,3)*38,gy=T.g-2+rnd(i,4)*4,h=q(s,t0+.28,t0+.6);if(k>0&&k<1)streak(gx+30,gy-96,gx,gy,k,.28,p,2);if(h>0&&h<1)ring(gx,gy,2+E(h)*8,p[3],1,1-h,.6+E(h)*2)}if(v>0)hitB(T,v,p,r)},
+  // đẩy: bức tường khí ép tới
+  push:(A,T,u,v,p,r)=>{if(u>0&&v<=0){const x=mix(A.x-4,T.x+15,u*u),y=mix(A.y,T.y,u);for(let j=2;j>=0;j--)cres(x+13+j*7,y,15-j*2+r*2,PI-.95,PI+.95,(6-j*1.6)*min(1,u*3),p)}if(v>0&&v<1){const e=E(v);ring(T.x,T.y,4+e*(13+r*4),p[4],2,1-v,7+e*(18+r*4));for(let i=0;i<5;i++)L(T.x-6-e*10,T.y-12+i*6,T.x-10-e*26,T.y-12+i*6,p[2+i%2],v<.4?2:1);hitB(T,v,p,r,{a:PI,w:2.6})}},
+  // ép: lực dồn thẳng từ trên xuống, đất nứt dưới chân
+  press:(A,T,u,v,p,r)=>{const w=9+r*3;if(u>0&&v<=0)for(let i=0;i<7;i++){const x=T.x-w+i*w/3,k=q(u,rnd(i)*.4,1);if(k>0)L(x,T.g-92+k*26,x,T.g-84+k*40,p[1+i%3],2)}if(v>0&&v<1){if(v<.6){const z=1-v/.6;pillar(T.x,T.g-96,w*1.3*z,T.g,w*z,p[1],.8*z);pillar(T.x,T.g-96,w*.7*z,T.g,w*.7*z,p[3],z);pillar(T.x,T.g-96,2*z,T.g,3*z,p[4],z)}for(let i=0;i<6;i++)if(v<.8)crack(T.x,T.g,(i<3?0:PI)+(i%3-1)*.3,20+r*8,min(1,v*4),p[i%2?3:2],v<.4?2:1,i+2);ring(T.x,T.g,E(v)*(22+r*10),p[3],2,1-v,E(v)*(6+r*2));hitB(T,v,p,r,{a:-PI/2,w:2.6,g:20})}},
+  // quét: một đường khí dài sát đất
+  sweep:(A,T,u,v,p,r)=>{if(u>0&&v<=0)cres(mix(A.x+4,T.x+24,u),T.g-9,19,PI*.66,PI*1.34,6,p);if(v>0&&v<1){const e=E(q(v,0,.45));cres(T.x+6,T.g-11,31+r*3,-.5,-.5-3.1*e,9*(1-v),p,.52);ring(T.x,T.g,8+e*24,p[2],1,1-v,2+e*6);hitB(T,v,p,r,{a:-PI/2,w:2.4,g:22})}},
+  // chém: một vệt lớn
+  slash:(A,T,u,v,p,r)=>{if(v<=0||v>=1)return;cres(T.x+10,T.y,23+r*3,-1.9,-1.9-2.8*E(q(v,0,.38)),(8+r*2)*(1-v),p);hitB(T,v,p,r)},
+  // hai nhát chéo nhau, tới từ phía sau
+  cross:(A,T,u,v,p,r)=>{if(v<=0||v>=1)return;[[0,-1],[.16,1]].forEach(([a,s])=>{const k=q(v,a,a+.5);if(k<=0||k>=1)return;const e=E(q(k,0,.4)),w=4*(1-k),x=T.x-23*s,y=T.y-19;poly([[x,y],[x+46*s*e+w,y+38*e],[x+46*s*e-w,y+38*e]],p[2]);L(x,y,x+46*s*e,y+38*e,p[4],k<.5?2:1)});hitB(T,q(v,.1,1),p,r)},
+  // xé: một cú vung có hai luồng gió bám theo, cùng tâm, dài ngắn khác nhau
+  rend:(A,T,u,v,p,r)=>{if(v<=0||v>=1)return;const x=T.x+21,y=T.y+3;cres(x,y,24+r*3,-1.5,-1.5-2.9*E(q(v,0,.34)),(7+r*2)*(1-v),p);const k=q(v,.06,.5),z=q(v,.14,.62);if(k>0&&k<1)cres(x,y,15,-1.8,-1.8-2.1*E(k),3*(1-k),p);if(z>0&&z<1)cres(x,y,32+r*3,-2.1,-2.1-1.7*E(z),2.6*(1-z),p);hitB(T,v,p,r)},
+  // kẹp: hai khối lực lao vào nhau theo đường chéo rồi nổ ở giữa
+  clash:(A,T,u,v,p,r)=>{const k=v>0?1:q(u,.35,1),d=27*(1-k*k);if(k>0&&v<.16)for(const s of[1,-1]){const a=s>0?PI*.78:-PI*.22;dart(T.x-cos(a)*(d+1),T.y-sin(a)*(d+1),a,19+r*3,5+r,p,3)}if(v>0&&v<1){if(v<.45)star(T.x,T.y,(10+r*4)*(1-v*2),p);if(v<.7)for(const s of[1,-1]){const e=E(v)*17;L(T.x+s*(3+e*.7),T.y+s*(2+e*.5),T.x+s*(7+e),T.y+s*(5+e*.72),p[3],v<.4?2:1)}hitB(T,v,p,r)}},
+  // hai tia song song đâm chếch xuống
+  twin:(A,T,u,v,p,r)=>{for(const s of[-4,4]){if(u>0&&v<=0)streak(A.x,A.y+s,T.x+s*.4,T.y+s,u,.36,p,2);if(v>0&&v<.5)streak(T.x+12,T.y+s-5,T.x-13,T.y+s+5,E(q(v,0,.28)),.9,p,2)}if(v>0&&v<1){for(let i=0;i<7;i++){const k=q(v,.12+i*.05,.7+i*.04);if(k>0&&k<1)R(T.x-9+rnd(i,3)*18,T.y+4+k*k*(T.g-T.y-4),2,3,p[2+i%2])}hitB(T,v,p,r)}},
+  // siết: các vòng khí thắt lại quanh thân
+  coil:(A,T,u,v,p,r)=>{const k=min(1,u*.55+q(v,0,.35)*.45);if(u<=0||v>=1)return;const f=1-q(v,.6,1),H=T.h||32;for(let j=0;j<4;j++){const g=E(q(k,j*.08,.76+j*.08)),rx=mix(36,T.hw+3,g);loop(T.x,T.g-4-j*H*.25,rx,rx*.3,k*5+j,p,f*min(1,k*3))}if(v>.3)ring(T.x,T.y,T.hw+E(q(v,.3,1))*(13+r*5),p[4],2,1-q(v,.3,1));if(v>.25)hitB(T,q(v,.25,1),p,r)},
+  // ám: khí lạnh dâng lên từ đất, dồn vào người
+  haunt:(A,T,u,v,p,r)=>{const s=u*.6+v*.55,n=13+r*5;disc(T.x,T.g,20+r*5,p[0],.55*min(1,u*3)*(1-q(v,.6,1)),5+r);for(let i=0;i<n;i++){const k=q(s,i*.5/n,i*.5/n+.5);if(k<=0||k>=1)continue;const a=rnd(i,2)*TAU,d=(25+r*6)*(1-k*k),y=T.g-k*(T.h||32)*(.35+.5*rnd(i,5)),x=T.x+cos(a+k*2.4)*d;for(let j=0;j<5;j++)R(x+sin(j*.9+k*9+i)*1.4,y+j*3*(1-k*.4)+sin(a)*3*(1-k),j<2?2:1,3,p[max(1,3-(j>>1))])}if(v>0)hitB(T,v,p,r)},
+  // dội: vòng chấn động lan sát đất từ con quái
+  pulse:(A,T,u,v,p,r)=>{const s=u*.72+v*.5,D=abs(A.x-T.x)+12;for(let j=0;j<2+(r>1);j++){const k=q(s,j*.14,.72+j*.14);if(k>0&&k<1){ring(A.x,T.g-2,6+k*D,p[3-j%2],3-j%2,(1-k*.55)*.9,3+k*D*.13);ring(A.x,T.g-2,3+k*D*.94,p[1],2,.5*(1-k),2+k*D*.12)}}if(v>0&&v<1){for(let i=0;i<5+r*2;i++){const k=q(v,i*.04,.55+i*.04);if(k>0&&k<1)R(T.x-14+rnd(i,2)*28,T.g-k*26,2,6*(1-k)+1,p[2+i%3])}hitB(T,v,p,r)}},
   // tiếng thét: các vòng cung lan ra
-  wail:(A,T,u,v,p)=>{const s=u*.6+v*.5;for(let j=0;j<4;j++){const k=q(s,j*.12,j*.12+.62);if(k<=0||k>=1)continue;const x=mix(A.x,T.x-4,k),r=5+k*15;for(let a=-.95;a<=.95;a+=.1)R(x-cos(a)*r*.36,mix(A.y,T.y,k)+sin(a)*r,1,2,p[j%2?3:4])}if(v>0)burst(T.x,T.y,v,8,16,p)},
-  // hút máu: hạt sáng chạy ngược về phía quái
-  drain:(A,T,u,v,p)=>{if(v<=0){return}for(let i=0;i<16;i++){const k=q(v,i*.03,.5+i*.03);if(k<=0||k>=1)continue;const x=mix(T.x+(rnd(i,1)-.5)*12,A.x,k),y=mix(T.y+(rnd(i,2)-.5)*16,A.y,k)-sin(PI*k)*(5+rnd(i,3)*9);R(x,y,2,2,p[i%3?3:4])}burst(T.x,T.y,v,7,12,p)},
-  // nện đất: đá nhọn trồi lên dọc đường
-  quake:(A,T,u,v,p)=>{const p1=['#1a1a1c','#3c3c40','#66656a','#97959a','#cfcbc8'],n=8;for(let i=0;i<n;i++){const z=i/(n-1),k=q(u*.6+v*.55,.2+z*.42,.62+z*.42);if(k<=0||k>=1)continue;const x=mix(A.x,T.x,z),H=(6+z*8)*sin(PI*k),w=4+z*2;poly([[x-w,T.g+1],[x+w,T.g+1],[x+1,T.g-H]],p1[1]);poly([[x-w+2,T.g+1],[x+1,T.g+1],[x+1,T.g-H]],p1[3]);burst(x,T.g,k,5,13,p1,{a:-PI/2,w:1.8,g:18,s:i+2})}if(v>0)burst(T.x,T.y,v,8,18,p)},
+  wail:(A,T,u,v,p,r)=>{const s=u*.6+v*.5,z=1+r*.3;for(let j=0;j<4+r;j++){const k=q(s,j*.11,j*.11+.6);if(k<=0||k>=1)continue;const x=mix(A.x,T.x-4,k),c=(5+k*15)*z;for(let a=-.95;a<=.95;a+=.1/z)R(x-cos(a)*c*.36,mix(A.y,T.y,k)+sin(a)*c,r>1?2:1,2,p[j%2?3:4])}if(v>0)hitB(T,v,p,r)},
+  // màn khí: cuộn tới rồi phủ quanh người
+  mist:(A,T,u,v,p,r)=>{const n=20+r*6;for(let i=0;i<n;i++){const k=q(u,i*.02,.55+i*.02),f=1-q(v,.25+rnd(i,8)*.35,.75+rnd(i,8)*.25);if(k<=0||f<=0)continue;const a=rnd(i,2)*TAU,d=8+rnd(i,3)*17,x=mix(A.x,T.x+cos(a)*d,E(k)),y=mix(A.y,T.y+5+sin(a)*d*.75-v*9,E(k));disc(x,y,(2.5+rnd(i,4)*3.5)*(.5+.5*k)*f,p[1+i%3],.42+.2*(i%2))}if(v>0)hitB(T,v,p,r)},
+  // cầu khí bay tới
+  bolt:(A,T,u,v,p,r)=>{const z=1+r*.45;if(u>0&&v<=0){const x=mix(A.x,T.x+4,u),y=mix(A.y,T.y,u)-sin(PI*u)*(6+r*7);for(let i=1;i<8;i++)R(x+i*3*z+rnd(i,1)*2,y-2+rnd(i,2)*4*z-i*.2*(1+r),2*z,2*z,p[max(1,3-(i>>1))]);disc(x,y,4*z,p[2]);disc(x,y,2.7*z,p[3]);disc(x-.5,y-.5,1.4*z,p[4])}if(v>0&&v<1){ring(T.x,T.y,E(v)*13*z,p[3],2,1-v);hitB(T,v,p,r)}},
+  // bừng sáng: ánh sáng nở ra từ con quái rồi quét qua người
+  flare:(A,T,u,v,p,r)=>{const D=hypot(T.x-A.x,T.y-A.y),f=1-q(v,0,.5);if(u>0&&f>0){disc(A.x,A.y,(5+r*7)*E(u)*f,p[2],.7);disc(A.x,A.y,(3+r*4.5)*E(u)*f,p[4]);rays(A.x,A.y,8+r*4,(8+r*8)*E(u),(12+r*14)*E(u)*f,p,.2+u*.5,1+(r>1))}const k=u*.75+v*.35;if(k>.1&&k<.93){const c=D*k/.75,a0=Math.atan2(T.y-A.y,T.x-A.x);for(let a=-.55;a<=.55;a+=1.3/max(8,c))R(A.x+cos(a0+a)*c,A.y+sin(a0+a)*c,2,2,p[abs(a)<.3?4:3])}if(v>0&&v<1){rays(T.x,T.y,7+r*2,4+v*9,9+E(v)*(13+r*5),p,.3,1);hitB(T,v,p,r)}},
+  // hoả trụ: lửa bốc lên từng cột, chạy tới chân người
+  blaze:(A,T,u,v,p,r)=>{const s=u*.55+v*.6,n=7;for(let i=0;i<n;i++){const z=i/(n-1),k=q(s,z*.5,z*.5+.5);if(k<=0||k>=1)continue;fire(mix(A.x-6,T.x,z),T.g+(i%2)*2,(9+z*(15+r*5))*sin(PI*k),s,p,3+z*(2+r),i*1.7)}if(v>0){ring(T.x,T.g,E(v)*(20+r*8),p[3],2,1-v,E(v)*(5+r*2));hitB(T,v,p,r,{a:-PI/2,w:2.4,g:10})}},
+  // luồng khí phun thẳng
+  breath:(A,T,u,v,p,r)=>{const k=E(q(u,.35,1)),f=1-q(v,.55,1);if(k<=0||f<=0)return;const n=round(hypot(T.x-A.x,T.y-A.y)/1.5);for(let i=0;i<n*k;i++){const z=i/n,x=mix(A.x,T.x-6,z),y=mix(A.y,T.y+3,z),w=(2+z*(8+r*2)+sin(i*.8-v*40-u*30)*1.4)*f;for(let j=-w;j<=w;j+=1){const d=abs(j)/w;R(x,y+j,2,1,p[d<.34?4:d<.64?3:d<.86?2:1])}}if(v>0)hitB(T,v,p,r,{z:4})},
+  // tia mảnh, sáng đều
+  beam:(A,T,u,v,p,r)=>{const k=q(u,.55,1),f=1-q(v,.45,.85);if(u>0&&u<.7)for(let i=0;i<9;i++){const a=i/9*TAU,d=15*(1-u/.7);R(A.x+cos(a)*d,A.y+sin(a)*d,2,2,p[3])}if(k>0&&f>0){const x=mix(A.x,T.x,k),y=mix(A.y,T.y,k);L(A.x,A.y,x,y,p[1],(5+r)*f);L(A.x,A.y,x,y,p[3],(3+r)*f);L(A.x,A.y,x,y,p[4],1);for(let i=1;i<4;i++){const z=(i/4+v*.6)%1;if(z<k)ring(mix(A.x,T.x,z),mix(A.y,T.y,z),2,p[3],1,f,6)}}if(v>0){ring(T.x,T.y,E(v)*17,p[4],2,1-v);hitB(T,v,p,r)}},
+  // lưỡi gió
+  gust:(A,T,u,v,p,r)=>{if(u>0&&v<=0)for(let j=0;j<2+r;j++)cres(mix(A.x,T.x+16,u)+j*9,mix(A.y,T.y,u),13+r*3-j*3,PI*.68,PI*1.32,4+r,p);if(v>0&&v<1){const e=E(q(v,0,.4));for(let i=0;i<3+r;i++)L(T.x+13,T.y-8+i*7,T.x+13-28*e,T.y-10+i*7,p[i%3===1?4:3],v<.5?2:1);hitB(T,v,p,r)}},
+  // cột xoáy quanh người
+  whirl:(A,T,u,v,p,r)=>{const f=1-q(v,.55,1);if(u<=.05||f<=0)return;const x=mix(A.x-8,T.x,E(u)),n=8+r,H=(T.h||32)*(1.15+r*.12);for(let j=0;j<n;j++){const z=j/(n-1),rx=(5+z*(13+r*4))*min(1,u*2),y=T.g-2-z*H;loop(x+sin(u*9+v*14+j*.7)*2,y,rx,rx*.28,(u*9+v*15)+j*.8,p,f)}for(let i=0;i<9+r*3;i++){const a=(u+v)*11+i*2.1,z=(v*1.6+u+rnd(i))%1;R(x+cos(a)*(10+z*16),T.g-z*H+sin(a)*3,2,1,p[2+i%3])}if(v>0)hitB(T,v,p,r,{g:-12})},
+  // hút: hạt sáng chạy ngược về phía quái
+  drain:(A,T,u,v,p,r)=>{if(u>0&&v<=0)ring(T.x,T.y,20*(1-u)+6,p[2],1,u*.8);if(v<=0)return;const n=17+r*6;for(let i=0;i<n;i++){const k=q(v,i*.45/n,.5+i*.45/n);if(k<=0||k>=1)continue;const x=mix(T.x+(rnd(i,1)-.5)*12,A.x,k),y=mix(T.y+(rnd(i,2)-.5)*16,A.y,k)-sin(PI*k)*(5+rnd(i,3)*9);R(x,y,2,2,p[i%3?3:4]);R(x-2,y+1,2,1,p[2])}hitB(T,v,p,r,{z:2})},
+  // địa chấn: vệt nứt sáng chạy trên đất, khí bật lên từ khe nứt
+  quake:(A,T,u,v,p,r)=>{const s=u*.6+v*.55,n=9,k0=q(s,.05,.62),f=1-q(v,.55,1);let P=[A.x,T.g];for(let i=1;i<=16*k0;i++){const N=[mix(A.x,T.x,i/16),T.g+(rnd(i,6)-.5)*5];if(f>0){L(...P,...N,p[0],4);L(...P,...N,p[3],f>.5?2:1)}P=N}for(let i=0;i<n;i++){const z=i/(n-1),k=q(s,.12+z*.44,.5+z*.44);if(k<=0||k>=1)continue;const x=mix(A.x,T.x,z),h=(7+z*(9+r*6))*sin(PI*k);pillar(x,T.g-h,.4,T.g,2.2+z+r*.5,p[2],.9);pillar(x,T.g-h*.7,.4,T.g,1.2,p[4],1);burst(x,T.g,k,4,13+r*3,p,{a:-PI/2,w:1.7,g:16,s:i+2,z:2.4})}if(v>0&&v<1){for(let i=0;i<5+r*2;i++)if(v<.8)crack(T.x,T.g,(i<3?0:PI)+(i%3-1)*.34,17+r*8,min(1,v*4),p[3],v<.4?2:1,i+3);ring(T.x,T.g,E(v)*(19+r*8),p[3],2,1-v,E(v)*(5+r*2));hitB(T,v,p,r,{a:-PI/2,w:2.6,g:18})}},
+  // dồn: ba lớp khí dựng đứng tràn sát đất
+  surge:(A,T,u,v,p,r)=>{const k=u*.9+v*.3,f=min(1,k*5)*(1-q(v,.5,1));if(k>0&&f>0){const X0=mix(A.x+6,T.x-16,k);for(let j=2;j>=0;j--){const x=X0+j*13,h=(30+r*4-j*5)*f;cres(x+h*.62,T.g-h*.48,h*.66,PI*.62,PI*1.5,(8-j*1.5)*f,p);for(let i=0;i<5;i++)R(x+h*.3+i*5,T.g-3-rnd(i+floor(k*20),j)*h*.35,4,2,p[1+i%2])}ring(X0+12,T.g+1,24*f,p[2],1,.8*f,3)}if(v>0)hitB(T,v,p,r,{a:-2.4,w:2})},
   // sét đánh xuống mục tiêu
-  thunder:(A,T,u,v,p)=>{if(u>.5&&v<=0)ring(T.x,T.g-1,14*(1-q(u,.5,1))+3,p[3],1,.6,4);if(v<=0||v>=1)return;if(v<.5)for(let j=0;j<2;j++){let x=T.x+(j?9:-3),y=T.g-96;for(let i=0;i<10;i++){const nx=mix(x,T.x+(j?3:0),.22)+(rnd(i,j+floor(v*8))-.5)*11,ny=y+9.4;L(x,y,nx,ny,p[j?3:2],j?1:3);if(!j)L(x,y,nx,ny,p[4],1);x=nx;y=ny}}ring(T.x,T.g-1,4+E(v)*17,p[3],2,1-v,3+E(v)*5);burst(T.x,T.g-5,v,12,24,p,{a:-PI/2,w:2.6,g:16})},
-  // đại đao, búa: một vệt chém lớn
-  slash:(A,T,u,v,p)=>{if(v<=0||v>=1)return;cres(T.x+10,T.y,23,-1.9,-1.9-2.8*E(q(v,0,.38)),8*(1-v),p);burst(T.x,T.y,v,10,22,p)}};
+  thunder:(A,T,u,v,p,r)=>{if(u>.5&&v<=0)ring(T.x,T.g-1,(14+r*6)*(1-q(u,.5,1))+3,p[3],1,.6,4);if(v<=0||v>=1)return;if(v<.5)for(let j=0;j<1+(r>0)+(r>1);j++)if(!j||rnd(floor(v*14),j)>.25)bolt(T.x+(j?j*16-20:-3),T.g-100,T.x+(j?(j-1.5)*5:0),T.g,floor(v*16)+j*5,p,8-j*2,(j?2:3)+r);ring(T.x,T.g-1,4+E(v)*(17+r*7),p[3],2,1-v,3+E(v)*(5+r*2));burst(T.x,T.g-5,v,10+r*4,22+r*5,p,{a:-PI/2,w:2.6,g:16});if(r>1)wave(T.x,T.g,v,64,p,3)},
+  // quy hư: mọi thứ bị kéo vào một điểm rồi vỡ ra
+  void:(A,T,u,v,p,r)=>{const z=1+r*.45,n=16+r*8;if(u>0&&v<=0){for(let i=0;i<n;i++){const a=rnd(i,2)*TAU+u*2,k=(u*1.5+rnd(i,5)*.5)%1,d=(1-k)*33*z;R(T.x+cos(a)*d,T.y+sin(a)*d*.75,2,2,p[1+i%4])}ring(T.x,T.y,30*z*(1-u)+4,p[3],2,.9);disc(T.x,T.y,6*z*u,'#07040f');ring(T.x,T.y,6*z*u+1,p[2],1)}if(v>0&&v<1){if(v<.42){const d=7*z*(1-v/.42);disc(T.x,T.y,d+2,p[3]);disc(T.x,T.y,d,'#07040f')}ring(T.x,T.y,E(v)*19*z,p[4],2,1-v);rays(T.x,T.y,6+r*3,5+v*12*z,8+E(v)*17*z,p,.5,1);hitB(T,v,p,r)}},
+  // dải đêm: nhiều sợi khí uốn lượn phủ tới, quấn lấy người
+  strand:(A,T,u,v,p,r)=>{const k=E(u),f=1-q(v,.4,1);if(k<=0||f<=0)return;const n=54;for(let j=0;j<5+r;j++){const o=(j-2-r*.5)*5;for(let i=floor(n*k*q(v,.2,1));i<n*k;i++){const z=i/n,w=sin(PI*min(1,z*1.15));R(mix(A.x,T.x,z),mix(A.y,T.y,z)+o*(.35+w)+sin(z*9+j*1.3-u*7-v*9)*4*w,2,z>.7?2:1,p[1+(i+j)%4])}}if(v>0){loop(T.x,T.y+3,T.hw+5,5,v*7,p,f);hitB(T,v,p,r)}},
+  // tụ khí: con quái tự tăng sức, không đánh ai
+  gather:(A,T,u,v,p,r,B)=>{const w=u*.5+v*.5;if(w<=0||w>=1)return;const f=1-q(w,.75,1);ring(B.x,B.g,B.hw*(1.9-E(w)*.7),p[3],1,.8*f,B.hw*.42);for(let i=0;i<14;i++){const k=(w*1.7+rnd(i,3))%1,x=B.x+(rnd(i,4)*2-1)*B.hw*1.35*(1-k*.45);R(x,B.g-k*B.h*.95,2,5*(1-k)+1,p[2+i%3])}const e=q(w,.55,1);if(e>0)ring(B.x,B.g-B.h*.5,B.hw*(.5+E(e)),p[4],1,1-e,B.h*.5*(.5+E(e)*.6))}};
  // S1 trầm nhất, S2 sáng hơn, S3 đủ màu trên cảnh tối: người xem luôn biết chiêu nào đáng nhìn
  const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),calm=(c,k)=>{const[r,g,b]=hx(c),l=r*.3+g*.59+b*.11;return'#'+[r,g,b].map(x=>round(x+(l-x)*k).toString(16).padStart(2,'0')).join('')};
  const RANK=[p=>[p[0],p[1],mixc(p[1],p[2],.75),mixc(p[2],p[3],.45),mixc(p[2],p[4],.62)].map(c=>calm(c,.14)),p=>[p[0],p[1],p[2],mixc(p[2],p[3],.8),mixc(p[3],p[4],.6)],p=>p];
@@ -201,4 +238,5 @@ const PXF=(()=>{
    if(three){const v=q(t,min(.72,at+.08),.99);if(v>0&&v<1)FINISH(v,T,S.p,b.p,r*.9,n>1)}})};
  const two=(a,b)=>[a[0],a[1],a[2],b[2],b[3]];
  const with_=(c,z,g,fl,w,h,gh,f)=>{X=c;Z=z;G=g;FL=fl?1:0;WD=w;HD=h;ghost=gh;try{f()}finally{FL=0}};
-return{calm,mixc,low:p=>RANK[0](p),ART:BYID,wide,JUMP,knock,SEAL,two,fused,CHARGE,LIST:A,ST,KEEP,FOE,with:with_,ex,ey,rnd,BA,q,E}})();
+const FOEP=[p=>RANK[0](p),p=>{const a=RANK[0](p),b=RANK[1](p);return a.map((c,i)=>mixc(c,b[i],.5))},p=>RANK[1](p)];
+return{calm,mixc,foe:(p,r)=>FOEP[r](p),ART:BYID,wide,JUMP,knock,SEAL,two,fused,CHARGE,LIST:A,ST,KEEP,FOE,with:with_,ex,ey,rnd,BA,q,E}})();

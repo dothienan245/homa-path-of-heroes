@@ -27,3 +27,48 @@
 @media(max-height:500px){[data-style="pixel"] .icell .ic-lock{font-size:10px;padding:1px}}
 /* điện thoại: cửa sổ món đang mặc nằm giữa hai cột ô, nên lề của nó đo theo cỡ ô thật, không theo cỡ dự tính (740 px: ô 68, dự tính 56, cửa sổ từng đè lên cả sáu ô) */
 @media(max-height:500px){[data-style="pixel"] .gh2 .has-sel .gd-low{--gcp:calc(round(nearest,calc(var(--gc0) + 2px),var(--g32)) + 4px);left:calc(var(--gcp) + 5px);right:calc(var(--gcp) + 5px)}}
+
+/* v1.1.7k: độ hiếm ở giao diện sáng. Màu khung cũ (vàng, xám, lục) gần bằng màu giấy, nền ô quá nhạt và nấc dưới đáy cũng nhạt, nên sáu bậc trông như nhau.
+   Nay khung có ba lớp: viền đen ngoài cùng, dải màu đậm, nền ô ngả màu rõ; nấc nằm trên một thanh tối */
+[data-theme="giay-do"] .r--common{--rf:#6f675c}[data-theme="giay-do"] .r--uncommon{--rf:#2c7d33}[data-theme="giay-do"] .r--rare{--rf:#1a61bb}[data-theme="giay-do"] .r--epic{--rf:#7c2fc4}[data-theme="giay-do"] .r--legend{--rf:#c46a00}[data-theme="giay-do"] .r--mythic{--rf:#c9142f}
+[data-theme="giay-do"][data-style="pixel"] :is(.icell[class*="r--"]:not(.empty),.icell.has-art,.up-pic[class*="r--"],.art-tile[class*="r--"]){background-color:color-mix(in srgb,var(--rf) 36%,#fff6e0)!important;border-color:var(--rf)!important;box-shadow:0 0 0 1px #24160a,inset 0 0 0 1px var(--rf)}
+[data-theme="giay-do"][data-style="pixel"] .icell.is-sel[class*="r--"]{border-color:var(--rf)!important;box-shadow:0 0 0 1px #24160a,0 0 0 4px var(--gold-fill),0 0 0 5px #24160a!important}
+[data-theme="giay-do"][data-style="pixel"] .icell[class*="r--"]:not(.empty)::after{bottom:-2px;height:7px;width:calc(var(--np,1)*6px + 1px);border:solid #24160a;border-width:1px 0;box-sizing:border-box;background:repeating-linear-gradient(90deg,#24160a 0 1px,color-mix(in srgb,var(--rf) 30%,#fff) 1px 6px)}
+
+/* v1.1.7k: túi đồ và kho công pháp ở máy tính và máy tính bảng, sắp theo cách của điện thoại.
+   Từ trên xuống: thanh đầu (hai trang, nút Lọc), hàng loại trang bị, lưới, chân. Chỉ lưới cuộn; thanh đầu, ô chi tiết và chân đứng yên */
+@media(min-height:501px){
+ [data-style="pixel"] .gh2>.hero-right.panel{overflow:hidden!important;display:flex;flex-direction:column}
+ .hero-right>.bag{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+ [data-style="pixel"] .hero-right .bag-head{background:var(--bar-bg);border:0 solid var(--line-strong);border-bottom-width:2px;box-sizing:border-box;min-height:46px;margin:-10px -10px 4px;padding:6px 10px;align-items:center;gap:8px;position:static;flex:none}
+ .hero-right .bag-head{--fb:88px}.hero-right .bag-head>.bag-views.with-f:only-child{margin-right:calc(var(--fb) + 8px)}.hero-right .bag-head>.bag-views .btn{flex:1 1 0}
+ .bag-q{display:flex;gap:6px;align-items:center;flex:none}.bag-qs{flex:1;display:flex;gap:4px;min-width:0}.bag-qs .btn{flex:1 1 0;min-width:0;padding:0 4px;gap:5px;white-space:nowrap}.bag-qs .ico{font-size:1.05rem}.bag-qn{font-variant-numeric:tabular-nums}
+ .item-dust{display:none}.bag-f.bag-fx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none;padding:8px;background:var(--inset);border:1px solid var(--line)}.bag-fx>.plist{grid-column:span 2;min-width:0}.bag-fx>.btn{grid-column:span 1;min-width:0;padding:0 4px;white-space:nowrap}.bag-fx>.btn:last-child{grid-column:span 1}.hero-right .clean-bar{flex:none;margin:0}
+ .hero-right .bag-grid{flex:1;min-height:0;overflow:auto;align-content:start;justify-content:space-between;padding:6px;margin:0 -6px;gap:6px 4px}.hero-right .items-list{flex:1;min-height:0;overflow:auto}
+ .gh2 .hero-right .bag-det.bag-det{position:relative;bottom:auto;flex:none;margin-top:0;box-shadow:none}
+ .bag-ft{flex:none;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}.bag-ft .dust-row{flex:1;display:flex;justify-content:space-between;gap:4px}.bag-ft .dust-row>span{border:0;background:none;padding:0;white-space:nowrap}
+ [data-style="pixel"] .ma-lh{gap:10px}.ma-lh .bag-fb{flex:none}
+}
+@media(min-height:501px) and (max-width:1240px){.bag-ft>.c-2{display:none}}
+@media(min-height:501px) and (max-width:1439px){.bag-f.bag-fx{grid-template-columns:repeat(8,minmax(0,1fr))}.bag-fx>.plist{grid-column:span 4}.bag-fx>.btn{grid-column:span 1}.bag-fx>.btn:last-child{grid-column:span 3}}
+.bag-fb.is-on{border-color:var(--gold-fill)}
+[data-theme="giay-do"][data-style="pixel"] .ma-lh .btn{--text:#2a1b0e;--text-2:#4a3520;color:#2a1b0e}
+@media(max-height:500px){[data-style="pixel"] .gh2 .bag-grid{gap:4px 3px}}
+/* hình chiêu 48 điểm nằm trong ô 42 tới 44 điểm ở máy xách tay và máy tính bảng, nên tràn ra ngoài khung */
+@media(min-height:501px){[data-style="pixel"] .ma-fl .ma-si{width:52px;height:52px}}
+.bag-qs .btn[data-none]:not(.is-sel)>.ico{opacity:.5}
+
+/* v1.1.7k: cửa sổ mua nhiều và nâng nhiều */
+.bag-bulk{gap:5px;white-space:nowrap;flex:none}
+.bw-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}.bw-h>div>b{display:block;font-size:var(--fs-md)}.bw-h .icell{--cell:calc(round(nearest,58px,var(--g32)) + 4px);width:var(--cell);height:var(--cell);cursor:default}
+.bw-q{display:flex;align-items:center;gap:6px;margin-bottom:12px}.bw-q .btn{min-width:42px}.bw-s{font-size:var(--fs-lg);font-weight:700;touch-action:manipulation;user-select:none;-webkit-user-select:none}.bw-n{min-width:2.4em;text-align:center;font-size:var(--fs-lg);font-variant-numeric:tabular-nums}.bw-q .seg{display:flex;gap:4px;margin-left:auto}
+.bw-r{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+.bw-w{margin-top:8px;padding:8px 10px;border:2px solid var(--danger);display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);line-height:1.45}.bw-w>b{color:var(--danger)}.bw-w .chip{white-space:nowrap}
+.bu{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:14px;height:100%;min-height:0}.bu-l,.bu-r{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}.bu-l .bag-qs{display:flex;gap:4px;flex:none}.bu-l .bag-qs .btn{flex:1 1 0;min-width:0;padding:0 4px;gap:4px}
+[data-style="pixel"] .bu-g{--ip:round(nearest,54px,var(--g32));--cell:calc(var(--ip) + 4px);flex:1;min-height:0;overflow:auto;align-content:start;justify-content:space-between;gap:7px 4px;padding:6px}
+.bu-c{position:relative;width:var(--cell);height:var(--cell)}.bu-t,.bu-w{position:absolute;left:0;right:0;bottom:0;z-index:3;text-align:center;font-size:var(--fs-xs);line-height:1.35;color:#fff;background:#24160a;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.bu-t{font-weight:700;color:#ffe08a}.bu-c.short .bu-t{color:#ffb3a3}.bu-c.on .ic-lv,.bu-c:has(.bu-t,.bu-w) :is(.ic-set,.ic-lock){display:none}
+.bu-to{display:flex;gap:4px}.bu-to .btn{flex:1 1 0;min-width:0;padding:0}.bu-d{display:flex;flex-direction:column}.bu-d>div{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;padding:5px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}.bu-d>div>:nth-child(n+2){text-align:right}.bu-d>.bu-dh{font-size:var(--fs-xs)}.bu-d .lack b{color:var(--danger)}.bu-n b{font-variant-numeric:tabular-nums}
+@media(min-height:501px){.bu-modal .win-b{height:min(560px,calc(var(--dvh) - 190px))}}
+@media(min-height:501px) and (max-width:1599px){.bag-ft>.c-2{display:none}}
+@media(max-height:500px){.bu{grid-template-columns:minmax(0,1fr) 196px;gap:8px}.bu-l,.bu-r{gap:5px}[data-style="pixel"] .bu-g{--ip:round(nearest,43px,var(--g32));gap:5px 3px;padding:5px}.bu-d>div{padding:1px 2px;line-height:1.35}.bw-h{margin-bottom:6px}.bw-q{margin-bottom:6px}.bw-r{padding:2px 0}.bw-w{padding:4px 8px;gap:1px;margin-top:4px;line-height:1.35}
+ .bag-bulk.btn{min-width:30px;padding:0 6px!important}.gh2 .dust-line .dust-row{flex:1;min-width:0}}

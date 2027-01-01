@@ -2,7 +2,8 @@
    iOS reports the same width on both sides, though only one side has the notch: data-notch (page.html) says which, and the other side gives most of its share back */
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:max(0px,env(safe-area-inset-bottom,0px) - 8px);
   --dvh:calc(100dvh - var(--st) - var(--sb));--dvw:calc(100vw - var(--sl) - var(--sr))}
-:root[data-notch="left"]{--sr:min(env(safe-area-inset-right,0px),20px)}:root[data-notch="right"]{--sl:min(env(safe-area-inset-left,0px),20px)}
+/* v1.1.7k: 20px was not enough: the screen itself has round corners (53px on an iPhone 13 Pro Max, 62px on a 16 Pro), and they cut the square corner of the frame that stands there */
+:root[data-notch="left"]{--sr:min(env(safe-area-inset-right,0px),max(32px,env(safe-area-inset-right,0px)*.62))}:root[data-notch="right"]{--sl:min(env(safe-area-inset-left,0px),max(32px,env(safe-area-inset-left,0px)*.62))}
 .menu-screen:not(.hub),.hub{padding-top:var(--st)}
 .ovl{padding:var(--st) var(--sr) var(--sb) var(--sl)}.sheet{padding-right:var(--sr)!important}
 .hub>.hub-view{padding-right:var(--sr);padding-bottom:var(--sb)}

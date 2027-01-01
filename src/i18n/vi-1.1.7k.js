@@ -1,0 +1,52 @@
+// v1.1.7k
+Object.assign(I18N_VI,{
+ "All 88 attacks of enemies, elites and bosses are drawn anew by the rules of your own skills: force instead of teeth, claws, arrows and stone spikes, always in the color of the enemy's element":"Cả 88 đòn của quái, tinh anh và boss được vẽ lại theo đúng quy tắc của chiêu thức: vẽ lực thay cho răng, vuốt, mũi tên và gai đá, và luôn mang màu hệ của con quái",
+ "An enemy's stronger skills look stronger. The biggest skill of a boss dims the scene a little and shakes the field, yet less than your own third skill":"Chiêu mạnh hơn của quái nhìn cũng mạnh hơn. Chiêu lớn nhất của boss làm cảnh tối đi một chút và rung sân, nhưng vẫn nhẹ hơn chiêu thứ ba của bạn",
+ "The season boss shows each of its four skills. Every turn used to look like the first one":"Boss mùa có hình riêng cho cả bốn chiêu. Trước đây lượt nào cũng hiện hình của chiêu đầu",
+ "An enemy that strikes both you and your Clone is seen striking both, and one that strengthens itself is seen gathering force":"Quái đánh trúng cả bạn lẫn phân thân thì hình hiện trên cả hai, và quái tự tăng sức thì thấy nó tụ khí",
+ "On computers and tablets the bag and the art store are arranged as on phones: two pages and one Filter button on top, so more of your gear is in view":"Trên máy tính và máy tính bảng, túi đồ và kho công pháp được sắp như trên điện thoại: hai trang và một nút Lọc ở trên cùng, nên bạn thấy được nhiều món hơn",
+ "The six kinds of gear are one press away above the bag, each with its number of pieces":"Sáu loại trang bị nằm ngay trên lưới, bấm một lần là lọc, kèm số món của từng loại",
+ "Only the pieces scroll. The head, the details of a piece and your upgrade dust stay in place":"Chỉ lưới món đồ cuộn. Thanh đầu, ô chi tiết và số bụi nâng cấp đứng yên",
+ "In the light theme the six rarities are easy to tell apart: darker frames, fuller colors and clear marks at the bottom":"Ở giao diện sáng, sáu bậc độ hiếm nay phân biệt được ngay: khung đậm hơn, màu nền rõ hơn và nấc ở đáy ô dễ đếm",
+ "On iPhones without a Home button the square corners of the frames are no longer cut by the round corners of the screen":"Trên iPhone không có nút Home, góc vuông của các khung không còn bị góc bo của màn hình cắt mất",
+ "Skill icons on laptops and tablets stay inside their frames":"Biểu tượng chiêu trên máy tính xách tay và máy tính bảng nằm gọn trong khung",
+ "Character and Martial Arts":"Nhân vật và Công pháp"});
+Object.assign(I18N_VI,{
+ "Upgrade many": "Nâng nhiều",
+ "Upgrade many pieces": "Nâng nhiều món",
+ "chosen": "đã chọn",
+ "Clear choice": "Bỏ chọn",
+ "Add worn pieces": "Thêm đồ đang mặc",
+ "Nothing here can be upgraded further.": "Ở đây không còn món nào nâng được nữa.",
+ "No dust left for another piece here.": "Không còn bụi để nâng thêm món nào ở đây.",
+ "Upgrade to": "Nâng tới",
+ "Used": "Dùng",
+ "Left": "Còn",
+ "Not enough dust for some pieces. Those chosen first go first, and each rises as far as the dust lasts.": "Có món không đủ bụi. Món chọn trước được nâng trước, mỗi món lên tới khi hết bụi.",
+ "Each piece rises to the chosen level, or to the highest its rarity allows.": "Mỗi món lên tới mức đã chọn, hoặc tới mức cao nhất mà độ hiếm của nó cho phép.",
+ "Buy": "Mua",
+ "Quantity": "Số lượng",
+ "One less": "Bớt một",
+ "One more": "Thêm một",
+ "Max": "Tối đa",
+ "Trophies left": "Chiến tích còn lại",
+ "Gear in the bag": "Trang bị trong túi",
+ "The bag is full": "Túi đồ đã đầy",
+ "Every piece in it is locked or belongs to a loadout. Make room first.": "Mọi món trong túi đều đang khoá hoặc thuộc một phối đồ. Hãy dọn bớt trước.",
+ "Take off all gear?": "Tháo hết trang bị?",
+ "In the Shop, Buy opens a small window where you choose how many: up to 99 at once, with the price and what is left. Hold + to count up fast": "Trong Cửa hàng, nút Mua mở một cửa sổ nhỏ để chọn số lượng: tối đa 99 mỗi lần, kèm giá và số Chiến tích còn lại. Giữ nút + để tăng nhanh",
+ "If the bag has no room, the Shop says so before you pay: how many pieces would be taken apart, and of which rarity. You can buy only as many as fit": "Nếu túi không đủ chỗ, Cửa hàng báo trước khi bạn trả: bao nhiêu món sẽ bị phân rã và thuộc độ hiếm nào. Bạn có thể chỉ mua vừa số chỗ còn lại",
+ "Upgrade up to 20 pieces of gear in one go. Choose the pieces and a level, and each shows how far your dust takes it before you press the button": "Nâng cấp tối đa 20 món trang bị một lượt. Chọn món và mức cần tới, mỗi món cho thấy số bụi đang có nâng được nó tới đâu trước khi bạn bấm",
+ "“Take all off” asks first": "Nút “Tháo hết” nay hỏi lại trước khi tháo"
+});
+Object.assign(I18N_VI_NUM,{
+ "Fill up to #": "Chọn đủ # món",
+ "Upgrade # pieces": "Nâng # món",
+ "# pieces upgraded": "Đã nâng # món",
+ "Only #": "Chỉ mua #",
+ "Buy # · ✦#": "Mua # · ✦#",
+ "The bag has room for # more": "Túi chỉ còn chỗ cho # món",
+ "# of your weakest unlocked pieces will be taken apart for dust:": "# món yếu nhất chưa khoá sẽ bị phân rã thành bụi:",
+ "# pieces go back to the bag. “Wear again” puts the same pieces on.": "# món trở về túi đồ. Bấm “Mặc lại” để mặc lại đúng những món đó.",
+ "· ×#": "· ×#"
+});

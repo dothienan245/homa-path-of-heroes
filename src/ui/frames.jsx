@@ -34,6 +34,8 @@ const FX_BLOWS=["foe"];   // the blows that are painted; the others strike with 
 const blowPic=art=>{const k=bodyOf(art)[7];return FX_BLOWS.includes(k)?k:"foe"};
 // How a body strikes. Metres towards the other side, metres up, degrees (minus = leans forward for one who looks to the left), share of the time; a body that is 4 m tall takes the longer steps of its size
 // who struck, from the lines a step has written into the log: "Name [skill]: 12", "Name → 🔷 Shield: -12", "Name [skill] → 👻 Clone: 12 absorbed" → {p: ids that hit the hero, clone: ids that hit the shadow}
+// v1.1.7k: which of its skills an enemy has just used. The boss of the season has a fixed order and no cooldowns, so every turn of it used to be drawn as its first skill
+const foeSkillOf=(a,b)=>b.season?(b.turnN?SEASON_ORDER[(b.turnN-1)%SEASON_ORDER.length]:0):Math.max(0,(b.skillCds||[]).findIndex((c,i)=>i>0&&c>((a?.skillCds||[])[i]||0)));
 function strikers(a,b){const old=new Set((a.log||[]).map(l=>l.id)),o={p:[],clone:[]},turns=e=>(b._enemyTurns?.[e.id]||0)-(a._enemyTurns?.[e.id]||0);
   const free=b.enemies.filter(e=>turns(e)>0),take=(n,side)=>{const same=free.filter(e=>e.name===n),e=same.find(e=>!o.p.includes(e.id)&&!o.clone.includes(e.id))||same[0];if(e&&!o[side].includes(e.id))o[side].push(e.id)};
   const L=(b.log||[]).filter(l=>!old.has(l.id));let shield=null;
