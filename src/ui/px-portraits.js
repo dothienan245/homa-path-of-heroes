@@ -173,9 +173,11 @@ const PXV=(()=>{
   return K.c}
 
  // ===== Hạng nhất mùa 1: người nắm năm sợi xích. Thái Hư nhìn thẳng xuống từ phía sau, sừng khép thành vòng quanh Vết Nứt; năm sợi xích tụ lại trong một bàn tay =====
- function season(W,H){const K=stage(W,H,.35),{S}=K,cx=75,cy=31;
+ // out: mảng nhận bốn lớp rời (trời, Thái Hư, người, khung) cho thẻ nghiêng; không có out thì trả về cả bức tranh
+ function season(W,H,out){const K=stage(W,H,.35),{S}=K,cx=75,cy=31,cut=()=>{if(!out)return;const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(K.c,0,0);out.push(c);K.x.clearRect(0,0,W,H)};
   K.sky(['#06050e','#0e0a20','#1a1238','#2e1c5e','#4c2c94','#7848d0','#ac80f4','#e2c8ff','#fffaff'],(a,b)=>{const dx=a-cx,dy=b-cy,r=hypot(dx,dy*.94),A=atan2(dy,dx),z=(1-((b-30)/62)**2),w=z>0?(1.2+z*3.4)*(.7+.35*sin(b*.31)+.2*sin(b*.83)):0,e=abs(dx-sin(b*.12)*1.6)-w;if(z>0&&e<0)return 8.4;return .5+5.4*exp(-r/21)+2*exp(-max(0,e)/5)*max(0,z)+1.1*max(0,sin(A*13+sin(r*.09)))*exp(-r/52)+.35*sin(a*.07+b*.05+sin(b*.06)*2)-.8*q(b,130,200)});
   for(let i=0;i<90;i++){const a=r2(i,1)*150,b=r2(i,2)*190;if(hypot(a-cx,b-cy)>34)K.px(a,b,i%5?'#6a56a8':'#e2c8ff')}
+  cut();
   // bờm đêm rủ hai bên như màn, có sao
   for(const s of[-1,1])for(let i=0;i<13;i++){const t=i/12;K.tube([[75+s*(16+t*8),52+t*10],[75+s*(34+t*16),70+t*8],[75+s*(46+t*22+sin(i*2)*4),112],[75+s*(40+t*34+sin(i*3)*6),168+(i%4)*12]],u=>7.6-u*5.6,'N',{n:80,f:(T,u,o,z)=>r2(floor(z),i+floor(o*3))<.004?'E3':floor(o*2.6+z*.03+i)%2?T:max(0,T-1)})}
   // sọ Thái Hư nhìn chính diện: trán rộng, hai hốc mắt sáng, mõm dài khuất sau đầu người
@@ -187,7 +189,7 @@ const PXV=(()=>{
   // sừng: hai nhánh khép thành vòng quanh Vết Nứt
   for(const s of[-1,1]){const Q=[[75+s*10,55]];for(let i=0;i<=12;i++){const a=mix(PI/2-.55,-PI/2+.06,i/12);Q.push([cx+s*cos(a)*31,cy+sin(a)*31])}K.tube(Q,u=>5.8-u*2.8,'P',{n:120,f:(t,u,o,z)=>cl(t-(floor(z/(5*S))%3===0?1:0),0,4)});for(const[u,l,k]of[[.24,22,.35],[.46,27,.8],[.7,20,1.25]]){const a=mix(PI/2-.55,-PI/2+.06,u),x=cx+s*cos(a)*31,y=cy+sin(a)*31;K.tube([[x,y],[x+s*l*.6,y-l*k*.25],[x+s*l*.85,y-l*k*.75]],v=>3.8-v*3,'P',{n:30})}}
   K.light(cx,cy+2,{rim:'E',near:.24,fall:2.2,skip:'EK',far:.62,rf:2.4,w:2});
-  const Q0={S:SKIN,N:['#07060f','#130e28','#241a48','#40307c','#7058b8'],T:['#0c0a14','#2c2838','#5c5668','#9a92a0','#e2dadc'],K:['#040308','#0a0812','#120e1c','#1c162a','#2a2040'],E:['#4c2c94','#7848d0','#ac80f4','#e2c8ff','#fffaff'],P:['#1e1610','#4a3a2a','#84694a','#c4a878','#f6e6b8']};K.put(Q0);
+  const Q0={S:SKIN,N:['#07060f','#130e28','#241a48','#40307c','#7058b8'],T:['#0c0a14','#2c2838','#5c5668','#9a92a0','#e2dadc'],K:['#040308','#0a0812','#120e1c','#1c162a','#2a2040'],E:['#4c2c94','#7848d0','#ac80f4','#e2c8ff','#fffaff'],P:['#1e1610','#4a3a2a','#84694a','#c4a878','#f6e6b8']};K.put(Q0);cut();
   // khoảng tối tách người khỏi bờm
   // năm sợi xích: đỏ, lam, lục, bạc, vàng đất
   const fist=[107,121],CH=[['1',[-10,176]],['2',[121,18]],['3',[124,222]],['4',[160,44]],['5',[162,104]]];
@@ -205,12 +207,15 @@ const PXV=(()=>{
   K.put({...Q0,S:['#24121c','#5e3440','#a8685a','#e8ac80','#fff0cc'],H:['#08070e','#16121e','#2c2432','#54444e','#96806e'],C:['#0a0a16','#1a1c32','#30355a','#525c8c','#8c9cc8'],W:['#6a5a4a','#a8937a','#dccaa8','#fbf0d4','#ffffff'],G:['#4a2a08','#98620e','#dca02a','#ffd65a','#fffbd2'],O:['#140c0c','#3a2018','#6c3e26','#a46a3c','#e6b070'],Z:['#c08a24','#f0c048','#ffe48a','#fff6cc','#ffffff'],
    1:['#3a0c0c','#96201c','#e04a2c','#ff9a54','#ffe6b8'],2:['#08204a','#1a4e9a','#3a8ee0','#8accfa','#eafaff'],3:['#0a3016','#1f7032','#4cb044','#a0e06a','#f2ffcc'],4:['#262c3a','#5e6a80','#a2b0c4','#dce6f0','#ffffff'],5:['#3c2206','#8a5414','#d0902c','#f8ce62','#fff6cc']});
   for(let i=0;i<44;i++){const a=r2(i,5)*TAU,l=10+r2(i,6)*16;K.px(107+cos(a)*l,118+sin(a)*l,i%3?'#ffd65a':'#fffbd2',l<14&&S>.8?2:1)}for(let i=0;i<60;i++){const t=r2(i,7);K.px(cx+(r2(i,8)-.5)*(10+t*60),cy+20-t*60,i%2?'#ffffff':'#dcbcff')}
+  cut();
   // khung vàng của người đứng đầu: hai đường, góc bậc thang, số La Mã của mùa và năm viên đá
   const X=K.x,w=W,h=H,o=['#4a2a08','#98620e','#dca02a','#ffd65a','#fffbd2'],e=max(3,round(S*5)),R=(a,b,c,d,k)=>{X.fillStyle=k;X.fillRect(a,b,c,d)};
   R(0,0,w,e,o[0]);R(0,h-e,w,e,o[0]);R(0,0,e,h,o[0]);R(w-e,0,e,h,o[0]);const i1=1,i2=e-1;for(const[k,c]of[[i1,3],[i2,2]]){R(k,k,w-2*k,1,o[c]);R(k,h-1-k,w-2*k,1,o[c-1]);R(k,k,1,h-2*k,o[c]);R(w-1-k,k,1,h-2*k,o[c-1])}
   const z=max(6,round(S*13));for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])for(let j=0;j<z;j++){const l=z-j,Y=b?h-1-j:j,A=a?w-l:0;R(A,Y,l,1,j===0||l<3?o[4]:(j+l)%4===0?o[1]:o[2]);R(a?w-l:l-1,Y,1,1,o[0])}
   const pw=round(S*30)|1,ph=max(9,round(S*15)),px0=(w-pw)>>1;R(px0-1,0,pw+2,ph+1,o[0]);R(px0,0,pw,ph,o[2]);R(px0,0,pw,1,o[4]);R(px0+1,1,pw-2,ph-2,'#1a1238');const m=w>>1,sh=ph-5,t=max(1,round(S*2));R(m-t,2,t*2,sh+1,o[4]);R(m-t*2-1,2,t*4+2,t,o[3]);R(m-t*2-1,2+sh+1-t,t*4+2,t,o[3]);
   const by=h-max(8,round(S*12)),gs=max(3,round(S*6));[['#e04a2c','#ffb070'],['#3a8ee0','#b8e6ff'],['#4cb044','#d0f49a'],['#a2b0c4','#ffffff'],['#d0902c','#ffe48a']].forEach(([k,l],i)=>{const A=round(m+(i-2)*S*17-gs/2);R(A-1,by-1,gs+2,gs+2,o[0]);R(A-1,by-1,gs+2,1,o[3]);R(A-1,by-1,1,gs+2,o[3]);R(A,by,gs,gs,k);R(A,by,max(1,gs>>1),max(1,gs>>1),l)});
-  return K.c}
+  cut();return K.c}
  const memo={},A={fire,water,wood,metal,earth,season},paint=(k,W,H)=>memo[k+W+"x"+H]??=A[k](W,H);
- return{A,paint,joints}})();
+ // bốn lớp của thẻ: ba lớp tranh rộng hơn thẻ m ô mỗi bên để khi trượt không hở mép, khung vừa đúng thẻ
+ const card=(W,H,m)=>memo["card"+W+"x"+H]??=(()=>{const a=[],b=[];season(W+2*m,H+2*m,a);season(W,H,b);return[a[0],a[1],a[2],b[3]]})();
+ return{A,paint,joints,card}})();

@@ -120,5 +120,17 @@ const PXF=(()=>{
  // không có phân thân thì chiêu 3 của Ảo Ảnh Đoạn Hồn gọi ra một phân thân
  BYID.ps0={name:'',on:ME,d:1.6,hit:[.6],p:RANK[1](A[11].p),dim:.16,h:()=>({ps:'cast'}),v:(t,o)=>{const{h,p}=o,g=q(t,.05,.6),x=(o.C||h).x,y=(o.C||h).g;for(let i=0;i<30;i++){const u=(t*2.6+rnd(i))%1;if(t<.7)R(mix(h.x+6,x,u)+sin(u*8+i)*4,mix(h.y,y-12,u)+(rnd(i,2)-.5)*9,3,2,p[2+i%3])}disc(x,y-14,17*g*(1-q(t,.7,1)),p[2],.4*g);ring(x,y-14,24-14*((t*3)%1),p[3],1,1-q(t,.75,1));const u=q(t,.6,1);if(u>0&&u<1)ring(x,y,E(u)*26,p[4],2,1-u,E(u)*7)}};
  BYID.p2.dim=.3;
+ // v1.1.7i: a skill for one enemy that a branch turns on all of them (Overload, Meteor Shower): the same picture on every one, one after the other from left to right
+ const WIDE={},wideAt=(i,n)=>{const s=n>1?min(.08,.2/(n-1)):0;return[i*s,1-(n-1)*s]};
+ const wide=k=>WIDE[k]||=(S=>({...S,on:ALL,at:(i,n)=>{const[a,b]=wideAt(i,n);return S.hit.map(h=>a+h*b)},h:S.h&&((t,o)=>S.h(cl(t/wideAt(0,o.F.length)[1]),{...o,T:o.F[0]})),
+  v:(t,o)=>{const n=o.F.length;o.F.map((T,i)=>[T,i]).sort((a,b)=>a[0].g-b[0].g).forEach(([T,i])=>{const[a,b]=wideAt(i,n),u=(t-a)/b;if(u>0&&u<1)S.v(u,{...o,T})});S.link?.(t,o,wideAt)}}))(BYID[k]);
+ BYID.t1.link=(t,{F,p},at)=>{for(let i=1;i<F.length;i++){const[a,b]=at(i,F.length),u=q(t,a+.3*b,a+.52*b);if(u>0&&u<1)bolt(F[i-1].x,F[i-1].y,F[i].x,F[i].y,floor(t*30)+i,p,6,u<.6?3:2)}};
+ // what a branch passes on to one more enemy: it leaves the one who was hit and settles on the other. No blow, because the engine deals none there
+ const hop=(T,J,u,n,f)=>{for(let i=n-1;i>=0;i--){const k=q(u,i*.035,i*.035+1-n*.035);if(k>0&&k<1)f(mix(T.x,J.x,k),mix(T.y,J.y,k)-sin(PI*k)*26,1-i/n)}};
+ const JUMP={
+  p1:(t,{T,p},J)=>{hop(T,J,q(t,.44,.7),10,(x,y,k)=>{disc(x,y,3+k*6,p[1]);disc(x,y-1,2+k*4.4,p[k>.6?3:2]);if(k===1)disc(x-1,y-2,2.6,p[4])});const u=q(t,.67,.98);if(u>0&&u<1){burst(J.x,J.y,u,18,30,p,{g:26,z:4,s:4});ring(J.x,J.g,E(u)*32,p[3],3,1-u*.7,E(u)*9);for(let i=0;i<10;i++){const k=q(u,i*.04,.6+i*.04);if(k>0&&k<1)ring(J.x-17+rnd(i,4)*34,J.g-4-k*J.h*.9,2.5+rnd(i,5)*4,p[2+i%2],2,1-k*.4)}}},
+  ps1:(t,{T,p},J)=>{hop(T,J,q(t,.46,.72),8,(x,y,k)=>{disc(x,y,3+k*5.4,p[1]);disc(x,y,1.6+k*3.4,p[k>.6?3:2]);if(k===1)disc(x-1,y-1,2.2,p[4])});const u=q(t,.69,.98);if(u>0&&u<1){const r=J.h*.52*(1.4-.4*E(u))+4;ring(J.x,J.y,r,p[3],3,1-u*.6);ring(J.x,J.y,r*.7,p[2],2,1-u);for(let i=0;i<6;i++){const a=i/6*TAU+u*2.6;disc(J.x+cos(a)*r,J.y+sin(a)*r,5*(1-u)+1.2,p[3+i%2])}}}};
+ // Iron Skin strikes too once it is fused: its picture stays on the hero, and the blow leaves him for the one who is hit
+ const knock=(t,{h,p},T)=>{const k=q(t,.42,.6);if(k>0&&k<1){const x=mix(h.x+16,T.x-6,k*k),y=mix(h.y,T.y,k);for(let i=0;i<8;i++)L(x-10-i*5,y-11+i*3,x-2,y-9+i*2.6,p[1+i%3],2);cres(x-12,y,17,-1.05,1.05,6,p)}const u=q(t,.6,.95);if(u>0&&u<1){ring(T.x,T.y,E(u)*26,p[3],2,1-u*.7);rays(T.x,T.y,7,6+u*10,13+E(u)*16,p,.4,2);burst(T.x,T.y,u,14,30,p,{g:20})}};
  const with_=(c,z,g,fl,w,h,gh,f)=>{X=c;Z=z;G=g;FL=fl?1:0;WD=w;HD=h;ghost=gh;try{f()}finally{FL=0}};
-return{calm,mixc,low:p=>RANK[0](p),ART:BYID,LIST:A,ST,KEEP,FOE,with:with_,ex,ey,rnd,BA,q,E}})();
+return{calm,mixc,low:p=>RANK[0](p),ART:BYID,wide,JUMP,knock,LIST:A,ST,KEEP,FOE,with:with_,ex,ey,rnd,BA,q,E}})();

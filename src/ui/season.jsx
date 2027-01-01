@@ -21,12 +21,34 @@ const SEASON_TEXT={
     ["Growing","Its damage rises 12% with every turn it takes: ×10 after 20 turns, ×164 after 45."]]};
 const SEASON_WHAT=["Attack ×1","Attack ×0.8, 60% chance of SPD Down","Attack ×1","Does not attack. Takes 50% more damage until its next turn","Attack ×1.5, ignores DEF"];
 function SeasonOrder({at}){return <ol className="so-l">{SEASON_ORDER.map((s,i)=><li key={i} className={at===i?"on":s===2?"open":""}><b>{SEASON_SKILLS[s].name}</b><span>{SEASON_WHAT[i]}</span></li>)}</ol>}
+// v1.1.7i: the picture as a card in the hand: the mouse, a finger or the arrow keys tilt it, and its four layers slide apart so it has depth. Light runs over the golden frame only.
+// Nothing is drawn while it lies still
+const TILT_M=9;   // cells the three layers of the picture are wider than the card on each side
+function TiltCard(){const box=useRef(null),st=useRef({x:0,y:0,vx:0,vy:0,tx:0,ty:0,raf:0,drag:null,keys:{}}),[b,set]=useState(null);
+  useLayoutEffect(()=>{const el=box.current,f=()=>{const w=el.clientWidth,h=el.clientHeight;w&&h&&set(o=>o&&o[0]===w&&o[1]===h?o:[w,h])};f();if(typeof ResizeObserver==="undefined")return;const o=new ResizeObserver(f);o.observe(el);return()=>o.disconnect()},[]);
+  useLayoutEffect(()=>{if(!b)return;const d=window.devicePixelRatio||1,z=Math.max(1,Math.round(b[0]*d/150)),W=Math.ceil(b[0]*d/z-.01),H=Math.ceil(b[1]*d/z-.01),el=box.current,L=PXV.card(W,H,TILT_M);
+    el.querySelectorAll("canvas").forEach((c,i)=>{const s=L[i],m=i<3?TILT_M:0;c.width=s.width;c.height=s.height;c.style.cssText=`width:${s.width*z/d}px;height:${s.height*z/d}px;left:${-m*z/d}px;top:${-m*z/d}px`;c.getContext("2d").drawImage(s,0,0)});
+    el.style.setProperty("--cell",`${z/d}px`);el.style.setProperty("--fr",`url(${L[3].toDataURL()})`)},[b]);
+  const still=()=>fxStill(),go=()=>{const s=st.current;if(!s.raf)s.raf=requestAnimationFrame(step)};
+  const step=()=>{const s=st.current,el=box.current;s.raf=0;if(!el)return;
+    if(still()||s.drag){s.x+=(s.tx-s.x)*(still()?1:.45);s.y+=(s.ty-s.y)*(still()?1:.45);s.vx=s.vy=0}else{s.vx=(s.vx+(s.tx-s.x)*.085)*.8;s.vy=(s.vy+(s.ty-s.y)*.085)*.8;s.x+=s.vx;s.y+=s.vy}
+    const on=Math.abs(s.tx-s.x)+Math.abs(s.ty-s.y)+Math.abs(s.vx)+Math.abs(s.vy)>.02;if(!on){s.x=s.tx;s.y=s.ty}
+    el.style.setProperty("--ry",s.x.toFixed(2));el.style.setProperty("--rx",s.y.toFixed(2));el.style.setProperty("--k",Math.min(1,Math.abs(s.x)/9).toFixed(2));if(on)go()};
+  const aim=(x,y)=>{const s=st.current;s.tx=Math.max(-42,Math.min(42,x));s.ty=Math.max(-22,Math.min(22,y));go()};
+  useEffect(()=>{const s=st.current,T=[];if(!still())[[-20,5,220],[13,-3,620],[0,0,1040]].forEach(([x,y,t])=>T.push(setTimeout(()=>{if(!s.used)aim(x,y)},t)));   // it sways once, to say that it can be tilted
+    return()=>{T.forEach(clearTimeout);cancelAnimationFrame(s.raf);s.raf=0}},[]);
+  const down=e=>{if(e.button)return;const s=st.current;s.used=1;s.drag={x:e.clientX,y:e.clientY,a:s.x,b:s.y,w:box.current.offsetWidth};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}go()};
+  const move=e=>{const s=st.current,g=s.drag;if(g){aim(g.a+(e.clientX-g.x)/g.w*80,g.b-(e.clientY-g.y)/g.w*56);return}if(e.pointerType!=="mouse")return;s.used=1;const r=e.currentTarget.getBoundingClientRect();aim(((e.clientX-r.left)/r.width-.5)*34,-((e.clientY-r.top)/r.height-.5)*22)};
+  const up=()=>{st.current.drag=null;aim(0,0)};
+  const key=(e,on)=>{const k=e.key;if(!/^Arrow(Left|Right|Up|Down)$/.test(k))return;e.preventDefault();e.stopPropagation();const s=st.current;s.used=1;s.keys[k]=on;const q=n=>s.keys["Arrow"+n]?1:0;aim((q("Right")-q("Left"))*30,(q("Up")-q("Down"))*18)};
+  return <div className="tc-w"><div className="tc-h" tabIndex={0} role="img" aria-label="Picture for first place. The arrow keys tilt it" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={()=>{if(!st.current.drag)aim(0,0)}} onKeyDown={e=>key(e,true)} onKeyUp={e=>key(e,false)} onBlur={()=>{st.current.keys={};aim(0,0)}}>
+    <div className="tc" ref={box}><div className="tc-p"><canvas className="l0"/><canvas className="l1"/><canvas className="l2"/><canvas className="l3"/><i className="tc-s"/><i className="tc-g"/></div></div></div></div>}
 // v1.1.7h: the picture for first place, seen large and as the table shows it, before anybody has won it
 function SeasonPrize({player,mini,children}){const[open,set]=useState(false);
   return <React.Fragment><button className={`btn ${mini?"sea-mini":"sea-w"}`} aria-haspopup="dialog" aria-label={mini?"Reward for first place":undefined} title="View the picture" onClick={()=>set(true)}>{children||<AvatarFace av="s:s1" elem={player.elemId}/>}</button>
-    {open&&<Win title="Picture for first place" size="s" cls="sea-see" onClose={()=>set(false)}><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span>
+    {open&&<Win title="Picture for first place" size="l" cls="sea-see" onClose={()=>set(false)}><TiltCard/>
       <div className="see-t"><p>Goes to whoever is first against the season boss when the season ends.</p>
-        <div><div className="fs-sm c-2">On the Hero Board</div><div className="see-r hb-top3 hb-r1"><span className="hb-rank"><i>1</i></span><span className="see-f"><AvatarFace av="s:s1" elem={player.elemId}/></span><b data-notr>{player.heroName}</b></div></div></div></Win>}</React.Fragment>}
+        <div><div className="fs-sm c-2">On the Hero Board</div><div className="see-r hb-top3 hb-r1"><span className="hb-rank"><i>1</i></span><span className="see-f"><AvatarFace av="s:s1" elem={player.elemId}/></span><b data-notr>{player.heroName}</b></div></div><p className="fs-sm c-2">Drag to tilt the picture</p></div></Win>}</React.Fragment>}
 function SeasonDetail({player,onFight,canFight,locked,why,me,over,firstName,onClose,paused}){
   const reward=<SeasonPrize player={player}><span className="sea-wp"><Avatar av="s:s1" elem={player.elemId}/></span><span className="f1"><b>Reward for first place</b>
       <span className="fs-sm">{over?(firstName?<React.Fragment><span>First place:</span> <b data-notr>{firstName}</b></React.Fragment>:"Nobody fought it this season."):"A profile picture of its own"}</span></span><span className="chev" aria-hidden="true"/></SeasonPrize>;

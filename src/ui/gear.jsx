@@ -1,13 +1,13 @@
 // v1.0.5: one cell for every item square (equipped slots, bag, art library) — same size, same badges
-// v1.1.1b: painted gear. Sets listed here have assets/gear/<set>_<slot>.webp (made from one 3×2 sheet per set by tools/gear_slice.py).
-// Gear with art shows the picture on a rarity-coloured fill (the small set badge stays); the rest keeps the glyph.
-// v1.1.2d: the first five sets are painted (one picture per piece, tools/gear_import.py)
+// Gear with art shows the picture (px-gear.js) on a fill of its rarity, with the small sign of its set; the rest keeps the glyph
 const GEAR_ART=new Set(["aegis","berserker","dragon","gambler","guardian","immortal","jade","mirage","phantom","phoenix","plain","sage","shadow","warlord"]);
 function gearArtOf(set,slot){const k=set||"plain";return slot&&GEAR_ART.has(k)?PXG.url(k,slot):null}
 function gearArt(it){if(!it||it.type!=="equip")return null;return gearArtOf(it.setId,it.slot)}
+// the size nearest to s at which every dot of a 32 × 32 picture is a whole number of screen dots
+const pxFit=s=>{const d=window.devicePixelRatio||1;return Math.max(1,Math.round(s*d/32))*32/d};
 // a small painted icon where a glyph used to stand (tooltips, loot, the upgrade window, the Hero Board)
 function GearPic({it,set,slot,size,glyph}){const src=it?gearArt(it):gearArtOf(set,slot);
-  return src?<img className="gear-pic" src={src} alt="" draggable={false} decoding="sync" style={size?{width:size,height:size}:undefined}/>:<span data-notr>{glyph}</span>}
+  return src?<img className="gear-pic" src={src} alt="" draggable={false} decoding="sync" style={size?{width:pxFit(size),height:pxFit(size)}:undefined}/>:<span data-notr>{glyph}</span>}
 // v1.1.3c: the rarity tag gear always had, now on martial arts too
 function RarTag({r}){return r&&R_NAME[r]?<span className={`chip cat-b rar-tag r--${r}`}>{R_NAME[r]}</span>:null}
 function itemIcon(it){return it.type==="martial"?(it.moves?.[0]?.icon||"📜"):(it.icon||SLOT_ICON[it.slot]||"?")}

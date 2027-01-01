@@ -73,13 +73,13 @@ function pxStage(cv,root){
   const hurtAt=(id,t)=>{const u=units.get(String(id));if(!u)return;(u.hits||=[]).push(t)};
   const set=(r,marks,fresh)=>{const prev=run;run=r;pxPaceNow=r.autoSpeed===2?"fast":r.autoMode?"auto":"hand";if(fresh){units.clear();cast=null;foes=[];states=[];clearTimeout(slow);slow=setTimeout(()=>{place();wake()},400)}place();if(fresh){PXI.warm("hero",r.elemId||"fire");const seen=new Set();r.enemies.forEach(e=>{const B=PX_BODY[e.defId],q=e.defId+e.elemId;if(B&&!seen.has(q)){seen.add(q);PXI.warm(B.f,e.elemId)}})}if(!marks)return;const T0=now(),pace=PX_PACE[pxPaceNow];
     const mine=marks.filter(m=>isSkillPic(m.k||"")&&!m.turn),k0=mine[0]?.k;let after=0,late=0;
-    if(k0){const k=k0==="ps3"&&!mine.some(m=>m.l==="hit"||m.l==="field")?"ps0":k0,S=PXF.ART[k],three=/3$|ps0/.test(k),[lead,dur]=pace[three?3:1],me=units.get("p");
-      let ids=[...new Set(mine.filter(m=>m.l==="hit").map(m=>String(m.u)))].filter(i=>units.has(i)),aim=prev?.enemies[prev.targetIdx]?.id;if(!ids.length&&aim!=null&&units.has(String(aim)))ids=[String(aim)];
-      const F=ids.map(i=>spot(units.get(i))).sort((a,b)=>a.x-b.x);
-      if(me&&(F.length||S.on==="Bản thân")){const T=F.find(f=>f.id===String(aim))||F[0]||spot(me),one=/^Một|Bản/.test(S.on),G=one?T.g:round(F.reduce((s,f)=>s+f.g,0)/F.length),z=S.on==="Bản thân"?.86:one?zOf(T,three?2:+k.slice(-1)-1)*(PX_WEIGHT[k]||1):.76;
-        const C=units.get("clone");cast={k,S,lead,dur,t0:T0,G,z,F,T,o:{h:toFx(spot(me),z,G),F:F.length?F.map(f=>toFx(f,z,G)):[toFx(T,z,G)],T:toFx(T,z,G),W:W/z,p:S.p,C:C&&toFx(spot(C),z,G)}};
+    if(k0){const k=k0==="ps3"&&!mine.some(m=>m.l==="hit"||m.l==="field")?"ps0":k0,own=PXF.ART[k],three=/3$|ps0/.test(k),[lead,dur]=pace[three?3:1],me=units.get("p");
+      let ids=[...new Set(mine.filter(m=>m.l==="hit").map(m=>String(m.u)))].filter(i=>units.has(i)),aim=prev?.enemies[prev.targetIdx]?.id;const self=own.on==="Bản thân";if(!ids.length&&!self&&aim!=null&&units.has(String(aim)))ids=[String(aim)];   // a skill for the hero alone touches nobody else
+      const F=ids.map(i=>spot(units.get(i))).sort((a,b)=>a.x-b.x),all=F.length>1&&own.on==="Một mục tiêu",S=all?PXF.wide(k):own;   // v1.1.7i: the picture covers those the skill has hit, not those it hits before its branches
+      if(me&&(F.length||S.on==="Bản thân")){const T=F.find(f=>f.id===String(aim))||F[0]||spot(me),one=/^Một|Bản/.test(S.on),G=one?T.g:round(F.reduce((s,f)=>s+f.g,0)/F.length),rank=three?2:+k.slice(-1)-1,z=S.on==="Bản thân"?.86:one?zOf(T,rank)*(PX_WEIGHT[k]||1):all?F.reduce((s,f)=>s+zOf(f,rank),0)/F.length*(PX_WEIGHT[k]||1)*.86:.76,jm=mine.find(m=>m.l==="jump"),J=jm&&units.get(String(jm.u));
+        const C=units.get("clone");cast={k,S,lead,dur,t0:T0,G,z,F,T,o:{h:toFx(spot(me),z,G),F:F.length?F.map(f=>toFx(f,z,G)):[toFx(T,z,G)],T:toFx(T,z,G),W:W/z,p:S.p,C:C&&toFx(spot(C),z,G)},J:J&&PXF.JUMP[k]&&toFx(spot(J),z,G),K:self&&F.length?toFx(F[0],z,G):null};
         after=lead+(dur-lead)*.45;late=three?2:1;
-        const h0=S.hit[0]??.4,at=h=>T0+lead+(h-h0)/(1-h0)*(dur-lead);ids.forEach((id,i)=>{const L=one||S.dark?S.hit.slice(0,3):[S.hit[min(S.hit.length-1,i)]];const first=at((L.length?L:[.4])[0]);units.get(id).flashAt=first;(L.length?L:[.4]).forEach(h=>{hurtAt(id,at(h))})})}}
+        const h0=S.hit[0]??.4,at=h=>T0+lead+(h-h0)/(1-h0)*(dur-lead);ids.forEach(id=>{const i=F.findIndex(f=>f.id===id),L=self?[.6]:S.at?S.at(i,F.length).slice(0,3):one||S.dark?S.hit.slice(0,3):[S.hit[min(S.hit.length-1,i)]];const first=at((L.length?L:[.4])[0]);units.get(id).flashAt=first;(L.length?L:[.4]).forEach(h=>{hurtAt(id,at(h))})})}}
     // quái ra đòn: chiêu nào có hồi chiêu vừa tăng là chiêu vừa dùng
     marks.filter(m=>m.l==="go").forEach((m,i)=>{const u=units.get(String(m.u)),a=prev?.enemies.find(e=>e.id===m.u),b=r.enemies.find(e=>e.id===m.u);if(!u||!b)return;
       const j=max(0,(b.skillCds||[]).findIndex((c,q)=>q>0&&c>((a?.skillCds||[])[q]||0))),[cell,kind]=u.B.skills?.[j]||[3,"claw"];if(!kind)return;const lead=pace.foe,t=T0+pace.late[late]+i*(pxPaceNow==="hand"?110:40);
@@ -120,7 +120,7 @@ function pxStage(cv,root){
     L.forEach(q=>drawUnit(q,t,H0));
     foes=foes.filter(f=>t<f.end+60);foes.forEach(f=>{const A=units.get(f.u),V=units.get(f.to);if(!A||!V||t<f.t0||!PXF.FOE[f.kind])return;const u1=min(1,Q((t-f.t0)/f.lead,.45,1)),v1=t<f.t0+f.lead?0:(t-f.t0-f.lead)/(f.end-f.t0-f.lead);
       const z=1,G=V.y,T=toFx(spot(V),z,G),a={x:A.x+(A.B.from?.[0]||0),y:148+(A.y+(A.B.from?.[1]||-15)-G)};inFx(z,G,0,()=>PXF.FOE[f.kind](a,T,still()?1:u1,still()?.25:v1,PXF.low(PXK.pal(A.el).E)))});
-    if(c){inFx(c.z,c.G,0,()=>{c.S.v(u,c.o);if(c.S.cut&&!still())c.S.cut(u,c.o)});
+    if(c){inFx(c.z,c.G,0,()=>{c.S.v(u,c.o);if(c.J)PXF.JUMP[c.k](u,c.o,c.J);if(c.K)PXF.knock(u,c.o,c.K);if(c.S.cut&&!still())c.S.cut(u,c.o)});
       if(!still()&&c.S.fl)for(const a of c.S.fl.slice(0,2)){const v=1-Q(u,a,a+.06);if(u>=a&&v>0){X.globalAlpha=round(v*4)/4*.5;X.fillStyle="#fff";X.fillRect(-20,-20,W+40,H+40);X.globalAlpha=1}}}};
   const busy=t=>cast||foes.length||states.length||[...units.values()].some(u=>u.hits?.length||u.dead&&t<u.dead+500||t-u.born<400);
   const tick=()=>{raf=0;if(stopped)return;const t=now(),b=busy(t),gap=(b?32:84)*PXS.rate;if(!PXS.hold&&t-last>=gap-4){last=t;draw(t)}if(!document.hidden)raf=requestAnimationFrame(tick)};

@@ -20,6 +20,8 @@
 [data-style="pixel"] .hpbar{position:relative;border:1px solid #0c0818!important;background:#3a2d52!important;overflow:hidden}
 [data-style="pixel"] .hpbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(12,8,24,.85) calc(10% - 1px) 10%),linear-gradient(rgba(255,255,255,.28) 0 34%,transparent 34% 68%,rgba(0,0,0,.28) 68%);pointer-events:none}
 [data-style="pixel"] .hpbar>div{background-image:none!important}[data-style="pixel"] :is(.u-head,.boss-bar) :is(.hp-ok,.hp-low){background:#e2503f!important}[data-style="pixel"] .ac-hp .hp-ok{background:#5ec46a!important}[data-style="pixel"] .ac-hp .hp-low{background:#e2503f!important}
+/* v1.1.7i: the HP a skill is about to take, in cream on the red bar. The line above had wiped its stripes out, so nothing was seen */
+[data-style="pixel"] .hpbar>.ghost{background:#ffe7a8!important;animation:ghostPulse 1s steps(3) infinite;transition:none!important}
 /* trên quái, thanh tụt khi đòn trúng chứ không phải khi vừa bấm */
 [data-style="pixel"] .arena2 .hpbar>div{transition:width .22s steps(5) .17s!important}[data-style="pixel"] [data-speed="2"] .arena2 .hpbar>div{transition-delay:.06s!important}
 [data-style="pixel"] :is(.uh-n,.bb-h,.bb-f,.flash,.wave-banner,.clone-h){text-shadow:1px 1px 0 #0c0818,-1px 1px 0 #0c0818,1px -1px 0 #0c0818,-1px -1px 0 #0c0818!important}

@@ -12,7 +12,7 @@
 (function(){var f=function(){var a=window.orientation;if(a===undefined)a=screen.orientation?screen.orientation.angle:0;a=(a+360)%360;var d=document.documentElement;
   if(a===90)d.dataset.notch="left";else if(a===270)d.dataset.notch="right";else delete d.dataset.notch};f();addEventListener("orientationchange",f);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",f)})();
 </script>
-<title>Path of Heroes · Con đường Anh Hùng v1.1.7h</title>
+<title>Path of Heroes · Con đường Anh Hùng v1.1.7i</title>
 <meta name="author" content="Đỗ Thiên Ân"/>
 <meta name="copyright" content="© 2026 Đỗ Thiên Ân. All rights reserved."/>
 <meta name="theme-color" content="#cdb688"/>
@@ -2083,6 +2083,8 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 [data-style="pixel"] .hpbar{position:relative;border:1px solid #0c0818!important;background:#3a2d52!important;overflow:hidden}
 [data-style="pixel"] .hpbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(12,8,24,.85) calc(10% - 1px) 10%),linear-gradient(rgba(255,255,255,.28) 0 34%,transparent 34% 68%,rgba(0,0,0,.28) 68%);pointer-events:none}
 [data-style="pixel"] .hpbar>div{background-image:none!important}[data-style="pixel"] :is(.u-head,.boss-bar) :is(.hp-ok,.hp-low){background:#e2503f!important}[data-style="pixel"] .ac-hp .hp-ok{background:#5ec46a!important}[data-style="pixel"] .ac-hp .hp-low{background:#e2503f!important}
+/* v1.1.7i: the HP a skill is about to take, in cream on the red bar. The line above had wiped its stripes out, so nothing was seen */
+[data-style="pixel"] .hpbar>.ghost{background:#ffe7a8!important;animation:ghostPulse 1s steps(3) infinite;transition:none!important}
 /* trên quái, thanh tụt khi đòn trúng chứ không phải khi vừa bấm */
 [data-style="pixel"] .arena2 .hpbar>div{transition:width .22s steps(5) .17s!important}[data-style="pixel"] [data-speed="2"] .arena2 .hpbar>div{transition-delay:.06s!important}
 [data-style="pixel"] :is(.uh-n,.bb-h,.bb-f,.flash,.wave-banner,.clone-h){text-shadow:1px 1px 0 #0c0818,-1px 1px 0 #0c0818,1px -1px 0 #0c0818,-1px -1px 0 #0c0818!important}
@@ -2244,7 +2246,7 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 @media(min-height:501px){[data-style="pixel"] .set-snd{gap:14px}[data-style="pixel"] .set-snd .set-vol{grid-template-columns:5.2em minmax(0,1fr) 4.3rem}}
 /* sân đấu: chữ luôn sáng, viền sẫm, ở cả ngày lẫn đêm */
 [data-theme="giay-do"][data-style="pixel"] .arena2{--text:#fff8e4;--text-2:#f2e6c8;--gold:#ffd876}
-[data-theme="giay-do"][data-style="pixel"] .arena2 :is(.controls,.skills2,.cards,.actor-card,.panel,.btn,.sheet,.foe-tip){--text:#2a1b0e;--text-2:#4a3520;--gold:#6d4300}
+[data-theme="giay-do"][data-style="pixel"] .arena2 :is(.controls,.skills2,.cards,.actor-card,.panel,.btn,.sheet,.foe-tip,.intent){--text:#2a1b0e;--text-2:#4a3520;--gold:#6d4300}
 [data-style="pixel"] .arena2 .flash.small{font-family:var(--font)!important;font-weight:700!important;letter-spacing:0}
 /* tên và dấu hệ nằm trên cùng một đường giữa, ở thẻ người chơi, thẻ boss và thẻ quái */
 .ac-name{display:flex;align-items:center;gap:.35em}.ac-name>.el-dot{margin:0;vertical-align:0}.ac-name>.cut{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -2256,10 +2258,9 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 [data-style="pixel"] :is(.gear-pic,.ic-art,.cx-gear img){image-rendering:pixelated;object-fit:contain}
 [data-style="pixel"] :is(.bt-ic,.bl-ic,.bh-r .cx-ci){font-family:"HoMaPixelB",var(--font)!important}
 [data-style="pixel"] .icell.has-art{container-type:size;display:grid;place-items:center}
-[data-style="pixel"] .icell .ic-art{position:static;width:92cqmin;height:92cqmin;width:round(down,96cqmin,calc(24px/var(--dpr,1)));height:round(down,96cqmin,calc(24px/var(--dpr,1)));margin:0;padding:0;transform:none}
-[data-style="pixel"] .shop-set .gear-pic{width:round(nearest,56px,calc(24px/var(--dpr,1)))!important;height:auto}
+[data-style="pixel"] .icell .ic-art{position:static;width:92cqmin;height:92cqmin;width:round(down,calc(100cqmin + .4px),var(--g32));height:round(down,calc(100cqmin + .4px),var(--g32));margin:0;padding:0;transform:none}
 @media(min-height:501px){[data-style="pixel"] .skill2 .sk-icon .px-sk{width:64px;height:64px}[data-style="pixel"] .ma-fl .ma-si .px-sk{width:48px;height:48px}}
-@media(max-height:500px){[data-style="pixel"] .skill2 .sk-icon .px-sk{width:48px;height:48px}[data-style="pixel"] .ma-fl .ma-si .px-sk{width:round(down,28px,calc(16px/var(--dpr,1)));height:round(down,28px,calc(16px/var(--dpr,1)))}[data-style="pixel"] .shop-set .gear-pic{width:round(nearest,32px,calc(24px/var(--dpr,1)))!important}}
+@media(max-height:500px){[data-style="pixel"] .skill2 .sk-icon .px-sk{width:48px;height:48px}[data-style="pixel"] .ma-fl .ma-si .px-sk{width:round(down,28px,calc(16px/var(--dpr,1)));height:round(down,28px,calc(16px/var(--dpr,1)))}}
 [data-style="pixel"] .art-tile .px-sk{width:round(down,48px,calc(16px/var(--dpr,1)));height:round(down,48px,calc(16px/var(--dpr,1)))}
 /* nền ô theo độ hiếm: sẫm và ít màu để món đồ nổi lên, độ hiếm nói bằng viền và nấc ở mép dưới */
 [data-style="pixel"] :is(.icell[class*="r--"]:not(.empty),.icell.has-art,.up-pic[class*="r--"],.art-tile[class*="r--"]){background-color:color-mix(in srgb,var(--rf) 24%,#fff3d6)!important;border-color:var(--rf)!important}
@@ -2279,7 +2280,6 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 [data-style="pixel"] .hb-r1 .pod-d{font-size:20px!important;font-weight:700!important}
 /* thẻ đối thủ đã ghi tên bộ cạnh hình, nên không cần dấu bộ đè lên hình */
 [data-style="pixel"] .hb-gdi .ic-set{display:none}
-[data-style="pixel"] .hb-gdi .ic-art{transform:translate(-18%,20%)}
 [data-style="pixel"] .btn.hq.hq{font-size:var(--fs-xs)!important}[data-style="pixel"] :is(.ctl-k,.fc-own,.nav-k){font-size:var(--fs-xs)!important}[data-style="pixel"] .sk-cdn.sk-cdn{font-size:var(--ft)!important;font-weight:700!important}
 /* tranh bìa Thái Hư: tên nằm dưới chân tranh như tên sách, không phủ lên chủ thể */
 [data-style="pixel"] .sea-sc{flex:1 1 320px;background:#0c0918;border-bottom:2px solid var(--line-strong)}[data-style="pixel"] .sea-sc::before{display:none}
@@ -2334,9 +2334,19 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 /* v1.1.7h: xem trước ảnh dành cho hạng nhất */
 [data-style="pixel"] .btn.sea-w{width:100%;height:auto;min-height:0;white-space:normal;text-align:left;justify-content:flex-start;font-weight:400}.sea-w .f1>*{display:block}
 [data-style="pixel"] .btn.sea-mini{width:34px;height:34px;min-height:0;padding:0;overflow:hidden;border-color:var(--gold)!important;flex:none}.sea-mini canvas,.see-f canvas{width:100%;height:100%;display:block}
-.sea-see .win-b{display:flex;gap:16px;align-items:stretch}.sea-see .sea-wp.sea-wp{width:min(216px,calc((var(--dvh) - 78px)*.75));flex:none;align-self:flex-start}.see-t{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.see-t p{margin:0}
+.sea-see.win,.sea-see .win-b{overflow:visible}.sea-see .win-b{display:flex;gap:28px;align-items:stretch}.see-t{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:20px}.see-t p{margin:0}
+/* v1.1.7i: tấm ảnh nghiêng theo tay. --ry, --rx là góc (độ); lớp gần người xem trượt ngược lớp xa, nên tranh có chiều sâu */
+.tc-w{flex:none;position:relative;z-index:1;padding:8px 26px}
+.tc-h{--h:min(700px,calc(var(--dvh) - 132px));width:calc(var(--h)*.75);height:var(--h);perspective:1500px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:8px}.tc-h:active{cursor:grabbing}
+.tc{--ry:0;--rx:0;--k:0;position:relative;width:100%;height:100%;transform:rotateY(calc(var(--ry)*1deg)) rotateX(calc(var(--rx)*1deg));will-change:transform;box-shadow:calc(var(--ry)*-.13px) calc(var(--rx)*-.13px) 0 1px #3a2006}
+.tc-p{position:absolute;inset:0;overflow:hidden;background:#06050e}.tc-p>*{position:absolute;pointer-events:none}.tc-p canvas{image-rendering:pixelated;max-width:none}
+.tc .l0{transform:translate(calc(var(--ry)*var(--cell)*.18),calc(var(--rx)*var(--cell)*-.18))}.tc .l1{transform:translate(calc(var(--ry)*var(--cell)*.07),calc(var(--rx)*var(--cell)*-.07))}.tc .l2{transform:translate(calc(var(--ry)*var(--cell)*-.12),calc(var(--rx)*var(--cell)*.12))}
+/* mặt quay đi thì tối lại; vệt sáng cạnh cứng chỉ chạy trên khung vàng */
+.tc-s{inset:0;background:linear-gradient(90deg,rgba(6,5,14,.62),transparent 46%,transparent 54%,rgba(6,5,14,.62));background-size:200% 100%;background-position:calc(50% + var(--ry)*1.09%) 0;opacity:.9;mix-blend-mode:multiply}
+.tc-g{inset:0;background:linear-gradient(112deg,transparent 44%,rgba(255,252,228,.9) 44% 49%,transparent 49% 51%,rgba(255,252,228,.6) 51% 53%,transparent 53%) no-repeat;background-size:300% 100%;background-position:calc(50% - var(--ry)*3%) 0;-webkit-mask:var(--fr) 0 0/100% 100%;mask:var(--fr) 0 0/100% 100%;opacity:calc(var(--k)*.7)}
 .see-r{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border:2px solid var(--m,var(--gold));background:var(--inset)}.see-r b{min-width:0;overflow-wrap:anywhere}.see-f{width:44px;height:44px;flex:none;border:2px solid var(--line-strong);overflow:hidden}
-@media(max-width:480px){.sea-see .win-b{flex-direction:column;align-items:center}.see-t{align-self:stretch}}
+@media(max-height:500px){.sea-see .win-b{gap:12px;padding-top:4px;padding-bottom:4px}.tc-w{padding:2px 22px}.tc-h{--h:calc(var(--dvh) - 66px)}.see-t{gap:12px}}
+@media(max-width:640px) and (min-height:501px){.sea-see .win-b{flex-direction:column;align-items:center;gap:12px}.tc-h{--h:min(calc(var(--dvh) - 350px),calc((var(--dvw) - 110px)*1.333))}.see-t{align-self:stretch}}
 /* BỐ CỤC PIXEL cho sáu tab. Nạp sau cùng, chỉ có tác dụng khi [data-style="pixel"].
    1. Mọi khoảng cách là bội số của 4: lề màn 12, khe giữa hai khung 12, lòng khung 12; trên điện thoại là 4, 4 và 6.
    2. Mỗi khung lớn mở đầu bằng một thanh tiêu đề đặc màu, cao ít nhất 44 (điện thoại 34): tên ở bên trái, nút của khung đó ở bên phải.
@@ -2374,8 +2384,8 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
  [data-style="pixel"] .ma-lh .fs-sm{margin-left:auto}
  /* Cửa hàng: hai hàng khung, cả hai cùng cao hết màn */
  [data-style="pixel"] .hub-view>.shop{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto}[data-style="pixel"] .shop-gear{display:flex;flex-direction:column}[data-style="pixel"] .shop-sets{flex:1 1 0;grid-auto-rows:minmax(0,1fr)}[data-style="pixel"] .shop-set.btn{justify-content:center;gap:8px}
- [data-style="pixel"] .shop-set .gear-pic{width:96px!important}[data-style="pixel"] .shop-ch{flex-direction:column;gap:8px;margin-top:12px}[data-style="pixel"] .shop-ch .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%}[data-style="pixel"] .shop-ch .btn{min-height:40px;padding:0 6px}
- [data-style="pixel"] .shop-sum.panel{padding:12px;gap:12px}[data-style="pixel"] .shop-big{min-height:204px}[data-style="pixel"] .shop-big .icell{--cell:204px;width:204px;height:204px}[data-style="pixel"] .shop-big .ic-art{width:192px;height:192px}
+ [data-style="pixel"] .shop-ch{flex-direction:column;gap:8px;margin-top:12px}[data-style="pixel"] .shop-ch .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%}[data-style="pixel"] .shop-ch .btn{min-height:40px;padding:0 6px}
+ [data-style="pixel"] .shop-sum.panel{padding:12px;gap:12px}[data-style="pixel"] .shop-big{min-height:204px}
  [data-style="pixel"] .shop-mats{gap:8px}[data-style="pixel"] .shop-mat{padding:8px 12px;gap:12px;min-height:64px;box-sizing:border-box}[data-style="pixel"] .shop-mat .px-sk{width:48px;height:48px}[data-style="pixel"] .shop-mat .btn{min-height:36px;padding:0 12px}
  [data-style="pixel"] .shop-n{order:-1;flex:none;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin:-10px -10px 0;padding:6px 12px;box-sizing:border-box}[data-style="pixel"] .shop-n b{font-family:var(--font-big)!important;font-weight:600!important;font-size:var(--ft)!important}
  /* Bảng Anh Hùng */
@@ -2395,7 +2405,7 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 @media(max-width:1100px) and (min-height:501px){
  [data-style="pixel"]{--g:8px}[data-style="pixel"] .mode-card .mc-b{padding:6px 8px 8px}[data-style="pixel"] .mode-card .mc-sets>span{flex:0 1 20px}
  [data-style="pixel"] .ma-h .art-tile{display:none}[data-style="pixel"] .ma-top .btn{padding:0 10px}
- [data-style="pixel"] .shop-set .gear-pic{width:72px!important}[data-style="pixel"] .shop-ch .btn{min-height:44px}
+ [data-style="pixel"] .shop-ch .btn{min-height:44px}
  [data-style="pixel"] .sea-sc{flex-basis:200px}
  [data-style="pixel"] .ma-top .btn{padding:0 8px}[data-style="pixel"] .ma-top .ma-m{flex-wrap:nowrap;gap:6px}[data-style="pixel"] .ma-top{gap:8px}[data-style="pixel"] .ma .ma-pg{min-height:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1.7fr)}[data-style="pixel"] .ma-sk{grid-template-rows:repeat(3,minmax(114px,1fr))}[data-style="pixel"] .shop-sn{font-size:var(--fs-xs)}
  [data-style="pixel"] .fac-bar{min-height:58px}[data-style="pixel"] .fac-news{top:11px}[data-style="pixel"] .shop-ch .seg{grid-auto-columns:minmax(max-content,1fr);gap:6px}[data-style="pixel"] .shop-ch .btn{white-space:nowrap}
@@ -2419,13 +2429,13 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
  /* Cửa hàng: hàng bộ và hàng nút giãn đều, không còn khoảng trống ở giữa */
  [data-style="pixel"] .shop-t{justify-content:flex-start}[data-style="pixel"] .shop-t>.panel-t{display:block}[data-style="pixel"] .shop-ess{margin-right:6px;font-size:var(--fs-lg)}
  [data-style="pixel"] .shop-gear{display:flex;flex-direction:column}[data-style="pixel"] .shop-sets{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}[data-style="pixel"] .shop-set.btn{min-height:0!important;flex-direction:column;justify-content:center;gap:4px;padding:2px}
- [data-style="pixel"] .shop-set .gear-pic{width:48px!important}[data-style="pixel"] .shop-si{font-size:13px}[data-style="pixel"] .shop-ch{gap:8px;margin-top:8px}
- [data-style="pixel"] .shop-big .icell{--cell:100px;width:100px;height:100px}[data-style="pixel"] .shop-big .ic-art{width:96px;height:96px}
+ [data-style="pixel"] .shop-si{font-size:13px}[data-style="pixel"] .shop-ch{gap:8px;margin-top:8px}
+ 
 }
 @media(max-height:500px) and (max-width:720px) and (orientation:landscape){
  [data-style="pixel"] .gh2 .gh-t .btn{padding:0 4px}[data-style="pixel"] .gh2 .gh-t>.gh-off{min-width:0}[data-style="pixel"] .gh2 .kit .seg .btn{min-width:24px}
  [data-style="pixel"] .hub-home{grid-template-columns:minmax(0,26.5fr) minmax(0,73.5fr)}[data-style="pixel"] .hub-char .hc-name{flex:1 0 100%}[data-style="pixel"] .hub-char .hc-info>.mt-1:not(.hc-artl){order:1}[data-style="pixel"] .hub-char .hc-info>:has(>.c-g){order:2}[data-style="pixel"] .hub-char .hc-info>.hc-artl{order:3}[data-style="pixel"] .hub-modes{gap:2px}[data-style="pixel"] .mode-card .mc-pp{padding:0 2px}
- [data-style="pixel"] .shop-set .gear-pic{width:36px!important}[data-style="pixel"] .shop-set.btn{position:relative}[data-style="pixel"] .shop-si{position:absolute;right:0;bottom:0;padding:1px;background:var(--panel-raised);font-size:11px}[data-style="pixel"] .shop-big .icell{--cell:76px;width:76px;height:76px}[data-style="pixel"] .shop-big .ic-art{width:72px;height:72px}
+ [data-style="pixel"] .shop-set.btn{position:relative}[data-style="pixel"] .shop-si{position:absolute;right:0;bottom:0;padding:1px;background:var(--panel-raised);font-size:11px}
  [data-style="pixel"] .ma .ma-pg{grid-template-columns:minmax(0,150px) minmax(0,1fr)}[data-style="pixel"] .ma .ma-o{padding:2px 7px;line-height:1.2;gap:0}
 }
 /* máy hẹp hơn 780: tên chế độ đổi sang chữ đọc cỡ 11 cho cả năm thẻ, để tên dài nhất của cả hai ngôn ngữ vẫn vừa một dòng */
@@ -2481,19 +2491,19 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 @media(min-height:501px) and (max-height:800px) and (min-width:901px){
  /* món đang chọn và giá đứng hết chiều cao, nguyên liệu nằm dưới các bộ */
  [data-style="pixel"] .hub-view>.shop{grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr)}[data-style="pixel"] .shop .shop-sum{grid-column:2;grid-row:1/3}[data-style="pixel"] .shop .shop-m{grid-column:1}
- [data-style="pixel"] .shop-set .gear-pic{width:round(nearest,72px,calc(24px/var(--dpr,1)))!important}[data-style="pixel"] .shop-set.btn{gap:4px;padding:4px}
+ [data-style="pixel"] .shop-set.btn{gap:4px;padding:4px}
  [data-style="pixel"] .shop-ch{gap:6px;margin-top:8px}[data-style="pixel"] .shop-ch .btn{min-height:36px}
  [data-style="pixel"] .shop-mats{gap:6px}[data-style="pixel"] .shop-mat{min-height:48px;padding:5px 8px;gap:8px}[data-style="pixel"] .shop-mat .px-sk{width:32px;height:32px}[data-style="pixel"] .shop-mat .btn{min-height:32px;padding:0 9px}
 }
 @media(min-height:501px) and (max-height:700px) and (min-width:901px){
  [data-style="pixel"] :is(.shop-t,.shop-m>.panel-t,.shop-n){min-height:36px;padding-top:3px;padding-bottom:3px;margin-bottom:8px!important}[data-style="pixel"] .shop-n{margin-bottom:0!important}
- [data-style="pixel"] .shop-set .gear-pic{width:round(nearest,48px,calc(24px/var(--dpr,1)))!important}[data-style="pixel"] .shop-set.btn{gap:2px;padding:2px}[data-style="pixel"] .shop-sn{font-size:var(--fs-xs)}
+ [data-style="pixel"] .shop-set.btn{gap:2px;padding:2px}[data-style="pixel"] .shop-sn{font-size:var(--fs-xs)}
  [data-style="pixel"] .shop-ch .btn{min-height:32px}[data-style="pixel"] .shop-mat{min-height:42px;padding:3px 8px}[data-style="pixel"] .shop-mat .btn{min-height:28px}
  [data-style="pixel"] .hub-view .panel:is(.shop-gear,.shop-m,.shop-sum){padding-bottom:8px}
 }
 @media(min-height:501px) and (max-height:800px) and (min-width:901px) and (max-width:1240px){[data-style="pixel"] .shop-mat>.f1{font-size:var(--fs-xs)}[data-style="pixel"] .shop-mat .ph-x{display:none}[data-style="pixel"] .shop-mat .ph-o{display:inline}}
 /* điện thoại rất thấp: câu "Đang khoá" dài thì hình nhỏ lại, nút mua ở nguyên trong khung */
-@media(max-height:345px) and (orientation:landscape){[data-style="pixel"] .shop-big .icell{--cell:52px;width:52px;height:52px}[data-style="pixel"] .shop-big .ic-art{width:48px;height:48px}[data-style="pixel"] .shop-sum .shop-st{line-height:1.18}}
+@media(max-height:345px) and (orientation:landscape){[data-style="pixel"] .shop-sum .shop-st{line-height:1.18}}
 /* ---- Bảng Anh Hùng: ô phần thưởng không bị ép nhỏ hơn chữ của nó */
 [data-style="pixel"] .btn.sea-w{flex:none}
 @media(max-height:500px) and (max-width:600px) and (orientation:landscape){[data-style="pixel"] .shop-sum .shop-big{display:none}}
@@ -2546,6 +2556,35 @@ html[data-tabs="hidden"] .tabs-peek{left:calc(8px + var(--sl));bottom:calc(8px +
 /* cửa sổ boss mùa trên điện thoại thấp: năm chiêu khít hơn để ô phần thưởng đứng trọn */
 @media(max-height:380px) and (orientation:landscape){[data-style="pixel"] .sea-px .so-l li{padding:2px 6px;line-height:1.22}[data-style="pixel"] .sea-px>.sea-2{padding:5px 10px;gap:4px}[data-style="pixel"] .sea-px .btn.sea-w.sea-w{padding:2px 6px}[data-style="pixel"] .sea-px .sea-wp{width:30px}}
 @media(max-height:500px) and (max-width:600px) and (orientation:landscape){[data-style="pixel"] .set-2{grid-template-columns:minmax(0,1fr)}[data-style="pixel"] .hp-set.btn{padding:2px 3px;gap:2px}[data-style="pixel"] .hp-set b{letter-spacing:-.3px}[data-style="pixel"] .sea-px .sea-wp{width:24px}}
+/* v1.1.7i: ô trang bị. Hình là 32 × 32 điểm; mỗi điểm luôn là số nguyên điểm ảnh của màn hình (--g32 là cỡ nhỏ nhất như vậy), và ô được đo theo hình, nên hình lấp đầy khung ở mọi mức phóng.
+   Trước đây ô có cỡ cố định: ở màn hình phóng 125% hình chỉ lấp được hai phần ba ô */
+:root{--g32:calc(32px/var(--dpr,1))}
+[data-style="pixel"] .hero-right .bag-grid{--ip:round(nearest,54px,var(--g32));--cell:calc(var(--ip) + 4px)}
+[data-style="pixel"] .gslot .icell{--cell:calc(round(nearest,calc(var(--gc) + 2px),var(--g32)) + 4px);border-width:2px!important}
+[data-style="pixel"] .adv-swap .icell.icell{--cell:max(42px,calc(round(nearest,44px,var(--g32)) + 4px));width:var(--cell);height:var(--cell)}
+[data-style="pixel"] .hb-gdi .icell.icell{--cell:max(46px,calc(round(nearest,46px,var(--g32)) + 4px))}
+[data-style="pixel"] .hb-gdi .ic-art.ic-art{transform:none}
+[data-style="pixel"] .up-pic{width:calc(round(nearest,58px,var(--g32)) + 4px);height:calc(round(nearest,58px,var(--g32)) + 4px);flex-basis:auto;padding:0;overflow:hidden}
+[data-style="pixel"] .cx-gear img{width:round(nearest,72px,var(--g32));max-width:none}
+[data-style="pixel"] .shop-set .gear-pic.gear-pic{width:round(nearest,var(--gset,60px),var(--g32))!important;height:auto}
+[data-style="pixel"] .shop-big .icell.icell{--cell:calc(round(nearest,var(--gbig,192px),var(--g32)) + 4px);width:var(--cell);height:var(--cell)}
+[data-style="pixel"] .shop-big .ic-art.ic-art{width:round(nearest,var(--gbig,192px),var(--g32));height:round(nearest,var(--gbig,192px),var(--g32))}
+/* nhãn cấp và nhãn bộ gọn vào góc, đúng hai góc mà hình để trống */
+[data-style="pixel"] .icell .ic-lv{padding:1px 3px 2px;border-radius:0}[data-style="pixel"] .icell .ic-set{font-size:13px;padding:1px 2px;border-radius:0}
+[data-style="pixel"] .gslot .ic-lv{font-size:var(--fs-xs);padding:2px 4px}[data-style="pixel"] .gslot .ic-set{font-size:15px;padding:2px 3px}
+@media(min-width:1101px) and (min-height:801px){.shop-set{--gset:96px}[data-style="pixel"] .gslot .ic-lv{font-size:var(--fs-sm);padding:3px 6px}[data-style="pixel"] .gslot .ic-set{font-size:20px;padding:3px 5px}}
+@media(min-width:1101px) and (min-height:501px) and (max-height:800px){.shop-set{--gset:68px}}
+@media(min-width:1101px) and (min-height:501px) and (max-height:660px){.shop-set{--gset:60px}}
+@media(max-height:500px){[data-style="pixel"] .hero-right .bag-grid{--ip:round(nearest,43px,var(--g32))}.shop-set{--gset:34px}.shop-big{--gbig:72px}
+ [data-style="pixel"] .icell .ic-lv{padding:0 2px 1px}[data-style="pixel"] .icell .ic-set{font-size:11px;padding:1px}[data-style="pixel"] .gslot .ic-set{font-size:13px;padding:2px}}
+@media(max-height:345px){.shop-big{--gbig:48px}}
+/* máy tính bảng dựng dọc: thẻ người chơi hẹp, dòng cấp và Lực chiến năm chữ số từng bị cắt 3 điểm */
+@media(max-width:800px) and (min-height:501px){[data-style="pixel"] .actor-card .ac-sub{letter-spacing:-.25px;word-spacing:-1px}}
+/* ổ khoá: cùng cỡ và cùng nền với nhãn bộ, nằm ở góc dưới phải */
+[data-style="pixel"] .icell .ic-lock{right:0;bottom:0;left:auto;top:auto;font-size:12px;line-height:1;padding:2px;border:0;border-radius:0;color:#fff;background:rgba(24,18,8,.82)}
+@media(max-height:500px){[data-style="pixel"] .icell .ic-lock{font-size:10px;padding:1px}}
+/* điện thoại: cửa sổ món đang mặc nằm giữa hai cột ô, nên lề của nó đo theo cỡ ô thật, không theo cỡ dự tính (740 px: ô 68, dự tính 56, cửa sổ từng đè lên cả sáu ô) */
+@media(max-height:500px){[data-style="pixel"] .gh2 .has-sel .gd-low{--gcp:calc(round(nearest,calc(var(--gc0) + 2px),var(--g32)) + 4px);left:calc(var(--gcp) + 5px);right:calc(var(--gcp) + 5px)}}
 </style>
 </head>
 <body>
@@ -6111,6 +6150,12 @@ const PVP_RULES = {
   boardFrom: 20
 };
 const AUTO_U = [.6, .85, .2];
+const AUTO = {
+  u: .7,
+  sea: .1,
+  top: 5,
+  infuse: 1.5
+};
 const FUSE_POW = 1.12,
   FUSE_SELF = 1.18;
 const STATUS = {
@@ -12652,6 +12697,8 @@ function autoScorer(s, moves, aliveIdx) {
     heals = (pfx.healBlock || 0) > 0 ? 0 : 1 + cs.healPow / 100,
     pool = s.hp + (s.shield || 0),
     E = s.enemies;
+  const sea = s.mode === "season",
+    live = s.mode !== "pvp";
   const memo = {};
   const hit = (i, t) => memo[i + "|" + t] ??= (() => {
     const m = moves[i],
@@ -12673,21 +12720,27 @@ function autoScorer(s, moves, aliveIdx) {
     I0 = aliveIdx.reduce((a, i) => a + raw(E[i]), 0);
   const ref = Math.max(1, Math.max(...aliveIdx.map(i => hit(0, i)))),
     left = i => E[i].hp + (E[i].shield || 0);
-  const need = aliveIdx.reduce((a, i) => a + left(i) / ref, 0),
-    u = clamp(need / (pool / I), .08, 1) * (s.mode === "season" ? AUTO_U[2] : s.wave < s.tw ? AUTO_U[0] : AUTO_U[1]);
+  const need = aliveIdx.reduce((a, i) => a + (live ? Math.max(1, left(i) / ref) : left(i) / ref), 0),
+    U = sea ? AUTO.sea : live ? AUTO.u : AUTO_U[s.wave < s.tw ? 0 : 1],
+    u = clamp(need / (pool / I), .08, sea || !live ? 1 : AUTO.top) * U;
   const save = x => x / I * u,
-    heal = x => save(Math.min(x * heals, maxHp - s.hp + I * .5));
+    heal = (x, w) => {
+      const y0 = x * heals,
+        gap = maxHp - s.hp,
+        y = live ? w === 2 ? Math.min(y0, gap + I * .5) : Math.min(y0, gap) + (w === 1 ? Math.min(I, Math.max(0, y0 - gap) * .5) : 0) : Math.min(y0, gap + I * .5);
+      return save(y);
+    };
   const chance = (c, e) => clamp(Math.max(Math.min(c, 15), c + eff - (e.res || 0)), 0, 100) / 100;
   const ticks = (e, t) => Math.min(t, Math.max(1, e.hp / ref));
-  const fx = (id, p, t, d, st) => {
+  const fx = (id, p, t, d, st, dur) => {
     const e = E[t],
       k = inc[t] / I * u;
-    if (!p || e.hp <= d) return 0;
+    if (!p || e.hp <= d || live && e.held?.[id]) return 0;
     switch (id) {
       case "stun":
         return e.stunned ? 0 : p * (k * 1 + .1);
       case "burn":
-        return p * Math.max(0, d * .18 * (1 + (cs.dotDmg + cs.burnDmg) / 100) * ticks(e, 3) - (e.dotTurns || 0) * (e.dotDmg || 0)) / ref;
+        return p * Math.max(0, d * .18 * (1 + (cs.dotDmg + cs.burnDmg) / 100) * ticks(e, live && dur || 3) - (e.dotTurns || 0) * (e.dotDmg || 0)) / ref;
       case "poison":
         {
           const n = e.poisonStacks || 0,
@@ -12712,31 +12765,47 @@ function autoScorer(s, moves, aliveIdx) {
     }
     return 0;
   };
+  const infuse = (t, b, B, only) => {
+    const m2 = moves[1],
+      g = CLONE_INFUSE * atk * hk * 1.3 * (m2.cloneHpMult || 1),
+      add = B * g * .5 / hk;
+    const boom = aliveIdx.reduce((a, x) => a + Math.min(add, Math.max(0, left(x) - b)), 0) / ref;
+    return only ? boom : Math.max(0, boom + Math.min(hit(1, t), left(t)) / ref - 1);
+  };
   return (i, t) => {
     const m = moves[i],
       type = m.type || "";
     let v = -(m.cd || 0) * .01;
     const tg = m.aoe || type === "detonate" ? aliveIdx : m.semiAoe ? [t, ...aliveIdx.filter(x => x !== t)].slice(0, m.semiAoe) : [t];
-    let dealt = 0;
+    let dealt = 0,
+      kills = 0,
+      stunN = 1;
     const strike = (x, d) => {
       const L = left(x),
         got = Math.min(d, L);
       dealt += got;
-      v += got / ref + (d >= L ? u * inc[x] / I * Math.min(3, 1 + need * .3) + .15 : u * inc[x] / I * .4 * got / L);
+      if (d >= L) kills++;
+      v += (live && d >= L ? Math.max(1, got / ref) : got / ref) + (d >= L ? u * inc[x] / I * Math.min(3, 1 + need * .3) + .15 : u * inc[x] / I * .4 * got / L);
     };
     if (type === "phantom_s3") {
       const c = s.clone,
         md = phantomMods(s.martial, m),
-        B = cloneBombMult(s.martial, m);
+        B = cloneBombMult(s.martial, m) * (live ? (md.overloadBombBonus && c && c.maxHp >= (c.base || c.maxHp) * 1.5 ? 1 + md.overloadBombBonus / 100 : 1) * (m.chainSplashBonus && aliveIdx.length >= 3 ? 1 + m.chainSplashBonus / 100 : 1) : 1);
       if (!(c?.hp > 0)) {
         if (s._lastPhantomSkill === "s3") return -9;
         const ch = .6 * maxHp + 1.2 * atk * hk,
           taken = Math.min(ch, I * 4);
-        return save(taken) + Math.min(need, B * taken / hk * aliveIdx.length / ref) * .5;
+        return save(taken) + (live ? aliveIdx.reduce((a, x) => {
+          const b = B * Math.max(ch * .5, taken) / hk,
+            L = left(x);
+          return a + (b >= L ? Math.max(1, L / ref) + .15 : b / ref);
+        }, 0) * .5 : Math.min(need, B * taken / hk * aliveIdx.length / ref) * .5);
       }
       const b = B * Math.max(c.maxHp * .5, c.maxHp - c.hp) / hk;
       aliveIdx.forEach(x => strike(x, b * (1 + (md.bonusCloneBombPct || 0) * (E[x].afterimageStacks || 0) / 100)));
       const more = c.turnsLeft > 1 ? B * Math.min(c.hp, I) / hk * .8 : 0;
+      const m2 = moves[1];
+      if (live && c.turnsLeft > 1 && m2?.type === "phantom_s2" && !(m2.currentCd > 0) && skillPlanOf(s.martial, moves.length).freq[1] !== "never") v -= AUTO.infuse * infuse(t, b, B);
       return v - save(Math.min(c.hp, I * c.turnsLeft)) * .6 - aliveIdx.reduce((a, x) => a + Math.min(more, Math.max(0, left(x) - b)), 0) / ref * .9;
     }
     tg.forEach(x => {
@@ -12746,12 +12815,18 @@ function autoScorer(s, moves, aliveIdx) {
       if (m.detonates) d += (e.dotDmg || 5) * ((e.dotTurns || 0) + (e.poisonStacks || 0));
       if (d > 0) strike(x, d);
       if (type === "detonate") {
-        v -= (e.dotDmg || 0) * ((e.dotTurns || 0) + (e.poisonStacks || 0) * 3) * .5 / ref * (e.hp > d ? 1 : 0);
+        v -= (e.dotDmg || 0) * ((e.dotTurns || 0) + (e.poisonStacks || 0) * (live && m.keepPoison ? 1.5 : 3)) * .5 / ref * (e.hp > d ? 1 : 0);
         return;
       }
-      if (type.includes("burn")) v += fx("burn", 1, x, d);
+      if (type.includes("burn")) v += fx("burn", 1, x, d, 1, m.burnDur);
       if (type.includes("poison")) v += fx("poison", 1, x, d, type === "stack_poison" ? STACK_POISON : 1);
+      if (live && m.spreadPoison) {
+        const o = aliveIdx.find(y => y !== x);
+        if (o != null) v += fx("poison", 1, o, Math.min(d, E[o].hp * .99), 1);
+      }
       if (m.eff && !(type.includes("burn") && m.eff === "burn") && !(type.includes("poison") && m.eff === "poison")) v += fx(m.eff, chance((m.effChance || m.effChance2 || 0) + (m.bonusEff || 0), e) * (m.effChance || m.effChance2 ? 1 : 0), x, d);
+      if (m.eff === "stun" && !e.stunned && !e.held?.stun && e.hp > d) stunN *= 1 - chance((m.effChance || 0) + (m.bonusEff || 0), e);
+      if (live && m.fracturedEchoBonus && (e.afterimageStacks || 0) >= 2) strike(x, Math.min(atk * m.fracturedEchoBonus / 100, Math.max(0, left(x) - d)));
       if (m.eff2) v += fx(m.eff2, chance(m.eff2Chance || 0, e), x, d);
       if (m.eff3) v += riderDot(m.eff3) ? fx(m.eff3, clamp(m.eff3Chance || 0, 0, 100) / 100, x, d * .5) : fx(m.eff3, chance(m.eff3Chance || 0, e), x, d);
       if (m.multiDebuff) ["spd_down", "atk_down", "def_break"].forEach(id => v += fx(id, chance(35, e) / 3, x, d));
@@ -12762,17 +12837,23 @@ function autoScorer(s, moves, aliveIdx) {
       if (cs.armorShred > 0 || m.taunt) v += .02;
       if (m.effChance === 30 && type === "phantom_s1" && (e.afterimageStacks || 0) < 3) v += .04;
     });
+    if (live && m.crPush) v += m.crPush / 100 * Math.min(1, Math.max(0, need - dealt / ref));
+    if (live && m.stunShieldPct) v += (1 - stunN) * save(Math.min(def0 * hk * m.stunShieldPct / 100, maxHp - (s.shield || 0), I * 3));
+    if (live && m.healOnKill) v += heal(maxHp * .2 * kills);
+    if (live && m.cleanse) v += ((pfx.healBlock || 0) > 0 ? .15 : 0) + ((pfx.atkDown || 0) > 0 ? .15 : 0) + ((pfx.spdDown || 0) > 0 ? .2 : 0) + save((pfx.burnTurns || 0) * (pfx.burnDmg || 0) + (pfx.poisonDur || 0) * (pfx.poisonStacks || 0) * (pfx.poisonDmg || 0));
     const ls = cs.lifesteal + (m.lifestealBonus || 0) + (type.includes("drain") ? m.drainPct || (m.aoe ? 12 : 18) : m.drainPct || 0);
-    if (ls) v += heal(Math.min(dealt, maxHp * LS_CAP * (m.aoe ? 2 : 1)) * ls / 100);
+    if (ls) v += heal(Math.min(dealt, maxHp * LS_CAP * (m.aoe ? 2 : 1)) * ls / 100, type.includes("drain") ? 1 : 0);
     if (m.proactiveHeal) v += heal(maxHp * m.proactiveHeal / 100);
     if (m.selfHeal || m.healPct) v += heal(maxHp * ((m.selfHeal || 0) + (m.healPct || 0)) / 100);
     if (m.proactiveShield) v += save(Math.min(maxHp * m.proactiveShield / 100, I * 2));
     const rg = m.regen || (type === "buff_def" ? m.hpRegen : 0);
-    if (rg && !(pfx.regenTurns > 1)) v += heal(maxHp * rg / 100 * 3);
-    if (type === "dodge_pierce" && !s.dodge) v += save(I / Math.max(1, aliveIdx.length)) * (m.doubleDodge ? 1.7 : 1);
+    if (rg && !(pfx.regenTurns > 1)) v += heal(maxHp * rg / 100 * 3, 2);
+    if (type === "dodge_pierce") {
+      if (s.mode === "season") v += seasonDodge(s, m, E[t], raw(E[t]), def, pool);else if (!s.dodge) v += save(I / Math.max(1, aliveIdx.length)) * (m.doubleDodge ? 1.7 : 1);
+    }
     if (type === "sacrifice") {
       const c = maxHp * (.2 - (m.hpCostReduce || 0) / 100);
-      v -= save(c) + (s.hp - c < I * 1.2 ? 1.5 : 0);
+      v -= (live ? c / I * Math.min(u, U) : save(c)) + (s.hp - c < I * 1.2 ? 1.5 : 0);
     }
     if (type.startsWith("buff") || type === "def_shield") {
       const amt = def0 * (type === "buff_def" ? 1.3 : type === "def_shield" ? 1.5 : 1.2) * (m.buffMult || 1),
@@ -12786,9 +12867,29 @@ function autoScorer(s, moves, aliveIdx) {
     if (type === "phantom_s2" && s.clone) {
       const g = CLONE_INFUSE * atk * hk * 1.3 * (m.cloneHpMult || 1) + (s.clone.maxHp - s.clone.hp) * (m.cloneMissingHpBonus || 0) / 100;
       v += save(Math.min(g, I * s.clone.turnsLeft)) * .9 + .1;
+      if (live && s.clone.turnsLeft > 1 && moves[2]?.type === "phantom_s3") {
+        const B = cloneBombMult(s.martial, moves[2]);
+        v += infuse(t, B * Math.max(s.clone.maxHp * .5, s.clone.maxHp - s.clone.hp) / hk, B, 1);
+      }
     }
     return v;
   };
+}
+function seasonDodge(s, m, b, now, def, pool) {
+  const have = typeof s.dodge === "number" ? s.dodge : s.dodge ? 1 : 0,
+    full = m.doubleDodge ? 2 : 1,
+    base = now / Math.max(.3, SEASON_SKILLS[seasonSkill(b)].mult);
+  let v = 0,
+    n = 0,
+    far = 1,
+    grow = 1;
+  for (let k = 0; k < SEASON_ORDER.length && n < full; k++, grow *= SEASON.grow) {
+    const sk = SEASON_SKILLS[SEASON_ORDER[((b.turnN || 0) + k) % SEASON_ORDER.length]];
+    if (sk.open) continue;
+    if (++n > have) v += (AUTO_U[2] + Math.min(1, afterDef(base * sk.mult * grow, sk.pierce ? 0 : def) / Math.max(1, pool))) * far;
+    far *= .7;
+  }
+  return v;
 }
 const SKILL_FREQ = [{
   k: "ai",
@@ -17211,6 +17312,28 @@ Object.assign(I18N_VI, {
   "When Safari refuses to start the sound, the next tap tries again": "Khi Safari không chịu bật âm thanh, lần chạm sau sẽ thử lại",
   "Old pictures and code are gone, so the game loads faster": "Hình và mã cũ đã được dọn nên game tải nhanh hơn"
 });
+Object.assign(I18N_VI, {
+  "Drag to tilt the picture": "Kéo để nghiêng ảnh",
+  "Picture for first place. The arrow keys tilt it": "Ảnh dành cho hạng nhất. Phím mũi tên để nghiêng ảnh"
+});
+Object.assign(I18N_VI_NUM, {
+  "Up to # enemies": "Tối đa # kẻ địch"
+});
+Object.assign(I18N_VI, {
+  "Auto chooses better with every martial art in Endless and on Hunts. The closer a battle is to being lost, the more it cares about staying alive": "Auto chọn chiêu tốt hơn với mọi công pháp ở Vô tận và săn boss. Trận càng dễ thua, Auto càng chú trọng việc sống sót",
+  "Auto now counts eleven effects of skills and branches it used to overlook, such as a shield from a stun, healing on a kill, or poison that spreads": "Auto nay tính cả mười một hiệu ứng của chiêu và nhánh mà trước đây nó bỏ sót, ví dụ khiên khi làm choáng, hồi máu khi hạ quái hay lan độc",
+  "With Void Step, Auto dodges the season boss at the right hits. It used to leave S2 unused while one dodge was left": "Với Hư Không Bộ, Auto né boss mùa đúng đòn. Trước đây nó bỏ không S2 khi vẫn còn một lần né",
+  "With Phantom Severance, Auto charges the Clone with S2 before it goes off": "Với Ảo Ảnh Đoạn Hồn, Auto dùng S2 truyền sinh lực cho phân thân trước khi cho nổ",
+  "Your own presses, duels and the scores on record are not affected": "Người đánh tay, song đấu và các kỷ lục đã ghi không bị ảnh hưởng",
+  "The picture of a skill covers everyone it hits. A branch that turns one target into all enemies is now drawn on all of them, and poison or a shadow mark that spreads is seen passing over": "Hình của chiêu phủ đúng những ai bị trúng. Nhánh biến một mục tiêu thành mọi kẻ địch nay hiện hình trên tất cả, còn độc hay tàn ảnh lan ra thì thấy rõ nó bay sang",
+  "Point at a skill and every enemy it will hit shows the health it is about to lose": "Di chuột lên một chiêu thì mọi kẻ địch sẽ trúng đều hiện phần HP sắp mất",
+  "The boss's next move is easy to read in the light theme": "Hành động sắp tới của boss dễ đọc hơn ở giao diện sáng",
+  "All 84 pieces of gear have new pictures that fill their cells and stand in the middle of them, so the six kinds within a set are easy to tell apart": "84 món trang bị có hình mới, lấp đầy và đứng giữa ô chứa, nên sáu loại trong cùng một bộ dễ phân biệt hơn",
+  "Locked gear always stands first in the bag": "Trang bị đã khoá luôn đứng đầu Túi đồ",
+  "The picture for first place is shown large. Drag it to tilt it like a card": "Ảnh dành cho hạng nhất hiện ở cỡ lớn. Kéo ảnh để nghiêng nó như một lá bài",
+  "The note about a skill no longer opens in the top left corner when a wave ends": "Ô mô tả chiêu không còn hiện ra ở góc trên bên trái khi kết thúc đợt",
+  "The target of a skill is named correctly for skills on yourself and for Phantom Rupture": "Dòng mục tiêu ghi đúng với các chiêu dùng cho bản thân và với Ảo Ảnh Bộc Phá"
+});
 const LANG_PICK_TXT = {
   en: {
     t: "Language",
@@ -17684,7 +17807,7 @@ function SettingsMenu({
     note: React.createElement("span", {
       className: "c-2",
       "data-notr": true
-    }, "v1.1.7h \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
+    }, "v1.1.7i \xB7 \xA9 2026 \u0110\u1ED7 Thi\xEAn \xC2n"),
     foot: onReturnMenu ? React.createElement("button", {
       className: "btn set-home",
       onClick: () => {
@@ -21486,7 +21609,7 @@ const skillSheet = (m, art, est) => ({
   body: React.createElement(React.Fragment, null, React.createElement("p", {
     className: "sheet-t"
   }, skillText(m, art)), React.createElement(StatList, {
-    rows: [["Cooldown", m.cd > 0 ? `${m.cd} turns` : "—"], m.currentCd > 0 ? ["Ready in", `${m.currentCd} turns`] : null, ["Target", m.aoe ? "All enemies" : m.semiAoe ? `Semi-AoE (${m.semiAoe})` : "One enemy"], est ? ["Damage to the target", est] : null]
+    rows: [["Cooldown", m.cd > 0 ? `${m.cd} turns` : "—"], m.currentCd > 0 ? ["Ready in", `${m.currentCd} turns`] : null, ["Target", reachText(m)], est ? ["Damage to the target", est] : null]
   }), moveEffects(m).map(f => React.createElement(FxRow, {
     key: f.id,
     fx: f
@@ -22575,6 +22698,10 @@ function gearArt(it) {
   if (!it || it.type !== "equip") return null;
   return gearArtOf(it.setId, it.slot);
 }
+const pxFit = s => {
+  const d = window.devicePixelRatio || 1;
+  return Math.max(1, Math.round(s * d / 32)) * 32 / d;
+};
 function GearPic({
   it,
   set,
@@ -22590,8 +22717,8 @@ function GearPic({
     draggable: false,
     decoding: "sync",
     style: size ? {
-      width: size,
-      height: size
+      width: pxFit(size),
+      height: pxFit(size)
     } : undefined
   }) : React.createElement("span", {
     "data-notr": true
@@ -23564,6 +23691,7 @@ function InvPanel({
       count: subCount
     }).slice(1);
   filtered = [...filtered].sort((a, b) => {
+    if (!a.locked !== !b.locked) return a.locked ? -1 : 1;
     if (sortMode === "set") {
       const sa = a.setId || "zzz",
         sb = b.setId || "zzz";
@@ -25027,6 +25155,10 @@ nnnnn......
     ids: Object.keys(I)
   };
 })();
+const anchorBox = el => {
+  const r = el && el.isConnected ? el.getBoundingClientRect() : null;
+  return r && r.width > 0 && r.height > 0 ? r : null;
+};
 const EffIcon = ({
   id
 }) => {
@@ -25065,11 +25197,15 @@ function EffectChip({
     const el = tipRef.current,
       c = chipRef.current;
     if (!el || !c) return;
-    const r = c.getBoundingClientRect(),
+    const r = anchorBox(c),
       W = window.innerWidth,
       H = window.innerHeight,
       w = el.offsetWidth,
       h = el.offsetHeight;
+    if (!r) {
+      setOpen(false);
+      return;
+    }
     let x = r.left + r.width / 2 - w / 2;
     x = Math.max(6, Math.min(x, W - w - 6));
     let y = r.top - h - 6;
@@ -27316,182 +27452,6 @@ const PXK = (() => {
     }
     return g;
   };
-  const GEAR = {
-    helmet: () => {
-      const g = new Px(24, 24);
-      for (const [s, d] of [[1, -1], [-1, 0]]) {
-        g.tube([[12 + s * 4, 8], [12 + s * 8.6, 5.4], [12 + s * 9.4, .8]], u => 2 - u * 1.3, 'G', {
-          n: 20,
-          f: (t, u, o, q) => floor(q) % 3 === 0 ? max(1, t - 1) : t
-        });
-      }
-      g.tube([[12, 6], [12.4, 2.6], [15, 1.2]], u => 1.9 - u, 'R', {
-        n: 14
-      });
-      g.ell(12, 11.4, 7.6, 7.4, 'L');
-      g.poly([[4.6, 11], [19.4, 11], [19, 19], [16.4, 22.4], [15, 16], [9, 16], [7.6, 22.4], [5, 19]], 'L', {
-        f: (u, v) => u < .24 ? 3 : u > .8 ? 1 : 2
-      });
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 5 - i; j++) g.p(8 + j * 2 + i, 9.6 - i * 2, 'G', i % 2 ? 2 : 3);
-      g.poly([[8, 12.6], [12, 10.6], [16, 12.6], [14.6, 16], [9.4, 16]], 'G', {
-        f: (u, v) => v < .35 ? 4 : v < .7 ? 3 : 2
-      });
-      g.p(8.6, 13, 'R', 4);
-      g.p(14.6, 13, 'R', 4);
-      g.p(9.6, 13.2, 'R', 2);
-      g.p(13.6, 13.2, 'R', 2);
-      g.p(11, 14.6, 'K', 0);
-      g.p(12.4, 14.6, 'K', 0);
-      for (const x of [9, 14.4]) {
-        g.p(x, 16.4, 'Y', 4);
-        g.p(x, 17.4, 'Y', 4);
-        g.p(x, 18.4, 'Y', 3);
-      }
-      for (const x of [11, 12.6]) g.p(x, 16.4, 'Y', 3);
-      return g.out();
-    },
-    weapon: () => {
-      const g = new Px(24, 24);
-      const T = (u, v) => [4.4 + (u - v) * .707, 19.6 - (u + v) * .707];
-      g.poly([T(6, -1.7), T(6, 1.7), T(17, 1.6), T(17.4, 2.8), T(19.4, 1.4), T(24.4, 0), T(19.4, -1.4), T(17.4, -2.8), T(17, -1.6)], 'M', {
-        f: (u, v, x, y) => {
-          const d = (x - 4.4) * -.707 + (19.6 - y) * .707;
-          return d > .35 ? 4 : d > -.45 ? 3 : 1;
-        }
-      });
-      for (let i = 0; i < 4; i++) g.p(...T(8.4 + i * 2.6, 0), 'R', i % 2 ? 3 : 2);
-      g.cap(...T(-2.4, 0), ...T(3.6, 0), 1.25, 1.25, 'O', {
-        f: (t, u) => floor(u * 7) % 2 ? 'R' + t : t
-      });
-      for (const s of [-1, 1]) {
-        g.tube([T(4, s * 1.2), T(4.6, s * 4.4), T(2.6, s * 6)], u => 1.3 - u * .7, 'G', {
-          n: 14
-        });
-        g.p(...T(6.6, s * 2.1), 'Y', 4);
-        g.p(...T(7.4, s * 2), 'Y', 4);
-      }
-      g.ell(...T(4.8, 0), 2.5, 2.3, 'G');
-      g.p(...T(5.2, 1.1), 'R', 4);
-      g.p(...T(5.2, -1.2), 'R', 3);
-      g.ell(...T(-3.2, 0), 1.5, 1.5, 'G');
-      g.tube([T(-4, 0), [2.6, 20.4], [3, 23]], () => .8, 'R', {
-        n: 10
-      });
-      return g.out();
-    },
-    armor: () => {
-      const g = new Px(24, 24);
-      g.poly([[6, 5], [9.4, 3], [14.6, 3], [18, 5], [18.4, 13], [17.4, 15], [20, 22.4], [4, 22.4], [6.6, 15], [5.6, 13]], 'L', {
-        f: (u, v, x, y) => {
-          const r = floor(y / 2.2),
-            c = (x + r % 2 * 1.5) % 3;
-          return v > .94 ? 'G3' : c < 1 && y % 2.2 < 1.1 ? 'G' + (u < .4 ? 3 : u < .75 ? 2 : 1) : u < .35 ? 3 : u < .75 ? 2 : 1;
-        }
-      });
-      g.poly([[9.4, 3], [14.6, 3], [12, 6.6]], 'K', {
-        f: () => 1
-      });
-      g.poly([[8.6, 8], [12, 6.6], [15.4, 8], [14.4, 13], [12, 15], [9.6, 13]], 'G', {
-        f: (u, v) => u < .45 ? v < .4 ? 4 : 3 : 2
-      });
-      g.ell(12, 10.4, 1.7, 1.8, 'R');
-      g.cap(6, 15.8, 18, 15.8, 1.2, 1.2, 'R');
-      g.p(12, 15, 'G', 4);
-      g.p(12, 16, 'G', 3);
-      for (const s of [-1, 1]) {
-        const x = 12 + s * 7.6;
-        g.ell(x, 6, 3.4, 3.1, 'G');
-        g.tube([[x + s * 1.4, 4], [x + s * 3.4, 2.4], [x + s * 3, .8]], u => 1.1 - u * .5, 'Y', {
-          n: 10
-        });
-        g.p(x + s * 1.2 - .5, 5.4, 'R', 4);
-        g.p(x + s * 2.2 - .5, 8.8, 'Y', 4);
-        g.p(x + s * .4 - .5, 9, 'Y', 4);
-      }
-      return g.out();
-    },
-    ring: () => {
-      const g = new Px(24, 24);
-      const Q = [];
-      for (let i = 0; i <= 16; i++) {
-        const a = -1.15 + i / 16 * (TAU - .7);
-        Q.push([12 + cos(a) * 7.4, 14 + sin(a) * 7.2]);
-      }
-      g.tube(Q, u => 2.5 - u * 1.5, 'G', {
-        n: 70,
-        f: (t, u, o, s) => o > .35 ? 'L2' : floor(s) % 3 === 0 ? max(1, t - 1) : t
-      });
-      for (let i = 8; i < 60; i += 7) {
-        const a = -1.15 + i / 70 * (TAU - .7);
-        g.p(12 + cos(a) * 10, 14 + sin(a) * 9.8, 'R', 3);
-      }
-      g.ell(13.6, 6.2, 3.6, 3, 'G');
-      g.poly([[11, 5], [6.4, 4.6], [6, 7], [11, 8.6]], 'G', {
-        f: (u, v) => v < .45 ? 4 : 2
-      });
-      g.tube([[15.4, 4.4], [18, 2.8], [19.6, .8]], u => 1.1 - u * .6, 'Y', {
-        n: 10
-      });
-      g.p(11.6, 5.4, 'K', 0);
-      g.p(7, 8, 'Y', 4);
-      g.p(9, 8.4, 'Y', 4);
-      g.ell(14.6, 4.6, 1.9, 1.9, 'R');
-      g.p(14, 3.6, 'R', 4);
-      return g.out();
-    },
-    necklace: () => {
-      const g = new Px(24, 24);
-      g.tube([[10.6, 6], [6, 3.6], [9, .6], [15, .6], [18, 3.6], [13.4, 6]], () => .8, 'R', {
-        n: 40
-      });
-      g.cap(9.4, 6.4, 14.6, 6.4, 1.3, 1.3, 'G');
-      g.poly([[6.6, 7.4], [17.4, 7.4], [18, 17], [12, 19.6], [6, 17]], 'L', {
-        f: (u, v, x, y) => u < .12 || u > .88 || v < .1 ? 'G3' : u < .4 ? 3 : 2
-      });
-      g.tube([[12.6, 13.4], [13.8, 12.4], [12.4, 10.8], [9.6, 12], [9.8, 15.2], [13, 16.4], [15.6, 14.4], [15.4, 10.8]], u => .75 + u * .45, 'G', {
-        n: 60,
-        e: 0,
-        f: t => max(2, t)
-      });
-      g.p(14.6, 8.8, 'G', 4);
-      g.p(15.6, 8.8, 'G', 4);
-      g.p(13.6, 9.6, 'G', 4);
-      g.p(12.8, 10, 'G', 3);
-      g.p(16.2, 7.8, 'Y', 4);
-      g.p(14.6, 7.8, 'Y', 4);
-      g.p(14.8, 9.8, 'R', 4);
-      g.p(8.2, 14, 'G', 3);
-      g.p(11, 17.6, 'G', 3);
-      g.p(16.6, 15.6, 'G', 3);
-      g.p(12, 13.4, 'R', 4);
-      g.p(12, 14, 'R', 3);
-      for (let i = 0; i < 3; i++) g.line(11 + i, 20, 11 + i, 23, 'R', i === 0 ? 3 : 2);
-      g.p(11.6, 19.6, 'G', 4);
-      return g.out();
-    },
-    boots: () => {
-      const g = new Px(24, 24);
-      for (const [x, y, d] of [[8, -1, -1], [0, 0, 0]]) {
-        g.poly([[x + 4, y + 3], [x + 11, y + 3], [x + 11, y + 15], [x + 13.6, y + 18], [x + 13.6, y + 22], [x + 3, y + 22], [x + 3.6, y + 14]], 'L', {
-          f: (u, v, X, Y) => {
-            const r = floor(Y / 2.3);
-            return (X + r % 2 * 1.5) % 3 < 1 && Y % 2.3 < 1.1 && v < .72 ? 'G' + max(1, (u < .45 ? 3 : 2) + d) : max(1, (u < .35 ? 3 : u < .75 ? 2 : 1) + d);
-          }
-        });
-        g.cap(x + 4, y + 3.6, x + 11, y + 3.6, 1.3, 1.3, 'R', {
-          d
-        });
-        g.cap(x + 3.8, y + 13, x + 11.4, y + 13, 1, 1, 'G', {
-          d
-        });
-        for (const i of [0, 1, 2]) g.cap(x + 10.4 + i * 1.4 - i * .2, y + 19.4 + i * .9, x + 13 + i * 1.1, y + 21.4 + i * .3, 1, .6, 'Y', {
-          d
-        });
-      }
-      return g.out();
-    }
-  };
-  const CELLS = ['Đứng 1', 'Đứng 2', 'Lấy đà', 'Ra đòn 1', 'Ra đòn 2', 'Trúng đòn'];
   return {
     Px,
     flame,
@@ -27499,7 +27459,6 @@ const PXK = (() => {
     archer,
     knight,
     dragon,
-    GEAR,
     pal,
     FA,
     BASE
@@ -30327,13 +30286,22 @@ const PXV = (() => {
     }
     return K.c;
   }
-  function season(W, H) {
+  function season(W, H, out) {
     const K = stage(W, H, .35),
       {
         S
       } = K,
       cx = 75,
-      cy = 31;
+      cy = 31,
+      cut = () => {
+        if (!out) return;
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        c.getContext("2d").drawImage(K.c, 0, 0);
+        out.push(c);
+        K.x.clearRect(0, 0, W, H);
+      };
     K.sky(['#06050e', '#0e0a20', '#1a1238', '#2e1c5e', '#4c2c94', '#7848d0', '#ac80f4', '#e2c8ff', '#fffaff'], (a, b) => {
       const dx = a - cx,
         dy = b - cy,
@@ -30350,6 +30318,7 @@ const PXV = (() => {
         b = r2(i, 2) * 190;
       if (hypot(a - cx, b - cy) > 34) K.px(a, b, i % 5 ? '#6a56a8' : '#e2c8ff');
     }
+    cut();
     for (const s of [-1, 1]) for (let i = 0; i < 13; i++) {
       const t = i / 12;
       K.tube([[75 + s * (16 + t * 8), 52 + t * 10], [75 + s * (34 + t * 16), 70 + t * 8], [75 + s * (46 + t * 22 + sin(i * 2) * 4), 112], [75 + s * (40 + t * 34 + sin(i * 3) * 6), 168 + i % 4 * 12]], u => 7.6 - u * 5.6, 'N', {
@@ -30427,6 +30396,7 @@ const PXV = (() => {
       P: ['#1e1610', '#4a3a2a', '#84694a', '#c4a878', '#f6e6b8']
     };
     K.put(Q0);
+    cut();
     const fist = [107, 121],
       CH = [['1', [-10, 176]], ['2', [121, 18]], ['3', [124, 222]], ['4', [160, 44]], ['5', [162, 104]]];
     const chain = ([m, E]) => {
@@ -30528,6 +30498,7 @@ const PXV = (() => {
       const t = r2(i, 7);
       K.px(cx + (r2(i, 8) - .5) * (10 + t * 60), cy + 20 - t * 60, i % 2 ? '#ffffff' : '#dcbcff');
     }
+    cut();
     const X = K.x,
       w = W,
       h = H,
@@ -30580,6 +30551,7 @@ const PXV = (() => {
       R(A, by, gs, gs, k);
       R(A, by, max(1, gs >> 1), max(1, gs >> 1), l);
     });
+    cut();
     return K.c;
   }
   const memo = {},
@@ -30592,10 +30564,18 @@ const PXV = (() => {
       season
     },
     paint = (k, W, H) => memo[k + W + "x" + H] ??= A[k](W, H);
+  const card = (W, H, m) => memo["card" + W + "x" + H] ??= (() => {
+    const a = [],
+      b = [];
+    season(W + 2 * m, H + 2 * m, a);
+    season(W, H, b);
+    return [a[0], a[1], a[2], b[3]];
+  })();
   return {
     A,
     paint,
-    joints
+    joints,
+    card
   };
 })();
 Object.assign(PXK, (() => {
@@ -32089,13 +32069,17 @@ const PXG = (() => {
       min,
       max,
       floor,
-      round,
       abs,
       hypot
     } = Math,
-    TAU = PI * 2,
-    Px = PXK.Px;
+    TAU = PI * 2;
   const PAL = {
+    dragon: {
+      A: ["#120d18", "#2c2436", "#4a3f58", "#73648a", "#a899c0"],
+      B: ["#3c0810", "#8a1420", "#cc2a30", "#f45c50", "#ffc0a8"],
+      C: ["#3a220c", "#7c4e18", "#c08a2c", "#ecc050", "#fff0a0"],
+      D: ["#5a1408", "#c23c14", "#ff8a2a", "#ffd052", "#fff8d0"]
+    },
     plain: {
       A: ["#15181f", "#3a434e", "#667380", "#98a5b0", "#d4dde2"],
       B: ["#1c100c", "#44281a", "#6d442a", "#9a6a40", "#c8986a"],
@@ -32181,1041 +32165,1231 @@ const PXG = (() => {
     Y = PXK.BASE.Y,
     G = PXK.BASE.G,
     R = PXK.BASE.R;
-  const T = (u, v) => [4.4 + (u - v) * .707, 19.6 - (u + v) * .707];
-  const inv = (x, y) => {
-    const a = (x - 4.4) / .707,
-      b = (19.6 - y) / .707;
-    return [(a + b) / 2, (b - a) / 2];
-  };
+  const T = (u, v) => [24.4 - (u - v) * .707, 24.4 - (u + v) * .707],
+    inv = (x, y) => {
+      const a = (24.4 - x) / .707,
+        b = (24.4 - y) / .707;
+      return [(a + b) / 2, (b - a) / 2];
+    };
   const blade = (g, L, w, m, o = {}) => {
-    g.part(g.scan(0, 0, 24, 24, (x, y) => {
+    g.part(g.scan(0, 0, 32, 32, (x, y) => {
       const [u, v0] = inv(x, y),
         v = v0 - (o.bend ? o.bend(u) : 0);
-      if (u < (o.from || 3) || u > L) return null;
-      const W = (o.w ? o.w(u) : w) * (u > L - 3 ? (L - u) / 3 : 1);
-      if (v > W || v < -(o.single ? w * .45 : W)) return null;
-      return o.f ? o.f(u, v, W) : v > W * .35 ? 4 : v > -W * .2 ? 3 : 1;
+      if (u < (o.from || 4) || u > L) return null;
+      const W = (o.w ? o.w(u) : w) * (u > L - 4 ? (L - u) / 4 : 1);
+      if (v > W || v < -(o.single ? W * .5 : W)) return null;
+      return o.f ? o.f(u, v, W, x, y) : v > W * .4 ? 4 : v > -W * .15 ? 3 : 2;
     }), m, 1);
   };
   const hilt = (g, gm, gr, pm, o = {}) => {
-    g.cap(...T(-2.6, 0), ...T(3, 0), 1.15, 1.15, gr, {
-      f: (t, u) => floor(u * 7) % 2 ? max(1, t - 1) : t
+    g.cap(...T(-3.4, 0), ...T(4, 0), 1.45, 1.45, gr, {
+      f: (t, u) => floor(u * 8) % 2 ? max(1, t - 1) : t
     });
     if (o.guard !== 0) {
-      const s = o.guard || 4.4;
-      g.cap(...T(3.6, -s), ...T(3.6, s), 1.15, 1.15, gm);
+      const s = o.guard || 5.6;
+      g.cap(...T(4.4, -s), ...T(4.4, s), 1.5, 1.5, gm);
     }
-    g.ell(...T(-3.4, 0), 1.6, 1.6, pm);
+    g.ell(...T(-4, 0), 2, 2, pm);
   };
-  const face = (g, y = 11.4, h = 7, w = 4.4) => g.poly([[12 - w, y], [12 + w, y], [12 + w - .4, y + h * .6], [12 + w - 2, y + h], [12 - w + 2, y + h], [12 - w + .4, y + h * .6]], "K", {
-    f: (u, v) => v < .3 ? 1 : 2
-  });
-  const dome = (g, m, o = {}) => {
-    g.ell(12, 11, o.a || 7.6, o.b || 7.6, m, {
+  const flip = P => P.map(([x, y]) => [32 - x, y]);
+  const helm = (g, m, o = {}) => {
+    const a = o.a || 9,
+      x = 16 - a;
+    g.poly([[11, 13], [21, 13], [21, 24.6], [18.6, 27], [13.4, 27], [11, 24.6]], "K", {
+      f: (u, v) => v > .72 ? 2 : 1
+    });
+    g.ell(16, o.y || 13, a, o.b || 9.6, m, {
+      f: o.f ? (t, u, v, X, Y) => Y > 16 ? null : o.f(t, u, v, X, Y) : (t, u, v, X, Y) => Y > 16 ? null : t
+    });
+    const c = [[x, 14.6], [x + 5, 14.6], [x + 5.6, 21], [x + 5, o.low || 28.6], [x + 1.8, (o.low || 28.6) - 1.6], [x + .2, 20]];
+    g.poly(c, o.cm || m, {
+      f: o.cf || (u => u < .35 ? 4 : u < .7 ? 3 : 2)
+    });
+    g.poly(flip(c), o.cm || m, {
+      f: o.cf || (u => u < .4 ? 2 : 1)
+    });
+    if (o.brow) g.cap(x + .2, 14.8, 32 - x - .2, 14.8, 1.5, 1.5, o.brow);
+  };
+  const armor = (g, o) => {
+    const sl = o.sleeve || "B";
+    if (o.arm !== 0) for (const s of [-1, 1]) g.cap(16 + s * 10, 11, 16 + s * (o.armx || 11.6), 18 + (o.arml || 0), 2.4, o.armw || 2.1, sl, {
+      d: s > 0 ? -1 : 0
+    });
+    const t = [[10, 20], [13.6, 20], [13, 28], [7.4, 27]],
+      sk = o.skirt || "B";
+    for (const P of [t, flip(t)]) g.poly(P, sk, {
+      f: o.sf || ((u, v) => v > .86 ? 1 : u < .4 ? 3 : 2)
+    });
+    g.poly([[13.9, 20], [18.1, 20], [19, 28.4], [16, 30], [13, 28.4]], o.mid || sk, {
+      f: o.mf || ((u, v) => v > .88 ? 1 : u < .4 ? 4 : 3)
+    });
+    g.poly([[11.4, 3.4], [20.6, 3.4], [20, 9], [12, 9]], "K", {
+      f: (u, v) => v < .3 ? 3 : 1
+    });
+    g.poly([[8.6, 6.4], [11.4, 3.6], [12.8, 6.4], [16, 8.6], [19.2, 6.4], [20.6, 3.6], [23.4, 6.4], [23.4, 12], [21.6, 19], [10.4, 19], [8.6, 12]], o.m || "A", {
+      f: o.f || ((u, v) => u < .28 ? 4 : u < .52 ? 3 : u < .8 ? 2 : 1)
+    });
+    if (o.chest) o.chest();
+    g.cap(10.4, 19.4, 21.6, 19.4, 1.4, 1.4, o.belt || "O");
+    if (o.buckle) g.ell(16, 19.4, 1.9, 1.8, o.buckle);
+    if (o.pad) for (const s of [-1, 1]) o.pad(16 + s * 9.4, 8.6, s);
+  };
+  const ring = (g, m, o = {}) => {
+    const w = o.w || 2.2,
+      E = (dy, rx, ry) => Array.from({
+        length: 25
+      }, (_, i) => [16 + cos(i / 24 * TAU) * rx, 20.6 + dy + sin(i / 24 * TAU) * ry]);
+    g.tube(E(-1.8, 8.2, 6.6), () => w * .8, o.back || m, {
+      n: 80,
+      f: () => 1
+    });
+    g.tube(E(0, 8.6, 7.2), u => w * (.8 + .34 * max(0, sin(u * TAU))), m, {
+      n: 90,
       f: o.f
     });
-    g.poly([[12 - (o.a || 7.6), 11], [12 + (o.a || 7.6), 11], [18.4, o.low || 19.6], [15, o.low ? o.low + 1 : 21], [15, 14], [9, 14], [9, o.low ? o.low + 1 : 21], [5.6, o.low || 19.6]], m, {
-      f: o.g || ((u, v) => u < .24 ? 3 : u > .8 ? 1 : 2)
+  };
+  const chain = (g, m, o = {}) => g.tube([[5.4, 2.4], [6.4, 9], [10.4, 14.8], [16, 17], [21.6, 14.8], [25.6, 9], [26.6, 2.4]], () => o.r || 1.15, m, {
+    n: 90,
+    f: o.f || ((t, u, q, s) => floor(s / 1.7) % 2 ? max(2, t) : 1)
+  });
+  const one = g => {
+    const sx = 1.27,
+      sy = .95,
+      r = 1.06,
+      X = x => (x - 21.2) * sx + 16,
+      Y = y => (y - 17) * sy + 16.5,
+      ix = x => (x - 16) / sx + 21.2,
+      iy = y => (y - 16.5) / sy + 17,
+      F = (o = {}) => o.f ? {
+        ...o,
+        f: (a, b, c, d, ...e) => o.f(a, b, ...(d === undefined ? [c] : e.length ? [c, ix(d), iy(e[0])] : [ix(c), iy(d)]))
+      } : o;
+    return {
+      p: (x, y, m, t) => {
+        const a = Math.round(X(x + .5) - .5),
+          b = Math.round(Y(y + .5) - .5);
+        g.p(a, b, m, t);
+        g.p(a + 1, b, m, t);
+      },
+      poly: (P, m, o) => g.poly(P.map(([x, y]) => [X(x), Y(y)]), m, F(o)),
+      cap: (a, b, c, d, p, q, m, o) => g.cap(X(a), Y(b), X(c), Y(d), p * r, q * r, m, o),
+      ell: (x, y, a, b, m, o) => g.ell(X(x), Y(y), a * sx, b * sy, m, F(o)),
+      tube: (P, q, m, o) => g.tube(P.map(([x, y]) => [X(x), Y(y)]), u => q(u) * r, m, o),
+      line: (a, b, c, d, m, t) => g.line(X(a), Y(b), X(c), Y(d), m, t)
+    };
+  };
+  const boots = (g0, m, o = {}) => {
+    const g = one(g0);
+    g.poly([[13.4, 5], [22.6, 5], [21.4, 12], [21.4, 17.4], [25.4, 19.4], [28.8, 22], [29.4, 26.4], [13, 26.4], [13.6, 20], [14.2, 12]], m, {
+      f: (u, v, X, Y) => o.f ? o.f((X - 13) / 9, v, X, Y) : X < 16.4 ? 4 : X < 19.6 || Y > 19 && Y < 22 ? 3 : 2
     });
-  };
-  const chest = (g, m, f, o = {}) => g.poly([[6, 5], [9.4, 3], [14.6, 3], [18, 5], [18.6, 12], [17.2, 15.4], [19.4, o.h || 22], [4.6, o.h || 22], [6.8, 15.4], [5.4, 12]], m, {
-    f: f || ((u, v) => u < .3 ? 3 : u < .72 ? 2 : 1)
-  });
-  const neck = (g, m = "K") => g.poly([[9.2, 2.8], [14.8, 2.8], [12, 6.8]], m, {
-    f: () => 1
-  });
-  const pads = (g, f) => {
-    for (const s of [-1, 1]) f(12 + s * 7.4, 6, s);
-  };
-  const band = (g, m, o = {}) => {
-    const r = o.r || 6.6;
-    g.tube(Array.from({
-      length: 19
-    }, (_, i) => [12 + cos(i / 18 * TAU) * r, 14.6 + sin(i / 18 * TAU) * r]), () => o.w || 1.9, m, {
-      n: 70,
-      f: o.f
+    g.poly([[12.6, 26], [29.8, 26], [29.8, 28], [19, 28], [18.4, 30], [12.6, 30]], o.sole || "O", {
+      f: (u, v) => v < .4 ? 3 : 2
     });
+    if (o.on) o.on(0, 0, 0, g);
   };
-  const cord = (g, m) => g.tube([[11, 8.4], [5.4, 6], [7, 1.6], [12, .4], [17, 1.6], [18.6, 6], [13, 8.4]], () => .8, m, {
-    n: 44,
-    f: (t, u, o, s) => floor(s) % 2 ? t : max(1, t - 1)
+  const cuff = (g, x, y, d, m, r = 1.7, dy = 0) => g.cap(x + 13.6, y + 5.4 + dy, x + 22.4, y + 5.4 + dy, r, r, m, {
+    d
   });
-  const boots = (g, m, o = {}) => {
-    for (const [x, y, d] of [[8, -1, -1], [0, 0, 0]]) {
-      g.poly([[x + 4, y + (o.top || 3)], [x + 11, y + (o.top || 3)], [x + 10.6, y + 15], [x + 13.4, y + 18.4], [x + 13.6, y + 21], [x + 3, y + 21], [x + 3.6, y + 14]], m, {
-        f: o.f ? (u, v, X, Y) => max(1, o.f(u, v, X - x, Y - y) + d) : (u, v) => max(1, (u < .35 ? 3 : u < .72 ? 2 : 1) + d)
-      });
-      g.poly([[x + 2.8, y + 20.6], [x + 13.8, y + 20.6], [x + 13.8, y + 22.6], [x + 2.8, y + 22.6]], o.sole || "O", {
-        f: () => max(1, 2 + d)
-      });
-      if (o.on) o.on(x, y, d);
-    }
-  };
-  const spike = (g, x, y, dx, dy, w, m) => g.poly([[x - dy * w, y + dx * w], [x + dy * w, y - dx * w], [x + dx, y + dy]].map(([a, b], i) => i < 2 ? [a, b] : [a, b]), m, {
+  const strap = (g, x, y, d, m, at, r = 1.1, sl = 0) => g.cap(x + 14.2, y + at, x + 21.2, y + at + sl, r, r, m, {
+    d
+  });
+  const toe = (g, x, y, d, m) => g.poly([[x + 23.6, y + 19], [x + 26.6, y + 20], [x + 29, y + 22], [x + 29.6, y + 26.6], [x + 23, y + 26.6]], m, {
+    f: (u, v) => max(1, (v < .35 ? 4 : u < .6 ? 3 : 2) + d)
+  });
+  const shin = (g, x, y, d, m, f) => g.poly([[x + 17, y + 7.6], [x + 22, y + 8], [x + 21.8, y + 16.6], [x + 19.8, y + 18.6], [x + 17, y + 16]], m, {
+    f: f || (u => max(1, (u < .45 ? 4 : u < .75 ? 3 : 2) + d))
+  });
+  const spike = (g, x, y, dx, dy, w, m) => g.poly([[x - dy * w, y + dx * w], [x + dy * w, y - dx * w], [x + dx, y + dy]], m, {
     f: (u, v) => u + v < .9 ? 4 : 2
   });
   const tri = (g, P, m, a = 3, b = 2) => g.poly(P, m, {
-    f: (u, v) => u < .5 ? a : b
+    f: u => u < .5 ? a : b
   });
   const feather = (g, x, y, a, L, w, m) => g.tube([[x, y], [x + cos(a) * L * .5, y + sin(a) * L * .5], [x + cos(a + .18) * L, y + sin(a + .18) * L]], u => w * (1 - u * .8) + .35, m, {
-    n: 18,
-    f: (t, u, o) => u > .78 ? 4 : abs(o) < .25 ? 1 : t
+    n: 22,
+    f: (t, u, o) => u > .78 ? 4 : abs(o) < .22 ? 1 : t
   });
   const gem = (g, x, y, r, m = "D") => {
     g.ell(x, y, r, r, m);
-    g.p(x - r * .5, y - r * .5, m, 4);
+    g.p(x - r * .45, y - r * .45, m, 4);
   };
   const crack = (g, P, m = "K") => {
     for (let i = 1; i < P.length; i++) g.line(...P[i - 1], ...P[i], m, 1);
   };
-  const pip = (g, x, y, m = "K") => g.p(x, y, m, 1);
+  const riv = (g, L, m = "C") => L.forEach(([x, y]) => g.p(x, y, m, 4));
   const die = (g, x, y, r, n) => {
     g.poly([[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]], "D", {
-      f: (u, v) => u < .2 || v < .2 ? 4 : u > .84 || v > .84 ? 1 : 3
+      f: (u, v) => u < .18 || v < .18 ? 4 : u > .86 || v > .86 ? 1 : 3
     });
-    const q = r * .5;
-    (n === 1 ? [[0, 0]] : n === 2 ? [[-q, -q], [q, q]] : n === 5 ? [[-q, -q], [q, -q], [0, 0], [-q, q], [q, q]] : [[-q, -q], [0, 0], [q, q]]).forEach(([a, b]) => g.p(x + a - .5, y + b - .5, "B", 2));
+    const q = r * .52;
+    (n === 2 ? [[-q, -q], [q, q]] : n === 5 ? [[-q, -q], [q, -q], [0, 0], [-q, q], [q, q]] : [[-q, -q], [0, 0], [q, q]]).forEach(([a, b]) => {
+      if (r > 4) for (const [c, d] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) g.p(x + a + c, y + b + d, "B", c + d < -1 ? 3 : 2);else g.p(x + a - .5, y + b - .5, "B", 2);
+    });
   };
   const shield = (g, x, y, r, m = "B", tr = "C") => {
     const P = k => [[x - r * k, y - r * k], [x + r * k, y - r * k], [x + r * k, y + r * .2 * k], [x, y + r * 1.35 * k], [x - r * k, y + r * .2 * k]];
     g.poly(P(1), tr, {
-      f: (u, v) => u < .4 ? 4 : 2
+      f: u => u < .4 ? 4 : 2
     });
-    g.poly(P(.68), m, {
-      f: (u, v) => u < .5 ? 3 : 2,
+    g.poly(P(.66), m, {
+      f: (u, v) => u < .5 ? 4 - (v > .5) : 2,
       e: 0
     });
   };
-  const scale = (x, y) => {
-    const r = floor(y / 2.3);
-    return (x + r % 2 * 1.6) % 3.2 < 1 && y % 2.3 < 1.2;
-  };
-  const N = () => new Px(24, 24);
+  const crown = (g, x, y, w, h, m = "C") => g.poly([[x - w, y], [x - w, y - h * .8], [x - w * .52, y - h * .35], [x, y - h], [x + w * .52, y - h * .35], [x + w, y - h * .8], [x + w, y]], m, {
+    f: (u, v) => v > .82 ? 1 : u < .3 ? 4 : u < .7 ? 3 : 2
+  });
+  const wave = (x, y) => floor((y + sin(x * .7) * 1.6) / 3) % 2;
   const I = {
     plain: {
       helmet: g => {
-        dome(g, "A");
-        g.cap(5, 12, 19, 12, 1.1, 1.1, "C");
-        face(g, 13);
-        g.line(12, 4, 12, 11, "A", 4);
-        g.line(13, 4, 13, 11, "A", 1);
-        for (const x of [6, 11.6, 17]) g.p(x, 11.6, "C", 4);
+        helm(g, "A", {
+          brow: "C"
+        });
+        g.line(16, 4.4, 16, 13, "A", 4);
+        g.line(17, 4.4, 17, 13, "A", 1);
+        g.poly([[14.8, 14], [17.2, 14], [16.8, 22], [15.2, 22]], "C");
+        riv(g, [[9, 14], [22, 14]]);
       },
       weapon: g => {
-        blade(g, 23, 1.9, "A");
+        blade(g, 28.6, 2.4, "A");
         hilt(g, "C", "B", "C");
       },
-      armor: g => {
-        chest(g, "B");
-        g.poly([[7, 6], [17, 6], [17.4, 12], [12, 15.4], [6.6, 12]], "A", {
-          f: u => u < .4 ? 3 : u < .75 ? 2 : 1
-        });
-        neck(g);
-        g.cap(5.4, 16.4, 18.6, 16.4, 1.2, 1.2, "O");
-        g.ell(12, 16.4, 1.6, 1.5, "C");
-        pads(g, (x, y) => g.ell(x, y, 3, 2.6, "A"));
-        for (const x of [8, 15]) g.p(x, 8, "C", 4);
-      },
+      armor: g => armor(g, {
+        buckle: "C",
+        pad: (x, y) => g.ell(x, y, 3.7, 3.3, "A"),
+        chest: () => {
+          g.line(16, 9, 16, 16, "A", 1);
+          riv(g, [[11, 8], [20, 8]]);
+        }
+      }),
       ring: g => {
-        band(g, "A");
-        g.poly([[9.4, 5.4], [14.6, 5.4], [13.6, 9.4], [10.4, 9.4]], "C");
-        gem(g, 12, 6.2, 1.7);
+        ring(g, "C");
+        g.poly([[12.4, 8], [19.6, 8], [18.4, 12.6], [13.6, 12.6]], "C");
+        gem(g, 16, 7.4, 3.4);
       },
       necklace: g => {
-        cord(g, "O");
-        g.ell(12, 14, 5, 5.4, "A");
-        g.ell(12, 14, 2.9, 3.2, "C", {
+        chain(g, "O", {
+          r: 1,
+          f: t => t
+        });
+        g.ell(16, 23, 5.6, 5.6, "C");
+        g.ell(16, 23, 3.4, 3.4, "A", {
           e: 0
         });
-        g.p(11, 12, "C", 4);
-        g.p(12, 14, "K", 1);
+        g.p(14.6, 21.4, "A", 4);
       },
       boots: g => boots(g, "B", {
-        on: (x, y, d) => {
-          g.cap(x + 3.8, y + 4, x + 11.2, y + 4, 1.2, 1.2, "C", {
-            d
-          });
-          g.cap(x + 3.6, y + 13, x + 11, y + 13, .9, .9, "O", {
-            d
-          });
-          g.p(x + 7, y + 12.6, "C", 4);
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "O");
+          strap(g, x, y, d, "C", 15);
+        }
+      })
+    },
+    dragon: {
+      helmet: g => {
+        for (const s of [-1, 1]) g.tube([[16 + s * 7, 10], [16 + s * 12, 9], [16 + s * 13, 3]], u => 2.3 - u * 1.7, "C", {
+          n: 24
+        });
+        helm(g, "A", {
+          a: 8.4,
+          f: (t, u, v, x, y) => (floor(x) + floor(y / 2) * 2) % 4 === 0 && floor(y) % 2 ? "C3" : t,
+          brow: "C"
+        });
+        for (const s of [-1, 1]) g.p(16 + s * 2.6 - .5, 18, "D", 4);
+        feather(g, 16, 6, -1.2, 5.4, 1.6, "B");
+        g.poly([[14.6, 13], [17.4, 13], [16, 19]], "C", {
+          f: u => u < .5 ? 4 : 2
+        });
+      },
+      weapon: g => {
+        blade(g, 28.6, 2.7, "A", {
+          f: (u, v, W) => abs(v) < .6 ? "D" + (floor(u / 2) % 2 ? 3 : 2) : v > W * .5 ? 4 : v > 0 ? 3 : 2
+        });
+        for (const s of [-1, 1]) g.tube([T(3.6, s * 1), T(5.4, s * 4.4), T(9, s * 5.6)], u => 1.9 - u * 1.3, "C", {
+          n: 18
+        });
+        hilt(g, "C", "B", "C", {
+          guard: 0
+        });
+        gem(g, ...T(4, 0), 1.8);
+      },
+      armor: g => armor(g, {
+        sleeve: "B",
+        mid: "B",
+        skirt: "A",
+        sf: (u, v) => v > .8 ? "C3" : floor(v * 5) % 2 ? 2 : 3,
+        f: (u, v, x, y) => (floor(x / 2) + floor(y / 2)) % 2 ? u < .4 ? 4 : 3 : 2,
+        belt: "B",
+        buckle: "C",
+        chest: () => gem(g, 16, 12.4, 2.4),
+        pad: (x, y, s) => {
+          g.ell(x, y, 3.8, 3.3, "A");
+          spike(g, x + s * 1, y - 2.6, s * 3, -5, .4, "C");
+          g.cap(x - 3.4, y + 2.8, x + 3.4, y + 2.8, .9, .9, "C");
+        }
+      }),
+      ring: g => {
+        ring(g, "C", {
+          f: (t, u, o, s) => floor(s / 2.2) % 2 ? max(1, t - 1) : t
+        });
+        g.ell(16, 8.6, 5.4, 4.4, "A", {
+          f: (t, u, v) => abs(u) < .13 && abs(v) < .7 ? "K1" : hypot(u * 1.1, v) < .62 ? "D" + (v < 0 ? 4 : 3) : t
+        });
+        for (const s of [-1, 1]) spike(g, 16 + s * 4.4, 6, s * 2.4, -4, .4, "C");
+      },
+      necklace: g => {
+        chain(g, "C");
+        for (const s of [-1, 0, 1]) g.tube([[16 + s * 3.4, 18 + abs(s) * -.6], [16 + s * 4.6, 23], [16 + s * 2.4, 29 - abs(s) * 2.4]], u => 1.9 * (1 - u) + .3, "Y", {
+          n: 16
+        });
+        g.cap(11.6, 18, 20.4, 18, 1.7, 1.7, "B");
+        gem(g, 16, 18, 1.6);
+      },
+      boots: g => boots(g, "B", {
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "C");
+          shin(g, x, y, d, "A", (u, v) => max(1, (floor(v * 4 + u) % 2 ? 3 : 2) + d + (u < .3 ? 1 : 0)));
+          for (let i = 0; i < 3; i++) spike(g, x + 23.6 + i * 2.2, y + 25.4, 2.4, 1.4, .5, "C");
         }
       })
     },
     guardian: {
       helmet: g => {
-        dome(g, "A", {
-          a: 8.4,
-          b: 8.2,
-          f: (t, u, v) => abs(u) < .08 || abs(abs(u) - .55) < .07 || abs(v + .2) < .07 ? 1 : t
+        helm(g, "A", {
+          a: 9,
+          f: (t, u, v) => abs(u) < .07 || abs(abs(u) - .55) < .06 || abs(v + .35) < .06 ? 1 : t,
+          cm: "B"
         });
-        g.cap(3.8, 12.4, 20.2, 12.4, 1.6, 1.6, "B");
-        face(g, 14, 6);
-        g.tube([[17, 3], [20, 5], [21, 9]], u => 1.2 - u * .7, "C", {
-          n: 12
+        g.cap(4.4, 15.2, 27.6, 15.2, 1.8, 1.8, "B");
+        g.tube([[21, 4], [25, 6], [27, 11]], u => 1.4 - u * .7, "C", {
+          n: 14
         });
-        g.p(19, 3, "C", 4);
-        g.p(21, 6, "C", 4);
+        g.p(23, 3, "C", 4);
+        g.p(26, 7, "C", 4);
       },
       weapon: g => {
-        blade(g, 21.6, 3.3, "A", {
-          f: (u, v, W) => abs(v) < .6 ? floor(u / 2.6) % 2 ? 4 : "D3" : v > W * .6 ? 4 : v > 0 ? 3 : 2
+        blade(g, 27.4, 4.3, "A", {
+          f: (u, v, W) => abs(v) < .8 ? floor(u / 3) % 2 ? "D4" : "D3" : v > W * .6 ? 4 : v > 0 ? 3 : 2
         });
         hilt(g, "B", "O", "B", {
-          guard: 5.2
+          guard: 6.4
         });
-        for (const s of [-1, 1]) g.ell(...T(3.8, s * 5), 1.6, 1.6, "B");
+        for (const s of [-1, 1]) g.ell(...T(4.4, s * 6), 2, 2, "B");
       },
-      armor: g => {
-        chest(g, "A");
-        neck(g);
-        for (const [y, w] of [[7.6, 6], [11.8, 6], [16, 5.4], [20, 6.6]]) g.ell(12, y, w, 2.7, "A", {
-          f: (t, u, v) => abs(u) < .09 ? 1 : v < -.4 ? 4 : t
-        });
-        g.poly([[9.6, 8.4], [14.4, 8.4], [14, 12.4], [12, 14.4], [10, 12.4]], "D", {
-          f: u => u < .5 ? 4 : 2
-        });
-        pads(g, (x, y, s) => {
-          g.ell(x, y, 4, 3.6, "A", {
-            f: (t, u, v) => abs(u) < .12 ? 1 : t
+      armor: g => armor(g, {
+        sleeve: "O",
+        skirt: "B",
+        mid: "A",
+        belt: "B",
+        buckle: "D",
+        f: (u, v) => floor(v * 3.6) % 2 ? u < .4 ? 4 : 3 : u < .5 ? 3 : 2,
+        chest: () => {
+          for (const y of [9, 13]) g.line(9.6, y, 22.4, y, "A", 1);
+          g.poly([[13, 10], [19, 10], [18.4, 14.6], [16, 17], [13.6, 14.6]], "D", {
+            f: u => u < .5 ? 4 : 2
           });
-          g.cap(x - 3, y + 2.6, x + 3, y + 2.6, .8, .8, "B");
-        });
-      },
+        },
+        pad: (x, y) => g.ell(x, y, 4, 3.6, "A", {
+          f: (t, u, v) => abs(u) < .1 || abs(v - .2) < .1 ? 1 : t
+        })
+      }),
       ring: g => {
-        band(g, "B", {
-          w: 2.2
+        ring(g, "B", {
+          w: 2.6
         });
-        g.ell(12, 6.2, 5, 4, "A", {
-          f: (t, u, v) => abs(u) < .1 || abs(abs(u) - .55) < .09 || abs(v) < .12 ? 1 : t
+        g.ell(16, 8.4, 6.4, 5, "A", {
+          f: (t, u, v) => abs(u) < .08 || abs(abs(u) - .55) < .08 || abs(v) < .1 ? 1 : t
         });
-        g.p(10, 4.4, "A", 4);
       },
       necklace: g => {
-        cord(g, "C");
-        g.ell(12, 14.4, 6.2, 6.8, "A", {
-          f: (t, u, v) => hypot(u, v) < .36 ? "D" + (u < 0 ? 4 : 3) : abs(u) < .08 || abs(v) < .08 ? 1 : t
+        chain(g, "C", {
+          r: 1,
+          f: t => t
         });
-        for (const [x, y] of [[6, 10], [18, 10]]) g.ell(x, y, 1.3, 1.1, "C");
+        for (const [x, y] of [[5.6, 8], [9.6, 15.6], [22.4, 15.6], [26.4, 8]]) g.ell(x, y, 1.9, 1.4, "C");
+        g.ell(16, 23, 5.6, 6.2, "A", {
+          f: (t, u, v) => hypot(u, v) < .36 ? "D" + (u < 0 ? 4 : 3) : abs(u) < .09 || abs(v) < .09 ? 1 : t
+        });
       },
-      boots: g => boots(g, "A", {
-        top: 2,
-        f: (u, v, X, Y) => floor(Y / 3.6) % 2 && Y % 3.6 < .9 ? 1 : u < .35 ? 3 : u < .72 ? 2 : 1,
-        on: (x, y, d) => {
-          g.ell(x + 7.4, y + 4, 5, 2.6, "A", {
-            d
+      boots: g => boots(g, "O", {
+        sole: "B",
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "C", 1.5);
+          g.ell(x + 18.6, y + 10.6, 4.4, 4.2, "A", {
+            f: (t, u, v) => abs(u) < .1 || abs(v) < .1 ? 1 : max(1, t + d)
           });
-          g.cap(x + 3, y + 6.4, x + 12, y + 6.4, .8, .8, "B", {
-            d
-          });
-          g.ell(x + 11, y + 18.6, 2.8, 2.4, "B", {
-            d
-          });
+          toe(g, x, y, d, "A");
         }
       })
     },
     phoenix: {
       helmet: g => {
-        for (const [a, L] of [[-2.5, 9], [-2.15, 11], [-1.8, 10]]) feather(g, 13, 9, a, L, 1.7, "A");
-        for (const [a, L] of [[-.3, 6], [.1, 6]]) feather(g, 17, 11, a - .4, L, 1.2, "B");
-        g.ell(12, 12, 6.4, 6.4, "A");
-        g.poly([[7, 12], [17, 12], [17, 19], [12, 21.6], [7, 19]], "A");
-        g.poly([[4, 14], [11, 11.4], [11, 15], [7, 16.4]], "B", {
-          f: (u, v) => v < .45 ? 4 : 2
+        for (const [a, L] of [[-2.15, 10], [-1.57, 11], [-1, 10]]) feather(g, 16, 9, a - .09, L * .8, 2, "A");
+        helm(g, "C", {
+          a: 8.6,
+          y: 15,
+          b: 8.6,
+          cm: "A",
+          cf: (u, v) => floor(v * 4 + u) % 2 ? 3 : 2
         });
-        face(g, 14.6, 4.4, 3);
-        g.p(12.4, 11.4, "D", 4);
-        g.p(13.4, 11.4, "D", 3);
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) feather(g, 16 + s * 7, 17 + i * 2.6, s > 0 ? -.75 + i * .3 : PI + .75 - i * .3, 7 - i * .8, 1.5, i % 2 ? "B" : "A");
+        g.poly([[8, 15.6], [11, 11.6], [16, 10.4], [21, 11.6], [24, 15.6], [18.4, 15.4], [16, 22], [13.6, 15.4]], "B", {
+          f: (u, v) => v < .35 ? 4 : u < .5 ? 3 : 2
+        });
+        gem(g, 16, 12.6, 1.5);
       },
       weapon: g => {
-        blade(g, 23.6, 2, "B", {
-          f: (u, v, W) => v > W * .3 ? "D4" : v > -W * .2 ? 3 : "A2"
+        blade(g, 28.8, 2.6, "B", {
+          bend: u => sin(u * .5) * .7,
+          f: (u, v, W) => v > W * .35 ? "D4" : v > -W * .2 ? 3 : "A2"
         });
-        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) feather(g, ...T(4.4 + i * .3, s * 1.5), -.785 + s * (1.15 + i * .36), 6 - i * .9, 1.25, "A");
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) feather(g, ...T(5 + i * .4, s * 1.8), -2.356 + s * (1.3 + i * .34), 7.4 - i * 1.2, 1.6, "A");
         hilt(g, "B", "C", "B", {
           guard: 0
         });
-        g.ell(...T(4, 0), 2, 2, "B");
-        gem(g, ...T(4, 0), 1.1);
+        g.ell(...T(4.4, 0), 2.6, 2.6, "B");
+        gem(g, ...T(4.4, 0), 1.5);
       },
-      armor: g => {
-        chest(g, "C", 0, {
-          h: 18
-        });
-        for (let r = 0; r < 4; r++) for (let i = 0; i < 5 - r % 2; i++) feather(g, 6.6 + i * 2.7 + r % 2 * 1.3, 6.6 + r * 3.6, 1.57, 5, 1.35, r % 2 ? "A" : "B");
-        neck(g);
-        pads(g, (x, y, s) => {
-          for (let i = 0; i < 3; i++) feather(g, x - s * 1.6, y, s > 0 ? -.9 + i * .6 : PI + .9 - i * .6, 5.4, 1.3, "A");
-        });
-        gem(g, 12, 7.6, 1.6);
-      },
+      armor: g => armor(g, {
+        sleeve: "C",
+        skirt: "A",
+        mid: "B",
+        sf: (u, v) => v > .8 ? "D4" : floor(u * 4) % 2 ? 3 : 2,
+        m: "C",
+        belt: "B",
+        buckle: "D",
+        chest: () => {
+          for (let r = 0; r < 2; r++) for (let i = 0; i < 4 - r; i++) feather(g, 11 + i * 3.3 + r * 1.7, 9.6 + r * 3.2, 1.57, 5, 1.6, r ? "A" : "B");
+        },
+        pad: (x, y, s) => {
+          for (let i = 0; i < 3; i++) feather(g, x - s * 3, y + 1, s > 0 ? -.95 + i * .5 : PI + .95 - i * .5, 7.4, 1.7, "A");
+        }
+      }),
       ring: g => {
-        band(g, "B", {
-          w: 1.5
+        ring(g, "B", {
+          w: 1.8
         });
-        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) feather(g, 12 + s * 1.4, 7, s > 0 ? -.2 - i * .42 : PI + .2 + i * .42, 6.4 - i * .5, 1.15, "A");
-        PXK.flame(g, 12, 8.6, 8, 2, 0, "D");
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) feather(g, 16 + s * 2, 11, s > 0 ? -.25 - i * .42 : PI + .25 + i * .42, 8.6 - i * .8, 1.5, "A");
+        PXK.flame(g, 15.5, 12, 10, 2.8, 0, "D");
       },
       necklace: g => {
-        cord(g, "B");
-        for (let i = -2; i <= 2; i++) feather(g, 12 + i * 1, 11, 1.57 + i * -.3, 10 - abs(i) * 1.6, 1.6, i % 2 ? "B" : "A");
-        g.ell(12, 10.4, 2.8, 2.4, "B");
-        gem(g, 12, 10.4, 1.3);
+        chain(g, "B");
+        for (let i = -2; i <= 2; i++) feather(g, 16 + i * 1.2, 19, 1.4 - i * .3, 11 - abs(i) * 1.6, 1.8, i % 2 ? "B" : "A");
+        g.ell(16, 18.6, 3.2, 2.8, "B");
+        gem(g, 16, 18.6, 1.7);
       },
       boots: g => boots(g, "C", {
-        on: (x, y, d) => {
-          for (let i = 0; i < 3; i++) feather(g, x + 4, y + 8 + i * 2.2, PI + .7 - i * .25, 4.6, 1.1, i % 2 ? "B" : "A");
-          g.cap(x + 4, y + 4, x + 11, y + 4, 1.1, 1.1, "B", {
-            d
-          });
-          tri(g, [[x + 9, y + 18], [x + 14.6, y + 19.4], [x + 9, y + 21]], "B", 4, 2);
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "B");
+          if (!d) for (let i = 0; i < 3; i++) feather(g, x + 15.6, y + 18 - i * 2.4, PI + .55 + i * .2, 8 - i * .8, 1.5, i % 2 ? "B" : "A");
+          toe(g, x, y, d, "B");
         }
       })
     },
     immortal: {
       helmet: g => {
-        dome(g, "A");
-        g.poly([[4, 3], [9, 2.4], [7.6, 6.4], [5, 8]], "K", {
-          f: () => 1,
+        helm(g, "A", {
+          brow: "C"
+        });
+        g.poly([[4, 3], [11.6, 3], [9.6, 7.6], [6, 10]], "K", {
+          f: () => null,
           e: 0
         });
-        crack(g, [[13, 4], [15, 7], [13.6, 9], [16, 12]]);
-        g.cap(4.8, 12, 19.2, 12, 1.3, 1.3, "C");
-        face(g, 13.4, 6);
-        g.tube([[18, 11], [21.6, 13], [20.6, 17], [22.4, 21]], u => 1.6 - u * .7, "B", {
-          n: 16
+        crack(g, [[17, 5], [20, 8], [18.4, 10], [21, 13]]);
+        g.tube([[23, 15], [27.6, 17], [26.4, 22], [28.6, 28]], u => 2 - u * .8, "B", {
+          n: 20
         });
-        for (const x of [14, 16]) g.p(x, 8, "C", 4);
-        g.p(7, 12, "C", 4);
+        riv(g, [[18, 9], [21, 10], [9, 15], [15, 14]]);
+        g.line(12, 18, 20, 24, "B", 3);
+        g.line(12, 19, 19, 25, "B", 2);
       },
       weapon: g => {
-        blade(g, 21.6, 2.4, "A", {
+        blade(g, 27.4, 3.1, "A", {
           f: (u, v, W) => {
-            if (u > 9 && u < 10.4 && v > W * .35) return null;
-            if (u > 14.6 && u < 16 && v < -W * .2) return null;
-            return v > W * .4 ? 4 : v > -W * .2 ? 3 : 1;
+            if (u > 12 && u < 13.6 && v > W * .4 || u > 19 && u < 20.8 && v < -W * .25) return null;
+            return v > W * .45 ? 4 : v > -W * .2 ? 3 : 1;
           }
         });
-        crack(g, [T(12, 2), T(13, 0), T(12.4, -2)]);
-        for (const u of [11.6, 14]) g.p(...T(u, 0), "C", 4);
-        g.cap(...T(5, 0), ...T(7.4, 0), 2.3, 2.1, "B", {
+        crack(g, [T(16, 2.6), T(17.4, 0), T(16.4, -2.6)]);
+        riv(g, [T(15, 0), T(18.6, 0)]);
+        g.cap(...T(6.4, 0), ...T(9.6, 0), 3, 2.8, "B", {
           f: (t, u) => floor(u * 5) % 2 ? t : max(1, t - 1)
         });
         hilt(g, "C", "B", "C", {
-          guard: 4
+          guard: 5
         });
       },
-      armor: g => {
-        chest(g, "A");
-        neck(g);
-        crack(g, [[8, 6], [10, 9], [8.6, 12], [11, 15]]);
-        for (const [x, y] of [[8, 9], [11, 9], [8, 12.6], [11, 13]]) g.p(x, y, "C", 4);
-        g.poly([[15, 4], [18, 6], [9, 21.6], [5.4, 21]], "B", {
-          f: (u, v, x, y) => floor((x + y) / 2) % 3 ? 3 : 2
-        });
-        g.cap(5.6, 17, 18.4, 17, 1.2, 1.2, "O");
-        pads(g, (x, y, s) => {
-          g.ell(x, y, 3.6, 3.2, "A");
-          if (s > 0) g.poly([[x + .4, y - 3.4], [x + 4, y - 3.4], [x + 3.6, y - .4]], "K", {
-            f: () => 1,
-            e: 0
+      armor: g => armor(g, {
+        sleeve: "O",
+        skirt: "O",
+        mid: "B",
+        belt: "O",
+        buckle: "C",
+        chest: () => {
+          crack(g, [[11.6, 8], [14, 11], [12, 14], [14.6, 17]]);
+          riv(g, [[11, 11], [14.6, 12], [11, 15]]);
+          g.poly([[19.4, 4.6], [23.6, 8.4], [13.4, 18.4], [10, 18]], "B", {
+            f: (u, v, x, y) => floor((x + y) / 2.4) % 3 ? 3 : 2
           });
-          g.p(x - .6, y, "C", 4);
-        });
-      },
+        },
+        pad: (x, y, s) => {
+          if (s > 0) {
+            g.ell(x, y, 3.8, 3.4, "A", {
+              f: (t, u, v) => u > .1 && v < -.3 ? null : t
+            });
+            return;
+          }
+          g.ell(x, y, 3.8, 3.4, "A");
+          riv(g, [[x - 1, y - .6]]);
+        }
+      }),
       ring: g => {
-        band(g, "A", {
-          f: (t, u) => abs(u - .12) < .03 || abs(u - .37) < .03 ? 1 : t
+        ring(g, "A", {
+          f: (t, u) => abs(u - .14) < .025 || abs(u - .4) < .025 ? 1 : t
         });
-        for (const a of [.6, 2.5]) g.cap(12 + cos(a) * 4.8, 14.6 + sin(a) * 4.8, 12 + cos(a) * 8.6, 14.6 + sin(a) * 8.6, 1.2, 1.2, "C");
-        g.poly([[8.6, 5], [15.4, 5], [16, 8], [12, 10.6], [8, 8]], "C");
-        gem(g, 12, 6.6, 2);
+        for (const a of [.55, 2.5]) g.cap(16 + cos(a) * 6.6, 20.6 + sin(a) * 5.4, 16 + cos(a) * 10.8, 20.6 + sin(a) * 9.2, 1.4, 1.4, "C");
+        g.poly([[11.4, 5], [20.6, 5], [21.6, 9.4], [16, 13], [10.4, 9.4]], "C", {
+          f: u => u < .4 ? 4 : 2
+        });
+        gem(g, 16, 8, 2.8);
       },
       necklace: g => {
-        cord(g, "B");
-        g.poly([[6.4, 8], [17.6, 8], [17, 16], [12, 21.6], [7, 16]], "A", {
-          f: u => u < .4 ? 3 : u < .7 ? 2 : 1
+        chain(g, "A");
+        g.poly([[10.6, 17.6], [21.4, 17.6], [21, 24], [16, 30], [11, 24]], "A", {
+          f: u => u < .4 ? 4 : u < .7 ? 3 : 2
         });
-        crack(g, [[12, 8], [10.4, 12], [13.4, 14], [11.4, 19]]);
-        for (const [x, y] of [[9, 12], [13.6, 11.6], [10, 15.6], [14, 16]]) g.p(x, y, "C", 4);
-        g.cap(6.4, 8.4, 17.6, 8.4, 1, 1, "C");
+        crack(g, [[16, 18], [14.4, 22], [17.4, 24], [15.4, 28]]);
+        riv(g, [[13, 21], [18.4, 21], [17, 26]]);
+        g.cap(10.6, 17.8, 21.4, 17.8, 1.3, 1.3, "C");
       },
-      boots: g => boots(g, "A", {
-        on: (x, y, d) => {
-          g.cap(x + 3.8, y + 10, x + 11, y + 12, 1.3, 1.3, "B", {
-            d
-          });
-          g.cap(x + 3.8, y + 13, x + 11, y + 10, 1.1, 1.1, "B", {
-            d
-          });
-          if (!d) crack(g, [[x + 6, y + 4], [x + 8, y + 6], [x + 6.6, y + 8]]);
-          g.cap(x + 4, y + 3.6, x + 11, y + 3.6, 1, 1, "C", {
-            d
-          });
-          g.p(x + 11, y + 18.4, "C", 4);
+      boots: g => boots(g, "O", {
+        sole: "A",
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "C", 1.3);
+          shin(g, x, y, d, "A");
+          strap(g, x, y, d, "B", 11, 1.5, 3);
+          strap(g, x, y, d, "B", 15.4, 1.3, -3);
+          if (!d) toe(g, x, y, d, "A");
         }
       })
     },
     shadow: {
       helmet: g => {
-        g.poly([[12, .8], [18.4, 4], [20.4, 11], [21, 21.6], [15, 22.6], [12, 20], [9, 22.6], [3, 21.6], [3.6, 11], [5.6, 4]], "A", {
-          f: (u, v) => u < .2 ? 4 : u < .42 ? 3 : u < .78 ? 2 : 1
+        g.poly([[17, 1.6], [24, 5], [27, 14], [28, 28.4], [20.4, 30], [16, 27], [11.6, 30], [4, 28.4], [5, 14], [8, 5]], "A", {
+          f: (u, v) => u < .16 ? 4 : u < .36 ? 3 : u < .78 ? 2 : 1
         });
-        g.ell(12, 12.6, 5, 6.6, "K", {
+        g.ell(16, 16.4, 6.4, 8.4, "K", {
           f: () => 1
         });
-        for (const x of [9, 14]) {
-          g.p(x, 12, "D", 4);
-          g.p(x + (x < 12 ? 1 : -1), 12.6, "D", 3);
+        for (const x of [12, 18]) {
+          g.p(x, 15.4, "D", 4);
+          g.p(x + 1, 15.4, "D", 4);
+          g.p(x + (x < 16 ? 2 : -1), 16.4, "D", 3);
         }
-        g.poly([[7, 15.6], [17, 15.6], [15.4, 20], [12, 21.4], [8.6, 20]], "B", {
-          f: (u, v) => v < .2 ? 3 : u < .4 ? 2 : 1
+        g.poly([[9.4, 20], [22.6, 20], [20.6, 26], [16, 28.4], [11.4, 26]], "B", {
+          f: (u, v) => v < .2 ? 4 : u < .4 ? 3 : 2
         });
       },
       weapon: g => {
-        const b = u => -((u - 13) ** 2) / 42 + 2.6;
-        blade(g, 24, 1.5, "C", {
+        const b = u => -((u - 15) ** 2) / 46 + 3;
+        blade(g, 29, 2.1, "C", {
           bend: b,
           single: 1,
-          f: (u, v, W) => v > W * .4 ? 4 : v > 0 ? 2 : "A1"
+          f: (u, v, W) => v > W * .45 ? 4 : v > 0 ? 3 : "B2"
         });
-        g.cap(...T(3.4, -2.4), ...T(3.4, 3.4), 1, 1, "B");
+        g.cap(...T(4, -3), ...T(4, 4.2), 1.3, 1.3, "B");
         hilt(g, "B", "A", "B", {
           guard: 0
         });
-        g.tube([T(-3.6, 0), [1, 21], [1.6, 23.4]], () => .7, "D", {
-          n: 10
+        g.tube([T(-4.4, 0), [25, 29], [21, 30]], () => .9, "D", {
+          n: 12
         });
       },
-      armor: g => {
-        chest(g, "A", (u, v, x, y) => floor((x - y) / 3) % 3 === 0 ? 1 : u < .3 ? 3 : 2);
-        neck(g);
-        g.poly([[5.4, 4], [9, 2.6], [17.4, 13], [15.4, 15.6]], "B", {
-          f: (u, v) => u < .5 ? 3 : 2
-        });
-        g.cap(5.8, 16.4, 18.2, 16.4, 1.4, 1.4, "B");
-        g.poly([[11, 17], [13.4, 17], [15, 23], [11.4, 22]], "B");
-        pads(g, (x, y, s) => g.poly([[x - 3, y - 2], [x + 3, y - 2], [x + s * 4, y + 4], [x - s * 1, y + 3]], "A", {
-          f: u => u < .4 ? 4 : 2
-        }));
-        for (const [x, y] of [[10, 8], [12, 10.4], [14, 13]]) g.p(x, y, "C", 4);
-      },
+      armor: g => armor(g, {
+        sleeve: "A",
+        arml: 3,
+        armw: 2,
+        skirt: "A",
+        mid: "B",
+        belt: "B",
+        m: "A",
+        f: (u, v, x, y) => u < .3 ? 4 : u < .6 ? 3 : 2,
+        chest: () => {
+          g.poly([[8.6, 8], [12, 4.8], [22.4, 16], [21, 18.4]], "B", {
+            f: u => u < .5 ? 4 : 3
+          });
+          riv(g, [[13, 9], [15.6, 12], [18.4, 15]]);
+        },
+        pad: (x, y, s) => g.poly([[x - 3, y - 1.4], [x + s * 1, y - 3.4], [x + 3, y - 1.4], [x + s * 4.4, y + 3.4], [x - s * 2.4, y + 2.6]], "B", {
+          f: u => u < .4 ? 3 : 2
+        })
+      }),
       ring: g => {
-        band(g, "A", {
-          w: 1.6,
-          f: (t, u, o) => o > .4 ? "B3" : t
+        ring(g, "C", {
+          w: 1.7
         });
-        g.poly([[12, .8], [15, 6], [12, 11], [9, 6]], "K", {
-          f: (u, v) => u < .45 ? 4 : 2
+        g.poly([[16, 1.8], [20.4, 8], [16, 14], [11.6, 8]], "B", {
+          f: (u, v) => u < .45 ? v < .5 ? 4 : 3 : 2
         });
-        g.p(11, 5, "D", 4);
-        g.p(12, 6, "D", 3);
+        g.p(15, 7, "D", 4);
+        g.p(15, 8, "D", 4);
       },
       necklace: g => {
-        cord(g, "A");
-        g.poly([[12, 8], [14, 10], [13.6, 20], [12, 23.4], [10.4, 20], [10, 10]], "C", {
-          f: u => u < .45 ? 4 : u < .6 ? 2 : 1
+        chain(g, "B", {
+          r: 1
         });
-        g.cap(8.6, 10.6, 15.4, 10.6, 1, 1, "B");
-        gem(g, 12, 10.6, 1.2);
+        g.poly([[16, 18], [18.4, 20.4], [17.6, 26.6], [16, 30.6], [14.4, 26.6], [13.6, 20.4]], "C", {
+          f: u => u < .45 ? 4 : u < .6 ? 3 : 2
+        });
+        g.cap(11.6, 19.4, 20.4, 19.4, 1.3, 1.3, "A");
+        gem(g, 16, 19, 1.7);
       },
       boots: g => boots(g, "A", {
         sole: "K",
-        on: (x, y, d) => {
-          for (let i = 0; i < 4; i++) g.cap(x + 3.8, y + 6 + i * 2.6, x + 11, y + 4.8 + i * 2.6, .65, .65, "B", {
-            d,
-            e: 0
-          });
-          g.cap(x + 3.8, y + 3.6, x + 11, y + 3.6, .9, .9, "A", {
-            d
+        f: (u, v) => u < .3 ? 4 : u < .62 ? 3 : 2,
+        on: (x, y, d, g) => {
+          for (let i = 0; i < 4; i++) strap(g, x, y, d, "B", 9 + i * 2.8, .8, i % 2 ? 1.6 : -1.6);
+          cuff(g, x, y, d, "B", 1.1);
+          if (!d) g.poly([[x + 26, y + 20.4], [x + 29.6, y + 23], [x + 29.6, y + 26.4], [x + 25.4, y + 26.4]], "C", {
+            f: u => u < .5 ? 4 : 2
           });
         }
       })
     },
     jade: {
       helmet: g => {
-        dome(g, "A", {
-          f: (t, u, v) => (floor((u + 1) * 3.2) + floor((v + 1) * 3.2)) % 2 ? t : min(4, t + 1),
-          g: (u, v, x, y) => (floor(x / 2.6) + floor(y / 2.6)) % 2 ? 2 : 3
+        helm(g, "A", {
+          f: (t, u, v, x, y) => floor(x) % 4 === 0 ? "C3" : floor(y) % 4 === 0 ? 1 : min(4, t + 1),
+          brow: "C",
+          cf: (u, v, x, y) => floor(y) % 4 === 0 ? 1 : u < .4 ? 4 : 3
         });
-        for (const x of [8.6, 12, 15.4]) g.line(x, 4.4, x, 11, "C", 3);
-        g.cap(4.8, 11.6, 19.2, 11.6, 1, 1, "C");
-        face(g, 13);
-        g.poly([[12, .6], [14, 4], [12, 6.6], [10, 4]], "B", {
+        g.poly([[16, .8], [18.6, 5], [16, 8.6], [13.4, 5]], "D", {
           f: u => u < .5 ? 4 : 2
         });
       },
       weapon: g => {
-        blade(g, 22, 2.5, "A", {
-          f: (u, v, W) => v > W * .5 ? 4 : abs(v) < .5 && floor(u / 2) % 2 ? "C4" : v > 0 ? 3 : 2
+        blade(g, 28, 3, "A", {
+          f: (u, v, W) => v > W * .5 ? 4 : abs(v) < .7 && floor(u / 2.4) % 2 ? "C4" : v > 0 ? 3 : 2
         });
-        hilt(g, "C", "C", "B", {
+        hilt(g, "C", "C", "A", {
           guard: 0
         });
-        for (const s of [-1, 1]) g.tube([T(3.4, 0), T(4.4, s * 3), T(2.6, s * 4.6), T(1.6, s * 3)], u => 1.2 - u * .4, "C", {
-          n: 16
-        });
-        g.tube([T(-4, 0), [1.4, 21.4], [2.4, 23.4]], () => .7, "D", {
-          n: 10
+        for (const s of [-1, 1]) g.tube([T(4, 0), T(5.6, s * 4), T(3, s * 6), T(1.8, s * 4)], u => 1.5 - u * .5, "C", {
+          n: 18
         });
       },
-      armor: g => {
-        chest(g, "A", (u, v, x, y) => {
-          const i = x % 3.2,
-            j = y % 3.2;
-          return i < .9 || j < .9 ? i < .9 && j < .9 ? "C4" : 1 : i < 1.9 ? 4 : 3;
-        });
-        neck(g);
-        g.cap(5.8, 16.4, 18.2, 16.4, 1.1, 1.1, "C");
-        g.ell(12, 9.6, 3, 3, "C");
-        g.ell(12, 9.6, 2, 2, "B", {
-          e: 0
-        });
-        g.p(11, 8.6, "B", 4);
-        pads(g, (x, y) => {
-          g.ell(x, y, 3.4, 3, "B");
-          g.cap(x - 2.6, y + 2.4, x + 2.6, y + 2.4, .7, .7, "C");
-        });
-      },
+      armor: g => armor(g, {
+        sleeve: "D",
+        skirt: "C",
+        mid: "A",
+        sf: (u, v, x, y) => floor(y) % 3 === 0 ? 1 : u < .4 ? 4 : 3,
+        f: (u, v, x, y) => {
+          const i = floor(x) % 4,
+            j = floor(y) % 4;
+          return i === 0 && j === 0 ? "C4" : i === 0 || j === 0 ? 1 : u < .45 ? 4 : 3;
+        },
+        belt: "C",
+        buckle: "A",
+        chest: () => {
+          g.ell(16, 12.6, 3.6, 3.6, "C");
+          g.ell(16, 12.6, 2.4, 2.4, "D", {
+            e: 0
+          });
+          g.p(15, 11.4, "D", 4);
+        },
+        pad: (x, y) => {
+          g.ell(x, y, 3.8, 3.4, "A");
+          g.cap(x - 3, y + 2.8, x + 3, y + 2.8, .9, .9, "C");
+        }
+      }),
       ring: g => {
-        band(g, "A", {
+        ring(g, "A", {
           w: 2.6,
-          f: (t, u, o) => abs(o) < .18 ? 4 : t
+          f: (t, u, o) => abs(o) < .16 ? 4 : t
         });
-        for (const a of [-1.57, .5, 2.64]) g.cap(12 + cos(a) * 4.2, 14.6 + sin(a) * 4.2, 12 + cos(a) * 9, 14.6 + sin(a) * 9, 1.1, 1.1, "C");
+        for (const a of [.5, 2.64]) g.cap(16 + cos(a) * 6, 20.6 + sin(a) * 5, 16 + cos(a) * 11, 20.6 + sin(a) * 9.4, 1.4, 1.4, "C");
+        g.ell(16, 8.8, 5.4, 4.6, "C");
+        g.ell(16, 8, 3.8, 3.2, "D");
+        g.p(14.4, 6.6, "D", 4);
       },
       necklace: g => {
-        cord(g, "C");
-        g.ell(12, 14.8, 6.6, 6.6, "A", {
-          f: (t, u, v) => hypot(u, v) < .3 ? null : abs(hypot(u, v) - .64) < .08 ? 1 : t
+        chain(g, "C");
+        g.ell(16, 22.4, 5.8, 5.8, "A", {
+          f: (t, u, v) => hypot(u, v) < .3 ? "C2" : abs(hypot(u, v) - .66) < .08 ? 1 : min(4, t + 1)
         });
-        g.cap(12, 8, 12, 9.4, 1.3, 1.3, "C");
-        g.tube([[12, 21], [12, 23.4]], () => .8, "C", {
-          n: 6
+        g.cap(16, 16.8, 16, 18, 1.5, 1.5, "C");
+        g.tube([[16, 27.6], [16, 30.4]], () => 1.2, "B", {
+          n: 8
         });
       },
-      boots: g => boots(g, "A", {
-        f: (u, v, X, Y) => X % 3.2 < .8 || Y % 3.2 < .8 ? 1 : u < .4 ? 4 : 3,
-        on: (x, y, d) => {
-          g.cap(x + 3.8, y + 3.8, x + 11.2, y + 3.8, 1.1, 1.1, "C", {
-            d
-          });
-          g.cap(x + 3.6, y + 14, x + 10.8, y + 14, .8, .8, "C", {
-            d
-          });
-          g.p(x + 7, y + 3.4, "B", 4);
+      boots: g => boots(g, "D", {
+        sole: "C",
+        f: (u, v) => u < .3 ? 4 : u < .65 ? 3 : 2,
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "C");
+          shin(g, x, y, d, "A", (u, v, X, Y) => max(1, (floor(Y) % 4 === 0 ? 1 : u < .5 ? 4 : 3) + d));
+          toe(g, x, y, d, "A");
         }
       })
     },
     berserker: {
       helmet: g => {
-        for (const s of [-1, 1]) g.tube([[12 + s * 5, 9], [12 + s * 10, 8], [12 + s * 9.6, 2]], u => 2.2 - u * 1.8, "C", {
-          n: 20
+        for (const s of [-1, 1]) g.tube([[16 + s * 7, 12], [16 + s * 13, 11], [16 + s * 13, 3]], u => 2.9 - u * 2.2, "C", {
+          n: 24
         });
-        g.ell(12, 11.4, 7.4, 7, "B", {
-          f: (t, u, v) => floor(u * 9 + v * 4) % 3 === 0 ? max(1, t - 1) : t
+        helm(g, "B", {
+          a: 8.6,
+          f: (t, u, v) => floor(u * 9 + v * 4) % 3 === 0 ? max(1, t - 1) : t,
+          cm: "A"
         });
-        g.poly([[5, 11], [19, 11], [19, 17], [16, 22], [14.6, 16], [9.4, 16], [8, 22], [5, 17]], "A");
-        face(g, 13, 5, 4);
-        for (const x of [9, 14]) g.p(x, 14.4, "D", 4);
-        for (const x of [8.4, 11.4, 14.6]) tri(g, [[x - 1, 16], [x + 1.4, 16], [x + .2, 19.4]], "C", 4, 3);
+        for (const s of [-1, 1]) g.p(16 + s * 2.6 - .5, 18.4, "D", 4);
+        g.cap(8, 14.8, 24, 14.8, 1.4, 1.4, "C");
+        for (const x of [12, 15, 18.4]) tri(g, [[x - 1.2, 16], [x + 1.6, 16], [x + .2, 20]], "C", 4, 3);
       },
       weapon: g => {
-        blade(g, 22, 3, "A", {
-          w: u => 2.2 + (floor(u / 2.6) % 2 ? 1.3 : 0),
-          f: (u, v, W) => v > W * .45 ? "C4" : v > -W * .1 ? "C2" : 2
+        blade(g, 27.4, 3, "C", {
+          w: u => 2.8 + (floor(u / 3.2) % 2 ? 1.6 : 0),
+          f: (u, v, W) => v > W * .45 ? 4 : v > -W * .1 ? 3 : 2
         });
-        for (let i = 0; i < 3; i++) spike(g, ...T(8 + i * 4.4, -2), .9 * 2.6, .7 * 2.6, .55, "C");
+        for (let i = 0; i < 3; i++) spike(g, ...T(10 + i * 5.4, -2.6), -.4 * 3.4, .9 * 3.4, .5, "C");
         hilt(g, "C", "B", "A", {
-          guard: 3.6
+          guard: 4.6
         });
-        for (const [x, y] of [T(17, 1), T(13, -.4)]) g.p(x, y, "D", 3);
-        g.line(...T(15, .6), ...T(10.6, .4), "D", 2);
+        g.line(...T(22, 1), ...T(13, .6), "D", 3);
+        g.line(...T(19, 0), ...T(14, -.4), "D", 2);
       },
-      armor: g => {
-        chest(g, "B", (u, v, x, y) => floor(x * 1.1 + y * .6) % 4 === 0 ? 1 : u < .35 ? 3 : 2);
-        neck(g);
-        g.poly([[5, 4.6], [8, 3.4], [18.6, 17.4], [15.4, 19.4]], "A");
-        g.poly([[19, 4.6], [16, 3.4], [5.4, 17.4], [8.6, 19.4]], "A");
-        g.ell(12, 11.2, 3.2, 2.8, "C");
-        g.p(10.4, 10.8, "K", 1);
-        g.p(12.6, 10.8, "K", 1);
-        g.p(11.6, 12.6, "K", 1);
-        pads(g, (x, y, s) => {
-          for (let i = -1; i <= 1; i++) spike(g, x + i * 1.9, y - 1, s * .8 + i * .7, -5, .35, "C");
-          g.ell(x, y + .6, 3.9, 2.8, "B", {
+      armor: g => armor(g, {
+        arm: 0,
+        skirt: "B",
+        mid: "A",
+        sf: (u, v) => v > .78 && floor(u * 6) % 2 ? null : floor(u * 5) % 2 ? 3 : 2,
+        m: "B",
+        f: (u, v, x, y) => floor(x * 1.1 + y * .6) % 4 === 0 ? 1 : u < .4 ? 4 : 3,
+        belt: "A",
+        chest: () => {
+          g.poly([[8.4, 8], [11.6, 5.6], [23, 16], [21, 18.4]], "A");
+          g.poly([[23.6, 8], [20.4, 5.6], [9, 16], [11, 18.4]], "A");
+          g.ell(16, 12.4, 3.8, 3.4, "C");
+          for (const x of [13.6, 17.2]) {
+            g.p(x, 12, "K", 1);
+            g.p(x + 1, 12, "K", 1);
+          }
+          g.p(15.4, 14.4, "K", 1);
+        },
+        pad: (x, y, s) => {
+          for (let i = -1; i <= 1; i++) spike(g, x + i * 2.4, y - 1, s * 1 + i * .8, -6, .34, "C");
+          g.ell(x, y + 1, 4.2, 3.4, "B", {
             f: (t, u) => floor(u * 6) % 2 ? t : max(1, t - 1)
           });
-        });
-      },
+        }
+      }),
       ring: g => {
-        band(g, "A", {
-          w: 1.8
+        ring(g, "A", {
+          w: 2.3
         });
-        for (const a of [-2.3, -1.57, -.84]) spike(g, 12 + cos(a) * 6.6, 14.6 + sin(a) * 6.6, cos(a) * 7, sin(a) * 7, .28, "C");
-        g.ell(12, 7.8, 2, 1.8, "D");
+        for (const a of [-2.5, -2, -1.57, -1.14, -.64]) spike(g, 16 + cos(a) * 8, 20 + sin(a) * 7.4, cos(a) * 8.6, sin(a) * 9, .24, "C");
+        g.ell(16, 11.6, 2.8, 2.4, "D");
+        g.p(15, 10.6, "D", 4);
       },
       necklace: g => {
-        cord(g, "B");
-        for (const [i, L] of [[-2, 5], [-1, 8], [0, 11], [1, 8], [2, 5]]) g.tube([[12 + i * 2.9, 9], [12 + i * 3.2, 9 + L * .6], [12 + i * 2.6, 9 + L]], u => 1.6 * (1 - u) + .3, "C", {
-          n: 14
+        chain(g, "B", {
+          r: 1.1,
+          f: t => t
         });
-        g.cap(5.4, 8.8, 18.6, 8.8, 1, 1, "A");
+        for (const [x, y, L] of [[8, 12.4, 6], [11.6, 15.4, 7.6], [16, 17, 12], [20.4, 15.4, 7.6], [24, 12.4, 6]]) g.tube([[x, y], [x + (x - 16) * .06, y + L * .6], [x - (x - 16) * .05, y + L]], u => (L > 10 ? 2.6 : 1.9) * (1 - u) + .35, "C", {
+          n: 16
+        });
+        for (const [x, y] of [[16, 17.4], [11.6, 15.4], [20.4, 15.4]]) g.ell(x, y, 1.6, 1.3, "A");
       },
-      boots: g => boots(g, "A", {
-        on: (x, y, d) => {
-          g.ell(x + 7.4, y + 5, 4.8, 3.2, "B", {
-            f: (t, u, v) => floor(u * 5 + v * 2) % 2 ? max(1, t + d) : 1
+      boots: g => boots(g, "O", {
+        on: (x, y, d, g) => {
+          g.ell(x + 18, y + 8, 5.8, 4.6, "B", {
+            f: (t, u, v) => floor(u * 6 + v * 2) % 2 ? max(1, t + d) : 1
           });
-          for (let i = 0; i < 3; i++) spike(g, x + 8.4 + i * 1.9, y + 19.4, 1.4, 3.6, .4, "C");
-          g.cap(x + 3.6, y + 12.6, x + 10.8, y + 12.6, .9, .9, "C", {
-            d
-          });
+          for (let i = 0; i < 3; i++) spike(g, x + 23 + i * 2.4, y + 25.6, 2.6, 1.6, .5, "C");
+          strap(g, x, y, d, "A", 15.4, 1.2);
         }
       })
     },
     gambler: {
       helmet: g => {
-        g.cap(2.6, 14.6, 21.4, 14.6, 1.9, 1.9, "A");
-        g.poly([[6, 4], [18, 4], [17.4, 14], [6.6, 14]], "A", {
-          f: (u, v) => u < .2 ? 4 : u < .45 ? 3 : u < .8 ? 2 : 1
+        g.poly([[8, 5], [24, 5], [23, 21], [9, 21]], "A", {
+          f: u => u < .18 ? 4 : u < .42 ? 3 : u < .8 ? 2 : 1
         });
-        g.cap(6.4, 12.4, 17.6, 12.4, 1.2, 1.2, "B");
-        g.ell(12, 4, 6, 1.6, "A");
-        die(g, 16.6, 9, 2.6, 5);
-        g.poly([[7, 17], [17, 17], [15, 20.6], [9, 20.6]], "K", {
-          f: () => 1
-        });
-        g.poly([[3, 2], [6.6, 1], [8, 8], [4.6, 9]], "D", {
+        g.ell(16, 5, 8, 2.2, "A");
+        g.cap(4.6, 22.4, 27.4, 22.4, 2.3, 2.3, "A");
+        g.cap(9, 18.6, 23, 18.6, 1.7, 1.7, "B");
+        g.poly([[19.6, 6.4], [25, 7.6], [23, 17], [17.8, 15.8]], "D", {
           f: (u, v) => u < .2 ? 4 : 3
         });
-        g.p(5, 4, "B", 2);
-        g.p(5, 5, "B", 3);
+        g.p(21, 10, "B", 2);
+        g.p(20, 11, "B", 3);
+        g.p(21, 11, "B", 3);
+        g.p(22, 11, "B", 2);
+        g.p(21, 12, "B", 2);
       },
       weapon: g => {
-        blade(g, 22.6, 1.9, "D", {
+        blade(g, 28.4, 2.3, "D", {
           f: (u, v, W) => v > W * .35 ? 4 : v > -W * .1 ? 3 : 1
         });
-        for (const u of [9, 13, 17]) g.p(...T(u, 0), "B", 3);
-        hilt(g, "C", "B", "C", {
+        for (const u of [12, 17, 22]) {
+          g.p(...T(u, 0), "B", 3);
+          g.p(...T(u + 1, 0), "B", 2);
+        }
+        hilt(g, "C", "A", "C", {
           guard: 0
         });
-        g.ell(...T(4, 0), 3.6, 3.6, "C", {
-          f: (t, u, v) => abs(u) + abs(v) < .45 ? "B" + (u < 0 ? 3 : 2) : hypot(u, v) > .78 ? 4 : t
+        g.ell(...T(4.6, 0), 4.4, 4.4, "C", {
+          f: (t, u, v) => abs(u) + abs(v) < .5 ? "B" + (u < 0 ? 3 : 2) : hypot(u, v) > .8 ? 4 : t
         });
-        die(g, ...T(-3.6, 0), 2, 2);
       },
-      armor: g => {
-        chest(g, "A", (u, v, x, y) => u < .24 ? 4 : u < .4 ? 3 : u < .78 ? 2 : 1);
-        g.poly([[9, 3], [15, 3], [13, 13], [12, 21.6], [11, 13]], "D", {
-          f: u => u < .5 ? 4 : 3
-        });
-        g.poly([[9.4, 3], [12, 11], [8, 7]], "B");
-        g.poly([[14.6, 3], [12, 11], [16, 7]], "B");
-        for (const y of [13.4, 16.4, 19.4]) g.ell(12, y, 1, 1, "C");
-        pads(g, (x, y, s) => s < 0 ? die(g, x, y, 3, 5) : die(g, x, y, 3, 3));
-        g.cap(6, 17.4, 9.6, 17.4, .7, .7, "C");
-      },
+      armor: g => armor(g, {
+        sleeve: "A",
+        arml: 4,
+        armw: 2,
+        m: "A",
+        skirt: "A",
+        mid: "D",
+        mf: (u, v) => v > .5 ? null : u < .4 ? 4 : 3,
+        belt: "B",
+        buckle: "C",
+        f: u => u < .2 ? 4 : u < .4 ? 3 : u < .8 ? 2 : 1,
+        chest: () => {
+          g.poly([[13, 5], [19, 5], [17.6, 17.4], [14.4, 17.4]], "D", {
+            f: u => u < .5 ? 4 : 3
+          });
+          tri(g, [[12.6, 4.4], [15.6, 12], [10.4, 9.6]], "B", 4, 3);
+          tri(g, [[19.4, 4.4], [16.4, 12], [21.6, 9.6]], "B", 3, 2);
+          tri(g, [[13.4, 6.6], [13.4, 9.8], [16, 8.2]], "B");
+          tri(g, [[18.6, 6.6], [18.6, 9.8], [16, 8.2]], "B");
+          g.p(15.5, 12, "C", 4);
+          g.p(15.5, 15, "C", 4);
+        }
+      }),
       ring: g => {
-        band(g, "C", {
-          w: 1.7
+        ring(g, "C", {
+          w: 2
         });
-        die(g, 12, 6, 4, 5);
+        die(g, 16, 8, 5.4, 5);
       },
       necklace: g => {
-        cord(g, "B");
-        g.ell(12, 14.6, 6.4, 6.4, "C", {
-          f: (t, u, v) => abs(u) + abs(v) < .42 ? "B" + (u < 0 ? 3 : 2) : abs(hypot(u, v) - .8) < .09 ? 1 : t
+        chain(g, "B", {
+          r: 1.1,
+          f: t => t
         });
-        for (const [x, y] of [[12, 10], [12, 18.6], [7.6, 14.4], [16, 14.4]]) g.p(x - .4, y, "B", 2);
+        g.ell(16, 23, 6.2, 6.2, "C", {
+          f: (t, u, v) => max(abs(u), abs(v)) < .3 ? "K1" : abs(hypot(u, v) - .78) < .08 ? 1 : t
+        });
+        for (const [x, y] of [[15.5, 18.6], [15.5, 26.4], [11.6, 22.5], [19.4, 22.5]]) g.p(x, y, "B", 2);
       },
-      boots: g => boots(g, "A", {
-        on: (x, y, d) => {
-          g.poly([[x + 3.4, y + 15], [x + 10.6, y + 15], [x + 13.6, y + 19], [x + 13.6, y + 21], [x + 3, y + 21]], "D", {
-            f: (u, v) => max(1, (u < .4 ? 4 : 3) + d)
+      boots: g => boots(g, "D", {
+        sole: "K",
+        f: (u, v) => u < .4 ? 4 : 3,
+        on: (x, y, d, g) => {
+          g.poly([[x + 13.4, y + 5], [x + 22.6, y + 5], [x + 21.4, y + 12], [x + 21.2, y + 16.4], [x + 13.8, y + 16.4], [x + 14.2, y + 12]], "A", {
+            f: u => max(1, (u < .3 ? 4 : u < .6 ? 3 : 2) + d)
           });
-          g.cap(x + 3.8, y + 4, x + 11, y + 4, 1.2, 1.2, "B", {
-            d
-          });
-          if (!d) die(g, x + 7.4, y + 9.4, 2.3, 3);
-          g.ell(x + 11.4, y + 17, 1, 1, "C", {
-            d
-          });
+          cuff(g, x, y, d, "B", 1.5);
+          toe(g, x, y, d, "A");
+          for (const k of [9, 12, 15]) g.p(x + 20, y + k, "C", 4 + min(0, d));
         }
       })
     },
     sage: {
       helmet: g => {
-        g.poly([[4, 7], [12, 2.6], [20, 7], [12, 11.4]], "A", {
+        g.poly([[9.6, 13], [22.4, 13], [23.4, 23], [21, 28], [17.6, 25], [14.4, 25], [11, 28], [8.6, 23]], "A", {
+          f: u => u < .35 ? 3 : u < .7 ? 2 : 1
+        });
+        g.ell(16, 20, 4.6, 4.8, "K", {
+          f: () => 1
+        });
+        g.poly([[3, 9.4], [16, 3], [29, 9.4], [16, 15.8]], "A", {
           f: (u, v) => u + v < .8 ? 4 : u < .6 ? 3 : 2
         });
-        g.poly([[7, 9], [17, 9], [17.6, 16], [6.4, 16]], "A");
-        g.cap(6.4, 14.6, 17.6, 14.6, 1.2, 1.2, "B");
-        face(g, 16, 4.6, 4.2);
-        g.tube([[12, 7], [19, 8.4], [20, 14], [19.6, 18]], () => .7, "D", {
-          n: 20
+        g.cap(9, 16, 23, 16, 1.4, 1.4, "B");
+        g.tube([[16, 9], [24, 10.4], [25.4, 16], [25, 21]], () => .9, "C", {
+          n: 22
         });
-        g.ell(19.6, 18.6, 1.4, 2, "D");
-        gem(g, 12, 14.6, 1.2);
+        g.ell(25, 23, 1.8, 3, "D");
+        gem(g, 16, 16, 1.6);
       },
       weapon: g => {
-        g.cap(...T(2, 0), ...T(18, 0), 1.15, 1.05, "B", {
-          f: (t, u) => floor(u * 9) % 3 ? t : max(1, t - 1)
+        g.cap(...T(-4, 0), ...T(20, 0), 1.5, 1.4, "B", {
+          f: (t, u) => floor(u * 10) % 3 ? t : max(1, t - 1)
         });
-        blade(g, 24.4, 2.2, "C", {
-          from: 15,
-          f: (u, v, W) => v > W * .3 ? 4 : v > -W * .2 ? 3 : "A2"
+        blade(g, 29.4, 3, "A", {
+          from: 18,
+          w: u => 3.1 - abs(u - 22) * .16,
+          f: (u, v, W) => u > 25 ? "K2" : v > W * .3 ? 4 : v > -W * .2 ? 3 : 2
         });
-        g.ell(...T(16, 0), 2.6, 2.6, "A");
-        gem(g, ...T(16, 0), 1.4);
-        g.cap(...T(-3, 0), ...T(2, 0), 1.2, 1.2, "A");
-        g.ell(...T(-3.6, 0), 1.6, 1.6, "B");
-        for (const [u, v] of [[20, 4], [12, 4], [18, -4.4]]) g.p(...T(u, v), "D", 4);
+        g.cap(...T(17.4, -1.6), ...T(17.4, 1.6), 1.8, 1.8, "C");
+        g.ell(...T(-4.4, 0), 2, 2, "D");
+        g.tube([T(-3, 0), [29.4, 24], [28.4, 19.6]], () => .9, "D", {
+          n: 12
+        });
+        for (const [u, v] of [[24, 5], [15, 4.6], [20, -5.4]]) g.p(...T(u, v), "D", 4);
       },
-      armor: g => {
-        chest(g, "A", (u, v, x) => v > .92 ? "B4" : u < .3 ? 3 : u < .72 ? 2 : 1);
-        g.poly([[8, 3], [11.4, 3], [13.6, 12], [12.6, 22], [9.4, 22], [10.8, 12]], "B", {
-          f: u => u < .4 ? 4 : 3
-        });
-        neck(g);
-        g.cap(6.6, 14.6, 17.6, 14.6, 1.2, 1.2, "C");
-        g.ell(15.6, 9.4, 1.8, 1.8, "D");
-        pads(g, (x, y, s) => g.poly([[x - 3, y - 2.6], [x + 3, y - 2.6], [x + 3 + s * 1.4, y + 6], [x - 3 + s * 1.4, y + 6]], "A", {
-          f: (u, v) => v > .84 ? "B4" : u < .4 ? 3 : 2
-        }));
-      },
+      armor: g => armor(g, {
+        sleeve: "A",
+        armx: 11.6,
+        arml: 2.4,
+        armw: 3.4,
+        skirt: "A",
+        mid: "B",
+        sf: (u, v) => v > .84 ? "B4" : u < .45 ? 3 : 2,
+        belt: "C",
+        m: "A",
+        chest: () => {
+          g.poly([[11.4, 5], [14, 4.4], [19.6, 17.8], [15.6, 17.8]], "B", {
+            f: u => u < .5 ? 4 : 3
+          });
+          g.poly([[20.6, 5], [18, 4.4], [16, 9], [17.4, 12]], "B", {
+            f: () => 2
+          });
+          gem(g, 20, 13, 1.6);
+        }
+      }),
       ring: g => {
-        band(g, "C", {
-          w: 1.4
+        ring(g, "C", {
+          w: 1.8
         });
-        g.poly([[7, 3], [12, 4.4], [17, 3], [17, 9], [12, 10.6], [7, 9]], "B", {
-          f: (u, v) => abs(u - .5) < .07 ? 1 : v > .8 ? 2 : 4
+        g.poly([[9, 4.4], [16, 6.2], [23, 4.4], [23, 12.4], [16, 14.2], [9, 12.4]], "B", {
+          f: (u, v) => abs(u - .5) < .06 ? 1 : v > .84 ? 2 : 4
         });
-        for (const [x, y] of [[8.4, 5.4], [8.6, 7], [14, 5.4], [14, 7]]) g.line(x, y, x + 1.6, y + .3, "A", 2);
-        g.p(12, 1, "D", 4);
+        for (const y of [7, 9]) {
+          g.line(11, y, 14.6, y + .8, "A", 2);
+          g.line(17.8, y + .8, 21.4, y, "A", 2);
+        }
+        g.p(15.5, 2, "D", 4);
       },
       necklace: g => {
-        cord(g, "A");
-        g.cap(6.6, 9, 17.4, 9, 1.6, 1.6, "B");
-        g.poly([[7.4, 10], [16.6, 10], [16.6, 19.6], [7.4, 19.6]], "B", {
-          f: (u, v) => u < .14 ? 4 : 3
+        chain(g, "A", {
+          r: 1,
+          f: t => t
         });
-        g.cap(6.6, 20.2, 17.4, 20.2, 1.6, 1.6, "B");
-        for (const y of [12, 14, 16]) g.line(9, y, y === 14 ? 14 : 15.6, y, "A", 2);
-        g.p(12, 17.6, "D", 3);
+        g.poly([[11, 18], [21, 18], [21, 28], [11, 28]], "B", {
+          f: u => u < .14 ? 4 : 3
+        });
+        for (const y of [18, 28.4]) g.cap(10.4, y, 21.6, y, 1.7, 1.7, "O");
+        for (const y of [21, 23, 25]) g.line(13, y, y === 23 ? 17.6 : 19.6, y, "A", 2);
       },
       boots: g => boots(g, "A", {
         sole: "B",
-        on: (x, y, d) => {
-          g.poly([[x + 4, y + 3], [x + 11, y + 3], [x + 11.6, y + 8], [x + 3.4, y + 8]], "B", {
-            f: u => max(1, (u < .4 ? 4 : 3) + d)
+        on: (x, y, d, g) => {
+          g.poly([[x + 13, y + 4], [x + 23, y + 4], [x + 22.6, y + 10.4], [x + 13.6, y + 10.4]], "B", {
+            f: u => max(1, (u < .45 ? 4 : 3) + d)
           });
-          g.cap(x + 3.6, y + 13.4, x + 10.8, y + 13.4, .8, .8, "C", {
-            d
+          strap(g, x, y, d, "C", 15.4, 1);
+          g.poly([[x + 25, y + 18.4], [x + 29.8, y + 18.6], [x + 29.6, y + 24], [x + 26, y + 23]], "A", {
+            f: u => max(1, (u < .5 ? 4 : 3) + d)
           });
-          g.p(x + 11, y + 18, "D", 4);
         }
       })
     },
     phantom: {
       helmet: g => {
-        g.ell(15.4, 11.6, 6.6, 8, "B", {
-          f: (t, u, v) => (floor(u * 7) + floor(v * 8)) % 2 ? t : 1
+        g.ell(20, 15, 8.4, 10.6, "B", {
+          f: (t, u, v, x, y) => (floor(x) + floor(y)) % 2 ? t : null
         });
-        g.poly([[4, 8], [8, 2.6], [14, 3], [17, 9], [16, 17], [10.6, 22.4], [5, 17]], "A", {
-          f: u => u < .3 ? 4 : u < .7 ? 3 : 2
+        g.poly([[5, 10], [9.6, 3.4], [17, 3.4], [21.6, 10], [20.6, 21], [13.4, 29.4], [6, 21]], "C", {
+          f: u => u < .3 ? 4 : u < .65 ? 3 : 2
         });
-        g.poly([[5.6, 10], [9.4, 11], [9, 13.4], [6, 13]], "K", {
+        g.poly([[7, 13], [12, 14.6], [11.4, 17.6], [7.6, 16.6]], "K", {
           f: () => 1
         });
-        g.poly([[15.6, 10], [11.8, 11], [12.2, 13.4], [15.2, 13]], "K", {
+        g.poly([[19.8, 13], [14.8, 14.6], [15.4, 17.6], [19.2, 16.6]], "K", {
           f: () => 1
         });
-        g.p(7.4, 11.4, "D", 4);
-        g.p(13, 11.4, "D", 4);
-        g.line(10.6, 13, 10.6, 17, "A", 1);
+        g.poly([[13.4, 3.6], [15, 9], [13.4, 12.6], [11.8, 9]], "D", {
+          f: u => u < .5 ? 4 : 3
+        });
+        g.line(13.4, 18, 13.4, 28, "A", 3);
       },
       weapon: g => {
-        for (const [o, m] of [[-3.2, "B"], [0, "C"]]) blade(g, 23.4 + o * .6, 1.5, m, {
-          bend: () => o,
-          f: (u, v, W) => m === "B" ? (floor(u) + floor(v * 2)) % 2 ? 3 : null : v > W * .3 ? 4 : v > -W * .2 ? 3 : 1
+        blade(g, 27.4, 2, "B", {
+          bend: () => -3.8,
+          f: (u, v, W, x, y) => (floor(x) + floor(y)) % 2 ? 3 : null
         });
+        blade(g, 28.8, 2.1, "C");
         hilt(g, "D", "A", "D", {
-          guard: 3.6
+          guard: 4.6
         });
       },
       armor: g => {
-        g.poly([[10, 5], [21, 6], [22.4, 21], [12, 22.6]], "B", {
-          f: (u, v, x, y) => (floor(x) + floor(y)) % 2 ? 3 : 1
+        g.poly([[14, 6], [28, 8], [29, 27], [17, 29.6]], "B", {
+          f: (u, v, x, y) => (floor(x) + floor(y)) % 2 ? 3 : null
         });
-        chest(g, "A", (u, v, x, y) => floor((y + sin(x * .7) * 1.4) / 3.4) % 2 ? u < .4 ? 4 : 3 : u < .4 ? 3 : 2, {
-          h: 21
+        armor(g, {
+          sleeve: "C",
+          skirt: "A",
+          mid: "C",
+          m: "A",
+          f: (u, v, x, y) => wave(x, y) ? u < .4 ? 4 : 3 : 2,
+          sf: (u, v) => v > .7 ? floor(u * 5) % 2 ? null : 3 : u < .5 ? 3 : 2,
+          belt: "D",
+          chest: () => g.poly([[16, 9], [18.6, 12.6], [16, 17], [13.4, 12.6]], "D", {
+            f: u => u < .5 ? 4 : 3
+          }),
+          pad: (x, y, s) => g.tube([[x - s * 3, y], [x + s * 1, y - 2.6], [x + s * 4.4, y + 2.6]], u => 3 - u * 1.9, "C", {
+            n: 16
+          })
         });
-        neck(g);
-        g.poly([[12, 7], [14.4, 10.4], [12, 15], [9.6, 10.4]], "D", {
-          f: u => u < .5 ? 4 : 3
-        });
-        pads(g, (x, y, s) => g.tube([[x - s * 2, y - 1], [x + s * 2, y - 2], [x + s * 4, y + 3]], u => 2.4 - u * 1.6, "C", {
-          n: 14
-        }));
       },
       ring: g => {
         g.tube(Array.from({
-          length: 19
-        }, (_, i) => [15 + cos(i / 18 * TAU) * 6, 13 + sin(i / 18 * TAU) * 6]), () => 1.3, "B", {
-          n: 60,
-          f: (t, u, o, s) => floor(s * 1.2) % 2 ? t : 1
+          length: 25
+        }, (_, i) => [19.6 + cos(i / 24 * TAU) * 8, 18.4 + sin(i / 24 * TAU) * 6.8]), () => 1.7, "B", {
+          n: 80,
+          f: (t, u, o, s, x, y) => (floor(x) + floor(y)) % 2 ? t : null,
+          e: 0
         });
-        band(g, "A", {
-          r: 6,
-          w: 1.6
+        ring(g, "C", {
+          w: 1.9
         });
-        g.poly([[12, 3], [15, 7], [12, 11], [9, 7]], "D", {
-          f: u => u < .45 ? 4 : 2
+        g.poly([[16, 2.4], [21, 8.6], [16, 14], [11, 8.6]], "D", {
+          f: (u, v) => u < .45 ? v < .45 ? 4 : 3 : 2
         });
       },
       necklace: g => {
-        cord(g, "C");
-        g.ell(14.8, 15.4, 5, 6, "B", {
-          f: (t, u, v) => (floor(u * 6) + floor(v * 7)) % 2 ? t : 1
+        chain(g, "C", {
+          r: 1
         });
-        g.ell(11, 14.6, 5.2, 6.2, "A");
-        g.poly([[7.4, 13], [10, 13.8], [9.6, 15.6], [7.6, 15]], "K", {
+        g.ell(19.4, 23, 5, 6, "B", {
+          f: (t, u, v, x, y) => (floor(x) + floor(y)) % 2 ? t : null
+        });
+        g.poly([[9.8, 19.4], [13, 17], [17.6, 17], [20.6, 19.4], [19.6, 25.4], [15.2, 30.4], [10.8, 25.4]], "A", {
+          f: u => u < .35 ? 4 : u < .7 ? 3 : 2
+        });
+        g.poly([[11.4, 21], [14.4, 22], [13.8, 24], [11.6, 23.4]], "K", {
           f: () => 1
         });
-        g.poly([[14.6, 13], [12, 13.8], [12.4, 15.6], [14.4, 15]], "K", {
+        g.poly([[19, 21], [16, 22], [16.6, 24], [18.8, 23.4]], "K", {
           f: () => 1
         });
-        g.p(11, 18, "K", 1);
       },
       boots: g => {
-        for (let k = 0; k < 3; k++) g.tube([[1 + k, 8 + k * 4.6], [5, 7.4 + k * 4.6], [8, 8.4 + k * 4.6]], u => .4 + u * .8, "B", {
-          n: 14
-        });
         boots(g, "A", {
-          on: (x, y, d) => {
-            g.tube([[x + 4, y + 6], [x + 7, y + 4.4], [x + 11, y + 6]], () => 1.1, "C", {
-              n: 12
+          f: (u, v) => u < .3 ? 4 : u < .62 ? 3 : 2,
+          on: (x, y, d, g) => {
+            for (let k = 0; k < 3; k++) g.line(10.4, 11 + k * 4, 13, 11 + k * 4, "B", 3);
+            g.tube([[x + 13, y + 7], [x + 18, y + 4.4], [x + 23, y + 7]], () => 1.6, "C", {
+              n: 14
             });
-            g.cap(x + 3.6, y + 13, x + 11, y + 13, .8, .8, "D", {
-              d
-            });
+            strap(g, x, y, d, "D", 15, 1.1);
+            if (!d) toe(g, x, y, d, "C");
           }
         });
       }
     },
     aegis: {
       helmet: g => {
-        dome(g, "A", {
-          a: 7.4
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) feather(g, 16 + s * 7.6, 14 + i * 1.6, s > 0 ? -1.05 + i * .32 : PI + 1.05 - i * .32, 8.4 - i * 1.2, 1.7, "A");
+        helm(g, "A", {
+          a: 8,
+          brow: "C"
         });
-        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) feather(g, 12 + s * 6.6, 11 + i * 1.6, s > 0 ? -1 + i * .3 : PI + 1 - i * .3, 6.4 - i, 1.2, "A");
-        g.cap(5, 12, 19, 12, 1.2, 1.2, "C");
-        face(g, 13.6, 6);
-        shield(g, 12, 7.6, 3.2);
+        shield(g, 16, 9, 3.8);
       },
       weapon: g => {
-        blade(g, 23.4, 2.3, "A", {
-          f: (u, v, W) => abs(v) < .5 ? "B3" : v > W * .5 ? 4 : v > 0 ? 3 : 2
+        blade(g, 28.8, 2.8, "A", {
+          f: (u, v, W) => abs(v) < .7 ? "B3" : v > W * .5 ? 4 : v > 0 ? 3 : 2
         });
         hilt(g, "C", "B", "C", {
           guard: 0
         });
-        const [x, y] = T(4.4, 0);
-        g.poly([T(2, -4.6), T(7.6, -3.4), T(8.6, 0), T(7.6, 3.4), T(2, 4.6), T(1.4, 0)], "C", {
+        g.poly([T(3, -6), T(9.6, -4.4), T(11, 0), T(9.6, 4.4), T(3, 6), T(2, 0)], "C", {
           f: u => u < .5 ? 4 : 2
         });
-        g.poly([T(2.8, -3), T(6.8, -2.2), T(7.4, 0), T(6.8, 2.2), T(2.8, 3), T(2.4, 0)], "B", {
+        g.poly([T(4, -3.8), T(8.4, -2.8), T(9.4, 0), T(8.4, 2.8), T(4, 3.8), T(3.4, 0)], "B", {
           e: 0
         });
-        g.p(x, y, "D", 4);
+        gem(g, ...T(6.4, 0), 1.3);
       },
-      armor: g => {
-        chest(g, "A");
-        neck(g);
-        shield(g, 12, 10.4, 4.8);
-        gem(g, 12, 9.6, 1.7);
-        g.line(9.4, 12, 12, 14.4, "C", 4);
-        g.line(12, 14.4, 14.8, 12, "C", 4);
-        g.cap(5.8, 18.6, 18.2, 18.6, 1, 1, "C");
-        pads(g, (x, y) => {
-          g.ell(x, y, 3.8, 3.4, "A");
-          g.cap(x - 3, y + 2.8, x + 3, y + 2.8, .8, .8, "C");
-          g.ell(x, y - .4, 1.3, 1.3, "B");
-        });
-      },
+      armor: g => armor(g, {
+        sleeve: "B",
+        skirt: "B",
+        mid: "C",
+        sf: (u, v) => v > .82 ? "C4" : u < .45 ? 3 : 2,
+        belt: "C",
+        chest: () => shield(g, 16, 11.4, 4.4),
+        pad: (x, y) => {
+          g.ell(x, y, 3.9, 3.5, "A");
+          g.cap(x - 3.2, y + 2.8, x + 3.2, y + 2.8, .9, .9, "C");
+        }
+      }),
       ring: g => {
-        band(g, "A", {
-          w: 1.8,
-          f: (t, u, o) => o > .5 ? "C3" : t
+        ring(g, "C", {
+          w: 2
         });
-        shield(g, 12, 5.4, 4.2);
-        g.p(11, 4.4, "D", 4);
+        shield(g, 16, 7, 5.2, "B", "A");
+        g.p(14, 5, "D", 4);
+        g.p(15, 5, "D", 4);
       },
       necklace: g => {
-        cord(g, "C");
-        shield(g, 12, 13.4, 6.4);
-        gem(g, 12, 12.4, 2.2);
-        g.line(8.6, 15.6, 12, 19, "C", 4);
-        g.line(12, 19, 15.8, 15.6, "C", 4);
-        g.p(8.6, 10.4, "B", 4);
+        chain(g, "C");
+        shield(g, 16, 22, 5.6);
+        gem(g, 16, 21.4, 2);
       },
-      boots: g => boots(g, "A", {
-        on: (x, y, d) => {
-          g.cap(x + 4, y + 3.6, x + 11, y + 3.6, 1.1, 1.1, "C", {
-            d
-          });
-          if (!d) shield(g, x + 7.4, y + 7.8, 2.8);
-          g.cap(x + 3.6, y + 14.4, x + 10.8, y + 14.4, .8, .8, "C", {
-            d
-          });
-          g.ell(x + 11, y + 18.8, 2.2, 2, "B", {
-            d
-          });
+      boots: g => boots(g, "B", {
+        sole: "C",
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "C");
+          shin(g, x, y, d, "A");
+          if (!d) shield(g, x + 18.6, y + 9.6, 3.2);
+          toe(g, x, y, d, "A");
         }
       })
     },
     warlord: {
       helmet: g => {
-        dome(g, "A", {
-          a: 7.4,
-          b: 6.8
+        helm(g, "A", {
+          a: 8.6,
+          y: 15,
+          b: 8
         });
-        g.poly([[4, 10.4], [4, 3], [7.6, 7], [9.4, 1.6], [12, 6], [14.6, 1.6], [16.4, 7], [20, 3], [20, 10.4]], "C", {
-          f: (u, v) => v > .8 ? 1 : u < .3 ? 4 : u < .7 ? 3 : 2
-        });
-        g.cap(4.4, 11.4, 19.6, 11.4, 1.2, 1.2, "C");
-        face(g, 13, 6.4);
-        for (const x of [7, 12, 17]) g.p(x - .5, 9, "B", 4);
-        g.poly([[10.8, 12], [13.2, 12], [12.6, 18], [11.4, 18]], "A");
+        crown(g, 16, 14, 9.4, 11.6);
+        g.cap(6.8, 15.2, 25.2, 15.2, 1.6, 1.6, "C");
+        riv(g, [[9, 12], [15.5, 11.4], [22, 12]], "B");
+        g.poly([[14.6, 15.6], [17.4, 15.6], [16.8, 24], [15.2, 24]], "A");
       },
       weapon: g => {
-        blade(g, 23, 3, "D", {
-          w: u => u > 17 ? 3.6 : 2.4,
-          f: (u, v, W) => abs(v) < .55 ? 1 : v > W * .55 ? 4 : v > 0 ? 3 : 2
+        blade(g, 28, 3.6, "D", {
+          w: u => u > 20 ? 4.8 : u > 8 ? 3 : 2.6,
+          f: (u, v, W) => abs(v) < .7 ? 1 : v > W * .55 ? 4 : v > 0 ? 3 : 2
         });
         hilt(g, "C", "B", "C", {
-          guard: 5.4
+          guard: 6
         });
-        for (const s of [-1, 1]) spike(g, ...T(3.6, s * 4.6), -.707 * s * 3 + 1.6, -.707 * s * 3 - 1.6, .4, "C");
-        gem(g, ...T(3.6, 0), 1.5, "B");
+        gem(g, ...T(4.4, 0), 2, "B");
+        g.tube([T(-4, 0), [29.6, 24.4], [29.4, 20]], () => 1.1, "B", {
+          n: 12
+        });
       },
       armor: g => {
-        g.poly([[3, 6], [21, 6], [23, 23], [1, 23]], "B", {
-          f: (u, v, x) => floor(x / 2) % 2 ? 2 : 1
+        g.poly([[6, 8], [26, 8], [29.4, 29], [2.6, 29]], "B", {
+          f: (u, v, x) => floor(x / 2.6) % 2 ? 3 : 2
         });
-        chest(g, "A", (u, v, x, y) => y % 4 < 1 && v > .3 ? 1 : u < .3 ? 4 : u < .7 ? 3 : 2, {
-          h: 21
-        });
-        neck(g);
-        g.poly([[8, 7], [16, 7], [14.6, 12], [12, 14.6], [9.4, 12]], "C", {
-          f: u => u < .45 ? 4 : 2
-        });
-        gem(g, 12, 10, 1.5, "B");
-        g.cap(6, 16.4, 18, 16.4, 1.2, 1.2, "C");
-        pads(g, (x, y, s) => {
-          for (const i of [0, 1]) spike(g, x + s * (i * 2.4 - .6), y - 1.4, s * (1 + i * 1.6), -4.4 + i, .4, "C");
-          g.ell(x, y, 4, 3.2, "A");
-          g.cap(x - 3, y + 2.6, x + 3, y + 2.6, .8, .8, "C");
+        armor(g, {
+          arm: 0,
+          skirt: "A",
+          mid: "C",
+          f: (u, v, x, y) => floor(y) % 4 === 0 && y > 11 ? 1 : u < .3 ? 4 : u < .7 ? 3 : 2,
+          belt: "C",
+          buckle: "B",
+          chest: () => g.poly([[11.6, 8.4], [20.4, 8.4], [18.6, 13.6], [16, 16], [13.4, 13.6]], "C", {
+            f: u => u < .45 ? 4 : 2
+          }),
+          pad: (x, y, s) => {
+            for (const i of [0, 1]) spike(g, x + s * (i * 3 - .8), y - 1.6, s * (1 + i * 1.6), -5.4 + i, .4, "C");
+            g.ell(x, y + .4, 4, 3.4, "A");
+            g.cap(x - 3.4, y + 3, x + 3.4, y + 3, .9, .9, "C");
+          }
         });
       },
       ring: g => {
-        band(g, "C", {
-          w: 2
+        ring(g, "A", {
+          w: 2.4
         });
-        g.poly([[6.4, 9.4], [6.4, 2.6], [9.4, 6], [12, 1.4], [14.6, 6], [17.6, 2.6], [17.6, 9.4]], "C", {
-          f: (u, v) => v > .8 ? 1 : u < .35 ? 4 : u < .7 ? 3 : 2
-        });
-        gem(g, 12, 7.4, 1.4, "B");
+        crown(g, 16, 13.4, 7.4, 11);
+        gem(g, 16, 10.4, 1.9, "B");
+        g.p(11, 11, "D", 4);
+        g.p(20, 11, "D", 4);
       },
       necklace: g => {
-        cord(g, "C");
-        g.poly([[5, 8], [19, 8], [17.6, 14], [12, 22.4], [6.4, 14]], "B", {
-          f: u => u < .4 ? 3 : 2
+        chain(g, "C");
+        for (const P of [[[12, 22], [16, 23], [14, 30.4], [11.8, 28.4], [9.4, 29.4]], [[20, 22], [16, 23], [18, 30.4], [20.2, 28.4], [22.6, 29.4]]]) g.poly(P, "B", {
+          f: u => u < .5 ? 3 : 2
         });
-        g.cap(5, 8.4, 19, 8.4, 1.1, 1.1, "C");
-        g.poly([[8, 15], [8, 10.6], [10, 12.6], [12, 10], [14, 12.6], [16, 10.6], [16, 15]], "C", {
-          f: u => u < .4 ? 4 : 3
+        g.ell(16, 21, 5.2, 5.2, "C", {
+          f: (t, u, v) => floor((Math.atan2(v, u) + PI) / PI * 6) % 2 && hypot(u, v) > .7 ? 1 : t
         });
+        gem(g, 16, 21, 2.7, "B");
       },
       boots: g => boots(g, "A", {
-        on: (x, y, d) => {
-          g.poly([[x + 3, y + 8], [x + 3, y + 2.4], [x + 5.4, y + 4.4], [x + 7.4, y + 1.4], [x + 9.4, y + 4.4], [x + 12, y + 2.4], [x + 11.6, y + 8]], "C", {
-            f: u => max(1, (u < .4 ? 4 : 3) + d)
-          });
-          g.cap(x + 3.6, y + 12.6, x + 10.8, y + 12.6, 1, 1, "B", {
-            d
-          });
-          spike(g, x + 12, y + 19.4, 3, .6, .5, "C");
+        on: (x, y, d, g) => {
+          crown(g, x + 18, y + 10, 5.6, 7.4);
+          shin(g, x, y + 3, d, "B");
+          if (!d) spike(g, x + 14, y + 24, -4, -1, .45, "C");
+          strap(g, x, y, d, "C", 17.6, 1.1);
         }
       })
     },
     mirage: {
       helmet: g => {
-        g.part(g.scan(2, 2, 22, 22, (x, y) => {
-          const o = sin(y * .9) * 1.3,
-            u = (x - 12 - o) / 7.2,
-            v = (y - 11.6) / 9;
-          return u * u + v * v > 1 ? null : floor((y + 2) / 2.6) % 2 ? u < -.2 ? 4 : 3 : u < 0 ? 3 : 2;
+        g.part(g.scan(3, 2, 29, 30, (x, y) => {
+          const o = sin(y * .7) * 1.6,
+            u = (x - 16 - o) / 9,
+            v = (y - 16) / 12.4;
+          return u * u + v * v > 1 ? null : wave(x, y) ? u < -.2 ? 4 : 3 : u < 0 ? 3 : 2;
         }), "A", 1);
-        g.poly([[7, 11], [17, 11], [16, 14.6], [12, 16], [8, 14.6]], "B", {
+        g.poly([[9.6, 15], [22.4, 15], [21, 20.4], [16, 22.4], [11, 20.4]], "B", {
           f: (u, v) => u + v < .6 ? 4 : u < .7 ? 3 : 1
         });
-        for (const [x, y, s] of [[3, 4, -1], [20, 5, 1], [12, 1.6, 0]]) g.poly([[x, y - 2.6], [x + 1.7, y], [x, y + 2.6], [x - 1.7, y]], "D", {
+        for (const [x, y] of [[5, 6], [27, 8]]) g.poly([[x, y - 3.6], [x + 2.4, y], [x, y + 3.6], [x - 2.4, y]], "D", {
           f: u => u < .5 ? 4 : 2
         });
       },
       weapon: g => {
-        blade(g, 23, 2, "B", {
-          bend: u => sin(u * .75) * 1.1,
-          f: (u, v, W) => floor(u / 3) % 2 ? v > 0 ? "A4" : "A2" : v > W * .2 ? 4 : 2
+        blade(g, 28.4, 2.7, "B", {
+          bend: u => sin(u * .62) * 1.6,
+          f: (u, v, W) => floor(u / 4) % 2 ? v > 0 ? "D4" : "D3" : v > W * .2 ? 4 : 3
         });
-        hilt(g, "C", "A", "D", {
+        hilt(g, "C", "A", "C", {
           guard: 0
         });
-        g.poly([T(3.6, -4.6), T(5.4, 0), T(3.6, 4.6), T(1.8, 0)], "C");
-        gem(g, ...T(3.6, 0), 1.3);
-      },
-      armor: g => {
-        chest(g, "A", (u, v, x, y) => floor((y + sin(x * .8) * 1.5) / 2.6) % 2 ? u < .45 ? 4 : 3 : 2);
-        neck(g);
-        for (const P of [[[7, 6], [11, 8], [8.4, 13]], [[12, 7.6], [16.6, 6.4], [14.6, 12]], [[9.4, 13.6], [13.6, 12.6], [12, 18]], [[14, 14], [17, 12.6], [16.6, 18]]]) g.poly(P, "B", {
-          f: (u, v) => u + v < .7 ? 4 : u < .6 ? 3 : 2
+        g.poly([T(4.6, -6), T(7, 0), T(4.6, 6), T(2.2, 0)], "C", {
+          f: u => u < .5 ? 4 : 2
         });
-        pads(g, (x, y, s) => g.poly([[x - 3.4, y + 2], [x - s * 1, y - 4.6], [x + 3.4, y + 1], [x + s * 2, y + 4]], "D", {
-          f: u => u < .45 ? 4 : 2
-        }));
+        gem(g, ...T(4.6, 0), 1.7);
       },
+      armor: g => armor(g, {
+        sleeve: "C",
+        skirt: "C",
+        mid: "B",
+        m: "A",
+        f: (u, v, x, y) => wave(x, y) ? u < .45 ? 4 : 3 : 2,
+        belt: "C",
+        chest: () => {
+          for (const P of [[[11, 8], [15.6, 10.4], [12.4, 16]], [[16.8, 10], [21.6, 8], [19.4, 15]], [[15.6, 12], [18, 16.6], [13.6, 17]]]) g.poly(P, "B", {
+            f: (u, v) => u + v < .7 ? 4 : u < .6 ? 3 : 2
+          });
+        },
+        pad: (x, y, s) => g.poly([[x - 4, y + 3], [x - s * 1, y - 6], [x + 4, y + 2], [x + s * 2.4, y + 4.6]], "D", {
+          f: u => u < .45 ? 4 : 2
+        })
+      }),
       ring: g => {
-        g.part(g.scan(2, 5, 22, 24, (x, y) => {
-          const a = Math.atan2(y - 14.6, x - 12),
-            r = hypot(x - 12, y - 14.6) - sin(a * 6) * .8;
-          return r < 5 || r > 8.2 ? null : floor(a * 4 + 20) % 2 ? r > 7 ? 4 : 3 : 2;
-        }), "C", 1);
-        g.poly([[12, .8], [16.4, 5], [12, 10.4], [7.6, 5]], "B", {
+        ring(g, "C", {
+          w: 2.2,
+          f: (t, u, o, s) => floor(s / 1.8) % 3 === 0 ? max(1, t - 1) : t
+        });
+        g.poly([[16, 1.4], [21.6, 7], [16, 14], [10.4, 7]], "B", {
           f: (u, v) => u < .45 ? v < .4 ? 4 : 3 : v < .4 ? "D4" : 2
         });
       },
       necklace: g => {
-        cord(g, "C");
-        g.poly([[7, 8.4], [17, 8.4], [12.6, 14.6], [17, 21.4], [7, 21.4], [11.4, 14.6]], "B", {
-          f: (u, v, x, y) => v < .3 ? u < .3 ? 4 : 2 : v > .72 ? "C3" : u < .45 ? 4 : 3
+        chain(g, "A", {
+          r: 1.1,
+          f: t => t
         });
-        g.cap(6.4, 8.2, 17.6, 8.2, 1, 1, "C");
-        g.cap(6.4, 21.6, 17.6, 21.6, 1, 1, "C");
-        g.line(12, 14, 12, 18, "C", 4);
+        g.poly([[11, 18.6], [21, 18.6], [16.8, 24], [21, 29], [11, 29], [15.2, 24]], "B", {
+          f: (u, v) => v < .3 ? u < .3 ? 4 : 3 : v > .7 ? "C3" : u < .45 ? 4 : 3
+        });
+        g.cap(10.4, 18.4, 21.6, 18.4, 1.4, 1.4, "C");
+        g.cap(10.4, 29, 21.6, 29, 1.4, 1.4, "C");
+        g.line(16, 22, 16, 27, "C", 4);
       },
-      boots: g => boots(g, "A", {
-        f: (u, v, X, Y) => floor((Y + sin(X) * 1) / 2.6) % 2 ? u < .45 ? 4 : 3 : 2,
-        on: (x, y, d) => {
-          g.cap(x + 4, y + 4, x + 11, y + 4, 1.1, 1.1, "C", {
-            d
-          });
-          if (!d) g.poly([[x + 7.4, y + 6], [x + 9.6, y + 9.4], [x + 7.4, y + 13], [x + 5.2, y + 9.4]], "B", {
+      boots: g => boots(g, "C", {
+        sole: "A",
+        on: (x, y, d, g) => {
+          cuff(g, x, y, d, "A", 1.8);
+          if (!d) g.poly([[x + 18.4, y + 7.4], [x + 21.6, y + 12], [x + 18.4, y + 17], [x + 15.2, y + 12]], "B", {
             f: u => u < .5 ? 4 : 2
           });
-          g.poly([[x + 10, y + 17], [x + 14.4, y + 19], [x + 10.6, y + 20.8]], "D", {
-            f: u => u < .5 ? 4 : 3
+          g.poly([[x + 22.6, y + 18.6], [x + 29.6, y + 22], [x + 29.4, y + 26.4], [x + 24, y + 26.4]], "A", {
+            f: (u, v) => max(1, (v < .4 ? 4 : 3) + d)
           });
         }
       })
@@ -33226,21 +33400,25 @@ const PXG = (() => {
   const get = (set, slot) => {
     const k = set + "_" + slot;
     if (img[k]) return img[k];
-    let g;
-    if (set === "dragon") return img[k] = PXK.GEAR[slot]().img(PXK.pal("fire"));
     const f = I[set]?.[slot];
     if (!f) return null;
-    g = N();
+    const g = new PXK.Px(40, 40, 4, 4);
     f(g);
-    return img[k] = g.out("").img({
-      K,
-      M,
-      O,
-      Y,
-      G,
-      R,
-      ...PAL[set]
-    });
+    g.out("");
+    const [x, y, w, h] = g.box(),
+      a = g.img({
+        K,
+        M,
+        O,
+        Y,
+        G,
+        R,
+        ...PAL[set]
+      }),
+      c = document.createElement("canvas");
+    c.width = c.height = 32;
+    c.getContext("2d").drawImage(a, Math.round((32 - w) / 2 - .01) - x, Math.round((32 - h) / 2 - .01) - y);
+    return img[k] = c;
   };
   return {
     get,
@@ -33248,7 +33426,7 @@ const PXG = (() => {
       const k = set + "_" + slot;
       return url[k] || (url[k] = get(set, slot)?.toDataURL() || null);
     },
-    sets: ["plain", "dragon", ...Object.keys(I).slice(1)]
+    sets: Object.keys(I)
   };
 })();
 const PXF = (() => {
@@ -35118,6 +35296,116 @@ const PXF = (() => {
     }
   };
   BYID.p2.dim = .3;
+  const WIDE = {},
+    wideAt = (i, n) => {
+      const s = n > 1 ? min(.08, .2 / (n - 1)) : 0;
+      return [i * s, 1 - (n - 1) * s];
+    };
+  const wide = k => WIDE[k] ||= (S => ({
+    ...S,
+    on: ALL,
+    at: (i, n) => {
+      const [a, b] = wideAt(i, n);
+      return S.hit.map(h => a + h * b);
+    },
+    h: S.h && ((t, o) => S.h(cl(t / wideAt(0, o.F.length)[1]), {
+      ...o,
+      T: o.F[0]
+    })),
+    v: (t, o) => {
+      const n = o.F.length;
+      o.F.map((T, i) => [T, i]).sort((a, b) => a[0].g - b[0].g).forEach(([T, i]) => {
+        const [a, b] = wideAt(i, n),
+          u = (t - a) / b;
+        if (u > 0 && u < 1) S.v(u, {
+          ...o,
+          T
+        });
+      });
+      S.link?.(t, o, wideAt);
+    }
+  }))(BYID[k]);
+  BYID.t1.link = (t, {
+    F,
+    p
+  }, at) => {
+    for (let i = 1; i < F.length; i++) {
+      const [a, b] = at(i, F.length),
+        u = q(t, a + .3 * b, a + .52 * b);
+      if (u > 0 && u < 1) bolt(F[i - 1].x, F[i - 1].y, F[i].x, F[i].y, floor(t * 30) + i, p, 6, u < .6 ? 3 : 2);
+    }
+  };
+  const hop = (T, J, u, n, f) => {
+    for (let i = n - 1; i >= 0; i--) {
+      const k = q(u, i * .035, i * .035 + 1 - n * .035);
+      if (k > 0 && k < 1) f(mix(T.x, J.x, k), mix(T.y, J.y, k) - sin(PI * k) * 26, 1 - i / n);
+    }
+  };
+  const JUMP = {
+    p1: (t, {
+      T,
+      p
+    }, J) => {
+      hop(T, J, q(t, .44, .7), 10, (x, y, k) => {
+        disc(x, y, 3 + k * 6, p[1]);
+        disc(x, y - 1, 2 + k * 4.4, p[k > .6 ? 3 : 2]);
+        if (k === 1) disc(x - 1, y - 2, 2.6, p[4]);
+      });
+      const u = q(t, .67, .98);
+      if (u > 0 && u < 1) {
+        burst(J.x, J.y, u, 18, 30, p, {
+          g: 26,
+          z: 4,
+          s: 4
+        });
+        ring(J.x, J.g, E(u) * 32, p[3], 3, 1 - u * .7, E(u) * 9);
+        for (let i = 0; i < 10; i++) {
+          const k = q(u, i * .04, .6 + i * .04);
+          if (k > 0 && k < 1) ring(J.x - 17 + rnd(i, 4) * 34, J.g - 4 - k * J.h * .9, 2.5 + rnd(i, 5) * 4, p[2 + i % 2], 2, 1 - k * .4);
+        }
+      }
+    },
+    ps1: (t, {
+      T,
+      p
+    }, J) => {
+      hop(T, J, q(t, .46, .72), 8, (x, y, k) => {
+        disc(x, y, 3 + k * 5.4, p[1]);
+        disc(x, y, 1.6 + k * 3.4, p[k > .6 ? 3 : 2]);
+        if (k === 1) disc(x - 1, y - 1, 2.2, p[4]);
+      });
+      const u = q(t, .69, .98);
+      if (u > 0 && u < 1) {
+        const r = J.h * .52 * (1.4 - .4 * E(u)) + 4;
+        ring(J.x, J.y, r, p[3], 3, 1 - u * .6);
+        ring(J.x, J.y, r * .7, p[2], 2, 1 - u);
+        for (let i = 0; i < 6; i++) {
+          const a = i / 6 * TAU + u * 2.6;
+          disc(J.x + cos(a) * r, J.y + sin(a) * r, 5 * (1 - u) + 1.2, p[3 + i % 2]);
+        }
+      }
+    }
+  };
+  const knock = (t, {
+    h,
+    p
+  }, T) => {
+    const k = q(t, .42, .6);
+    if (k > 0 && k < 1) {
+      const x = mix(h.x + 16, T.x - 6, k * k),
+        y = mix(h.y, T.y, k);
+      for (let i = 0; i < 8; i++) L(x - 10 - i * 5, y - 11 + i * 3, x - 2, y - 9 + i * 2.6, p[1 + i % 3], 2);
+      cres(x - 12, y, 17, -1.05, 1.05, 6, p);
+    }
+    const u = q(t, .6, .95);
+    if (u > 0 && u < 1) {
+      ring(T.x, T.y, E(u) * 26, p[3], 2, 1 - u * .7);
+      rays(T.x, T.y, 7, 6 + u * 10, 13 + E(u) * 16, p, .4, 2);
+      burst(T.x, T.y, u, 14, 30, p, {
+        g: 20
+      });
+    }
+  };
   const with_ = (c, z, g, fl, w, h, gh, f) => {
     X = c;
     Z = z;
@@ -35137,6 +35425,9 @@ const PXF = (() => {
     mixc,
     low: p => RANK[0](p),
     ART: BYID,
+    wide,
+    JUMP,
+    knock,
     LIST: A,
     ST,
     KEEP,
@@ -36197,19 +36488,25 @@ function pxStage(cv, root) {
       late = 0;
     if (k0) {
       const k = k0 === "ps3" && !mine.some(m => m.l === "hit" || m.l === "field") ? "ps0" : k0,
-        S = PXF.ART[k],
+        own = PXF.ART[k],
         three = /3$|ps0/.test(k),
         [lead, dur] = pace[three ? 3 : 1],
         me = units.get("p");
       let ids = [...new Set(mine.filter(m => m.l === "hit").map(m => String(m.u)))].filter(i => units.has(i)),
         aim = prev?.enemies[prev.targetIdx]?.id;
-      if (!ids.length && aim != null && units.has(String(aim))) ids = [String(aim)];
-      const F = ids.map(i => spot(units.get(i))).sort((a, b) => a.x - b.x);
+      const self = own.on === "Bản thân";
+      if (!ids.length && !self && aim != null && units.has(String(aim))) ids = [String(aim)];
+      const F = ids.map(i => spot(units.get(i))).sort((a, b) => a.x - b.x),
+        all = F.length > 1 && own.on === "Một mục tiêu",
+        S = all ? PXF.wide(k) : own;
       if (me && (F.length || S.on === "Bản thân")) {
         const T = F.find(f => f.id === String(aim)) || F[0] || spot(me),
           one = /^Một|Bản/.test(S.on),
           G = one ? T.g : round(F.reduce((s, f) => s + f.g, 0) / F.length),
-          z = S.on === "Bản thân" ? .86 : one ? zOf(T, three ? 2 : +k.slice(-1) - 1) * (PX_WEIGHT[k] || 1) : .76;
+          rank = three ? 2 : +k.slice(-1) - 1,
+          z = S.on === "Bản thân" ? .86 : one ? zOf(T, rank) * (PX_WEIGHT[k] || 1) : all ? F.reduce((s, f) => s + zOf(f, rank), 0) / F.length * (PX_WEIGHT[k] || 1) * .86 : .76,
+          jm = mine.find(m => m.l === "jump"),
+          J = jm && units.get(String(jm.u));
         const C = units.get("clone");
         cast = {
           k,
@@ -36228,14 +36525,17 @@ function pxStage(cv, root) {
             W: W / z,
             p: S.p,
             C: C && toFx(spot(C), z, G)
-          }
+          },
+          J: J && PXF.JUMP[k] && toFx(spot(J), z, G),
+          K: self && F.length ? toFx(F[0], z, G) : null
         };
         after = lead + (dur - lead) * .45;
         late = three ? 2 : 1;
         const h0 = S.hit[0] ?? .4,
           at = h => T0 + lead + (h - h0) / (1 - h0) * (dur - lead);
-        ids.forEach((id, i) => {
-          const L = one || S.dark ? S.hit.slice(0, 3) : [S.hit[min(S.hit.length - 1, i)]];
+        ids.forEach(id => {
+          const i = F.findIndex(f => f.id === id),
+            L = self ? [.6] : S.at ? S.at(i, F.length).slice(0, 3) : one || S.dark ? S.hit.slice(0, 3) : [S.hit[min(S.hit.length - 1, i)]];
           const first = at((L.length ? L : [.4])[0]);
           units.get(id).flashAt = first;
           (L.length ? L : [.4]).forEach(h => {
@@ -36498,6 +36798,8 @@ function pxStage(cv, root) {
     if (c) {
       inFx(c.z, c.G, 0, () => {
         c.S.v(u, c.o);
+        if (c.J) PXF.JUMP[c.k](u, c.o, c.J);
+        if (c.K) PXF.knock(u, c.o, c.K);
         if (c.S.cut && !still()) c.S.cut(u, c.o);
       });
       if (!still() && c.S.fl) for (const a of c.S.fl.slice(0, 2)) {
@@ -38246,6 +38548,12 @@ const FX_ON = {
   c3: "field",
   ps3: "field"
 };
+const reachOf = (m, E, at) => {
+  const up = E.filter(e => e.hp > 0),
+    t = E[at];
+  return m.aoe || m.type === "phantom_s3" ? up : t?.hp > 0 ? [t, ...up.filter(e => e !== t)].slice(0, m.semiAoe || 1) : [];
+};
+const reachText = m => m.aoe || m.type === "phantom_s3" ? "All enemies" : m.semiAoe ? `Up to ${m.semiAoe} enemies` : m.power > 0 ? "One enemy" : "Yourself";
 function skillMarks(k, hurt, aim, self, clone) {
   const on = FX_ON[k];
   if (on === "self") return [{
@@ -38292,9 +38600,20 @@ function battleMarks(a, b) {
     rb = b._enemyDmgRecv || {},
     hurt = b.enemies.filter(e => (rb[e.id] || 0) > (ra[e.id] || 0)).map(e => e.id),
     aim = a.enemies[a.targetIdx];
-  const mine = skillPic(skillUsed(b.martial?.moves, a._fx?.sk?.p, b._fx?.sk?.p)),
+  const used = skillUsed(b.martial?.moves, a._fx?.sk?.p, b._fx?.sk?.p),
+    mine = skillPic(used),
     late = mine ? isThird(mine) ? 2 : 1 : 0;
-  if (mine) o.push(...skillMarks(mine, hurt, aim?.id, "p", up("clone") || b.clone?.hp > 0 ? "clone" : null));
+  if (mine) o.push(...skillMarks(mine, used.power > 0 || used.type === "phantom_s3" ? hurt : [], aim?.id, "p", up("clone") || b.clone?.hp > 0 ? "clone" : null));
+  if (mine && (used.spreadPoison || used.echoSpreadChance)) {
+    const at = hurt[0] ?? aim?.id,
+      to = a.enemies.find(e => e.hp > 0 && e.id !== at),
+      was = new Set((a.log || []).map(l => l.id));
+    if (to && (b.log || []).some(l => !was.has(l.id) && /^(☠ Pandemic →|👻 Echo spreads to) /u.test(l.msg))) o.push({
+      u: to.id,
+      k: mine,
+      l: "jump"
+    });
+  }
   if (b.enemies.some(isRival)) {
     const g = b.enemies.find(isRival).id,
       k = skillPic(skillUsed(b.ghost?.martial?.moves, a._fx?.sk?.e, b._fx?.sk?.e)),
@@ -38902,8 +39221,12 @@ function FoeTip({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !at) return;
-    const u = at.getBoundingClientRect(),
-      h = at.querySelector(".u-head")?.getBoundingClientRect(),
+    const u = anchorBox(at);
+    if (!u) {
+      el.style.visibility = "hidden";
+      return;
+    }
+    const h = at.querySelector(".u-head")?.getBoundingClientRect(),
       W = window.innerWidth,
       H = window.innerHeight,
       w = el.offsetWidth,
@@ -39111,8 +39434,12 @@ function SkillTip({
   const ref = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current,
-      r = at.getBoundingClientRect(),
-      w = el.offsetWidth,
+      r = anchorBox(at);
+    if (!r) {
+      el.style.visibility = "hidden";
+      return;
+    }
+    const w = el.offsetWidth,
       h = el.offsetHeight,
       W = innerWidth;
     el.style.left = `${Math.round(Math.max(8, Math.min(r.left + r.width / 2 - w / 2, W - w - 8)))}px`;
@@ -39173,6 +39500,12 @@ function BattleView({
     tw
   } = run;
   const fieldRef = useFieldSize();
+  useEffect(() => {
+    if (phase !== "combat") {
+      setSkTip(null);
+      onPreviewSkill && onPreviewSkill(null);
+    }
+  }, [phase]);
   const watch = !!run.replay;
   const pReady = pCR >= 100;
   const hasClone = !!(run.clone && run.clone.hp > 0);
@@ -39212,18 +39545,20 @@ function BattleView({
   const hunt = run.mode?.startsWith?.("hunt_");
   const nextKey = phase === "combat" ? predictTurns(run, 1)[0] : null;
   const pm = previewMove != null && phase === "combat" && pReady ? moves[previewMove] : null;
-  let ghost = 0;
-  if (pm && pm.power > 0 && tgt) {
-    let d = previewDmg(equips, stage, pm, martial, tgt.elemId, elem?.id, maxHp / hpK(run), cl, buffs, mastery, {
-      tgt,
+  const foresee = (m, e) => {
+    let d = previewDmg(equips, stage, m, martial, e.elemId, elem?.id, maxHp / hpK(run), cl, buffs, mastery, {
+      tgt: e,
       hpPct: hp / maxHp,
       atkDown: (run.pfx?.atkDown || 0) > 0,
       atkUp: (run.pfx?.atkUp || 0) > 0
     });
-    if (tgt.hasAoeResist && (pm.aoe || pm.semiAoe)) d = Math.floor(d * 0.5);
-    if ((tgt.defBreakTurns || 0) > 0) d = Math.floor(d * 1.5);
-    ghost = Math.min(tgt.hp, Math.max(0, d - (tgt.shield || 0)));
-  }
+    if (m.aoe && m.type !== "detonate") d = Math.floor(d * .7);
+    if (e.hasAoeResist && (m.aoe || m.semiAoe)) d = Math.floor(d * .5);
+    if ((e.defBreakTurns || 0) > 0) d = Math.floor(d * 1.5);
+    return d;
+  };
+  const reach = pm && pm.power > 0 && tgt ? reachOf(pm, run.enemies, run.enemies.indexOf(tgt)) : [],
+    ghostOf = e => reach.includes(e) ? Math.min(e.hp, Math.max(0, foresee(pm, e) - (e.shield || 0))) : 0;
   const ms = isMilestoneStage(run.mode, stage);
   const bossU = run.enemies.find(e => e.hp > 0 && (e.isBoss || isRival(e)));
   const inFight = phase === "combat";
@@ -39332,7 +39667,7 @@ function BattleView({
     }), alive && bossU !== e && React.createElement(FoeHead, {
       e: e,
       target: isT,
-      ghost: isT ? ghost : 0,
+      ghost: ghostOf(e),
       lethal: inFight && !!enemyIntent(e, run)?.lethal
     }), React.createElement("div", {
       className: `u-sprite an-${alive ? "idle" : "dead"}`
@@ -39378,7 +39713,7 @@ function BattleView({
     e: bossU,
     run: run,
     target: tgt === bossU,
-    ghost: tgt === bossU ? ghost : 0,
+    ghost: ghostOf(bossU),
     lethal: inFight && !!enemyIntent(bossU, run)?.lethal,
     onPick: () => watch || onTarget(run.enemies.indexOf(bossU))
   }), tf && React.createElement(FoeTip, {
@@ -39433,15 +39768,7 @@ function BattleView({
     const cloneLock = m.type === "phantom_s2" && (!run.clone || run.clone.hp <= 0);
     const dis = watch || phase !== "combat" || !pReady || onCd || cloneLock;
     let est = "";
-    if (!dis && m.power > 0 && tgt) {
-      const d = previewDmg(equips, stage, m, martial, tgt.elemId, elem?.id, maxHp / hpK(run), cl, buffs, mastery, {
-        tgt,
-        hpPct: hp / maxHp,
-        atkDown: (run.pfx?.atkDown || 0) > 0,
-        atkUp: (run.pfx?.atkUp || 0) > 0
-      });
-      est = `~${tellNum(d)}`;
-    }
+    if (!dis && m.power > 0 && tgt) est = `~${tellNum(foresee(m, tgt))}`;
     return React.createElement("button", {
       key: m.id || mi,
       onClick: () => {
@@ -39497,7 +39824,7 @@ function BattleView({
       className: "sk-dmg",
       "data-notr": true
     }, est));
-  }), skTip && !watch && moves.filter(Boolean)[skTip.mi] && React.createElement(SkillTip, {
+  }), skTip && !watch && phase === "combat" && moves.filter(Boolean)[skTip.mi] && React.createElement(SkillTip, {
     m: moves.filter(Boolean)[skTip.mi],
     art: martial,
     at: skTip.el
@@ -40599,6 +40926,25 @@ function CharSelectModal({
   }, "Pick an element on the ring."))));
 }
 const CHANGE_LOGS = [{
+  ver: "v1.1.7i",
+  date: "01/01/2027",
+  changes: [{
+    cat: "Auto",
+    items: ["Auto chooses better with every martial art in Endless and on Hunts. The closer a battle is to being lost, the more it cares about staying alive", "Auto now counts eleven effects of skills and branches it used to overlook, such as a shield from a stun, healing on a kill, or poison that spreads", "With Void Step, Auto dodges the season boss at the right hits. It used to leave S2 unused while one dodge was left", "With Phantom Severance, Auto charges the Clone with S2 before it goes off", "Your own presses, duels and the scores on record are not affected"]
+  }, {
+    cat: "Battle",
+    items: ["The picture of a skill covers everyone it hits. A branch that turns one target into all enemies is now drawn on all of them, and poison or a shadow mark that spreads is seen passing over", "Point at a skill and every enemy it will hit shows the health it is about to lose", "The boss's next move is easy to read in the light theme"]
+  }, {
+    cat: "Character",
+    items: ["All 84 pieces of gear have new pictures that fill their cells and stand in the middle of them, so the six kinds within a set are easy to tell apart", "Locked gear always stands first in the bag"]
+  }, {
+    cat: "Hero Board",
+    items: ["The picture for first place is shown large. Drag it to tilt it like a card"]
+  }, {
+    cat: "Fixes",
+    items: ["The note about a skill no longer opens in the top left corner when a wave ends", "The target of a skill is named correctly for skills on yourself and for Phantom Rupture"]
+  }]
+}, {
   ver: "v1.1.7h",
   date: "31/12/2026",
   changes: [{
@@ -43047,7 +43393,7 @@ function CxBranches({
   }, "No branch data for this slot.");
 }
 function skillInfo(m) {
-  return [["Power", `×${m.power}`], ["Cooldown", m.cd > 0 ? `${m.cd} turns` : "—"], ["Target", m.aoe ? "All enemies" : m.semiAoe ? `Semi-AoE (${m.semiAoe})` : "One enemy"], m.eff && EFFECTS[m.eff] ? ["Effect", `${EFFECTS[m.eff].name} ${m.effChance || 0}%`] : null];
+  return [["Power", `×${m.power}`], ["Cooldown", m.cd > 0 ? `${m.cd} turns` : "—"], ["Target", reachText(m)], m.eff && EFFECTS[m.eff] ? ["Effect", `${EFFECTS[m.eff].name} ${m.effChance || 0}%`] : null];
 }
 function codexEnemyAt(def, kind, stage, mode) {
   if (kind === "hunt") {
@@ -45070,6 +45416,183 @@ function SeasonOrder({
     className: at === i ? "on" : s === 2 ? "open" : ""
   }, React.createElement("b", null, SEASON_SKILLS[s].name), React.createElement("span", null, SEASON_WHAT[i]))));
 }
+const TILT_M = 9;
+function TiltCard() {
+  const box = useRef(null),
+    st = useRef({
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      tx: 0,
+      ty: 0,
+      raf: 0,
+      drag: null,
+      keys: {}
+    }),
+    [b, set] = useState(null);
+  useLayoutEffect(() => {
+    const el = box.current,
+      f = () => {
+        const w = el.clientWidth,
+          h = el.clientHeight;
+        w && h && set(o => o && o[0] === w && o[1] === h ? o : [w, h]);
+      };
+    f();
+    if (typeof ResizeObserver === "undefined") return;
+    const o = new ResizeObserver(f);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    if (!b) return;
+    const d = window.devicePixelRatio || 1,
+      z = Math.max(1, Math.round(b[0] * d / 150)),
+      W = Math.ceil(b[0] * d / z - .01),
+      H = Math.ceil(b[1] * d / z - .01),
+      el = box.current,
+      L = PXV.card(W, H, TILT_M);
+    el.querySelectorAll("canvas").forEach((c, i) => {
+      const s = L[i],
+        m = i < 3 ? TILT_M : 0;
+      c.width = s.width;
+      c.height = s.height;
+      c.style.cssText = `width:${s.width * z / d}px;height:${s.height * z / d}px;left:${-m * z / d}px;top:${-m * z / d}px`;
+      c.getContext("2d").drawImage(s, 0, 0);
+    });
+    el.style.setProperty("--cell", `${z / d}px`);
+    el.style.setProperty("--fr", `url(${L[3].toDataURL()})`);
+  }, [b]);
+  const still = () => fxStill(),
+    go = () => {
+      const s = st.current;
+      if (!s.raf) s.raf = requestAnimationFrame(step);
+    };
+  const step = () => {
+    const s = st.current,
+      el = box.current;
+    s.raf = 0;
+    if (!el) return;
+    if (still() || s.drag) {
+      s.x += (s.tx - s.x) * (still() ? 1 : .45);
+      s.y += (s.ty - s.y) * (still() ? 1 : .45);
+      s.vx = s.vy = 0;
+    } else {
+      s.vx = (s.vx + (s.tx - s.x) * .085) * .8;
+      s.vy = (s.vy + (s.ty - s.y) * .085) * .8;
+      s.x += s.vx;
+      s.y += s.vy;
+    }
+    const on = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.vx) + Math.abs(s.vy) > .02;
+    if (!on) {
+      s.x = s.tx;
+      s.y = s.ty;
+    }
+    el.style.setProperty("--ry", s.x.toFixed(2));
+    el.style.setProperty("--rx", s.y.toFixed(2));
+    el.style.setProperty("--k", Math.min(1, Math.abs(s.x) / 9).toFixed(2));
+    if (on) go();
+  };
+  const aim = (x, y) => {
+    const s = st.current;
+    s.tx = Math.max(-42, Math.min(42, x));
+    s.ty = Math.max(-22, Math.min(22, y));
+    go();
+  };
+  useEffect(() => {
+    const s = st.current,
+      T = [];
+    if (!still()) [[-20, 5, 220], [13, -3, 620], [0, 0, 1040]].forEach(([x, y, t]) => T.push(setTimeout(() => {
+      if (!s.used) aim(x, y);
+    }, t)));
+    return () => {
+      T.forEach(clearTimeout);
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
+    };
+  }, []);
+  const down = e => {
+    if (e.button) return;
+    const s = st.current;
+    s.used = 1;
+    s.drag = {
+      x: e.clientX,
+      y: e.clientY,
+      a: s.x,
+      b: s.y,
+      w: box.current.offsetWidth
+    };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (x) {}
+    go();
+  };
+  const move = e => {
+    const s = st.current,
+      g = s.drag;
+    if (g) {
+      aim(g.a + (e.clientX - g.x) / g.w * 80, g.b - (e.clientY - g.y) / g.w * 56);
+      return;
+    }
+    if (e.pointerType !== "mouse") return;
+    s.used = 1;
+    const r = e.currentTarget.getBoundingClientRect();
+    aim(((e.clientX - r.left) / r.width - .5) * 34, -((e.clientY - r.top) / r.height - .5) * 22);
+  };
+  const up = () => {
+    st.current.drag = null;
+    aim(0, 0);
+  };
+  const key = (e, on) => {
+    const k = e.key;
+    if (!/^Arrow(Left|Right|Up|Down)$/.test(k)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const s = st.current;
+    s.used = 1;
+    s.keys[k] = on;
+    const q = n => s.keys["Arrow" + n] ? 1 : 0;
+    aim((q("Right") - q("Left")) * 30, (q("Up") - q("Down")) * 18);
+  };
+  return React.createElement("div", {
+    className: "tc-w"
+  }, React.createElement("div", {
+    className: "tc-h",
+    tabIndex: 0,
+    role: "img",
+    "aria-label": "Picture for first place. The arrow keys tilt it",
+    onPointerDown: down,
+    onPointerMove: move,
+    onPointerUp: up,
+    onPointerCancel: up,
+    onPointerLeave: () => {
+      if (!st.current.drag) aim(0, 0);
+    },
+    onKeyDown: e => key(e, true),
+    onKeyUp: e => key(e, false),
+    onBlur: () => {
+      st.current.keys = {};
+      aim(0, 0);
+    }
+  }, React.createElement("div", {
+    className: "tc",
+    ref: box
+  }, React.createElement("div", {
+    className: "tc-p"
+  }, React.createElement("canvas", {
+    className: "l0"
+  }), React.createElement("canvas", {
+    className: "l1"
+  }), React.createElement("canvas", {
+    className: "l2"
+  }), React.createElement("canvas", {
+    className: "l3"
+  }), React.createElement("i", {
+    className: "tc-s"
+  }), React.createElement("i", {
+    className: "tc-g"
+  })))));
+}
 function SeasonPrize({
   player,
   mini,
@@ -45087,15 +45610,10 @@ function SeasonPrize({
     elem: player.elemId
   })), open && React.createElement(Win, {
     title: "Picture for first place",
-    size: "s",
+    size: "l",
     cls: "sea-see",
     onClose: () => set(false)
-  }, React.createElement("span", {
-    className: "sea-wp"
-  }, React.createElement(Avatar, {
-    av: "s:s1",
-    elem: player.elemId
-  })), React.createElement("div", {
+  }, React.createElement(TiltCard, null), React.createElement("div", {
     className: "see-t"
   }, React.createElement("p", null, "Goes to whoever is first against the season boss when the season ends."), React.createElement("div", null, React.createElement("div", {
     className: "fs-sm c-2"
@@ -45110,7 +45628,9 @@ function SeasonPrize({
     elem: player.elemId
   })), React.createElement("b", {
     "data-notr": true
-  }, player.heroName))))));
+  }, player.heroName))), React.createElement("p", {
+    className: "fs-sm c-2"
+  }, "Drag to tilt the picture"))));
 }
 function SeasonDetail({
   player,

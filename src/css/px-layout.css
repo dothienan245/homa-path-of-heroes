@@ -35,8 +35,8 @@
  [data-style="pixel"] .ma-lh .fs-sm{margin-left:auto}
  /* Cửa hàng: hai hàng khung, cả hai cùng cao hết màn */
  [data-style="pixel"] .hub-view>.shop{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto}[data-style="pixel"] .shop-gear{display:flex;flex-direction:column}[data-style="pixel"] .shop-sets{flex:1 1 0;grid-auto-rows:minmax(0,1fr)}[data-style="pixel"] .shop-set.btn{justify-content:center;gap:8px}
- [data-style="pixel"] .shop-set .gear-pic{width:96px!important}[data-style="pixel"] .shop-ch{flex-direction:column;gap:8px;margin-top:12px}[data-style="pixel"] .shop-ch .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%}[data-style="pixel"] .shop-ch .btn{min-height:40px;padding:0 6px}
- [data-style="pixel"] .shop-sum.panel{padding:12px;gap:12px}[data-style="pixel"] .shop-big{min-height:204px}[data-style="pixel"] .shop-big .icell{--cell:204px;width:204px;height:204px}[data-style="pixel"] .shop-big .ic-art{width:192px;height:192px}
+ [data-style="pixel"] .shop-ch{flex-direction:column;gap:8px;margin-top:12px}[data-style="pixel"] .shop-ch .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%}[data-style="pixel"] .shop-ch .btn{min-height:40px;padding:0 6px}
+ [data-style="pixel"] .shop-sum.panel{padding:12px;gap:12px}[data-style="pixel"] .shop-big{min-height:204px}
  [data-style="pixel"] .shop-mats{gap:8px}[data-style="pixel"] .shop-mat{padding:8px 12px;gap:12px;min-height:64px;box-sizing:border-box}[data-style="pixel"] .shop-mat .px-sk{width:48px;height:48px}[data-style="pixel"] .shop-mat .btn{min-height:36px;padding:0 12px}
  [data-style="pixel"] .shop-n{order:-1;flex:none;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin:-10px -10px 0;padding:6px 12px;box-sizing:border-box}[data-style="pixel"] .shop-n b{font-family:var(--font-big)!important;font-weight:600!important;font-size:var(--ft)!important}
  /* Bảng Anh Hùng */
@@ -56,7 +56,7 @@
 @media(max-width:1100px) and (min-height:501px){
  [data-style="pixel"]{--g:8px}[data-style="pixel"] .mode-card .mc-b{padding:6px 8px 8px}[data-style="pixel"] .mode-card .mc-sets>span{flex:0 1 20px}
  [data-style="pixel"] .ma-h .art-tile{display:none}[data-style="pixel"] .ma-top .btn{padding:0 10px}
- [data-style="pixel"] .shop-set .gear-pic{width:72px!important}[data-style="pixel"] .shop-ch .btn{min-height:44px}
+ [data-style="pixel"] .shop-ch .btn{min-height:44px}
  [data-style="pixel"] .sea-sc{flex-basis:200px}
  [data-style="pixel"] .ma-top .btn{padding:0 8px}[data-style="pixel"] .ma-top .ma-m{flex-wrap:nowrap;gap:6px}[data-style="pixel"] .ma-top{gap:8px}[data-style="pixel"] .ma .ma-pg{min-height:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1.7fr)}[data-style="pixel"] .ma-sk{grid-template-rows:repeat(3,minmax(114px,1fr))}[data-style="pixel"] .shop-sn{font-size:var(--fs-xs)}
  [data-style="pixel"] .fac-bar{min-height:58px}[data-style="pixel"] .fac-news{top:11px}[data-style="pixel"] .shop-ch .seg{grid-auto-columns:minmax(max-content,1fr);gap:6px}[data-style="pixel"] .shop-ch .btn{white-space:nowrap}
@@ -80,13 +80,13 @@
  /* Cửa hàng: hàng bộ và hàng nút giãn đều, không còn khoảng trống ở giữa */
  [data-style="pixel"] .shop-t{justify-content:flex-start}[data-style="pixel"] .shop-t>.panel-t{display:block}[data-style="pixel"] .shop-ess{margin-right:6px;font-size:var(--fs-lg)}
  [data-style="pixel"] .shop-gear{display:flex;flex-direction:column}[data-style="pixel"] .shop-sets{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}[data-style="pixel"] .shop-set.btn{min-height:0!important;flex-direction:column;justify-content:center;gap:4px;padding:2px}
- [data-style="pixel"] .shop-set .gear-pic{width:48px!important}[data-style="pixel"] .shop-si{font-size:13px}[data-style="pixel"] .shop-ch{gap:8px;margin-top:8px}
- [data-style="pixel"] .shop-big .icell{--cell:100px;width:100px;height:100px}[data-style="pixel"] .shop-big .ic-art{width:96px;height:96px}
+ [data-style="pixel"] .shop-si{font-size:13px}[data-style="pixel"] .shop-ch{gap:8px;margin-top:8px}
+ 
 }
 @media(max-height:500px) and (max-width:720px) and (orientation:landscape){
  [data-style="pixel"] .gh2 .gh-t .btn{padding:0 4px}[data-style="pixel"] .gh2 .gh-t>.gh-off{min-width:0}[data-style="pixel"] .gh2 .kit .seg .btn{min-width:24px}
  [data-style="pixel"] .hub-home{grid-template-columns:minmax(0,26.5fr) minmax(0,73.5fr)}[data-style="pixel"] .hub-char .hc-name{flex:1 0 100%}[data-style="pixel"] .hub-char .hc-info>.mt-1:not(.hc-artl){order:1}[data-style="pixel"] .hub-char .hc-info>:has(>.c-g){order:2}[data-style="pixel"] .hub-char .hc-info>.hc-artl{order:3}[data-style="pixel"] .hub-modes{gap:2px}[data-style="pixel"] .mode-card .mc-pp{padding:0 2px}
- [data-style="pixel"] .shop-set .gear-pic{width:36px!important}[data-style="pixel"] .shop-set.btn{position:relative}[data-style="pixel"] .shop-si{position:absolute;right:0;bottom:0;padding:1px;background:var(--panel-raised);font-size:11px}[data-style="pixel"] .shop-big .icell{--cell:76px;width:76px;height:76px}[data-style="pixel"] .shop-big .ic-art{width:72px;height:72px}
+ [data-style="pixel"] .shop-set.btn{position:relative}[data-style="pixel"] .shop-si{position:absolute;right:0;bottom:0;padding:1px;background:var(--panel-raised);font-size:11px}
  [data-style="pixel"] .ma .ma-pg{grid-template-columns:minmax(0,150px) minmax(0,1fr)}[data-style="pixel"] .ma .ma-o{padding:2px 7px;line-height:1.2;gap:0}
 }
 /* máy hẹp hơn 780: tên chế độ đổi sang chữ đọc cỡ 11 cho cả năm thẻ, để tên dài nhất của cả hai ngôn ngữ vẫn vừa một dòng */

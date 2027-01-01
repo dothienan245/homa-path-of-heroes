@@ -46,7 +46,7 @@ function FxRow({fx}){const ef=EFFECTS[fx.id];if(!ef)return null;const bad=ef.kin
 function StatList({rows}){return <div className="stl">{rows.filter(Boolean).map(([k,v])=><div className="stl-r" key={k}><span className="stl-k">{k}</span><b className="stl-v">{v}</b></div>)}</div>}
 const effectSheet=fx=>({title:EFFECTS[fx.id]?.name||fx.id,icon:EFFECTS[fx.id]?.icon,body:<FxRow fx={fx}/>,codex:EFFECTS[fx.id]?"fx:"+fx.id:null});
 const skillSheet=(m,art,est)=>({title:`${m.name}${m.skillLv?` +${m.skillLv}`:""}`,icon:m.icon,body:<React.Fragment><p className="sheet-t">{skillText(m,art)}</p>
-  <StatList rows={[["Cooldown",m.cd>0?`${m.cd} turns`:"—"],m.currentCd>0?["Ready in",`${m.currentCd} turns`]:null,["Target",m.aoe?"All enemies":m.semiAoe?`Semi-AoE (${m.semiAoe})`:"One enemy"],est?["Damage to the target",est]:null]}/>
+  <StatList rows={[["Cooldown",m.cd>0?`${m.cd} turns`:"—"],m.currentCd>0?["Ready in",`${m.currentCd} turns`]:null,["Target",reachText(m)],est?["Damage to the target",est]:null]}/>
   {moveEffects(m).map(f=><FxRow key={f.id} fx={f}/>)}</React.Fragment>});
 const itemSheet=(it,eq,gain)=>({title:gearLabel(it),body:<TooltipBody tip={it} equipped={eq} gain={gain}/>});
 const unitSheet=u=>({title:u.name,icon:u.icon,codex:u.codex,body:<React.Fragment>{u.intent&&<div className="ft-n"><span className="ft-l">Next turn</span><IntentTag it={u.intent} full/></div>}<StatList rows={[["HP",`${u.hp}${(u.shield||0)>0?` +${u.shield}`:""} / ${u.maxHp}`],...u.info]}/>

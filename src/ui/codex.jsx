@@ -105,7 +105,7 @@ function CxBless({t,i}){const L=BLESS_NODES.filter(n=>n.tier===i),row=n=><div ke
 function CxRel({keys}){const ks=[...new Set(keys.filter(Boolean))].slice(0,6);return ks.length?<section className="cx-sec cx-rel"><h3>Related</h3><div className="cx-chips">{ks.map(k=><CxLink key={k} k={k}/>)}</div></section>:null}
 function CxBranches({branches,base}){return branches?<div className="cx-br">{[5,10,15].map(lv=><div key={lv} className="cx-brc"><div className="cx-brl">{`+${lv}`}</div>
   {(branches[lv]||[]).map((b,i)=><div key={i} className="cx-bro"><b>{b.n}</b><span>{branchText(b,base)}</span></div>)}</div>)}</div>:<div className="fs-sm c-2">No branch data for this slot.</div>}
-function skillInfo(m){return[["Power",`×${m.power}`],["Cooldown",m.cd>0?`${m.cd} turns`:"—"],["Target",m.aoe?"All enemies":m.semiAoe?`Semi-AoE (${m.semiAoe})`:"One enemy"],
+function skillInfo(m){return[["Power",`×${m.power}`],["Cooldown",m.cd>0?`${m.cd} turns`:"—"],["Target",reachText(m)],
   m.eff&&EFFECTS[m.eff]?["Effect",`${EFFECTS[m.eff].name} ${m.effChance||0}%`]:null]}
 // enemy numbers at a given stage, asked from the battle's own functions (a wave in the middle; no random part)
 function codexEnemyAt(def,kind,stage,mode){
